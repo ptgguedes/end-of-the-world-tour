@@ -1,0 +1,3129 @@
+window.I18N = window.I18N || {};
+I18N.fr = {
+ "ui": {
+  "tapSound": "Cliquez ou touchez l'écran pour activer la musique",
+  "live": "EN DIRECT",
+  "breaking": "FLASH INFO",
+  "subtitle": "Neuf villes, cinq minutes chacune, une mission : sauver la démocratie",
+  "headline": "La tournée pour éviter la fin du monde démarre à Copacabana",
+  "start": "▶ NOUVELLE PARTIE",
+  "newGame": "▶ NOUVELLE PARTIE",
+  "playPhase": "▶ JOUER L'ÉTAPE {n}",
+  "cont": "Continuer ▶",
+  "play": "▶ JOUER",
+  "chooseLang": "Langue",
+  "chapters": "Étapes de la tournée",
+  "controlsTitle": "Commandes",
+  "difficulty": "Difficulté",
+  "easy": "Facile",
+  "normal": "Normal",
+  "hard": "Difficile",
+  "loadGameN": "Charger : Étape {n} · {city}",
+  "noSave": "Aucune partie sauvegardée",
+  "password": "🔑 Mot de passe",
+  "pwTitle": "Saisis le mot de passe de l'étape :",
+  "pwOk": "Mot de passe accepté ! Étape {n} débloquée.",
+  "pwBad": "Mot de passe invalide.",
+  "saveTitle": "MISSION ACCOMPLIE",
+  "saveText": "Sauvegarder la progression ? L'étape suivante sera disponible dans « Charger ». Note aussi le mot de passe :",
+  "saveBtn": "💾 Sauvegarder et continuer",
+  "noSaveBtn": "Continuer sans sauvegarder",
+  "saved": "Partie sauvegardée !",
+  "saveFail": "Impossible de sauvegarder dans ce navigateur. Utilise le mot de passe.",
+  "nextPw": "Mot de passe de l'étape suivante",
+  "pause": "PAUSE",
+  "resume": "▶ Reprendre",
+  "commands": "Liste des commandes",
+  "mainMenu": "Menu principal",
+  "confirmMenu": "Revenir au menu principal ? La progression de cette étape sera perdue.",
+  "yes": "Oui",
+  "no": "Non",
+  "back": "Retour",
+  "keyboardTitle": "Clavier et souris",
+  "gamepadTitle": "Manette Xbox (USB)",
+  "gamepadOn": "🎮 Manette connectée",
+  "controls": "<b>ZQSD/WASD/Flèches</b> se déplacer · <b>Glisser la souris</b> caméra · <b>Maj</b> courir · <b>Espace</b> sauter · <b>C</b> s'accroupir (dans un buisson = caché) · <b>E</b> parler · <b>Q</b> mégaphone · <b>F</b> monter/descendre du véhicule · <b>Clic/R</b> éclater un ballon · <b>1–3</b> répondre · <b>Entrée</b> pause · <b>M</b> musique · <b>T</b> téléphone · <b>V</b> recentrer la caméra · <b>Espaço/Space</b> frein à main (véhicule)",
+  "gpControls": "<b>Stick gauche</b> se déplacer · <b>Stick droit</b> caméra · <b>A</b> sauter/valider · <b>X</b> parler · <b>B</b> s'accroupir/retour · <b>LB</b> mégaphone · <b>Y</b> véhicule · <b>RB</b> courir · <b>RT</b> éclater un ballon · <b>Croix</b> choisir la réponse · <b>Start</b> pause · <b>LT</b> téléphone · <b>R3</b> recentrer la caméra",
+  "lives": "Vies",
+  "detect": "Détection",
+  "hidden": "Caché",
+  "talk": "Parler",
+  "crouch": "Accroupi",
+  "sprint": "Courir",
+  "use": "Véhicule",
+  "fire": "Éclater",
+  "dlgTitle": "Que réponds-tu ?",
+  "leave": "Partir",
+  "ok": "Convaincu ! 💚",
+  "bad": "Hmm... pas convaincu. Réessaie un peu plus tard.",
+  "spotted": "Hé, toi là !",
+  "hit": "Tu as pris un coup ! ❤️ -1",
+  "pw": {
+   "t5": "+5 secondes",
+   "t10": "+10 secondes",
+   "heart": "+1 cœur",
+   "coco": "Eau de coco : +1 cœur",
+   "mega": "Mégaphone chargé : sans attente pendant 15 s",
+   "boca": "Bouche-à-oreille : le prochain électeur convainc son voisin",
+   "bocaDone": "Le voisin est convaincu aussi !",
+   "check": "Vérification : une mauvaise réponse disparaît à la prochaine question",
+   "cloak": "Dans la foule : personne ne te voit pendant 8 s",
+   "rain": "La pluie ! Les foyers alentour s’éteignent",
+   "fuel": "Plein fait : forte accélération pendant 20 s",
+   "range": "Pression maximale : portée doublée pendant 20 s",
+   "bis": "Bis ! La musique porte deux fois plus loin pendant 15 s",
+   "crowd": "Le public te pousse : plus rapide pendant 20 s",
+   "clear": "Voie libre : barrages levés pendant 20 s",
+   "milestone": "Beau travail : +1 cœur",
+   "flawless": "Phase sans perdre de cœur : +1 vie",
+   "third": "Trois phases gagnées : +1 vie"
+  },
+  "lifeLost": "Tu as perdu une vie ! Retour au dernier point sûr.",
+  "repelled": "Ils reculent…",
+  "skipCine": "Touchez ou appuyez sur une touche pour passer",
+  "act": {
+   "jump": "Sauter",
+   "phone": "Téléphone",
+   "mega": "Mégaphone",
+   "extinguish": "Éteindre",
+   "squirt": "Arroser",
+   "violin": "Jouer du violon",
+   "kick": "Tirer / passer",
+   "stove": "Installer le poêle",
+   "drive": "Conduire",
+   "bike": "Vélo"
+  },
+  "slowDown": "Arrête le véhicule avant de descendre.",
+  "overTitle": "FIN DE PARTIE",
+  "overTime": "Le temps est écoulé avant la fin de la mission.",
+  "overLives": "Tu n'as plus de vies.",
+  "retry": "↻ Réessayer",
+  "menu": "Menu",
+  "exitFirst": "Descends du véhicule pour parler [F]",
+  "enter": "Monter",
+  "ride": "Enfourcher",
+  "walk": "À pied",
+  "phase": "Étape {n}",
+  "mission": "Mission",
+  "hero": "Héros",
+  "typing": "écrit…",
+  "video": "Appel vidéo",
+  "chat": "Messages",
+  "email": "E-mail",
+  "dm": "Message privé",
+  "to": "À",
+  "from": "De",
+  "slogans": [
+   "Vive la démocratie !",
+   "Respectez le vote !",
+   "Démocratie toujours !",
+   "Halte au mensonge !",
+   "Le peuple décide !"
+  ],
+  "fiction": "Fiction : personnages, candidats et résultats électoraux sont inventés. Les faits expliqués aux électeurs sont réels.",
+  "finalKicker": "HOTNEWS · ÉDITION HISTORIQUE",
+  "finalTitle": "LA FIN DU MONDE A ÉTÉ ÉVITÉE",
+  "finalLine": "Neuf villes, neuf héros et des millions de votes éclairés ont garanti la démocratie, la justice sociale et la paix.",
+  "replay": "↻ Rejouer",
+  "thanks": "Merci d'avoir joué à The End of the World Tour !",
+  "ticker": [
+   "FAIT : au Brésil, le vote est secret et garanti par la Constitution",
+   "VÉRIFICATION : aucune fraude dans l'urne électronique brésilienne n'a été prouvée depuis 1996",
+   "ÉTATS-UNIS : les élections de mi-mandat renouvellent toute la Chambre",
+   "ESPAGNE : la Constitution de 1978 garantit le droit à un logement digne",
+   "FRANCE : l'Accord de Paris vise à limiter le réchauffement à 1,5 °C",
+   "ARGENTINE : l'université publique est gratuite depuis 1949",
+   "ONU : les Conventions de Genève protègent les civils en temps de guerre"
+  ],
+  "options": "Options",
+  "phoneLines": [
+   "Les amis, venez : on a besoin de vous contre ce mensonge !",
+   "J'appelle tout le quartier. Nous ne sommes pas seuls !",
+   "Je filme : ça part sur les réseaux tout de suite.",
+   "Souriez ! Tout le monde verra ce que vous répandez."
+  ],
+  "musicLabel": "Musique",
+  "sfxLabel": "Effets sonores",
+  "on": "Activé",
+  "off": "Désactivé",
+  "volume": "Volume",
+  "readTime": "Temps de lecture des questions",
+  "readTimeDesc": "Les réponses sont bloquées quelques secondes pour te laisser le temps de lire.",
+  "read5": "5 secondes",
+  "read3": "3 secondes",
+  "read0": "Sans délai",
+  "reading": "Lis attentivement… {n}",
+  "restart": "↻ Recommencer l'étape",
+  "confirmRestart": "Recommencer cette étape depuis le début ? La progression actuelle sera perdue.",
+  "protect": "Laissez-le tranquille !",
+  "jumpKey": "Espace",
+  "types": {
+   "retiree": "Retraité(e)",
+   "worker": "Travailleur(se)",
+   "business": "Chef d'entreprise",
+   "bather": "Baigneur(se)",
+   "student": "Lycéen(ne)",
+   "uni": "Étudiant(e)",
+   "shopkeeper": "Commerçant(e)",
+   "grandpa": "Grand-père",
+   "grandma": "Grand-mère",
+   "lawyer": "Avocat(e)",
+   "engineer": "Ingénieur(e)",
+   "mason": "Maçon",
+   "artist": "Artiste",
+   "skater": "Skateur",
+   "rocker": "Rockeur(se)",
+   "cowboy": "Cow-boy",
+   "geek": "Geek",
+   "owner": "Commerçant(e)"
+  },
+  "tails": [
+   ", comme cela a été largement rapporté.",
+   ", et il existe des données officielles à ce sujet.",
+   ", selon des enquêtes publiées.",
+   ", comme l'expliquent les spécialistes.",
+   ", et c'est bien documenté.",
+   ", selon des rapports récents."
+  ]
+ },
+ "calls": {
+  "rio": [
+   [
+    "a",
+    "Iara ! On a réussi ! Le Brésil a choisi la démocratie ! 🇧🇷"
+   ],
+   [
+    "b",
+    "Thiago, quelle nouvelle incroyable ! J'ai tout vu sur HOTNEWS !"
+   ],
+   [
+    "a",
+    "Ça s'est fait conversation après conversation, avec des faits et du respect. Et en Amazonie, comment ça va ?"
+   ],
+   [
+    "b",
+    "La fumée cache le soleil : beaucoup de foyers, et des camions de bois illégal. Je pars avec la brigade et je vais parler aux communautés riveraines."
+   ],
+   [
+    "a",
+    "Bats-toi pour ce qui est juste ! La forêt appartient à nous tous."
+   ]
+  ],
+  "houstonSubject": "Les contre-pouvoirs ont gagné ! 🇺🇸",
+  "houston": [
+   [
+    "a",
+    "Ahmele, la démocratie américaine est vivante ! On a gagné au Texas et dans tout le pays. Le Congrès freine à nouveau le président orange."
+   ],
+   [
+    "a",
+    "C'était dur, mais chaque conversation avec un voisin a compté. La justice sociale est assurée."
+   ],
+   [
+    "b",
+    "Amanda, quelle fierté ! Ici à Barcelone, c'est la grève générale pour le logement, et des infiltrés sèment la haine contre les immigrés."
+   ],
+   [
+    "a",
+    "Alors montre les faits ! Le vivre-ensemble est plus fort que la peur. Bats-toi pour ce qui est juste. Je compte sur toi !"
+   ]
+  ],
+  "barcelona": [
+   [
+    "a",
+    "Jacques ! La Rambla s'est remplie de gens qui demandent un logement digne, et les pancartes de haine sont tombées ! 🇪🇸"
+   ],
+   [
+    "b",
+    "Bravo, Ahmele !! 👏"
+   ],
+   [
+    "a",
+    "La démocratie et la justice sociale sont assurées ici. À toi maintenant : Paris va descendre dans la rue."
+   ],
+   [
+    "b",
+    "Je prends mon violon et mon mégaphone. Si on joue ensemble, personne ne nous arrêtera 🎶"
+   ],
+   [
+    "a",
+    "Fais chanter la République ! Liberté, égalité, fraternité !"
+   ]
+  ],
+  "seville": [
+   [
+    "a",
+    "Jacques ! On a éclaté toutes les intox ! L'Espagne a choisi le vivre-ensemble 🇪🇸"
+   ],
+   [
+    "b",
+    "Bravo, Ahmele !! 👏"
+   ],
+   [
+    "a",
+    "La démocratie et la justice sociale sont assurées ici. À toi maintenant : Paris va descendre dans la rue."
+   ],
+   [
+    "b",
+    "Je prends mon violon et mon mégaphone. Si on joue ensemble, personne ne nous arrêtera 🎶"
+   ],
+   [
+    "a",
+    "Fais chanter la République ! Liberté, égalité, fraternité !"
+   ]
+  ],
+  "paris": [
+   [
+    "a",
+    "Valentina ! La fanfare a gagné, la France reste libre et plurielle 🇫🇷🎺"
+   ],
+   [
+    "b",
+    "Magnifique, Jacques ! J'ai vu ta photo en haut du monument !"
+   ],
+   [
+    "a",
+    "Et à Buenos Aires ? Il paraît qu'on veut vendre ton club."
+   ],
+   [
+    "b",
+    "Les commerces de La Boca ferment et un fonds veut racheter le club. Je vais convaincre les adhérents et gagner ce match !"
+   ],
+   [
+    "a",
+    "Bats-toi pour ce qui est juste ! Le club appartient à ceux qui jouent et à ceux qui supportent."
+   ]
+  ],
+  "ba": [
+   [
+    "a",
+    "Rachana ! Le club appartient à ses adhérents, et les commerces du quartier ont rouvert ! 🇦🇷⚽"
+   ],
+   [
+    "b",
+    "Quel but, Valentina ! Ici à Delhi, les jeunes descendent dans la rue pour des examens propres."
+   ],
+   [
+    "a",
+    "J'ai entendu parler du mouvement des « cafards » ! Et le métro ?"
+   ],
+   [
+    "b",
+    "Plusieurs stations sont fermées. Je vais conduire le bus des étudiants jusqu'à Jantar Mantar, pacifiquement."
+   ],
+   [
+    "a",
+    "Bats-toi pour ce qui est juste ! L'éducation, c'est l'avenir de tous."
+   ]
+  ],
+  "delhi": [
+   [
+    "a",
+    "Lin Mei ! Nous sommes tous arrivés à Jantar Mantar, et la manifestation a été pacifique ! 🇮🇳"
+   ],
+   [
+    "b",
+    "Bravo, Rachana ! Ici à Pékin, l'hiver a ramené le smog."
+   ],
+   [
+    "a",
+    "Qu'est-ce que tu vas faire ?"
+   ],
+   [
+    "b",
+    "Remplacer les poêles à charbon par un chauffage propre et expliquer les faits aux voisins."
+   ],
+   [
+    "a",
+    "Bats-toi pour ce qui est juste ! L'air pur est un droit pour tous."
+   ]
+  ],
+  "amazon": [
+   [
+    "a",
+    "Amanda ! Nous avons maîtrisé le feu et le ciel est redevenu bleu ici 🇧🇷🌳"
+   ],
+   [
+    "b",
+    "Quel soulagement, Iara ! J'ai tout vu sur HOTNEWS !"
+   ],
+   [
+    "a",
+    "La forêt respire à nouveau. À toi maintenant à Houston."
+   ],
+   [
+    "b",
+    "Ici, les contre-pouvoirs sont en danger avec le président orange. Mais je vais faire du porte-à-porte !"
+   ],
+   [
+    "a",
+    "Bats-toi pour ce qui est juste. La démocratie et la justice sociale sont assurées ici, et elles le seront chez toi aussi ! 💪"
+   ]
+  ],
+  "china": [
+   [
+    "a",
+    "Léa ! L'indice de qualité de l'air s'est effondré et le ciel de Pékin est bleu 🇨🇳"
+   ],
+   [
+    "b",
+    "Merveilleux, Lin Mei ! Reste le plus difficile : la paix."
+   ],
+   [
+    "a",
+    "Tu vas négocier avec le monde entier à Genève ?"
+   ],
+   [
+    "b",
+    "J'écouterai chaque délégation et je chercherai des solutions où tout le monde gagne."
+   ],
+   [
+    "a",
+    "La fin du monde n'arrivera pas. Bats-toi pour ce qui est juste, on est tous avec toi ! 🕊️"
+   ]
+  ]
+ },
+ "rio": {
+  "ticker": [
+   "Tribunal électoral du Brésil : la page Fait ou Rumeur dément de nouvelles rumeurs sur l'urne électronique",
+   "Second tour le 25 octobre : bureaux ouverts de 8 h à 17 h, heure de Brasília",
+   "Absent au premier tour ? On peut voter au second",
+   "Le Brésil compte 499 000 bureaux de vote pour ce scrutin",
+   "Vérification : des vidéos générées par IA sur le vote circulent ; vérifiez avant de partager",
+   "Copacabana : des bénévoles discutent avec les indécis sur le front de mer"
+  ],
+  "city": "Rio de Janeiro",
+  "date": "Octobre 2026",
+  "hero": "Thiago",
+  "heroDesc": "étudiant et bénévole pour la démocratie",
+  "intro": [
+   "Parle aux électeurs et convaincs-en 20 avec des faits. Attention : les mauvaises réponses ont l'air justes !",
+   "Échappe aux miliciens en uniforme et aux prédicateurs fondamentalistes qui répandent des fake news. Accroupis-toi (C) dans les buissons ou utilise le mégaphone (Q) pour les repousser.",
+   "Prends le vélo (F) pour aller deux fois plus vite. À la fin, rejoins les militants à Leme."
+  ],
+  "goal": "Convaincs des électeurs : {n}/{need}",
+  "goalDone": "Rejoins les militants au bout de la plage (Leme) ★",
+  "needMore": "Convaincs encore {n} électeur(s) avant de rejoindre les militants.",
+  "counter": "Électeurs",
+  "sent": "Messages d'espoir envoyés ! En attente du dépouillement...",
+  "types": {
+   "retiree": "Retraité(e)",
+   "worker": "Travailleur(se)",
+   "business": "Chef d'entreprise",
+   "bather": "Baigneur(se)",
+   "student": "Étudiant(e)"
+  },
+  "slogans": [
+   "Vive la démocratie !",
+   "Respectez le vote !",
+   "Le Brésil appartient au peuple !",
+   "Démocratie toujours !",
+   "Halte au mensonge !"
+  ],
+  "fake": [
+   "L'urne est truquée !",
+   "La démocratie, c'est le chaos !",
+   "Seule la force met de l'ordre !",
+   "Les médias mentent !",
+   "Vote pour nous, sinon…",
+   "Une forêt debout ne rapporte rien !"
+  ],
+  "preach": [
+   "Voter pour l'autre camp est un péché !",
+   "Dieu a choisi notre candidat !",
+   "L'élection est une guerre spirituelle !",
+   "Qui ne vote pas avec nous le regrettera !",
+   "La Constitution gêne la foi !"
+  ],
+  "posts": [
+   "#Espoir 💚💛",
+   "Vote informé !",
+   "Démocratie toujours 🇧🇷",
+   "Vérifié : l'urne est sûre ✅",
+   "Respect de toutes les croyances",
+   "Amazonie vivante = pluie dans les champs",
+   "L'éducation transforme 📚",
+   "Le racisme est un crime",
+   "La paix se négocie",
+   "Le Brésil est à tout le monde",
+   "Ton vote est secret 🗳️",
+   "Justice sociale maintenant !",
+   "Ensemble on est plus forts",
+   "Institutions fortes, pays fort",
+   "Vérifie avant de partager",
+   "Respecte le résultat des urnes"
+  ],
+  "news": {
+   "kicker": "FLASH INFO · RÉSULTAT DU 2ᵉ TOUR",
+   "title": "REMONTADA HISTORIQUE AU BRÉSIL",
+   "line": "Le candidat démocrate renverse le résultat du 1ᵉʳ tour et est élu président. Copacabana fait la fête toute la nuit.",
+   "a": "Candidat démocrate",
+   "b": "Candidat milicien",
+   "elected": "ÉLU"
+  },
+  "q": [
+   [
+    "Dans le groupe de la famille, on dit que l'urne électronique est truquée. C'est vrai ?",
+    "L'urne est utilisée depuis 1996, passe des tests de sécurité publics et aucune fraude n'a jamais été prouvée.",
+    "L'urne est sûre parce qu'elle reste connectée à Internet et que la Justice électorale corrige les erreurs en direct.",
+    "Il y a eu de petites fraudes en 2014, mais la Justice électorale a conclu qu'elles n'ont pas changé le résultat."
+   ],
+   [
+    "Le milicien du quartier dit qu'il saura pour qui j'ai voté.",
+    "Le vote est secret selon la Constitution, et contraindre un électeur est un crime électoral.",
+    "Il ne peut le savoir que si ton bureau a peu d'électeurs, car chaque urne publie son résultat.",
+    "Le vote est secret, mais l'assesseur peut le communiquer à une autorité qui le demande officiellement."
+   ],
+   [
+    "Un gouvernement fort, sans Congrès ni juges pour gêner, ne serait-il pas plus efficace ?",
+    "Les trois pouvoirs sont indépendants et se contrôlent, ce qui évite les abus et rassure les investisseurs.",
+    "Oui, à condition que le Congrès ne soit fermé que pendant la crise puis rouvert ensuite.",
+    "La Constitution permet au président de suspendre le Congrès en cas de grave crise économique."
+   ],
+   [
+    "On dit qu'on va supprimer ma retraite si l'autre camp gagne...",
+    "C'est un droit constitutionnel, et aucune prestation remplaçant le salaire ne peut être inférieure au salaire minimum.",
+    "Seuls ceux qui ont cotisé plus de 40 ans ont un droit garanti ; les autres dépendent du gouvernement.",
+    "La retraite est garantie par décret présidentiel, qui peut être modifié à tout moment."
+   ],
+   [
+    "Le Bolsa Família, c'est de l'argent donné sans aucune règle ?",
+    "Il y a des règles : enfants scolarisés, vaccins à jour et suivi prénatal des femmes enceintes.",
+    "Il y a une seule règle : la famille doit avoir un emploi déclaré depuis au moins deux ans.",
+    "Aucune exigence d'école ou de santé, seulement un plafond de revenus par famille."
+   ],
+   [
+    "On dit que sous la dictature, tout était mieux et plus sûr.",
+    "De 1964 à 1985, il y a eu censure et persécution, l'AI-5 a fermé le Congrès et il n'y avait pas d'élection présidentielle directe.",
+    "La dictature a maintenu l'élection présidentielle directe mais n'a interdit que les partis de gauche.",
+    "C'était plus sûr : la violence n'a augmenté qu'après la Constitution de 1988."
+   ],
+   [
+    "Le SUS est vraiment gratuit ou c'est une promesse de politicien ?",
+    "Il a été créé par la Constitution de 1988 et garantit des soins universels et gratuits.",
+    "Il n'est gratuit que pour ceux qui ont un emploi déclaré et cotisent à la sécurité sociale.",
+    "Il fait payer une taxe symbolique par consultation, remboursée sur l'impôt sur le revenu."
+   ],
+   [
+    "Mon candidat a perdu le premier tour. C'est fini ?",
+    "Non ! Si personne n'obtient plus de la moitié des suffrages exprimés, il y a un second tour entre les deux premiers.",
+    "Il n'y a de second tour que si l'écart entre les deux premiers est inférieur à 5 %.",
+    "Il y a un second tour, mais les voix du premier s'ajoutent à celles du second."
+   ],
+   [
+    "Les journalistes ne font que mentir. La censure ne serait-elle pas mieux ?",
+    "La Constitution interdit la censure ; les fausses nouvelles se combattent par la rectification et le droit de réponse.",
+    "La Constitution autorise la censure préalable des journaux pendant la période électorale.",
+    "L'idéal serait qu'un organe du gouvernement valide les informations avant publication."
+   ],
+   [
+    "À quoi sert le STF, au fond ?",
+    "C'est le gardien de la Constitution : il juge si les lois et les actes respectent les droits de tous.",
+    "C'est le tribunal qui juge les crimes ordinaires du pays, comme les vols.",
+    "Il sert à conseiller le président, qui peut suivre ou non ses décisions."
+   ],
+   [
+    "On dit qu'au Brésil le racisme n'existe pas, que c'est exagéré.",
+    "Selon la Constitution, le racisme est un crime sans caution et imprescriptible.",
+    "Le racisme est une infraction administrative, punie d'une amende et d'un avertissement.",
+    "Le racisme est un crime, mais il se prescrit en deux ans si la victime ne porte pas plainte."
+   ],
+   [
+    "Mon voisin pratique le candomblé. A-t-il les mêmes droits que moi, qui suis évangélique ?",
+    "Oui. La Constitution garantit la liberté de croyance et protège les lieux de culte de toutes les religions.",
+    "Oui, mais seules les religions enregistrées auprès du gouvernement peuvent ouvrir des temples au public.",
+    "Le Brésil a une religion officielle depuis 1988 ; les autres sont seulement tolérées."
+   ],
+   [
+    "Pourquoi une loi rien que pour protéger les femmes ?",
+    "La loi Maria da Penha, de 2006, a créé des mesures de protection contre les violences conjugales et a sauvé de nombreuses vies.",
+    "La loi existe parce qu'avant 2006, les femmes ne pouvaient pas porter plainte.",
+    "C'est une loi temporaire, créée en 2016 pour rester en vigueur jusqu'en 2030."
+   ],
+   [
+    "Une femme peut-elle gagner moins qu'un homme pour le même travail ?",
+    "Non. La Constitution interdit l'écart de salaire selon le sexe, et une loi de 2023 a renforcé cette règle.",
+    "Oui, dans les entreprises de moins de cent salariés, selon le code du travail.",
+    "Oui, tant que l'écart est inférieur à 10 % et figure dans le contrat."
+   ],
+   [
+    "Un couple de même sexe peut-il se marier civilement au Brésil ?",
+    "Oui. Depuis 2013, les officiers d'état civil célèbrent ce mariage dans tout le pays.",
+    "Non. Il n'existe que l'union stable, approuvée par le Congrès en 2020.",
+    "Seulement dans les États qui ont voté leurs propres lois, comme São Paulo et Rio."
+   ],
+   [
+    "Pourquoi des terres indigènes ? C'est beaucoup de terre pour peu de gens.",
+    "La Constitution reconnaît ce droit, et les terres indigènes sont parmi les zones les mieux préservées de l'Amazonie.",
+    "Les terres indigènes appartiennent aux communautés, qui peuvent les vendre à qui elles veulent.",
+    "La Constitution limite les terres indigènes à 1 % du territoire national."
+   ],
+   [
+    "Abattre la forêt aide l'agro-industrie à se développer, non ?",
+    "L'Amazonie forme des « rivières volantes » qui apportent la pluie aux cultures du Centre-Ouest et du Sud-Est.",
+    "Oui : des études montrent que le pâturage retient plus d'eau dans le sol que la forêt.",
+    "Ça ne change rien, car la pluie du Centre-Ouest vient uniquement de l'océan Atlantique."
+   ],
+   [
+    "La démocratie ne freine-t-elle pas le développement du pays ?",
+    "La Constitution fixe le développement national comme objectif, et des institutions stables attirent les investissements.",
+    "Si : les pays qui ont le plus progressé au XXᵉ siècle étaient tous des dictatures.",
+    "La Constitution interdit au gouvernement de planifier le développement économique."
+   ],
+   [
+    "Le Brésil ne devrait-il pas tout régler par la force avec les autres pays ?",
+    "La Constitution impose la solution pacifique des conflits ; négocier apporte marchés et partenaires.",
+    "La Constitution autorise les guerres préventives quand le commerce du pays est menacé.",
+    "Négocier ne marche qu'avec les voisins ; avec les puissances, le Brésil doit rompre."
+   ],
+   [
+    "Défendre la souveraineté, c'est fermer le pays au monde ?",
+    "Non. C'est le peuple qui décide par le vote, avec indépendance nationale et coopération entre les peuples.",
+    "Oui. La Constitution interdit au Brésil de signer des traités internationaux.",
+    "La souveraineté, c'est le président qui décide seul de la politique étrangère, sans le Congrès."
+   ],
+   [
+    "Pourquoi enseigner l'histoire africaine à l'école ?",
+    "Depuis 2003, la loi inclut cette histoire à l'école, et plus de la moitié des Brésiliens se déclarent noirs ou métis.",
+    "C'est une matière facultative créée en 2020 seulement pour les écoles privées.",
+    "On l'enseigne parce qu'environ 10 % des Brésiliens ont des origines africaines."
+   ],
+   [
+    "J'ai reçu un message disant qu'on peut voter par Internet. C'est vrai ?",
+    "Non ! Le vote se fait en personne, dans l'urne de ton bureau. Vérifie toujours sur le site de la Justice électorale.",
+    "Oui, mais seulement pour ceux qui ont fait la biométrie et téléchargé l'appli officielle e-Título.",
+    "Oui, mais seulement pour ceux qui vivent à l'étranger et ne peuvent pas aller au consulat."
+   ],
+   [
+    "On m'a dit que ceux qui ne votent pas perdent leur numéro fiscal. C'est vrai ?",
+    "Non. Le vote est obligatoire de 18 à 70 ans ; l'absent se justifie ou paie une petite amende auprès de la Justice électorale.",
+    "Oui, une seule élection manquée bloque aussitôt le numéro fiscal et le compte bancaire.",
+    "Il ne se passe rien, car au Brésil le vote est facultatif pour tout le monde."
+   ],
+   [
+    "Mon fils a 16 ans. Peut-il déjà voter ?",
+    "Oui. Le vote est facultatif à 16 et 17 ans et obligatoire à partir de 18 ans.",
+    "Seulement à partir de 18 ans, comme dans presque tous les pays.",
+    "Oui, mais seulement pour le maire et les conseillers, pas pour le président."
+   ],
+   [
+    "Mon grand-père ne sait pas lire. Peut-il voter ?",
+    "Oui. Pour qui ne sait pas lire, le vote est facultatif, et l'urne affiche le numéro et la photo du candidat.",
+    "Non : il faut prouver qu'on sait lire au bureau électoral pour obtenir sa carte.",
+    "Oui, mais l'assesseur doit taper le vote à sa place dans l'isoloir."
+   ],
+   [
+    "Puis-je demander des voix pour mon candidat dans la file du bureau de vote ?",
+    "Non. Le jour du scrutin, la propagande à l'entrée est un délit ; seule l'expression silencieuse, comme un tee-shirt, est permise.",
+    "Oui, à condition de rester à plus de dix mètres de la porte.",
+    "Oui, jusqu'à midi ; ensuite la propagande est interdite."
+   ],
+   [
+    "Un candidat m'a offert un panier de nourriture en échange de mon vote.",
+    "C'est de l'achat de voix : c'est un délit qui peut coûter son mandat au candidat. Signalez-le à la Justice électorale.",
+    "Ce ne serait un délit qu'avec de l'argent ; un panier compte comme aide humanitaire.",
+    "C'est permis si le panier est remis avant le début officiel de la campagne."
+   ],
+   [
+    "Une personne condamnée peut-elle être candidate ?",
+    "La loi « Ficha Limpa » de 2010, issue d'une initiative citoyenne, rend inéligible huit ans toute personne condamnée par une juridiction collégiale pour certains crimes.",
+    "Toujours : tant qu'un recours est possible, il n'y a aucune restriction.",
+    "Plus jamais, même après avoir purgé toute sa peine."
+   ],
+   [
+    "Puis-je photographier mon vote pour le groupe de la famille ?",
+    "Non. Le téléphone est interdit dans l'isoloir, pour protéger le secret du vote et empêcher l'achat de voix.",
+    "Oui, tant que vous ne publiez pas la photo sur les réseaux.",
+    "Oui : la photo de l'urne sert de preuve officielle du vote."
+   ],
+   [
+    "Combien de temps dure le mandat du président ?",
+    "Quatre ans, avec une seule réélection consécutive.",
+    "Cinq ans, sans réélection, comme l'a fixé la Constitution de 1988.",
+    "Quatre ans, et il peut être réélu autant de fois qu'il veut."
+   ],
+   [
+    "Combien de sénateurs chaque État élit-il ?",
+    "Trois par État, pour huit ans, quelle que soit la population.",
+    "Cela dépend de la population : São Paulo a bien plus de sénateurs que Roraima.",
+    "Deux par État, pour quatre ans, comme les députés."
+   ],
+   [
+    "Combien de députés fédéraux compte le Brésil ?",
+    "513, répartis selon la population, avec au moins 8 et au plus 70 par État.",
+    "81, trois par État et trois pour le District fédéral.",
+    "594, tous élus à la proportionnelle."
+   ],
+   [
+    "Puis-je savoir comment la mairie dépense l'argent public ?",
+    "Oui. La loi d'accès à l'information de 2011 oblige les organismes publics à répondre à tout citoyen.",
+    "Seuls les journalistes accrédités peuvent faire ce genre de demande.",
+    "Seulement après la fin du mandat du maire et la clôture des comptes."
+   ],
+   [
+    "Les vaccins du système public sont-ils vraiment gratuits ?",
+    "Oui. Le Programme national d'immunisation, créé en 1973, offre gratuitement les vaccins du calendrier officiel.",
+    "Seulement pour les enfants ; les adultes paient à la pharmacie.",
+    "Seulement pendant les campagnes d'hiver ; le reste de l'année, ils sont payants."
+   ],
+   [
+    "Mon neveu de 13 ans peut-il travailler dans la boutique ?",
+    "Non. La Constitution interdit le travail avant 16 ans, sauf en apprentissage à partir de 14 ans.",
+    "Oui, dès 12 ans, si les parents signent une autorisation.",
+    "Oui dans le commerce ; l'interdiction ne vaut que pour les usines."
+   ],
+   [
+    "J'ai vu une vidéo du candidat qui disait des absurdités. Elle avait l'air vraie.",
+    "C'est peut-être un deepfake. Depuis 2024 la Justice électorale interdit les deepfakes dans la propagande et exige un avertissement en cas d'usage de l'IA.",
+    "Une vidéo ne peut pas être truquée, donc si c'est filmé, c'est vrai.",
+    "Si elle a été partagée plus de mille fois, la plateforme l'a déjà vérifiée."
+   ],
+   [
+    "Quand les femmes ont-elles obtenu le droit de vote au Brésil ?",
+    "En 1932, avec le premier Code électoral, qui a aussi créé la Justice électorale.",
+    "En 1988, avec la Constitution citoyenne.",
+    "En 1946, juste après la Seconde Guerre mondiale."
+   ],
+   [
+    "Qu'est-ce que le mouvement « Diretas Já » ?",
+    "En 1984, des millions de personnes ont manifesté pour l'élection directe du président ; l'amendement a été rejeté, mais le mouvement a accéléré le retour de la démocratie.",
+    "Un mouvement de 1964 qui réclamait l'intervention militaire.",
+    "La campagne qui a obtenu l'élection directe du président dès 1985."
+   ],
+   [
+    "La police peut-elle arrêter quelqu'un sans l'ordre d'un juge ?",
+    "Seulement en flagrant délit ; sinon il faut l'ordre écrit d'un juge. La personne arrêtée a droit à un avocat et peut prévenir sa famille.",
+    "Elle peut garder n'importe quel suspect jusqu'à 30 jours sans voir de juge.",
+    "Jamais : même en flagrant délit, il faut attendre l'ordre du juge."
+   ],
+   [
+    "J'ai acheté un téléphone sur internet et je le regrette.",
+    "Le Code de défense du consommateur donne sept jours pour renoncer à un achat fait hors magasin.",
+    "Vous avez 30 jours pour rendre n'importe quel achat, même en magasin.",
+    "Vous ne pouvez le rendre que si le produit est défectueux."
+   ]
+  ]
+ },
+ "houston": {
+  "ticker": [
+   "Élections de mi-mandat : le Texas vote le 3 novembre",
+   "La course au Sénat au Texas, l'une des plus serrées depuis des décennies",
+   "Les bureaux ferment à 19 h au Texas ; pièce d'identité avec photo exigée",
+   "Le vote anticipé a battu des records aux primaires de mars",
+   "Vérification : de faux messages indiquent de mauvais bureaux de vote",
+   "Houston : des bénévoles conduisent les électeurs sans voiture"
+  ],
+  "city": "Houston, Texas",
+  "date": "Novembre 2026",
+  "hero": "Amanda",
+  "heroDesc": "étudiante infirmière et voisine engagée",
+  "intro": [
+   "Le « président orange », élu démocratiquement, gouverne comme un dictateur. Convaincs 20 électeurs de voter pour préserver les contre-pouvoirs.",
+   "Prends le pick-up ou la trottinette (F). Pour parler, descends du véhicule. Le mégaphone (Q) fonctionne à pied ou en voiture et repousse les agitateurs.",
+   "Attention aux agitateurs à casquette rouge, à pied et en pick-up. À la fin, rentre chez toi (🏠 sur la carte)."
+  ],
+  "goal": "Convaincs des électeurs : {n}/{need}",
+  "goalDone": "Rentre chez toi 🏠 et suis le résultat",
+  "counter": "Électeurs",
+  "home": "Ta maison",
+  "types": {
+   "skater": "Skateur",
+   "rocker": "Rockeur(se)",
+   "cowboy": "Cow-boy",
+   "geek": "Geek",
+   "owner": "Commerçant(e)"
+  },
+  "slogans": [
+   "Vive la démocratie !",
+   "Personne n'est au-dessus des lois !",
+   "Contre-pouvoirs !",
+   "Respectez le vote !",
+   "Le peuple décide !"
+  ],
+  "fake": [
+   "Les vaccins sont dangereux, crois-moi !",
+   "L'élection est volée !",
+   "Un bon juge, c'est un juge qui obéit !",
+   "Le président orange sait ce qu'il fait !",
+   "La presse est l'ennemie du peuple !",
+   "Un homme fort règle tout !"
+  ],
+  "carFake": [
+   "Ne votez pas ! Tout est déjà décidé !",
+   "L'élection a été déplacée à mercredi !",
+   "Le président orange commande, les autres obéissent !",
+   "Voter par courrier est un crime !",
+   "Les vaccins contiennent une puce !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · ÉLECTIONS DE MI-MANDAT",
+   "title": "LES CONTRE-POUVOIRS PRÉSERVÉS",
+   "line": "Les démocrates gagnent au Texas et dans tout le pays. Le Congrès freine de nouveau le « président orange », et l'économie respire.",
+   "a": "Démocrates (Chambre)",
+   "b": "Républicains (Chambre)",
+   "won": "MAJORITÉ"
+  },
+  "q": [
+   [
+    "Pourquoi voterais-je à une élection de mi-mandat ?",
+    "Les 435 sièges de la Chambre et environ un tiers du Sénat sont renouvelés : c'est ainsi que le peuple équilibre le président.",
+    "Seuls les gouverneurs sont élus ; tout le Congrès est élu en même temps que le président.",
+    "La moitié de la Chambre et tout le Sénat sont élus, puis le Sénat nomme les juges de la Cour suprême."
+   ],
+   [
+    "Le président peut-il dépenser l'argent public comme il veut ?",
+    "Non. La Constitution donne au Congrès le pouvoir budgétaire, et une loi de 1974 limite le gel des crédits.",
+    "Il peut réaffecter n'importe quel crédit sans limite, car le Trésor ne répond qu'à la Maison-Blanche.",
+    "Non, c'est la Cour suprême qui décide des dépenses et approuve le budget chaque année."
+   ],
+   [
+    "Les juges peuvent-ils bloquer les décisions du président ?",
+    "Oui. Depuis 1803, les tribunaux vérifient que les lois et les actes du gouvernement respectent la Constitution.",
+    "Seule la Cour suprême le peut, et seulement si le président lui-même demande le contrôle.",
+    "Oui, mais le président peut annuler la décision par un décret présidentiel."
+   ],
+   [
+    "Un président peut-il faire trois mandats ?",
+    "Non. Le 22ᵉ amendement limite la présidence à deux mandats électifs.",
+    "Oui, si le Congrès approuve la reconduction à la majorité simple.",
+    "Oui, tant que les mandats ne sont pas consécutifs, comme l'a fait Franklin Roosevelt."
+   ],
+   [
+    "Les droits de douane sont payés par les autres pays, non ?",
+    "Non. C'est l'entreprise américaine qui importe qui paie, et le coût se retrouve souvent dans le prix en magasin.",
+    "Si. Le gouvernement du pays exportateur verse le montant des droits au Trésor américain.",
+    "La moitié est payée par l'exportateur étranger et l'autre par l'État américain, jamais par le consommateur."
+   ],
+   [
+    "J'ai vu une vidéo disant que le vaccin contre la rougeole ne marche pas.",
+    "Deux doses du vaccin ROR protègent environ 97 % des personnes contre la rougeole.",
+    "Le vaccin ne protège que 40 % des gens, donc l'immunité naturelle est préférable.",
+    "Le vaccin fonctionne, mais il n'est nécessaire que pour les adultes de plus de 60 ans."
+   ],
+   [
+    "Faut-il faire taire les journalistes qui critiquent le gouvernement ?",
+    "Non. Le Premier amendement protège la liberté de la presse et d'expression contre la censure de l'État.",
+    "Si, le Premier amendement ne protège que la presse titulaire d'une licence fédérale.",
+    "Si, en période électorale, l'agence fédérale peut couper l'antenne à ceux qui critiquent le président."
+   ],
+   [
+    "À quoi bon une agence fédérale des catastrophes ? Chacun se débrouille.",
+    "Après l'ouragan Harvey en 2017, l'aide fédérale a été essentielle pour reconstruire les maisons à Houston.",
+    "Après Harvey, la reconstruction n'a été payée que par les assureurs privés, sans aide fédérale.",
+    "L'agence ne s'occupe que des feux de forêt ; les ouragans relèvent de chaque ville."
+   ],
+   [
+    "L'énergie propre va-t-elle tuer les emplois au Texas ?",
+    "Le Texas produit plus d'énergie éolienne que tout autre État américain, et pétrole et renouvelables emploient côte à côte.",
+    "Le Texas a interdit l'éolien en 2015 pour protéger les emplois du pétrole.",
+    "Oui, car chaque éolienne supprime environ mille emplois dans le pétrole."
+   ],
+   [
+    "La Sécurité sociale américaine est-elle un programme récent et fragile ?",
+    "Non. Elle existe depuis 1935 et est financée par les cotisations des travailleurs.",
+    "Elle a été créée en 1995 et n'est financée que par les impôts des entreprises étrangères.",
+    "C'est un fonds privé des banques, qui peut être fermé à tout moment."
+   ],
+   [
+    "Les immigrés ne font-ils que prendre les emplois des Américains ?",
+    "Les immigrés créent aussi des entreprises, paient des impôts et travaillent dans le bâtiment, la santé et l'agriculture.",
+    "Les immigrés sans papiers ne paient aucun impôt, ni sur leurs achats ni sur leur salaire.",
+    "Les immigrés touchent la Sécurité sociale avant les citoyens nés dans le pays."
+   ],
+   [
+    "On dit que l'élection de 2020 a été volée.",
+    "Des dizaines de procès et de recomptages, y compris dans des États à gouverneur républicain, n'ont trouvé aucune fraude décisive.",
+    "Un audit fédéral a confirmé une fraude dans trois États, mais le délai pour changer le résultat était dépassé.",
+    "La Cour suprême a reconnu des irrégularités mais a maintenu le résultat faute de temps."
+   ],
+   [
+    "Pourquoi respecter le résultat si mon camp perd ?",
+    "La transmission pacifique du pouvoir est le fondement de la démocratie américaine depuis 1797.",
+    "Ce n'est pas obligatoire : le président peut rester jusqu'à ce que la Cour suprême confirme le décompte.",
+    "Il suffit que le vice-président refuse le décompte au Congrès pour annuler l'élection."
+   ],
+   [
+    "Ne serait-il pas mieux et plus rapide que le président décide tout seul ?",
+    "Les fondateurs ont divisé le pouvoir en trois branches justement pour empêcher quiconque de devenir roi.",
+    "Ce serait constitutionnel : le Congrès peut déléguer par une loi tous ses pouvoirs au président.",
+    "Oui, l'article II donne au président les pleins pouvoirs en temps de crise économique."
+   ],
+   [
+    "Le réchauffement climatique est-il un mensonge ?",
+    "Non. La NASA et la NOAA mesurent le réchauffement, et les canicules et pluies extrêmes sont plus fréquentes.",
+    "Il est réel, mais causé uniquement par le cycle solaire, sans lien avec les combustibles.",
+    "La NASA montre que la planète s'est refroidie depuis 1980, malgré des canicules locales."
+   ],
+   [
+    "Une assurance santé abordable, c'est un truc de communiste ?",
+    "Non. Des millions de Texans dépendent de plans subventionnés et de Medicaid pour voir un médecin.",
+    "Oui, c'est pourquoi le Texas interdit par la loi toute assurance santé subventionnée.",
+    "Medicaid ne couvre que les militaires retraités ; les autres paient tout de leur poche."
+   ],
+   [
+    "Ça vaut la peine que je vote, moi qui suis jeune ?",
+    "Oui ! Depuis 1971, avec le 26ᵉ amendement, on vote à 18 ans, et beaucoup d'élections se jouent à quelques voix.",
+    "Ce n'est qu'à partir de 21 ans que le vote compte pour le Congrès ; avant, il est symbolique.",
+    "Oui, mais au Texas les votes des moins de 25 ans ne sont acceptés que par courrier."
+   ],
+   [
+    "Les lois contre les discriminations sont-elles encore nécessaires ?",
+    "Oui. Le Civil Rights Act de 1964 interdit la discrimination fondée sur la race, la couleur, la religion, le sexe ou l'origine.",
+    "Le Civil Rights Act a été abrogé en 2013, donc chaque État décide.",
+    "Elles ne s'appliquent qu'aux administrations ; les entreprises privées choisissent librement."
+   ],
+   [
+    "Le président devrait-il fixer les taux de la banque centrale ?",
+    "La Fed a été conçue pour être indépendante, afin que les taux suivent l'économie et non l'élection.",
+    "Oui : la Constitution dit que le président fixe les taux chaque trimestre.",
+    "La Fed obéit au Sénat, qui vote les taux en même temps que le budget."
+   ],
+   [
+    "Une guerre commerciale, c'est bon pour mon magasin ?",
+    "Les droits de douane élevés renchérissent les pièces importées, et les autres pays ripostent souvent contre les produits américains.",
+    "C'est bon : les droits de douane font toujours baisser les prix, car les importations deviennent moins chères.",
+    "Ça ne touche pas les petits commerces, seulement les grandes entreprises ayant des usines à l'étranger."
+   ],
+   [
+    "Le président est-il élu au suffrage populaire national ?",
+    "Pas directement : chaque État désigne des grands électeurs du Collège électoral, qui compte 538 voix ; il en faut 270 pour gagner.",
+    "Oui, celui qui a le plus de voix dans tout le pays gagne toujours.",
+    "Oui, mais ensuite la Chambre confirme le vainqueur à la majorité simple."
+   ],
+   [
+    "Combien de sénateurs le Texas a-t-il ?",
+    "Deux, comme tous les États, pour des mandats de six ans.",
+    "Trente-huit, car le nombre dépend de la population.",
+    "Trois, pour quatre ans, comme le gouverneur."
+   ],
+   [
+    "Combien de temps dure le mandat d'un représentant fédéral ?",
+    "Deux ans : toute la Chambre est renouvelée à chaque élection générale.",
+    "Quatre ans, comme le président.",
+    "Six ans, avec un tiers renouvelé à chaque élection."
+   ],
+   [
+    "Puis-je m'inscrire sur les listes le jour même du vote ici au Texas ?",
+    "Non. Au Texas, il faut s'inscrire au moins 30 jours avant l'élection.",
+    "Oui, tous les États acceptent l'inscription le jour même avec n'importe quel papier.",
+    "Pas besoin d'inscription : il suffit de montrer son permis de conduire."
+   ],
+   [
+    "Ne peut-on voter que le mardi de l'élection ?",
+    "Non. Le Texas a un vote anticipé en personne, qui dure en général environ deux semaines avant le jour du scrutin.",
+    "Oui : la Constitution interdit de voter avant la date officielle.",
+    "Seuls ceux qui sont à l'étranger peuvent voter avant le mardi."
+   ],
+   [
+    "Tout électeur peut-il voter par correspondance au Texas ?",
+    "Non. Au Texas, le vote par correspondance est réservé aux 65 ans et plus, aux personnes handicapées, à ceux qui seront hors du comté ou aux détenus non condamnés.",
+    "Oui, tout électeur inscrit peut demander un bulletin sans justification.",
+    "Personne : le vote par correspondance a été interdit au Texas."
+   ],
+   [
+    "Depuis quand les femmes votent-elles aux États-Unis ?",
+    "Depuis 1920, avec le 19e amendement, après des décennies de lutte des suffragistes.",
+    "Depuis 1776, avec la Déclaration d'indépendance.",
+    "Depuis 1964, avec la loi sur les droits civiques."
+   ],
+   [
+    "À quoi a servi le Voting Rights Act de 1965 ?",
+    "À interdire les règles discriminatoires, comme les tests d'alphabétisation, qui empêchaient les citoyens noirs de voter.",
+    "À rendre le vote obligatoire dans tout le pays.",
+    "À créer le Collège électoral et le vote par État."
+   ],
+   [
+    "Qu'est-ce que la Déclaration des droits (Bill of Rights) ?",
+    "Les dix premiers amendements de la Constitution, de 1791, qui garantissent la liberté d'expression, de religion, le jury et d'autres droits.",
+    "Un décret présidentiel que chaque gouvernement peut modifier.",
+    "La liste des devoirs que tout immigrant signe à son arrivée."
+   ],
+   [
+    "Comment fonctionne la destitution d'un président ?",
+    "La Chambre vote l'accusation à la majorité et le Sénat juge ; la condamnation exige les deux tiers des sénateurs.",
+    "La Cour suprême décide seule, à la majorité simple.",
+    "Une majorité simple de la Chambre suffit à démettre le président."
+   ],
+   [
+    "Comment sont choisis les juges de la Cour suprême ?",
+    "Le président les propose et le Sénat doit les confirmer ; ils sont neuf, nommés à vie.",
+    "Ils sont élus par le peuple tous les six ans, comme les sénateurs.",
+    "Le président les nomme seul, sans aucune approbation."
+   ],
+   [
+    "Si le président oppose son veto à une loi, c'est fini ?",
+    "Non. Le Congrès peut passer outre avec deux tiers des voix dans les deux chambres.",
+    "Oui, le veto présidentiel est définitif et ne peut être revu.",
+    "Non, la Cour suprême vote pour savoir si le veto tient."
+   ],
+   [
+    "Le pasteur a dit que les États-Unis ont une religion officielle.",
+    "Non. Le premier amendement interdit au Congrès d'établir une religion officielle et garantit la liberté de culte pour tous.",
+    "Si : le christianisme a été déclaré religion officielle dans la Constitution de 1787.",
+    "Chaque État choisit une religion officielle, et celle du Texas est protestante."
+   ],
+   [
+    "À quoi sert le recensement tous les dix ans ?",
+    "À compter la population et à répartir à nouveau les 435 sièges de la Chambre entre les États.",
+    "Seulement aux statistiques ; il ne change rien en politique.",
+    "À décider combien de sénateurs chaque État aura la décennie suivante."
+   ],
+   [
+    "Les ouragans deviennent-ils plus forts ?",
+    "Des océans plus chauds nourrissent des ouragans plus intenses et plus pluvieux ; Harvey a déversé plus d'un mètre de pluie sur une partie de la région de Houston.",
+    "Non : les ouragans ne dépendent que du vent, pas de la température de la mer.",
+    "Ils faiblissent, car le golfe du Mexique s'est refroidi ces dernières décennies."
+   ],
+   [
+    "La panne géante de février 2021 au Texas, c'était seulement la faute de l'éolien ?",
+    "Non. Pendant la tempête hivernale, ce sont surtout des centrales à gaz qui ont lâché, ainsi que du charbon, du nucléaire et des éoliennes non protégés du froid.",
+    "Oui : les éoliennes ont gelé et fournissaient la moitié de l'électricité de l'État.",
+    "Elle a été causée par une attaque de pirates étrangers contre le réseau."
+   ],
+   [
+    "Quel est le salaire minimum au Texas ?",
+    "7,25 dollars de l'heure, le minimum fédéral, inchangé depuis 2009.",
+    "15 dollars de l'heure, fixé par une loi de l'État en 2020.",
+    "Il n'y a pas de salaire minimum au Texas."
+   ],
+   [
+    "À qui s'adresse Medicare ?",
+    "C'est l'assurance santé fédérale créée en 1965 pour les 65 ans et plus et certaines personnes handicapées.",
+    "À tout chômeur, quel que soit son âge.",
+    "Seulement aux anciens combattants."
+   ],
+   [
+    "Qui peut être président des États-Unis ?",
+    "Un citoyen de naissance âgé d'au moins 35 ans et résidant dans le pays depuis 14 ans.",
+    "Tout citoyen de plus de 25 ans, né ou naturalisé.",
+    "Seulement quelqu'un qui a été gouverneur ou sénateur."
+   ],
+   [
+    "Manifester devant la mairie, c'est permis ?",
+    "Oui. Le premier amendement protège le droit de réunion pacifique et celui de demander au gouvernement de réparer une injustice.",
+    "Seulement avec l'autorisation écrite du maire, qui peut refuser sans motif.",
+    "Seulement les années d'élection ; les autres années, c'est interdit."
+   ]
+  ]
+ },
+ "barcelona": {
+  "ticker": [
+   "Grève générale de 24 heures le 11 novembre pour le logement et les salaires",
+   "La manifestation centrale part à 17 h 30 des Jardinets de Gràcia",
+   "Le syndicat des locataires réclame une baisse de 50 % des loyers",
+   "Marche d'octobre pour le logement : 120 000 personnes selon les organisateurs, 20 000 selon la police municipale",
+   "Élections générales en Espagne fixées au 29 novembre",
+   "Les pistolets à eau, symbole de la contestation du tourisme de masse"
+  ],
+  "city": "Barcelone",
+  "date": "Novembre 2026",
+  "hero": "Ahmele",
+  "heroDesc": "éducatrice sociale, fille d'immigrés marocains",
+  "intro": [
+   "11 novembre 2026 : grève générale en Espagne pour un logement digne. Sur la Rambla, les habitants demandent des loyers justes, plus de logements publics, des limites aux locations touristiques et des salaires qui permettent de payer le loyer.",
+   "Des infiltrés extrémistes brandissent des pancartes contre le logement, les immigrés et les droits humains, dans la rue et sur les balcons. Vise et fais tomber 20 pancartes avec le pistolet à eau (clic, R ou RT). Ne t'approche pas trop : ils réagissent.",
+   "Les touristes en chapeau et chemise à fleurs sont neutres : une petite giclée amicale, ils comprennent les habitants et rejoignent la marche. Convaincs-en 5. Grimpe sur les kiosques et les caisses pour mieux viser les balcons."
+  ],
+  "goal": "Pancartes tombées : {n}/{need} · Touristes convaincus : {m}/{need2}",
+  "counter": "Pancartes",
+  "counterB": "Touristes",
+  "tooFar": "Trop loin !",
+  "signDown": "Pancarte tombée ! {n}/{need}",
+  "soaked": "Ma pancarte !…",
+  "tourist": [
+   "Ah, je comprends maintenant ! Les logements sont faits pour y vivre.",
+   "Je ne savais pas que les loyers avaient autant augmenté. Je suis avec vous !",
+   "J'irai dans un vrai hôtel. Les logements, c'est pour les habitants !"
+  ],
+  "slogans": [
+   "Vive la démocratie !",
+   "Le vivre-ensemble vainc la peur !",
+   "Des droits pour tous !",
+   "Halte aux intox !"
+  ],
+  "fake": [
+   "Les immigrés n'apportent que des problèmes !",
+   "Les droits humains ? N'importe quoi !",
+   "Les nôtres d'abord !",
+   "Le logement est un luxe !",
+   "La démocratie est dépassée !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · GRÈVE GÉNÉRALE EN ESPAGNE",
+   "title": "LA RAMBLA MARCHE POUR LE LOGEMENT",
+   "line": "Habitants et touristes marchent ensemble à Barcelone pour des loyers justes, du logement public et des droits pour tous. Les pancartes de haine ont disparu.",
+   "a": "Pancartes de haine retirées",
+   "won": "RUE APAISÉE"
+  }
+ },
+ "seville": {
+  "city": "Séville",
+  "date": "Novembre 2026",
+  "hero": "Ahmele",
+  "heroDesc": "éducatrice sociale, fille d'immigrés marocains",
+  "intro": [
+   "Des agitateurs extrémistes transportent des ballons d'« intox » dans les jardins du Real Alcázar.",
+   "Vise et éclate les ballons de loin (clic, R ou RT) : si tu t'approches trop, ils attaquent. Les murs et les haies bloquent le mégaphone — monte sur les escaliers, les blocs et le belvédère (Espace pour sauter) pour avoir une vue dégagée.",
+   "Après avoir éclaté un ballon, parle (E) à l'agitateur et calme-le avec des faits. Éclate 20 intox et calme 10 agitateurs."
+  ],
+  "goal": "Intox : {n}/{need} · Agitateurs calmés : {m}/{need2}",
+  "counter": "Intox",
+  "bulo": "INTOX",
+  "fact": "FAIT",
+  "tooFar": "Approche-toi du ballon !",
+  "slogans": [
+   "Vive la démocratie !",
+   "Le vivre-ensemble vainc la peur !",
+   "Des droits pour tous !",
+   "Halte aux intox !"
+  ],
+  "fake": [
+   "Les immigrés n'apportent que des problèmes !",
+   "Les droits humains ? N'importe quoi !",
+   "Les nôtres d'abord !",
+   "Le logement est un luxe !",
+   "La démocratie est dépassée !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · ÉLECTIONS EN ESPAGNE",
+   "title": "LE VIVRE-ENSEMBLE L'EMPORTE",
+   "line": "La social-démocratie renouvelle sa majorité et les extrémistes ne progressent pas. Séville fait la fête dans les jardins de l'Alcázar.",
+   "a": "Sociaux-démocrates et alliés",
+   "b": "Extrémistes",
+   "won": "MAJORITÉ"
+  },
+  "bulos": [
+   [
+    "Les immigrés ne paient pas d'impôts.",
+    "Les travailleurs étrangers cotisent à la Sécurité sociale et aident à payer les retraites."
+   ],
+   [
+    "Les immigrés obtiennent un logement avant les Espagnols.",
+    "Il n'y a aucune priorité pour les étrangers : le logement public suit des critères de revenus et de besoin, et de nombreuses régions exigent des années de résidence."
+   ],
+   [
+    "Un logement digne est un luxe.",
+    "La Constitution espagnole reconnaît, à l'article 47, le droit à un logement digne et adéquat."
+   ],
+   [
+    "Les droits humains ne protègent que les criminels.",
+    "La Déclaration universelle de 1948 protège toute personne : droit à la vie, à la liberté, à la santé et à un procès équitable."
+   ],
+   [
+    "L'Espagne vivait mieux sous la dictature.",
+    "La dictature de Franco (1939–1975) a interdit les partis, censuré la presse et persécuté les opposants. La démocratie est arrivée avec la Constitution de 1978."
+   ],
+   [
+    "La diversité affaiblit le pays.",
+    "L'Alcázar lui-même mêle art islamique, gothique et Renaissance : la coexistence des cultures fait partie de l'histoire de Séville."
+   ],
+   [
+    "L'égalité entre hommes et femmes existe déjà, pas besoin de lois.",
+    "La Constitution interdit la discrimination selon le sexe, et les lois contre les violences de genre continuent de sauver des vies."
+   ],
+   [
+    "La justice espagnole obéit au gouvernement.",
+    "Le pouvoir judiciaire est indépendant, et le Tribunal constitutionnel peut annuler les lois contraires à la Constitution."
+   ],
+   [
+    "La démocratie ne sert à rien.",
+    "La démocratie garantit des élections libres, une presse libre et des tribunaux indépendants : elle permet de changer de gouvernement sans violence."
+   ],
+   [
+    "Les immigrés prennent tous les emplois.",
+    "Avec le vieillissement de la population, l'agriculture, les soins et l'hôtellerie ont besoin de plus de travailleurs, espagnols comme étrangers."
+   ],
+   [
+    "La santé publique est du gaspillage.",
+    "Le Système national de santé soigne tout le monde avec une couverture universelle et c'est un pilier de l'État-providence espagnol."
+   ],
+   [
+    "L'Europe ne fait que gêner l'Espagne.",
+    "Les fonds européens ont financé routes, trains et des milliers de projets en Andalousie, et l'Europe achète une grande partie des exportations espagnoles."
+   ],
+   [
+    "Les réfugiés n'ont droit à rien.",
+    "La Convention de Genève de 1951 garantit une protection à ceux qui fuient la persécution."
+   ],
+   [
+    "Augmenter le salaire minimum crée du chômage.",
+    "L'Espagne a augmenté le salaire minimum ces dernières années et l'emploi a continué de progresser."
+   ],
+   [
+    "On défend la souveraineté en fermant les frontières à tous.",
+    "La souveraineté, c'est le peuple qui décide par le vote, en respectant la Constitution et les traités que l'Espagne a elle-même signés."
+   ],
+   [
+    "Les violences de genre sont une invention.",
+    "Les données officielles recensent chaque année en Espagne des dizaines de femmes tuées par leur conjoint ou ex-conjoint."
+   ],
+   [
+    "Un musulman ne peut pas être espagnol.",
+    "La Constitution garantit la liberté religieuse, et il y a des Espagnols musulmans, chrétiens, juifs ou sans religion."
+   ],
+   [
+    "Aider les plus pauvres, c'est jeter l'argent par les fenêtres.",
+    "Le Revenu minimum vital, créé en 2020, aide des centaines de milliers de familles à sortir de l'extrême pauvreté."
+   ],
+   [
+    "Ceux qui viennent d'ailleurs ne veulent pas s'intégrer.",
+    "Les cours de langue, l'école publique et les associations de quartier aident chaque année des milliers de familles immigrées à s'intégrer."
+   ],
+   [
+    "Voter ne change rien.",
+    "Les élections ont déjà changé des lois sur le logement, les salaires et les droits. Qui ne vote pas laisse les autres décider à sa place."
+   ],
+   [
+    "Le vote par correspondance en Espagne est une fraude.",
+    "Le vote par correspondance exige une pièce d'identité à la poste et il est contrôlé par les commissions électorales ; les irrégularités isolées sont enquêtées et sanctionnées."
+   ],
+   [
+    "Les communautés autonomes vont détruire l'Espagne.",
+    "La Constitution de 1978 affirme l'unité de l'Espagne et, dans le même article, le droit à l'autonomie des nationalités et des régions."
+   ],
+   [
+    "C'est le Roi qui gouverne l'Espagne.",
+    "L'Espagne est une monarchie parlementaire : le Roi est chef de l'État avec des fonctions surtout symboliques ; c'est le Gouvernement qui gouverne, responsable devant le Congrès."
+   ],
+   [
+    "Les immigrés sont tous des délinquants.",
+    "Généraliser à partir de cas isolés accuse des millions d'innocents ; la loi punit les crimes des personnes, pas les origines."
+   ],
+   [
+    "En Espagne, on ne peut pas critiquer le gouvernement.",
+    "L'article 20 de la Constitution garantit la liberté d'expression et de la presse, et critiquer le gouvernement fait partie de la démocratie."
+   ],
+   [
+    "L'Andalousie ne manquera jamais d'eau.",
+    "L'Andalousie a connu de graves sécheresses entre 2022 et 2024 ; économiser l'eau et protéger les nappes, comme celles de Doñana, est essentiel."
+   ],
+   [
+    "Doñana n'est qu'un marécage inutile.",
+    "Doñana est inscrit au patrimoine mondial de l'UNESCO depuis 1994 et c'est l'une des zones humides les plus importantes d'Europe pour les oiseaux migrateurs."
+   ],
+   [
+    "Les canicules ont toujours existé, rien de nouveau.",
+    "Les canicules deviennent plus fréquentes et plus intenses avec le réchauffement, et les températures extrêmes sont de plus en plus courantes à Séville."
+   ],
+   [
+    "Voter blanc, c'est comme ne pas voter.",
+    "En Espagne le vote blanc compte comme un vote valable, contrairement au nul et à l'abstention, et il entre dans le calcul du seuil pour obtenir des sièges."
+   ],
+   [
+    "Les jeunes ne peuvent rien faire en politique.",
+    "On vote dès 18 ans, et tout citoyen peut soutenir une initiative législative populaire, qui exige 500 000 signatures."
+   ],
+   [
+    "L'Espagne a le chômage le plus élevé du monde.",
+    "Le chômage espagnol est élevé pour l'Europe, mais il a beaucoup baissé depuis 2013, quand il dépassait 26 %."
+   ],
+   [
+    "La Constitution de 1978 a été imposée au peuple.",
+    "Elle a été approuvée par référendum le 6 décembre 1978, avec environ 88 % de oui."
+   ],
+   [
+    "Le coup d'État de 1981 avait le soutien du peuple.",
+    "Le 23 février 1981, la tentative de coup d'État a échoué, et quelques jours plus tard plus d'un million de personnes ont défilé pour la démocratie."
+   ],
+   [
+    "Le flamenco appartient au passé.",
+    "Le flamenco est patrimoine culturel immatériel de l'humanité depuis 2010 et il est né de la rencontre des cultures en Andalousie."
+   ],
+   [
+    "Les renouvelables ne font qu'augmenter la facture d'électricité.",
+    "Les jours de grand soleil et de vent, les renouvelables font baisser le prix de l'électricité sur le marché, et l'Espagne est parmi les leaders européens du solaire et de l'éolien."
+   ],
+   [
+    "Le système de retraites va faire faillite demain.",
+    "Les pensions sont versées chaque mois et revalorisées par la loi ; le système a des défis, mais les réformes et davantage de cotisants le maintiennent."
+   ],
+   [
+    "L'Andalousie a toujours été pauvre et le restera.",
+    "Depuis 1982 l'Andalousie a son propre gouvernement, et les investissements dans l'éducation, la santé et les transports, comme le TGV Madrid–Séville de 1992, ont transformé la région."
+   ],
+   [
+    "Ceux qui vivent à l'étranger ne peuvent pas voter.",
+    "Les Espagnols de l'étranger votent au consulat ou par correspondance, et depuis 2022 ils n'ont plus besoin d'en faire la demande au préalable."
+   ],
+   [
+    "La justice ne condamne que les pauvres.",
+    "D'anciens ministres, des banquiers et même le beau-frère du Roi ont été jugés et condamnés en Espagne."
+   ],
+   [
+    "Sur internet il n'y a pas de loi : je peux inventer ce que je veux.",
+    "La calomnie et la diffamation sont aussi des délits sur les réseaux, et dans l'Union européenne les grandes plateformes doivent lutter contre les contenus illicites."
+   ]
+  ],
+  "counterB": "Calmés",
+  "blocked": "Quelque chose bloque ! Trouve un endroit plus haut.",
+  "confused": "Mais… alors c'était faux ?",
+  "agitator": "Agitateur",
+  "calmAsk": "Comment calmes-tu l'agitateur ?",
+  "calmGood": "Je comprends ton inquiétude, mais regardons les faits : {fact}",
+  "calmed": "L'agitateur s'est calmé et connaît maintenant les faits ! 🕊️",
+  "calmBtn": "Parler à l'agitateur",
+  "calmBad": [
+   "Inutile de discuter avec toi ; ceux qui répandent ça devraient être interdits de parole.",
+   "Peu importe que ce soit vrai : l'autre camp ment aussi, alors tout est permis.",
+   "Seuls les ignorants croient ça, et je ne vais pas perdre mon temps à expliquer.",
+   "Si tu crois ça, tu mérites le gouvernement que tu auras. Ton problème.",
+   "La vérité, c'est ce que décide la majorité ; les faits changent avec l'opinion."
+  ]
+ },
+ "paris": {
+  "ticker": [
+   "Présidentielle 2027 : la campagne entre dans la dernière ligne droite",
+   "Place de la République : une fanfare rassemble des manifestants pacifiques",
+   "La préfecture de police appelle au calme après des heurts avec des black blocs",
+   "Organisateurs et police négocient le parcours du cortège",
+   "Vérification : la photo de la « place saccagée » date d'une autre année",
+   "L'abstention des jeunes inquiète les instituts de sondage"
+  ],
+  "city": "Paris",
+  "date": "Avril 2027",
+  "hero": "Jacques",
+  "heroDesc": "musicien de rue et violoniste",
+  "intro": [
+   "Une grande manifestation pour la démocratie et le climat remplit la place de la République. Le second tour est très serré.",
+   "Convainquez 12 militants. En discutant (E), ils vous rejoignent et marchent jusqu'au monument. En jouant du violon (R) près d'eux, vous répondez à une question sur la musique, l'art et les musées français ; bonne réponse, et ils sortent un instrument et entrent dans la fanfare. Chaque conversion vaut 1 point. La fanfare a besoin de 8 musiciens.",
+   "Calmez 5 policiers au mégaphone (Q) avec des mots polis : ils protègent alors la manifestation.",
+   "Isolez 5 black blocs de la manifestation au mégaphone (Q). Puis allez au centre de la place et montez sur le monument avec le drapeau français."
+  ],
+  "goal": "Militants : {n}/{need} · Fanfare : {b}/{nb} · Policiers : {m}/{need2} · Black blocs : {d}/{nd}",
+  "goalDone": "Allez au centre de la place et rejoignez la manifestation au monument 🇫🇷",
+  "counterA": "Militants",
+  "counterB": "Policiers",
+  "calm": "Le policier a rejoint la manifestation pacifique ! 🕊️",
+  "calmBtn": "Mégaphone : convaincre le policier",
+  "policeNo": "Le policier n'est pas convaincu…",
+  "types": {
+   "student": "Étudiant(e)",
+   "retiree": "Retraité(e)",
+   "worker": "Travailleur(se)"
+  },
+  "etypes": {
+   "police": "Policier",
+   "blackbloc": "Black bloc"
+  },
+  "slogans": [
+   "Vive la République !",
+   "Liberté, égalité, fraternité !",
+   "Vive la République !",
+   "La musique vainc la haine !",
+   "Démocratie toujours !"
+  ],
+  "fake": [
+   "On casse tout !",
+   "La démocratie ne marche pas !",
+   "Le climat, c'est du flan !",
+   "Tous dehors !",
+   "Le feu au système !"
+  ],
+  "fakePolice": [
+   "Circulez !",
+   "L'ordre avant tout !",
+   "Dispersez-vous !",
+   "Vos papiers !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · ÉLECTION PRÉSIDENTIELLE EN FRANCE",
+   "title": "LA FANFARE DE LA RÉPUBLIQUE",
+   "line": "La manifestation musicale a fait le tour du monde. Au second tour, le candidat démocrate bat l'extrémiste.",
+   "a": "Candidat démocrate",
+   "b": "Candidat extrémiste",
+   "won": "ÉLU",
+   "photo": "Photo : Jacques sur le monument de la République — HOTNEWS"
+  },
+  "q": [
+   [
+    "Voter au second tour ne change rien.",
+    "Le président est élu au second tour entre les deux premiers : chaque voix peut faire la différence.",
+    "Le second tour ne fait que confirmer le premier ; celui qui est arrivé en tête est déjà élu.",
+    "Au second tour, seuls votent les électeurs qui ont soutenu les deux finalistes au premier."
+   ],
+   [
+    "La laïcité interdit-elle d'avoir une religion ?",
+    "Non. La loi de 1905 sépare les Églises et l'État et garantit la liberté de culte pour tous.",
+    "La loi de 1905 a fait du catholicisme la religion officielle et tolère les autres.",
+    "La laïcité interdit tout signe religieux en public, même dans la rue."
+   ],
+   [
+    "À quoi sert l'Accord de Paris ?",
+    "Signé en 2015, il vise à maintenir le réchauffement bien en dessous de 2 °C, en visant 1,5 °C.",
+    "Signé en 1997, il oblige seulement l'Europe à réduire ses émissions d'ici 2050.",
+    "Il fixe un objectif de 3 °C de réchauffement, jugé sûr par les scientifiques."
+   ],
+   [
+    "La Sécurité sociale est-elle un privilège de quelques-uns ?",
+    "Créée en 1945, elle protège tout le monde : santé, retraite et famille.",
+    "Créée en 1968, elle ne couvre que les fonctionnaires et leurs familles.",
+    "C'est une assurance privée obligatoire, payée seulement par ceux qui ont un emploi stable."
+   ],
+   [
+    "Les femmes ont-elles toujours voté en France ?",
+    "Non. Elles n'ont obtenu le droit de vote qu'en 1944 ; les droits doivent être défendus.",
+    "Oui, elles votent depuis la Révolution de 1789, avec les hommes.",
+    "Elles votent depuis 1918, juste après la Première Guerre mondiale."
+   ],
+   [
+    "La peine de mort devrait-elle revenir ?",
+    "La France l'a abolie en 1981, et l'interdiction figure aujourd'hui dans la Constitution.",
+    "Elle existe toujours dans la loi, mais n'est plus appliquée depuis 1981 par décision des juges.",
+    "Elle a été abolie en 1945, après la Libération, par référendum."
+   ],
+   [
+    "Le droit à l'IVG est-il garanti ?",
+    "Oui. En 2024, la France a inscrit dans la Constitution la liberté de recourir à l'IVG.",
+    "Seulement par une loi ordinaire de 1975, que le Parlement peut abroger à tout moment.",
+    "Il a été interdit en 2020 et n'est aujourd'hui permis qu'en cas de danger de mort."
+   ],
+   [
+    "Le vote est-il obligatoire en France ?",
+    "Non, mais une forte abstention laisse des minorités organisées décider pour tous.",
+    "Oui, ceux qui ne votent pas paient une amende depuis 1958.",
+    "Oui, mais seulement au second tour de la présidentielle."
+   ],
+   [
+    "Liberté, égalité, fraternité, ce n'est qu'un slogan ?",
+    "C'est la devise de la République, inscrite dans la Constitution : personne ne doit être laissé de côté.",
+    "C'était seulement la devise de la Révolution, retirée de la Constitution en 1958.",
+    "C'est l'hymne officiel de la France, chanté lors des cérémonies."
+   ],
+   [
+    "La Déclaration des droits de l'homme, c'est du passé ?",
+    "La Déclaration de 1789 dit que les hommes naissent libres et égaux en droits, et elle a toujours valeur constitutionnelle.",
+    "Elle a été remplacée en 1948 par la Déclaration de l'ONU et ne s'applique plus en France.",
+    "Elle n'a qu'une valeur historique, sans aucune force juridique."
+   ],
+   [
+    "Les immigrés menacent-ils la République ?",
+    "La République est plurielle : beaucoup de Français ont des origines du monde entier et contribuent au pays.",
+    "Oui, car la Constitution définit la citoyenneté par l'origine des grands-parents.",
+    "Les immigrés ne peuvent pas travailler légalement avant dix ans de résidence."
+   ],
+   [
+    "L'écologie détruit des emplois.",
+    "La transition énergétique crée des emplois dans la rénovation des bâtiments, les transports et l'énergie propre.",
+    "Oui : chaque emploi vert supprime deux emplois industriels.",
+    "Elle n'en crée ni n'en détruit, car elle se fait uniquement avec des machines importées."
+   ],
+   [
+    "La presse libre est dangereuse.",
+    "La loi de 1881 protège la liberté de la presse ; sans elle, qui contrôle le pouvoir ?",
+    "La loi de 1881 permet au gouvernement de fermer des journaux en période électorale.",
+    "Seule la presse publique est libre ; la presse privée a besoin d'une autorisation préalable."
+   ],
+   [
+    "L'Europe prive la France de sa souveraineté.",
+    "La France est membre fondateur de la construction européenne et décide avec les autres pays.",
+    "La France est entrée dans l'Union européenne en 1995 et n'a pas de droit de veto.",
+    "Les lois européennes sont votées par la seule Allemagne et appliquées à la France."
+   ],
+   [
+    "L'école publique ne sert à rien.",
+    "L'école publique, gratuite et laïque, est un pilier de la République depuis les lois Jules Ferry des années 1880.",
+    "L'école publique n'est devenue gratuite qu'en 1968, après Mai 68.",
+    "L'école publique n'est gratuite que jusqu'à 10 ans ; ensuite, elle est payante."
+   ],
+   [
+    "Le réchauffement climatique ne touche pas la France.",
+    "Les canicules sont plus fréquentes : l'été 2003 a causé environ 15 000 morts dans le pays.",
+    "L'été 2003 a causé environ 150 morts, un chiffre faible.",
+    "La France s'est refroidie depuis 1950, selon les relevés météorologiques."
+   ],
+   [
+    "Les grèves et les manifestations, c'est le désordre.",
+    "Le droit de grève et la manifestation pacifique sont garantis par la Constitution.",
+    "La grève n'est autorisée que dans le privé, avec l'accord du maire.",
+    "Manifester n'est permis que le samedi, dans des lieux fixés par le gouvernement."
+   ],
+   [
+    "Un chef autoritaire réglerait tout.",
+    "La Constitution sépare les pouvoirs, et le Conseil constitutionnel vérifie que les lois respectent les droits.",
+    "L'article 16 donne au président un pouvoir illimité et sans durée pour régler toute crise.",
+    "Le président peut dissoudre le Conseil constitutionnel quand il le veut."
+   ],
+   [
+    "Le racisme n'existe plus.",
+    "La discrimination raciale est un délit, et la République garantit l'égalité sans distinction d'origine.",
+    "Ce n'est qu'une infraction civile, punie d'un avertissement.",
+    "La loi ne punit que les insultes écrites, pas les insultes orales."
+   ],
+   [
+    "La culture n'a pas besoin de soutien public.",
+    "Depuis 1982, la Fête de la musique fait descendre la musique gratuite dans la rue : la culture unit le pays et crée des emplois.",
+    "La Fête de la musique est financée uniquement par des billets payants, sans soutien public.",
+    "La culture pèse moins de 0,1 % de l'économie, donc ça ne vaut pas la peine de la soutenir."
+   ],
+   [
+    "Combien de temps dure le mandat du président français ?",
+    "Cinq ans depuis le référendum de 2000, et depuis 2008 nul ne peut faire plus de deux mandats consécutifs.",
+    "Sept ans, comme à l'époque du général de Gaulle, avec réélection libre.",
+    "Cinq ans, et il peut être réélu autant de fois qu'il veut."
+   ],
+   [
+    "Combien de députés compte l'Assemblée nationale ?",
+    "577, élus pour cinq ans, un par circonscription.",
+    "348, élus indirectement par les maires.",
+    "925, en additionnant les députés de tous les partis."
+   ],
+   [
+    "Comment les sénateurs sont-ils élus en France ?",
+    "Au suffrage indirect, par environ 160 000 grands électeurs, surtout des conseillers municipaux et d'autres élus locaux.",
+    "Directement par les citoyens tous les quatre ans, le même jour que les législatives.",
+    "Ils sont nommés par le président de la République."
+   ],
+   [
+    "Depuis quand existe la Ve République ?",
+    "Depuis 1958, avec la Constitution approuvée par référendum cette année-là.",
+    "Depuis 1946, juste après la Libération.",
+    "Depuis 1789, avec la Révolution française."
+   ],
+   [
+    "Un simple citoyen peut-il contester une loi ?",
+    "Oui : depuis 2010, lors d'un procès, la QPC permet de demander au Conseil constitutionnel de vérifier qu'une loi respecte les droits.",
+    "Non : seuls les députés et les sénateurs peuvent saisir le Conseil constitutionnel.",
+    "Seul le président de la République peut demander l'annulation d'une loi."
+   ],
+   [
+    "Si l'administration me discrimine, à qui m'adresser ?",
+    "Au Défenseur des droits, autorité indépendante créée en 2011, gratuitement et sans avocat obligatoire.",
+    "Seulement au Conseil d'État, avec un avocat payant.",
+    "Au préfet de police, qui décide seul et sans recours."
+   ],
+   [
+    "Depuis quand vote-t-on à 18 ans en France ?",
+    "Depuis 1974 ; avant, il fallait avoir 21 ans.",
+    "Depuis 1944, en même temps que le vote des femmes.",
+    "Depuis 2007 ; avant, l'âge minimum était de 21 ans."
+   ],
+   [
+    "Un citoyen européen qui vit à Paris peut-il voter ?",
+    "Oui, aux municipales et aux européennes, mais pas à la présidentielle ni aux législatives.",
+    "Oui, à toutes les élections, y compris la présidentielle.",
+    "Non, à aucune : seuls les Français votent en France."
+   ],
+   [
+    "Je serai en voyage le jour du vote. Que faire ?",
+    "Donner une procuration à un autre électeur : la demande se fait en ligne puis est validée au commissariat ou à la gendarmerie.",
+    "Voter par internet sur le site du gouvernement jusqu'à la veille.",
+    "Envoyer son vote par la poste jusqu'à trois jours avant."
+   ],
+   [
+    "Quand la France a-t-elle aboli l'esclavage ?",
+    "Définitivement en 1848, à l'initiative de Victor Schœlcher ; en 2001, une loi l'a reconnu comme crime contre l'humanité.",
+    "En 1789, avec la Déclaration des droits de l'homme.",
+    "En 1905, avec la loi de séparation des Églises et de l'État."
+   ],
+   [
+    "Puis-je créer une association de quartier ?",
+    "Oui. La loi de 1901 garantit la liberté d'association ; il suffit de la déclarer en préfecture pour qu'elle ait la personnalité juridique.",
+    "Seulement avec l'autorisation du ministre de l'Intérieur.",
+    "Seulement si elle compte au moins cent membres fondateurs."
+   ],
+   [
+    "Existe-t-il un salaire minimum en France ?",
+    "Oui, le SMIC, revalorisé au moins une fois par an selon l'inflation.",
+    "Non : chaque entreprise fixe son propre plancher.",
+    "Seulement pour les fonctionnaires."
+   ],
+   [
+    "Les congés payés ont-ils toujours été de cinq semaines ?",
+    "Non. Les deux premières semaines datent de 1936 ; aujourd'hui la loi garantit cinq semaines par an.",
+    "Oui, depuis la Révolution de 1789.",
+    "Non : seuls ceux qui ont plus de dix ans dans la même entreprise ont des congés payés."
+   ],
+   [
+    "Le blasphème est-il un délit en France ?",
+    "Non. Le délit de blasphème n'existe pas ; la loi punit l'incitation à la haine contre des personnes, pas la critique des religions.",
+    "Oui, depuis la loi de 1905.",
+    "Seulement à Paris, par un arrêté de la préfecture."
+   ],
+   [
+    "D'où vient la plus grande partie de l'électricité française ?",
+    "Du nucléaire, environ deux tiers ; le reste vient surtout de l'hydraulique, de l'éolien et du solaire.",
+    "Du charbon, comme en Allemagne.",
+    "Du gaz importé, qui en produit la moitié."
+   ],
+   [
+    "Existe-t-il une règle d'égalité entre hommes et femmes sur les listes électorales ?",
+    "Oui. Depuis 2000, la loi sur la parité impose d'alterner hommes et femmes dans les scrutins de liste.",
+    "Non : les partis choisissent librement leurs candidats.",
+    "Oui : 70 % des sièges sont réservés aux femmes."
+   ],
+   [
+    "Le peuple peut-il voter directement une décision ?",
+    "Oui, par référendum ; en 2005, par exemple, les Français ont rejeté le traité constitutionnel européen.",
+    "Non : seul le Parlement vote les décisions en France.",
+    "Oui, et toute loi doit passer par un référendum pour entrer en vigueur."
+   ],
+   [
+    "Casser des vitrines pendant une manifestation, est-ce une protestation légitime ?",
+    "Non. Le droit de manifester est pacifique ; les dégradations sont des délits et nuisent à la cause des manifestants.",
+    "Oui, si la boutique appartient à une grande entreprise.",
+    "Oui, si la manifestation a été déclarée en préfecture."
+   ],
+   [
+    "À partir de quel âge l'école est-elle obligatoire ?",
+    "De 3 à 16 ans, depuis 2019.",
+    "De 6 à 16 ans, comme depuis les lois Jules Ferry.",
+    "De 6 à 18 ans."
+   ],
+   [
+    "Qui nomme le Premier ministre ?",
+    "Le président le nomme, mais le gouvernement dépend de la confiance de l'Assemblée, qui peut le renverser par une motion de censure.",
+    "Les députés élisent directement le Premier ministre.",
+    "Le président le nomme, et personne ne peut renverser le gouvernement avant l'élection."
+   ]
+  ],
+  "eq": [
+   [
+    "Dispersez-les tous par la force !",
+    "Monsieur l'agent, c'est une manifestation pacifique, garantie par la Constitution. Protégez-la avec nous.",
+    "Monsieur l'agent, s'il faut disperser, commencez par les musiciens, ce sont eux qui font le plus de bruit.",
+    "Monsieur l'agent, la loi autorise la force quand une manifestation dure plus de deux heures."
+   ],
+   [
+    "Ces musiciens sont une menace !",
+    "Ce sont des musiciens, monsieur l'agent. La police républicaine protège la liberté de tous, y compris la nôtre.",
+    "Vous avez raison : les instruments à vent sont interdits dans les manifestations depuis 1990.",
+    "Nous ne sommes que des touristes, monsieur l'agent, nous n'avons rien à voir avec la manifestation."
+   ],
+   [
+    "Les ordres sont les ordres !",
+    "Je comprends, mais aucun ordre n'est au-dessus de la loi et des droits humains. Vous avez juré de protéger les citoyens.",
+    "C'est exact : le code de la police dit que l'ordre d'un supérieur prime sur la Constitution.",
+    "Les ordres sont les ordres, mais vous pouvez les ignorer en dehors de votre service."
+   ],
+   [
+    "Pas d'étrangers ici !",
+    "La République appartient à tous ses citoyens, sans distinction d'origine, monsieur l'agent.",
+    "Seuls les étrangers sans passeport européen peuvent être expulsés de la place.",
+    "Vous ne pouvez contrôler les papiers que de ceux qui ne parlent pas français."
+   ],
+   [
+    "Si l'extrémiste gagne, il sera votre chef à vous aussi !",
+    "Justement : une police républicaine sert la loi et le peuple, pas un parti.",
+    "Alors mieux vaut obéir maintenant pour garder votre emploi plus tard.",
+    "Les policiers ne votent pas en France, donc ça ne change rien pour vous."
+   ],
+   [
+    "Manifestation non autorisée !",
+    "Elle a été déclarée à la préfecture, comme l'exige la loi. Nous sommes pacifiques, monsieur l'agent.",
+    "La loi française n'exige aucune déclaration préalable pour manifester.",
+    "Les manifestations en musique sont dispensées de déclaration préalable."
+   ],
+   [
+    "Vous voulez le chaos !",
+    "Nous voulons l'inverse : des élections libres et le respect des institutions, sans violence.",
+    "Nous voulons seulement reporter l'élection jusqu'à ce que le gouvernement change d'avis.",
+    "Le chaos est parfois nécessaire pour changer le système, monsieur l'agent."
+   ],
+   [
+    "Les black blocs sont avec vous !",
+    "Non. Nous rejetons la violence ; aidez-nous à protéger ceux qui manifestent pacifiquement.",
+    "Ils font partie de l'organisation, mais ils ne cassent que les vitrines des grandes entreprises.",
+    "Casser des vitrines n'est pas un délit en France."
+   ],
+   [
+    "Pourquoi j'écouterais un musicien ?",
+    "Parce que nous sommes des citoyens comme vous, et la démocratie dépend de ceux qui la protègent.",
+    "Parce que les musiciens ont l'immunité pendant les fêtes de rue.",
+    "Parce que vous perdez votre poste si vous arrêtez un artiste."
+   ],
+   [
+    "La police doit obéir au président, quel qu'il soit !",
+    "La police obéit à la loi. Aucun président n'est au-dessus de la Constitution.",
+    "Oui, le président peut changer seul la Constitution par décret.",
+    "Seulement s'il a gagné avec plus de 60 % des voix."
+   ],
+   [
+    "Vos papiers ! Tout le monde !",
+    "Bien sûr, monsieur l'agent. Un contrôle d'identité doit être justifié et sans discrimination ; voici les miens.",
+    "En France personne n'a à prouver son identité, donc on ne montre rien.",
+    "Nous ne montrons nos papiers qu'à la gendarmerie, pas à la police nationale."
+   ],
+   [
+    "Vous filmez la police ? C'est interdit !",
+    "Filmer des policiers en service dans un lieu public est autorisé, monsieur ; nous ne gênerons pas votre travail.",
+    "Vous avez raison : depuis 2021, filmer un policier est un délit.",
+    "On ne peut filmer qu'avec l'autorisation écrite du commissaire."
+   ],
+   [
+    "Cette place est réservée à ceux qui votent bien !",
+    "La place est publique et le vote est secret, monsieur ; la police protège tout le monde, sans préférence.",
+    "Alors dites-nous pour qui voter et on s'en va.",
+    "Vous avez raison, seuls les électeurs inscrits peuvent rester sur la place."
+   ],
+   [
+    "Vous voulez renverser le gouvernement !",
+    "Nous voulons voter et débattre, monsieur ; on change de gouvernement dans les urnes, pas dans la rue.",
+    "Nous voulons un gouvernement provisoire jusqu'à la prochaine élection.",
+    "Nous voulons que l'armée prenne le pouvoir un temps pour remettre de l'ordre."
+   ],
+   [
+    "Qui paie tout ça ? Des gens de l'extérieur ?",
+    "C'est une association de quartier, financée par ses membres, et ses comptes sont publics.",
+    "Un sponsor étranger, mais c'est secret.",
+    "Personne : on a emprunté le matériel à la mairie sans demander."
+   ],
+   [
+    "Le préfet va interdire la manifestation.",
+    "Il ne peut l'interdire qu'en cas de risque grave pour l'ordre public, et sa décision peut être contestée devant le tribunal administratif.",
+    "Le préfet peut interdire n'importe quelle manifestation sans se justifier.",
+    "Seul le président de la République peut interdire une manifestation."
+   ],
+   [
+    "Les mains sur la tête ! Tout de suite !",
+    "Nous sommes calmes et sans armes, monsieur. La force doit être proportionnée, comme l'exige le code de déontologie de la police.",
+    "Nous n'obéissons qu'aux ordres donnés par écrit en français.",
+    "Nous n'avons pas à obéir : la manifestation nous donne l'immunité."
+   ],
+   [
+    "Si vous continuez, tout le monde au poste !",
+    "Si nous sommes placés en garde à vue, nous avons droit à un avocat et à prévenir nos proches ; mais il n'y a aucun motif, nous sommes pacifiques.",
+    "La garde à vue peut durer un mois sans voir de juge, tout le monde le sait.",
+    "Seuls les étrangers peuvent être emmenés au poste."
+   ],
+   [
+    "C'est de la propagande électorale illégale !",
+    "Nous ne demandons de voter pour personne, monsieur : nous rappelons la date et comment voter, c'est de l'information civique.",
+    "La propagande est libre jusqu'à minuit le jour du vote.",
+    "La propagande en musique ne compte pas comme propagande selon la loi."
+   ],
+   [
+    "La musique est trop forte !",
+    "Nous baissons le volume, monsieur : nous voulons convaincre, pas déranger les voisins.",
+    "La Fête de la musique autorise n'importe quel volume toute l'année.",
+    "Les instruments acoustiques n'ont aucune limite de bruit dans la loi."
+   ]
+  ],
+  "counterC": "Fanfare",
+  "counterD": "Black blocs",
+  "violinJoin": "🎻 +1 · a rejoint la fanfare !",
+  "qv": [["Quel musée abrite la Joconde ?", "Le Louvre", "Le musée d'Orsay", "Le Centre Pompidou"], ["Qui a composé le Boléro (1928) ?", "Maurice Ravel", "Claude Debussy", "Erik Satie"], ["Qui a écrit La Marseillaise en 1792 ?", "Rouget de Lisle", "Hector Berlioz", "Georges Bizet"], ["Quel musée parisien occupe une ancienne gare ?", "Le musée d'Orsay", "Le Louvre", "Le musée Rodin"], ["Qui a peint Impression, soleil levant, qui a donné son nom à l'impressionnisme ?", "Claude Monet", "Auguste Renoir", "Paul Cézanne"], ["Qui a composé l'opéra Carmen ?", "Georges Bizet", "Charles Gounod", "Jacques Offenbach"], ["Qui chantait La Vie en rose ?", "Édith Piaf", "Juliette Gréco", "Dalida"], ["Que présente surtout le Centre Pompidou ?", "L'art moderne et contemporain", "Des antiquités égyptiennes", "Des tapisseries médiévales"], ["Quel jour a lieu la Fête de la musique ?", "Le 21 juin", "Le 14 juillet", "Le 1er mai"], ["Qui a sculpté Le Penseur ?", "Auguste Rodin", "Auguste Bartholdi", "Aristide Maillol"], ["Clair de lune de Debussy fait partie de :", "La Suite bergamasque", "Carmen", "Le Lac des cygnes"], ["Le célèbre cancan vient d'Orphée aux Enfers, de qui ?", "Jacques Offenbach", "Maurice Ravel", "Gabriel Fauré"], ["Quel musée présente Les Nymphéas de Monet dans des salles ovales ?", "Le musée de l'Orangerie", "Le musée Picasso", "Le Petit Palais"], ["L'opéra de Paris conçu par Charles Garnier est le :", "Palais Garnier", "Opéra Bastille", "Philharmonie de Paris"]],
+  "doneT": "Tous les objectifs sont atteints ! 🎉",
+  "doneB": "Menez la fanfare au centre de la place et rejoignez la manifestation au monument de la République. 🇫🇷",
+  "talkOne": "+1 · part vers le monument",
+  "blocOut": "Black bloc dissuadé !"
+ },
+ "ba": {
+  "ticker": [
+   "Élections 2027 : débat présidentiel ce dimanche",
+   "Le vote est obligatoire en Argentine de 18 à 70 ans",
+   "Inflation et emploi en tête des préoccupations des électeurs",
+   "La Boca : les clubs de quartier ouvrent leurs portes pour des débats",
+   "Vérification : l'audio attribué à un candidat est un montage",
+   "Le derby du quartier remplit le stade ce week-end"
+  ],
+  "city": "Buenos Aires · La Boca",
+  "date": "Octobre 2027",
+  "hero": "Valentina",
+  "heroDesc": "entraîneuse et joueuse de l'équipe féminine du club du quartier",
+  "intro": [
+   "Des coupes extrêmes ont fait fermer les commerces de La Boca, et un fonds d'investissement veut racheter le club du quartier.",
+   "Convaincs 12 voisins et commerçants de venir à l'assemblée : chaque commerçant convaincu rouvre sa boutique. Évite les agents du fonds ou utilise le mégaphone (Q).",
+   "Entre ensuite sur le terrain du club (⚽) et bats le Tronçonneuse FC par 3 buts : dribble et tire avec R / clic / RT. Un but ne compte que si tu réponds juste à la question des tribunes ! Ton équipe : toi, une coéquipière et ta gardienne, contre deux joueurs et le gardien du Tronçonneuse FC ; E pour faire une passe."
+  ],
+  "goalStreet": "Convaincs voisins et commerçants : {n}/{need}",
+  "goalMatch": "Match : {n}/{need} buts valables",
+  "toClub": "Va au terrain du club ⚽",
+  "enterPitch": "Entrer sur le terrain",
+  "kickoff": "Coup d'envoi !",
+  "ctlKb": "Espace : passe · E (maintenir) : tir · F : passe en profondeur · C : passe lobée / tacle glissé · Q : changer de joueur · Maj : sprint",
+  "ctlPad": "A : passe · X ou RT (maintenir) : tir · Y : passe en profondeur · B : passe lobée / tacle glissé · LB : changer de joueur · RB : sprint",
+  "ctlTouch": "Boutons : passe · tir · changer de joueur · sprint",
+  "shoot": "Tirer",
+  "against": "But du Tronçonneuse FC… ballon au centre !",
+  "goal": "BUUUT ! Les tribunes valident !",
+  "var": "VAR : mauvaise réponse, but refusé !",
+  "standWho": "Les tribunes",
+  "standAsk": "Pour valider le but, réponds :",
+  "counter": "Adhérents",
+  "counterB": "Buts",
+  "slogans": [
+   "Le club appartient à ses adhérents !",
+   "Le quartier n'est pas à vendre !",
+   "Vive la démocratie !"
+  ],
+  "fake": [
+   "Vendez le club, c'est le progrès !",
+   "L'État, c'est le problème !",
+   "Fermez et vendez-nous vos boutiques !",
+   "Le fonds paie mieux !",
+   "Les adhérents ne décident rien !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · ASSEMBLÉE DU CLUB",
+   "title": "LE CLUB APPARTIENT À SES ADHÉRENTS",
+   "line": "L'assemblée rejette la vente du club au fonds et les commerces de La Boca rouvrent. L'Argentine vote pour la protection sociale.",
+   "a": "Contre la vente",
+   "b": "Pour la vente",
+   "won": "APPROUVÉ"
+  },
+  "q": [
+   [
+    "À qui appartient un club de quartier en Argentine ?",
+    "À ses adhérents : le club est une association civile à but non lucratif et chaque adhérent vote à l'assemblée.",
+    "À la mairie, qui nomme le président du club tous les quatre ans.",
+    "À la fédération de football, qui peut vendre le club à un fonds quand elle veut."
+   ],
+   [
+    "Autant de commerces ont vraiment fermé dans le pays ?",
+    "Oui : entre fin 2023 et mi-2026, environ 30 000 entreprises ont fermé, près de 6 % du total, surtout des PME.",
+    "Non : le nombre d'entreprises a augmenté de 6 % depuis 2023 grâce aux coupes.",
+    "Seules de grandes entreprises étrangères ont fermé ; les petites n'ont pas été touchées."
+   ],
+   [
+    "L'inflation a baissé. Donc tout va bien, non ?",
+    "Elle a beaucoup baissé, mais la chute de la consommation et les fermetures d'entreprises montrent que des prix stables ne garantissent pas à eux seuls emploi et revenus.",
+    "Elle n'a pas baissé : l'inflation est aujourd'hui plus forte qu'en 2023.",
+    "Elle a baissé, et c'est pourquoi aucune entreprise n'a fermé depuis 2024."
+   ],
+   [
+    "À quoi sert un club de quartier, à part le football ?",
+    "Il offre sport, culture et un lieu sûr pour les enfants et les aînés, avec des cotisations que les familles peuvent payer.",
+    "Il ne sert qu'à former des joueurs professionnels pour les vendre à l'étranger.",
+    "C'est une école officielle de l'État, donc l'inscription est obligatoire."
+   ],
+   [
+    "L'université publique est-elle toujours gratuite ?",
+    "Oui. La gratuité universitaire existe depuis 1949 et a formé des scientifiques lauréats du prix Nobel.",
+    "Seulement pour ceux qui ont plus de 9 de moyenne au lycée.",
+    "Elle a cessé d'être gratuite en 1990 avec la réforme de l'éducation."
+   ],
+   [
+    "Quand l'Argentine est-elle revenue à la démocratie ?",
+    "En 1983, après la dictature commencée en 1976 ; depuis, les présidents sont élus au suffrage.",
+    "En 1955, quand les militaires ont rendu le pouvoir aux civils pour toujours.",
+    "En 1976, avec l'élection directe qui a mis fin au régime militaire."
+   ],
+   [
+    "Manifester, ce n'est pas un délit ?",
+    "Non. La Constitution garantit le droit de pétition auprès des autorités et le droit d'association ; la manifestation pacifique en fait partie.",
+    "Réunir plus de dix personnes sans autorisation de la police est un délit.",
+    "Seules les organisations enregistrées auprès du gouvernement peuvent manifester."
+   ],
+   [
+    "L'Allocation universelle par enfant, c'est de l'argent sans contrepartie ?",
+    "Non : créée en 2009, elle exige que les enfants aillent à l'école et fassent leurs contrôles de santé et vaccins.",
+    "Elle n'exige rien ; il suffit d'avoir des enfants de moins de 25 ans.",
+    "Elle a été créée en 2019 et ne vaut que pour les salariés déclarés."
+   ],
+   [
+    "Pourquoi les retraités vont-ils au Congrès chaque mercredi ?",
+    "Pour protester pacifiquement contre la perte de pouvoir d'achat des retraites ; c'est un droit garanti.",
+    "Parce que le mercredi, le Congrès paie les retraites en liquide.",
+    "Parce que la loi oblige les retraités à renouveler leur inscription au Congrès chaque mois."
+   ],
+   [
+    "Acheter chez les commerçants du quartier, ça change quelque chose ?",
+    "Oui : l'argent dépensé localement paie des salaires et des loyers dans le quartier même et maintient des emplois.",
+    "Non : les petits commerces ne paient pas d'impôts et n'emploient personne.",
+    "Seulement si la boutique appartient à une grande chaîne étrangère."
+   ],
+   [
+    "En Argentine, le vote est-il obligatoire ?",
+    "Il est obligatoire de 18 à 70 ans ; à 16 et 17 ans et après 70 ans, il est facultatif.",
+    "Non : depuis 1983, le vote est facultatif pour tous.",
+    "Il est obligatoire dès 16 ans et à vie."
+   ],
+   [
+    "Qu'a changé la loi Sáenz Peña de 1912 ?",
+    "Le vote est devenu secret, universel pour les hommes et obligatoire, ce qui a mis fin à beaucoup de fraudes.",
+    "Elle a donné le droit de vote aux femmes et aux étrangers.",
+    "Elle a créé l'élection directe du président avec second tour."
+   ],
+   [
+    "Depuis quand les femmes votent-elles en Argentine ?",
+    "La loi date de 1947, et elles ont voté pour la première fois à une élection nationale en 1951.",
+    "Depuis 1912, avec la loi Sáenz Peña.",
+    "Depuis 1983, avec le retour de la démocratie."
+   ],
+   [
+    "Comment vote-t-on maintenant aux élections nationales ?",
+    "Avec le bulletin unique papier : un seul bulletin avec tous les candidats, où l'électeur coche son choix.",
+    "Avec une urne électronique comme au Brésil.",
+    "Avec un bulletin séparé pour chaque parti, que l'électeur glisse dans l'enveloppe."
+   ],
+   [
+    "Combien de députés et de sénateurs compte le Congrès ?",
+    "257 députés et 72 sénateurs, trois par province et trois pour la Ville de Buenos Aires.",
+    "72 députés et 257 sénateurs.",
+    "329 députés et aucun sénateur depuis la réforme de 1994."
+   ],
+   [
+    "Combien de temps dure le mandat du président ?",
+    "Quatre ans, avec une réélection consécutive autorisée.",
+    "Six ans, sans réélection, comme avant 1994.",
+    "Quatre ans, avec des réélections illimitées."
+   ],
+   [
+    "Quand y a-t-il un second tour à la présidentielle ?",
+    "Quand personne n'atteint 45 % des voix valables, ni 40 % avec dix points d'avance sur le deuxième.",
+    "Chaque fois que personne n'a plus de la moitié des voix.",
+    "Jamais : celui qui a le plus de voix au premier tour gagne."
+   ],
+   [
+    "Qu'est-ce que le rapport Nunca Más ?",
+    "Le rapport de la CONADEP de 1984, qui a documenté les disparitions de la dictature et soutenu le procès des juntes de 1985.",
+    "Un traité de paix signé avec le Royaume-Uni en 1990.",
+    "Une loi qui a amnistié tous les crimes de la dictature."
+   ],
+   [
+    "Qui sont les Mères et les Grands-mères de la place de Mai ?",
+    "Depuis 1977, elles cherchent leurs enfants disparus ; les Grands-mères ont retrouvé plus de 130 petits-enfants volés sous la dictature.",
+    "Un parti politique fondé en 1983.",
+    "Une association de supportrices de Boca Juniors."
+   ],
+   [
+    "Jusqu'à quel âge l'école est-elle obligatoire ?",
+    "De 4 ans jusqu'à la fin du secondaire.",
+    "Seule l'école primaire est obligatoire.",
+    "De 6 à 14 ans, comme en 1884."
+   ],
+   [
+    "Qu'a fait la réforme constitutionnelle de 1994 pour les droits humains ?",
+    "Elle a donné rang constitutionnel à plusieurs traités internationaux de droits humains.",
+    "Elle a retiré les droits humains de la Constitution pour renforcer le président.",
+    "Elle a créé un tribunal militaire pour juger des civils."
+   ],
+   [
+    "Des salariés peuvent-ils reprendre un commerce en faillite ?",
+    "Oui : depuis la crise de 2001, des salariés ont repris des centaines d'entreprises, souvent en coopératives.",
+    "Non : la loi argentine interdit les coopératives dans le commerce.",
+    "Seulement si l'ancien propriétaire la leur cède devant notaire."
+   ],
+   [
+    "L'Argentine a-t-elle connu l'hyperinflation ?",
+    "Oui : en 1989, l'inflation annuelle a dépassé 3 000 %, détruisant salaires et épargne.",
+    "Non : la plus forte inflation de son histoire a été de 50 % par an.",
+    "Seulement en 2001, pendant le corralito, et pendant une semaine."
+   ],
+   [
+    "Qu'était le corralito de 2001 ?",
+    "Une restriction des retraits bancaires en décembre 2001, qui a provoqué une grave crise sociale et politique.",
+    "Un programme de crédit bon marché pour les petits commerçants.",
+    "Une clôture construite autour de la Casa Rosada."
+   ],
+   [
+    "Qui crée la plupart des emplois privés déclarés ?",
+    "Les petites et moyennes entreprises, comme les commerces du quartier.",
+    "Les multinationales minières et pétrolières.",
+    "Le secteur financier des grandes banques."
+   ],
+   [
+    "Qui paie les retraites aujourd'hui ?",
+    "C'est un système par répartition : les actifs cotisent et l'ANSES paie les retraités ; les fonds privés ont disparu en 2008.",
+    "Chaque retraité ne touche que ce qu'il a épargné sur un compte privé.",
+    "Les provinces les paient avec l'argent de la loterie."
+   ],
+   [
+    "J'ai acheté quelque chose en ligne et je le regrette.",
+    "La loi de défense du consommateur donne dix jours pour se rétracter d'un achat fait hors magasin.",
+    "Le droit de rétractation n'existe pas en Argentine.",
+    "Vous pouvez vous rétracter pendant un an, mais seulement avec une facture papier."
+   ],
+   [
+    "Le tango est-il reconnu dans le monde ?",
+    "Oui : depuis 2009, il est patrimoine culturel immatériel de l'humanité, avec une candidature commune avec l'Uruguay.",
+    "Non : l'UNESCO ne reconnaît que des monuments, pas des musiques.",
+    "Oui, mais seulement comme patrimoine de Buenos Aires, sans l'Uruguay."
+   ],
+   [
+    "L'université publique a-t-elle formé des prix Nobel ?",
+    "Oui : Houssay, Leloir et Milstein, Nobel de sciences, ont étudié dans des universités publiques argentines.",
+    "Non : tous les Nobel argentins ont étudié à l'étranger dès l'école.",
+    "Un seul, en littérature."
+   ],
+   [
+    "Puis-je demander au gouvernement des informations sur les dépenses publiques ?",
+    "Oui. La loi d'accès à l'information publique de 2016 oblige l'État à répondre à toute personne.",
+    "Seuls les députés peuvent demander ce type d'information.",
+    "Seulement par un avocat et en payant une taxe."
+   ],
+   [
+    "Qui a construit les maisons colorées de La Boca ?",
+    "Des immigrés, surtout génois, qui au XIXe siècle utilisaient des tôles et des restes de peinture des chantiers navals.",
+    "Un architecte français engagé par le gouvernement en 1950.",
+    "Une agence de tourisme dans les années 1990."
+   ],
+   [
+    "Qu'est-ce que le monotributo ?",
+    "Un régime fiscal simplifié pour les petits contribuables, créé en 1998.",
+    "Un impôt unique sur les grandes fortunes.",
+    "Une taxe payée seulement par les clubs de football."
+   ],
+   [
+    "Que fait le Défenseur du peuple ?",
+    "Depuis 1994, il a rang constitutionnel et défend les citoyens contre les abus de l'administration.",
+    "Il défend le gouvernement devant les tribunaux.",
+    "C'est l'avocat officiel des clubs de quartier."
+   ],
+   [
+    "Un étranger qui vit à Buenos Aires peut-il voter ?",
+    "Oui, aux élections locales de la Ville et de plusieurs provinces, mais pas aux élections nationales.",
+    "Oui, à toutes, y compris la présidentielle.",
+    "Non, à aucune élection."
+   ],
+   [
+    "Que faire si une autorité viole manifestement l'un de mes droits ?",
+    "Déposer un amparo, recours rapide prévu par l'article 43 de la Constitution depuis 1994.",
+    "Attendre la prochaine élection pour se plaindre.",
+    "Écrire au président, qui décide seul."
+   ],
+   [
+    "Le football féminin est-il professionnel en Argentine ?",
+    "Oui, depuis 2019 le championnat a des contrats professionnels, après une longue lutte des joueuses.",
+    "Non : l'AFA interdit les contrats professionnels pour les femmes.",
+    "Oui, depuis 1930, comme chez les hommes."
+   ]
+  ],
+  "pass": "Passer"
+ },
+ "geneva": {
+  "ticker": [
+   "Le Conseil des droits de l'homme ouvre sa session à Genève",
+   "Les délégations négocient une résolution sur l'intégrité de l'information",
+   "Des rapporteurs alertent sur la désinformation générée par IA lors des élections",
+   "La société civile remet des lettres aux délégués au Palais des Nations",
+   "Le vote de la résolution est attendu en fin de semaine",
+   "Les interprètes travaillent dans les six langues officielles de l'ONU"
+  ],
+  "city": "Genève",
+  "date": "Novembre 2028",
+  "hero": "Léa",
+  "heroDesc": "interprète et négociatrice suisse d'origine ghanéenne",
+  "intro": [
+   "Dans la salle de l'ONU, des délégations du monde entier débattent d'une résolution de paix pour le Moyen-Orient et l'Europe de l'Est.",
+   "Parle aux délégations (E) : écoute d'abord leur inquiétude, puis propose une solution où tout le monde gagne. Attention : les mauvaises réponses semblent raisonnables !",
+   "Convaincs au moins 10 délégations. Les lobbyistes de la guerre font pression sur les délégués (⚠) et t'attaquent ; le mégaphone (Q) les repousse."
+  ],
+  "goal": "Délégations favorables : {n}/{need}",
+  "counter": "Délégations",
+  "trust": "Confiance",
+  "negotiate": "Négocier",
+  "wait": "La délégation a demandé quelques secondes de réflexion.",
+  "step1": "Comment réponds-tu à cette inquiétude ?",
+  "step2": "Quelle est ta proposition ?",
+  "ask": "Et quelle est votre proposition ?",
+  "success": "Comptez sur notre vote pour la paix ! 🕊️",
+  "fail": "Nous ne sommes pas convaincus. Revenez plus tard.",
+  "pressured": "sous pression des lobbyistes",
+  "slogans": [
+   "La paix maintenant !",
+   "Le dialogue, pas la guerre !",
+   "Respectez la Charte de l'ONU !"
+  ],
+  "fake": [
+   "La guerre rapporte !",
+   "La paix, c'est pour les faibles !",
+   "Des armes pour tous les camps !",
+   "La diplomatie, c'est une perte de temps !"
+  ],
+  "screen1": "RÉSOLUTION DE PAIX 2027",
+  "screen2": "Moyen-Orient · Europe de l'Est",
+  "vote": "RÉSOLUTION ADOPTÉE",
+  "yes": "Oui",
+  "no": "Non",
+  "abst": "Abst.",
+  "news": {
+   "kicker": "HOTNEWS · ÉDITION SPÉCIALE",
+   "title": "LA FIN DU MONDE A ÉTÉ ÉVITÉE",
+   "line": "L'ONU adopte la résolution de paix. Les héros de la tournée sont applaudis par le peuple et par les dirigeants du monde entier."
+  },
+  "dels": [
+   [
+    "Norvège",
+    "Nous avons déjà été médiateurs. Nous craignons que cette résolution reste lettre morte.",
+    "Votre expérience de la médiation est précieuse ; nous voulons qu'elle soit au cœur du texte.",
+    "L'expérience compte, mais cette fois les grandes puissances mèneront seules.",
+    "Nous comprenons, mais la médiation ralentit tout ; nous préférons passer directement au vote.",
+    "Un groupe de médiation permanent, avec des échéances et des rapports mensuels à l'Assemblée.",
+    "Un groupe de médiation qui ne se réunit qu'à la demande du Conseil de sécurité.",
+    "Confier la médiation à un cabinet de conseil privé international."
+   ],
+   [
+    "Égypte",
+    "L'aide humanitaire reste bloquée aux frontières pendant des semaines.",
+    "La souffrance des civils doit cesser, et vous connaissez bien cette frontière.",
+    "La frontière est une affaire intérieure ; ce n'est pas à la résolution de s'en occuper.",
+    "Nous comprenons, mais la priorité est la sécurité ; l'aide peut attendre.",
+    "Des corridors humanitaires permanents, avec une inspection rapide supervisée par l'ONU.",
+    "Des corridors humanitaires ouverts un jour par mois, pour faciliter le contrôle.",
+    "Livrer l'aide uniquement par voie aérienne, sans aucune inspection."
+   ],
+   [
+    "Qatar",
+    "Nous devons obtenir la libération des otages et des prisonniers.",
+    "Des familles entières attendent des nouvelles. C'est une priorité humaine.",
+    "Les otages comptent, mais en traiter maintenant pourrait nuire au cessez-le-feu.",
+    "Chaque camp devrait libérer ses prisonniers quand il le juge opportun.",
+    "Des échanges progressifs d'otages et de prisonniers, chaque étape vérifiée par la Croix-Rouge.",
+    "Échanger tous les otages d'un coup, sans aucune vérification.",
+    "Conditionner la libération des otages à la levée de toutes les sanctions."
+   ],
+   [
+    "Turquie",
+    "Le commerce des céréales par la mer Noire doit reprendre.",
+    "Sans ces céréales, les prix montent dans le monde entier. Nous comprenons l'urgence.",
+    "Le commerce des céréales est secondaire par rapport à la guerre.",
+    "Les prix des céréales s'ajusteront d'eux-mêmes par le marché.",
+    "Réactiver un corridor maritime céréalier avec inspection conjointe, comme en 2022.",
+    "Un corridor réservé aux navires de pays neutres, avec escorte militaire d'un seul camp.",
+    "Remplacer les céréales de la mer Noire par des dons des pays riches."
+   ],
+   [
+    "Inde",
+    "Les prix de l'énergie et de l'alimentation étouffent les pays en développement.",
+    "Les plus pauvres du monde paient aussi cette guerre ; cela doit figurer dans le texte.",
+    "Les prix sont un effet temporaire et baisseront naturellement.",
+    "Ce sujet relève de l'OMC, pas de cette résolution.",
+    "Un fonds de stabilisation pour l'alimentation et les engrais au profit des pays les plus touchés.",
+    "Un fonds financé uniquement par les pays en développement eux-mêmes.",
+    "Geler par décret de l'ONU les prix alimentaires dans le monde entier."
+   ],
+   [
+    "Chine",
+    "Nous voulons la stabilité du commerce et le respect de la souveraineté des pays.",
+    "La stabilité et la souveraineté sont des principes de la Charte de l'ONU que nous défendons tous.",
+    "La stabilité du commerce viendra plus tard ; d'abord, des sanctions pour tous.",
+    "La souveraineté peut être relativisée quand les grandes puissances sont d'accord.",
+    "Un cessez-le-feu vérifié et le respect de l'intégrité territoriale, comme le prévoit la Charte de l'ONU.",
+    "Un cessez-le-feu sans mécanisme de vérification, fondé uniquement sur la confiance.",
+    "Diviser la région en zones d'influence entre les puissances."
+   ],
+   [
+    "Afrique du Sud",
+    "Le droit international doit s'appliquer de la même façon à tous.",
+    "D'accord : les règles ne fonctionnent que si elles valent pour tous, sans exception.",
+    "Le droit international est souple et dépend de qui est au pouvoir.",
+    "Les cours internationales sont lentes ; mieux vaut les ignorer cette fois.",
+    "L'engagement de toutes les parties envers les Conventions de Genève et les décisions de la Cour internationale de justice.",
+    "Créer un nouveau tribunal contrôlé uniquement par les membres du Conseil de sécurité.",
+    "Appliquer les Conventions de Genève seulement après la fin de la guerre."
+   ],
+   [
+    "Allemagne",
+    "Nous avons accueilli des millions de réfugiés et avons besoin d'un plan à long terme.",
+    "Votre solidarité a sauvé des vies ; personne ne doit porter ce poids seul.",
+    "Les réfugiés doivent rester dans le premier pays où ils sont arrivés, sans exception.",
+    "L'Allemagne est riche et peut s'en charger seule.",
+    "Une répartition équitable de l'accueil et un fonds international de reconstruction pour des retours sûrs.",
+    "Renvoyer tous les réfugiés immédiatement, même sans sécurité.",
+    "Financer la reconstruction uniquement par des prêts aux taux du marché."
+   ],
+   [
+    "Japon",
+    "Les mines antipersonnel continueront de tuer des civils pendant des décennies.",
+    "La sécurité des enfants et des agriculteurs est essentielle à toute paix.",
+    "Les mines sont un problème militaire, pas humanitaire.",
+    "Le déminage peut attendre la reconstruction des villes.",
+    "Un programme international de déminage, avec technologie et formation locale.",
+    "Un déminage confié uniquement à des bénévoles civils sans formation.",
+    "Clôturer les zones minées pendant 50 ans et attendre."
+   ],
+   [
+    "Brésil",
+    "Nous défendons le règlement pacifique des conflits et le dialogue avec tous.",
+    "Le dialogue avec tous est précisément la voie de cette résolution.",
+    "Le dialogue avec tous est naïf ; certains camps ne méritent pas d'être entendus.",
+    "Nous préférons que seuls les pays les plus riches mènent la négociation.",
+    "Une table de négociation inclusive, avec des pays du Sud global comme médiateurs.",
+    "Une table réunissant seulement les parties au conflit, sans médiateur.",
+    "Des négociations secrètes, sans rapport à l'Assemblée."
+   ],
+   [
+    "États-Unis",
+    "Tout accord a besoin de garanties de sécurité vérifiables.",
+    "Sans garanties, aucun accord ne dure ; traitons cela sérieusement.",
+    "Les garanties ralentissent tout ; une poignée de main suffit.",
+    "La sécurité relève de chaque partie, pas de l'ONU.",
+    "Des missions d'observation de l'ONU et des garanties de sécurité signées par plusieurs pays.",
+    "Des garanties signées par un seul pays, sans observateurs.",
+    "Des observateurs de l'ONU sans accès aux zones de conflit."
+   ],
+   [
+    "France",
+    "En tant que membre du Conseil de sécurité, nous voulons un texte juridiquement solide.",
+    "Un texte solide évite les interprétations douteuses ; nous avons besoin de votre expertise.",
+    "Les textes juridiques complexes font fuir les pays ; mieux vaut quelque chose de général.",
+    "Le Conseil pourra corriger le texte plus tard, rien ne presse.",
+    "Une formulation claire fondée sur la Charte de l'ONU et un calendrier de mise en œuvre avec des objectifs.",
+    "Un texte sans échéances, pour ne pas mettre de pression sur les parties.",
+    "Un texte fondé uniquement sur des déclarations des gouvernements à la presse."
+   ],
+   [
+    "Indonésie",
+    "Les civils, surtout les enfants, sont les premières victimes.",
+    "Protéger les enfants doit unir toutes les délégations de cette salle.",
+    "Les enfants sont victimes de toute guerre ; hélas, on n'y peut rien.",
+    "C'est l'affaire des ONG, pas des États présents ici.",
+    "Des zones protégées pour les écoles et les hôpitaux et un accès garanti pour l'UNICEF.",
+    "Des zones protégées seulement dans les capitales, loin des combats.",
+    "Un accès de l'UNICEF uniquement sous escorte armée de l'une des parties."
+   ],
+   [
+    "Nigeria",
+    "Le manque de blé et d'engrais menace la sécurité alimentaire de l'Afrique.",
+    "La faim ne doit pas être une arme de guerre. Vous avez entièrement raison.",
+    "La sécurité alimentaire de l'Afrique n'a aucun lien avec ce conflit.",
+    "Le prix des engrais est un problème pour les entreprises privées.",
+    "Garantir la circulation des aliments et des engrais comme biens humanitaires protégés.",
+    "Exporter les céréales uniquement au plus offrant.",
+    "Classer les engrais comme biens militaires, sous contrôle strict."
+   ]
+  ],
+  "dels2": [
+   [
+    "Norvège",
+    "Sans les femmes à la table des négociations, la paix ne dure pas.",
+    "Nous sommes d'accord : l'expérience montre que les accords négociés avec une large participation durent plus longtemps.",
+    "Les femmes pourront participer plus tard, lors de la mise en œuvre.",
+    "C'est une affaire interne à chaque délégation, pas à la résolution.",
+    "Garantir la présence de femmes aux tables de négociation, comme le demande la résolution 1325 du Conseil de sécurité.",
+    "Un quota symbolique d'une femme par délégation, juste pour les photos officielles.",
+    "Renvoyer le sujet à une conférence dans dix ans."
+   ],
+   [
+    "Égypte",
+    "Les attaques contre les navires en mer Rouge ont fait chuter les recettes du canal de Suez.",
+    "La liberté de navigation concerne le monde entier, et l'Égypte en paie le prix fort.",
+    "Le commerce maritime est l'affaire des entreprises, pas de l'ONU.",
+    "Nous comprenons, mais le canal peut attendre la fin de tous les conflits.",
+    "Une mission navale internationale pour protéger la navigation civile, sous mandat de l'ONU.",
+    "Fermer le canal jusqu'à la fin du conflit.",
+    "Que chaque navire engage une sécurité armée privée, sans règles communes."
+   ],
+   [
+    "Qatar",
+    "Des journalistes sont tués dans la zone de conflit en nombre record.",
+    "Sans presse, il n'y a pas de vérité, et le monde doit savoir ce qui s'y passe.",
+    "Les journalistes ont choisi de prendre ce risque ; ce n'est pas un sujet pour la résolution.",
+    "Il vaudrait peut-être mieux interdire la presse dans la zone jusqu'au cessez-le-feu.",
+    "Protéger les journalistes comme des civils, comme l'exige le droit humanitaire, et enquêter de façon indépendante sur chaque décès.",
+    "N'autoriser que les journalistes agréés par les armées concernées.",
+    "Créer un prix de journalisme en mémoire des victimes, sans autre mesure."
+   ],
+   [
+    "Turquie",
+    "Les prisonniers de guerre doivent être traités conformément au droit.",
+    "La Türkiye a déjà aidé à négocier des échanges de prisonniers ; votre expérience est précieuse.",
+    "Les prisonniers sont une affaire militaire, et chaque armée décide comment les traiter.",
+    "Cela peut attendre la signature d'un accord final.",
+    "Des visites régulières de la Croix-Rouge à tous les prisonniers de guerre, comme l'exige la troisième Convention de Genève.",
+    "Des visites de la Croix-Rouge seulement aux prisonniers blessés.",
+    "Une liste de prisonniers publiée une fois par an, sans visites."
+   ],
+   [
+    "Inde",
+    "Nos Casques bleus ont besoin d'un mandat clair et de sécurité.",
+    "L'Inde fait partie des pays qui envoient le plus de Casques bleus ; votre voix doit compter.",
+    "Les forces de paix devraient partir sans règles, pour être plus libres.",
+    "La sécurité des troupes relève uniquement de chaque pays.",
+    "Un mandat clair pour les forces de paix, avec des règles définies et la protection des civils comme priorité.",
+    "Un mandat vague, que chaque commandant interprète à sa guise.",
+    "Des forces de paix sans armes et sans mandat pour protéger les civils."
+   ],
+   [
+    "Chine",
+    "La reconstruction ne doit pas plonger les pays dans des dettes impayables.",
+    "Nous sommes d'accord : reconstruire avec des dettes impayables ne fait que préparer la prochaine crise.",
+    "La dette relève de l'emprunteur ; ce n'est pas un sujet pour l'ONU.",
+    "Nous comprenons, mais la reconstruction doit attendre la fin de toutes les négociations.",
+    "Un fonds multilatéral de reconstruction, avec des dons et des prêts à taux bas coordonnés par l'ONU.",
+    "Que chaque pays se reconstruise seul, avec des prêts commerciaux aux taux du marché.",
+    "Repousser la reconstruction jusqu'à ce que tous les pays soient d'accord sur tout."
+   ],
+   [
+    "Afrique du Sud",
+    "Notre Commission de la vérité a montré que la réconciliation a besoin de mémoire.",
+    "L'expérience sud-africaine peut inspirer la réconciliation ailleurs.",
+    "Mieux vaut oublier le passé et avancer sans rien examiner.",
+    "La mémoire peut gêner la paix ; archivez les témoignages.",
+    "Une commission de vérité indépendante, qui écoute les victimes et garantit la non-répétition.",
+    "Une commission composée uniquement des chefs militaires des parties.",
+    "Une amnistie générale immédiate, sans entendre personne."
+   ],
+   [
+    "Allemagne",
+    "Les réseaux d'énergie détruits doivent être réparés avant l'hiver.",
+    "Sans chauffage, l'hiver pourrait tuer plus de civils que les combats ; l'urgence est réelle.",
+    "L'énergie est l'affaire des entreprises privées de chaque pays.",
+    "Les réparations pourront commencer une fois la paix définitive signée.",
+    "Un fonds d'urgence pour réparer les réseaux électriques et de chauffage, avec la protection des installations civiles.",
+    "Réparer seulement les réseaux qui alimentent les casernes et les bases militaires.",
+    "Distribuer des couvertures et remettre les réseaux à l'année suivante."
+   ],
+   [
+    "Japon",
+    "Des attaques près des centrales nucléaires pourraient provoquer une catastrophe.",
+    "Le Japon connaît comme peu d'autres le prix d'un accident nucléaire ; l'alerte est sérieuse.",
+    "Les centrales sont des cibles militaires comme les autres.",
+    "Le risque nucléaire est exagéré ; inutile de l'inscrire dans le texte.",
+    "Des zones de protection autour des centrales nucléaires, avec une présence permanente de l'Agence internationale de l'énergie atomique.",
+    "Des inspections de l'Agence une fois par décennie.",
+    "Laisser chaque armée décider de protéger ou non les centrales."
+   ],
+   [
+    "Brésil",
+    "La faim est utilisée comme arme de guerre.",
+    "Le Brésil a l'expérience de la lutte contre la faim ; la proposition mérite la priorité.",
+    "La faim est une conséquence naturelle de la guerre ; on n'y peut rien.",
+    "Les vivres doivent aller d'abord aux armées, qui protègent la population.",
+    "Interdire la famine comme méthode de guerre, comme l'affirme la résolution 2417 du Conseil de sécurité, et garantir le passage des vivres.",
+    "Laisser passer les vivres seulement les jours fériés.",
+    "N'envoyer des vivres qu'après la fin du conflit."
+   ],
+   [
+    "États-Unis",
+    "Nous devons vérifier le cessez-le-feu chaque jour, pas seulement sur le papier.",
+    "Nous sommes d'accord : sans vérification quotidienne, un cessez-le-feu n'inspire pas confiance.",
+    "La confiance suffit : vérifier est un signe de méfiance entre les parties.",
+    "Chaque partie peut vérifier seule et rapporter ce qui lui convient.",
+    "Une commission conjointe de surveillance, avec des observateurs de l'ONU et des rapports publics sur les violations.",
+    "Des rapports secrets, remis seulement aux grandes puissances.",
+    "Une vérification par satellite une fois par an."
+   ],
+   [
+    "France",
+    "Les enfants séparés de leur famille doivent rentrer chez eux.",
+    "Rien n'est plus urgent que de réunir les enfants avec leur famille.",
+    "Les enfants sont plus en sécurité loin de la zone de conflit, là où ils sont.",
+    "Ce sujet est trop délicat pour figurer dans une résolution.",
+    "Un mécanisme international pour identifier et réunir les enfants séparés, avec l'appui de l'UNICEF et de la Croix-Rouge.",
+    "Un registre volontaire que chaque pays peut ignorer.",
+    "Des adoptions définitives dans le pays où se trouvent les enfants."
+   ],
+   [
+    "Indonésie",
+    "Les attaques contre les travailleurs humanitaires doivent cesser.",
+    "Ceux qui apportent nourriture et médicaments ne doivent pas devenir des cibles ; vous avez raison.",
+    "Les humanitaires connaissent les risques quand ils acceptent la mission.",
+    "Mieux vaut retirer tous les humanitaires jusqu'à la fin du conflit.",
+    "Une protection garantie des travailleurs humanitaires, avec des itinéraires notifiés et des poursuites pour les attaques.",
+    "Une protection seulement pour les travailleurs des pays riches.",
+    "Des uniformes plus colorés, sans autre garantie."
+   ],
+   [
+    "Nigeria",
+    "Des armes détournées de ces conflits arrivent au Sahel.",
+    "Le détournement d'armes alimente des conflits sur d'autres continents ; l'inquiétude est légitime.",
+    "Le commerce des armes est libre et ne doit pas avoir de règles.",
+    "Chaque pays vend des armes à qui il veut ; ce n'est pas un sujet pour l'ONU.",
+    "Le contrôle et la traçabilité des transferts d'armes, comme le prévoit le Traité sur le commerce des armes.",
+    "Interdire seulement la vente d'armes blanches.",
+    "Un registre d'armes volontaire et sans contrôle."
+   ]
+  ]
+ },
+ "delhi": {
+  "ticker": [
+   "Des étudiants protestent contre les fuites de sujets d'examens nationaux",
+   "Jantar Mantar accueille un rassemblement pour des examens équitables",
+   "La police installe des barrages sur les avenues du centre de Delhi",
+   "Le métro ferme les stations proches de la manifestation",
+   "Des millions de candidats se disputent les places aux concours d'entrée",
+   "Vérification : le « corrigé fuité » vendu dans des groupes est une arnaque"
+  ],
+  "city": "New Delhi",
+  "date": "Décembre 2027",
+  "hero": "Rachana",
+  "heroDesc": "étudiante en ingénierie et conductrice du bus affrété par les étudiants",
+  "intro": [
+   "Un mouvement de jeunes né comme une blague sur les réseaux — les « cafards » — appelle à une manifestation pacifique à Jantar Mantar pour des examens propres, l'éducation et l'emploi.",
+   "Conduis le bus des étudiants : arrête-toi doucement aux arrêts pour embarquer jusqu'à 8 étudiants et emmène-les à la manifestation (anneau jaune).",
+   "Évite les vaches, les rickshaws et les barrages de police, qui changent de place. Les camions de FAKE NEWS attaquent : le mégaphone (Q) les repousse. Emmène 20 étudiants."
+  ],
+  "goal": "Prends des étudiants aux arrêts et emmène-les à Jantar Mantar 🪳",
+  "goalAboard": "Emmène les étudiants à Jantar Mantar (anneau jaune) !",
+  "counter": "Étudiants",
+  "aboardL": "À bord",
+  "full": "Bus complet ! Va à Jantar Mantar.",
+  "dropped": "{n} étudiant(s) ont rejoint la manifestation ! ✊",
+  "barrier": "La police a déplacé les barrages ! Regarde la carte.",
+  "worry": "INQUIÉTUDE",
+  "fact": "FAIT",
+  "slogans": [
+   "Des examens propres !",
+   "Éducation et emploi !",
+   "Vive la démocratie !"
+  ],
+  "fake": [
+   "Restez chez vous !",
+   "Manifester, c'est le chaos !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · INDE",
+   "title": "EXAMENS PROPRES, VOIX DES JEUNES",
+   "line": "La manifestation pacifique de Jantar Mantar rassemble des milliers d'étudiants, et le Parlement crée une commission indépendante pour garantir des examens sans fuites.",
+   "a": "Soutien à la réforme",
+   "b": "Contre",
+   "won": "SONDAGE"
+  },
+  "trips": [
+   [
+    "Les sujets d'examen ont encore fuité. J'ai étudié deux ans pour rien ?",
+    "En 2024, le Parlement a adopté une loi contre la fraude aux examens publics, avec de la prison pour qui fait fuiter les sujets. Exiger son application est légitime."
+   ],
+   [
+    "On dit que manifester est illégal.",
+    "L'article 19 de la Constitution indienne garantit la liberté d'expression et le droit de se réunir pacifiquement et sans armes."
+   ],
+   [
+    "On n'est que des jeunes, personne ne nous écoute.",
+    "Plus d'un quart de la population indienne est jeune, et près d'un milliard de personnes pouvaient voter en 2024 : chaque voix compte."
+   ],
+   [
+    "Mes parents trouvent ça dangereux que je vienne.",
+    "Jantar Mantar est un lieu reconnu pour les manifestations à New Delhi, et le mouvement demande à chacun de manifester pacifiquement."
+   ],
+   [
+    "L'école de ma sœur est payante ? On n'a pas d'argent.",
+    "Depuis 2009, la loi sur le droit à l'éducation garantit une scolarité gratuite et obligatoire de 6 à 14 ans."
+   ],
+   [
+    "Qui a écrit notre Constitution ?",
+    "Le comité de rédaction était présidé par B. R. Ambedkar ; la Constitution a été adoptée en 1949 et est entrée en vigueur le 26 janvier 1950."
+   ],
+   [
+    "La violence irait plus vite.",
+    "L'indépendance de l'Inde a été obtenue par la résistance non violente menée par Gandhi. La force du mouvement, c'est la paix."
+   ],
+   [
+    "Les machines à voter électroniques sont-elles fiables ?",
+    "L'Inde utilise des machines à voter avec un justificatif papier (VVPAT) que l'électeur vérifie juste après avoir voté."
+   ],
+   [
+    "Les femmes peuvent manifester ? Ma voisine dit que non.",
+    "La Constitution garantit l'égalité des droits, et les femmes votent en Inde depuis la première élection générale, en 1951–52."
+   ],
+   [
+    "Je ne trouve pas de travail malgré mon diplôme.",
+    "L'éducation et l'emploi des jeunes sont parmi les principales revendications du mouvement : réclamer des politiques publiques, c'est la voie démocratique."
+   ],
+   [
+    "Ils ont fermé les stations de métro pour qu'on n'arrive pas.",
+    "Même quand les transports ferment, la loi protège les réunions pacifiques. C'est pour ça que le bus des étudiants emmène tout le monde."
+   ],
+   [
+    "La cantine scolaire aide vraiment ?",
+    "Le programme national de repas scolaires (PM POSHAN) nourrit des millions d'enfants dans les écoles publiques et les aide à rester scolarisés."
+   ],
+   [
+    "Mon vote compte moins parce que je suis pauvre.",
+    "Chaque électeur a une voix égale : l'Inde pratique le suffrage universel des adultes depuis sa première élection générale, en 1951–52."
+   ],
+   [
+    "Je ne sais même pas si je suis inscrit pour voter.",
+    "On peut vérifier son nom sur la liste électorale sur le portail de la Commission électorale et s'inscrire dès 18 ans."
+   ],
+   [
+    "Les machines à voter peuvent être piratées par internet.",
+    "Les machines à voter indiennes ne sont reliées à aucun réseau, et depuis 2019 tous les bureaux utilisent le reçu papier VVPAT."
+   ],
+   [
+    "Aucun candidat ne me plaît.",
+    "Depuis 2013, la machine propose l'option NOTA, « aucun des candidats », pour exprimer ce refus."
+   ],
+   [
+    "L'université, c'est seulement pour les riches.",
+    "Des bourses publiques et des quotas réservés aident les étudiants de familles pauvres et de groupes historiquement exclus à entrer à l'université."
+   ],
+   [
+    "Poser des questions au gouvernement ne sert à rien.",
+    "La loi sur le droit à l'information de 2005 oblige les organismes publics à répondre aux citoyens, en général sous 30 jours."
+   ],
+   [
+    "L'air de Delhi est un cas désespéré.",
+    "Depuis 2019, le Programme national pour un air pur fixe des objectifs aux villes ; des transports propres et moins de brûlis aident à réduire la pollution."
+   ],
+   [
+    "La fumée des champs n'arrive pas jusqu'à Delhi.",
+    "En automne, la fumée des brûlis de chaumes au Pendjab et en Haryana s'ajoute à la pollution locale et dégrade fortement l'air de Delhi."
+   ],
+   [
+    "Étudier est un privilège réservé à quelques-uns.",
+    "Depuis 2009, la loi sur le droit à l'éducation garantit une scolarité gratuite et obligatoire de 6 à 14 ans."
+   ],
+   [
+    "Notre Constitution a seulement été copiée sur d'autres pays.",
+    "La Constitution, en vigueur depuis le 26 janvier 1950, a été débattue près de trois ans à l'Assemblée constituante, le Dr B. R. Ambedkar présidant le comité de rédaction."
+   ],
+   [
+    "L'intouchabilité est-elle encore permise quelque part ?",
+    "Non : l'article 17 de la Constitution a aboli l'intouchabilité, et la pratiquer est un délit."
+   ],
+   [
+    "Les femmes n'ont pas besoin de voter.",
+    "Aux élections générales de 2019, la participation des femmes a égalé et même légèrement dépassé celle des hommes."
+   ],
+   [
+    "Manifester pacifiquement est un crime.",
+    "L'article 19 de la Constitution garantit la liberté d'expression et le droit de se réunir pacifiquement et sans armes."
+   ],
+   [
+    "La plus grande élection du monde est un chaos.",
+    "En 2024, plus de 640 millions de personnes ont voté, et la règle veut qu'aucun électeur ne vive à plus de 2 km de son bureau de vote."
+   ],
+   [
+    "Ce qui arrive par WhatsApp est toujours vrai.",
+    "Des rumeurs sur les messageries ont provoqué des lynchages en Inde ; avant de partager, vérifiez auprès des fact-checkeurs."
+   ],
+   [
+    "Les scientifiques indiens ne vont pas loin.",
+    "En 2023, la mission Chandrayaan-3 a fait de l'Inde le premier pays à se poser près du pôle Sud de la Lune."
+   ],
+   [
+    "Les jeunes ne peuvent pas être candidats.",
+    "Dès 25 ans, on peut se présenter à un siège de la Lok Sabha."
+   ],
+   [
+    "Le gouvernement peut reporter les élections quand il veut.",
+    "La Lok Sabha a un mandat de cinq ans, et les élections sont organisées par la Commission électorale, un organe constitutionnel indépendant."
+   ]
+  ]
+ },
+ "amazon": {
+  "ticker": [
+   "Institut spatial brésilien : la déforestation en Amazonie au plus bas depuis le début des relevés en 1988",
+   "Saison sèche : des brigades bénévoles combattent les foyers d'incendie",
+   "Le Fonds Amazonie finance les contrôles contre la déforestation illégale",
+   "L'Amazonas retourne aux urnes pour le second tour du gouverneur",
+   "Des communautés autochtones dénoncent des bûcherons illégaux sur leurs terres",
+   "Vérification : la forêt ne « brûle pas toute seule » ; la plupart des feux sont d'origine humaine"
+  ],
+  "city": "Amazonas",
+  "date": "Octobre 2026",
+  "hero": "Iara",
+  "heroDesc": "pompière forestière et fille de riverains",
+  "intro": [
+   "C'est la saison des brûlis dans le sud de l'Amazonas. Des incendies criminels se propagent et la fumée assombrit le ciel.",
+   "Éteins 20 foyers : approche-toi et maintiens R / clic / RT pour utiliser la pompe dorsale. N'entre pas dans les flammes !",
+   "Convaincs 10 habitants avec des faits. Évite les bûcherons illégaux et attention aux camions de grumes : le mégaphone (Q) les arrête. Le pick-up de la brigade (F) aide à traverser la route."
+  ],
+  "goal": "Foyers éteints : {n}/{need} · Habitants : {m}/{need2}",
+  "counterA": "Foyers",
+  "counterB": "Habitants",
+  "counterC": "Ennemis dissuadés",
+  "goVillage": "Mission accomplie ! Va au village fêter ça avec le peuple de la forêt.",
+  "village": "Village",
+  "spray": "Éteindre le feu (maintenir)",
+  "out": "Foyer éteint ! 💧",
+  "truckStop": "Camion arrêté ! Flagrant délit enregistré 📸",
+  "types": {
+   "indigenous": "Autochtone",
+   "riverside": "Riverain(e)",
+   "farmer": "Agriculteur(trice)",
+   "fisher": "Pêcheur(se)",
+   "teacher": "Enseignant(e)",
+   "student": "Élève"
+  },
+  "slogans": [
+   "Forêt debout !",
+   "Amazonie vivante !",
+   "Vive la démocratie !"
+  ],
+  "fake": [
+   "Le feu nettoie le pâturage !",
+   "La forêt est infinie !",
+   "Aucun inspecteur ne vient ici !",
+   "Les brûlis sont naturels !",
+   "Un arbre debout ne rapporte rien !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · AMAZONIE",
+   "title": "LA FORÊT RESPIRE",
+   "line": "Pompiers et habitants maîtrisent les brûlis, et les inspecteurs saisissent des camions de bois illégal.",
+   "a": "Foyers maîtrisés",
+   "b": "Foyers actifs",
+   "won": "BILAN"
+  },
+  "q": [
+   [
+    "Le feu en forêt, c'est naturel, non ?",
+    "En Amazonie humide, presque tous les incendies sont allumés par des humains, en général pour ouvrir des pâturages après la déforestation.",
+    "Oui : la forêt s'embrase seule chaque année à cause de la foudre.",
+    "C'est naturel, et le feu aide la forêt à repousser plus forte."
+   ],
+   [
+    "Déboiser ici gêne-t-il la pluie dans le sud ?",
+    "Oui : la forêt forme les « rivières volantes », de l'humidité qui apporte la pluie à d'autres régions du Brésil.",
+    "Non : la pluie du sud vient uniquement de l'océan Atlantique.",
+    "Ça aide : sans arbres, plus d'eau s'évapore et il pleut plus dans le sud."
+   ],
+   [
+    "Puis-je déboiser tout mon terrain ?",
+    "Non. Selon le Code forestier, en zone forestière de l'Amazonie légale, la réserve légale est de 80 % de la propriété.",
+    "Oui, à condition de planter de l'herbe à la place.",
+    "La loi n'impose de garder que 20 % de la forêt, dans n'importe quelle région."
+   ],
+   [
+    "La fumée est vraiment nocive ?",
+    "Oui : la fumée des brûlis augmente les hospitalisations pour problèmes respiratoires, surtout chez les enfants et les aînés.",
+    "Non : la fumée de bois est naturelle et sans danger.",
+    "Elle ne nuit qu'à ceux qui fument déjà des cigarettes."
+   ],
+   [
+    "Réduire la déforestation est impossible.",
+    "C'est faux : selon l'INPE, la déforestation en Amazonie a presque diminué de moitié entre 2022 et 2024 grâce aux contrôles.",
+    "L'INPE montre que la déforestation n'a fait qu'augmenter depuis 2010.",
+    "Elle a baissé, mais seulement parce qu'il ne reste plus de forêt à couper."
+   ],
+   [
+    "Une forêt debout rapporte-t-elle de l'argent ?",
+    "Oui : açaí, noix du Brésil, pêche et tourisme font vivre des familles et n'existent qu'avec la forêt vivante.",
+    "Non : le seul revenu possible en Amazonie, c'est le bétail et le soja.",
+    "Seulement si le gouvernement verse une allocation par arbre."
+   ],
+   [
+    "Pourquoi la rivière s'est-elle autant asséchée ces dernières années ?",
+    "Des sécheresses extrêmes comme celles de 2023 et 2024, quand le Rio Negro a atteint des niveaux records à Manaus, deviennent plus probables avec le réchauffement et la déforestation.",
+    "Parce qu'on a ouvert les vannes de barrages sur le Rio Negro.",
+    "La rivière ne s'est pas asséchée ; les mesures de Manaus sont fausses."
+   ],
+   [
+    "Déboiser illégalement mène-t-il en prison ?",
+    "La loi sur les crimes environnementaux de 1998 prévoit amendes et prison pour le déboisement ou les brûlis illégaux.",
+    "Non, ce n'est qu'une amende administrative payable en plusieurs fois.",
+    "Seulement en terre indigène ; ailleurs, c'est permis."
+   ],
+   [
+    "Les terres indigènes gênent-elles ?",
+    "Non : les terres indigènes sont parmi les zones les mieux préservées et freinent la déforestation.",
+    "Oui, car c'est là que l'on déboise le plus en Amazonie.",
+    "Ni l'un ni l'autre, car elles sont situées hors de la forêt."
+   ],
+   [
+    "L'Amazonie compte-t-elle pour le monde ?",
+    "Oui : elle abrite environ 10 % des espèces connues et stocke beaucoup de carbone. Le Brésil a accueilli la COP30 à Belém en 2025.",
+    "Peu : elle n'a que 1 % des espèces et presque pas de carbone.",
+    "Oui, c'est pourquoi la COP30 s'est tenue à Manaus en 2024."
+   ],
+   [
+    "Qui surveille la déforestation en Amazonie ?",
+    "L'INPE, par satellite : PRODES mesure la déforestation annuelle depuis 1988 et DETER envoie des alertes quasi quotidiennes aux équipes de contrôle.",
+    "Personne : il n'existe aucun système officiel de surveillance.",
+    "Seulement des ONG étrangères, avec des drones privés."
+   ],
+   [
+    "Puis-je utiliser le feu pour nettoyer le pâturage quand je veux ?",
+    "Non. Le brûlage contrôlé exige une autorisation de l'organisme environnemental, et en saison sèche beaucoup d'États interdisent tout brûlage.",
+    "Oui, tant que le feu reste sur votre terrain.",
+    "Oui, la nuit, quand le feu est plus facile à contrôler."
+   ],
+   [
+    "Si je clôture une terre publique dans la forêt, devient-elle la mienne ?",
+    "Non. Occuper une terre publique avec de faux papiers, c'est de l'accaparement, un crime, et les forêts publiques ne peuvent pas être appropriées ainsi.",
+    "Oui, après cinq ans d'occupation.",
+    "Oui, si vous y plantez du pâturage sur au moins la moitié."
+   ],
+   [
+    "J'ai vu un départ de feu. Que dois-je faire ?",
+    "Appeler le 193 des pompiers, donner la position et s'éloigner du feu et de la fumée.",
+    "Essayer de l'éteindre seul avec des branches, sans prévenir personne.",
+    "Attendre la pluie : un feu de forêt s'éteint toujours tout seul."
+   ],
+   [
+    "L'orpaillage illégal est-il dangereux pour la santé ?",
+    "Oui : le mercure utilisé contamine les rivières et les poissons et touche les communautés riveraines et des peuples comme les Yanomami.",
+    "Non : le mercure s'évapore et disparaît sans laisser de trace.",
+    "Il n'est dangereux que pour les orpailleurs eux-mêmes."
+   ],
+   [
+    "Quelle part de l'Amazonie brésilienne a déjà été déboisée ?",
+    "Environ un cinquième de la forêt d'origine a déjà été abattu.",
+    "Moins de 1 % : la forêt est pratiquement intacte.",
+    "Plus de 70 % : il ne reste que de petits fragments."
+   ],
+   [
+    "Qu'est-ce que le point de bascule de la forêt ?",
+    "Les scientifiques avertissent qu'avec 20 à 25 % de déforestation, des parties de la forêt pourraient s'assécher et devenir une savane dégradée.",
+    "C'est le point de la rivière où le bateau ne peut plus faire demi-tour.",
+    "C'est quand la forêt pousse tellement qu'elle envahit les villes."
+   ],
+   [
+    "L'Amazonie est-elle le poumon du monde ?",
+    "Pas exactement : la forêt consomme presque tout l'oxygène qu'elle produit ; son importance est de stocker du carbone, de faire la pluie et d'abriter la vie.",
+    "Oui : elle produit plus de la moitié de l'oxygène que nous respirons.",
+    "Oui : sans elle, l'oxygène de la planète serait épuisé en un an."
+   ],
+   [
+    "L'Amazone est-il important pour la planète ?",
+    "C'est le plus grand fleuve du monde par son débit : il apporte aux océans environ un cinquième de toute l'eau douce qui arrive à la mer.",
+    "Il est grand, mais le Nil apporte plus d'eau à la mer.",
+    "Non : la plus grande partie de l'eau s'évapore avant l'océan."
+   ],
+   [
+    "Quelle part du Brésil le biome amazonien couvre-t-il ?",
+    "Environ la moitié du territoire brésilien.",
+    "Seulement l'État d'Amazonas.",
+    "Moins de 10 % du pays."
+   ],
+   [
+    "Qu'est-ce que le Fonds Amazonie ?",
+    "Créé en 2008, il reçoit des dons, surtout de la Norvège et de l'Allemagne, pour des projets de protection et d'usage durable de la forêt.",
+    "Une banque qui prête de l'argent pour ouvrir de nouvelles fermes.",
+    "Une taxe payée par les visiteurs de la forêt."
+   ],
+   [
+    "La viande issue de zones déboisées illégalement peut-elle être exportée ?",
+    "De moins en moins : les abattoirs ont signé des accords de traçabilité et l'Union européenne a adopté en 2023 une loi contre les produits issus de la déforestation.",
+    "Oui, car aucun pays ne contrôle l'origine de la viande.",
+    "Oui, à condition qu'elle soit congelée avant l'export."
+   ],
+   [
+    "À quoi servent les aires protégées ?",
+    "À protéger des espaces naturels par la loi ; le système national des unités de conservation a été créé en 2000.",
+    "À stocker du bois pour l'exporter plus tard.",
+    "À servir de pâturage public pour le bétail de la région."
+   ],
+   [
+    "Qui était Chico Mendes ?",
+    "Un seringueiro et militant écologiste de l'Acre, assassiné en 1988, qui a inspiré la création des réserves extractivistes.",
+    "Un éleveur qui a ouvert la première route de l'Amazonie.",
+    "Un footballeur de l'Amazonas."
+   ],
+   [
+    "Qu'est-ce qu'une réserve extractiviste ?",
+    "Une zone publique où des communautés traditionnelles vivent et utilisent durablement la forêt : noix du Brésil, caoutchouc et pêche.",
+    "Une zone où l'on peut extraire des minerais sans licence.",
+    "Une ferme privée exonérée d'impôts."
+   ],
+   [
+    "Pourquoi tant de dauphins de rivière sont-ils morts dans le lac Tefé en 2023 ?",
+    "Pendant la sécheresse extrême, l'eau est devenue trop chaude : plus de 200 dauphins sont morts en quelques semaines.",
+    "À cause d'une maladie apportée par des touristes.",
+    "Parce qu'ils ont été chassés pour leur viande."
+   ],
+   [
+    "Prélever du bois en forêt, est-ce toujours un crime ?",
+    "Non : la gestion forestière durable, avec un plan approuvé, prélève peu d'arbres par hectare et laisse la forêt se régénérer.",
+    "Oui, couper n'importe quel arbre en Amazonie est interdit.",
+    "Non, chacun peut couper autant qu'il veut sur sa terre."
+   ],
+   [
+    "Une zone déboisée peut-elle redevenir une forêt ?",
+    "Oui : si elle est protégée, la forêt secondaire repousse et stocke à nouveau du carbone, même si cela prend des décennies.",
+    "Non : une fois déboisée, la terre devient un désert pour toujours.",
+    "Oui, en un ou deux ans elle redevient comme la forêt d'origine."
+   ],
+   [
+    "L'Ibama peut-il détruire des engins utilisés pour un crime environnemental ?",
+    "Oui, quand ils ne peuvent pas être retirés du site en sécurité ; la règle figure dans un décret fédéral de 2008.",
+    "Non : seul un juge peut ordonner la destruction d'un équipement.",
+    "Oui, mais seulement si le propriétaire l'autorise par écrit."
+   ],
+   [
+    "Combien de peuples autochtones vivent au Brésil ?",
+    "Le recensement de 2022 a compté environ 1,7 million d'autochtones, issus de plus de 300 peuples parlant plus de 270 langues.",
+    "Il ne reste que quelques dizaines de familles isolées.",
+    "Environ 50 millions, un quart de la population."
+   ],
+   [
+    "Puis-je déboiser jusqu'au bord de la rivière ?",
+    "Non. Le Code forestier oblige à garder les forêts riveraines, qui sont des aires de préservation permanente.",
+    "Oui, à condition de planter de l'herbe pour tenir la berge.",
+    "Oui, si la rivière fait moins de 10 mètres de large."
+   ],
+   [
+    "La fumée des brûlis va-t-elle loin ?",
+    "Oui : en 2019 et en 2024, la fumée a assombri le ciel de São Paulo et d'autres villes à des milliers de kilomètres.",
+    "Non : la fumée se dissipe à quelques kilomètres du feu.",
+    "Elle n'atteint que d'autres États amazoniens."
+   ],
+   [
+    "Qu'est-ce que le Registre environnemental rural ?",
+    "Un registre obligatoire des propriétés rurales, créé par le Code forestier de 2012, qui aide à contrôler la déforestation.",
+    "Un titre qui donne la propriété définitive à celui qui s'inscrit.",
+    "Un permis pour brûler la végétation naturelle."
+   ],
+   [
+    "Pourquoi la noix du Brésil dépend-elle de la forêt debout ?",
+    "Ses fleurs sont pollinisées par de grosses abeilles qui vivent en forêt intacte ; c'est pourquoi les arbres isolés produisent peu.",
+    "Parce que le noyer du Brésil ne pousse que dans les rivières.",
+    "Elle n'en dépend pas : les plantations isolées produisent plus que la forêt."
+   ],
+   [
+    "Où se produit la plus grande partie de la déforestation ?",
+    "Près des routes et des pistes : la grande majorité se trouve à quelques kilomètres d'une voie ouverte.",
+    "Au cœur de la forêt, loin de tout accès.",
+    "Seulement au bord des grands fleuves."
+   ],
+   [
+    "Les abeilles indigènes sans dard comptent-elles en Amazonie ?",
+    "Oui : elles pollinisent des plantes de la forêt et des cultures comme l'açaí, et beaucoup de familles produisent du miel avec elles.",
+    "Non : seules les abeilles européennes pollinisent les plantes.",
+    "Ce sont des nuisibles qui détruisent les cultures."
+   ]
+  ]
+ },
+ "china": {
+  "sky1": "Le smog commence à se dissiper",
+  "sky2": "Le ciel s'éclaircit sur les hutongs",
+  "sky3": "Ciel bleu sur Pékin !",
+  "ticker": [
+   "Alerte au smog : le chauffage au charbon pèse encore sur l'air du nord de la Chine en hiver",
+   "PM2,5 à Pékin : de 89,5 µg/m³ en 2013 à 30,5 µg/m³ en 2024, soit 66 % de moins",
+   "Jours de pollution sévère à Pékin : de 58 en 2013 à seulement 2 en 2024",
+   "Près d'1 million de foyers ruraux autour de Pékin ont remplacé le charbon par le gaz ou l'électricité",
+   "Des pompes à chaleur remplacent les poêles à charbon dans plus de 700 000 maisons de la région de Pékin",
+   "L'ozone estival reste un défi pour l'air des grandes villes chinoises",
+   "Rivières de Pékin : 87 % des tronçons avec une eau de bonne qualité en 2024",
+   "Une étude de l'université Tsinghua montre quelles mesures ont le plus assaini l'air entre 2013 et 2017",
+   "Chercheurs de l'Académie chinoise des sciences : l'interdiction de pêche a stoppé 70 ans de déclin du Yangtsé",
+   "Les marsouins aptères du Yangtsé se rétablissent : 1 426 recensés en 2025",
+   "Désert de Kubuqi : la couverture végétale est passée de 16 % à 53 % grâce à la restauration",
+   "La forêt de Saihanba, plantée sur des terres dégradées, a reçu le prix Champions de la Terre de l'ONU",
+   "La Chine dépasse 1 200 GW de solaire et d'éolien six ans avant son objectif de 2030"
+  ],
+  "city": "Pékin",
+  "date": "Octobre 2028",
+  "hero": "Lin Mei",
+  "heroDesc": "ingénieure environnementale habitant les hutongs",
+  "intro": [
+   "L'hiver est arrivé et le smog recouvre de nouveau les hutongs de Pékin. L'indice de qualité de l'air (IQA) dépasse 300.",
+   "Remplace 8 poêles à charbon des cours par un chauffage électrique : approche-toi et maintiens R / clic / RT. Convaincs 10 habitants avec des faits.",
+   "Repousse au mégaphone (Q) les vendeurs de « remèdes miracles ». Le vélo électrique (F) aide à circuler dans les ruelles. Chaque action éclaircit le ciel !"
+  ],
+  "goal": "Poêles remplacés : {n}/{need} · Habitants : {m}/{need2}",
+  "counterA": "Poêles",
+  "counterB": "Habitants",
+  "swap": "Remplacer le poêle à charbon (maintenir)",
+  "swapped": "Poêle remplacé par un chauffage propre ! 🌤️",
+  "slogans": [
+   "Un ciel bleu pour tous !",
+   "L'air pur, c'est la santé !",
+   "Vive la science !"
+  ],
+  "fake": [
+   "Ce n'est que du brouillard !",
+   "Purificateur à cristaux : respirez tranquilles !",
+   "Les masques ne servent à rien !",
+   "La fumée de charbon est saine !",
+   "Le thé miracle nettoie les poumons !"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · PÉKIN",
+   "title": "CIEL BLEU SUR PÉKIN",
+   "line": "Grâce au chauffage propre et à l'information, l'indice de qualité de l'air s'effondre et les habitants retournent dans les parcs.",
+   "a": "Jours d'air sain",
+   "b": "Jours pollués",
+   "won": "CE MOIS-CI"
+  },
+  "q": [
+   [
+    "La pollution de Pékin ne s'améliorera jamais.",
+    "Elle s'est déjà améliorée : la moyenne annuelle de particules fines est passée d'environ 90 µg/m³ en 2013 à environ 30 µg/m³ dix ans plus tard.",
+    "Elle a empiré : la moyenne a doublé depuis 2013, selon les mesures officielles.",
+    "Elle ne s'est améliorée que parce qu'on a changé les appareils de mesure."
+   ],
+   [
+    "Ce gris dans le ciel, c'est juste du brouillard.",
+    "Le brouillard est fait de gouttelettes d'eau ; le smog contient des particules fines de fumée et de poussière qui entrent dans les poumons.",
+    "C'est du brouillard, c'est pourquoi il disparaît seul quand l'humidité monte.",
+    "C'est seulement de la poussière du désert, qui n'arrive qu'au printemps."
+   ],
+   [
+    "Quelle est la limite sûre pour les particules fines ?",
+    "La recommandation de l'OMS de 2021 est de 5 µg/m³ en moyenne annuelle ; on en est encore loin.",
+    "L'OMS considère sûr jusqu'à 50 µg/m³ en moyenne annuelle.",
+    "Il n'y a pas de limite, car les particules fines sont inoffensives."
+   ],
+   [
+    "La pollution de l'air est-elle vraiment nocive ?",
+    "L'OMS estime à environ 7 millions par an les décès prématurés dans le monde liés à la pollution de l'air.",
+    "Elle ne cause qu'une toux passagère, sans effet à long terme.",
+    "L'OMS estime environ 7 000 décès par an, un chiffre faible."
+   ],
+   [
+    "Pourquoi remplacer le poêle à charbon ?",
+    "Brûler du charbon chez soi libère fumée et particules ; le chauffage électrique ou au gaz a fortement réduit la pollution dans les villages du nord de la Chine.",
+    "Parce que le charbon sera épuisé dans le monde l'an prochain.",
+    "Inutile : le poêle à charbon pollue moins que le chauffage électrique."
+   ],
+   [
+    "L'énergie propre n'est-elle qu'une promesse ?",
+    "Non : la Chine est aujourd'hui le pays qui installe le plus d'énergie solaire et éolienne au monde.",
+    "La Chine n'a aucune centrale solaire ni éolienne.",
+    "Seuls les pays riches d'Europe installent de l'énergie solaire."
+   ],
+   [
+    "N'importe quel masque protège-t-il du smog ?",
+    "Non : les masques de type N95/KN95 filtrent les particules fines ; ceux en tissu filtrent très peu.",
+    "Un masque en tissu mouillé filtre mieux qu'un N95.",
+    "Aucun masque ne marche ; le mieux est de retenir sa respiration dehors."
+   ],
+   [
+    "Ce purificateur « miracle » à cristaux fonctionne-t-il ?",
+    "Les purificateurs à filtre HEPA réduisent de façon prouvée les particules à l'intérieur ; cristaux et herbes ne filtrent pas l'air.",
+    "Oui, car les cristaux attirent les particules par magnétisme.",
+    "N'importe quelle plante dans la chambre purifie l'air autant qu'un filtre HEPA."
+   ],
+   [
+    "Que signifie un IQA supérieur à 300 ?",
+    "Pollution grave : tout le monde doit éviter les activités en plein air.",
+    "Que l'air est parfait pour courir et faire du sport.",
+    "Que seules les personnes âgées doivent faire attention."
+   ],
+   [
+    "La voiture électrique aide-t-elle l'air de la ville ?",
+    "Oui : elle ne rejette pas de gaz d'échappement, et la Chine est le premier marché de voitures électriques au monde.",
+    "Non, car elle rejette plus de fumée qu'une voiture à essence.",
+    "Seulement si la batterie est rechargée avec un groupe électrogène diesel."
+   ],
+   [
+    "Qu'est-ce que les PM2,5 ?",
+    "Des particules de moins de 2,5 micromètres, environ trente fois plus fines qu'un cheveu, qui pénètrent profondément dans les poumons.",
+    "Un type de gaz qui n'existe que dans les cimenteries.",
+    "De grosses poussières que le nez filtre facilement."
+   ],
+   [
+    "Quelle différence entre PM10 et PM2,5 ?",
+    "Les PM10 restent plutôt dans le nez et la gorge ; les PM2,5, plus petites, atteignent les alvéoles et même le sang.",
+    "Les PM10 sont dix fois plus dangereuses parce qu'elles sont plus grosses.",
+    "Aucune : ce sont deux noms pour la même poussière."
+   ],
+   [
+    "L'ozone près du sol est-il bon pour nous ?",
+    "Non. En haute altitude il nous protège du soleil, mais près du sol c'est un polluant formé par le soleil et les gaz des moteurs.",
+    "Oui : c'est le même ozone qui protège la Terre des ultraviolets.",
+    "Seulement en hiver, quand il y a peu de soleil."
+   ],
+   [
+    "Pourquoi le smog empire-t-il les nuits froides d'hiver ?",
+    "À cause de l'inversion de température : une couche d'air chaud se place au-dessus et piège l'air froid et la pollution au sol.",
+    "Parce que le froid crée de la pollution à partir de la vapeur d'eau.",
+    "Parce que les stations de mesure s'éteignent la nuit."
+   ],
+   [
+    "D'où vient la poussière des tempêtes de printemps ?",
+    "Surtout des déserts du nord, comme le Gobi, portée par des vents violents.",
+    "Des usines du sud du pays.",
+    "De la mer, qui soulève le sable des plages."
+   ],
+   [
+    "Pourquoi la pompe à chaleur est-elle si efficace ?",
+    "Parce qu'elle déplace la chaleur de l'air au lieu de brûler quelque chose : elle fournit trois à quatre fois plus de chaleur que l'électricité consommée.",
+    "Parce qu'elle brûle du charbon plus proprement dans la maison.",
+    "Parce qu'elle ne fonctionne que les jours de soleil."
+   ],
+   [
+    "La fumée de la cuisine au charbon ou au bois à l'intérieur est-elle dangereuse ?",
+    "Oui : l'OMS estime environ trois millions de décès par an dans le monde liés à la pollution de l'air domestique.",
+    "Non : à l'intérieur, la fumée sort toute seule par la porte.",
+    "Seulement si le bois est mouillé."
+   ],
+   [
+    "Les enfants souffrent-ils davantage de la pollution ?",
+    "Oui : ils respirent plus vite, inhalent plus d'air par kilo et leurs poumons sont encore en croissance.",
+    "Non : le corps des enfants filtre mieux la pollution.",
+    "Seulement les bébés de moins d'un an."
+   ],
+   [
+    "Dois-je faire du sport dehors quand l'IQA est très élevé ?",
+    "Mieux vaut pas : réduisez l'effort en plein air et préférez des activités à l'intérieur avec de l'air filtré.",
+    "Oui : transpirer élimine les particules.",
+    "Oui, à condition de courir vite pour respirer moins longtemps."
+   ],
+   [
+    "Comment bien utiliser un purificateur d'air chez soi ?",
+    "Portes et fenêtres fermées, filtre HEPA propre et appareil adapté à la taille de la pièce.",
+    "Fenêtres ouvertes, pour que l'air circule mieux.",
+    "L'allumer une heure par semaine suffit."
+   ],
+   [
+    "Planter des arbres suffit-il à régler le smog ?",
+    "Cela aide un peu à filtrer les particules et à rafraîchir la ville, mais ne remplace pas la réduction de la pollution à la source.",
+    "Oui : chaque arbre élimine toute la pollution d'un pâté de maisons.",
+    "Cela l'aggrave : les arbres produisent du smog en hiver."
+   ],
+   [
+    "La pluie nettoie-t-elle l'air pour de bon ?",
+    "Pour un temps, mais la pollution revient si les sources continuent d'émettre.",
+    "Pour de bon, car elle fait s'arrêter les usines.",
+    "Pas du tout : la pluie ne fait que répandre plus de pollution."
+   ],
+   [
+    "Les bus électriques sont-ils déjà une réalité dans les villes chinoises ?",
+    "Oui : en 2017, Shenzhen est devenue la première grande ville du monde avec une flotte de bus entièrement électrique.",
+    "Non : ce ne sont encore que des prototypes d'exposition.",
+    "Seulement à Pékin, et seulement pour les Jeux de 2008."
+   ],
+   [
+    "La Chine a-t-elle un objectif de neutralité carbone ?",
+    "Oui : elle a annoncé en 2020 que ses émissions culmineraient avant 2030 et qu'elle vise la neutralité avant 2060.",
+    "Non : le pays n'a jamais annoncé d'objectif climatique.",
+    "Oui, et elle l'a déjà atteinte en 2020."
+   ],
+   [
+    "La Chine est-elle le pays qui émet le plus de CO₂ par habitant ?",
+    "Non : c'est le premier émetteur en total, mais par habitant elle émet moins que des pays comme les États-Unis.",
+    "Oui : chaque Chinois émet deux fois plus qu'un Américain.",
+    "Elle n'émet presque rien, car elle n'utilise que le solaire."
+   ],
+   [
+    "Qu'est-ce que la « Grande Muraille verte » ?",
+    "Un immense programme de plantation d'arbres dans le nord, lancé en 1978, pour freiner le désert et les tempêtes de sable.",
+    "Un mur en béton peint en vert.",
+    "Un parc éolien sur la côte sud."
+   ],
+   [
+    "Où sont fabriqués la plupart des panneaux solaires du monde ?",
+    "En Chine, qui en produit bien plus des trois quarts.",
+    "En Allemagne, qui a inventé l'énergie solaire.",
+    "Aux États-Unis, qui les exportent vers l'Asie."
+   ],
+   [
+    "Peut-on fumer dans les lieux publics fermés à Pékin ?",
+    "Non : depuis 2015, Pékin interdit de fumer dans les lieux publics fermés et sur les lieux de travail.",
+    "Oui, dans n'importe quel restaurant.",
+    "Ce n'est interdit que dans les hôpitaux."
+   ],
+   [
+    "Les feux d'artifice du Nouvel An dégradent-ils l'air ?",
+    "Fortement pendant quelques heures ; c'est pourquoi depuis 2018 Pékin les interdit à l'intérieur du cinquième périphérique.",
+    "Non : leur fumée n'est que de la vapeur colorée.",
+    "Ils l'améliorent, car les explosions dispersent le smog."
+   ],
+   [
+    "Un masque N95 protège-t-il aussi bien avec une barbe ?",
+    "Moins bien : le N95 doit être étanche sur le visage, et une barbe ou un masque lâche laissent passer l'air sur les côtés.",
+    "Aussi bien : le filtre marche de toute façon.",
+    "Mieux, car la barbe filtre aussi."
+   ],
+   [
+    "Quelle valeur d'IQA est considérée comme bonne ?",
+    "Jusqu'à 50 : l'air est bon et tout le monde peut faire des activités dehors.",
+    "Jusqu'à 300 : c'est normal pour une grande ville.",
+    "N'importe quelle valeur sous 500."
+   ],
+   [
+    "Quelles maladies la pollution de l'air peut-elle causer ?",
+    "En plus de l'asthme et de la bronchite, elle augmente le risque d'AVC, de maladies cardiaques et de cancer du poumon.",
+    "Seulement de brèves allergies aux yeux.",
+    "Aucune : elle rend juste le ciel gris."
+   ],
+   [
+    "Peut-on connaître la qualité de l'air en temps réel ?",
+    "Oui : Pékin a des dizaines de stations officielles qui publient les données toutes les heures.",
+    "Non : les données ne sortent qu'une fois par an.",
+    "Seulement avec un capteur privé."
+   ],
+   [
+    "Bien isoler sa maison aide-t-il l'air de la ville ?",
+    "Oui : une maison bien isolée consomme moins d'énergie pour se chauffer, et moins d'énergie veut dire moins de combustible brûlé.",
+    "Cela ne change rien.",
+    "Cela l'aggrave, car la pollution reste enfermée."
+   ],
+   [
+    "D'où vient aujourd'hui la majeure partie de l'électricité chinoise ?",
+    "Encore surtout du charbon, plus de la moitié, mais la part de l'énergie propre augmente vite.",
+    "Uniquement du nucléaire.",
+    "Uniquement de l'hydroélectricité, comme le barrage des Trois-Gorges."
+   ],
+   [
+    "La fumée blanche des tours de refroidissement est-elle de la pollution ?",
+    "C'est en général de la vapeur d'eau ; la pollution sort par la cheminée fine à côté quand il n'y a pas de filtres.",
+    "C'est toujours la fumée la plus toxique de la centrale.",
+    "C'est du gaz de cuisine relâché pour baisser la pression."
+   ],
+   [
+    "Qu'est-ce qui a changé en 2013 pour améliorer l'air de Pékin ?",
+    "Le gouvernement a lancé un plan national contre la pollution de l'air, avec des objectifs de particules fines par région et une baisse de l'usage du charbon.",
+    "Rien : l'air s'est amélioré tout seul parce qu'il y a eu plus de vent.",
+    "Pékin a interdit toutes les voitures pendant cinq ans."
+   ],
+   [
+    "Qu'a fait Pékin de ses grandes centrales à charbon ?",
+    "Il les a remplacées par des centrales à gaz ; en 2017, il a fermé la dernière grande centrale à charbon de la ville.",
+    "Il a construit de plus grandes centrales, avec des cheminées plus hautes pour éloigner la fumée.",
+    "Rien : elles fournissent encore presque toute l'électricité de la ville."
+   ],
+   [
+    "Où est partie Shougang, la grande aciérie qui polluait Pékin ?",
+    "Elle a été transférée sur la côte du Hebei ; l'ancien site est devenu un parc et a accueilli le Big Air des Jeux d'hiver de 2022.",
+    "Elle a fermé et a été abandonnée, et le site est devenu une décharge.",
+    "Elle tourne toujours au centre-ville, avec des filtres."
+   ],
+   [
+    "La pollution de Pékin se règle-t-elle seulement dans la ville ?",
+    "Non : une grande partie de la fumée vient des provinces voisines, d'où la lutte commune de Pékin, Tianjin et du Hebei.",
+    "Oui : toute la pollution de Pékin est produite à l'intérieur du périphérique.",
+    "Oui, il suffit de fermer les usines du centre."
+   ],
+   [
+    "Comment Pékin a-t-il maîtrisé la pollution des voitures ?",
+    "Avec un plafond de nouvelles immatriculations, des normes d'émission plus strictes, plus de métro et des incitations aux voitures électriques.",
+    "En interdisant motos et vélos pour libérer les rues.",
+    "En obligeant chaque voiture à avoir un filtre à air pour le conducteur."
+   ],
+   [
+    "Le « bleu APEC » de 2014 a-t-il réglé le problème ?",
+    "Non : c'était un ciel propre temporaire, usines à l'arrêt pendant le sommet ; l'amélioration durable est venue de changements structurels les années suivantes.",
+    "Oui : depuis cette semaine-là, l'air de Pékin n'a plus jamais été pollué.",
+    "Oui : le sommet a installé des purificateurs géants dans la ville."
+   ],
+   [
+    "Qui s'occupe de chaque rivière en Chine depuis 2016 ?",
+    "Le système des « chefs de rivière » : des responsables locaux répondent personnellement de la qualité de chaque cours d'eau et lac.",
+    "Personne : les rivières n'ont pas de responsable officiel.",
+    "Seulement des entreprises privées, qui font payer l'eau propre."
+   ],
+   [
+    "La rivière Liangma, à Pékin, a-t-elle changé ?",
+    "Oui : autrefois polluée, après des années d'assainissement certains tronçons accueillent désormais kayakistes et baigneurs.",
+    "Non : c'est toujours un égout à ciel ouvert.",
+    "Elle a été comblée et transformée en avenue."
+   ],
+   [
+    "La rivière Yongding coule-t-elle de nouveau ?",
+    "Oui : après des décennies de tronçons à sec, elle a de nouveau coulé sur tout son cours à Pékin en 2021, grâce à la restauration de l'eau et des berges.",
+    "Non : elle s'est asséchée pour de bon et est devenue une route.",
+    "Elle ne s'est jamais asséchée : elle a toujours été pleine."
+   ],
+   [
+    "D'où vient aujourd'hui une grande partie de l'eau de Pékin ?",
+    "De la route centrale du projet de transfert d'eau Sud–Nord, qui apporte depuis 2014 l'eau de la rivière Han et aide à recharger les nappes.",
+    "Uniquement des puits profonds de la ville, de plus en plus secs.",
+    "D'eau de mer dessalée au port de Pékin."
+   ],
+   [
+    "Qu'est-ce que l'interdiction de pêche sur le Yangtsé ?",
+    "Depuis 2021, la pêche commerciale y est interdite pour dix ans afin de restaurer les poissons et des espèces comme le marsouin aptère.",
+    "Une interdiction qui ne vise que les touristes étrangers.",
+    "Une règle qui interdit les bateaux de marchandises sur le fleuve."
+   ],
+   [
+    "Qu'est-ce que la forêt de Saihanba ?",
+    "Une immense forêt plantée depuis 1962 sur des terres arides du Hebei, qui protège aujourd'hui Pékin du sable et a reçu un prix de l'ONU en 2017.",
+    "Une réserve de chasse pour touristes.",
+    "Une forêt naturelle que l'homme n'a jamais touchée."
+   ],
+   [
+    "La Chine est-elle devenue plus verte ces dernières décennies ?",
+    "Oui : une étude de la NASA de 2019 a montré que la Chine représente environ un quart de l'augmentation de la surface foliaire de la planète depuis 2000.",
+    "Non : les images satellite ne montrent que des pertes de végétation.",
+    "Seulement en ville, avec du gazon synthétique."
+   ],
+   [
+    "Le panda géant est-il toujours en danger ?",
+    "Il est passé de « en danger » à « vulnérable » sur la liste de l'UICN en 2016, grâce à la protection de son habitat ; il reste à protéger.",
+    "Il a déjà disparu à l'état sauvage.",
+    "Il n'a jamais été menacé."
+   ],
+   [
+    "La Chine a-t-elle des parcs nationaux ?",
+    "Oui : en 2021, elle a créé officiellement les cinq premiers, dont celui du Panda géant et celui de Sanjiangyuan, source de grands fleuves.",
+    "Non : la Chine n'a aucune aire protégée.",
+    "Un seul, dans la ville de Pékin."
+   ],
+   [
+    "Le tri des déchets est-il obligatoire à Pékin ?",
+    "Oui : depuis 2020, la loi oblige les habitants à trier leurs déchets par catégories, comme à Shanghai depuis 2019.",
+    "Non : tous les déchets vont à la même décharge.",
+    "Seulement pour les restaurants, jamais pour les ménages."
+   ]
+  ]
+ }
+};

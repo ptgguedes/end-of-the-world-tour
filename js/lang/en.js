@@ -1,0 +1,3129 @@
+window.I18N = window.I18N || {};
+I18N.en = {
+ "ui": {
+  "tapSound": "Click or tap the screen to turn on the music",
+  "live": "LIVE",
+  "breaking": "BREAKING",
+  "subtitle": "Nine cities, five minutes each, one mission: save democracy",
+  "headline": "Tour to prevent the end of the world kicks off in Copacabana",
+  "start": "▶ NEW GAME",
+  "newGame": "▶ NEW GAME",
+  "playPhase": "▶ PLAY STAGE {n}",
+  "cont": "Continue ▶",
+  "play": "▶ PLAY",
+  "chooseLang": "Language",
+  "chapters": "Tour stages",
+  "controlsTitle": "Controls",
+  "difficulty": "Difficulty",
+  "easy": "Easy",
+  "normal": "Normal",
+  "hard": "Hard",
+  "loadGameN": "Load: Stage {n} · {city}",
+  "noSave": "No saved game",
+  "password": "🔑 Password",
+  "pwTitle": "Enter the stage password:",
+  "pwOk": "Password accepted! Stage {n} unlocked.",
+  "pwBad": "Invalid password.",
+  "saveTitle": "MISSION ACCOMPLISHED",
+  "saveText": "Save your progress? The next stage will be available under \"Load\". Write down the password too:",
+  "saveBtn": "💾 Save and continue",
+  "noSaveBtn": "Continue without saving",
+  "saved": "Game saved!",
+  "saveFail": "Saving is not possible in this browser. Use the password.",
+  "nextPw": "Next stage password",
+  "pause": "PAUSED",
+  "resume": "▶ Resume",
+  "commands": "Command list",
+  "mainMenu": "Main menu",
+  "confirmMenu": "Return to the main menu? Progress in this stage will be lost.",
+  "yes": "Yes",
+  "no": "No",
+  "back": "Back",
+  "keyboardTitle": "Keyboard and mouse",
+  "gamepadTitle": "Xbox controller (USB)",
+  "gamepadOn": "🎮 Controller connected",
+  "controls": "<b>WASD/Arrows</b> move · <b>Drag mouse</b> camera · <b>Shift</b> run · <b>Space</b> jump · <b>C</b> crouch (in a bush = hidden) · <b>E</b> talk · <b>Q</b> megaphone · <b>F</b> enter/exit vehicle · <b>Click/R</b> pop balloon · <b>1–3</b> answer · <b>Enter</b> pause · <b>M</b> music · <b>T</b> phone · <b>V</b> centre camera · <b>Espaço/Space</b> handbrake (vehicle)",
+  "gpControls": "<b>Left stick</b> move · <b>Right stick</b> camera · <b>A</b> jump/confirm · <b>X</b> talk · <b>B</b> crouch/back · <b>LB</b> megaphone · <b>Y</b> vehicle · <b>RB</b> run · <b>RT</b> pop balloon · <b>D-pad</b> choose answer · <b>Start</b> pause · <b>LT</b> phone · <b>R3</b> centre camera",
+  "lives": "Lives",
+  "detect": "Detection",
+  "hidden": "Hidden",
+  "talk": "Talk",
+  "crouch": "Crouch",
+  "sprint": "Run",
+  "use": "Vehicle",
+  "fire": "Pop",
+  "dlgTitle": "What do you answer?",
+  "leave": "Leave",
+  "ok": "Convinced! 💚",
+  "bad": "Hmm... not convinced. Try again in a bit.",
+  "spotted": "Hey, you there!",
+  "hit": "You took a hit! ❤️ -1",
+  "pw": {
+   "t5": "+5 seconds",
+   "t10": "+10 seconds",
+   "heart": "+1 heart",
+   "coco": "Coconut water: +1 heart",
+   "mega": "Megaphone charged: no cooldown for 15 s",
+   "boca": "Word of mouth: the next voter convinces a neighbour",
+   "bocaDone": "The neighbour is convinced too!",
+   "check": "Fact check: one wrong answer disappears next question",
+   "cloak": "In the crowd: nobody sees you for 8 s",
+   "rain": "Rain! The fires around you go out",
+   "fuel": "Full tank: strong acceleration for 20 s",
+   "range": "Full pressure: double range for 20 s",
+   "bis": "Encore! The music carries twice as far for 15 s",
+   "crowd": "The crowd pushes you on: faster for 20 s",
+   "clear": "Road clear: barricades lifted for 20 s",
+   "milestone": "Good work: +1 heart",
+   "flawless": "No heart lost this phase: +1 life",
+   "third": "Three phases won: +1 life"
+  },
+  "lifeLost": "You lost a life! Back to the last safe point.",
+  "repelled": "Backing off…",
+  "skipCine": "Tap or press any key to skip",
+  "act": {
+   "jump": "Jump",
+   "phone": "Phone",
+   "mega": "Megaphone",
+   "extinguish": "Put out fire",
+   "squirt": "Squirt",
+   "violin": "Play violin",
+   "kick": "Shoot / pass",
+   "stove": "Install stove",
+   "drive": "Drive",
+   "bike": "Bike"
+  },
+  "slowDown": "Stop the vehicle before getting off.",
+  "overTitle": "GAME OVER",
+  "overTime": "Time ran out before the mission was completed.",
+  "overLives": "You ran out of lives.",
+  "retry": "↻ Try again",
+  "menu": "Menu",
+  "exitFirst": "Get out of the vehicle to talk [F]",
+  "enter": "Enter",
+  "ride": "Ride",
+  "walk": "On foot",
+  "phase": "Stage {n}",
+  "mission": "Mission",
+  "hero": "Hero",
+  "typing": "typing…",
+  "video": "Video call",
+  "chat": "Messages",
+  "email": "E-mail",
+  "dm": "Direct message",
+  "to": "To",
+  "from": "From",
+  "slogans": [
+   "Long live democracy!",
+   "Respect the vote!",
+   "Democracy always!",
+   "Down with lies!",
+   "The people decide!"
+  ],
+  "fiction": "Fiction: characters, candidates and election results are invented. The facts explained to voters are real.",
+  "finalKicker": "HOTNEWS · HISTORIC EDITION",
+  "finalTitle": "THE END OF THE WORLD HAS BEEN AVERTED",
+  "finalLine": "Nine cities, nine heroes and millions of informed votes secured democracy, social justice and peace.",
+  "replay": "↻ Play again",
+  "thanks": "Thank you for playing The End of the World Tour!",
+  "ticker": [
+   "FACT: voting in Brazil is secret and guaranteed by the Constitution",
+   "FACT CHECK: no fraud in Brazil's electronic voting machines has been proven since 1996",
+   "USA: midterm elections renew the entire House",
+   "SPAIN: the 1978 Constitution guarantees the right to decent housing",
+   "FRANCE: the Paris Agreement aims to limit warming to 1.5 °C",
+   "ARGENTINA: public university has been free since 1949",
+   "UN: the Geneva Conventions protect civilians in war"
+  ],
+  "options": "Options",
+  "phoneLines": [
+   "Everyone, come over: we need you against this lie!",
+   "I'm calling the whole neighbourhood. We're not alone!",
+   "I'm recording: this goes online right now.",
+   "Smile! Everyone will see what you're spreading."
+  ],
+  "musicLabel": "Music",
+  "sfxLabel": "Sound effects",
+  "on": "On",
+  "off": "Off",
+  "volume": "Volume",
+  "readTime": "Question reading time",
+  "readTimeDesc": "Answers are locked for a few seconds so you have time to read.",
+  "read5": "5 seconds",
+  "read3": "3 seconds",
+  "read0": "No delay",
+  "reading": "Read carefully… {n}",
+  "restart": "↻ Restart stage",
+  "confirmRestart": "Restart this stage from the beginning? Current progress will be lost.",
+  "protect": "Leave them alone!",
+  "jumpKey": "Space",
+  "types": {
+   "retiree": "Retiree",
+   "worker": "Worker",
+   "business": "Businessperson",
+   "bather": "Beachgoer",
+   "student": "Student",
+   "uni": "University student",
+   "shopkeeper": "Shopkeeper",
+   "grandpa": "Grandpa",
+   "grandma": "Grandma",
+   "lawyer": "Lawyer",
+   "engineer": "Engineer",
+   "mason": "Bricklayer",
+   "artist": "Artist",
+   "skater": "Skater",
+   "rocker": "Rocker",
+   "cowboy": "Cowboy",
+   "geek": "Geek",
+   "owner": "Shop owner"
+  },
+  "tails": [
+   ", as has been widely reported.",
+   ", and there are official records of it.",
+   ", according to published surveys.",
+   ", as experts explain.",
+   ", and this is well documented.",
+   ", according to recent reports."
+  ]
+ },
+ "calls": {
+  "rio": [
+   [
+    "a",
+    "Iara! We did it! Brazil chose democracy! 🇧🇷"
+   ],
+   [
+    "b",
+    "Thiago, what amazing news! I watched it all on HOTNEWS!"
+   ],
+   [
+    "a",
+    "It was one conversation at a time, with facts and respect. And how are things in the Amazon?"
+   ],
+   [
+    "b",
+    "The smoke hides the sun: lots of fires, and illegal timber trucks. I'm going with the fire brigade and I'll talk to the river communities."
+   ],
+   [
+    "a",
+    "Fight for what's right! The forest belongs to all of us."
+   ]
+  ],
+  "houstonSubject": "Checks and balances won! 🇺🇸",
+  "houston": [
+   [
+    "a",
+    "Ahmele, American democracy is alive! We won in Texas and across the country. Congress is checking the orange president again."
+   ],
+   [
+    "a",
+    "It was hard, but every conversation with a neighbor made a difference. Social justice is secured."
+   ],
+   [
+    "b",
+    "Amanda, I'm so proud! Here in Barcelona it's the general strike for housing, and infiltrators are spreading hate against immigrants."
+   ],
+   [
+    "a",
+    "Then show them the facts! Living together is stronger than fear. Fight for what's right. I'm counting on you!"
+   ]
+  ],
+  "barcelona": [
+   [
+    "a",
+    "Jacques! La Rambla filled with people asking for decent housing, and the hate placards came down! 🇪🇸"
+   ],
+   [
+    "b",
+    "Bravo, Ahmele!! 👏"
+   ],
+   [
+    "a",
+    "Democracy and social justice are secured here. Now it's your turn: Paris will take to the streets."
+   ],
+   [
+    "b",
+    "I'll bring my violin and my megaphone. If we play together, nobody can stop us 🎶"
+   ],
+   [
+    "a",
+    "Make the Republic sing! Liberty, equality, fraternity!"
+   ]
+  ],
+  "seville": [
+   [
+    "a",
+    "Jacques! We popped every hoax! Spain chose to live together 🇪🇸"
+   ],
+   [
+    "b",
+    "Bravo, Ahmele!! 👏"
+   ],
+   [
+    "a",
+    "Democracy and social justice are secured here. Now it's your turn: Paris will take to the streets."
+   ],
+   [
+    "b",
+    "I'll bring my violin and my megaphone. If we play together, nobody can stop us 🎶"
+   ],
+   [
+    "a",
+    "Make the Republic sing! Liberty, equality, fraternity!"
+   ]
+  ],
+  "paris": [
+   [
+    "a",
+    "Valentina! The brass band won, France remains free and plural 🇫🇷🎺"
+   ],
+   [
+    "b",
+    "So beautiful, Jacques! I saw your photo on top of the monument!"
+   ],
+   [
+    "a",
+    "What about Buenos Aires? I heard they want to sell your club."
+   ],
+   [
+    "b",
+    "The shops in La Boca are closing and a fund wants to buy the club. I'll win over the members and win that match!"
+   ],
+   [
+    "a",
+    "Fight for what's right! The club belongs to those who play and those who cheer."
+   ]
+  ],
+  "ba": [
+   [
+    "a",
+    "Rachana! The club belongs to its members, and the neighbourhood shops reopened! 🇦🇷⚽"
+   ],
+   [
+    "b",
+    "What a goal, Valentina! Here in Delhi young people are taking to the streets for clean exams."
+   ],
+   [
+    "a",
+    "I heard about the \"cockroach\" movement! What about the metro?"
+   ],
+   [
+    "b",
+    "Several stations are closed. I'll drive the students' bus to Jantar Mantar, peacefully."
+   ],
+   [
+    "a",
+    "Fight for what's right! Education is everyone's future."
+   ]
+  ],
+  "delhi": [
+   [
+    "a",
+    "Lin Mei! We all made it to Jantar Mantar, and the protest was peaceful! 🇮🇳"
+   ],
+   [
+    "b",
+    "Congratulations, Rachana! Here in Beijing winter brought the smog back."
+   ],
+   [
+    "a",
+    "What are you going to do?"
+   ],
+   [
+    "b",
+    "Replace coal stoves with clean heating and explain the facts to the neighbours."
+   ],
+   [
+    "a",
+    "Fight for what's right! Clean air is everyone's right."
+   ]
+  ],
+  "amazon": [
+   [
+    "a",
+    "Amanda! We got the fire under control and the sky is blue again here 🇧🇷🌳"
+   ],
+   [
+    "b",
+    "What a relief, Iara! I watched it all on HOTNEWS!"
+   ],
+   [
+    "a",
+    "The forest can breathe again. Now it's your turn in Houston."
+   ],
+   [
+    "b",
+    "Here checks and balances are in danger with the orange president. But I'll go door to door!"
+   ],
+   [
+    "a",
+    "Fight for what's right. Democracy and social justice were secured here, and they will be there too! 💪"
+   ]
+  ],
+  "china": [
+   [
+    "a",
+    "Léa! The air quality index plunged and Beijing's sky is blue 🇨🇳"
+   ],
+   [
+    "b",
+    "Wonderful, Lin Mei! Now comes the hardest part: peace."
+   ],
+   [
+    "a",
+    "You're negotiating with the whole world in Geneva?"
+   ],
+   [
+    "b",
+    "I'll listen to every delegation and look for solutions where everyone wins."
+   ],
+   [
+    "a",
+    "The end of the world won't come. Fight for what's right, we're all with you! 🕊️"
+   ]
+  ]
+ },
+ "rio": {
+  "ticker": [
+   "Brazil's electoral court: Fact or Rumour page debunks new hoaxes about voting machines",
+   "Runoff on 25 October: polls open 8 am to 5 pm, Brasília time",
+   "Missed the first round? You can still vote in the runoff",
+   "Brazil has 499,000 polling stations in this election",
+   "Fact check: AI-made videos about the vote are spreading; verify before you share",
+   "Copacabana: volunteers talk to undecided voters along the seafront"
+  ],
+  "city": "Rio de Janeiro",
+  "date": "October 2026",
+  "hero": "Thiago",
+  "heroDesc": "student and democracy volunteer",
+  "intro": [
+   "Talk to voters and convince 20 of them with facts. Careful: the wrong answers look right!",
+   "Avoid the uniformed militiamen and the fundamentalist preachers spreading fake news. Crouch (C) in bushes or use the megaphone (Q) to push them back.",
+   "Use the bicycle (F) to go twice as fast. At the end, meet the activists in Leme."
+  ],
+  "goal": "Convince voters: {n}/{need}",
+  "goalDone": "Meet the activists at the end of the beach (Leme) ★",
+  "needMore": "Convince {n} more voter(s) before meeting the activists.",
+  "counter": "Voters",
+  "sent": "Messages of hope sent! Waiting for the count...",
+  "types": {
+   "retiree": "Retiree",
+   "worker": "Worker",
+   "business": "Businessperson",
+   "bather": "Beachgoer",
+   "student": "Student"
+  },
+  "slogans": [
+   "Long live democracy!",
+   "Respect the vote!",
+   "Brazil belongs to the people!",
+   "Democracy always!",
+   "Down with lies!"
+  ],
+  "fake": [
+   "The voting machine is rigged!",
+   "Democracy is chaos!",
+   "Only force brings order!",
+   "The news is all lies!",
+   "Vote for us or else!",
+   "A standing forest makes no profit!"
+  ],
+  "preach": [
+   "Voting for the other side is a sin!",
+   "God chose our candidate!",
+   "This election is spiritual warfare!",
+   "Whoever doesn't vote with us will regret it!",
+   "The Constitution gets in the way of faith!"
+  ],
+  "posts": [
+   "#Hope 💚💛",
+   "Vote informed!",
+   "Democracy always 🇧🇷",
+   "Checked: the voting machine is safe ✅",
+   "Respect for every faith",
+   "Living Amazon = rain on the farms",
+   "Education transforms 📚",
+   "Racism is a crime",
+   "Peace is made by negotiating",
+   "Brazil belongs to everyone",
+   "Your vote is secret 🗳️",
+   "Social justice now!",
+   "Together we are stronger",
+   "Strong institutions, strong country",
+   "Check before you share",
+   "Respect the election result"
+  ],
+  "news": {
+   "kicker": "BREAKING · RUNOFF RESULT",
+   "title": "HISTORIC COMEBACK IN BRAZIL",
+   "line": "The democratic candidate overturns the first-round result and is elected president. Copacabana celebrates all night.",
+   "a": "Democratic candidate",
+   "b": "Militia candidate",
+   "elected": "ELECTED"
+  },
+  "q": [
+   [
+    "My family group chat says the electronic voting machine is rigged. Is that true?",
+    "The machine has been used since 1996, undergoes public security tests and no fraud has ever been proven.",
+    "The machine is safe because it stays online, and the Electoral Court fixes errors in real time.",
+    "There was minor fraud in 2014, but the Electoral Court concluded it didn't change the result."
+   ],
+   [
+    "The local militiaman says he'll know who I voted for.",
+    "The vote is secret under the Constitution, and coercing a voter is an electoral crime.",
+    "He can only find out if your polling station has few voters, since each machine publishes its result.",
+    "The vote is secret, but the poll worker may disclose it to an authority that asks officially."
+   ],
+   [
+    "Wouldn't a strong government be more efficient, without Congress and courts getting in the way?",
+    "The three branches are independent and check each other, which prevents abuse and gives investors security.",
+    "It would, as long as Congress were closed only during the crisis and reopened afterwards.",
+    "The Constitution lets the president suspend Congress during a severe economic crisis."
+   ],
+   [
+    "They say my pension will be taken away if the other side wins...",
+    "It is a constitutional right, and no benefit replacing a wage can be lower than the minimum wage.",
+    "Only those who contributed for more than 40 years are guaranteed; the rest depend on the government.",
+    "Pensions are guaranteed by presidential decree, which can be changed at any time."
+   ],
+   [
+    "Is Bolsa Família money handed out with no rules?",
+    "It has rules: children in school, vaccines up to date and prenatal care for pregnant women.",
+    "It has just one rule: the family must have had a formal job for at least two years.",
+    "There is no school or health requirement, only an income cap per family."
+   ],
+   [
+    "People say everything was better and safer under the dictatorship.",
+    "From 1964 to 1985 there was censorship and persecution, AI-5 closed Congress and there were no direct presidential elections.",
+    "The dictatorship kept direct presidential elections but banned only left-wing parties.",
+    "It was safer: violence only began rising after the 1988 Constitution."
+   ],
+   [
+    "Is SUS really free, or just a politician's promise?",
+    "It was created by the 1988 Constitution and guarantees universal, free care.",
+    "It is free only for people with a formal job who pay into social security.",
+    "It charges a symbolic fee per visit, which is refunded on your income tax."
+   ],
+   [
+    "My candidate lost the first round. Is it over?",
+    "No! If nobody gets more than half of the valid votes, there is a runoff between the top two.",
+    "There is only a runoff if the gap between the top two is under 5%.",
+    "There is a runoff, but first-round votes are added to the second-round votes."
+   ],
+   [
+    "Journalists only spread lies. Wouldn't censorship be better?",
+    "The Constitution forbids censorship; false news is fought with corrections and the right of reply.",
+    "The Constitution allows prior censorship of newspapers during the election period.",
+    "Ideally a government agency would approve news before it is published."
+   ],
+   [
+    "What is the Supreme Court (STF) for, anyway?",
+    "It is the guardian of the Constitution: it rules on whether laws and acts respect everyone's rights.",
+    "It is the court that tries ordinary crimes in the country, like robbery and theft.",
+    "It advises the president, who may or may not follow its decisions."
+   ],
+   [
+    "They say racism doesn't exist in Brazil, that it's an exaggeration.",
+    "Under the Constitution, racism is a crime without bail and without a statute of limitations.",
+    "Racism is an administrative offense, punished with a fine and a warning.",
+    "Racism is a crime, but it expires after two years if the victim doesn't report it."
+   ],
+   [
+    "My neighbor practices Candomblé. Does he have the same rights as me, an evangelical?",
+    "Yes. The Constitution guarantees freedom of belief and protects places of worship of all religions.",
+    "He does, but only religions registered with the government may open temples to the public.",
+    "Brazil has had an official religion since 1988; the others are merely tolerated."
+   ],
+   [
+    "Why have a law just to protect women?",
+    "The Maria da Penha Law of 2006 created protective measures against domestic violence and has saved many lives.",
+    "The law exists because, before 2006, women could not file police reports.",
+    "It is a temporary law, created in 2016 to remain in force until 2030."
+   ],
+   [
+    "Can a woman be paid less than a man for the same work?",
+    "No. The Constitution forbids pay differences based on sex, and a 2023 law reinforced this rule.",
+    "She can, in companies with fewer than a hundred employees, under the labor code.",
+    "She can, as long as the difference is under 10% and stated in the contract."
+   ],
+   [
+    "Can a same-sex couple have a civil marriage in Brazil?",
+    "Yes. Since 2013 registry offices have performed these civil marriages nationwide.",
+    "No. Only civil union exists, approved by Congress in 2020.",
+    "Only in states that passed their own laws, like São Paulo and Rio."
+   ],
+   [
+    "Why Indigenous lands? It's a lot of land for few people.",
+    "The Constitution recognizes this right, and Indigenous lands are among the best-preserved areas of the Amazon.",
+    "Indigenous lands belong to the communities, which may sell them to anyone they like.",
+    "The Constitution caps Indigenous lands at 1% of the national territory."
+   ],
+   [
+    "Cutting down the forest helps agribusiness grow, right?",
+    "The Amazon forms \"flying rivers\" that carry rain to farms in the Center-West and Southeast.",
+    "It helps: studies show pasture holds more water in the soil than forest.",
+    "It changes nothing, because rain in the Center-West comes only from the Atlantic Ocean."
+   ],
+   [
+    "Doesn't democracy hold back the country's development?",
+    "The Constitution sets national development as a goal, and stable institutions attract investment.",
+    "It does: the countries that grew most in the 20th century were all dictatorships.",
+    "The Constitution forbids the government from planning economic development."
+   ],
+   [
+    "Shouldn't Brazil settle everything by force with other countries?",
+    "The Constitution calls for peaceful solutions to conflicts; negotiating brings markets and partners.",
+    "The Constitution allows preventive wars when the country's trade is threatened.",
+    "Negotiating only works with neighbors; with great powers, Brazil should cut ties."
+   ],
+   [
+    "Does defending sovereignty mean closing the country to the world?",
+    "No. It means the people decide by voting, with national independence and cooperation among peoples.",
+    "Yes. The Constitution forbids Brazil from signing international treaties.",
+    "Sovereignty means the president alone decides foreign policy, without Congress."
+   ],
+   [
+    "Why teach African history in schools?",
+    "Since 2003 the law includes this history in schools, and more than half of Brazilians identify as Black or mixed-race.",
+    "It is an optional subject created in 2020 only for private schools.",
+    "It is taught because about 10% of Brazilians have African origins."
+   ],
+   [
+    "I got a message saying you can vote online. Is that true?",
+    "No! Voting is in person, at your polling station's machine. Always check the Electoral Court's website.",
+    "Yes, but only for people who registered biometrics and downloaded the official e-Título app.",
+    "Yes, but only for people living abroad who can't get to a consulate."
+   ],
+   [
+    "I heard that people who don't vote lose their tax ID. Is that true?",
+    "No. Voting is compulsory from 18 to 70; anyone who misses it justifies the absence or pays a small fine at the Electoral Court.",
+    "Yes, missing a single election gets your tax ID and bank account blocked immediately.",
+    "Nothing happens at all, because in Brazil voting is optional for everyone."
+   ],
+   [
+    "My son is 16. Can he vote already?",
+    "Yes. Voting is optional at 16 and 17 and compulsory from 18.",
+    "Only from 18, as in almost every country in the world.",
+    "Yes, but only for mayor and city council, not for president."
+   ],
+   [
+    "My grandfather can't read. Can he vote?",
+    "Yes. For people who can't read, voting is optional, and the machine shows the candidate's number and photo.",
+    "No: you must prove you can read at the electoral office to get a voter card.",
+    "Yes, but the poll worker has to type the vote for him in the booth."
+   ],
+   [
+    "Can I ask for votes for my candidate in the polling-station queue?",
+    "No. On election day canvassing at the polls is a crime; only silent expression, like wearing a T-shirt, is allowed.",
+    "Yes, as long as you stay more than ten metres from the station door.",
+    "Yes, until noon; after that campaigning is banned."
+   ],
+   [
+    "A candidate offered me a food basket in exchange for my vote.",
+    "That's vote buying: it's a crime and can get the candidate removed. Report it to the Electoral Court.",
+    "It would only be a crime with cash; a food basket counts as humanitarian aid.",
+    "It's allowed if the basket is handed over before the official campaign starts."
+   ],
+   [
+    "Can someone with a conviction run for office?",
+    "The Clean Record Law of 2010, born from a citizens' initiative, bars for eight years anyone convicted by a panel of judges for certain crimes.",
+    "Always: as long as an appeal is possible there is no restriction at all.",
+    "Never again, even after serving the whole sentence."
+   ],
+   [
+    "Can I take a photo of my vote to show the family group?",
+    "No. Phones are banned in the booth to protect the secret ballot and prevent vote buying.",
+    "Yes, as long as you don't post the photo on social media.",
+    "Yes: the photo of the machine is the official proof that you voted."
+   ],
+   [
+    "How long is the president's term?",
+    "Four years, with one consecutive re-election allowed.",
+    "Five years, with no re-election, as the 1988 Constitution set.",
+    "Four years, and he can be re-elected as many times as he likes."
+   ],
+   [
+    "How many senators does each state elect?",
+    "Three per state, for eight-year terms, whatever the population.",
+    "It depends on population: São Paulo has many more senators than Roraima.",
+    "Two per state, for four-year terms, like the deputies."
+   ],
+   [
+    "How many federal deputies does Brazil have?",
+    "513, shared out by population, with at least 8 and at most 70 per state.",
+    "81, three per state and three for the Federal District.",
+    "594, all elected by proportional vote."
+   ],
+   [
+    "Can I find out how the city hall spends public money?",
+    "Yes. The Access to Information Law of 2011 obliges public bodies to answer requests from any citizen.",
+    "Only accredited journalists can make that kind of request.",
+    "Only after the mayor's term ends and the accounts are closed."
+   ],
+   [
+    "Are the public health system's vaccines really free?",
+    "Yes. The National Immunisation Programme, created in 1973, offers the official calendar's vaccines for free.",
+    "Only for children; adults have to pay at the pharmacy.",
+    "Only during winter campaigns; the rest of the year you pay."
+   ],
+   [
+    "Can my 13-year-old nephew work in the shop?",
+    "No. The Constitution bans work under 16, except as an apprentice from 14.",
+    "Yes, from 12, if the parents sign an authorisation.",
+    "Yes in shops; the ban only applies to factories."
+   ],
+   [
+    "I saw a video of the candidate saying crazy things. It looked real.",
+    "It may be a deepfake. Since 2024 the Electoral Court bans deepfakes in campaigning and requires a notice when AI is used.",
+    "Videos can't be faked, so if it's on video it's true.",
+    "If it was shared more than a thousand times, the platform has already checked it."
+   ],
+   [
+    "When did women win the vote in Brazil?",
+    "In 1932, with the first Electoral Code, which also created the Electoral Court.",
+    "In 1988, with the Citizen Constitution.",
+    "In 1946, right after the Second World War."
+   ],
+   [
+    "What was the 'Diretas Já' movement?",
+    "In 1984 millions took to the streets for a direct presidential election; the amendment was defeated, but the movement sped up the return of democracy.",
+    "A 1964 movement that called for military intervention.",
+    "The campaign that secured a direct presidential election as early as 1985."
+   ],
+   [
+    "Can the police arrest someone without a judge's order?",
+    "Only when caught in the act; otherwise only with a judge's written order. The detainee has the right to a lawyer and to tell their family.",
+    "They can hold any suspect for up to 30 days without seeing a judge.",
+    "Never: even someone caught in the act needs a judge's order first."
+   ],
+   [
+    "I bought a phone online and changed my mind.",
+    "The Consumer Protection Code gives seven days to cancel purchases made outside a shop.",
+    "You have 30 days to return any purchase, including in a physical shop.",
+    "You can only return it if the product is faulty."
+   ]
+  ]
+ },
+ "houston": {
+  "ticker": [
+   "Midterm elections: Texas votes on 3 November",
+   "Texas Senate race is one of the closest in decades",
+   "Polls in Texas close at 7 pm; bring photo ID",
+   "Early voting broke records in the March primaries",
+   "Fact check: fake messages are pointing voters to the wrong polling places",
+   "Houston: volunteers offer rides to voters without transport"
+  ],
+  "city": "Houston, Texas",
+  "date": "November 2026",
+  "hero": "Amanda",
+  "heroDesc": "nursing student and engaged neighbor",
+  "intro": [
+   "The \"orange president\", democratically elected, governs as if he were a dictator. Convince 20 voters to vote to keep checks and balances.",
+   "Use the pickup or the scooter (F). To talk, get out of the vehicle. The megaphone (Q) works on foot or in the car and pushes agitators back.",
+   "Watch out for the red-cap agitators, on foot and in pickups. At the end, go back to your house (🏠 on the map)."
+  ],
+  "goal": "Convince voters: {n}/{need}",
+  "goalDone": "Go back home 🏠 and follow the result",
+  "counter": "Voters",
+  "home": "Your home",
+  "types": {
+   "skater": "Skater",
+   "rocker": "Rocker",
+   "cowboy": "Cowboy",
+   "geek": "Geek",
+   "owner": "Shop owner"
+  },
+  "slogans": [
+   "Long live democracy!",
+   "No one is above the law!",
+   "Checks and balances!",
+   "Respect the vote!",
+   "The people decide!"
+  ],
+  "fake": [
+   "Vaccines are bad, trust me!",
+   "The election is stolen!",
+   "A good judge is one who obeys!",
+   "The orange president knows best!",
+   "The press is the enemy of the people!",
+   "A strongman fixes everything!"
+  ],
+  "carFake": [
+   "Don't vote! It's already decided!",
+   "Election day moved to Wednesday!",
+   "The orange president rules, everyone else obeys!",
+   "Voting by mail is a crime!",
+   "Vaccines have chips!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · MIDTERM ELECTIONS",
+   "title": "CHECKS AND BALANCES SECURED",
+   "line": "Democrats win in Texas and across the country. Congress checks the \"orange president\" again, and the economy breathes.",
+   "a": "Democrats (House)",
+   "b": "Republicans (House)",
+   "won": "MAJORITY"
+  },
+  "q": [
+   [
+    "Why would I vote in a midterm election?",
+    "All 435 House seats and about a third of the Senate are chosen: that's how the people balance the president.",
+    "Only governors are chosen; the whole Congress is elected together with the president.",
+    "Half the House and the entire Senate are chosen, and the Senate then appoints Supreme Court justices."
+   ],
+   [
+    "Can the president spend public money however he wants?",
+    "No. The Constitution gives Congress the power of the purse, and a 1974 law limits withholding funds.",
+    "He can move any funds without limit, since the Treasury answers only to the White House.",
+    "No, the Supreme Court decides spending and approves the budget every year."
+   ],
+   [
+    "Can judges block the president's decisions?",
+    "Yes. Since 1803 courts review whether laws and government acts respect the Constitution.",
+    "Only the Supreme Court can, and only if the president himself asks for review.",
+    "They can, but the president can overturn the ruling with an executive order."
+   ],
+   [
+    "Can a president serve three terms?",
+    "No. The 22nd Amendment limits the presidency to two elected terms.",
+    "He can, if Congress approves a reappointment by simple majority.",
+    "He can, as long as the terms aren't consecutive, as Franklin Roosevelt did."
+   ],
+   [
+    "Import tariffs are paid by other countries, right?",
+    "No. The American company that imports pays, and the cost usually reaches the store price.",
+    "Yes. The exporting country's government transfers the tariff amount to the US Treasury.",
+    "Half is paid by the foreign exporter and half by the US government, never by the consumer."
+   ],
+   [
+    "I saw a video saying the measles vaccine doesn't work.",
+    "Two doses of the MMR vaccine protect about 97% of people against measles.",
+    "The vaccine protects only 40% of people, so natural immunity is better.",
+    "The vaccine works, but it is only needed for adults over 60."
+   ],
+   [
+    "Should journalists who criticize the government be silenced?",
+    "No. The First Amendment protects freedom of the press and speech from government censorship.",
+    "Yes, the First Amendment only protects press outlets licensed by the federal government.",
+    "Yes, during elections the federal agency can take critics of the president off the air."
+   ],
+   [
+    "Why a federal disaster agency? Everyone should fend for themselves.",
+    "After Hurricane Harvey in 2017, federal aid was essential to rebuild homes in Houston.",
+    "After Harvey, rebuilding was paid only by private insurers, with no federal aid.",
+    "The agency only handles wildfires; hurricanes are up to each city."
+   ],
+   [
+    "Will clean energy kill jobs in Texas?",
+    "Texas generates more wind power than any other US state, and oil and renewables employ people side by side.",
+    "Texas banned wind power in 2015 to protect oil jobs.",
+    "It will, because each wind turbine eliminates about a thousand oil jobs."
+   ],
+   [
+    "Is Social Security a new, unstable program?",
+    "No. It has existed since 1935 and is funded by workers' contributions.",
+    "It was created in 1995 and is paid only by taxes on foreign companies.",
+    "It is a private bank fund that can be shut down at any time."
+   ],
+   [
+    "Do immigrants just take Americans' jobs?",
+    "Immigrants also start businesses, pay taxes and work in construction, health care and farming.",
+    "Undocumented immigrants pay no taxes at all, neither on purchases nor on wages.",
+    "Immigrants receive Social Security before native-born citizens."
+   ],
+   [
+    "They say the 2020 election was stolen.",
+    "Dozens of lawsuits and recounts, including in states with Republican governors, found no decisive fraud.",
+    "A federal audit confirmed fraud in three states, but the deadline to change the result had passed.",
+    "The Supreme Court acknowledged irregularities but kept the result for lack of time."
+   ],
+   [
+    "Why respect the result if my side loses?",
+    "The peaceful transfer of power has been the foundation of American democracy since 1797.",
+    "It isn't required: the president may stay until the Supreme Court confirms the count.",
+    "The vice president just has to reject the count in Congress to void the election."
+   ],
+   [
+    "Wouldn't it be better and faster if the president decided everything alone?",
+    "The founders split power into three branches precisely to stop anyone from becoming a king.",
+    "It would be constitutional: Congress can delegate all its powers to the president by law.",
+    "Yes, Article II gives the president total power in times of economic crisis."
+   ],
+   [
+    "Is global warming a hoax?",
+    "No. NASA and NOAA measure the warming, and heat waves and extreme rain are more frequent.",
+    "It is real, but caused only by the solar cycle, unrelated to burning fuels.",
+    "NASA shows the planet has cooled since 1980, despite local heat waves."
+   ],
+   [
+    "Is affordable health insurance a communist thing?",
+    "No. Millions of Texans rely on subsidized plans and Medicaid to see a doctor.",
+    "It is, which is why Texas bans any subsidized health plan by law.",
+    "Medicaid only covers retired military; everyone else pays out of pocket."
+   ],
+   [
+    "Is it worth it for me, a young person, to vote?",
+    "Yes! Since 1971, under the 26th Amendment, 18-year-olds can vote, and many races are decided by a few votes.",
+    "Only from age 21 do votes count for Congress; before that they are symbolic.",
+    "It is, but in Texas votes from people under 25 are only accepted by mail."
+   ],
+   [
+    "Are anti-discrimination laws still needed?",
+    "Yes. The Civil Rights Act of 1964 forbids discrimination based on race, color, religion, sex or national origin.",
+    "The Civil Rights Act was repealed in 2013, so each state decides.",
+    "They apply only to public agencies; private companies choose freely."
+   ],
+   [
+    "Should the president control the Federal Reserve's interest rates?",
+    "The Fed was designed to be independent so that rates follow the economy, not the election.",
+    "He should: the Constitution says the president sets rates every quarter.",
+    "The Fed answers to the Senate, which votes on rates along with the budget."
+   ],
+   [
+    "Is a trade war good for my store?",
+    "High tariffs make imported parts more expensive, and other countries usually retaliate against American goods.",
+    "It's good: tariffs always lower prices, because imports get cheaper.",
+    "It doesn't affect small stores, only big companies with factories abroad."
+   ],
+   [
+    "Is the president elected by the nationwide popular vote?",
+    "Not directly: each state chooses electors for the Electoral College, which has 538 votes; 270 are needed to win.",
+    "Yes, whoever gets the most votes across the whole country always wins.",
+    "Yes, but then the House confirms the winner by simple majority."
+   ],
+   [
+    "How many senators does Texas have?",
+    "Two, like every state, with six-year terms.",
+    "Thirty-eight, because the number depends on population.",
+    "Three, with four-year terms, like the governor."
+   ],
+   [
+    "How long is a U.S. Representative's term?",
+    "Two years: the whole House is renewed at every general election.",
+    "Four years, the same as the president.",
+    "Six years, with a third renewed at each election."
+   ],
+   [
+    "Can I register to vote on election day here in Texas?",
+    "No. In Texas you must register at least 30 days before the election.",
+    "Yes, every state allows same-day registration with any ID.",
+    "No registration is needed: just show your driver's licence at the polls."
+   ],
+   [
+    "Can I only vote on election Tuesday?",
+    "No. Texas has in-person early voting, which usually runs for about two weeks before election day.",
+    "Yes: the Constitution forbids voting before the official date.",
+    "Only people abroad can vote before Tuesday."
+   ],
+   [
+    "Can any voter vote by mail in Texas?",
+    "No. In Texas mail voting is for people 65 or older, people with disabilities, those who'll be out of the county, or jailed people not convicted.",
+    "Yes, any registered voter can request a ballot without giving a reason.",
+    "Nobody can: mail voting has been banned in Texas."
+   ],
+   [
+    "Since when have women voted in the United States?",
+    "Since 1920, with the 19th Amendment, after decades of struggle by the suffragists.",
+    "Since 1776, with the Declaration of Independence.",
+    "Since 1964, with the Civil Rights Act."
+   ],
+   [
+    "What was the Voting Rights Act of 1965 for?",
+    "To ban discriminatory rules, such as literacy tests, that kept Black citizens from voting.",
+    "To make voting compulsory across the country.",
+    "To create the Electoral College and state-by-state voting."
+   ],
+   [
+    "What is the Bill of Rights?",
+    "The first ten amendments to the Constitution, from 1791, guaranteeing free speech, religion, jury trial and other rights.",
+    "A presidential decree that each administration can change.",
+    "The list of duties every immigrant signs on arrival."
+   ],
+   [
+    "How does impeaching a president work?",
+    "The House approves the charges by majority and the Senate holds the trial; a conviction needs two thirds of the senators.",
+    "The Supreme Court decides alone, by simple majority.",
+    "A simple House majority is enough to remove the president from office."
+   ],
+   [
+    "How are Supreme Court justices chosen?",
+    "The president nominates and the Senate must confirm; there are nine justices with life tenure.",
+    "They're elected by the people every six years, like senators.",
+    "The president appoints them alone, with no approval needed."
+   ],
+   [
+    "If the president vetoes a bill, is that the end?",
+    "No. Congress can override the veto with two thirds of the votes in both chambers.",
+    "Yes, a presidential veto is final and can't be reviewed.",
+    "No, the Supreme Court votes on whether the veto stands."
+   ],
+   [
+    "The preacher said the United States has an official religion.",
+    "It doesn't. The First Amendment forbids Congress from establishing an official religion and guarantees freedom of worship for all.",
+    "It does: Christianity was declared the official religion in the 1787 Constitution.",
+    "Each state chooses an official religion, and Texas's is Protestant."
+   ],
+   [
+    "What is the census every ten years for?",
+    "To count the population and reapportion the House's 435 seats among the states.",
+    "Just statistics; it changes nothing in politics.",
+    "To decide how many senators each state gets for the next decade."
+   ],
+   [
+    "Are hurricanes getting stronger?",
+    "Warmer oceans feed more intense, rainier hurricanes; Harvey dumped more than a metre of rain on parts of the Houston area.",
+    "No: hurricanes depend only on wind and have nothing to do with sea temperature.",
+    "They're weaker, because the Gulf of Mexico has cooled in recent decades."
+   ],
+   [
+    "Was the February 2021 Texas blackout caused only by wind power?",
+    "No. In the winter storm it was mostly gas plants that failed, along with coal, nuclear and wind units that weren't winterised.",
+    "Yes: the wind turbines froze and they were half of the state's power.",
+    "It was caused by a foreign hacker attack on the grid."
+   ],
+   [
+    "What's the minimum wage in Texas?",
+    "US$7.25 an hour, the federal minimum, which hasn't risen since 2009.",
+    "US$15 an hour, set by state law in 2020.",
+    "Texas has no minimum wage."
+   ],
+   [
+    "Who is Medicare for?",
+    "It's the federal health insurance created in 1965 for people 65 and older and some people with disabilities.",
+    "For any unemployed person, of any age.",
+    "Only for military veterans."
+   ],
+   [
+    "Who can be President of the United States?",
+    "A natural-born citizen at least 35 years old with 14 years of residence in the country.",
+    "Any citizen over 25, born or naturalised.",
+    "Only someone who has been a governor or a senator."
+   ],
+   [
+    "Is protesting in front of city hall allowed?",
+    "Yes. The First Amendment protects peaceful assembly and the right to petition the government to fix wrongs.",
+    "Only with the mayor's written permission, which he can refuse without explanation.",
+    "Only in election years; in other years it's banned."
+   ]
+  ]
+ },
+ "barcelona": {
+  "ticker": [
+   "24-hour general strike on 11 November over housing and wages",
+   "Main march leaves Jardinets de Gràcia at 5.30 pm",
+   "Tenants' union demands a 50% cut in rents",
+   "October housing march: 120,000 people according to organisers, 20,000 according to city police",
+   "Spanish general election called for 29 November",
+   "Water pistols become a symbol of the protest against mass tourism"
+  ],
+  "city": "Barcelona",
+  "date": "November 2026",
+  "hero": "Ahmele",
+  "heroDesc": "social educator, daughter of Moroccan immigrants",
+  "intro": [
+   "11 November 2026: general strike in Spain for decent housing. On La Rambla, residents ask for fair rents, more public housing, limits on tourist flats and wages that can pay the rent.",
+   "Extremist infiltrators hold up placards against housing, immigrants and human rights — in the street and on the balconies. Aim and knock down 20 placards with the water pistol (click, R or RT). Don't get too close: they react.",
+   "The tourists in hats and flowery shirts are neutral: a friendly squirt and they understand the locals and join the march. Win over 5. Climb the stalls and crates for a better aim at the balconies."
+  ],
+  "goal": "Placards down: {n}/{need} · Tourists won over: {m}/{need2}",
+  "counter": "Placards",
+  "counterB": "Tourists",
+  "tooFar": "Too far!",
+  "signDown": "Placard down! {n}/{need}",
+  "soaked": "My placard!…",
+  "tourist": [
+   "Oh, now I get it! Homes are for living in.",
+   "I didn't know rents had gone up that much. I'm with you!",
+   "I'll stay in a real hotel. Homes are for the neighbours!"
+  ],
+  "slogans": [
+   "Long live democracy!",
+   "Living together beats fear!",
+   "Rights for everyone!",
+   "Down with hoaxes!"
+  ],
+  "fake": [
+   "Immigrants only bring trouble!",
+   "Human rights? Nonsense!",
+   "Our people first!",
+   "Housing is a luxury!",
+   "Democracy is outdated!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · GENERAL STRIKE IN SPAIN",
+   "title": "LA RAMBLA MARCHES FOR HOUSING",
+   "line": "Residents and tourists walk together in Barcelona for fair rents, public housing and rights for all. The hate placards are gone.",
+   "a": "Hate placards removed",
+   "won": "PEACEFUL STREET"
+  }
+ },
+ "seville": {
+  "city": "Seville",
+  "date": "November 2026",
+  "hero": "Ahmele",
+  "heroDesc": "social educator, daughter of Moroccan immigrants",
+  "intro": [
+   "Extremist agitators are carrying \"bulo\" (hoax) balloons through the gardens of the Real Alcázar.",
+   "Aim and pop the balloons from a distance (click, R or RT): get too close and they attack. Walls and hedges block the megaphone — climb the stairways, blocks and the lookout tower (Space to jump) to get a clear view.",
+   "After popping a balloon, talk (E) to the agitator and calm them down with facts. Pop 20 hoaxes and calm 10 agitators."
+  ],
+  "goal": "Hoaxes: {n}/{need} · Agitators calmed: {m}/{need2}",
+  "counter": "Hoaxes",
+  "bulo": "HOAX",
+  "fact": "FACT",
+  "tooFar": "Get closer to the balloon!",
+  "slogans": [
+   "Long live democracy!",
+   "Living together beats fear!",
+   "Rights for everyone!",
+   "Down with hoaxes!"
+  ],
+  "fake": [
+   "Immigrants only bring trouble!",
+   "Human rights? Nonsense!",
+   "Our people first!",
+   "Housing is a luxury!",
+   "Democracy is outdated!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · ELECTIONS IN SPAIN",
+   "title": "LIVING TOGETHER WINS",
+   "line": "Social democracy renews its majority and the extremists fail to grow. Seville celebrates in the Alcázar gardens.",
+   "a": "Social democrats and allies",
+   "b": "Extremists",
+   "won": "MAJORITY"
+  },
+  "bulos": [
+   [
+    "Immigrants don't pay taxes.",
+    "Foreign workers contribute to Social Security and help pay pensions."
+   ],
+   [
+    "Immigrants get housing before Spaniards.",
+    "There is no priority for foreigners: public housing follows income and need criteria, and many regions require years of residence."
+   ],
+   [
+    "Decent housing is a luxury.",
+    "Article 47 of the Spanish Constitution recognizes the right to decent and adequate housing."
+   ],
+   [
+    "Human rights only protect criminals.",
+    "The 1948 Universal Declaration protects everyone: the right to life, liberty, health and a fair trial."
+   ],
+   [
+    "Spain was better off under the dictatorship.",
+    "Franco's dictatorship (1939–1975) banned parties, censored the press and persecuted opponents. Democracy came with the 1978 Constitution."
+   ],
+   [
+    "Diversity weakens the country.",
+    "The Alcázar itself blends Islamic, Gothic and Renaissance art: the coexistence of cultures is part of Seville's history."
+   ],
+   [
+    "Equality between men and women already exists, no laws needed.",
+    "The Constitution forbids discrimination by sex, and laws against gender violence keep saving lives."
+   ],
+   [
+    "Spanish courts obey the government.",
+    "The judiciary is independent, and the Constitutional Court can strike down laws that violate the Constitution."
+   ],
+   [
+    "Democracy is useless.",
+    "Democracy guarantees free elections, a free press and independent courts: it lets us change governments without violence."
+   ],
+   [
+    "Immigrants take all the jobs.",
+    "With an aging population, sectors like farming, care and hospitality need more workers, Spanish and foreign."
+   ],
+   [
+    "Public health care is a waste.",
+    "The National Health System covers everyone universally and is a pillar of the Spanish welfare state."
+   ],
+   [
+    "Europe only gets in Spain's way.",
+    "European funds paid for roads, trains and thousands of projects in Andalusia, and Europe buys much of Spain's exports."
+   ],
+   [
+    "Refugees have no rights at all.",
+    "The 1951 Geneva Convention guarantees protection to those fleeing persecution."
+   ],
+   [
+    "Raising the minimum wage creates unemployment.",
+    "Spain raised the minimum wage in recent years and employment kept growing."
+   ],
+   [
+    "Sovereignty is defended by closing the borders to everyone.",
+    "Sovereignty means the people decide by voting, respecting the Constitution and the treaties Spain itself signed."
+   ],
+   [
+    "Gender violence is made up.",
+    "Official data record dozens of women killed by partners or ex-partners every year in Spain."
+   ],
+   [
+    "A Muslim can't be Spanish.",
+    "The Constitution guarantees religious freedom, and there are Muslim, Christian, Jewish and non-religious Spaniards."
+   ],
+   [
+    "Helping the poorest is throwing money away.",
+    "The Minimum Living Income, created in 2020, helps hundreds of thousands of families escape extreme poverty."
+   ],
+   [
+    "Newcomers don't want to integrate.",
+    "Language classes, public schools and neighborhood associations help thousands of immigrant families integrate every year."
+   ],
+   [
+    "Voting changes nothing.",
+    "Elections have changed laws on housing, wages and rights. Those who don't vote let others decide for them."
+   ],
+   [
+    "Postal voting in Spain is a fraud.",
+    "Postal voting requires ID at the post office and is overseen by the electoral boards; isolated irregularities are investigated and punished."
+   ],
+   [
+    "The autonomous communities will destroy Spain.",
+    "The 1978 Constitution affirms Spain's unity and, in the same article, the right to autonomy of its nationalities and regions."
+   ],
+   [
+    "The King runs Spain.",
+    "Spain is a parliamentary monarchy: the King is head of state with mostly symbolic duties; the Government governs and answers to Congress."
+   ],
+   [
+    "Immigrants are all criminals.",
+    "Generalising from isolated cases blames millions of innocent people; the law punishes individuals' crimes, not origins."
+   ],
+   [
+    "In Spain you can't criticise the government.",
+    "Article 20 of the Constitution guarantees freedom of expression and of the press, and criticising the government is a normal part of democracy."
+   ],
+   [
+    "Andalusia will never run out of water.",
+    "Andalusia suffered severe droughts between 2022 and 2024; saving water and protecting aquifers, like Doñana's, is essential."
+   ],
+   [
+    "Doñana is just a useless swamp.",
+    "Doñana has been a UNESCO World Heritage Site since 1994 and is one of Europe's most important wetlands for migratory birds."
+   ],
+   [
+    "Heatwaves have always existed; there's nothing new.",
+    "Heatwaves are becoming more frequent and intense with global warming, and extreme temperatures are increasingly common in Seville."
+   ],
+   [
+    "A blank vote is the same as not voting.",
+    "In Spain a blank vote counts as a valid vote, unlike a spoiled ballot or abstention, and it enters the calculation of the minimum needed to win seats."
+   ],
+   [
+    "Young people can't do anything about politics.",
+    "You can vote at 18, and any citizen can back a popular legislative initiative, which needs 500,000 signatures."
+   ],
+   [
+    "Spain has the highest unemployment in the world.",
+    "Spanish unemployment is high for Europe, but it has fallen a lot since 2013, when it topped 26%."
+   ],
+   [
+    "The 1978 Constitution was imposed on the people.",
+    "It was approved by referendum on 6 December 1978, with about 88% of the votes in favour."
+   ],
+   [
+    "The 1981 coup had popular support.",
+    "On 23 February 1981 the coup attempt failed, and days later more than a million people marched for democracy."
+   ],
+   [
+    "Flamenco is a thing of the past.",
+    "Flamenco has been Intangible Cultural Heritage of Humanity since 2010 and was born from the meeting of cultures in Andalusia."
+   ],
+   [
+    "Renewables just make electricity bills more expensive.",
+    "On sunny, windy days renewables push down the market price of electricity, and Spain is among Europe's leaders in solar and wind."
+   ],
+   [
+    "The pension system will go bust tomorrow.",
+    "Pensions are paid every month and updated by law; the system faces challenges, but reforms and more people contributing keep it going."
+   ],
+   [
+    "Andalusia has always been poor and always will be.",
+    "Andalusia has had its own government since 1982, and investment in education, health and transport, like the 1992 Madrid–Seville high-speed train, has transformed the region."
+   ],
+   [
+    "People living abroad can't vote.",
+    "Spaniards abroad vote at the consulate or by post, and since 2022 they no longer have to apply in advance to vote."
+   ],
+   [
+    "The courts only convict the poor.",
+    "Former ministers, bankers and even the King's brother-in-law have been tried and convicted in Spain."
+   ],
+   [
+    "There's no law on the internet: I can make up whatever I want.",
+    "Slander and defamation are crimes on social media too, and in the European Union big platforms must tackle illegal content."
+   ]
+  ],
+  "counterB": "Calmed",
+  "blocked": "Something is in the way! Find a higher spot.",
+  "confused": "Wait… so it was a lie?",
+  "agitator": "Agitator",
+  "calmAsk": "How do you calm the agitator down?",
+  "calmGood": "I understand your concern, but let's look at the facts: {fact}",
+  "calmed": "The agitator calmed down and now knows the facts! 🕊️",
+  "calmBtn": "Talk to the agitator",
+  "calmBad": [
+   "There's no point talking to you; people who spread this should be banned from speaking.",
+   "It doesn't matter whether it's true: the other side lies too, so anything goes.",
+   "That's what ignorant people believe, and I won't waste my time explaining.",
+   "If you believe that, you deserve the government you'll get. Your problem.",
+   "The truth is whatever the majority decides; facts change with opinion."
+  ]
+ },
+ "paris": {
+  "ticker": [
+   "2027 presidential election: campaign enters the final stretch",
+   "Place de la République: a brass band gathers peaceful demonstrators",
+   "Police prefecture calls for calm after clashes with black blocs",
+   "Organisers and police negotiate the route of the march",
+   "Fact check: photo of a 'wrecked square' is from another year",
+   "Abstention among young voters worries pollsters"
+  ],
+  "city": "Paris",
+  "date": "April 2027",
+  "hero": "Jacques",
+  "heroDesc": "street musician and violinist",
+  "intro": [
+   "A huge rally for democracy and the climate fills the Place de la République. The run-off is neck and neck.",
+   "Win over 12 activists. Talking (E), they come round and walk to the monument. Playing the violin (R) near them, you answer a question about French music, art and museums; get it right and they take out an instrument and join the band. Each one is worth 1 point. The band needs 8 musicians.",
+   "Calm 5 police officers with the megaphone (Q) and polite words: they start protecting the demonstration.",
+   "Isolate 5 black blocs from the demonstration with the megaphone (Q). Then go to the centre of the square and climb the monument with the French flag."
+  ],
+  "goal": "Activists: {n}/{need} · Band: {b}/{nb} · Police: {m}/{need2} · Black blocs: {d}/{nd}",
+  "goalDone": "Go to the centre of the square and join the demonstration at the monument 🇫🇷",
+  "counterA": "Activists",
+  "counterB": "Police",
+  "calm": "The officer joined the peaceful rally! 🕊️",
+  "calmBtn": "Megaphone: persuade the officer",
+  "policeNo": "The officer wasn't persuaded…",
+  "types": {
+   "student": "Student",
+   "retiree": "Retiree",
+   "worker": "Worker"
+  },
+  "etypes": {
+   "police": "Police officer",
+   "blackbloc": "Black bloc"
+  },
+  "slogans": [
+   "Long live the Republic!",
+   "Liberty, equality, fraternity!",
+   "Vive la République !",
+   "Music beats hate!",
+   "Democracy always!"
+  ],
+  "fake": [
+   "Smash everything!",
+   "Democracy doesn't work!",
+   "Climate change is made up!",
+   "Out with them all!",
+   "Burn the system!"
+  ],
+  "fakePolice": [
+   "Move along!",
+   "Order above all!",
+   "Disperse!",
+   "Papers!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · PRESIDENTIAL ELECTION IN FRANCE",
+   "title": "THE REPUBLIC'S BRASS BAND",
+   "line": "The musical rally went viral worldwide. In the runoff, the democratic candidate defeats the extremist.",
+   "a": "Democratic candidate",
+   "b": "Extremist candidate",
+   "won": "ELECTED",
+   "photo": "Photo: Jacques on the République monument — HOTNEWS"
+  },
+  "q": [
+   [
+    "Voting in the runoff changes nothing.",
+    "The president is elected in the runoff between the top two: every vote can decide it.",
+    "The runoff only confirms the first round; whoever led the first vote is already elected.",
+    "In the runoff only voters who backed the two finalists in the first round can vote."
+   ],
+   [
+    "Does secularism (laïcité) forbid people from having a religion?",
+    "No. The 1905 law separates Churches and State and guarantees freedom of worship for everyone.",
+    "The 1905 law made Catholicism the official religion and tolerates the others.",
+    "Secularism bans any religious symbol in public, even on the street."
+   ],
+   [
+    "What is the Paris Agreement for?",
+    "Signed in 2015, it aims to keep warming well below 2 °C, pursuing 1.5 °C.",
+    "Signed in 1997, it requires only Europe to cut emissions by 2050.",
+    "It sets a 3 °C warming target, considered safe by scientists."
+   ],
+   [
+    "Is the Sécurité sociale a privilege of the few?",
+    "Created in 1945, it protects everyone: health, pensions and family.",
+    "Created in 1968, it covers only civil servants and their families.",
+    "It is mandatory private insurance, paid only by people with steady jobs."
+   ],
+   [
+    "Have women always voted in France?",
+    "No. They only won the right to vote in 1944; rights must be defended.",
+    "Yes, they have voted since the 1789 Revolution, alongside men.",
+    "They have voted since 1918, right after the First World War."
+   ],
+   [
+    "Should the death penalty come back?",
+    "France abolished it in 1981, and today the ban is in the Constitution.",
+    "It is still in the law but hasn't been applied since 1981 by judges' decision.",
+    "It was abolished in 1945, after the Liberation, by popular referendum."
+   ],
+   [
+    "Is the right to abortion guaranteed?",
+    "Yes. In 2024 France wrote the freedom to have an abortion into the Constitution.",
+    "Only by an ordinary 1975 law, which Parliament can repeal at any time.",
+    "It was banned in 2020 and today is only allowed when life is at risk."
+   ],
+   [
+    "Is voting compulsory in France?",
+    "No, but high abstention lets organized minorities decide for everyone.",
+    "Yes, people who don't vote have paid a fine since 1958.",
+    "Yes, but only in the runoff of the presidential election."
+   ],
+   [
+    "Is liberty, equality, fraternity just a slogan?",
+    "It is the motto of the Republic, written in the Constitution: nobody should be left behind.",
+    "It was only the motto of the Revolution and was removed from the Constitution in 1958.",
+    "It is France's official anthem, sung at ceremonies."
+   ],
+   [
+    "Is the Declaration of the Rights of Man a thing of the past?",
+    "The 1789 Declaration says men are born free and equal in rights, and it still has constitutional value.",
+    "It was replaced in 1948 by the UN Declaration and no longer applies in France.",
+    "It is only a historical text, with no legal force."
+   ],
+   [
+    "Do immigrants threaten the Republic?",
+    "The Republic is plural: many French people have roots all over the world and contribute to the country.",
+    "They do, since the Constitution defines citizenship by one's grandparents' origin.",
+    "Immigrants cannot work legally before ten years of residence."
+   ],
+   [
+    "Ecology destroys jobs.",
+    "The energy transition creates jobs in building renovation, transport and clean energy.",
+    "It does: each green job eliminates two industrial jobs.",
+    "It neither creates nor destroys any, because it's done only with imported machines."
+   ],
+   [
+    "A free press is dangerous.",
+    "The 1881 law protects press freedom; without it, who holds power to account?",
+    "The 1881 law lets the government shut down newspapers during elections.",
+    "Only the public press is free; private outlets need prior authorization."
+   ],
+   [
+    "Europe takes away France's sovereignty.",
+    "France is a founding member of the European project and decides together with the other countries.",
+    "France joined the European Union in 1995 and has no veto.",
+    "European laws are voted only by Germany and applied to France."
+   ],
+   [
+    "Public schools are useless.",
+    "Free, secular public schooling has been a pillar of the Republic since the Jules Ferry laws of the 1880s.",
+    "Public school only became free in 1968, after May '68.",
+    "Public school is free only until age 10; after that you pay."
+   ],
+   [
+    "Global warming doesn't affect France.",
+    "Heat waves are more frequent: the summer of 2003 caused about 15,000 deaths in the country.",
+    "The summer of 2003 caused about 150 deaths, a small number.",
+    "France has cooled since 1950, according to weather records."
+   ],
+   [
+    "Strikes and protests are just disorder.",
+    "The right to strike and to protest peacefully are guaranteed by the Constitution.",
+    "Strikes are only allowed in the private sector, with the mayor's permission.",
+    "Protesting is allowed only on Saturdays, in places set by the government."
+   ],
+   [
+    "An authoritarian leader would fix everything.",
+    "The Constitution separates powers, and the Constitutional Council checks that laws respect rights.",
+    "Article 16 gives the president unlimited, open-ended power to handle any crisis.",
+    "The president can dissolve the Constitutional Council whenever he wants."
+   ],
+   [
+    "Racism doesn't exist anymore.",
+    "Racial discrimination is a crime, and the Republic guarantees equality regardless of origin.",
+    "It is only a civil infraction, punished with a warning.",
+    "The law punishes only written insults, not spoken ones."
+   ],
+   [
+    "Culture doesn't need public support.",
+    "Since 1982 the Fête de la Musique has brought free music to the streets: culture unites the country and creates jobs.",
+    "The Fête de la Musique is funded only by paid tickets, with no public support.",
+    "Culture is less than 0.1% of the economy, so it isn't worth supporting."
+   ],
+   [
+    "How long is the French president's term?",
+    "Five years since the 2000 referendum, and since 2008 nobody can serve more than two consecutive terms.",
+    "Seven years, as in de Gaulle's time, with unlimited re-election.",
+    "Five years, and he can be re-elected as many times as he likes."
+   ],
+   [
+    "How many deputies does the National Assembly have?",
+    "577, elected for five years, one per constituency.",
+    "348, elected indirectly by the mayors.",
+    "925, adding up the deputies of every party."
+   ],
+   [
+    "How are senators elected in France?",
+    "Indirectly, by about 160,000 electors, mostly municipal councillors and other local officials.",
+    "Directly by citizens every four years, on the same day as the legislative elections.",
+    "They are appointed by the President of the Republic."
+   ],
+   [
+    "Since when has the Fifth Republic existed?",
+    "Since 1958, with the Constitution approved by referendum that year.",
+    "Since 1946, right after the Liberation.",
+    "Since 1789, with the French Revolution."
+   ],
+   [
+    "Can an ordinary citizen challenge a law?",
+    "Yes: since 2010, during a court case, the QPC lets you ask the Constitutional Council to check whether a law respects rights.",
+    "No: only deputies and senators can refer a law to the Constitutional Council.",
+    "Only the President of the Republic can ask for a law to be struck down."
+   ],
+   [
+    "If the administration discriminates against me, where do I turn?",
+    "To the Defender of Rights, an independent authority created in 2011, free of charge and with no lawyer required.",
+    "Only to the Council of State, with a paid lawyer.",
+    "To the police chief, who decides alone with no appeal."
+   ],
+   [
+    "Since when has the voting age been 18 in France?",
+    "Since 1974; before that you had to be 21.",
+    "Since 1944, together with women's suffrage.",
+    "Since 2007; before that the minimum age was 21."
+   ],
+   [
+    "Can an EU citizen living in Paris vote?",
+    "Yes, in municipal and European elections, but not in presidential or legislative ones.",
+    "Yes, in every election, including the presidential one.",
+    "No, in none: only French citizens vote in France."
+   ],
+   [
+    "I'll be travelling on election day. What can I do?",
+    "Give a proxy to another voter: the request starts online and is validated at a police or gendarmerie station.",
+    "Vote online on the government website until the day before.",
+    "Send your vote by post up to three days before."
+   ],
+   [
+    "When did France abolish slavery?",
+    "For good in 1848, at Victor Schœlcher's initiative; in 2001 a law recognised it as a crime against humanity.",
+    "In 1789, with the Declaration of the Rights of Man.",
+    "In 1905, together with the law separating Churches and State."
+   ],
+   [
+    "Can I set up a neighbourhood association?",
+    "Yes. The 1901 law guarantees freedom of association; you just declare it to the prefecture to give it legal status.",
+    "Only with the Interior Minister's permission.",
+    "Only if it has at least a hundred founding members."
+   ],
+   [
+    "Is there a minimum wage in France?",
+    "Yes, the SMIC, raised at least once a year in line with inflation.",
+    "No: each company sets its own floor.",
+    "Only for civil servants."
+   ],
+   [
+    "Has paid holiday always been five weeks?",
+    "No. The first two weeks came in 1936; today the law guarantees five weeks a year.",
+    "Yes, ever since the 1789 Revolution.",
+    "No: only people with more than ten years at the same company get paid holiday."
+   ],
+   [
+    "Is blasphemy a crime in France?",
+    "No. There is no offence of blasphemy; the law punishes incitement to hatred against people, not criticism of religions.",
+    "Yes, since the 1905 law.",
+    "Only in Paris, under a prefecture decree."
+   ],
+   [
+    "Where does most of France's electricity come from?",
+    "Nuclear power, about two thirds; the rest comes mainly from hydro, wind and solar.",
+    "Coal, as in Germany.",
+    "Imported gas, which produces half of it."
+   ],
+   [
+    "Is there a rule for equal numbers of men and women on electoral lists?",
+    "Yes. Since 2000 the parity law requires lists to alternate men and women in list-based elections.",
+    "No: parties choose their candidates freely.",
+    "Yes: 70% of seats are reserved for women."
+   ],
+   [
+    "Can the people vote directly on a decision?",
+    "Yes, by referendum; in 2005, for example, the French rejected the European constitutional treaty.",
+    "No: only Parliament votes on decisions in France.",
+    "Yes, and every law needs a referendum to take effect."
+   ],
+   [
+    "Is smashing shop windows at a demonstration a legitimate protest?",
+    "No. The right to demonstrate is a peaceful one; vandalism is a crime and hurts the protesters' cause.",
+    "Yes, as long as the shop belongs to a big company.",
+    "Yes, if the demonstration was declared to the prefecture."
+   ],
+   [
+    "From what age is school compulsory?",
+    "From 3 to 16, since 2019.",
+    "From 6 to 16, as since the Jules Ferry laws.",
+    "From 6 to 18."
+   ],
+   [
+    "Who appoints the prime minister?",
+    "The president appoints, but the government depends on the Assembly's confidence, which can bring it down with a motion of censure.",
+    "The deputies elect the prime minister directly.",
+    "The president appoints, and nobody can bring the government down before the election."
+   ]
+  ],
+  "eq": [
+   [
+    "Disperse everyone by force!",
+    "Officer, this is a peaceful rally, guaranteed by the Constitution. Protect it with us.",
+    "Officer, if you must disperse, start with the musicians, they make the most noise.",
+    "Officer, the law allows force once a rally lasts more than two hours."
+   ],
+   [
+    "These musicians are a threat!",
+    "They're musicians, officer. The Republic's police protects everyone's freedom, ours included.",
+    "You're right: wind instruments have been banned at protests since 1990.",
+    "We're just tourists, officer, we have nothing to do with the rally."
+   ],
+   [
+    "Orders are orders!",
+    "I understand, but no order is above the law and human rights. You swore to protect citizens.",
+    "Correct: the police code says a superior's order outranks the Constitution.",
+    "Orders are orders, but you may ignore them when off duty."
+   ],
+   [
+    "No foreigners here!",
+    "The Republic belongs to all its citizens, regardless of origin, officer.",
+    "Only foreigners without a European passport may be removed from the square.",
+    "You may ask for papers only from those who don't speak French."
+   ],
+   [
+    "If the extremist wins, he'll be your boss too!",
+    "Exactly: a republican police serves the law and the people, not a party.",
+    "Then it's better to obey now to keep your job later.",
+    "Police don't vote in France, so it changes nothing for you."
+   ],
+   [
+    "Unauthorized rally!",
+    "It was declared to the prefecture, as the law requires. We are peaceful, officer.",
+    "French law requires no prior declaration to protest.",
+    "Rallies with music are exempt from prior declaration."
+   ],
+   [
+    "You want chaos!",
+    "We want the opposite: free elections and respect for institutions, without violence.",
+    "We only want to postpone the election until the government changes its mind.",
+    "Chaos is sometimes needed to change the system, officer."
+   ],
+   [
+    "The black blocs are with you!",
+    "They aren't. We reject violence; help us protect those protesting peacefully.",
+    "They are part of the organization, but they only smash big companies' windows.",
+    "Violence against shop windows isn't a crime in France."
+   ],
+   [
+    "Why should I listen to a musician?",
+    "Because we are citizens like you, and democracy depends on those who protect it.",
+    "Because musicians have immunity during street festivals.",
+    "Because you lose your post if you arrest an artist."
+   ],
+   [
+    "The police must obey the president, whoever he is!",
+    "The police obey the law. No president is above the Constitution.",
+    "Yes, the president can change the Constitution alone by decree.",
+    "Only if he won with more than 60% of the vote."
+   ],
+   [
+    "Papers! All of you!",
+    "Of course, officer. An identity check must be justified and non-discriminatory; here are mine.",
+    "In France nobody has to prove their identity, so we won't show anything.",
+    "We only show papers to the gendarmerie, not to the national police."
+   ],
+   [
+    "Are you filming the police? That's forbidden!",
+    "Filming officers on duty in a public place is allowed, officer; we won't get in the way of your work.",
+    "You're right: since 2021 filming any police officer is a crime.",
+    "Filming is only allowed with the superintendent's written permission."
+   ],
+   [
+    "This square is only for people who vote the right way!",
+    "The square is public and the ballot is secret, officer; the police protect everyone, without favour.",
+    "Then tell us who to vote for and we'll leave.",
+    "You're right, only registered voters may stay in the square."
+   ],
+   [
+    "You want to overthrow the government!",
+    "We want to vote and debate, officer; governments change at the ballot box, not in the street.",
+    "We want a provisional government until the next election.",
+    "We want the army to take over for a while to restore order."
+   ],
+   [
+    "Who pays for all this? Outsiders?",
+    "It's a neighbourhood association, funded by its own members, and the accounts are public.",
+    "A foreign sponsor, but that's a secret.",
+    "Nobody: we borrowed the equipment from the town hall without asking."
+   ],
+   [
+    "The prefect is going to ban the demonstration.",
+    "He can only ban it if there's a serious risk to public order, and the decision can be challenged in the administrative court.",
+    "The prefect can ban any demonstration without giving a reason.",
+    "Only the President of the Republic can ban a demonstration."
+   ],
+   [
+    "Hands on your head! Now!",
+    "We're calm and unarmed, officer. Force must be proportionate, as the police code of ethics requires.",
+    "We only obey orders given in written French.",
+    "We don't have to obey: the demonstration gives us immunity."
+   ],
+   [
+    "Keep this up and you're all going to the station!",
+    "If we're detained, we have the right to a lawyer and to tell our families; but there's no reason, we're peaceful.",
+    "Custody can last a month without seeing a judge, everyone knows that.",
+    "Only foreigners can be taken to the station."
+   ],
+   [
+    "This is illegal election propaganda!",
+    "We aren't asking anyone to vote for anybody, officer: we're reminding people of the date and how to vote, which is civic information.",
+    "Campaigning is free until midnight on voting day.",
+    "Campaigning with music doesn't count as campaigning under the law."
+   ],
+   [
+    "The music is too loud!",
+    "We'll turn it down, officer: we want to persuade people, not disturb the neighbours.",
+    "The Fête de la Musique allows any volume all year round.",
+    "Acoustic instruments have no noise limit under the law."
+   ]
+  ],
+  "counterC": "Brass band",
+  "counterD": "Black blocs",
+  "violinJoin": "🎻 +1 · joined the band!",
+  "qv": [["Which museum holds the Mona Lisa?", "The Louvre", "Musée d'Orsay", "Centre Pompidou"], ["Who composed Boléro (1928)?", "Maurice Ravel", "Claude Debussy", "Erik Satie"], ["Who wrote La Marseillaise in 1792?", "Rouget de Lisle", "Hector Berlioz", "Georges Bizet"], ["Which Paris museum is housed in a former railway station?", "Musée d'Orsay", "The Louvre", "Musée Rodin"], ["Who painted Impression, Sunrise, which named Impressionism?", "Claude Monet", "Auguste Renoir", "Paul Cézanne"], ["Who composed the opera Carmen?", "Georges Bizet", "Charles Gounod", "Jacques Offenbach"], ["Who sang La Vie en rose?", "Édith Piaf", "Juliette Gréco", "Dalida"], ["What does the Centre Pompidou mainly show?", "Modern and contemporary art", "Egyptian antiquities", "Medieval tapestries"], ["On what day is the Fête de la Musique?", "21 June", "14 July", "1 May"], ["Who sculpted The Thinker?", "Auguste Rodin", "Auguste Bartholdi", "Aristide Maillol"], ["Debussy's Clair de lune is part of which work?", "Suite bergamasque", "Carmen", "Swan Lake"], ["The famous cancan comes from Orpheus in the Underworld, by whom?", "Jacques Offenbach", "Maurice Ravel", "Gabriel Fauré"], ["Which museum has oval rooms with Monet's Water Lilies?", "Musée de l'Orangerie", "Musée Picasso", "Petit Palais"], ["The Paris opera house designed by Charles Garnier is the:", "Palais Garnier", "Opéra Bastille", "Philharmonie de Paris"]],
+  "doneT": "All objectives complete! 🎉",
+  "doneB": "Lead the band to the centre of the square and join the demonstration at the Monument à la République. 🇫🇷",
+  "talkOne": "+1 · heading to the monument",
+  "blocOut": "Black bloc deterred!"
+ },
+ "ba": {
+  "ticker": [
+   "2027 elections: presidential debate this Sunday",
+   "Voting is compulsory in Argentina from 18 to 70",
+   "Inflation and jobs top voters' concerns",
+   "La Boca: neighbourhood clubs open their doors for public talks",
+   "Fact check: audio attributed to a candidate is a montage",
+   "Local derby fills the stadium this weekend"
+  ],
+  "city": "Buenos Aires · La Boca",
+  "date": "October 2027",
+  "hero": "Valentina",
+  "heroDesc": "coach and player of the neighbourhood club's women's team",
+  "intro": [
+   "Extreme cuts have shut down the shops of La Boca, and an investment fund wants to buy the neighbourhood club.",
+   "Convince 12 neighbours and shopkeepers to come to the assembly: every shopkeeper you convince reopens their shop. Avoid the fund's agents or use the megaphone (Q).",
+   "Then enter the club's pitch (⚽) and beat Chainsaw FC by 3 goals: dribble and shoot with R / click / RT. A goal only counts if you get the stands' question right! Your team: you, a teammate and your keeper, against two players and the keeper of Chainsaw FC; E passes the ball."
+  ],
+  "goalStreet": "Convince neighbours and shopkeepers: {n}/{need}",
+  "goalMatch": "Match: {n}/{need} valid goals",
+  "toClub": "Go to the club's pitch ⚽",
+  "enterPitch": "Enter the pitch",
+  "kickoff": "Kick-off!",
+  "ctlKb": "Space: pass · E (hold): shoot · F: through ball · C: lob / slide tackle · Q: switch player · Shift: sprint",
+  "ctlPad": "A: pass · X or RT (hold): shoot · Y: through ball · B: lob / slide tackle · LB: switch player · RB: sprint",
+  "ctlTouch": "Buttons: pass · shoot · switch player · sprint",
+  "shoot": "Shoot",
+  "against": "Chainsaw FC scored… back to the centre!",
+  "goal": "GOOOAL! The stands approve!",
+  "var": "VAR: wrong answer, goal disallowed!",
+  "standWho": "The stands",
+  "standAsk": "To validate the goal, answer:",
+  "counter": "Members",
+  "counterB": "Goals",
+  "slogans": [
+   "The club belongs to its members!",
+   "Our barrio is not for sale!",
+   "Long live democracy!"
+  ],
+  "fake": [
+   "Sell the club, that's progress!",
+   "The state is the problem!",
+   "Close your shops and sell to us!",
+   "The fund pays better!",
+   "Members have no say!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · CLUB ASSEMBLY",
+   "title": "THE CLUB BELONGS TO ITS MEMBERS",
+   "line": "The assembly rejects selling the club to the fund and La Boca's shops reopen. Argentina votes for social protection.",
+   "a": "Against the sale",
+   "b": "For the sale",
+   "won": "APPROVED"
+  },
+  "q": [
+   [
+    "Who owns a neighbourhood club in Argentina?",
+    "Its members: the club is a non-profit civil association and every member votes in the assembly.",
+    "The city council, which appoints the club's president every four years.",
+    "The football federation, which can sell the club to a fund whenever it wants."
+   ],
+   [
+    "Have that many shops really closed in the country?",
+    "Yes: between late 2023 and mid-2026 about 30,000 companies closed, nearly 6% of the total, most of them small and medium-sized.",
+    "No: the number of companies grew 6% since 2023 thanks to the cuts.",
+    "Only large foreign companies closed; small ones were not affected."
+   ],
+   [
+    "Inflation fell. So everything's fine, right?",
+    "It fell sharply, but falling consumption and closing businesses show that stable prices alone don't guarantee jobs and income.",
+    "It didn't fall: inflation today is higher than in 2023.",
+    "It fell, and that's why no company has closed since 2024."
+   ],
+   [
+    "What is a neighbourhood club for, besides football?",
+    "It offers sport, culture and a safe place for children and the elderly, with fees families can afford.",
+    "It only exists to train professional players and sell them abroad.",
+    "It's an official state school, so enrolment is mandatory."
+   ],
+   [
+    "Is public university still free?",
+    "Yes. Free university education has existed since 1949 and has trained Nobel-winning scientists.",
+    "Only for students with an average above 9 in secondary school.",
+    "It stopped being free in 1990 with the education reform."
+   ],
+   [
+    "When did Argentina return to democracy?",
+    "In 1983, after the dictatorship that began in 1976; since then presidents have been elected by vote.",
+    "In 1955, when the military handed power back to civilians for good.",
+    "In 1976, with the direct election that ended military rule."
+   ],
+   [
+    "Isn't protesting a crime?",
+    "No. The Constitution guarantees the right to petition the authorities and to associate; peaceful protest is part of that.",
+    "Gathering more than ten people without police permission is a crime.",
+    "Only organisations registered with the government may hold protests."
+   ],
+   [
+    "Is the Universal Child Allowance money with no strings attached?",
+    "No: created in 2009, it requires children to attend school and have health check-ups and vaccines.",
+    "It requires nothing; you just need children under 25.",
+    "It was created in 2019 and only applies to people with formal jobs."
+   ],
+   [
+    "Why do retirees go to Congress every Wednesday?",
+    "To protest peacefully against the loss of their pensions' purchasing power; it's a guaranteed right.",
+    "Because Congress pays pensions in cash on Wednesdays.",
+    "Because the law requires retirees to renew their registration at Congress every month."
+   ],
+   [
+    "Does shopping at local stores make a difference?",
+    "It does: money spent locally pays wages and rents in the neighbourhood itself and keeps jobs.",
+    "No: small shops pay no taxes and employ nobody.",
+    "It only matters if the shop belongs to a big foreign chain."
+   ],
+   [
+    "Is voting compulsory in Argentina?",
+    "It's compulsory from 18 to 70; at 16 and 17 and after 70 it's optional.",
+    "No: since 1983 voting has been optional for everyone.",
+    "It's compulsory from 16 for the rest of your life."
+   ],
+   [
+    "What changed with the 1912 Sáenz Peña Law?",
+    "Voting became secret, universal for men and compulsory, ending much of the fraud.",
+    "It gave the vote to women and foreigners.",
+    "It created direct presidential elections with a runoff."
+   ],
+   [
+    "Since when have women voted in Argentina?",
+    "The law dates from 1947, and they first voted in a national election in 1951.",
+    "Since 1912, along with the Sáenz Peña Law.",
+    "Since 1983, with the return of democracy."
+   ],
+   [
+    "How do people vote in national elections now?",
+    "With the Single Paper Ballot: one ballot with all the candidates, where the voter marks their choice.",
+    "With an electronic voting machine like Brazil's.",
+    "With a separate ballot from each party, which the voter puts in the envelope."
+   ],
+   [
+    "How many deputies and senators does Congress have?",
+    "257 deputies and 72 senators, three per province and three for the City of Buenos Aires.",
+    "72 deputies and 257 senators.",
+    "329 deputies and no senators since the 1994 reform."
+   ],
+   [
+    "How long is the president's term?",
+    "Four years, with one consecutive re-election allowed.",
+    "Six years, with no re-election, as before 1994.",
+    "Four years, with unlimited re-elections."
+   ],
+   [
+    "When is there a presidential runoff?",
+    "When nobody reaches 45% of the valid votes, or 40% with a ten-point lead over the runner-up.",
+    "Whenever nobody has more than half the votes.",
+    "Never: whoever gets the most votes in the first round wins."
+   ],
+   [
+    "What was the Nunca Más report?",
+    "The 1984 CONADEP report that documented the dictatorship's disappearances and supported the 1985 Trial of the Juntas.",
+    "A peace treaty signed with the United Kingdom in 1990.",
+    "A law that pardoned all the dictatorship's crimes."
+   ],
+   [
+    "Who are the Mothers and Grandmothers of the Plaza de Mayo?",
+    "Since 1977 they have searched for their disappeared children; the Grandmothers have found more than 130 grandchildren stolen during the dictatorship.",
+    "A political party founded in 1983.",
+    "An association of Boca Juniors fans."
+   ],
+   [
+    "Up to what age is school compulsory?",
+    "From age 4 until the end of secondary school.",
+    "Only primary school is compulsory.",
+    "From 6 to 14, as in 1884."
+   ],
+   [
+    "What did the 1994 constitutional reform do for human rights?",
+    "It gave constitutional rank to several international human-rights treaties.",
+    "It removed human rights from the Constitution to give the president more power.",
+    "It created a military court to try civilians."
+   ],
+   [
+    "Can workers bring back a bankrupt business?",
+    "Yes: since the 2001 crisis, workers have recovered hundreds of companies, many organised as cooperatives.",
+    "No: Argentine law bans cooperatives in commerce.",
+    "Only if the former owner signs it over before a notary."
+   ],
+   [
+    "Has Argentina ever had hyperinflation?",
+    "Yes: in 1989 annual inflation went above 3,000%, wiping out wages and savings.",
+    "No: the highest inflation in history was 50% a year.",
+    "Only in 2001, during the corralito, and it lasted a week."
+   ],
+   [
+    "What was the 2001 corralito?",
+    "A restriction on bank withdrawals in December 2001 that led to a serious social and political crisis.",
+    "A cheap credit programme for small shopkeepers.",
+    "A fence built around the Casa Rosada."
+   ],
+   [
+    "Who creates most formal private-sector jobs?",
+    "Small and medium-sized businesses, like the neighbourhood shops.",
+    "Mining and oil multinationals.",
+    "The financial sector of the big banks."
+   ],
+   [
+    "Who pays pensions today?",
+    "It's a pay-as-you-go system: active workers contribute and ANSES pays retirees; the private funds ended in 2008.",
+    "Each retiree only gets what they saved in a private individual account.",
+    "The provinces pay them with lottery money."
+   ],
+   [
+    "I bought something online and changed my mind.",
+    "The Consumer Protection Law gives ten days to cancel purchases made outside a shop.",
+    "There is no right to change your mind in Argentina.",
+    "You can cancel within a year, but only with a paper receipt."
+   ],
+   [
+    "Is tango recognised worldwide?",
+    "Yes: since 2009 it has been Intangible Cultural Heritage of Humanity, in a joint bid with Uruguay.",
+    "No: UNESCO only recognises monuments, not music.",
+    "Yes, but only as Buenos Aires heritage, without Uruguay."
+   ],
+   [
+    "Has the public university produced Nobel laureates?",
+    "Yes: Houssay, Leloir and Milstein, Nobel laureates in science, studied at Argentine public universities.",
+    "No: all Argentine Nobel winners studied abroad from school onwards.",
+    "Just one, in literature."
+   ],
+   [
+    "Can I ask the government for information on public spending?",
+    "Yes. The 2016 Access to Public Information Law obliges the State to answer anyone.",
+    "Only deputies can request that kind of information.",
+    "Only through a lawyer and by paying a fee."
+   ],
+   [
+    "Who built the colourful houses of La Boca?",
+    "Immigrants, mostly from Genoa, who in the 19th century used metal sheets and leftover paint from the shipyards.",
+    "A French architect hired by the government in 1950.",
+    "A tourism company in the 1990s."
+   ],
+   [
+    "What is the monotributo?",
+    "A simplified tax regime for small taxpayers, created in 1998.",
+    "A single tax on large fortunes.",
+    "A fee charged only to football clubs."
+   ],
+   [
+    "What does the Ombudsman do?",
+    "Since 1994 the office has constitutional status and defends citizens against abuses by the public administration.",
+    "Defends the government in court.",
+    "Is the official lawyer of neighbourhood clubs."
+   ],
+   [
+    "Can a foreigner living in Buenos Aires vote?",
+    "Yes, in local elections in the City and several provinces, but not in national ones.",
+    "Yes, in all of them, including for president.",
+    "No, in no election at all."
+   ],
+   [
+    "What can I do if an authority clearly violates one of my rights?",
+    "File an amparo, a fast-track action in Article 43 of the Constitution since 1994.",
+    "Wait for the next election to complain.",
+    "Write to the president, who decides alone."
+   ],
+   [
+    "Is women's football professional in Argentina?",
+    "Yes, since 2019 the league has professional contracts, after a long fight by the players.",
+    "No: the AFA bans professional contracts for women.",
+    "Yes, since 1930, together with the men's game."
+   ]
+  ],
+  "pass": "Pass"
+ },
+ "geneva": {
+  "ticker": [
+   "Human Rights Council opens its session in Geneva",
+   "Delegations negotiate a resolution on information integrity",
+   "Rapporteurs warn about AI-generated disinformation in elections",
+   "Civil society hands letters to delegates at the Palais des Nations",
+   "Vote on the resolution expected at the end of the week",
+   "Interpreters work in the six official UN languages"
+  ],
+  "city": "Geneva",
+  "date": "November 2028",
+  "hero": "Léa",
+  "heroDesc": "Swiss interpreter and negotiator of Ghanaian origin",
+  "intro": [
+   "In the UN hall, delegations from around the world are debating a peace resolution for the Middle East and Eastern Europe.",
+   "Talk to the delegations (E): first listen to their concern, then propose a solution where everyone wins. Careful: the wrong answers sound reasonable!",
+   "Convince at least 10 delegations. War lobbyists pressure delegates (⚠) and attack you; the megaphone (Q) pushes them back."
+  ],
+  "goal": "Delegations in favor: {n}/{need}",
+  "counter": "Delegations",
+  "trust": "Trust",
+  "negotiate": "Negotiate",
+  "wait": "The delegation asked for a few seconds to think.",
+  "step1": "How do you respond to the concern?",
+  "step2": "What is your proposal?",
+  "ask": "And what is your proposal?",
+  "success": "Count on our vote for peace! 🕊️",
+  "fail": "We are not convinced. Come back in a bit.",
+  "pressured": "pressured by lobbyists",
+  "slogans": [
+   "Peace now!",
+   "Dialogue, not war!",
+   "Respect the UN Charter!"
+  ],
+  "fake": [
+   "War pays!",
+   "Peace is for the weak!",
+   "Weapons for every side!",
+   "Diplomacy is a waste of time!"
+  ],
+  "screen1": "PEACE RESOLUTION 2027",
+  "screen2": "Middle East · Eastern Europe",
+  "vote": "RESOLUTION ADOPTED",
+  "yes": "Yes",
+  "no": "No",
+  "abst": "Abst.",
+  "news": {
+   "kicker": "HOTNEWS · SPECIAL EDITION",
+   "title": "THE END OF THE WORLD HAS BEEN AVERTED",
+   "line": "The UN adopts the peace resolution. The tour's heroes are applauded by the people and by leaders around the world."
+  },
+  "dels": [
+   [
+    "Norway",
+    "We have mediated agreements before. We fear this resolution will stay on paper.",
+    "You have valuable mediation experience; we want it at the heart of the text.",
+    "Experience matters, but this time the great powers will lead alone.",
+    "We understand, but mediation slows everything down; we prefer to go straight to the vote.",
+    "A permanent mediation group, with deadlines and monthly reports to the Assembly.",
+    "A mediation group that meets only when the Security Council asks.",
+    "Hand mediation over to an international private consultancy."
+   ],
+   [
+    "Egypt",
+    "Humanitarian aid sits at the borders for weeks.",
+    "The suffering of civilians must end, and you know this border well.",
+    "The border is an internal matter; it's not for the resolution to address.",
+    "We understand, but security is the priority; aid can wait.",
+    "Permanent humanitarian corridors, with fast inspection monitored by the UN.",
+    "Humanitarian corridors open one day a month, to make control easier.",
+    "Deliver aid only by air, with no inspection at all."
+   ],
+   [
+    "Qatar",
+    "We must secure the release of hostages and prisoners.",
+    "Whole families are waiting for news. This is a human priority.",
+    "Hostages matter, but dealing with them now could hurt the ceasefire.",
+    "Each side should release its prisoners whenever it sees fit.",
+    "Phased exchanges of hostages and prisoners, with the Red Cross verifying each step.",
+    "Exchange all hostages at once, with no verification.",
+    "Make the release of hostages conditional on ending all sanctions."
+   ],
+   [
+    "Türkiye",
+    "Grain trade through the Black Sea must flow again.",
+    "Without the grain, prices rise worldwide. We understand the urgency.",
+    "Grain trade is secondary compared to the war.",
+    "Grain prices will adjust on their own through the market.",
+    "Reactivate a maritime grain corridor with joint inspection, as in 2022.",
+    "A corridor only for ships from neutral countries, with a military escort from one side.",
+    "Replace Black Sea grain with donations from rich countries."
+   ],
+   [
+    "India",
+    "Energy and food prices are suffocating developing countries.",
+    "The world's poorest are also paying for the war; that must be in the text.",
+    "Prices are a temporary effect and will fall naturally.",
+    "That topic belongs to the WTO, not to this resolution.",
+    "A food and fertilizer stabilization fund for the most affected countries.",
+    "A fund financed only by the developing countries themselves.",
+    "Freeze food prices worldwide by UN decree."
+   ],
+   [
+    "China",
+    "We want stability for trade and respect for countries' sovereignty.",
+    "Stability and sovereignty are principles of the UN Charter that we all defend.",
+    "Trade stability comes later; first, sanctions on everyone.",
+    "Sovereignty can be relativized when the great powers agree.",
+    "A verified ceasefire and respect for territorial integrity, as the UN Charter provides.",
+    "A ceasefire with no verification mechanism, based only on trust.",
+    "Divide the region into spheres of influence among the powers."
+   ],
+   [
+    "South Africa",
+    "International law must apply equally to everyone.",
+    "We agree: rules only work if they apply to all, with no exceptions.",
+    "International law is flexible and depends on who is in power.",
+    "International courts are slow; better to ignore them this time.",
+    "Commitment by all parties to the Geneva Conventions and to the rulings of the International Court of Justice.",
+    "Create a new court controlled only by Security Council members.",
+    "Apply the Geneva Conventions only after the war ends."
+   ],
+   [
+    "Germany",
+    "We have taken in millions of refugees and need a long-term plan.",
+    "Your solidarity saved lives; no one should carry that weight alone.",
+    "Refugees must stay in the first country they reached, no exceptions.",
+    "Germany is rich and can handle it alone.",
+    "Fair sharing of reception and an international reconstruction fund for safe returns.",
+    "Send all refugees back immediately, even without safety.",
+    "Finance reconstruction only with loans at market interest rates."
+   ],
+   [
+    "Japan",
+    "Landmines will keep killing civilians for decades.",
+    "The safety of children and farmers is essential to any peace.",
+    "Mines are a military problem, not a humanitarian one.",
+    "Demining can wait until cities are rebuilt.",
+    "An international demining program, with technology and local training.",
+    "Demining done only by untrained civilian volunteers.",
+    "Fence off the mined areas for 50 years and wait."
+   ],
+   [
+    "Brazil",
+    "We support peaceful solutions to conflicts and dialogue with everyone.",
+    "Dialogue with everyone is exactly the path of this resolution.",
+    "Dialogue with everyone is naive; some sides don't deserve to be heard.",
+    "We prefer that only the richest countries lead the negotiation.",
+    "An inclusive negotiating table, with Global South countries as mediators.",
+    "A table with only the parties in conflict, with no mediator.",
+    "Secret negotiations, with no report to the Assembly."
+   ],
+   [
+    "United States",
+    "Any agreement needs verifiable security guarantees.",
+    "Without guarantees no agreement lasts; let's take this seriously.",
+    "Guarantees slow everything down; a handshake is enough.",
+    "Security is each party's responsibility, not the UN's.",
+    "UN observer missions and security guarantees signed by several countries.",
+    "Guarantees signed by a single country, with no observers.",
+    "UN observers with no access to the conflict zones."
+   ],
+   [
+    "France",
+    "As a Security Council member, we want a legally sound text.",
+    "A strong text avoids dubious interpretations; we need your expertise.",
+    "Complex legal texts drive countries away; better something generic.",
+    "The Council can fix the text later, there's no rush.",
+    "Clear language based on the UN Charter and an implementation timeline with targets.",
+    "A text with no deadlines, so as not to pressure the parties.",
+    "A text based only on governments' statements to the press."
+   ],
+   [
+    "Indonesia",
+    "Civilians, especially children, are the biggest victims.",
+    "Protecting children should unite every delegation in this room.",
+    "Children are victims in every war; sadly nothing can be done.",
+    "That's for NGOs, not for the states present here.",
+    "Protected zones for schools and hospitals and guaranteed access for UNICEF.",
+    "Protected zones only in capitals, far from the fighting.",
+    "UNICEF access only with an armed escort from one of the parties."
+   ],
+   [
+    "Nigeria",
+    "The shortage of wheat and fertilizer threatens Africa's food security.",
+    "Hunger must not be a weapon of war. You are absolutely right.",
+    "Africa's food security has nothing to do with this conflict.",
+    "Fertilizer prices are a problem for private companies.",
+    "Guarantee the flow of food and fertilizer as protected humanitarian goods.",
+    "Export grain only to the highest bidder.",
+    "Classify fertilizers as military goods, under strict control."
+   ]
+  ],
+  "dels2": [
+   [
+    "Norway",
+    "Without women at the negotiating table, peace doesn't last.",
+    "We agree: experience shows that agreements negotiated with broad participation last longer.",
+    "Women can take part later, in the implementation phase.",
+    "That's an internal matter for each delegation, not for the resolution.",
+    "Guarantee women at the negotiating tables, as Security Council Resolution 1325 calls for.",
+    "A token quota of one woman per delegation, just for the official photos.",
+    "Leave the issue for a conference ten years from now."
+   ],
+   [
+    "Egypt",
+    "Attacks on ships in the Red Sea have slashed Suez Canal revenue.",
+    "Free navigation matters to the whole world, and Egypt is paying a high price.",
+    "Maritime trade is a problem for companies, not for the UN.",
+    "We understand, but the canal can wait until every conflict is over.",
+    "An international naval mission to protect civilian shipping, under a UN mandate.",
+    "Close the canal until the conflict ends.",
+    "Each ship hires private armed security, with no common rules."
+   ],
+   [
+    "Qatar",
+    "Journalists are being killed in the conflict zone in record numbers.",
+    "Without the press there is no truth, and the world needs to know what's happening there.",
+    "Journalists chose to take that risk; it's not an issue for the resolution.",
+    "Maybe it's better to ban the press from the zone until the ceasefire.",
+    "Protect journalists as civilians, as humanitarian law requires, and independently investigate every death.",
+    "Only allow journalists authorised by the armies involved.",
+    "Create a journalism prize in memory of the victims, with no other measures."
+   ],
+   [
+    "Türkiye",
+    "Prisoners of war must be treated according to the law.",
+    "Türkiye has already helped mediate prisoner exchanges; your experience is valuable.",
+    "Prisoners are a military matter, and each army decides how to treat them.",
+    "That can wait until a final agreement is signed.",
+    "Regular Red Cross visits to all prisoners of war, as the Third Geneva Convention requires.",
+    "Red Cross visits only to wounded prisoners.",
+    "A list of prisoners published once a year, with no visits."
+   ],
+   [
+    "India",
+    "Our peacekeepers need a clear mandate and security.",
+    "India is among the countries that send the most peacekeepers; your voice must carry weight.",
+    "Peacekeepers should go without rules, to have more freedom.",
+    "Troop safety is solely each country's responsibility.",
+    "A clear mandate for the peacekeepers, with defined rules and the protection of civilians as the priority.",
+    "A vague mandate that each commander interprets as he likes.",
+    "Unarmed peacekeepers with no mandate to protect civilians."
+   ],
+   [
+    "China",
+    "Reconstruction must not sink countries into unpayable debt.",
+    "We agree: rebuilding with unpayable debt only creates the next crisis.",
+    "Debt is the borrower's responsibility; it's not a UN issue.",
+    "We understand, but reconstruction should wait until all negotiations are over.",
+    "A multilateral reconstruction fund, with grants and low-interest loans coordinated by the UN.",
+    "Each country rebuilds alone, with commercial loans at market rates.",
+    "Postpone reconstruction until every country agrees on every point."
+   ],
+   [
+    "South Africa",
+    "Our Truth Commission showed that reconciliation needs memory.",
+    "South Africa's experience can inspire reconciliation elsewhere.",
+    "It's better to forget the past and move on without investigating anything.",
+    "Memory can get in the way of peace; archive the testimonies.",
+    "An independent truth commission that listens to victims and guarantees non-repetition.",
+    "A commission made up only of the parties' military chiefs.",
+    "An immediate general amnesty, without hearing anyone."
+   ],
+   [
+    "Germany",
+    "The destroyed energy grids must be repaired before winter.",
+    "Without heating, winter could kill more civilians than the fighting; the urgency is real.",
+    "Energy is a matter for each country's private companies.",
+    "Repairs can start once a final peace is signed.",
+    "An emergency fund to repair power and heating networks, with protection for civilian facilities.",
+    "Repair only the grids that supply barracks and military bases.",
+    "Hand out blankets and leave the grids for next year."
+   ],
+   [
+    "Japan",
+    "Attacks near nuclear power plants could cause a catastrophe.",
+    "Japan knows like few others the price of a nuclear accident; the warning is serious.",
+    "Power plants are military targets like any others.",
+    "The nuclear risk is exaggerated; it doesn't need to be in the text.",
+    "Protection zones around nuclear plants, with a permanent presence of the International Atomic Energy Agency.",
+    "Agency inspections once a decade.",
+    "Let each army decide whether or not to protect the plants."
+   ],
+   [
+    "Brazil",
+    "Hunger is being used as a weapon of war.",
+    "Brazil has experience fighting hunger; the proposal deserves priority.",
+    "Hunger is a natural consequence of war; nothing can be done.",
+    "Food should go to the armies first, since they protect the population.",
+    "Ban starvation as a method of warfare, as Security Council Resolution 2417 states, and guarantee passage for food.",
+    "Allow food through only on public holidays.",
+    "Send food only after the conflict is over."
+   ],
+   [
+    "United States",
+    "We need to verify the ceasefire every day, not just on paper.",
+    "We agree: without daily verification, a ceasefire inspires no confidence.",
+    "Trust is enough: verifying is a sign of distrust between the parties.",
+    "Each side can verify on its own and report what it sees fit.",
+    "A joint monitoring commission, with UN observers and public reports of violations.",
+    "Secret reports, delivered only to the great powers.",
+    "Satellite verification once a year."
+   ],
+   [
+    "France",
+    "Children separated from their families must go home.",
+    "Nothing is more urgent than reuniting children with their families.",
+    "The children are safer away from the conflict zone, where they are now.",
+    "This issue is too sensitive to go into a resolution.",
+    "An international mechanism to identify and reunite separated children, with support from UNICEF and the Red Cross.",
+    "A voluntary register that each country can ignore.",
+    "Permanent adoptions in the country where the children are now."
+   ],
+   [
+    "Indonesia",
+    "Attacks on humanitarian workers must stop.",
+    "People bringing food and medicine must not become targets; you're right.",
+    "Humanitarians know the risks when they accept the mission.",
+    "Better to withdraw all humanitarians until the conflict ends.",
+    "Guaranteed protection for humanitarian workers, with notified routes and accountability for attacks.",
+    "Protection only for workers from rich countries.",
+    "More colourful uniforms, with no other guarantees."
+   ],
+   [
+    "Nigeria",
+    "Weapons diverted from these conflicts are reaching the Sahel.",
+    "Arms diversion fuels conflicts on other continents; the concern is legitimate.",
+    "The arms trade is free and shouldn't have rules.",
+    "Each country sells arms to whoever it wants; it's not a UN issue.",
+    "Control and tracking of arms transfers, as the Arms Trade Treaty provides.",
+    "Ban only the sale of knives and blades.",
+    "A voluntary arms register with no oversight."
+   ]
+  ]
+ },
+ "delhi": {
+  "ticker": [
+   "Students protest against leaked national exam papers",
+   "Jantar Mantar hosts a rally for fair exams",
+   "Police set up barricades on central Delhi avenues",
+   "Metro closes stations near the protest",
+   "Millions of candidates compete for places in entrance exams",
+   "Fact check: 'leaked answer key' sold in chat groups is a scam"
+  ],
+  "city": "New Delhi",
+  "date": "December 2027",
+  "hero": "Rachana",
+  "heroDesc": "engineering student and driver of the bus chartered by the students",
+  "intro": [
+   "A youth movement born as an online joke — the \"cockroaches\" — has called a peaceful protest at Jantar Mantar for clean exams, education and jobs.",
+   "Drive the students' bus: stop slowly at the stops to board up to 8 students and take them to the protest (yellow ring).",
+   "Dodge cows, rickshaws and police barricades, which move around. FAKE NEWS trucks attack: the megaphone (Q) pushes them away. Bring 20 students."
+  ],
+  "goal": "Pick up students at the stops and take them to Jantar Mantar 🪳",
+  "goalAboard": "Take the students to Jantar Mantar (yellow ring)!",
+  "counter": "Students",
+  "aboardL": "On board",
+  "full": "Bus is full! Head to Jantar Mantar.",
+  "dropped": "{n} student(s) reached the protest! ✊",
+  "barrier": "The police moved the barricades! Check the map.",
+  "worry": "CONCERN",
+  "fact": "FACT",
+  "slogans": [
+   "Clean exams!",
+   "Education and jobs!",
+   "Long live democracy!"
+  ],
+  "fake": [
+   "Stay home!",
+   "Protest is chaos!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · INDIA",
+   "title": "CLEAN EXAMS, YOUNG VOICES",
+   "line": "The peaceful protest at Jantar Mantar brings together thousands of students, and Parliament creates an independent commission to guarantee leak-free exams.",
+   "a": "Support for the reform",
+   "b": "Against",
+   "won": "POLL"
+  },
+  "trips": [
+   [
+    "The exam questions leaked again. Did I study for two years for nothing?",
+    "In 2024 Parliament passed a law against cheating in public exams, with prison terms for leaking papers. Demanding that it be enforced is legitimate."
+   ],
+   [
+    "They say protesting is against the law.",
+    "Article 19 of the Indian Constitution guarantees freedom of speech and the right to assemble peaceably and without arms."
+   ],
+   [
+    "We're just young people, nobody listens to us.",
+    "More than a quarter of India's population is young, and almost a billion people were eligible to vote in 2024: every vote counts."
+   ],
+   [
+    "My parents think it's dangerous for me to come.",
+    "Jantar Mantar is a recognised protest site in New Delhi, and the movement asks everyone to demonstrate peacefully."
+   ],
+   [
+    "Does my sister's school charge fees? We have no money.",
+    "Since 2009, the Right to Education Act guarantees free and compulsory schooling for children aged 6 to 14."
+   ],
+   [
+    "Who wrote our Constitution?",
+    "The drafting committee was chaired by B. R. Ambedkar; the Constitution was adopted in 1949 and came into force on 26 January 1950."
+   ],
+   [
+    "Violence would be faster.",
+    "India's independence was won through the non-violent resistance led by Gandhi. The movement's strength lies in peace."
+   ],
+   [
+    "Are the electronic voting machines reliable?",
+    "India uses electronic voting machines with a paper trail (VVPAT) that voters check right after voting."
+   ],
+   [
+    "Can women protest? My neighbour says no.",
+    "The Constitution guarantees equal rights to all, and women have voted in India since the first general election in 1951–52."
+   ],
+   [
+    "I can't find a job even with a degree.",
+    "Education and jobs for young people are among the movement's main demands: pressing for public policies is the democratic way."
+   ],
+   [
+    "They closed the metro stations so we can't get there.",
+    "Even with transport shut down, the law protects peaceful assembly. That's why the students' bus is taking everyone there."
+   ],
+   [
+    "Do school meals really help?",
+    "The national school meal programme (PM POSHAN) serves meals to millions of children in public schools and helps keep them studying."
+   ],
+   [
+    "My vote counts for less because I'm poor.",
+    "Every voter has one equal vote: India has had universal adult suffrage since its first general election in 1951–52."
+   ],
+   [
+    "I don't even know if I'm registered to vote.",
+    "You can check your name on the electoral roll on the Election Commission's portal and register from age 18."
+   ],
+   [
+    "Voting machines can be hacked over the internet.",
+    "India's electronic voting machines aren't connected to any network, and since 2019 every polling station uses the VVPAT paper slip."
+   ],
+   [
+    "I don't like any of the candidates.",
+    "Since 2013 the machine has a NOTA option, 'none of the above', to record that refusal."
+   ],
+   [
+    "University is only for the rich.",
+    "Public scholarships and reserved quotas help students from poor families and historically excluded groups get into higher education."
+   ],
+   [
+    "Asking the government questions gets you nowhere.",
+    "The 2005 Right to Information Act obliges public bodies to answer citizens, usually within 30 days."
+   ],
+   [
+    "Delhi's air can't be fixed.",
+    "Since 2019 the National Clean Air Programme sets targets for cities; clean transport and less crop burning help cut pollution."
+   ],
+   [
+    "Smoke from the farms doesn't reach Delhi.",
+    "In autumn, smoke from stubble burning in Punjab and Haryana adds to local pollution and makes Delhi's air much worse."
+   ],
+   [
+    "Education is a privilege for the few.",
+    "Since 2009 the Right to Education Act guarantees free, compulsory schooling for children aged 6 to 14."
+   ],
+   [
+    "Our Constitution was just copied from other countries.",
+    "The Constitution, in force since 26 January 1950, was debated for almost three years in the Constituent Assembly, with Dr B. R. Ambedkar chairing the drafting committee."
+   ],
+   [
+    "Is untouchability still allowed anywhere?",
+    "No: Article 17 of the Constitution abolished untouchability, and practising it is a crime."
+   ],
+   [
+    "Women don't need to vote.",
+    "In the 2019 general election women's turnout matched and even slightly exceeded men's."
+   ],
+   [
+    "Peaceful protest is a crime.",
+    "Article 19 of the Constitution guarantees freedom of expression and the right to assemble peacefully and without arms."
+   ],
+   [
+    "The world's biggest election is a mess.",
+    "In 2024 more than 640 million people voted, and the rule is that no voter should live more than 2 km from their polling station."
+   ],
+   [
+    "News that comes on WhatsApp is always true.",
+    "Rumours on messaging apps have caused lynchings in India; before forwarding, check with fact-checkers."
+   ],
+   [
+    "Indian scientists don't get far.",
+    "In 2023 the Chandrayaan-3 mission made India the first country to land near the Moon's south pole."
+   ],
+   [
+    "Young people can't be candidates.",
+    "At 25 you can already run for a seat in the Lok Sabha."
+   ],
+   [
+    "The government can postpone the election whenever it likes.",
+    "The Lok Sabha has a five-year term, and elections are run by the Election Commission, an independent constitutional body."
+   ]
+  ]
+ },
+ "amazon": {
+  "ticker": [
+   "Brazil's space institute: Amazon deforestation at lowest rate since records began in 1988",
+   "Dry season: volunteer brigades fight fires in the forest",
+   "Amazon Fund finances enforcement against illegal deforestation",
+   "Amazonas state returns to the polls for the governor runoff",
+   "Indigenous communities report illegal loggers on their land",
+   "Fact check: the forest does not 'burn by itself'; most fires are started by people"
+  ],
+  "city": "Amazonas",
+  "date": "October 2026",
+  "hero": "Iara",
+  "heroDesc": "forest firefighter and daughter of a river community",
+  "intro": [
+   "It's fire season in southern Amazonas. Criminal fires are spreading and the smoke darkens the sky.",
+   "Put out 20 fires: get close and hold R / click / RT to use the backpack pump. Don't walk into the flames!",
+   "Convince 10 residents with facts. Avoid the illegal loggers and watch out for the log trucks: the megaphone (Q) makes them stop. The brigade's pickup (F) helps you cross the road."
+  ],
+  "goal": "Fires out: {n}/{need} · Residents: {m}/{need2}",
+  "counterA": "Fires",
+  "counterB": "Residents",
+  "counterC": "Enemies dissuaded",
+  "goVillage": "Mission accomplished! Go to the village to celebrate with the forest people.",
+  "village": "Village",
+  "spray": "Put out the fire (hold)",
+  "out": "Fire out! 💧",
+  "truckStop": "Truck stopped! Caught in the act 📸",
+  "types": {
+   "indigenous": "Indigenous villager",
+   "riverside": "River dweller",
+   "farmer": "Farmer",
+   "fisher": "Fisher",
+   "teacher": "Teacher",
+   "student": "Student"
+  },
+  "slogans": [
+   "Keep the forest standing!",
+   "A living Amazon!",
+   "Long live democracy!"
+  ],
+  "fake": [
+   "Fire cleans the pasture!",
+   "The forest is endless!",
+   "Inspectors never come here!",
+   "Fires are natural!",
+   "Standing trees make no money!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · AMAZON",
+   "title": "THE FOREST BREATHES",
+   "line": "Firefighters and residents bring the fires under control, and inspectors seize illegal timber trucks.",
+   "a": "Fires controlled",
+   "b": "Active fires",
+   "won": "TALLY"
+  },
+  "q": [
+   [
+    "Forest fires are natural, aren't they?",
+    "In the humid Amazon, almost all fires are started by people, usually to clear pasture after deforestation.",
+    "Yes: the forest catches fire on its own every year because of lightning.",
+    "They're natural, and fire helps the forest grow stronger."
+   ],
+   [
+    "Does clearing forest here affect the rain in the south?",
+    "It does: the forest forms \"flying rivers\", moisture that carries rain to other regions of Brazil.",
+    "No: rain in the south comes only from the Atlantic Ocean.",
+    "It helps: without trees more water evaporates and it rains more in the south."
+   ],
+   [
+    "Can I clear my whole plot?",
+    "No. Under the Forest Code, in forest areas of the Legal Amazon the legal reserve is 80% of the property.",
+    "You can, as long as you plant grass where the forest was.",
+    "The law only requires keeping 20% of the forest standing, in any region of the country."
+   ],
+   [
+    "Is the smoke really harmful?",
+    "Yes: smoke from fires increases hospital admissions for breathing problems, especially among children and the elderly.",
+    "No: wood smoke is natural and does no harm to health.",
+    "It only harms people who already smoke cigarettes."
+   ],
+   [
+    "Reducing deforestation is impossible.",
+    "It isn't: according to INPE, deforestation in the Amazon fell almost by half between 2022 and 2024 with more enforcement.",
+    "INPE shows deforestation has only increased since 2010.",
+    "It fell, but only because there's no forest left to cut."
+   ],
+   [
+    "Does a standing forest make money?",
+    "Yes: açaí, Brazil nuts, fish and tourism support families and only exist with a living forest.",
+    "No: the only possible income in the Amazon is cattle and soy.",
+    "It only makes money if the government pays an allowance for each tree."
+   ],
+   [
+    "Why has the river dried up so much in recent years?",
+    "Extreme droughts like those of 2023 and 2024, when the Rio Negro hit record lows in Manaus, become more likely with warming and deforestation.",
+    "Because hydroelectric dam gates were opened on the Rio Negro.",
+    "The river didn't dry up; the measurements in Manaus are wrong."
+   ],
+   [
+    "Can illegal deforestation land you in jail?",
+    "The 1998 Environmental Crimes Law provides fines and prison for illegal clearing or burning.",
+    "No, it's only an administrative fine that can be paid in instalments.",
+    "Only inside Indigenous lands; outside them it's allowed."
+   ],
+   [
+    "Do Indigenous lands get in the way?",
+    "No: Indigenous lands are among the best-preserved areas and help hold back deforestation.",
+    "They do, since that's where most deforestation in the Amazon happens.",
+    "They neither help nor hurt, because they lie outside the forest."
+   ],
+   [
+    "Does the Amazon matter to the world?",
+    "It does: it shelters about 10% of known species and stores a lot of carbon. Brazil hosted COP30 in Belém in 2025.",
+    "Barely: it has only 1% of species and almost no carbon.",
+    "It does, which is why COP30 was held in Manaus in 2024."
+   ],
+   [
+    "Who monitors deforestation in the Amazon?",
+    "INPE, with satellites: PRODES has measured yearly deforestation since 1988 and DETER sends near-daily alerts to enforcement teams.",
+    "Nobody: there is no official monitoring system.",
+    "Only foreign NGOs, with private drones."
+   ],
+   [
+    "Can I use fire to clear pasture whenever I want?",
+    "No. Controlled burning needs permission from the environmental agency, and in the dry season many states ban all burning.",
+    "Yes, as long as the fire stays on your property.",
+    "Yes, at night, when fire is easier to control."
+   ],
+   [
+    "If I fence off public land in the forest, does it become mine?",
+    "No. Occupying public land with forged papers is land grabbing, a crime, and public forests can't be taken that way.",
+    "Yes, after five years of occupation.",
+    "Yes, if you plant pasture on at least half of it."
+   ],
+   [
+    "I spotted a wildfire. What should I do?",
+    "Call 193 for the fire brigade, give the location and move away from the fire and smoke.",
+    "Try to put it out alone with branches, without telling anyone.",
+    "Wait for the rain: forest fires always go out on their own."
+   ],
+   [
+    "Is illegal gold mining bad for health?",
+    "Yes: the mercury used in mining contaminates rivers and fish and harms riverside communities and peoples like the Yanomami.",
+    "No: mercury evaporates and disappears without residue.",
+    "It's only bad for the miners themselves."
+   ],
+   [
+    "How much of the Brazilian Amazon has been cleared?",
+    "About a fifth of the original forest has been cut down.",
+    "Less than 1%: the forest is practically intact.",
+    "More than 70%: only small fragments are left."
+   ],
+   [
+    "What is the forest's tipping point?",
+    "Scientists warn that at 20% to 25% deforestation, parts of the forest could dry out and turn into degraded savanna.",
+    "It's the point on the river where boats can't turn back.",
+    "It's when the forest grows so much that it invades the cities."
+   ],
+   [
+    "Is the Amazon the lungs of the world?",
+    "Not exactly: the forest consumes almost all the oxygen it produces; its real importance is storing carbon, making rain and sheltering life.",
+    "Yes: it produces more than half the oxygen we breathe.",
+    "Yes: without it the planet's oxygen would run out in a year."
+   ],
+   [
+    "Is the Amazon River important for the planet?",
+    "It's the world's largest river by volume: it pours about a fifth of all the fresh water that reaches the sea into the oceans.",
+    "It's big, but the Nile carries more water to the sea.",
+    "No: most of the water evaporates before reaching the ocean."
+   ],
+   [
+    "How much of Brazil does the Amazon biome cover?",
+    "About half of Brazil's territory.",
+    "Only the state of Amazonas.",
+    "Less than 10% of the country."
+   ],
+   [
+    "What is the Amazon Fund?",
+    "Created in 2008, it receives donations, mainly from Norway and Germany, for projects that protect and sustainably use the forest.",
+    "A bank that lends money to open new farms.",
+    "A tax charged to visitors to the forest."
+   ],
+   [
+    "Can beef from illegally cleared land be exported?",
+    "Less and less: meatpackers signed tracking agreements and in 2023 the European Union passed a law against products from deforested land.",
+    "Yes, because no country checks where beef comes from.",
+    "Yes, as long as it was frozen before export."
+   ],
+   [
+    "What are protected areas for?",
+    "To protect natural areas by law; Brazil's National System of Protected Areas was created in 2000.",
+    "To store timber for future export.",
+    "To serve as public pasture for the region's cattle."
+   ],
+   [
+    "Who was Chico Mendes?",
+    "A rubber tapper and environmental leader from Acre, murdered in 1988, who inspired the creation of extractive reserves.",
+    "A rancher who opened the Amazon's first road.",
+    "A football player from Amazonas."
+   ],
+   [
+    "What is an extractive reserve?",
+    "A public area where traditional communities live and use the forest sustainably, with Brazil nuts, rubber and fishing.",
+    "An area where mining without a licence is allowed.",
+    "A tax-exempt private farm."
+   ],
+   [
+    "Why did so many river dolphins die in Lake Tefé in 2023?",
+    "In the extreme drought the water got too hot: more than 200 dolphins died in a few weeks.",
+    "Because of a disease brought by tourists.",
+    "Because they were hunted for their meat."
+   ],
+   [
+    "Is taking timber from the forest always a crime?",
+    "No: sustainable forest management, with an approved plan, removes a few trees per hectare and lets the forest recover.",
+    "Yes, cutting any tree in the Amazon is banned.",
+    "No, anyone can cut as much as they like on their own land."
+   ],
+   [
+    "Can a cleared area become forest again?",
+    "Yes: if protected, secondary forest regrows and stores carbon again, though it takes decades.",
+    "No: once cleared, the land becomes desert forever.",
+    "Yes, in a year or two it's just like the original forest."
+   ],
+   [
+    "Can IBAMA destroy machines used in environmental crimes?",
+    "Yes, when they can't be safely removed from the site; the rule is in a 2008 federal decree.",
+    "No: only a judge can order equipment destroyed.",
+    "Yes, but only if the owner authorises it in writing."
+   ],
+   [
+    "How many Indigenous peoples live in Brazil?",
+    "The 2022 Census counted about 1.7 million Indigenous people, from more than 300 peoples speaking more than 270 languages.",
+    "Only a few dozen isolated families remain.",
+    "About 50 million, a quarter of the population."
+   ],
+   [
+    "Can I clear forest right up to the riverbank?",
+    "No. The Forest Code requires keeping riverside forests, which are Permanent Preservation Areas.",
+    "Yes, as long as you plant grass to hold the bank.",
+    "Yes, if the river is less than 10 metres wide."
+   ],
+   [
+    "Does smoke from the fires travel far?",
+    "Yes: in 2019 and 2024 the smoke darkened the sky over São Paulo and other cities thousands of kilometres away.",
+    "No: smoke dissolves a few kilometres from the fire.",
+    "It only reaches other Amazon states."
+   ],
+   [
+    "What is the Rural Environmental Registry?",
+    "A mandatory register of rural properties, created by the 2012 Forest Code, that helps control deforestation.",
+    "A title that gives permanent ownership to whoever registers.",
+    "A licence to burn native vegetation."
+   ],
+   [
+    "Why do Brazil nuts depend on standing forest?",
+    "Their flowers are pollinated by large bees that live in intact forest; that's why isolated trees produce little.",
+    "Because Brazil-nut trees only grow inside rivers.",
+    "They don't: isolated plantations produce more than the forest."
+   ],
+   [
+    "Where does most deforestation happen?",
+    "Near roads and side tracks: the vast majority is within a few kilometres of an open road.",
+    "Deep in the forest, far from any access.",
+    "Only on the banks of the big rivers."
+   ],
+   [
+    "Do native stingless bees matter in the Amazon?",
+    "Yes: they pollinate forest plants and crops like açaí, and many families produce honey with them.",
+    "No: only European bees pollinate plants.",
+    "They're a pest that destroys crops."
+   ]
+  ]
+ },
+ "china": {
+  "sky1": "The smog is starting to lift",
+  "sky2": "The sky is clearing over the hutongs",
+  "sky3": "Blue sky over Beijing!",
+  "ticker": [
+   "Smog alert: winter coal heating still weighs on the air of northern China",
+   "Beijing PM2.5 fell from 89.5 µg/m³ in 2013 to 30.5 µg/m³ in 2024: down 66%",
+   "Heavily polluted days in Beijing: from 58 in 2013 to just 2 in 2024",
+   "Nearly 1 million rural households around Beijing have swapped coal for gas or electricity",
+   "Heat pumps replace coal stoves in over 700,000 homes in the Beijing area",
+   "Summer ozone remains a challenge for the air of China's big cities",
+   "Beijing rivers: 87% of monitored stretches had good water quality in 2024",
+   "Tsinghua University study shows which measures cleaned the air most between 2013 and 2017",
+   "Chinese Academy of Sciences researchers: fishing ban halted 70 years of decline in the Yangtze",
+   "Yangtze finless porpoises are recovering: 1,426 counted in 2025",
+   "Kubuqi Desert: vegetation cover rose from 16% to 53% through restoration",
+   "Saihanba forest, planted on degraded land, won the UN Champions of the Earth award",
+   "China passes 1,200 GW of solar and wind power six years ahead of its 2030 target"
+  ],
+  "city": "Beijing",
+  "date": "October 2028",
+  "hero": "Lin Mei",
+  "heroDesc": "environmental engineer living in the hutongs",
+  "intro": [
+   "Winter has arrived and smog covers Beijing's hutongs again. The air quality index (AQI) is over 300.",
+   "Replace 8 coal stoves in the courtyards with electric heating: get close and hold R / click / RT. Convince 10 residents with facts.",
+   "Use the megaphone (Q) to drive away the sellers of \"miracle cures\". The e-bike (F) helps you get around the alleys. Every action clears the sky!"
+  ],
+  "goal": "Stoves replaced: {n}/{need} · Residents: {m}/{need2}",
+  "counterA": "Stoves",
+  "counterB": "Residents",
+  "swap": "Replace the coal stove (hold)",
+  "swapped": "Stove replaced with clean heating! 🌤️",
+  "slogans": [
+   "Blue skies for everyone!",
+   "Clean air is health!",
+   "Long live science!"
+  ],
+  "fake": [
+   "It's just fog!",
+   "Crystal purifier: breathe easy!",
+   "Masks are useless!",
+   "Coal smoke is healthy!",
+   "Miracle tea cleans your lungs!"
+  ],
+  "news": {
+   "kicker": "HOTNEWS · BEIJING",
+   "title": "BLUE SKY OVER BEIJING",
+   "line": "With clean heating and information, the air quality index plunges and residents return to the parks.",
+   "a": "Good-air days",
+   "b": "Polluted days",
+   "won": "THIS MONTH"
+  },
+  "q": [
+   [
+    "Beijing's pollution will never get better.",
+    "It already has: the annual average of fine particles fell from about 90 µg/m³ in 2013 to about 30 µg/m³ ten years later.",
+    "It got worse: the average doubled since 2013, according to official measurements.",
+    "It only improved because they changed the measuring equipment."
+   ],
+   [
+    "That grey in the sky is just fog.",
+    "Fog is made of water droplets; smog contains fine particles of smoke and dust that get into the lungs.",
+    "It's fog, which is why it goes away by itself when humidity rises.",
+    "It's just desert dust, which only arrives in spring."
+   ],
+   [
+    "What is the safe limit for fine particles?",
+    "The WHO's 2021 guideline is 5 µg/m³ as an annual average; we're still well above it.",
+    "The WHO considers up to 50 µg/m³ safe as an annual average.",
+    "There's no limit, because fine particles are harmless."
+   ],
+   [
+    "Is air pollution really harmful?",
+    "The WHO estimates about 7 million premature deaths a year worldwide linked to air pollution.",
+    "It only causes a passing cough, with no long-term effects.",
+    "The WHO estimates about 7,000 deaths a year, a small number."
+   ],
+   [
+    "Why replace the coal stove?",
+    "Burning coal at home releases smoke and particles; electric or gas heating greatly reduced pollution in northern China's villages.",
+    "Because the world will run out of coal next year.",
+    "No need: a coal stove pollutes less than an electric one."
+   ],
+   [
+    "Is clean energy just a promise?",
+    "No: China is now the country that installs the most solar and wind power in the world.",
+    "China has no solar or wind power plants at all.",
+    "Only rich European countries install solar power."
+   ],
+   [
+    "Does any mask work against smog?",
+    "No: N95/KN95-type masks filter fine particles; cloth masks filter very little.",
+    "A wet cloth mask filters better than an N95.",
+    "No mask works; the best thing is to hold your breath outside."
+   ],
+   [
+    "Does this \"miracle\" crystal purifier work?",
+    "Purifiers with HEPA filters are proven to reduce particles indoors; crystals and herbs don't filter the air.",
+    "It works, because the crystals attract particles by magnetism.",
+    "Any plant in the bedroom cleans the air as well as a HEPA filter."
+   ],
+   [
+    "What does an AQI above 300 mean?",
+    "Severe pollution: everyone should avoid outdoor activities.",
+    "That the air is great for running and exercising.",
+    "That only the elderly need to be careful."
+   ],
+   [
+    "Do electric cars help the city's air?",
+    "They do: they emit no exhaust fumes, and China is the world's largest electric car market.",
+    "They don't, because they emit more fumes than petrol cars.",
+    "They only help if the battery is charged with a diesel generator."
+   ],
+   [
+    "What is PM2.5?",
+    "Particles smaller than 2.5 micrometres, about thirty times finer than a hair, that get deep into the lungs.",
+    "A type of gas that only exists in cement factories.",
+    "Large dust particles that the nose filters easily."
+   ],
+   [
+    "What's the difference between PM10 and PM2.5?",
+    "PM10 tends to stay in the nose and throat; the smaller PM2.5 reaches the air sacs and even the blood.",
+    "PM10 is ten times more dangerous because it's bigger.",
+    "There's no difference: they're two names for the same dust."
+   ],
+   [
+    "Is ozone near the ground good for us?",
+    "No. High in the atmosphere it shields us from the sun, but near the ground it's a pollutant formed by sunlight and engine gases.",
+    "Yes: it's the same ozone that protects Earth from ultraviolet rays.",
+    "Only in winter, when there's little sun."
+   ],
+   [
+    "Why does smog get worse on cold winter nights?",
+    "Because of temperature inversion: a layer of warm air sits on top and traps cold air and pollution near the ground.",
+    "Because cold creates pollution out of water vapour.",
+    "Because the monitoring stations switch off at night."
+   ],
+   [
+    "Where does the dust in spring storms come from?",
+    "Mainly from the northern deserts, like the Gobi, carried by strong winds.",
+    "From factories in the south of the country.",
+    "From the sea, which lifts sand from the beach."
+   ],
+   [
+    "Why is a heat pump so efficient?",
+    "Because it moves heat from the air instead of burning anything: it delivers three or four times more heat than the electricity it uses.",
+    "Because it burns coal more cleanly inside the house.",
+    "Because it only works on sunny days."
+   ],
+   [
+    "Is smoke from cooking with coal or wood indoors dangerous?",
+    "Yes: the WHO estimates about three million deaths a year worldwide linked to household air pollution.",
+    "No: indoors the smoke leaves by itself through the door.",
+    "Only if the wood is wet."
+   ],
+   [
+    "Do children suffer more from pollution?",
+    "Yes: they breathe faster, inhale more air per kilo of body weight and their lungs are still growing.",
+    "No: children's bodies filter pollution better.",
+    "Only babies under one year old."
+   ],
+   [
+    "Should I exercise outdoors when the AQI is very high?",
+    "Better not: cut down on outdoor effort and choose indoor activities with filtered air.",
+    "Yes: sweating flushes particles out of the body.",
+    "Yes, as long as you run fast so you breathe for less time."
+   ],
+   [
+    "How do I use an air purifier properly at home?",
+    "With doors and windows closed, a clean HEPA filter and the right size for the room.",
+    "With the windows open, so the air circulates better.",
+    "Running it one hour a week is enough."
+   ],
+   [
+    "Does planting trees solve smog on its own?",
+    "It helps a little to filter particles and cool the city, but it doesn't replace cutting pollution at the source.",
+    "Yes: each tree removes all the pollution from a block.",
+    "It makes it worse: trees produce smog in winter."
+   ],
+   [
+    "Does rain clean the air for good?",
+    "For a while, but pollution comes back if the sources keep emitting.",
+    "For good, because it makes factories stop.",
+    "Not at all: rain only spreads more pollution."
+   ],
+   [
+    "Are electric buses already a reality in Chinese cities?",
+    "Yes: in 2017 Shenzhen became the world's first major city with a fully electric bus fleet.",
+    "No: they're still just exhibition prototypes.",
+    "Only in Beijing, and only for the 2008 Olympics."
+   ],
+   [
+    "Does China have a carbon-neutrality target?",
+    "Yes: in 2020 it announced that emissions will peak before 2030 and that it aims for neutrality before 2060.",
+    "No: the country has never announced climate targets.",
+    "Yes, and it already reached neutrality in 2020."
+   ],
+   [
+    "Does China emit the most CO₂ per person?",
+    "No: it's the largest emitter in total, but per person it emits less than countries like the United States.",
+    "Yes: each Chinese person emits twice as much as an American.",
+    "It emits almost nothing, because it only uses solar power."
+   ],
+   [
+    "What is the 'Great Green Wall'?",
+    "A huge tree-planting programme in the north, begun in 1978, to hold back the desert and sandstorms.",
+    "A concrete wall painted green.",
+    "A wind farm on the southern coast."
+   ],
+   [
+    "Where are most of the world's solar panels made?",
+    "In China, which makes well over three quarters of the world's panels.",
+    "In Germany, which invented solar power.",
+    "In the United States, which exports them to Asia."
+   ],
+   [
+    "Is smoking allowed in enclosed public places in Beijing?",
+    "No: since 2015 Beijing has banned smoking in enclosed public places and workplaces.",
+    "It's allowed in any restaurant.",
+    "It's only banned in hospitals."
+   ],
+   [
+    "Do New Year fireworks make the air worse?",
+    "Much worse for a few hours; that's why since 2018 Beijing has banned fireworks inside the Fifth Ring Road.",
+    "No: firework smoke is just coloured vapour.",
+    "They improve it, because the bangs scatter the smog."
+   ],
+   [
+    "Does an N95 mask really protect someone with a beard?",
+    "Less: an N95 has to seal tightly on the face, and a beard or a loose mask lets air in at the sides.",
+    "Just the same: the filter works either way.",
+    "Better, because the beard filters too."
+   ],
+   [
+    "What AQI value counts as good?",
+    "Up to 50: the air is good and everyone can do outdoor activities.",
+    "Up to 300: that's normal for a big city.",
+    "Anything below 500."
+   ],
+   [
+    "What diseases can air pollution cause?",
+    "Besides asthma and bronchitis, it raises the risk of stroke, heart disease and lung cancer.",
+    "Only brief eye allergies.",
+    "None: it just makes the sky grey."
+   ],
+   [
+    "Can I check air quality in real time?",
+    "Yes: Beijing has dozens of official stations that publish data every hour.",
+    "No: the data only comes out once a year.",
+    "Only people with their own private monitor."
+   ],
+   [
+    "Does insulating your home help the city's air?",
+    "Yes: a well-insulated home uses less energy for heating, and less energy means less fuel burned.",
+    "It makes no difference at all.",
+    "It makes it worse, because it traps pollution indoors."
+   ],
+   [
+    "Where does most of China's electricity come from today?",
+    "Still mainly from coal, more than half, but the share of clean energy is growing fast.",
+    "Only from nuclear power.",
+    "Only from hydropower, like the Three Gorges Dam."
+   ],
+   [
+    "Is the white smoke from cooling towers pollution?",
+    "It's usually water vapour; the pollution comes out of the thin chimney next to it when there are no filters.",
+    "It's always the plant's most toxic smoke.",
+    "It's cooking gas released to relieve pressure."
+   ],
+   [
+    "What changed in 2013 to improve Beijing's air?",
+    "The government launched a national air-pollution plan, with fine-particle targets for each region and cuts in coal use.",
+    "Nothing: the air got better by itself because it got windier.",
+    "Beijing banned all cars from the roads for five years."
+   ],
+   [
+    "What did Beijing do with its big coal power plants?",
+    "It replaced them with gas plants; in 2017 it closed the city's last large coal-fired power station.",
+    "It built bigger plants with taller chimneys to send the smoke further away.",
+    "Nothing: they still supply almost all of the city's electricity."
+   ],
+   [
+    "Where did Shougang, the big steelworks that polluted Beijing, go?",
+    "It moved to the Hebei coast; the old site became a park and hosted Big Air at the 2022 Winter Olympics.",
+    "It closed and was abandoned, and the site became a dump.",
+    "It still operates in the city centre, now with filters."
+   ],
+   [
+    "Can Beijing's pollution be solved inside the city alone?",
+    "No: much of the smoke comes from neighbouring provinces, so Beijing, Tianjin and Hebei started fighting pollution together.",
+    "Yes: all of Beijing's pollution is produced inside the ring road.",
+    "Yes, just close the factories in the centre."
+   ],
+   [
+    "How did Beijing control car pollution?",
+    "With caps on new number plates, stricter emission standards, more metro lines and incentives for electric cars.",
+    "By banning motorbikes and bicycles to free up the roads.",
+    "By making every car fit an air filter for the driver."
+   ],
+   [
+    "Did 'APEC blue' in 2014 solve the problem?",
+    "No: it was a temporary clean sky, with factories halted during the summit; the lasting improvement came from structural changes in the following years.",
+    "Yes: since that week Beijing's air has never been polluted again.",
+    "Yes: the summit installed giant purifiers around the city."
+   ],
+   [
+    "Who has looked after each river in China since 2016?",
+    "The 'river chief' system: local officials are personally responsible for the quality of each river and lake.",
+    "Nobody: rivers have no official caretaker.",
+    "Only private companies, which charge for clean water."
+   ],
+   [
+    "Has Beijing's Liangma River changed?",
+    "Yes: once polluted, after years of sewage treatment some stretches now welcome kayakers and swimmers.",
+    "No: it's still an open sewer.",
+    "It was filled in and turned into an avenue."
+   ],
+   [
+    "Is the Yongding River flowing again?",
+    "Yes: after decades with dry stretches, in 2021 it flowed along its whole course through Beijing again, thanks to water and riverbank restoration.",
+    "No: it dried up for good and became a road.",
+    "It never dried up: it has always run full."
+   ],
+   [
+    "Where does much of Beijing's water come from today?",
+    "From the central route of the South–North Water Transfer Project, which since 2014 has brought water from the Han River and helps recharge groundwater.",
+    "Only from the city's deep wells, which keep drying up.",
+    "From desalinated seawater at Beijing's port."
+   ],
+   [
+    "What is the Yangtze fishing ban?",
+    "Since 2021 commercial fishing has been banned for ten years on the Yangtze to restore fish and species like the finless porpoise.",
+    "A ban that applies only to foreign tourists.",
+    "A rule banning cargo boats from the river."
+   ],
+   [
+    "What is the Saihanba forest?",
+    "A huge forest planted since 1962 on barren land in Hebei that now shields Beijing from sand and won a UN award in 2017.",
+    "A hunting reserve for tourists.",
+    "A natural forest that humans have never touched."
+   ],
+   [
+    "Has China become greener in recent decades?",
+    "Yes: a 2019 NASA study showed China accounts for about a quarter of the planet's increase in leaf area since 2000.",
+    "No: satellite images show only loss of vegetation.",
+    "Only in the cities, with artificial turf."
+   ],
+   [
+    "Is the giant panda still endangered?",
+    "It moved from 'endangered' to 'vulnerable' on the IUCN list in 2016, thanks to habitat protection; it still needs care.",
+    "It's already extinct in the wild.",
+    "It was never threatened."
+   ],
+   [
+    "Does China have national parks?",
+    "Yes: in 2021 it officially created the first five, including the Giant Panda park and Sanjiangyuan, the source of great rivers.",
+    "No: China has no protected areas.",
+    "Just one, inside the city of Beijing."
+   ],
+   [
+    "Is sorting rubbish compulsory in Beijing?",
+    "Yes: since 2020 the law has required residents to sort waste into categories, as in Shanghai since 2019.",
+    "No: all rubbish goes to the same landfill.",
+    "Only for restaurants, never for homes."
+   ]
+  ]
+ }
+};

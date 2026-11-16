@@ -1,0 +1,309 @@
+'use strict';
+/* =====================================================================
+   Game flow: title (news channel) → intro → play ⇄ pause → outro →
+   news → save/password → call → next phase
+   ===================================================================== */
+const PHASES = window.PHASES;
+// one password per phase (it opens that phase and the ones before it); AMZ28 is the Amazon code printed before the tour order changed
+const PW_ID = {AMZ26:'amazon', AMZ28:'amazon', USA26:'houston', SPA26:'barcelona', BCN26:'barcelona', FRA27:'paris', ARG27:'ba', IND27:'delhi', CHN28:'china', ONU27:'geneva'};
+const PASSWORDS = {}; for (const k in PW_ID) { const i = PHASES.findIndex(P => P.id === PW_ID[k]); if (i > 0) PASSWORDS[k] = i; }
+const PW_OF = {}; for (const k in PASSWORDS) if (PW_OF[PASSWORDS[k]] === undefined) PW_OF[PASSWORDS[k]] = k;
+let selected = 0;
+const unlocked = new Set([0]);
+const FREE_MAPS = true; /* temporary: every map is open without save or password */
+if (FREE_MAPS) PHASES.forEach((_, i) => unlocked.add(i));
+const OLD_ORDER = ['rio', 'houston', 'seville', 'paris', 'ba', 'delhi', 'amazon', 'china', 'geneva']; // saves made before the tour order changed stored only a number
+function readSave() { try { const s = JSON.parse(localStorage.getItem('eowt_save') || 'null'); if (s && s.phase >= 0 && s.phase < PHASES.length) { const sid = s.id || OLD_ORDER[s.phase], k = PHASES.findIndex(P => P.id === (sid === 'seville' ? 'barcelona' : sid)); if (k >= 0) s.phase = k; return s; } } catch (e) {} return null; }
+function writeSave(phase) { try { localStorage.setItem('eowt_save', JSON.stringify({phase, id:PHASES[phase].id, diff:E.diff, t:Date.now()})); return true; } catch (e) { return false; } }
+
+let tickerId = null;
+function setTicker() { const ph = tickerId ? T(tickerId + '.ticker') : null, list = Array.isArray(ph) ? ph : T('ui.ticker'); document.querySelectorAll('[data-ticker]').forEach(e => { e.innerHTML = list.map(s => '<span>' + esc(s) + '</span>').join(''); }); }
+function applyLang() {
+  document.documentElement.lang = HTML_LANG[lang];
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+  if (typeof E !== 'undefined' && E.phase && $('tTalk')) try { applyControls(E.phase); } catch (e) {}
+  document.querySelectorAll('[data-th]').forEach(e => { e.innerHTML = T(e.dataset.th); });
+  setTicker();
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  $('langSel').value = lang;
+  renderTitle();
+  updHUD();
+  if (E.phase && E.phase.onLang) E.phase.onLang();
+  try { localStorage.setItem('eowt_lang', lang); } catch (e) {}
+}
+function setLang(l) { lang = l; applyLang(); }
+LANGS.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = LANG_NAMES[l]; $('langSel').appendChild(o); });
+$('langSel').onchange = e => setLang(e.target.value);
+$('muteBtn').onclick = () => M.toggle();
+function renderTitle() {
+  $('vLang').textContent = LANG_NAMES[lang]; $('vDiff').textContent = T('ui.' + E.diff);
+  $('vChap').textContent = (selected + 1) + '. ' + T(PHASES[selected].id + '.city');
+  $('vOpt').textContent = (M.musicOn ? '♪' : '♪̸') + ' ' + Math.round(M.vol * 100) + '%';
+  $('startBtn').textContent = selected === 0 ? T('ui.newGame') : fmt(T('ui.playPhase'), {n:selected + 1});
+  const sv = readSave(); const lb = $('loadBtn');
+  lb.disabled = !sv; lb.innerHTML = '<span>💾</span><b>' + esc(sv ? fmt(T('ui.loadGameN'), {n:sv.phase + 1, city:T(PHASES[sv.phase].id + '.city')}) : T('ui.noSave')) + '</b><i></i>';
+}
+// every section of the main menu opens as a pop-up; a click outside the card (or Back / Esc) closes it
+function menuPop(title, body, maxW = 460) {
+  const o = ovl(`<div class="card" style="max-width:${maxW}px"><div class="hd"><span>${title}</span><span>HOTNEWS</span></div><div class="bd">${body}</div>
+    <div class="ft"><button class="btn alt" id="mBack">${esc(T('ui.back'))}</button></div></div>`);
+  const done = () => { o.onclick = null; closeOvl(); renderTitle(); };
+  $('mBack').onclick = done; o.onclick = e => { if (e.target === o) done(); };
+  return done;
+}
+$('mLang').onclick = () => {
+  const done = menuPop('🌐 ' + esc(T('ui.chooseLang')), '<div class="langs">' + LANGS.map(l => `<button data-l="${l}" class="${l === lang ? 'on' : ''}">${esc(LANG_NAMES[l])}</button>`).join('') + '</div>');
+  $('ovl').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { done(); setLang(b.dataset.l); });
+  setMenuFocus(menuButtons(), Math.max(0, LANGS.indexOf(lang)));
+};
+$('mDiff').onclick = () => {
+  const D = ['easy', 'normal', 'hard'];
+  const done = menuPop('🎚 ' + esc(T('ui.difficulty')), '<div class="langs">' + D.map(d => `<button data-d="${d}" class="${d === E.diff ? 'on' : ''}">${esc(T('ui.' + d))}</button>`).join('') + '</div>');
+  $('ovl').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { E.diff = b.dataset.d; try { localStorage.setItem('eowt_diff', E.diff); } catch (e) {} done(); });
+  setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
+};
+$('mChap').onclick = () => {
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b>${esc(T(P.id + '.date'))}</button>`; }).join('') + '</div>', 620);
+  $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
+  setMenuFocus(menuButtons(), selected);
+};
+$('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
+$('loadBtn').onclick = () => { const sv = readSave(); if (!sv) return; for (let i = 0; i <= sv.phase; i++) unlocked.add(i); selected = sv.phase; if (DIFF[sv.diff]) E.diff = sv.diff; begin(sv.phase); };
+$('pwBtn').onclick = () => {
+  ovl(`<div class="card" style="max-width:440px"><div class="hd"><span>${esc(T('ui.password'))}</span><span>HOTNEWS</span></div>
+    <div class="bd"><p style="margin-bottom:10px">${esc(T('ui.pwTitle'))}</p><input id="pwIn" class="pwin" maxlength="8" autocomplete="off" spellcheck="false"><div class="pwmsg" id="pwMsg"></div></div>
+    <div class="ft"><button class="btn alt" id="pwCancel">${esc(T('ui.back'))}</button><button class="btn" id="pwOk">OK</button></div></div>`);
+  const inp = $('pwIn'); setTimeout(() => inp.focus(), 50);
+  const ok = () => {
+    const v = inp.value.trim().toUpperCase(); const ph = PASSWORDS[v];
+    if (ph === undefined) { $('pwMsg').style.color = '#d6001c'; $('pwMsg').textContent = T('ui.pwBad'); sfx(200, 0.25, 'sawtooth', 0.05); return; }
+    for (let i = 0; i <= ph; i++) unlocked.add(i); selected = ph;
+    $('pwMsg').style.color = '#00a651'; $('pwMsg').textContent = fmt(T('ui.pwOk'), {n:ph + 1}); jingle(); renderTitle();
+    setTimeout(closeOvl, 900);
+  };
+  $('pwOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); e.stopPropagation(); };
+  $('pwCancel').onclick = closeOvl;
+};
+function tickClock() { try { $('clock').textContent = 'RIO ' + new Date().toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo', hour:'2-digit', minute:'2-digit'}) + ' · 31°C ☀'; } catch (e) {} }
+tickClock(); setInterval(tickClock, 15000);
+
+// ------------------------------------------------ phases
+function begin(i) { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇'; startPhase(i); }
+function startPhase(i) {
+  E.run++; closeOvl(); closeDialog(true);
+  E.phaseIdx = i; const P = E.phase = PHASES[i];
+  E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = P.time || 300; E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
+  E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
+  newScene(P.sky); VX.live.length = 0;
+  P.build(); flushBake(); // any prop still queued for baking
+  { const pl = E.player; if (P.groundAt && pl && pl.c) { pl.pos.y = P.groundAt(pl.pos.x, pl.pos.z); pl.c.root.position.y = pl.pos.y; E.cam.y = pl.pos.y; } E.cam.snap = true; }
+  try { scatterPowers(); } catch (e) { console.error(e); }
+  tickerId = P.id; setTicker();
+  $('title').classList.add('hidden'); $('hud').classList.remove('hidden');
+  $('detBox').classList.toggle('hidden', P.stealth === false);
+  $('cross').classList.toggle('hidden', !P.crosshair);
+  $('goal').classList.remove('hidden'); $('timer').classList.remove('hidden'); $('mini').classList.toggle('hidden', !P.mini);
+  applyControls(P);
+  updHUD(); updTimerHUD();
+  M.play(P.music, 0.35);
+  showIntro(P);
+}
+// ---- controls per map: which actions exist here, the icon that says what each one does on this map, its label and keys
+const SVG = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const EMO = (e) => '<span class="emo" aria-hidden="true">' + e + '</span>';
+const TICON = {talk:EMO('💬'), crouch:EMO('🧎'), sprint:EMO('🏃'), car:EMO('🚗'), bike:EMO('🚲'), extinguish:EMO('🧯'), squirt:EMO('💦'), violin:EMO('🎻'), kick:EMO('⚽'), stove:EMO('🍳'),
+  mega:EMO('📢'), phone:EMO('📱'), jump:EMO('🤸'), pause:EMO('⏸️'), cam:EMO('🎥')};   // one emoji per action, the same style as the objectives
+const KEYS = {talk:'E', crouch:'C', sprint:'Shift', use:'F', fire:'R', mega:'Q', jump:'␣', phone:'T'};
+const PAD = {talk:'Ⓧ', crouch:'Ⓑ', sprint:'RB', use:'Ⓨ', fire:'RT', mega:'LB', jump:'Ⓐ', phone:'—'};
+function controlsOf(P) { // the actions this map uses, each with the icon and label for what it does here
+  const list = (P.touch || ['talk', 'crouch', 'sprint', 'mega']).slice(), ic = P.touchIcons || {}, lab = P.touchLabels || {};
+  if (P.touchJump !== false && !list.includes('jump') && !['delhi', 'geneva', 'ba'].includes(P.id)) list.push('jump');
+  if (P.id !== 'delhi' && !list.includes('phone')) list.push('phone');
+  const act = T('ui.act') || {}, label = (k) => lab[k] ? (act[lab[k]] || lab[k]) : k === 'mega' ? act.mega : k === 'jump' ? act.jump : k === 'phone' ? act.phone : T('ui.' + k);
+  return list.map(k => ({k, icon:TICON[ic[k] || (k === 'use' ? 'car' : k === 'fire' ? 'kick' : k)] || TICON.talk, label:label(k)}));
+}
+function applyControls(P) {
+  const C = controlsOf(P), on = new Set(C.map(c => c.k));
+  ['talk', 'crouch', 'sprint', 'use', 'fire', 'mega', 'jump', 'phone'].forEach(k => { const b = $('t' + k[0].toUpperCase() + k.slice(1)); if (!b) return; b.classList.toggle('hidden', !on.has(k)); const c = C.find(x => x.k === k); if (c) { b.innerHTML = c.icon; b.setAttribute('aria-label', c.label); b.title = c.label; } });
+  $('tPause').innerHTML = TICON.pause; $('tCam').innerHTML = TICON.cam;
+}
+function controlsLine(P) { // intro card: the same list, with the keys (or the icons on a phone)
+  return controlsOf(P).map(c => '<span class="ck">' + c.icon + '<b>' + esc(c.label) + '</b>' + (isTouch ? '' : ' <kbd>' + (GP.connected ? PAD[c.k] : KEYS[c.k]) + '</kbd>') + '</span>').join('');
+}
+function showIntro(P) {
+  if (E.quickStart) { E.quickStart = false; closeOvl(); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); return; }
+  E.state = 'intro';
+  const img = portrait(P.id, P.hero);
+  ovl(`<div class="card"><div class="hd"><span>${esc(fmt(T('ui.phase'), {n:E.phaseIdx + 1}))} · ${esc(T('ui.mission'))} · ${esc(T('ui.' + E.diff))}</span><span>HOTNEWS</span></div>
+    <div class="bd"><div class="intro"><img src="${img}" alt=""><div>
+      <h2>${esc(T(P.id + '.city'))}</h2><div class="dt">${esc(T(P.id + '.date'))}</div>
+      <div class="hn">${esc(T('ui.hero'))}: <b>${esc(T(P.id + '.hero'))}</b> — ${esc(T(P.id + '.heroDesc'))}</div>
+      <ul>${T(P.id + '.intro').map(s => '<li>' + esc(s) + '</li>').join('')}</ul>
+      <div class="ctl">⏱ 5:00 · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×3 · ⏸ Enter / Start</div><div class="ctls">${controlsLine(P)}</div>
+    </div></div></div>
+    <div class="ft"><button class="btn" id="goBtn">${esc(T('ui.play'))}</button></div></div>`);
+  $('goBtn').onclick = () => { closeOvl(); if (P.openUpdate) return startOpening(P); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); };
+}
+// opening cutscene of a phase (P.openStart / P.openUpdate / P.openEnd, P.openDur s): HUD hidden, any key, click or tap skips it
+function startOpening(P) {
+  E.state = 'opening'; E.openT = 0; ['hud', 'mini', 'goal', 'timer'].forEach(i => $(i) && $(i).classList.add('hidden')); E.prompt.style.display = 'none';
+  const sk = $('skipCine') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'skipCine'}));
+  sk.style.cssText = 'position:fixed;right:18px;bottom:16px;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font:600 13px system-ui,sans-serif;z-index:30;pointer-events:none';
+  sk.textContent = '⏭ ' + T('ui.skipCine'); sk.style.display = '';
+  const skip = e => { if (E.state === 'opening' && E.openT > 0.6) endOpening(P); };
+  E._skipCine = skip; ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, skip, true));
+  P.openStart && P.openStart();
+}
+function endOpening(P) {
+  if (E.state !== 'opening') return; ['keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, E._skipCine, true));
+  $('skipCine').style.display = 'none'; P.openEnd && P.openEnd();
+  $('hud').classList.remove('hidden'); $('goal').classList.remove('hidden'); $('timer').classList.remove('hidden'); $('mini').classList.toggle('hidden', !P.mini);
+  E.cam.snap = true; E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle();
+}
+E.complete = () => {
+  if (E.state !== 'play') return;
+  { let L = E.lives, msg = ''; if (E.hits === 0) { L++; msg = T('ui.pw.flawless'); } if ((E.phaseIdx + 1) % 3 === 0) { L++; msg = msg || T('ui.pw.third'); } E.carryLives = clamp(L, 3, 5); if (msg && E.carryLives > E.lives) E.later(() => toast('💚 ' + msg, 3.2), 1500); }
+  E.state = 'outro'; E.outroT = 0; E.prompt.style.display = 'none';
+  $('detBox').classList.add('hidden'); $('timer').classList.add('hidden'); $('goal').classList.add('hidden'); $('mini').classList.add('hidden'); $('touch').classList.add('hidden'); $('cross').classList.add('hidden');
+  E.voters.forEach(v => v.el.style.display = 'none');
+  if (E.player.vehicle && !E.phase.keepVehicle) { E.player.vehicle = null; E.player.c.root.visible = true; }
+  E.player.anim = null;
+  E.phase.outroStart && E.phase.outroStart();
+  // every convinced citizen celebrates waving the national flag
+  if (E.phase.flag) E.voters.forEach(v => { if (v.converted && v.c && !v.c.instr && !v.noFlag) { giveFlag(v.c, E.phase.flag); if (!v.custom) v.mode = 'flag'; } });
+  M.play(E.phase.music, 1);
+};
+function afterNews() {
+  const i = E.phaseIdx;
+  if (i >= PHASES.length - 1) { showFinal(); return; }
+  unlocked.add(i + 1);
+  const pw = PW_OF[i + 1];
+  ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>HOTNEWS</span></div>
+    <div class="bd"><p>${esc(T('ui.saveText'))}</p><div class="savebox">${esc(T('ui.nextPw'))}<br><b>${pw}</b></div><div class="pwmsg" id="svMsg"></div></div>
+    <div class="ft"><button class="btn alt" id="svNo">${esc(T('ui.noSaveBtn'))}</button><button class="btn" id="svYes">${esc(T('ui.saveBtn'))}</button></div></div>`);
+  const go = () => callNext(i);
+  $('svYes').onclick = () => { $('svYes').disabled = $('svNo').disabled = true; const ok = writeSave(i + 1); $('svMsg').style.color = ok ? '#00a651' : '#d6001c'; $('svMsg').textContent = ok ? T('ui.saved') : T('ui.saveFail'); jingle(); setTimeout(go, 900); };
+  $('svNo').onclick = () => { $('svYes').disabled = $('svNo').disabled = true; go(); };
+}
+function callNext(i) {
+  const P = PHASES[i], N = PHASES[i + 1];
+  E.showCall({mode:P.callMode, subject:T('calls.' + P.id + 'Subject'),
+    a:{name:T(P.id + '.hero'), img:portrait(P.id, P.hero)}, b:{name:T(N.id + '.hero'), img:portrait(N.id, N.hero)},
+    lines:T('calls.' + P.id)}, () => startPhase(i + 1));
+}
+function showFinal() {
+  E.state = 'final';
+  const heroes = PHASES.map(P => `<div><img src="${portrait(P.id, P.hero)}" alt="">${esc(T(P.id + '.hero'))}<br><small>${esc(T(P.id + '.city'))}</small></div>`).join('');
+  ovl(`<div class="card news"><div class="hd"><span>HOTNEWS</span><span>THE END OF THE WORLD TOUR</span></div><div class="bd"><div class="tv">
+    <div class="por">${heroes}</div><div class="kick">${esc(T('ui.finalKicker'))}</div>
+    <div class="big"><h2>${esc(T('ui.finalTitle'))}</h2><p>${esc(T('ui.finalLine'))}</p></div></div>
+    <p style="margin-top:12px;font-weight:600">${esc(T('ui.thanks'))}</p><div class="fic">${esc(T('ui.fiction'))}</div></div>
+    <div class="ft"><button class="btn alt" id="fMenu">${esc(T('ui.menu'))}</button><button class="btn" id="fAgain">${esc(T('ui.replay'))}</button></div></div>`);
+  $('fMenu').onclick = () => location.reload();
+  $('fAgain').onclick = () => startPhase(0);
+}
+E.gameOver = (reason) => {
+  if (E.state === 'over') return;
+  E.state = 'over'; closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
+  sfx(300, 0.6, 'sawtooth', 0.06, 80);
+  ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>HOTNEWS</span></div>
+    <div class="bd"><h2 class="osw" style="font-size:30px">${esc(T('ui.overTitle'))}</h2><p style="margin-top:6px">${esc(T(reason === 'time' ? 'ui.overTime' : 'ui.overLives'))}</p></div>
+    <div class="ft"><button class="btn alt" id="oMenu">${esc(T('ui.menu'))}</button><button class="btn" id="oRetry">${esc(T('ui.retry'))}</button></div></div>`);
+  $('oRetry').onclick = () => startPhase(E.phaseIdx);
+  $('oMenu').onclick = () => location.reload();
+};
+
+// ------------------------------------------------ main loop
+const clock = new THREE.Clock();
+function update(dt) {
+  const P = E.phase; E.time += dt;
+  pollGamepad(dt);
+  if (E.state === 'pause') { engineSound(null, 0); return; }
+  if (P && P.always) P.always(dt);
+  updPools(dt); updMegaFx(dt); updVehFx(dt); updPowers(dt);
+  if (E.sky) { E.sky.sky.position.copy(camera.position); E.sky.clouds.forEach((c, i) => { c.position.x += dt * (1.5 + i % 3); if (c.position.x > 700) c.position.x = -700; }); }
+  if (E.grace > 0) E.grace -= dt;
+  if (E.state === 'title') {
+    E.grace = 99; P.titleCam(dt, E.time); updEnemies(dt); updVoters(dt); if (E.player.c) animChar(E.player.c, dt, 0, 'idle');
+  } else if (E.state === 'play') {
+    E.timeLeft -= dt; updTimerHUD();
+    if (E.timeLeft <= 0) { if (!(P.onTimeUp && P.onTimeUp())) E.gameOver('time'); return; } // a phase may turn time-up into a win (a match won on the clock)
+    updPlayer(dt); if (E.state !== 'play') return;
+    updEnemies(dt); if (E.state !== 'play') return;
+    updVoters(dt);
+    P.update && P.update(dt);
+    const pr = E.prompt; pr.style.display = 'none';
+    let custom = P.prompt ? P.prompt() : null;
+    if (E.player.anim) custom = null;
+    else if (custom) { pr.innerHTML = '<div class="prompt">' + esc(custom.text) + '</div>'; E.place(pr, custom.x, custom.y, custom.z); }
+    else {
+      const pv = E.player.vehicle, v = E.nearestVoter(pv ? pv.radius + 3.4 : 2.9);
+      if (v && v.cool <= 0) { pr.innerHTML = '<div class="prompt">' + (GP.connected ? 'Ⓧ ' : isTouch ? '💬 ' : '[E] ') + esc(T('ui.talk')) + (v.data.type ? ' · ' + esc(typeName(v.data.type)) : '') + '</div>'; E.place(pr, v.pos.x, 2.6, v.pos.z); }
+      else if (!pv && E.vehicles.length) {
+        for (const veh of E.vehicles) if (!veh.noEnter && veh.pos.distanceTo(E.player.pos) < 4.2) { pr.innerHTML = '<div class="prompt">' + (GP.connected ? 'Ⓨ ' : isTouch ? '🚲 ' : '[F] ') + esc(T(veh.rider ? 'ui.ride' : 'ui.enter')) + '</div>'; E.place(pr, veh.pos.x, 2.4, veh.pos.z); break; }
+      }
+    }
+    if (!E.player.anim) placeCamera(dt);
+    $('detFill').style.width = (E.det * 100).toFixed(0) + '%';
+    $('hidTag').classList.toggle('hidden', !E.player.hidden);
+    drawMini();
+  } else if (E.state === 'opening') {
+    E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
+  } else if (E.state === 'dialog' || E.state === 'intro') {
+    if (E.state === 'dialog') E.updDlgLock(dt);
+    updVoters(dt); for (const e of E.enemies) animChar(e.c, dt, 0, e.converted ? 'idle' : e.mode);
+    if (E.player.c && !E.player.vehicle) animChar(E.player.c, dt, 0, E.player.mode);
+    placeCamera(dt);
+  } else if (E.state === 'outro' || E.state === 'news' || E.state === 'call' || E.state === 'final') {
+    E.outroT += dt; updVoters(dt);
+    P.outroUpdate && P.outroUpdate(dt, E.outroT);
+    if (E.state === 'outro' && E.outroT > (P.outroDur || 7) && !E.newsShown) { E.newsShown = true; E.showNews(P.news(), afterNews); }
+  }
+  const f = ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
+  if (E.sky) { E.sky.sun.position.set(f.x + 40, 80, f.z - 50); E.sky.sun.target.position.set(f.x, 0, f.z); }
+  if (E.cam.shake > 0) { E.cam.shake -= dt; camera.position.x += (Math.random() - 0.5) * E.cam.shake; camera.position.y += (Math.random() - 0.5) * E.cam.shake; }
+  if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
+  if (factTimer > 0) { factTimer -= dt; if (factTimer <= 0) $('fact').classList.remove('show'); }
+  // waving flags
+  scene.traverse && 0;
+}
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  try { update(dt); } catch (err) { console.error(err); if (!loop.warned) { loop.warned = true; try { toast('⚠ ' + String(err && err.message || err).slice(0, 90), 6); } catch (e2) {} } }
+  requestAnimationFrame(loop);
+  try {
+  if ((shadowTick & 7) === 0) { // character LOD: drop facial details far away, cull distant crowds
+    let nAct = 0; for (const c of ALLCHARS) if (c.root.parent) nAct++;
+    const k = clamp(70 / Math.max(1, nAct), 0.6, 1); // big crowds (Paris) get tighter LOD distances
+    for (const c of ALLCHARS) { if (!c.root.parent) continue;
+      c.root.getWorldPosition(tmpV); const d = tmpV.distanceTo(camera.position), near = d < 20 * k, mid = d < 38 * k, sh = d < 34 * k || c === E.player.c;
+      if (near !== c.lodNear) { c.lodNear = near; c.detail.forEach(m => m.visible = near); }
+      if (mid !== c.lodMid) { c.lodMid = mid; c.mid.forEach(m => m.visible = mid); }
+      if (sh !== c.lodShadow) { c.lodShadow = sh; c.casters.forEach(m => m.castShadow = sh); }
+      if (c !== E.player.c) c.body.visible = d < 125; }
+    vxLOD(camera.position, tmpV);
+  }
+  if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true; // shadows refresh every other frame
+  renderer.render(scene, camera);
+  if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
+  } catch (err) { console.error(err); }
+}
+
+// ------------------------------------------------ boot: title shows Copacabana live
+(function boot() {
+  E.phase = PHASES[0]; E.phaseIdx = 0;
+  newScene(PHASES[0].sky); PHASES[0].build(); flushBake(); E.state = 'title';
+  applyLang();
+  $('startBtn').onclick = () => begin(selected);
+  // opening theme: loaded at once, started straight away when the browser allows it, otherwise at the first click, tap or key press
+  M.preload('news');
+  const unlock = () => { M.init(); if (!M.ctx) return; const go = () => { if (E.state === 'title') M.play('news', 0.4); if (M.ctx.state === 'running' && (M.playing() || E.state !== 'title')) ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.removeEventListener(ev, unlock, true)); };
+    if (M.ctx.state === 'suspended') M.ctx.resume().then(go, () => {}); else go(); };
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.addEventListener(ev, unlock, true));
+  unlock(); setTimeout(() => { if (E.state === 'title' && !M.playing()) toast('🔊 ' + T('ui.tapSound'), 4); }, 1500);
+  window.addEventListener('gamepadconnected', () => { M.init(); if (E.state === 'title' && M.ctx) M.play('news', 0.4); });
+  loop();
+})();
+E.restart = () => { E.quickStart = true; startPhase(E.phaseIdx); };   // restart from the pause menu: straight back into play, no intro card and no opening cutscene
+$('optBtn').onclick = () => E.showOptions(() => { closeOvl(); E.state = 'title'; renderTitle(); });
+window.EOWT = {E, startPhase, PHASES, setLang, unlocked, renderTitle};
