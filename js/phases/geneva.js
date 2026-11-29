@@ -9,7 +9,7 @@
   const CODES = ['no', 'eg', 'qa', 'tr', 'in', 'cn', 'za', 'de', 'jp', 'br', 'us', 'fr', 'id', 'ng'];
   const P = {
     npcRegion:'gva', // NPC models: this map's own cast first (npc_gva_<kind>_<f|m>), then the shared cast
-    id:'geneva', flag:'un', music:'orchestral', callMode:'video', need:10, touch:['talk', 'sprint', 'mega'],
+    id:'geneva', cine:true, flag:'un', music:'orchestral', callMode:'video', need:10, touch:['talk', 'sprint', 'mega'],
     sky:{top:0x2f6fb0, bot:0xcfe0f0, fog:0xdfe6ee, fogNear:400, fogFar:900, indoor:true, hemi:0.62, sun:0.55, sunPos:[100, 300, 200]},
     hero:{glb:'models/hero_geneva.glb', noPack:true, female:true, skin:0x6a3f27, eye:0x2b1d14, hair:0x111111, style:'afro', top:0x1d2a5a, longSleeve:true, legs:0x1d2a5a, bottom:'skirt', shoes:0x111111, extras:['glasses']},
   };

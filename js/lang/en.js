@@ -725,6 +725,7 @@ I18N.en = {
   "date": "November 2026",
   "hero": "Amanda",
   "heroDesc": "nursing student and engaged neighbor",
+  "cineLead": "Houston, Texas: the \"orange president\", democratically elected, governs like a dictator. {hero} heads out through the neighborhood to convince voters to keep the checks and balances.",
   "intro": [
    "The \"orange president\", democratically elected, governs as if he were a dictator. Convince 20 voters to vote to keep checks and balances.",
    "Use the pickup or the scooter (F). To talk, get out of the vehicle. The megaphone (Q) works on foot or in the car and pushes agitators back.",
@@ -1028,6 +1029,7 @@ I18N.en = {
   "date": "November 2026",
   "hero": "Ahmele",
   "heroDesc": "social educator, daughter of Moroccan immigrants",
+  "cineLead": "Barcelona, November 11: a general strike for decent housing. On La Rambla, {hero} faces extremist infiltrators and talks with tourists to win support for the cause.",
   "intro": [
    "11 November 2026: general strike in Spain for decent housing. On La Rambla, residents ask for fair rents, more public housing, limits on tourist flats and wages that can pay the rent.",
    "Extremist infiltrators hold up placards against housing, immigrants and human rights — in the street and on the balconies. Aim and knock down 20 placards with the water pistol (click, R or RT). Don't get too close: they react.",
@@ -1298,6 +1300,7 @@ I18N.en = {
   "date": "April 2027",
   "hero": "Jacques",
   "heroDesc": "street musician and violinist",
+  "cineLead": "Paris, Place de la République: a huge rally for democracy and the climate, with a razor-thin runoff ahead. {hero} plays his violin to bring the crowd together in a street band.",
   "intro": [
    "A huge rally for democracy and the climate fills the Place de la République. The run-off is neck and neck.",
    "Win over 12 activists. Talking (E), they come round and walk to the monument. Playing the violin (R) near them, you answer a question about French music, art and museums; get it right and they take out an instrument and join the band. Each one is worth 1 point. The band needs 8 musicians.",
@@ -1820,6 +1823,7 @@ I18N.en = {
   "date": "October 2027",
   "hero": "Valentina",
   "heroDesc": "coach and player of the neighbourhood club's women's team",
+  "cineLead": "Buenos Aires, La Boca: extreme cuts have shut down local shops and an investment fund wants to buy the neighborhood club. {hero} rallies the neighbors and takes the field to defend the club.",
   "intro": [
    "Extreme cuts have shut down the shops of La Boca, and an investment fund wants to buy the neighbourhood club.",
    "Convince 12 neighbours and shopkeepers to come to the assembly: every shopkeeper you convince reopens their shop. Avoid the fund's agents or use the megaphone (Q).",
@@ -2098,6 +2102,7 @@ I18N.en = {
   "date": "November 2028",
   "hero": "Léa",
   "heroDesc": "Swiss interpreter and negotiator of Ghanaian origin",
+  "cineLead": "Geneva, the UN hall: delegations from around the world debate a resolution for peace. {hero} listens to each concern and proposes win-win solutions while war lobbyists apply pressure.",
   "intro": [
    "In the UN hall, delegations from around the world are debating a resolution for world peace and stability.",
    "Talk to the delegations (E): first listen to their concern, then propose a solution where everyone wins. Careful: the wrong answers sound reasonable!",
@@ -2434,6 +2439,7 @@ I18N.en = {
   "date": "December 2027",
   "hero": "Rachana",
   "heroDesc": "engineering student and driver of the bus chartered by the students",
+  "cineLead": "New Delhi: a youth movement born as an online joke has called a peaceful protest at Jantar Mantar for fair exams, education and jobs. {hero} drives the bus that takes the students there.",
   "intro": [
    "A youth movement born as an online joke — the \"cockroaches\" — has called a peaceful protest at Jantar Mantar for clean exams, education and jobs.",
    "Drive the students' bus: stop slowly at the stops to board up to 8 students and take them to the protest (yellow ring).",
@@ -2601,6 +2607,7 @@ I18N.en = {
   "date": "October 2026",
   "hero": "Iara",
   "heroDesc": "forest firefighter and daughter of a river community",
+  "cineLead": "Burning season in southern Amazonas: criminal fires spread and smoke darkens the sky. {hero} sets out to put out the flames and talk with the villagers.",
   "intro": [
    "It's fire season in southern Amazonas. Criminal fires are spreading and the smoke darkens the sky.",
    "Put out 20 fires: get close and hold R / click / RT to use the backpack pump. Don't walk into the flames!",
@@ -2882,6 +2889,7 @@ I18N.en = {
   "date": "October 2028",
   "hero": "Lin Mei",
   "heroDesc": "environmental engineer from Tangshan",
+  "cineLead": "Tangshan, the steel city: six factories still pollute the air, the canal and the soil, and the air quality index tops 300. {hero} uses her drone to find the pollution and win over directors and residents.",
   "intro": [
    "In Tangshan, the steel city, six factories still pollute the air, the canal and the soil. The air quality index (AQI) is over 300.",
    "Launch the drone from the backpack (R / RT / 🛸) and fly over each factory completely (every red square), then hover over it for 5 seconds to find the smoke, the pipe into the canal or the hidden waste. Then convince the director (E).",

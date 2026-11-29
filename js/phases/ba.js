@@ -13,7 +13,7 @@
   const NEED2 = 3;
   const P = {
     npcRegion:'ba', // NPC models: this map's own cast first (npc_ba_<kind>_<f|m>), then the shared cast
-    id:'ba', flag:'ar', music:'tango', callMode:'video', need:12, touch:['talk', 'sprint', 'mega', 'fire'], touchIcons:{fire:'kick'}, touchLabels:{fire:'kick'},
+    id:'ba', cine:true, flag:'ar', music:'tango', callMode:'video', need:12, touch:['talk', 'sprint', 'mega', 'fire'], touchIcons:{fire:'kick'}, touchLabels:{fire:'kick'},
     sky:{top:0x4f97e0, bot:0xe0eef8, fog:0xd8e6f2, sunPos:[-260, 300, -900], clouds:12, hemi:0.55},
     hero:{glb:'models/hero_ba.glb', female:true, skin:0xe2b48e, eye:0x3b2414, hair:0x2a1a12, style:'pony', top:{tex:'stripes', a:'#1d7a4a', b:'#f4f4f4'}, bottom:'shorts', legs:0x1a1a1a, shoes:0xf4f4f4, extras:['megaphone']},
   };

@@ -725,6 +725,7 @@ I18N.es = {
   "date": "Noviembre de 2026",
   "hero": "Amanda",
   "heroDesc": "estudiante de enfermería y vecina comprometida",
+  "cineLead": "Houston, Texas: el «presidente naranja», elegido democráticamente, gobierna como un dictador. {hero} recorre el barrio para convencer a los votantes de mantener los contrapesos.",
   "intro": [
    "El \"presidente naranja\", elegido democráticamente, gobierna como si fuera un dictador. Convence a 20 votantes de votar para mantener los pesos y contrapesos.",
    "Usa la camioneta o el patinete (F). Para hablar, baja del vehículo. El megáfono (Q) funciona a pie o en el coche y aleja a los agitadores.",
@@ -1028,6 +1029,7 @@ I18N.es = {
   "date": "Noviembre de 2026",
   "hero": "Ahmele",
   "heroDesc": "educadora social, hija de inmigrantes marroquíes",
+  "cineLead": "Barcelona, 11 de noviembre: huelga general por una vivienda digna. En la Rambla, {hero} se enfrenta a infiltrados extremistas y habla con turistas para ganar apoyo a la causa.",
   "intro": [
    "11 de noviembre de 2026: huelga general en España por una vivienda digna. En la Rambla, los vecinos piden alquileres justos, más vivienda pública, límites a los pisos turísticos y salarios que permitan pagar el alquiler.",
    "Infiltrados extremistas levantan pancartas contra la vivienda, los inmigrantes y los derechos humanos, en la calle y en los balcones. Apunta y derriba 20 pancartas con la pistola de agua (clic, R o RT). No te acerques demasiado: reaccionan.",
@@ -1298,6 +1300,7 @@ I18N.es = {
   "date": "Abril de 2027",
   "hero": "Jacques",
   "heroDesc": "músico callejero y violinista",
+  "cineLead": "París, Place de la République: una gran manifestación por la democracia y el clima, con una segunda vuelta muy reñida. {hero} toca su violín para unir a la multitud en una fanfarria.",
   "intro": [
    "Una gran manifestación por la democracia y el clima llena la Place de la République. La segunda vuelta está reñidísima.",
    "Convence a 12 activistas. Hablando (E), se suman y caminan hasta el monumento. Tocando el violín (R) cerca, respondes una pregunta sobre música, arte y museos de Francia; si aciertas, saca un instrumento y entra en la charanga. Cada conversión vale 1 punto. La charanga necesita 8 músicos.",
@@ -1820,6 +1823,7 @@ I18N.es = {
   "date": "Octubre de 2027",
   "hero": "Valentina",
   "heroDesc": "entrenadora y jugadora del equipo femenino del club del barrio",
+  "cineLead": "Buenos Aires, La Boca: los recortes extremos cerraron los comercios y un fondo de inversión quiere comprar el club del barrio. {hero} moviliza a los vecinos y sale a la cancha a defender el club.",
   "intro": [
    "Los recortes extremos cerraron los comercios de La Boca, y un fondo de inversión quiere comprar el club del barrio.",
    "Convence a 12 vecinos y comerciantes de ir a la asamblea: cada comerciante convencido reabre su local. Huye de los agentes del fondo o usa el megáfono (Q).",
@@ -2098,6 +2102,7 @@ I18N.es = {
   "date": "Noviembre de 2028",
   "hero": "Léa",
   "heroDesc": "intérprete y negociadora suiza de origen ghanés",
+  "cineLead": "Ginebra, salón de la ONU: delegaciones de todo el mundo debaten una resolución por la paz. {hero} escucha cada preocupación y propone soluciones en las que todos ganan, mientras los lobistas de la guerra presionan.",
   "intro": [
    "En la sala de la ONU, delegaciones de todo el mundo debaten una resolución por la paz y la estabilidad del mundo.",
    "Habla con las delegaciones (E): primero escucha su preocupación y luego propone una solución en la que todos ganen. Atención: ¡las respuestas erróneas parecen razonables!",
@@ -2434,6 +2439,7 @@ I18N.es = {
   "date": "Diciembre de 2027",
   "hero": "Rachana",
   "heroDesc": "estudiante de ingeniería y conductora del autobús fletado por los estudiantes",
+  "cineLead": "Nueva Delhi: un movimiento juvenil nacido como broma en las redes convocó una protesta pacífica en Jantar Mantar por exámenes limpios, educación y empleo. {hero} conduce el autobús que lleva a los estudiantes.",
   "intro": [
    "Un movimiento juvenil nacido como broma en las redes —las \"cucarachas\"— convocó una protesta pacífica en Jantar Mantar por exámenes limpios, educación y empleo.",
    "Conduce el autobús de los estudiantes: frena despacio en las paradas para subir hasta 8 estudiantes y llévalos a la protesta (anillo amarillo).",
@@ -2601,6 +2607,7 @@ I18N.es = {
   "date": "Octubre de 2026",
   "hero": "Iara",
   "heroDesc": "brigadista forestal e hija de ribereños",
+  "cineLead": "Temporada de quemas en el sur del Amazonas: los incendios criminales se extienden y el humo oscurece el cielo. {hero} irá a apagar el fuego y a hablar con los vecinos.",
   "intro": [
    "Es temporada de quemas en el sur del Amazonas. Focos de incendio criminal se extienden y el humo oscurece el cielo.",
    "Apaga 20 focos: acércate y mantén R / clic / RT para usar la bomba de mochila. ¡No entres en las llamas!",
@@ -2882,6 +2889,7 @@ I18N.es = {
   "date": "Octubre de 2028",
   "hero": "Lin Mei",
   "heroDesc": "ingeniera ambiental de Tangshan",
+  "cineLead": "Tangshan, la ciudad del acero: seis fábricas aún contaminan el aire, el canal y el suelo, y el índice de calidad del aire supera los 300. {hero} usa su dron para hallar la contaminación y convencer a directores y vecinos.",
   "intro": [
    "En Tangshan, la ciudad del acero, seis fábricas todavía contaminan el aire, el canal y el suelo. El índice de calidad del aire (ICA) pasa de 300.",
    "Lanza el dron desde la mochila (R / RT / 🛸) y sobrevuela por completo cada fábrica (todos los cuadrados rojos); luego quédate 5 segundos encima para encontrar el humo, el caño al canal o la basura escondida. Después convence al director (E).",

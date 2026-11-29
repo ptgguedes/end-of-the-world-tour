@@ -725,6 +725,7 @@ I18N.pt = {
   "date": "Novembro de 2026",
   "hero": "Amanda",
   "heroDesc": "estudante de enfermagem e vizinha engajada",
+  "cineLead": "Houston, Texas: o \"presidente laranja\", eleito democraticamente, governa como um ditador. {hero} sai pelo bairro para convencer eleitores a manter os freios e contrapesos.",
   "intro": [
    "O \"presidente laranja\", eleito democraticamente, governa como se fosse um ditador. Convença 20 eleitores a votar para manter os freios e contrapesos.",
    "Use a picape ou o patinete (F). Para conversar, desça do veículo. O megafone (Q) funciona a pé ou no carro e afasta os agitadores.",
@@ -1028,6 +1029,7 @@ I18N.pt = {
   "date": "Novembro de 2026",
   "hero": "Ahmele",
   "heroDesc": "educadora social, filha de imigrantes marroquinos",
+  "cineLead": "Barcelona, 11 de novembro: greve geral por moradia digna. Na Rambla, {hero} enfrenta infiltrados extremistas e conversa com turistas para ganhar apoio à causa.",
   "intro": [
    "11 de novembro de 2026: greve geral na Espanha por moradia digna. Na Rambla, moradores pedem aluguel justo, mais moradia pública, limites aos apartamentos turísticos e salários que paguem o aluguel.",
    "Infiltrados extremistas levantam cartazes contra a moradia, os imigrantes e os direitos humanos — na rua e nas sacadas. Mire e derrube 20 cartazes com a pistola d'água (clique, R ou RT). Não chegue perto demais: eles reagem.",
@@ -1298,6 +1300,7 @@ I18N.pt = {
   "date": "Abril de 2027",
   "hero": "Jacques",
   "heroDesc": "músico de rua e violinista",
+  "cineLead": "Paris, Place de la République: uma grande manifestação pela democracia e pelo clima, com um 2º turno apertadíssimo. {hero} toca seu violino para unir a multidão numa fanfarra.",
   "intro": [
    "Uma grande manifestação pela democracia e pelo clima toma a Place de la République. O 2º turno está apertadíssimo.",
    "Convença 12 militantes. Na conversa (E) ele passa a apoiar e vai para perto do monumento. Tocando violino (R) perto dele, você responde a uma pergunta sobre música, arte e museus da França; se acertar, ele saca um instrumento e entra na fanfarra. Cada conversão vale 1 ponto. A fanfarra precisa de 8 músicos.",
@@ -1820,6 +1823,7 @@ I18N.pt = {
   "date": "Outubro de 2027",
   "hero": "Valentina",
   "heroDesc": "técnica e jogadora do time feminino do clube do bairro",
+  "cineLead": "Buenos Aires, La Boca: cortes extremos fecharam o comércio e um fundo de investimento quer comprar o clube do bairro. {hero} mobiliza os vizinhos e vai ao campo defender o clube.",
   "intro": [
    "Cortes extremos fecharam o comércio de La Boca, e um fundo de investimento quer comprar o clube do bairro.",
    "Convença 12 vizinhos e comerciantes a irem à assembleia: cada comerciante convencido reabre a loja. Fuja dos agentes do fundo ou use o megafone (Q).",
@@ -2098,6 +2102,7 @@ I18N.pt = {
   "date": "Novembro de 2028",
   "hero": "Léa",
   "heroDesc": "intérprete e negociadora suíça de origem ganense",
+  "cineLead": "Genebra, salão da ONU: delegações do mundo inteiro discutem uma resolução pela paz. {hero} escuta cada preocupação e propõe soluções em que todos ganham, enquanto lobistas da guerra pressionam.",
   "intro": [
    "No salão da ONU, delegações do mundo inteiro discutem uma resolução pela paz e pela estabilidade do mundo.",
    "Fale com as delegações (E): primeiro escute a preocupação, depois proponha uma solução em que todos ganham. Atenção: as respostas erradas parecem razoáveis!",
@@ -2434,6 +2439,7 @@ I18N.pt = {
   "date": "Dezembro de 2027",
   "hero": "Rachana",
   "heroDesc": "estudante de engenharia e motorista do ônibus fretado pelos estudantes",
+  "cineLead": "Nova Délhi: um movimento jovem nascido como piada nas redes marcou um protesto pacífico em Jantar Mantar por provas limpas, educação e emprego. {hero} dirige o ônibus que leva os estudantes até lá.",
   "intro": [
    "Um movimento jovem nascido como piada nas redes — as \"baratas\" — marcou um protesto pacífico em Jantar Mantar por provas limpas, educação e emprego.",
    "Dirija o ônibus dos estudantes: pare devagar nos pontos para embarcar até 8 estudantes e leve-os ao protesto (anel amarelo).",
@@ -2601,6 +2607,7 @@ I18N.pt = {
   "date": "Outubro de 2026",
   "hero": "Iara",
   "heroDesc": "brigadista florestal e filha de ribeirinhos",
+  "cineLead": "Temporada de queimadas no sul do Amazonas: focos criminosos se espalham e a fumaça escurece o céu. {hero} vai apagar o fogo e conversar com os moradores.",
   "intro": [
    "É temporada de queimadas no sul do Amazonas. Focos de incêndio criminoso se espalham e a fumaça escurece o céu.",
    "Apague 20 focos: chegue perto e segure R / clique / RT para usar a bomba costal. Não entre nas chamas!",
@@ -2882,6 +2889,7 @@ I18N.pt = {
   "date": "Outubro de 2028",
   "hero": "Lin Mei",
   "heroDesc": "engenheira ambiental de Tangshan",
+  "cineLead": "Tangshan, a cidade do aço: seis fábricas ainda poluem o ar, o canal e o solo, e o índice de qualidade do ar passa de 300. {hero} usa seu drone para achar a poluição e convencer diretores e moradores.",
   "intro": [
    "Em Tangshan, cidade do aço, seis fábricas ainda poluem o ar, o canal e o solo. O índice de qualidade do ar (IQA) passa de 300.",
    "Lance o drone da mochila (R / RT / 🛸) e sobrevoe por completo cada fábrica (todos os quadrados vermelhos), depois fique 5 segundos sobre ela para achar a fumaça, o cano no canal ou o lixo escondido. Depois convença o diretor (E).",

@@ -725,6 +725,7 @@ I18N.fr = {
   "date": "Novembre 2026",
   "hero": "Amanda",
   "heroDesc": "étudiante infirmière et voisine engagée",
+  "cineLead": "Houston, Texas : le « président orange », élu démocratiquement, gouverne en dictateur. {hero} parcourt le quartier pour convaincre les électeurs de préserver les contre-pouvoirs.",
   "intro": [
    "Le « président orange », élu démocratiquement, gouverne comme un dictateur. Convaincs 20 électeurs de voter pour préserver les contre-pouvoirs.",
    "Prends le pick-up ou la trottinette (F). Pour parler, descends du véhicule. Le mégaphone (Q) fonctionne à pied ou en voiture et repousse les agitateurs.",
@@ -1028,6 +1029,7 @@ I18N.fr = {
   "date": "Novembre 2026",
   "hero": "Ahmele",
   "heroDesc": "éducatrice sociale, fille d'immigrés marocains",
+  "cineLead": "Barcelone, 11 novembre : grève générale pour un logement digne. Sur la Rambla, {hero} affronte des infiltrés extrémistes et parle aux touristes pour rallier du soutien.",
   "intro": [
    "11 novembre 2026 : grève générale en Espagne pour un logement digne. Sur la Rambla, les habitants demandent des loyers justes, plus de logements publics, des limites aux locations touristiques et des salaires qui permettent de payer le loyer.",
    "Des infiltrés extrémistes brandissent des pancartes contre le logement, les immigrés et les droits humains, dans la rue et sur les balcons. Vise et fais tomber 20 pancartes avec le pistolet à eau (clic, R ou RT). Ne t'approche pas trop : ils réagissent.",
@@ -1298,6 +1300,7 @@ I18N.fr = {
   "date": "Avril 2027",
   "hero": "Jacques",
   "heroDesc": "musicien de rue et violoniste",
+  "cineLead": "Paris, place de la République : un grand rassemblement pour la démocratie et le climat, avec un second tour très serré. {hero} joue du violon pour souder la foule en fanfare.",
   "intro": [
    "Une grande manifestation pour la démocratie et le climat remplit la place de la République. Le second tour est très serré.",
    "Convainquez 12 militants. En discutant (E), ils vous rejoignent et marchent jusqu'au monument. En jouant du violon (R) près d'eux, vous répondez à une question sur la musique, l'art et les musées français ; bonne réponse, et ils sortent un instrument et entrent dans la fanfare. Chaque conversion vaut 1 point. La fanfare a besoin de 8 musiciens.",
@@ -1820,6 +1823,7 @@ I18N.fr = {
   "date": "Octobre 2027",
   "hero": "Valentina",
   "heroDesc": "entraîneuse et joueuse de l'équipe féminine du club du quartier",
+  "cineLead": "Buenos Aires, La Boca : des coupes extrêmes ont fermé les commerces et un fonds d'investissement veut racheter le club du quartier. {hero} mobilise les voisins et entre sur le terrain pour défendre le club.",
   "intro": [
    "Des coupes extrêmes ont fait fermer les commerces de La Boca, et un fonds d'investissement veut racheter le club du quartier.",
    "Convaincs 12 voisins et commerçants de venir à l'assemblée : chaque commerçant convaincu rouvre sa boutique. Évite les agents du fonds ou utilise le mégaphone (Q).",
@@ -2098,6 +2102,7 @@ I18N.fr = {
   "date": "Novembre 2028",
   "hero": "Léa",
   "heroDesc": "interprète et négociatrice suisse d'origine ghanéenne",
+  "cineLead": "Genève, salle de l'ONU : des délégations du monde entier débattent d'une résolution pour la paix. {hero} écoute chaque préoccupation et propose des solutions gagnant-gagnant, tandis que les lobbyistes de la guerre font pression.",
   "intro": [
    "Dans la salle de l'ONU, des délégations du monde entier débattent d'une résolution pour la paix et la stabilité du monde.",
    "Parle aux délégations (E) : écoute d'abord leur inquiétude, puis propose une solution où tout le monde gagne. Attention : les mauvaises réponses semblent raisonnables !",
@@ -2434,6 +2439,7 @@ I18N.fr = {
   "date": "Décembre 2027",
   "hero": "Rachana",
   "heroDesc": "étudiante en ingénierie et conductrice du bus affrété par les étudiants",
+  "cineLead": "New Delhi : un mouvement de jeunes né d'une blague en ligne a appelé à une manifestation pacifique à Jantar Mantar pour des examens propres, l'éducation et l'emploi. {hero} conduit le bus qui y mène les étudiants.",
   "intro": [
    "Un mouvement de jeunes né comme une blague sur les réseaux — les « cafards » — appelle à une manifestation pacifique à Jantar Mantar pour des examens propres, l'éducation et l'emploi.",
    "Conduis le bus des étudiants : arrête-toi doucement aux arrêts pour embarquer jusqu'à 8 étudiants et emmène-les à la manifestation (anneau jaune).",
@@ -2601,6 +2607,7 @@ I18N.fr = {
   "date": "Octobre 2026",
   "hero": "Iara",
   "heroDesc": "pompière forestière et fille de riverains",
+  "cineLead": "Saison des brûlis dans le sud de l'Amazonas : des incendies criminels se propagent et la fumée assombrit le ciel. {hero} part éteindre les flammes et parler aux habitants.",
   "intro": [
    "C'est la saison des brûlis dans le sud de l'Amazonas. Des incendies criminels se propagent et la fumée assombrit le ciel.",
    "Éteins 20 foyers : approche-toi et maintiens R / clic / RT pour utiliser la pompe dorsale. N'entre pas dans les flammes !",
@@ -2882,6 +2889,7 @@ I18N.fr = {
   "date": "Octobre 2028",
   "hero": "Lin Mei",
   "heroDesc": "ingénieure environnementale de Tangshan",
+  "cineLead": "Tangshan, la ville de l'acier : six usines polluent encore l'air, le canal et le sol, et l'indice de qualité de l'air dépasse 300. {hero} utilise son drone pour repérer la pollution et convaincre directeurs et habitants.",
   "intro": [
    "À Tangshan, la ville de l'acier, six usines polluent encore l'air, le canal et le sol. L'indice de qualité de l'air (IQA) dépasse 300.",
    "Lance le drone depuis le sac à dos (R / RT / 🛸) et survole entièrement chaque usine (tous les carrés rouges), puis reste 5 secondes au-dessus pour trouver la fumée, le tuyau dans le canal ou les déchets cachés. Puis convaincs le directeur (E).",

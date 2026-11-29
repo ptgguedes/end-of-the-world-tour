@@ -11,7 +11,7 @@
   const X0 = -95, X1 = 95, Z0 = -95, Z1 = 95, RX = 62, NEED2 = 20, NEED3 = 8, AX = -8, AZ = 66; // aldeia (indigenous village) centre
   const P = {
     npcRegion:'amz', // NPC models: this map's own cast first (npc_amz_<kind>_<f|m>), then the shared cast
-    id:'amazon', npcGround:true, flag:'br', music:'boi', callMode:'video', need:10, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'extinguish'}, touchLabels:{fire:'extinguish'},
+    id:'amazon', cine:true, npcGround:true, flag:'br', music:'boi', callMode:'video', need:10, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'extinguish'}, touchLabels:{fire:'extinguish'},
     sky:{top:0x9a8a78, bot:0xe8b878, fog:0xc8a078, sunPos:[-300, 200, -900], clouds:3, hemi:0.5, sunColor:0xffc890},
     hero:{glb:'models/hero_amazon.glb', female:true, skin:0x9a6a44, eye:0x1a1008, hair:0x0d0a08, style:'long', top:0xe86a10, longSleeve:true, legs:0x3a4a2a, shoes:'boots', bootColor:0x2a2a2a, hat:'helmet', hatColor:0xe8e8e0, extras:['backpack', 'megaphone'], packColor:0xc8a020},
   };

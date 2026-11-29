@@ -15,7 +15,7 @@
   const MALLZ = [6, 42];                                   // the street x = 0 is interrupted by the shopping centre between these z
   const P = {
     npcRegion:'hou', // NPC models: this map's own cast first (npc_hou_<kind>_<f|m>), then the shared cast
-    id:'houston', flag:'us', music:'country', callMode:'email', need:20, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
+    id:'houston', cine:true, flag:'us', music:'country', callMode:'email', need:20, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
     sky:{top:0x3a86d8, bot:0xf2e2c4, fog:0xeedcbe, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1300, hemi:0.6, sun:2.3},
     hero:{glb:'models/hero_houston.glb', female:true, skin:0xf0cdb4, eye:0x4a2e18, hair:0x2a1a10, style:'longer', top:0x121212, bottom:'dress', dressLen:0.74, shoes:0x111111, extras:['megaphone']},
   };

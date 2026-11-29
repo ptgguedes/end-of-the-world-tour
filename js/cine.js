@@ -96,7 +96,7 @@ const CINE = (() => {
         else { camLook(dt, bx + fx * (5.2 - u * 1.3), by + 1.7, bz + fz * (5.2 - u * 1.3), bx, by + 1.55, bz, 2.4); if (pl.c) pl.c.root.rotation.y = ry; }
         rect();
       },
-      render() { const r = rect(), W = innerWidth, H = innerHeight; studio.cam.position.set(0, 1.5, 2.35); studio.cam.lookAt(0, 1.38, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
+      render() { if (!studio) return; const r = rect(), W = innerWidth, H = innerHeight; studio.cam.position.set(0, 1.5, 2.35); studio.cam.lookAt(0, 1.38, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
   }
   function drawWindow(r, st) {
     renderer.setScissorTest(true); renderer.setViewport(r.x, r.y, r.w, r.h); renderer.setScissor(r.x, r.y, r.w, r.h); renderer.clearDepth(); renderer.render(st.scene, st.cam);
@@ -137,7 +137,7 @@ const CINE = (() => {
         camLook(dt, base.x + Math.sin(a0) * D, base.y + hh, base.z + Math.cos(a0) * D, base.x, base.y + (cut === 2 ? 1.0 : 1.5), base.z, 1.7); ph.root.rotation.y = lerpAngle(ph.root.rotation.y, a0 + 0.4, 1 - Math.exp(-dt * 3));
         rectW();
       },
-      render() { const r = rectW(); pip.cam.position.set(0, 1.45, 3.0); pip.cam.lookAt(0, 1.35, 0); pip.cam.aspect = r.w / r.h; pip.cam.updateProjectionMatrix(); drawWindow(r, pip); } });
+      render() { if (!pip) return; const r = rectW(); pip.cam.position.set(0, 1.45, 3.0); pip.cam.lookAt(0, 1.35, 0); pip.cam.aspect = r.w / r.h; pip.cam.updateProjectionMatrix(); drawWindow(r, pip); } });
   }
   function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
 
