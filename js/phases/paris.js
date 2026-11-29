@@ -406,7 +406,7 @@
           else { best.cool = 6; best.data.vqi = null; toast(T('ui.bad')); sfx(220, 0.25, 'sawtooth', 0.05, 140); } }})); }, 1300);
       return; }
     // the megaphone (not the violin) talks black blocs out of it: the ones it just pushed back give up and leave the square
-    for (const e of E.enemies) if (e.kind === 'blackbloc' && !e.dis && !e.converted && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; e.leaveT = 0; blocs++; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ …</div>'; toast(T('paris.blocOut') + ' ' + blocs + '/' + NEED_BLOC, 1.8); updHUD(); checkDone(); }
+    for (const e of E.enemies) if (e.kind === 'blackbloc' && !e.dis && !e.disDone && !e.converted && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; blocs++; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ …</div>'; toast(T('paris.blocOut') + ' ' + blocs + '/' + NEED_BLOC, 1.8); updHUD(); checkDone(); }
     const e = nearestPolice(9); if (!e) return;
     if (e.qi == null) e.qi = E.drawT('paris.eq'); const q = T('paris.eq')[e.qi];
     E.later(() => {
@@ -449,8 +449,7 @@
       v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, sp, sp > 0.1 ? 'walk' : ((v.data.qi || 0) % 2 ? 'cheer' : 'idle')); });
     E.enemies.forEach(e => { if (e.heart) { e.heart.position.set(e.pos.x, 2.4 + Math.sin(E.time * 3) * 0.06, e.pos.z); e.heart.rotation.y += dt * 2; e.heart.scale.setScalar(0.35); } });
     // dissuaded black blocs walk off the square and disappear
-    E.enemies.forEach(e => { if (!e.dis || e.converted) return; e.leaveT += dt; e.stun = 99; const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk');
-      if (e.leaveT > 3.2) { e.converted = true; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } });
+    E.enemies.forEach(e => { if (e.dis && !e.converted) E.disStep(e, dt); });
     if (done()) {
       E.place(beacon, 0, 21, 0);
       if (Math.hypot(pp.x, pp.z) < 9.5) E.complete();

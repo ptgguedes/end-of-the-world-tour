@@ -945,16 +945,21 @@ E.megaphone = (kind = 'mega') => {
     if (phone) { if (d > PHONE_R || (l > 1.1 && (dx * fx + dz * fz) / l < Math.cos(PHONE_HALF))) continue; } else if (d > MEGA_R) continue;
     e.stun = phone ? 2.8 : 3.4; e.state = 'patrol'; e.lostT = 0;
     e.push = new THREE.Vector2(dx / l, dz / l); e.pushT = phone ? 2.6 : 0.42;
-    if (phone) { e.phoneHits = (e.phoneHits || 0) + 1; e.calmT = 5 * Math.min(3, e.phoneHits); e.stun = e.calmT; e.pushT = 1.6; } // filmed: steps back, then stays out of action for 5 s, then 10 s, then 15 s
+    e.phoneStun = phone; if (phone) { e.phoneHits = (e.phoneHits || 0) + 1; e.calmT = 5 * Math.min(3, e.phoneHits); e.stun = e.calmT; e.pushT = 1.6; } // filmed: steps back, then stays out of action for 5 s, then 10 s, then 15 s
     e.bubbleShow = 1.8; e.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + (phone ? ' · ' + e.calmT + 's' : '') + '</div>';
   }
   E.det = Math.max(0, E.det - (phone ? 0.3 : 0.6));
   E.phase.onMegaphone && E.phase.onMegaphone(kind);
 };
 // dissuasion: an enemy that was just pushed back by the megaphone / the phone beam (and is still within range) can be talked out of it: it gives up, walks away and disappears. max = how many more the mission still needs
-E.disHit = (R = 18, max = 99) => { let n = 0; for (const e of E.enemies) { if (n >= max) break; if (!e.dis && !e.converted && !e.noStun && e.stun > 2.7 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < R) { e.dis = true; e.leaveT = 0; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; n++; } } return n; };
-E.disUpdate = (dt) => { const pp = E.player.pos; for (const e of E.enemies) { if (!e.dis || e.converted) continue; e.leaveT += dt; e.stun = 99; const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk');
-  if (e.leaveT > 3.2) { e.converted = true; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } } };
+E.disHit = (R = 18, max = 99) => { let n = 0; for (const e of E.enemies) { if (n >= max) break; if (!e.dis && !e.disDone && !e.converted && !e.noStun && e.stun > 2.7 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < R) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; n++; } } return n; };
+E.disStep = (e, dt) => { // dissuaded: walks away for ~3 s, stays out of action (5 s megaphone; 5/10/15 s phone), then goes back to patrol / attack. It only counts once for the mission (disDone)
+  const pp = E.player.pos; e.leaveT += dt; e.stun = 99; e.noDetect = true;
+  if (e.leaveT < 3.2) { const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk'); }
+  else animChar(e.c, dt, 0, 'idle');
+  if (e.leaveT >= (e.disDur || 5)) { e.dis = false; e.disDone = true; e.noDetect = false; e.stun = 0; e.state = 'patrol'; e.lostT = 0; e.el.style.display = 'none'; e.bubbleShow = 0; }
+};
+E.disUpdate = (dt) => { for (const e of E.enemies) if (e.dis && !e.converted) E.disStep(e, dt); };
 function updMegaFx(dt) {
   if (E.megaCD > 0) E.megaCD -= dt;
   const mi = $('megaInd'); if (mi) { mi.classList.toggle('cd', E.megaCD > 0); }
