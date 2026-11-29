@@ -618,7 +618,8 @@
     dissuaded = 0; crowd = []; traffic = []; eCars = []; walkers = [];
     world();
     E.bounds = [-LIM, LIM, -LIM, LIM];
-    const types = ['skater', 'rocker', 'cowboy', 'geek', 'owner', 'grandpa', 'lawyer', 'engineer', 'mason', 'uni', 'grandma', 'business'];
+    // the 'rocker' type is left out for now (its model is being reworked)
+    const types = ['skater', 'cowboy', 'geek', 'owner', 'grandpa', 'lawyer', 'engineer', 'mason', 'uni', 'grandma', 'business'];
     const spots = [];
     BT.forEach((row, bz) => row.forEach((t, bx) => { if (!(bx === 1 && bz === 2) && t !== 'M') { spots.push([BC[bx] + rand(-12, 12), BC[bz] + (Math.random() < 0.5 ? 17.3 : -17.3)]); if (Math.random() < 0.4) spots.push([BC[bx] + (Math.random() < 0.5 ? 17.3 : -17.3), BC[bz] + rand(-12, 12)]); } }));
     for (let i = 0; i < 6; i++) spots.push([pick([rand(-38, -10), rand(10, 38)]), 41]);
