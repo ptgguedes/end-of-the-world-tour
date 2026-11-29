@@ -408,6 +408,7 @@ I18N.en = {
    "Use the bicycle (F) to go twice as fast. At the end, meet the activists in Leme.",
    "Second mission: talk 5 enemies out of it using the megaphone (Q) or the phone (T): they give up and walk away."
   ],
+  "cineLead": "Decisive elections in Brazil: on the Copacabana seafront, {hero} hits the streets to win voters over with facts, while disinformation spreads.",
   "goal": "Convince voters: {n}/{need}",
   "goalDone": "Meet the activists at the end of the beach (Leme) ★",
   "needMore": "Convince {n} more voter(s) before meeting the activists.",

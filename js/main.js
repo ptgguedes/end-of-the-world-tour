@@ -130,7 +130,11 @@ function applyControls(P) {
 function controlsLine(P) { // intro card: the same list, with the keys (or the icons on a phone)
   return controlsOf(P).map(c => '<span class="ck">' + c.icon + '<b>' + esc(c.label) + '</b>' + (isTouch ? '' : ' <kbd>' + (GP.connected ? PAD[c.k] : KEYS[c.k]) + '</kbd>') + '</span>').join('');
 }
-function showIntro(P) {
+function showIntro(P) {   // maps with P.cine: a TV-news intro first (skippable), then the briefing card
+  if (!E.quickStart && P.cine && window.CINE) { try { CINE.news(P, () => showIntroCard(P)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
+  showIntroCard(P);
+}
+function showIntroCard(P) {
   if (E.quickStart) { E.quickStart = false; closeOvl(); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); return; }
   E.state = 'intro';
   const img = portrait(P.id, P.hero);
@@ -187,6 +191,7 @@ function afterNews() {
 }
 function callNext(i) {
   const P = PHASES[i], N = PHASES[i + 1];
+  if (P.cine && window.CINE) { try { CINE.call(i, () => startPhase(i + 1)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
   E.showCall({mode:P.callMode, subject:T('calls.' + P.id + 'Subject'),
     a:{name:T(P.id + '.hero'), img:portrait(P.id, P.hero)}, b:{name:T(N.id + '.hero'), img:portrait(N.id, N.hero)},
     lines:T('calls.' + P.id)}, () => startPhase(i + 1));
@@ -249,6 +254,8 @@ function update(dt) {
     drawMini();
   } else if (E.state === 'opening') {
     E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
+  } else if (E.state === 'cine') {
+    CINE.update(dt);
   } else if (E.state === 'dialog' || E.state === 'intro') {
     if (E.state === 'dialog') E.updDlgLock(dt);
     updVoters(dt); for (const e of E.enemies) animChar(e.c, dt, 0, e.converted ? 'idle' : e.mode);
@@ -275,7 +282,7 @@ function loop() {
   if ((shadowTick & 7) === 0) { // character LOD: drop facial details far away, cull distant crowds
     let nAct = 0; for (const c of ALLCHARS) if (c.root.parent) nAct++;
     const k = clamp(70 / Math.max(1, nAct), 0.6, 1); // big crowds (Paris) get tighter LOD distances
-    for (const c of ALLCHARS) { if (!c.root.parent) continue;
+    for (const c of ALLCHARS) { if (!c.root.parent || c.keepLod) continue;
       c.root.getWorldPosition(tmpV); const d = tmpV.distanceTo(camera.position), near = d < 20 * k, mid = d < 38 * k, sh = d < 34 * k || c === E.player.c;
       if (near !== c.lodNear) { c.lodNear = near; c.detail.forEach(m => m.visible = near); }
       if (mid !== c.lodMid) { c.lodMid = mid; c.mid.forEach(m => m.visible = mid); }
@@ -285,6 +292,7 @@ function loop() {
   }
   if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true; // shadows refresh every other frame
   renderer.render(scene, camera);
+  if (window.CINE && CINE.active()) CINE.render();
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
   } catch (err) { console.error(err); }
 }

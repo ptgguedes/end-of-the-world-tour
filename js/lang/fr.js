@@ -408,6 +408,7 @@ I18N.fr = {
    "Prends le vélo (F) pour aller deux fois plus vite. À la fin, rejoins les militants à Leme.",
    "Deuxième mission : dissuade 5 ennemis avec le mégaphone (Q) ou le téléphone (T) : ils renoncent et s'en vont."
   ],
+  "cineLead": "Élections décisives au Brésil : sur le front de mer de Copacabana, {hero} descend dans la rue pour convaincre les électeurs avec des faits, pendant que la désinformation se répand.",
   "goal": "Convaincs des électeurs : {n}/{need}",
   "goalDone": "Rejoins les militants au bout de la plage (Leme) ★",
   "needMore": "Convaincs encore {n} électeur(s) avant de rejoindre les militants.",

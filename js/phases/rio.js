@@ -463,6 +463,7 @@
   P.counters = () => [['🗳️ ' + T('rio.counter'), Math.min(E.count, P.need), P.need], ['📢 ' + T('ui.disCounter'), Math.min(dissuaded, ND), ND]];
   P.goal = () => rioDone() ? T('rio.goalDone') : E.count >= P.need ? fmt(T('ui.disGoal'), {d:dissuaded, nd:ND}) : fmt(T('rio.goal'), {n:E.count, need:P.need}) + ' · ' + fmt(T('ui.disGoal'), {d:dissuaded, nd:ND});
   P.onConvert = () => { if (E.count === P.need) E.later(() => toast(rioDone() ? T('rio.goalDone') : fmt(T('ui.disNeed'), {n:ND - dissuaded}), 3.5), 1500); };
+  P.cine = true;   // TV-news intro and a hero-to-hero scene to the next map (js/cine.js)
   P.onMegaphone = () => { if (dissuaded >= ND) return; const n = E.disHit(18, ND - dissuaded); if (!n) return; dissuaded += n; toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (rioDone()) E.later(() => toast(T('rio.goalDone'), 3.5), 1600); };
   let needCD = 0;
   P.update = (dt) => {

@@ -408,6 +408,7 @@ I18N.es = {
    "Usa la bicicleta (F) para ir el doble de rápido. Al final, reúnete con los militantes en Leme.",
    "Segunda misión: disuade a 5 enemigos con el megáfono (Q) o el móvil (T): desisten y se van."
   ],
+  "cineLead": "Elecciones decisivas en Brasil: en el paseo marítimo de Copacabana, {hero} sale a la calle para convencer a los votantes con hechos, mientras se propaga la desinformación.",
   "goal": "Convence a votantes: {n}/{need}",
   "goalDone": "Reúnete con los militantes al final de la playa (Leme) ★",
   "needMore": "Convence a {n} votante(s) más antes de reunirte con los militantes.",

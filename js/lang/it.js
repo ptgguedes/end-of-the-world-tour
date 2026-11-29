@@ -408,6 +408,7 @@ I18N.it = {
    "Usa la bicicletta (F) per andare due volte più veloce. Alla fine, raggiungi gli attivisti a Leme.",
    "Seconda missione: dissuadi 5 nemici con il megafono (Q) o il telefono (T): rinunciano e se ne vanno."
   ],
+  "cineLead": "Elezioni decisive in Brasile: sul lungomare di Copacabana, {hero} scende in strada per convincere gli elettori con i fatti, mentre la disinformazione si diffonde.",
   "goal": "Convinci gli elettori: {n}/{need}",
   "goalDone": "Raggiungi gli attivisti in fondo alla spiaggia (Leme) ★",
   "needMore": "Convinci ancora {n} elettore/i prima di raggiungere gli attivisti.",
