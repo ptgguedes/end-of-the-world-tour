@@ -205,14 +205,47 @@
     const big = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.2), stdMat({map:textTex(['GAS', '$3.19'], {w:256, h:140, bg:'#c81e2a', color:'#fff'}), side:THREE.DoubleSide})); big.position.set(cx + 15.4, 8.5, cz + 15.4); scene.add(big);
     for (const lx of [-14, -1]) { inst.add('lpole', CG.cyl, toon(0x6a6a6a, {metalness:0.6}), cx + lx, 3.5, cz + 14, 0.08, 7, 0.08); inst.add('lhead', CG.box, toon(0x3a3a3a), cx + lx, 7, cz + 14, 0.5, 0.15, 1.2); E.circle(cx + lx, cz + 14, 0.15); }
   }
-  function foodTruck(x, z, rot) {
-    const g = new THREE.Group(); const body = toon(0xf4f4f0, {roughness:0.5});
-    mesh(CG.box, body, g, 0, 1.7, -0.4).scale.set(2.3, 2.6, 4.6); mesh(CG.box, body, g, 0, 1.2, 2.4).scale.set(2.2, 1.6, 1.4);
-    mesh(CG.box, toon(0x1b2a36, {roughness:0.1}), g, 0, 1.65, 3.12).scale.set(1.9, 0.6, 0.05);
-    const side = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.6), stdMat({map:textTex(['TACOS', 'TEX-MEX · 24/7'], {w:256, h:110, bg:'#2a8a3a', color:'#fff'})})); side.position.set(1.17, 1.9, -0.5); side.rotation.y = Math.PI / 2; g.add(side);
-    const aw = mesh(CG.box, toon(0xf2c400), g, 1.6, 2.95, -0.5); aw.scale.set(1.0, 0.06, 3.2); aw.rotation.z = -0.25;
-    mesh(CG.box, toon(0x2a2a2a), g, 1.16, 1.6, -0.5).scale.set(0.04, 0.9, 2.2);
-    for (const [wx, wz] of [[-1.05, 2.2], [1.05, 2.2], [-1.05, -1.8], [1.05, -1.8]]) { const w = mesh(CG.cyl, toon(0x151515), g, wx, 0.42, wz); w.scale.set(0.42, 0.28, 0.42); w.rotation.z = Math.PI / 2; }
+  function foodTruck(x, z, rot) {   // box-body taco truck: painted panels, cab with glass and mirrors, grille and lights, serving hatch with counter and striped awning, roof gear, wheels with hubs
+    const g = new THREE.Group();
+    const paint = texMat(tex('ftBody', 256, 256, (c, w, h) => { c.fillStyle = '#f2f1ea'; c.fillRect(0, 0, w, h); noiseOverlay(c, w, h, 0.05, 2);
+      c.fillStyle = '#2a8a3a'; c.fillRect(0, h * 0.72, w, h * 0.2); c.fillStyle = '#c81e2a'; c.fillRect(0, h * 0.7, w, h * 0.022); c.fillStyle = '#f2c400'; c.fillRect(0, h * 0.92, w, h * 0.022);
+      c.fillStyle = 'rgba(0,0,0,.16)'; for (const sx of [0.34, 0.68]) c.fillRect(w * sx, 0, 2, h * 0.7);
+      const gr = c.createLinearGradient(0, h * 0.85, 0, h); gr.addColorStop(0, 'rgba(60,45,30,0)'); gr.addColorStop(1, 'rgba(60,45,30,.35)'); c.fillStyle = gr; c.fillRect(0, h * 0.85, w, h * 0.15); }), 1, 1, {roughness:0.45, metalness:0.15});
+    const cab = toon(0xf2f1ea, {roughness:0.4, metalness:0.15}), glass = toon(0x16222c, {roughness:0.08, metalness:0.5}), dark = toon(0x1c1c1e, {roughness:0.8}), steel = toon(0xb9bcc0, {roughness:0.3, metalness:0.7}), rub = toon(0x151515, {roughness:0.95});
+    const bxm = (m, sx, sy, sz, px, py, pz) => { const o = mesh(CG.box, m, g, px, py, pz); o.scale.set(sx, sy, sz); return o; };
+    bxm(dark, 2.0, 0.3, 6.9, 0, 0.55, 0.45);                                   // chassis
+    bxm(paint, 2.3, 2.3, 4.2, 0, 1.9, -0.5);                                   // cargo box
+    bxm(cab, 2.25, 1.55, 1.5, 0, 1.52, 2.25);                                  // cab
+    bxm(cab, 2.15, 0.85, 0.85, 0, 1.18, 3.4);                                  // hood
+    bxm(cab, 2.1, 0.08, 1.2, 0, 2.33, 2.2); bxm(cab, 2.32, 0.05, 4.22, 0, 3.05, -0.5);   // white roof caps                                    // cab roof lip
+    const ws = bxm(glass, 1.95, 0.75, 0.05, 0, 1.95, 3.02); ws.rotation.x = -0.22; // windscreen
+    for (const s of [-1, 1]) {
+      bxm(glass, 0.04, 0.62, 1.0, s * 1.13, 1.95, 2.25); bxm(dark, 0.05, 0.05, 1.1, s * 1.14, 1.6, 2.25);   // side windows
+      bxm(dark, 0.18, 0.28, 0.05, s * 1.35, 1.9, 2.95); bxm(dark, 0.06, 0.06, 0.28, s * 1.25, 1.85, 2.9);    // mirrors
+      bxm(toon(0xfff2c0, {emissive:0xffe9a0, emissiveIntensity:0.5}), 0.38, 0.2, 0.06, s * 0.78, 1.3, 3.84);  // headlights
+      bxm(toon(0xc01818, {emissive:0x801010, emissiveIntensity:0.5}), 0.3, 0.22, 0.05, s * 1.0, 1.2, -2.62);  // tail lights
+      bxm(toon(0xf0a020), 0.12, 0.1, 0.05, s * 0.55, 0.95, 3.84);                                              // indicators
+    }
+    bxm(dark, 1.3, 0.42, 0.06, 0, 1.05, 3.84); for (let i = 0; i < 3; i++) bxm(steel, 1.2, 0.04, 0.05, 0, 0.93 + i * 0.12, 3.88); // grille
+    bxm(steel, 2.35, 0.22, 0.22, 0, 0.55, 3.92); bxm(steel, 2.35, 0.22, 0.2, 0, 0.55, -2.68);                        // bumpers
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), stdMat({map:textTex(['TXA 4821'], {w:128, h:64, bg:'#f4f4f0', color:'#1a3a8a'})})); plate.position.set(0, 0.95, -2.72); plate.rotation.y = Math.PI; g.add(plate);
+    bxm(dark, 0.04, 2.1, 0.03, 0, 1.9, -2.62); bxm(steel, 0.08, 0.3, 0.06, 0.25, 1.9, -2.64);                       // rear door seam + handle
+    // serving side (+x): hatch, counter, awning, signs
+    bxm(glass, 0.05, 0.95, 2.0, 1.16, 2.0, -0.5); bxm(steel, 0.06, 0.06, 2.1, 1.17, 1.5, -0.5); bxm(steel, 0.06, 1.05, 0.06, 1.17, 2.0, -1.55); bxm(steel, 0.06, 1.05, 0.06, 1.17, 2.0, 0.55);
+    bxm(steel, 0.45, 0.06, 2.2, 1.38, 1.45, -0.5); for (const pz of [-1.4, 0.4]) bxm(steel, 0.05, 0.3, 0.05, 1.58, 1.28, pz);   // counter shelf
+    const awn = new THREE.Mesh(CG.box, texMat(tex('ftAwn', 128, 128, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#f4f4f0' : '#c81e2a'; c.fillRect(i * w / 8, 0, w / 8, h); } noiseOverlay(c, w, h, 0.05, 2); }), 1, 1, {roughness:0.8}));
+    awn.position.set(1.7, 2.9, -0.5); awn.scale.set(1.0, 0.05, 2.7); awn.rotation.z = -0.3; awn.rotation.order = 'ZYX'; awn.castShadow = true; g.add(awn);
+    for (const pz of [-1.8, 0.8]) bxm(steel, 0.04, 0.04, 0.04, 2.1, 2.7, pz);
+    for (const sd of [1, -1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(sd > 0 ? 3.2 : 3.8, sd > 0 ? 0.55 : 1.4), stdMat({map:textTex(sd > 0 ? ['TACOS · TEX-MEX 24/7'] : ['TACOS', 'TEX-MEX · 24/7'], {w:512, h:sd > 0 ? 70 : 150, bg:'#2a8a3a', color:'#fff'})})); sg.position.set(sd * 1.17, sd > 0 ? 2.72 : 2.1, -0.5); sg.rotation.y = sd * Math.PI / 2; g.add(sg); }
+    const menu = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.9), stdMat({map:textTex(['MENU', 'Tacos', 'Burrito', 'Nachos'], {w:140, h:180, bg:'#1a1a1a', color:'#ffd27a'})})); menu.position.set(1.17, 1.9, 1.1); menu.rotation.y = Math.PI / 2; g.add(menu);
+    // roof gear
+    bxm(steel, 0.9, 0.28, 1.3, 0, 3.17, 0.5); bxm(steel, 0.5, 0.18, 0.6, 0.3, 3.12, -1.7); bxm(dark, 0.14, 0.4, 0.14, -0.6, 3.2, -1.9);
+    // wheels: tyre, steel rim, hub cap, plus a dark arch above each
+    for (const [wx, wz] of [[-1.05, 2.7], [1.05, 2.7], [-1.05, -1.55], [1.05, -1.55]]) { const sg = wx < 0 ? -1 : 1;
+      const w = mesh(CG.cyl, rub, g, wx, 0.48, wz); w.scale.set(0.48, 0.32, 0.48); w.rotation.z = Math.PI / 2;
+      const r = mesh(CG.cyl, steel, g, wx + sg * 0.1, 0.48, wz); r.scale.set(0.3, 0.2, 0.3); r.rotation.z = Math.PI / 2;
+      const hb = mesh(CG.cyl, dark, g, wx + sg * 0.2, 0.48, wz); hb.scale.set(0.12, 0.06, 0.12); hb.rotation.z = Math.PI / 2;
+      bxm(dark, 0.3, 0.12, 1.15, wx + sg * 0.06, 0.98, wz); }
     g.position.set(x, 0, z); g.rotation.y = rot; bake(g); E.obb(x, z, 2.4, 6.2, rot, 3);
   }
   function shoppingCenter(cx, cz) {
