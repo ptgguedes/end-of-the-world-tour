@@ -954,7 +954,7 @@ E.megaphone = (kind = 'mega') => {
 // dissuasion: an enemy that was just pushed back by the megaphone / the phone beam (and is still within range) can be talked out of it: it gives up, walks away and disappears. max = how many more the mission still needs
 E.disHit = (R = 18, max = 99) => { let n = 0; for (const e of E.enemies) { if (n >= max) break; if (!e.dis && !e.converted && !e.noStun && e.stun > 2.7 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < R) { e.dis = true; e.leaveT = 0; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; n++; } } return n; };
 E.disUpdate = (dt) => { const pp = E.player.pos; for (const e of E.enemies) { if (!e.dis || e.converted) continue; e.leaveT += dt; e.stun = 99; const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk');
-  if (e.leaveT > 3.2) { e.converted = true; e.c.root.visible = false; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } } };
+  if (e.leaveT > 3.2) { e.converted = true; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } } };
 function updMegaFx(dt) {
   if (E.megaCD > 0) E.megaCD -= dt;
   const mi = $('megaInd'); if (mi) { mi.classList.toggle('cd', E.megaCD > 0); }

@@ -450,7 +450,7 @@
     E.enemies.forEach(e => { if (e.heart) { e.heart.position.set(e.pos.x, 2.4 + Math.sin(E.time * 3) * 0.06, e.pos.z); e.heart.rotation.y += dt * 2; e.heart.scale.setScalar(0.35); } });
     // dissuaded black blocs walk off the square and disappear
     E.enemies.forEach(e => { if (!e.dis || e.converted) return; e.leaveT += dt; e.stun = 99; const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk');
-      if (e.leaveT > 3.2) { e.converted = true; e.c.root.visible = false; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } });
+      if (e.leaveT > 3.2) { e.converted = true; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } });
     if (done()) {
       E.place(beacon, 0, 21, 0);
       if (Math.hypot(pp.x, pp.z) < 9.5) E.complete();
