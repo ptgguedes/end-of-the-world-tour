@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The End of the World Tour</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--red:#d6001c;--red2:#a30015;--ink:#0d0f14;--green:#00a651;--yellow:#ffd400;--glass:rgba(10,12,18,.76)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -401,7 +400,7 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
 <div id="title">
   <div class="tv-top">
     <div style="display:flex;align-items:center">
-      <div class="logo"><span class="h">HOT</span><span class="n">NEWS</span></div>
+      <div class="logo"><span class="h">WORLD</span><span class="n">NEWS</span></div>
       <span class="live"><i></i><span data-t="ui.live"></span></span>
     </div>
     <div class="clock" id="clock">RIO 00:00</div>
@@ -429,14 +428,14 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
       </div>
     </div>
     <div class="l3b" data-t="ui.headline"></div>
-    <div class="ticker"><div class="k">HOTNEWS</div><div class="run" data-ticker></div></div>
+    <div class="ticker"><div class="k">WORLD NEWS</div><div class="run" data-ticker></div></div>
   </div>
 </div>
 
 <div id="hud" class="hidden">
   <div class="tl">
     <div class="row1">
-      <div class="logo"><span class="h">HOT</span><span class="n">NEWS</span></div>
+      <div class="logo"><span class="h">WORLD</span><span class="n">NEWS</span></div>
       <span class="live"><i></i><span data-t="ui.live"></span></span>
       <span class="phase" id="phaseTxt"></span>
     </div>
@@ -454,7 +453,7 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
   <canvas id="mini" width="140" height="240"></canvas>
   <div class="cross hidden" id="cross"></div>
   <div class="goal" id="goal"></div>
-  <div class="ticker"><div class="k">HOTNEWS</div><div class="run" data-ticker></div></div>
+  <div class="ticker"><div class="k">WORLD NEWS</div><div class="run" data-ticker></div></div>
 </div>
 
 <div id="toast"></div>
@@ -488,8 +487,10 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/lib/three.min.js"></script>
 <script src="js/lib/GLTFLoader.js"></script>
+<script src="js/lib/SkeletonUtils.js"></script>
+<script src="models/npc/index.js"></script>
 <script src="js/lang/pt.js"></script>
 <script src="js/lang/en.js"></script>
 <script src="js/lang/es.js"></script>

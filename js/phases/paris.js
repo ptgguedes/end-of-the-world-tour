@@ -9,6 +9,7 @@
   const X0 = -84, X1 = 84, Z0 = -42, Z1 = 42, NEED2 = 5, NEED_BAND = 8, NEED_BLOC = 5;   // 12 activists (1 point each), 8 musicians in the band, 5 police, 5 black blocs
   const INSTR = ['trumpet', 'trombone', 'tuba', 'drum', 'sax', 'clarinet', 'bassdrum', 'cymbals'];
   const P = {
+    npcRegion:'par', // NPC models: this map's own cast first (npc_par_<kind>_<f|m>), then the shared cast
     id:'paris', flag:'fr', music:'violon', callMode:'dm', need:12, touch:['talk', 'crouch', 'sprint', 'mega', 'fire'], touchIcons:{fire:'violin'}, touchLabels:{fire:'violin'},
     sky:{top:0x4f8ac8, bot:0xe8e6e0, fog:0xe2e0d8, sunPos:[260, 240, -900], clouds:16, hemi:0.56, sun:2.15},
     hero:{glb:'models/hero_paris.glb', skin:0xeec4a8, eye:0x3a2a1a, hair:0x0c0a09, style:'short', top:0xf7f7f3, longSleeve:true, legs:{tex:'denim', a:'#33507f'}, shoes:0x3a2414, extras:['scarf', 'megaphone'], megaHide:true, scarfColor:0xc8102e},
@@ -370,11 +371,11 @@
     }
     const POL = E.enemyPaths([[[-60, -25], [-30, -25]], [[30, 25], [60, 25]], [[-50, 20], [-50, -10]], [[50, -20], [50, 10]], [[-20, 28], [20, 28]], [[-15, -28], [15, -28]], [[-70, 0], [-38, 0]], [[38, 0], [70, 0]], [[-30, -15], [-15, 15]], [[30, 15], [15, -15]], [[-75, 30], [-75, -30]], [[75, -30], [75, 30]], [[-8, 18], [8, 18]], [[8, -18], [-8, -18]]]);
     POL.forEach((path, i) => {
-      const c = makeChar({skin:pick(SKINS), top:0x1d2740, longSleeve:true, legs:0x1d2740, hat:'riot', extras:['baton', 'shield'], angry:true, shoes:'boots', bootColor:0x111111, style:'buzz', vest:0x101626});
+      const c = makeChar({npc:'enemy_par_riot', skin:pick(SKINS), top:0x1d2740, longSleeve:true, legs:0x1d2740, hat:'riot', extras:['baton', 'shield'], angry:true, shoes:'boots', bootColor:0x111111, style:'buzz', vest:0x101626});
       const e = E.addEnemy(c, path, {lines:'paris.fakePolice', patrol:1.7, chase:3.8, kind:'police', rangeMul:0.85, noStun:true}); e.qi = null;
     });
     E.enemyPaths([[[-65, -32], [-40, 32]], [[65, 32], [40, -32]], [[-20, -35], [20, -35]], [[-20, 36], [20, 36]], [[-80, -10], [-55, 10]], [[80, 10], [55, -10]], [[0, -20], [-25, 0]], [[0, 22], [25, 0]]]).forEach((path, i) => {
-      const c = makeChar({skin:pick(SKINS), top:0x0d0d0d, longSleeve:true, legs:0x141414, extras:['mask', 'hood', i % 2 ? 'bat' : 'spray'], hoodColor:0x0d0d0d, angry:true, style:'short', shoes:0x111111});
+      const c = makeChar({npc:'enemy_par_blackbloc', skin:pick(SKINS), top:0x0d0d0d, longSleeve:true, legs:0x141414, extras:['mask', 'hood', i % 2 ? 'bat' : 'spray'], hoodColor:0x0d0d0d, angry:true, style:'short', shoes:0x111111});
       E.addEnemy(c, path, {lines:'paris.fake', patrol:2.2, chase:4.4, kind:'blackbloc'});
     });
     beacon = E.label('', '<div class="beacon">🇫🇷</div>'); beacon.style.display = 'none';
@@ -463,26 +464,63 @@
     marks(g, mx, mz) { g.fillStyle = '#ffd400'; band.forEach(v => g.fillRect(mx(v.pos.x) - 1.5, mz(v.pos.z) - 1.5, 3, 3)); for (const e of E.enemies) if (e.kind === 'police' && !e.converted) { g.strokeStyle = '#3aa0ff'; g.lineWidth = 1.5; g.beginPath(); g.arc(mx(e.pos.x), mz(e.pos.z), 4, 0, 7); g.stroke(); } }
   };
   P.focus = new THREE.Vector3(0, 0, 0);
-  P.outroDur = 8.5;
+  P.outroDur = 13.5;
+  // final scene: a wide ceremonial staircase (scaffold stage steps) leans on the pedestal; Jacques climbs it first, then the band and the activists follow and take their places on the ledges round the column
+  const ST = {z0:11.0, z1:2.6, y0:0.3, y1:8.03, hw:1.35}, stairY = (z) => ST.y0 + (ST.z0 - clamp(z, ST.z1, ST.z0)) / (ST.z0 - ST.z1) * (ST.y1 - ST.y0);
+  const topY = (x, z) => { const m = Math.max(Math.abs(x), Math.abs(z)); return m < 1.8 ? 9.025 : m < 2.2 ? 8.475 : m < 2.65 ? 8.025 : 0; };   // the stacked plinth tiers under the column
+  let actors = [];
+  function buildStairs() {
+    const g = new THREE.Group(), wood = toon(0x9a7a4a, {roughness:0.85}), steel = toon(0x707478, {metalness:0.6, roughness:0.45}), n = 36, dz = (ST.z0 - ST.z1) / n, dy = (ST.y1 - ST.y0) / n;
+    for (let i = 0; i < n; i++) { const z = ST.z0 - (i + 0.5) * dz, y = ST.y0 + (i + 1) * dy; const t = mesh(CG.box, wood, g, 0, y - 0.04, z); t.scale.set(ST.hw * 2, 0.08, dz * 1.05); t.castShadow = true; }
+    const ang = Math.atan2(ST.y1 - ST.y0, ST.z0 - ST.z1), L = Math.hypot(ST.z0 - ST.z1, ST.y1 - ST.y0);
+    for (const sx of [-1, 1]) { const rail = mesh(CG.box, steel, g, sx * (ST.hw + 0.04), (ST.y0 + ST.y1) / 2 + 0.55, (ST.z0 + ST.z1) / 2); rail.scale.set(0.06, 0.06, L); rail.rotation.x = ang;   // handrails
+      const strut = mesh(CG.box, steel, g, sx * (ST.hw + 0.04), (ST.y0 + ST.y1) / 2 - 0.1, (ST.z0 + ST.z1) / 2); strut.scale.set(0.08, 0.14, L); strut.rotation.x = ang;   // stringers
+      for (let k = 0; k <= 8; k++) { const f = k / 8, z = ST.z0 - f * (ST.z0 - ST.z1), y = stairY(z); const post = mesh(CG.cyl, steel, g, sx * (ST.hw + 0.04), y / 2 + 0.3, z); post.scale.set(0.07, y + 0.6, 0.07); const bal = mesh(CG.cyl, steel, g, sx * (ST.hw + 0.04), y + 0.3, z); bal.scale.set(0.04, 0.6, 0.04); } }   // legs down to the ground, balusters
+    scene.add(g); return g;
+  }
   P.outroStart = () => { if (P._doneCard) { P._doneCard.remove(); P._doneCard = null; }
     beacon.style.display = 'none';
     const old = E.player.c; scene.remove(old.root);
     heroFlag = makeChar(Object.assign({}, P.hero, {instrument:null, flag:'fr', extras:['scarf']})); scene.add(heroFlag.root);
-    band.forEach((v, k) => { const a = k / band.length * Math.PI * 2; v.pos.set(Math.cos(a) * 11, 0, Math.sin(a) * 11); v.h = Math.atan2(-v.pos.x, -v.pos.z); });
+    buildStairs();
+    // the climbers: the hero leads, then the musicians and a few activists; each starts on an arc in front of the stair and has a place on the ledge
+    const slots = [[-2.2, 2.35], [-1.5, 2.35], [1.5, 2.35], [2.2, 2.35], [2.35, 1.2], [2.35, 0.4], [2.35, -0.4], [2.35, -1.2], [-2.35, 1.2], [-2.35, 0.4], [-2.35, -0.4], [-2.35, -1.2], [-1.2, -2.35], [0, -2.35], [1.2, -2.35]];
+    const crew = band.map(v => ({v, c:v.c, play:true})).concat(gathered.filter(v => v.c && v.c.root.visible !== false).slice(0, 6).map(v => ({v, c:v.c, play:false})));
+    actors = [{c:heroFlag, hero:true, x:0, y:0, z:13.8, h:Math.PI, delay:0, sx:0, slot:[0, 1.62], top:9.025, play:false}];
+    crew.slice(0, slots.length).forEach((o, i) => { const th = ((i % 2 ? 1 : -1) * (0.15 + Math.floor(i / 2) * 0.17)), r = 12.6 + (i % 3) * 0.7;
+      actors.push({c:o.c, v:o.v, x:Math.sin(th) * r, y:0, z:Math.cos(th) * r, h:Math.PI, delay:0.9 + i * 0.42, sx:((i % 3) - 1) * 0.8, slot:slots[i], top:topY(slots[i][0], slots[i][1]), play:o.play, gone:false}); });
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (!e.converted) { e.c.root.visible = false; } else { const a = k / 12 * Math.PI * 2 + 0.2; e.pos.set(Math.cos(a) * 15, 0, Math.sin(a) * 15); } e.converted = true; });
+    crew.forEach(o => { if (o.v) o.v.heart && (o.v.heart.m.visible = false); });
   };
   P.outroUpdate = (dt, t) => {
-    const k = Math.min(1, t / 1.8);
-    heroFlag.root.position.set(0, k < 0.5 ? k * 2 * 8.65 : 8.65, 7.6 - Math.min(1, k * 1.2) * 5.0);
-    heroFlag.root.rotation.set(0, 0, 0);
-    animChar(heroFlag, dt, k < 1 ? 3 : 0, k < 1 ? 'walk' : 'flag');
-    band.forEach(v => { v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, 0, 'play'); });
+    let heroY = 0, arrived = 0;
+    for (const a of actors) {
+      const tt = t - a.delay; let sp = 0, mode = 'idle';
+      if (tt > 0 && !a.done) {
+        // route: front arc -> foot of the stair -> up the stair -> across the ledge to the place
+        let tx, tz;
+        if (!a.onStair && !a.up) { tx = a.sx; tz = ST.z0 + 0.6; if (Math.hypot(tx - a.x, tz - a.z) < 0.35) a.onStair = true; }
+        if (a.onStair) { tx = a.sx; tz = ST.z1 + 0.1; if (a.z <= ST.z1 + 0.25) { a.up = true; a.onStair = false; } }
+        if (a.up) { tx = a.slot[0]; tz = a.slot[1]; }
+        const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz), v = a.hero ? 2.9 : 3.1;
+        if (d > 0.12) { sp = v; const st = Math.min(d, v * dt); a.x += dx / d * st; a.z += dz / d * st; a.h = turnTo(a.h, Math.atan2(dx, dz), dt * 7); mode = 'walk'; }
+        else if (a.up) { a.done = true; }
+      }
+      if (a.done) { a.h = turnTo(a.h, 0, dt * 4); mode = a.hero ? 'flag' : a.play ? 'play' : 'cheer'; sp = 0; arrived++; }
+      const onS = Math.abs(a.x) <= ST.hw + 0.05 && a.z >= ST.z1 && a.z <= ST.z0 + 0.4;
+      const want = onS ? stairY(a.z) : (a.up || a.done ? Math.max(topY(a.x, a.z), ST.y1) : 0);
+      a.y += (want - a.y) * Math.min(1, dt * (onS ? 20 : 8)); if (a.hero) heroY = a.y;
+      a.c.root.position.set(a.x, a.y, a.z); a.c.root.rotation.set(0, a.h, 0);
+      animChar(a.c, dt, sp * (mode === 'walk' ? (onS ? 0.8 : 1) : 0), mode);
+    }
     E.enemies.forEach(e => { if (e.c.root.visible) { e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(-e.pos.x, -e.pos.z); animChar(e.c, dt, 0, 'cheer'); } });
     if (crowd) crowd.forEach(p => p.mode = 'cheer');
-    const a = 0.35 * Math.sin(t * 0.25);
-    camera.position.lerp(tmpV.set(Math.sin(a) * 15, 5, 16 + Math.cos(a) * 2), 1 - Math.exp(-dt * 1.4)); camera.lookAt(0, 10, 2);
-    if (t > 4.4 && !shotDone) { shotDone = true; E.wantShot = true; const w = $('white'); w.style.transition = 'none'; w.style.opacity = 0.95; setTimeout(() => { w.style.transition = 'opacity .6s'; w.style.opacity = 0; }, 60); sfx(2000, 0.05, 'square', 0.08); sfx(600, 0.12, 'triangle', 0.05); }
-    if (Math.random() < dt * 3) burst(E.confetti, rand(-10, 10), rand(8, 14), rand(-6, 10), 40, 4, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
+    const hero = actors[0], high = hero && hero.done, a = 0.3 * Math.sin(t * 0.25);
+    const tgt = high ? tmpV.set(Math.sin(a) * 14, 7.2, 16 + Math.cos(a) * 2) : tmpV.set(7 + Math.sin(t * 0.3) * 1.5, 2.5 + heroY * 0.55, 19 - heroY * 0.25);
+    camera.position.lerp(tgt, 1 - Math.exp(-dt * 1.5)); camera.lookAt(0, high ? 10 : 1.5 + heroY * 0.8, high ? 2 : 4);
+    if (arrived >= actors.length && t > 1 && !shotDone) { if (!P._arrT) P._arrT = t; if (t - P._arrT > 1.6) { shotDone = true; P._arrT = 0; E.wantShot = true; const w = $('white'); w.style.transition = 'none'; w.style.opacity = 0.95; setTimeout(() => { w.style.transition = 'opacity .6s'; w.style.opacity = 0; }, 60); sfx(2000, 0.05, 'square', 0.08); sfx(600, 0.12, 'triangle', 0.05); } }
+    if (t > 11.5 && !shotDone) { shotDone = true; E.wantShot = true; }
+    if (high && Math.random() < dt * 3) burst(E.confetti, rand(-8, 8), rand(9, 15), rand(-3, 10), 40, 4, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
   };
   P.news = () => ({kicker:T('paris.news.kicker'), title:T('paris.news.title'), line:T('paris.news.line'), photo:E.shot, caption:T('paris.news.photo'),
     bars:[[T('paris.news.a'), 53.9, 'linear-gradient(90deg,#0055a4,#7ab0ff)', T('paris.news.won')], [T('paris.news.b'), 46.1, '#555']]});

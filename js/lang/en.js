@@ -80,6 +80,11 @@ I18N.en = {
   },
   "lifeLost": "You lost a life! Back to the last safe point.",
   "repelled": "Backing off…",
+  "disCounter": "Talked out of it",
+  "disGoal": "Talked out of it: {d}/{nd}",
+  "disOk": "Enemy talked out of it! {d}/{nd}",
+  "disNeed": "Talk {n} more enemy(ies) out of it with the megaphone (Q) or the phone (T) before moving on.",
+  "disBubble": "Alright… I'm leaving.",
   "skipCine": "Tap or press any key to skip",
   "act": {
    "jump": "Jump",
@@ -91,7 +96,8 @@ I18N.en = {
    "kick": "Shoot / pass",
    "stove": "Install stove",
    "drive": "Drive",
-   "bike": "Bike"
+   "bike": "Bike",
+   "drone": "Drone"
   },
   "slowDown": "Stop the vehicle before getting off.",
   "overTitle": "GAME OVER",
@@ -121,7 +127,7 @@ I18N.en = {
    "The people decide!"
   ],
   "fiction": "Fiction: characters, candidates and election results are invented. The facts explained to voters are real.",
-  "finalKicker": "HOTNEWS · HISTORIC EDITION",
+  "finalKicker": "WORLD NEWS · HISTORIC EDITION",
   "finalTitle": "THE END OF THE WORLD HAS BEEN AVERTED",
   "finalLine": "Nine cities, nine heroes and millions of informed votes secured democracy, social justice and peace.",
   "replay": "↻ Play again",
@@ -194,7 +200,7 @@ I18N.en = {
    ],
    [
     "b",
-    "Thiago, what amazing news! I watched it all on HOTNEWS!"
+    "Thiago, what amazing news! I watched it all on WORLD NEWS!"
    ],
    [
     "a",
@@ -323,7 +329,7 @@ I18N.en = {
    ],
    [
     "b",
-    "Congratulations, Rachana! Here in Beijing winter brought the smog back."
+    "Congratulations, Rachana! Here in Tangshan six factories still pollute the air and the canal."
    ],
    [
     "a",
@@ -331,7 +337,7 @@ I18N.en = {
    ],
    [
     "b",
-    "Replace coal stoves with clean heating and explain the facts to the neighbours."
+    "I'll use a drone to find the pollution and convince each director to upgrade."
    ],
    [
     "a",
@@ -345,7 +351,7 @@ I18N.en = {
    ],
    [
     "b",
-    "What a relief, Iara! I watched it all on HOTNEWS!"
+    "What a relief, Iara! I watched it all on WORLD NEWS!"
    ],
    [
     "a",
@@ -363,7 +369,7 @@ I18N.en = {
   "china": [
    [
     "a",
-    "Léa! The air quality index plunged and Beijing's sky is blue 🇨🇳"
+    "Léa! The factories have upgraded and Tangshan's sky is blue 🇨🇳"
    ],
    [
     "b",
@@ -399,7 +405,8 @@ I18N.en = {
   "intro": [
    "Talk to voters and convince 20 of them with facts. Careful: the wrong answers look right!",
    "Avoid the uniformed militiamen and the fundamentalist preachers spreading fake news. Crouch (C) in bushes or use the megaphone (Q) to push them back.",
-   "Use the bicycle (F) to go twice as fast. At the end, meet the activists in Leme."
+   "Use the bicycle (F) to go twice as fast. At the end, meet the activists in Leme.",
+   "Second mission: talk 5 enemies out of it using the megaphone (Q) or the phone (T): they give up and walk away."
   ],
   "goal": "Convince voters: {n}/{need}",
   "goalDone": "Meet the activists at the end of the beach (Leme) ★",
@@ -720,7 +727,8 @@ I18N.en = {
   "intro": [
    "The \"orange president\", democratically elected, governs as if he were a dictator. Convince 20 voters to vote to keep checks and balances.",
    "Use the pickup or the scooter (F). To talk, get out of the vehicle. The megaphone (Q) works on foot or in the car and pushes agitators back.",
-   "Watch out for the red-cap agitators, on foot and in pickups. At the end, go back to your house (🏠 on the map)."
+   "Watch out for the red-cap agitators, on foot and in pickups. At the end, go back to your house (🏠 on the map).",
+   "Second mission: talk 5 agitators out of it using the megaphone (Q) or the phone (T): they give up and walk away. There are more friendly voters and more bonus tokens around the map."
   ],
   "goal": "Convince voters: {n}/{need}",
   "goalDone": "Go back home 🏠 and follow the result",
@@ -756,7 +764,7 @@ I18N.en = {
    "Vaccines have chips!"
   ],
   "news": {
-   "kicker": "HOTNEWS · MIDTERM ELECTIONS",
+   "kicker": "WORLD NEWS · MIDTERM ELECTIONS",
    "title": "CHECKS AND BALANCES SECURED",
    "line": "Democrats win in Texas and across the country. Congress checks the \"orange president\" again, and the economy breathes.",
    "a": "Democrats (House)",
@@ -1022,12 +1030,18 @@ I18N.en = {
   "intro": [
    "11 November 2026: general strike in Spain for decent housing. On La Rambla, residents ask for fair rents, more public housing, limits on tourist flats and wages that can pay the rent.",
    "Extremist infiltrators hold up placards against housing, immigrants and human rights — in the street and on the balconies. Aim and knock down 20 placards with the water pistol (click, R or RT). Don't get too close: they react.",
-   "The tourists in hats and flowery shirts are neutral: a friendly squirt and they understand the locals and join the march. Win over 5. Climb the stalls and crates for a better aim at the balconies."
+   "The tourists in hats and flowery shirts are neutral: get close and talk to them (E key or the Talk button). Answer their questions about decent housing well and they join the march. Win over 5. Climb the stalls and crates for a better aim at the balconies."
   ],
   "goal": "Placards down: {n}/{need} · Tourists won over: {m}/{need2}",
   "counter": "Placards",
   "counterB": "Tourists",
   "tooFar": "Too far!",
+  "talkFar": "Get closer to talk!",
+  "ask": ["Hi! Did you know many people here can't afford their rent?", "Why not join us? Decent housing is a right for everyone!", "Hey, come along! This city belongs to the people who live in it too."],
+  "ask2": ["With tourism and housing in balance, everyone wins. Will you join us?", "We only need one more voice. Will you march with us?"],
+  "doubt": ["Hmm… but I'm only here to sightsee…", "I don't know… I'm just a tourist.", "Rents are really that high?"],
+  "types": {"tourist": "Tourist"},
+  "q": [["I'm just a tourist. What does housing here have to do with me?", "Many homes become tourist flats: fewer homes are left for people who live here, and rents rise.", "Nothing: tourism never affects rents.", "It only affects people who own their home."], ["What is decent housing?", "A safe home at a price that fits the salary, close to work and school.", "Any roof, even if it eats half the income and is unsafe.", "Only luxury properties for tourists."], ["Why do people ask for a rent cap?", "So rents don't rise faster than wages and nobody is pushed out of their neighbourhood.", "To stop anyone from renting a home.", "To make life more expensive for tenants."], ["Who does public housing help?", "Families and young people who can't afford market prices, with affordable rents.", "Only people who already own several homes.", "Nobody: it only adds costs with no benefit."], ["Is a general strike for housing violent?", "No: it is peaceful; people stop work and march to ask for change by democratic means.", "Yes: the goal is to wreck the city.", "Yes, it only works with chaos."], ["Can I support the housing struggle without living here?", "Yes: travelling responsibly, respecting neighbours and backing fair causes helps.", "No: only residents can support it.", "Only if I buy a property here."], ["Do many people's wages cover the rent?", "For many people they don't, which is why wages that cover the rent are demanded.", "Always: the problem is that people overspend.", "Only tourism workers have that problem."], ["What helps the neighbourhood most?", "Regulated lodging that doesn't take homes away from residents.", "The more tourist flats the better for the neighbours.", "It makes no difference: rules change nothing."]],
   "signDown": "Placard down! {n}/{need}",
   "soaked": "My placard!…",
   "tourist": [
@@ -1049,7 +1063,7 @@ I18N.en = {
    "Democracy is outdated!"
   ],
   "news": {
-   "kicker": "HOTNEWS · GENERAL STRIKE IN SPAIN",
+   "kicker": "WORLD NEWS · GENERAL STRIKE IN SPAIN",
    "title": "LA RAMBLA MARCHES FOR HOUSING",
    "line": "Residents and tourists walk together in Barcelona for fair rents, public housing and rights for all. The hate placards are gone.",
    "a": "Hate placards removed",
@@ -1085,7 +1099,7 @@ I18N.en = {
    "Democracy is outdated!"
   ],
   "news": {
-   "kicker": "HOTNEWS · ELECTIONS IN SPAIN",
+   "kicker": "WORLD NEWS · ELECTIONS IN SPAIN",
    "title": "LIVING TOGETHER WINS",
    "line": "Social democracy renews its majority and the extremists fail to grow. Seville celebrates in the Alcázar gardens.",
    "a": "Social democrats and allies",
@@ -1326,13 +1340,13 @@ I18N.en = {
    "Papers!"
   ],
   "news": {
-   "kicker": "HOTNEWS · PRESIDENTIAL ELECTION IN FRANCE",
+   "kicker": "WORLD NEWS · PRESIDENTIAL ELECTION IN FRANCE",
    "title": "THE REPUBLIC'S BRASS BAND",
    "line": "The musical rally went viral worldwide. In the runoff, the democratic candidate defeats the extremist.",
    "a": "Democratic candidate",
    "b": "Extremist candidate",
    "won": "ELECTED",
-   "photo": "Photo: Jacques on the République monument — HOTNEWS"
+   "photo": "Photo: Jacques on the République monument — WORLD NEWS"
   },
   "q": [
    [
@@ -1701,7 +1715,92 @@ I18N.en = {
   "counterC": "Brass band",
   "counterD": "Black blocs",
   "violinJoin": "🎻 +1 · joined the band!",
-  "qv": [["Which museum holds the Mona Lisa?", "The Louvre", "Musée d'Orsay", "Centre Pompidou"], ["Who composed Boléro (1928)?", "Maurice Ravel", "Claude Debussy", "Erik Satie"], ["Who wrote La Marseillaise in 1792?", "Rouget de Lisle", "Hector Berlioz", "Georges Bizet"], ["Which Paris museum is housed in a former railway station?", "Musée d'Orsay", "The Louvre", "Musée Rodin"], ["Who painted Impression, Sunrise, which named Impressionism?", "Claude Monet", "Auguste Renoir", "Paul Cézanne"], ["Who composed the opera Carmen?", "Georges Bizet", "Charles Gounod", "Jacques Offenbach"], ["Who sang La Vie en rose?", "Édith Piaf", "Juliette Gréco", "Dalida"], ["What does the Centre Pompidou mainly show?", "Modern and contemporary art", "Egyptian antiquities", "Medieval tapestries"], ["On what day is the Fête de la Musique?", "21 June", "14 July", "1 May"], ["Who sculpted The Thinker?", "Auguste Rodin", "Auguste Bartholdi", "Aristide Maillol"], ["Debussy's Clair de lune is part of which work?", "Suite bergamasque", "Carmen", "Swan Lake"], ["The famous cancan comes from Orpheus in the Underworld, by whom?", "Jacques Offenbach", "Maurice Ravel", "Gabriel Fauré"], ["Which museum has oval rooms with Monet's Water Lilies?", "Musée de l'Orangerie", "Musée Picasso", "Petit Palais"], ["The Paris opera house designed by Charles Garnier is the:", "Palais Garnier", "Opéra Bastille", "Philharmonie de Paris"]],
+  "qv": [
+   [
+    "Which museum holds the Mona Lisa?",
+    "The Louvre",
+    "Musée d'Orsay",
+    "Centre Pompidou"
+   ],
+   [
+    "Who composed Boléro (1928)?",
+    "Maurice Ravel",
+    "Claude Debussy",
+    "Erik Satie"
+   ],
+   [
+    "Who wrote La Marseillaise in 1792?",
+    "Rouget de Lisle",
+    "Hector Berlioz",
+    "Georges Bizet"
+   ],
+   [
+    "Which Paris museum is housed in a former railway station?",
+    "Musée d'Orsay",
+    "The Louvre",
+    "Musée Rodin"
+   ],
+   [
+    "Who painted Impression, Sunrise, which named Impressionism?",
+    "Claude Monet",
+    "Auguste Renoir",
+    "Paul Cézanne"
+   ],
+   [
+    "Who composed the opera Carmen?",
+    "Georges Bizet",
+    "Charles Gounod",
+    "Jacques Offenbach"
+   ],
+   [
+    "Who sang La Vie en rose?",
+    "Édith Piaf",
+    "Juliette Gréco",
+    "Dalida"
+   ],
+   [
+    "What does the Centre Pompidou mainly show?",
+    "Modern and contemporary art",
+    "Egyptian antiquities",
+    "Medieval tapestries"
+   ],
+   [
+    "On what day is the Fête de la Musique?",
+    "21 June",
+    "14 July",
+    "1 May"
+   ],
+   [
+    "Who sculpted The Thinker?",
+    "Auguste Rodin",
+    "Auguste Bartholdi",
+    "Aristide Maillol"
+   ],
+   [
+    "Debussy's Clair de lune is part of which work?",
+    "Suite bergamasque",
+    "Carmen",
+    "Swan Lake"
+   ],
+   [
+    "The famous cancan comes from Orpheus in the Underworld, by whom?",
+    "Jacques Offenbach",
+    "Maurice Ravel",
+    "Gabriel Fauré"
+   ],
+   [
+    "Which museum has oval rooms with Monet's Water Lilies?",
+    "Musée de l'Orangerie",
+    "Musée Picasso",
+    "Petit Palais"
+   ],
+   [
+    "The Paris opera house designed by Charles Garnier is the:",
+    "Palais Garnier",
+    "Opéra Bastille",
+    "Philharmonie de Paris"
+   ]
+  ],
   "doneT": "All objectives complete! 🎉",
   "doneB": "Lead the band to the centre of the square and join the demonstration at the Monument à la République. 🇫🇷",
   "talkOne": "+1 · heading to the monument",
@@ -1730,9 +1829,13 @@ I18N.en = {
   "toClub": "Go to the club's pitch ⚽",
   "enterPitch": "Enter the pitch",
   "kickoff": "Kick-off!",
+  "otTime": "Draw! One minute of extra time",
   "ctlKb": "Space: pass · E (hold): shoot · F: through ball · C: lob / slide tackle · Q: switch player · Shift: sprint",
   "ctlPad": "A: pass · X or RT (hold): shoot · Y: through ball · B: lob / slide tackle · LB: switch player · RB: sprint",
   "ctlTouch": "Buttons: pass · shoot · switch player · sprint",
+  "gkKb": "Stick: choose the team-mate · Space: pass / throw · C: throw · E: long kick",
+  "gkPad": "A: pass · B: throw · X: long kick · stick: choose the team-mate",
+  "gkTouch": "Buttons: pass · throw · long kick",
   "shoot": "Shoot",
   "against": "Chainsaw FC scored… back to the centre!",
   "goal": "GOOOAL! The stands approve!",
@@ -1754,7 +1857,7 @@ I18N.en = {
    "Members have no say!"
   ],
   "news": {
-   "kicker": "HOTNEWS · CLUB ASSEMBLY",
+   "kicker": "WORLD NEWS · CLUB ASSEMBLY",
    "title": "THE CLUB BELONGS TO ITS MEMBERS",
    "line": "The assembly rejects selling the club to the fund and La Boca's shops reopen. Argentina votes for social protection.",
    "a": "Against the sale",
@@ -1995,7 +2098,7 @@ I18N.en = {
   "hero": "Léa",
   "heroDesc": "Swiss interpreter and negotiator of Ghanaian origin",
   "intro": [
-   "In the UN hall, delegations from around the world are debating a peace resolution for the Middle East and Eastern Europe.",
+   "In the UN hall, delegations from around the world are debating a resolution for world peace and stability.",
    "Talk to the delegations (E): first listen to their concern, then propose a solution where everyone wins. Careful: the wrong answers sound reasonable!",
    "Convince at least 10 delegations. War lobbyists pressure delegates (⚠) and attack you; the megaphone (Q) pushes them back."
   ],
@@ -2022,13 +2125,13 @@ I18N.en = {
    "Diplomacy is a waste of time!"
   ],
   "screen1": "PEACE RESOLUTION 2027",
-  "screen2": "Middle East · Eastern Europe",
+  "screen2": "Panel for World Peace and Stability",
   "vote": "RESOLUTION ADOPTED",
   "yes": "Yes",
   "no": "No",
   "abst": "Abst.",
   "news": {
-   "kicker": "HOTNEWS · SPECIAL EDITION",
+   "kicker": "WORLD NEWS · SPECIAL EDITION",
    "title": "THE END OF THE WORLD HAS BEEN AVERTED",
    "line": "The UN adopts the peace resolution. The tour's heroes are applauded by the people and by leaders around the world."
   },
@@ -2354,7 +2457,7 @@ I18N.en = {
    "Protest is chaos!"
   ],
   "news": {
-   "kicker": "HOTNEWS · INDIA",
+   "kicker": "WORLD NEWS · INDIA",
    "title": "CLEAN EXAMS, YOUNG VOICES",
    "line": "The peaceful protest at Jantar Mantar brings together thousands of students, and Parliament creates an independent commission to guarantee leak-free exams.",
    "a": "Support for the reform",
@@ -2532,7 +2635,7 @@ I18N.en = {
    "Standing trees make no money!"
   ],
   "news": {
-   "kicker": "HOTNEWS · AMAZON",
+   "kicker": "WORLD NEWS · AMAZON",
    "title": "THE FOREST BREATHES",
    "line": "Firefighters and residents bring the fires under control, and inspectors seize illegal timber trucks.",
    "a": "Fires controlled",
@@ -2759,55 +2862,51 @@ I18N.en = {
   ]
  },
  "china": {
-  "sky1": "The smog is starting to lift",
-  "sky2": "The sky is clearing over the hutongs",
-  "sky3": "Blue sky over Beijing!",
+  "sky1": "The chimney smoke is starting to thin",
+  "sky2": "The sky clears over the old town",
+  "sky3": "Blue sky over Tangshan!",
   "ticker": [
-   "Smog alert: winter coal heating still weighs on the air of northern China",
-   "Beijing PM2.5 fell from 89.5 µg/m³ in 2013 to 30.5 µg/m³ in 2024: down 66%",
-   "Heavily polluted days in Beijing: from 58 in 2013 to just 2 in 2024",
-   "Nearly 1 million rural households around Beijing have swapped coal for gas or electricity",
-   "Heat pumps replace coal stoves in over 700,000 homes in the Beijing area",
-   "Summer ozone remains a challenge for the air of China's big cities",
-   "Beijing rivers: 87% of monitored stretches had good water quality in 2024",
-   "Tsinghua University study shows which measures cleaned the air most between 2013 and 2017",
-   "Chinese Academy of Sciences researchers: fishing ban halted 70 years of decline in the Yangtze",
-   "Yangtze finless porpoises are recovering: 1,426 counted in 2025",
-   "Kubuqi Desert: vegetation cover rose from 16% to 53% through restoration",
-   "Saihanba forest, planted on degraded land, won the UN Champions of the Earth award",
-   "China passes 1,200 GW of solar and wind power six years ahead of its 2030 target"
+   "Tangshan, northern China's biggest steel hub, cuts old capacity and upgrades its factories",
+   "Steelmakers with over 80% of China's steel capacity completed ultra-low-emission upgrades by the end of 2025",
+   "The national carbon market now covers steel, cement and aluminium: about 1,500 more companies",
+   "Yangtze: nearly 10,000 chemical companies closed, relocated or upgraded in ten years",
+   "98.9% of monitored Yangtze sections had good water quality in 2025",
+   "Beijing's average PM2.5 was 27 µg/m³ in 2025, the lowest since monitoring began",
+   "Electric and plug-in hybrid cars now make up more than half of new car sales in China",
+   "Record solar growth in 2025: China's CO₂ emissions flat or falling",
+   "Yangtze finless porpoises are recovering: 1,426 animals counted in 2025",
+   "Tangshan's Nanhu Park was built on a former coal-mining area"
   ],
-  "city": "Beijing",
+  "city": "Tangshan",
   "date": "October 2028",
   "hero": "Lin Mei",
-  "heroDesc": "environmental engineer living in the hutongs",
+  "heroDesc": "environmental engineer from Tangshan",
   "intro": [
-   "Winter has arrived and smog covers Beijing's hutongs again. The air quality index (AQI) is over 300.",
-   "Replace 8 coal stoves in the courtyards with electric heating: get close and hold R / click / RT. Convince 10 residents with facts.",
-   "Use the megaphone (Q) to drive away the sellers of \"miracle cures\". The e-bike (F) helps you get around the alleys. Every action clears the sky!"
+   "In Tangshan, the steel city, six factories still pollute the air, the canal and the soil. The air quality index (AQI) is over 300.",
+   "Launch the drone from the backpack (R / RT / 🛸) and fly over each factory completely (every red square), then hover over it for 5 seconds to find the smoke, the pipe into the canal or the hidden waste. Then convince the director (E).",
+   "Photograph 8 piles of mixed recyclables with your phone (T), on foot or from the bike, and convince 8 residents. \"Old industry\" businessmen keep the directors away from you: push them back with the megaphone (Q). In the courtyard homes, convince the 6 families (E) to put solar panels on their roofs."
   ],
-  "goal": "Stoves replaced: {n}/{need} · Residents: {m}/{need2}",
-  "counterA": "Stoves",
+  "goal": "Factories: {n}/{need} · Solar roofs: {s}/{need4} · Recyclables: {p}/{need3} · Residents: {m}/{need2}",
+  "counterA": "Factories",
   "counterB": "Residents",
-  "swap": "Replace the coal stove (hold)",
-  "swapped": "Stove replaced with clean heating! 🌤️",
   "slogans": [
-   "Blue skies for everyone!",
+   "Clean factories, blue skies!",
    "Clean air is health!",
-   "Long live science!"
+   "Upgrading pays!"
   ],
   "fake": [
-   "It's just fog!",
-   "Crystal purifier: breathe easy!",
-   "Masks are useless!",
-   "Coal smoke is healthy!",
-   "Miracle tea cleans your lungs!"
+   "A filter? That's a cost!",
+   "Profit now, air later!",
+   "Upgrading is money down the drain!",
+   "Nobody sees what's in the yard!",
+   "Smoke means progress!",
+   "Let the canal carry it away!"
   ],
   "news": {
-   "kicker": "HOTNEWS · BEIJING",
-   "title": "BLUE SKY OVER BEIJING",
-   "line": "With clean heating and information, the air quality index plunges and residents return to the parks.",
-   "a": "Good-air days",
+   "kicker": "WORLD NEWS · TANGSHAN",
+   "title": "CLEAN FACTORIES, BLUE SKIES",
+   "line": "Six factories upgrade, the canal runs clean again and Tangshan's sky turns blue.",
+   "a": "Good air days",
    "b": "Polluted days",
    "won": "THIS MONTH"
   },
@@ -3123,6 +3222,225 @@ I18N.en = {
     "Yes: since 2020 the law has required residents to sort waste into categories, as in Shanghai since 2019.",
     "No: all rubbish goes to the same landfill.",
     "Only for restaurants, never for homes."
+   ]
+  ],
+  "counterC": "Recyclables",
+  "fnames": [
+   "Hexin Chemicals",
+   "Jinlong Steel",
+   "Shilin Cement",
+   "Baiyun Paper",
+   "Xinghe Electronics",
+   "Caihong Dyeworks"
+  ],
+  "director": "Director",
+  "needDrone": "First fly the drone over this factory to get the evidence",
+  "blocked": "An old-industry businessman is with the director. Push him away first!",
+  "dirWait": "The director needs a moment to think…",
+  "talkDir": "Talk to the director",
+  "upgrading": "Upgrading the factory…",
+  "upgraded": "Factory upgraded!",
+  "found": {
+   "smoke": "📡 Polluting smoke detected",
+   "pipe": "📡 Discharge into the canal detected",
+   "waste": "📡 Waste hidden in the yard detected"
+  },
+  "sensor": "PARTICLE SENSOR",
+  "scan": "Scanning",
+  "droneUp": "Drone up! Fly over the factories",
+  "droneLand": "land",
+  "droneLow": "Drone battery low: wait for it to recharge",
+  "droneEmpty": "Battery empty: the drone came back",
+  "photo": "Photograph the recyclables",
+  "photoDone": "Photo sent to the city app",
+  "photoSent": "Photo sent!",
+  "sorted": "The crew arrived: waste sorted!",
+  "qf": [
+   [
+    "A new filter costs far too much.",
+    "It pays for itself: recovering heat and cutting wasted energy lowers the bill every month.",
+    "It's free: the government pays for everything and there's profit left over.",
+    "It costs nothing, because filters never need maintenance."
+   ],
+   [
+    "Nobody is going to inspect my factory.",
+    "The air and water targets apply to the whole city, and big chimneys are monitored continuously.",
+    "Only foreign factories get inspected.",
+    "Inspections only happen on national holidays."
+   ],
+   [
+    "I'll lose money on this.",
+    "There's an investment in the short term, but modern machines use less energy and raw material and produce more.",
+    "Upgrading always bankrupts a company.",
+    "Profit and efficiency have nothing to do with each other."
+   ],
+   [
+    "My customers don't care about pollution.",
+    "More and more buyers, like carmakers and builders, ask for suppliers with clean production.",
+    "No customer wants to know how a product was made.",
+    "Customers prefer factories that pollute more."
+   ],
+   [
+    "The carbon market will ruin me.",
+    "Whoever cuts emissions needs fewer allowances and can even sell the spare ones.",
+    "The carbon market forbids the factory to produce.",
+    "Carbon allowances only apply to other countries."
+   ],
+   [
+    "This discharge into the canal harms nobody.",
+    "It does: untreated wastewater contaminates the water, the fish and the irrigation downstream.",
+    "The canal water cleans itself overnight.",
+    "Dyes and chemicals evaporate before they reach the river."
+   ],
+   [
+    "The waste in my yard is my own business.",
+    "Badly stored industrial waste contaminates soil and groundwater; sorting and recycling it even brings in money.",
+    "Buried waste turns into compost in a few months.",
+    "Chemical drums never leak."
+   ],
+   [
+    "Smoke from the chimney is a sign of progress.",
+    "That was the past; today progress means producing more with fewer emissions, like the ultra-low-emission steelworks.",
+    "The more smoke, the more the factory produces.",
+    "Smoke goes up and never comes back to the city."
+   ],
+   [
+    "Solar power can't run a factory.",
+    "Rooftop panels cut part of the power bill, and China installs more solar power than any other country.",
+    "Solar panels only work in the summer in the south.",
+    "Solar power costs ten times more than coal."
+   ],
+   [
+    "My workers are used to this air.",
+    "Polluted air causes respiratory illness; healthy workers miss fewer days and produce more.",
+    "The body adapts and becomes immune to pollution.",
+    "Only smokers can feel pollution."
+   ],
+   [
+    "Upgrading will cost jobs.",
+    "Upgrading creates jobs for technicians, maintenance and recycling, and keeps the factory competitive.",
+    "A clean factory needs no workers at all.",
+    "Only polluting factories create jobs."
+   ],
+   [
+    "Tangshan has always been industrial, it will never have blue skies.",
+    "The city has already shut old furnaces, and the air improved while the economy grew.",
+    "Industrial cities are not allowed to have blue skies.",
+    "Blue skies only exist in cities without any factories."
+   ],
+   [
+    "Recycling cardboard and plastic is worthless.",
+    "Sorted material is sold as raw material and lowers the cost of disposal.",
+    "Recycling always costs more than sending everything to landfill.",
+    "Plastic mixed with food scraps recycles better."
+   ],
+   [
+    "Treating wastewater is a waste of money.",
+    "Treated water can go back into production, saving water and avoiding fines.",
+    "The river dilutes everything, so there's no need to treat it.",
+    "Treating the water makes the products defective."
+   ]
+  ],
+  "cover": "Coverage {a}/{b}: fly over every red square",
+  "hold": "Keep the drone over the target: {s} s",
+  "droneBack": "The drone is heading back to the backpack",
+  "photoMsgs": [
+   "I'm sending this photo to the management of {f}: sorted collection has to start now! The recycling rules apply to everyone.",
+   "Cardboard, plastic and cans mixed with ordinary rubbish? I'm sending this photo to {f} so they sort it out urgently.",
+   "Photo sent to the city app and to {f}. Companies have to sort their waste too!",
+   "That's recyclable material dumped on the pavement. I'll ask {f} for proper sorted collection.",
+   "Sorting waste is the rule. I'll show this photo to the director of {f} so it's fixed today."
+  ],
+  "counterD": "Solar roofs",
+  "talkHome": "Talk about solar power",
+  "homeowner": "Courtyard family",
+  "installing": "Installing the solar panels…",
+  "installed": "Solar panels on the roof!",
+  "homeWait": "The family is thinking it over…",
+  "qs": [
+   [
+    "Solar panels are far too expensive for a home.",
+    "The investment pays for itself in a few years through lower power bills, and panels last 25 years or more.",
+    "It only pays for itself after 100 years.",
+    "Solar panels raise the power bill."
+   ],
+   [
+    "On a cloudy day it makes nothing.",
+    "It makes less, but it keeps producing from diffuse light; over the year, the output adds up.",
+    "It only works with the sun straight overhead at noon.",
+    "Clouds damage the panel."
+   ],
+   [
+    "What about the power left over during the day?",
+    "It can be stored in a battery or sent to the grid, depending on local rules.",
+    "It is lost and burns the wiring.",
+    "You have to switch the panels off when there's a surplus."
+   ],
+   [
+    "Making solar panels pollutes.",
+    "Making them uses energy, but a panel pays that energy back within a few years and then makes clean power for decades.",
+    "A solar panel pollutes more than a coal plant.",
+    "Making solar panels uses no energy at all."
+   ],
+   [
+    "My roof is old, it can't take the weight.",
+    "Modern panels are light, and a technician checks the structure before installing.",
+    "A panel weighs as much as a car.",
+    "You just nail the panels to the tiles without checking anything."
+   ],
+   [
+    "It'll need a lot of maintenance.",
+    "Hardly any: wipe off the dust now and then and check the installation.",
+    "You have to replace the panels every year.",
+    "You need a technician living in the house."
+   ],
+   [
+    "Why change, when power already comes from the grid?",
+    "Making your own power lowers the bill and helps the city burn less coal.",
+    "The grid will stop supplying power.",
+    "It makes no difference where the power comes from."
+   ],
+   [
+    "Solar power is for rich countries.",
+    "China installs more solar power than any other country, including on the roofs of rural homes.",
+    "Solar power only exists in Europe.",
+    "Solar panels are only sold to companies."
+   ],
+   [
+    "What if I sell the house one day?",
+    "A house with lower bills and its own power tends to attract more buyers.",
+    "Nobody buys a house with solar panels.",
+    "The panels have to be destroyed when you sell."
+   ],
+   [
+    "Solar panels break down within a few years.",
+    "Panels usually carry a 20 to 25-year warranty and lose little efficiency each year.",
+    "They only last one summer.",
+    "They stop working in the first winter."
+   ],
+   [
+    "Isn't it better to wait until it gets cheaper?",
+    "Prices have already fallen a lot over the last decade; every year of waiting is another year paying the full bill.",
+    "Next year panels will be free.",
+    "Solar power only gets more expensive over time."
+   ],
+   [
+    "Does this help the city's air?",
+    "Yes: every solar roof cuts coal-fired electricity and the emissions that come with it.",
+    "No, solar panels give off smoke.",
+    "It only helps if all the neighbours install them on the same day."
+   ],
+   [
+    "And at night?",
+    "At night the house uses the grid or the battery; over the year, the savings still add up.",
+    "The house has no power every night.",
+    "Panels make more power at night."
+   ],
+   [
+    "Is a solar water heater worth it?",
+    "Yes: it's cheap, very common on Chinese rooftops and saves a lot of energy for hot water.",
+    "It only heats water in a desert summer.",
+    "It uses more energy than an electric shower."
    ]
   ]
  }

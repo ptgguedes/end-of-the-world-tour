@@ -203,7 +203,47 @@ const PROP = (() => {
     return d;
   }
 
+
+  // ---- modelled dogs (Tripo meshes, ~7k triangles): skinned at load time on a simple rig (body, neck/head, tail x2, four legs with knee) so they walk, nod, sniff and wag
+  const DOGRIG = {1:{ymax:0.766, fz:0.267, bz:-0.271, fx:0.123, bx:0.128, belly:0.212, tailY:0.581, headY:0.61}, 2:{ymax:0.853, fz:0.252, bz:-0.369, fx:0.139, bx:0.126, belly:0.256, tailY:0.45, headY:0.682}, 3:{ymax:0.857, fz:0.225, bz:-0.225, fx:0.088, bx:0.114, belly:0.248, tailY:0.533, headY:0.704}};
+  const DOGGEO = {}, sstep = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  function dogSkin(n, geo) {   // vertex weights from position: legs by distance to the leg axis and height, head/neck by z and height, tail by z
+    if (DOGGEO[n]) return DOGGEO[n]; const R = DOGRIG[n], P = geo.attributes.position, N = P.count, si = new Float32Array(N * 4), sw = new Float32Array(N * 4), hipY = R.belly + 0.05, kneeY = hipY * 0.5;
+    const legs = [[R.fz, R.fx, 1], [R.fz, R.fx, -1], [R.bz, R.bx, 1], [R.bz, R.bx, -1]];   // bones: 0 root, 1 head, 2 tail, 3 tail tip, 4.. hip/knee per leg (FL, FR, BL, BR)
+    for (let i = 0; i < N; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), inf = [];
+      let wL = 0, li = -1; legs.forEach(([lz, lx, sg], k) => { if (Math.sign(x || 1) !== sg || (z > (R.fz + R.bz) / 2) !== (k < 2)) return; const d = Math.hypot(x - sg * lx, z - lz), w = sstep((hipY - y) / 0.09) * sstep((0.19 - d) / 0.07); if (w > wL) { wL = w; li = k; } });
+      const wh = sstep((z - 0.19) / 0.1) * sstep((y - 0.5 * R.ymax) / 0.1) * (1 - wL), wt = sstep((-z - 0.37) / 0.07) * sstep((y - R.belly) / 0.08) * (1 - wL), wt2 = sstep((-z - 0.45) / 0.04);
+      if (li >= 0 && wL > 0) { const wk = sstep((kneeY + 0.03 - y) / 0.07); inf.push([4 + li * 2, wL * (1 - wk)], [5 + li * 2, wL * wk]); }
+      if (wh > 0) inf.push([1, wh]); if (wt > 0) inf.push([2, wt * (1 - wt2)], [3, wt * wt2]);
+      const sum = inf.reduce((a, q) => a + q[1], 0); if (sum < 1) inf.push([0, 1 - sum]); inf.sort((a, b) => b[1] - a[1]); const top = inf.slice(0, 4), tot = top.reduce((a, q) => a + q[1], 0) || 1;
+      for (let j = 0; j < 4; j++) { si[i * 4 + j] = top[j] ? top[j][0] : 0; sw[i * 4 + j] = top[j] ? top[j][1] / tot : 0; } }
+    const g = geo.clone(); if (!g.attributes.normal) g.computeVertexNormals(); g.setAttribute('skinIndex', new THREE.Float32BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return (DOGGEO[n] = g);
+  }
+  function dogGLB(n = 1, size = 0.7) {
+    const R = DOGRIG[n], g = new THREE.Group(), d = {g, t:Math.random() * 10, ph:Math.random() * 6, sniff:0, look:0, collar:new THREE.Vector3(), bones:null};
+    d.anim = (dt, spd) => { const B = d.bones; if (!B) return; d.t += dt; const mv = Math.min(1, spd / 1.3), trot = Math.max(0, Math.min(1, (spd - 1.6) / 1.4));
+      d.ph += dt * (spd > 0.05 ? 3.2 + spd * 3.4 : 0); const a = 0.42 * mv + 0.16 * trot;
+      B.legs.forEach((l, k) => { const p = d.ph + ((k === 0 || k === 3) ? 0 : Math.PI), sw = Math.sin(p), lift = Math.max(0, Math.cos(p)), front = k < 2;
+        l.hip.rotation.x += ((front ? sw * a : sw * a * 0.9) * mv - l.hip.rotation.x) * Math.min(1, dt * 14);
+        l.knee.rotation.x += ((front ? lift * 0.8 : lift * 0.55) * mv - l.knee.rotation.x) * Math.min(1, dt * 14); });
+      B.root.position.y = Math.abs(Math.cos(d.ph)) * 0.012 * mv / size * 0.7; B.root.rotation.x = Math.sin(d.ph * 2) * 0.03 * mv; B.root.rotation.z = Math.sin(d.ph) * 0.035 * mv;
+      if (Math.random() < dt * 0.25) d.sniff = d.sniff > 0 ? 0 : 1; if (Math.random() < dt * 0.4) d.look = (Math.random() - 0.5) * 1.1;
+      const sn = d.sniff * (1 - trot) * (mv > 0.8 ? 0.3 : 1), want = sn * 0.45 + Math.sin(d.ph * 2) * 0.04 * mv - 0.05;
+      B.head.rotation.x += (want - B.head.rotation.x) * Math.min(1, dt * 4); B.head.rotation.y += ((mv > 0.5 ? 0 : d.look) - B.head.rotation.y) * Math.min(1, dt * 3);
+      const wag = Math.sin(d.t * (6 + mv * 8)) * (0.4 + 0.25 * (1 - sn)); B.tail.rotation.y = wag * 0.6; B.tail2.rotation.y = wag * 0.5; B.tail.rotation.x = -0.1 + Math.sin(d.t * 2) * 0.05;
+      g.updateMatrixWorld(true); d.collar.set(0, R.headY * 0.78 * size, 0.2 * size).applyMatrix4(g.matrixWorld); };
+    accLoad('models/dog' + n + '.glb', sc => { let src = null; sc.traverse(o => { if (o.isMesh && !src) src = o; }); if (!src) return;
+      const geo = dogSkin(n, src.geometry), mat = new THREE.MeshToonMaterial({map:src.material.map, gradientMap:src.material.gradientMap, skinning:true, toneMapped:false});
+      const mk = (name, x, y, z, parent) => { const b = new THREE.Bone(); b.name = name; b.userData.w = new THREE.Vector3(x, y, z); b.position.set(x, y, z).sub(parent ? parent.userData.w : new THREE.Vector3()); if (parent) parent.add(b); return b; };
+      const hipY = R.belly + 0.05, kneeY = hipY * 0.5, root = mk('root', 0, 0, 0), head = mk('head', 0, R.headY * 0.8, 0.17, root), tail = mk('tail', 0, R.tailY, -0.37, root), tail2 = mk('tail2', 0, R.tailY, -0.46, tail), legs = [];
+      for (const [lz, lx, sg] of [[R.fz, R.fx, 1], [R.fz, R.fx, -1], [R.bz, R.bx, 1], [R.bz, R.bx, -1]]) { const hip = mk('hip', sg * lx, hipY, lz, root), knee = mk('knee', sg * lx, kneeY, lz, hip); legs.push({hip, knee}); }
+      const bones = [root, head, tail, tail2]; legs.forEach(l => bones.push(l.hip, l.knee));
+      const sm = new THREE.SkinnedMesh(geo, mat); sm.add(root); sm.castShadow = true; sm.frustumCulled = false; sm.scale.setScalar(size); g.add(sm); g.updateMatrixWorld(true);
+      sm.bind(new THREE.Skeleton(bones)); d.bones = {root, head, tail, tail2, legs}; });
+    return d;
+  }
+
   const mats = {};
   const mat = (kind = 'paint') => mats[kind] || (mats[kind] = stdMat({color:0xffffff, vertexColors:true, roughness:kind === 'metal' ? 0.35 : 0.62, metalness:kind === 'metal' ? 0.45 : 0.05}));
-  return {hydrant, wheelieBin, acUnit, mailbox, pump, grill, patio, litter, dog, BREEDS, mat, B};
+  return {hydrant, wheelieBin, acUnit, mailbox, pump, grill, patio, litter, dog, dogGLB, BREEDS, mat, B};
 })();

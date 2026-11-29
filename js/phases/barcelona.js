@@ -6,12 +6,13 @@
    a praça com palmeiras e laranjeiras. Ao fundo: as torres da basílica de
    um lado, o porto, a praia da Barceloneta e o hotel em forma de vela.
    Missão: derrubar com a pistola d'água 20 cartazes dos infiltrados
-   (no chão e nas sacadas) e convencer 5 turistas com um esguicho amigável.
+   (no chão e nas sacadas) e convencer 5 turistas, conversando, a aderir à marcha pela moradia digna.
    ===================================================================== */
 (window.PHASES = window.PHASES || []).push((() => {
   const ZN = 96, ZS = -96, NEED = 20, NEED2 = 5;
   const P = {
-    id:'barcelona', flag:'es', music:'sevillanas', callMode:'chat', need:NEED, touch:['fire', 'sprint', 'mega', 'jump'], touchIcons:{fire:'squirt'}, touchLabels:{fire:'squirt'}, crosshair:true,
+    npcRegion:'bcn', // NPC models: this map's own cast first (npc_bcn_<kind>_<f|m>), then the shared cast
+    id:'barcelona', flag:'es', music:'sevillanas', callMode:'chat', need:NEED, touch:['talk', 'fire', 'sprint', 'mega', 'jump'], touchIcons:{fire:'squirt'}, touchLabels:{fire:'squirt'}, crosshair:true,
     sky:{top:0x2f86e0, bot:0xcfe6f8, fog:0xd8e8f4, sunPos:[-420, 300, -700], clouds:3, hemi:0.66, sun:2.4, sunColor:0xfff0d0, nightTop:0x0b0f2e, nightBot:0x3a2550},
     hero:{glb:'models/hero_barcelona.glb', female:true, skin:0xa8714a, eye:0x2a1a10, hair:0x161012, style:'curly', top:0xf2b632, longSleeve:true, legs:{tex:'denim', a:'#2d3f66'}, shoes:0xf4f4f4, extras:['megaphone']},
   };
@@ -24,10 +25,12 @@
   const FRIEND = ['LA VIVIENDA ES UN DERECHO', "L'HABITATGE ÉS UN DRET", 'BAJEMOS LOS ALQUILERES', 'CASAS PARA VIVIR', 'VAGA GENERAL 11-N', 'BARRIOS VIVOS', 'SALARIOS DIGNOS', 'DERECHOS HUMANOS'];
   const FOE = ['ALQUILERES SIN LÍMITE', 'NO AL ALQUILER SOCIAL', 'CIERREN LAS FRONTERAS', 'DERECHOS SOLO PARA ALGUNOS', 'MÁS PISOS TURÍSTICOS', 'FUERA VECINOS', 'NO A LA VIVIENDA PÚBLICA', 'ELLOS NO SON DE AQUÍ'];
   const signMat = {};
-  function signOn(c, text, foe, y = 2.55) { // placard on a pole, carried above the head
+  function signOn(c, text, foe, y = 0) { // placard on a pole, held up in the right fist (arm raised: c.signArm)
     const k = text + foe, m = signMat[k] || (signMat[k] = stdMat({map:textTex(text.length > 14 ? text.split(' ').reduce((a, w) => { if ((a[a.length - 1] + ' ' + w).length > 12 && a[a.length - 1]) a.push(w); else a[a.length - 1] = (a[a.length - 1] + ' ' + w).trim(); return a; }, ['']) : text, {w:256, h:160, bg:foe ? '#141414' : '#fffdf2', color:foe ? '#ff4030' : '#b8141e', size:34}), roughness:0.8, side:THREE.DoubleSide}));
-    const g = new THREE.Group(); mesh(CG.cyl, toon(0x9a7a4a), g, 0, -0.75, 0).scale.set(0.022, 1.5, 0.022);
-    const b = mesh(CG.box, m, g, 0, 0.32, 0); b.scale.set(1.15, 0.72, 0.03); g.position.set(0.28, y, 0.12); c.root.add(g); return g;
+    const g = new THREE.Group(); mesh(CG.cyl, toon(0x9a7a4a), g, 0, -0.45, 0).scale.set(0.024, 1.6, 0.024);   // pole: from just below the fist up past the board (the raised hand's -y points up)
+    const b = mesh(CG.box, m, g, 0, -0.95, 0); b.scale.set(1.0, 0.64, 0.03); g.userData.y0 = 0;
+    const hand = c.wrists && c.wrists[1]; if (!hand) { g.position.set(0.28, 2.55, 0.12); c.root.add(g); return g; }
+    hand.add(g); if (c.glbNpc && c.glb) adoptProp(c, g, 1); c.signArm = true; return g;
   }
 
   // ------------------------------------------------------------------ textures
@@ -216,8 +219,8 @@
 
   // ------------------------------------------------------------------ people
   const LANE = () => pick([rand(-1.1, 1.1), rand(-1.1, 1.1), rand(8, 11), rand(-11, -8)]); // free corridors: the middle of the promenade and the two side lanes
-  const TOUR = () => ({female:Math.random() < 0.5, skin:pick([0xf3d3b8, 0xe9c09c, 0xf0c8a8]), hair:pick([0xd9b26a, 0x8a5a2a, 0xc8c8c8]), style:'short', top:{tex:'plaid', a:pick(['#ff5a8a', '#2ad0c0', '#ffb020', '#7a5aff']), b:'#ffffff', c:pick(['#2a8a4a', '#ff7a10'])}, legs:pick([0xe8dcc0, 0xd8c8a0]), hat:'cowboy', hatColor:0xe8d8a8, shoes:0xc8a060, extras:['phone']});
-  const FOEC = () => ({skin:pick(SKINS), hair:0x111111, style:'buzz', top:pick([0x1b1b1b, 0x2b2b33, 0x3a2a2a]), longSleeve:true, legs:0x2b2b33, extras:['shades'], angry:true, shoes:'boots', bootColor:0x111111});
+  const TOUR = () => ({npc:'npc_bcn_tourist', female:Math.random() < 0.5, skin:pick([0xf3d3b8, 0xe9c09c, 0xf0c8a8]), hair:pick([0xd9b26a, 0x8a5a2a, 0xc8c8c8]), style:'short', top:{tex:'plaid', a:pick(['#ff5a8a', '#2ad0c0', '#ffb020', '#7a5aff']), b:'#ffffff', c:pick(['#2a8a4a', '#ff7a10'])}, legs:pick([0xe8dcc0, 0xd8c8a0]), hat:'cowboy', hatColor:0xe8d8a8, shoes:0xc8a060, extras:['phone']});
+  const FOEC = () => ({npc:'enemy_bcn_extremist', skin:pick(SKINS), hair:0x111111, style:'buzz', top:pick([0x1b1b1b, 0x2b2b33, 0x3a2a2a]), longSleeve:true, legs:0x2b2b33, extras:['shades'], angry:true, shoes:'boots', bootColor:0x111111});
   function addTarget(owner, kind, text) { const t = {kind, owner, alive:true, pos:new THREE.Vector3(), g:kind === 'sign' ? signOn(owner.c, text, true) : null}; targets.push(t); owner.target = t; return t; }
   P.build = () => {
     targets = []; hits = 0; joined = 0; shotCD = 0; jets = []; crowd = []; tourists = []; done = false;
@@ -235,9 +238,9 @@
     // infiltrators in the street
     const PATHS = [[[-9.5, 80], [-9.5, 52]], [[9.5, 66], [9.5, 34]], [[0, 40], [0, 12]], [[-17, 10], [-17, 0], [-13.5, 5]], [[9.5, 8], [9.5, -4]], [[0, -8], [0, -30]], [[20, -34], [40, -40], [24, -50]], [[-9.5, -30], [-9.5, -62]], [[0, -44], [0, -70]], [[9.5, -66], [9.5, -90]], [[-9, -84], [9, -88]], [[0, 56], [0, 74]], [[42, -48], [24, -40]]];
     E.enemyPaths(PATHS).forEach((path, i) => { const e = E.addEnemy(makeChar(FOEC()), path, {lines:'barcelona.fake', patrol:1.5, chase:3.8, rangeMul:0.8}); addTarget(e, 'sign', FOE[(i + 3) % FOE.length]); });
-    // tourists strolling (neutral): a friendly squirt and a word, and they join the march
-    for (let i = 0; i < 8; i++) { const c = makeChar(TOUR()); scene.add(c.root); const t = {c, pos:new THREE.Vector3(LANE(), 0, ZN - 20 - i * 21), h:rand(0, 6), goal:null, wait:rand(0, 3), joined:false, el:E.label('')}; t.el.style.display = 'none'; tourists.push(t); addTarget(t, 'tourist'); }
-    for (let i = 0; i < 10; i++) { const s = new THREE.Mesh(CG.sph, stdMat({color:0x6ac8ff, transparent:true, opacity:0.8, roughness:0.1})); s.visible = false; scene.add(s); jets.push(s); }
+    // tourists strolling (neutral): a friendly chat about decent housing, and they join the march
+    for (let i = 0; i < 8; i++) { const v = E.addVoter(makeChar(TOUR()), LANE(), ZN - 20 - i * 21, {type:'tourist'}); v.wander = true; v.home = v.pos.clone(); v.noFlag = true; v.joined = false; tourists.push(v); } // neutral tourists: talk to them (E / talk button) and answer well to win them over
+    WJ = null;
     E.setHero(P.hero, 0, 82, Math.PI); E.player.mode = 'hold';
   };
   const eye = () => tmpV2.set(E.player.pos.x, E.player.pos.y + 1.5, E.player.pos.z);
@@ -245,12 +248,69 @@
   function hit(t) {
     if (!t.alive) return; const o = t.owner;
     burst(E.confetti, t.pos.x, t.pos.y, t.pos.z, 40, 4, [new THREE.Color(0x6ac8ff), new THREE.Color(0xffffff), new THREE.Color(0x9ae0ff)]); sfx(900, 0.12, 'sine', 0.05, 300);
-    if (t.kind === 'sign') { t.alive = false; t.fall = 0; hits++; toast('💦 ' + fmt(T('barcelona.signDown'), {n:Math.min(hits, NEED), need:NEED}), 1.4); jingle();
+    if (t.kind === 'sign') { t.alive = false; t.fall = 0; t.vy = 0; t.landed = false; if (t.g.parent !== scene) { t.home = t.g.parent; t.p0 = t.g.position.clone(); t.q0 = t.g.quaternion.clone(); scene.attach(t.g); } o.c.signArm = false; hits++; toast('💦 ' + fmt(T('barcelona.signDown'), {n:Math.min(hits, NEED), need:NEED}), 1.4); jingle();
       if (!o.balcony) { o.stun = 7; o.state = 'patrol'; o.bubbleShow = 2.4; o.el.innerHTML = '<div class="bubble">😟 ' + esc(T('barcelona.soaked')) + '</div>'; o.reT = 26; } else o.hideT = 1.2;
       crowd.forEach(c => { if (!c.foe && c.c.root.position.distanceTo(t.pos) < 16) c.hop = 1.4; }); }
-    else if (!o.joined) { o.joined = true; t.alive = false; joined++; signOn(o.c, pick(['TOURISTS ♥ NEIGHBOURS', 'HOMES, NOT HOTELS', 'VIVIENDA SÍ']), false); o.el.innerHTML = '<div class="bubble">💡 ' + esc(pick(T('barcelona.tourist'))) + '</div>'; o.bub = 3.2; jingle();
-      for (const e of E.enemies) if (!e.converted && e.pos.distanceTo(o.pos) < 9) { e.stun = Math.max(e.stun || 0, 4); e.state = 'patrol'; } } // the new ally stands up to the infiltrators nearby
     updHUD(); finish();
+  }
+  P.onConvert = (v) => { // the tourist is convinced: takes a placard and joins the march
+    v.joined = true; joined++; signOn(v.c, pick(['TOURISTS ♥ NEIGHBOURS', 'HOMES, NOT HOTELS', 'VIVIENDA SÍ']), false); v.mode = 'idle'; toast('💡 ' + pick(T('barcelona.tourist')), 2.6);
+    burst(E.confetti, v.pos.x, 1.6 + Hgt(v.pos.z), v.pos.z, 30, 3, [new THREE.Color(0xf2b632), new THREE.Color(0xffffff), new THREE.Color(0xe0453a)]);
+    for (const e of E.enemies) if (!e.converted && e.pos.distanceTo(v.pos) < 9) { e.stun = Math.max(e.stun || 0, 4); e.state = 'patrol'; } // the new ally stands up to the infiltrators nearby
+    updHUD(); finish();
+  };
+  P.qKey = 'barcelona.q';
+  P.question = (v) => { const q = T('barcelona.q')[v.data.qi]; return q ? {who:T('barcelona.types.tourist'), say:q[0], options:[q[1], q[2], q[3]], correct:0} : null; };
+  // ---- water pistol jet: a pressurised stream (scrolling streak cone) over a spray of droplets that arc, break into mist and splash where they land
+  let WJ = null;
+  function makeJet() {
+    const N = 520, pos = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N), tint = new Float32Array(N * 3), rot = new Float32Array(N);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1)); geo.setAttribute('aTint', new THREE.BufferAttribute(tint, 3)); geo.setAttribute('aRot', new THREE.BufferAttribute(rot, 1));
+    const puff = canvasTex(128, 128, (g, w, h) => { for (let i = 0; i < 26; i++) { const x = 64 + (Math.random() - 0.5) * 50, y = 64 + (Math.random() - 0.5) * 50, r = 14 + Math.random() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+      const im = g.getImageData(0, 0, w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - 64, y - 64) / 64, k = Math.max(0, 1 - d * d), i = (y * w + x) * 4; im.data[i + 3] = Math.min(255, im.data[i + 3] * k * 1.6); } g.putImageData(im, 0, 0); });
+    const mat = new THREE.ShaderMaterial({transparent:true, depthWrite:false, uniforms:{map:{value:puff}, uScale:{value:400}},
+      vertexShader:'attribute float aSize; attribute float aAlpha; attribute vec3 aTint; attribute float aRot; varying float vA; varying vec3 vT; varying float vR; uniform float uScale; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uScale / max(0.1, -mv.z); vA = aAlpha; vT = aTint; vR = aRot; }',
+      fragmentShader:'uniform sampler2D map; varying float vA; varying vec3 vT; varying float vR; void main(){ vec2 c = gl_PointCoord - 0.5; float s = sin(vR), co = cos(vR); c = vec2(c.x * co - c.y * s, c.x * s + c.y * co) + 0.5; vec4 t = texture2D(map, c); gl_FragColor = vec4(vT, t.a * vA); if (gl_FragColor.a < 0.004) discard; }'});
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+    const streak = canvasTex(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 70; i++) { const x = Math.random() * w, y = Math.random() * h, l = 18 + Math.random() * 60, gr = g.createLinearGradient(0, y, 0, y + l); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,' + (0.3 + Math.random() * 0.5) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x, y, 1 + Math.random() * 3, l); } });
+    streak.wrapS = streak.wrapT = THREE.RepeatWrapping;
+    const jg = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true); jg.translate(0, 0.5, 0); jg.rotateX(Math.PI / 2);
+    { const q = jg.attributes.position; for (let i = 0; i < q.count; i++) { const z = q.getZ(i), r = 0.02 + z * 0.05; q.setX(i, q.getX(i) * r); q.setY(i, q.getY(i) * r); } }
+    const jm = new THREE.MeshBasicMaterial({map:streak, color:0xbfe8ff, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, fog:false});
+    const jet = new THREE.Mesh(jg, jm); jet.frustumCulled = false; jet.renderOrder = 4; jet.visible = false; scene.add(jet);
+    const core = new THREE.Mesh(jg, new THREE.MeshBasicMaterial({map:streak, color:0xffffff, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false})); core.scale.set(0.4, 0.4, 1); jet.add(core);
+    return {N, pos, size, alpha, tint, rot, geo, mat, vel:new Float32Array(N * 3), age:new Float32Array(N).fill(9), life:new Float32Array(N).fill(1), s0:new Float32Array(N), s1:new Float32Array(N), a0:new Float32Array(N), kind:new Uint8Array(N), spin:new Float32Array(N), i:0, jet, core, fade:0, emit:0, nz:new THREE.Vector3(), tg:new THREE.Vector3()};
+  }
+  function jetP(S, x, y, z, vx, vy, vz, life, s0, s1, a0, w, kind) { const i = S.i = (S.i + 1) % S.N; S.pos[i * 3] = x; S.pos[i * 3 + 1] = y; S.pos[i * 3 + 2] = z; S.vel[i * 3] = vx; S.vel[i * 3 + 1] = vy; S.vel[i * 3 + 2] = vz;
+    S.age[i] = 0; S.life[i] = life; S.s0[i] = s0; S.s1[i] = s1; S.a0[i] = a0; S.tint[i * 3] = w * 0.86; S.tint[i * 3 + 1] = w * 0.95; S.tint[i * 3 + 2] = w; S.kind[i] = kind; S.rot[i] = Math.random() * 6.28; S.spin[i] = (Math.random() - 0.5) * 2; }
+  function jetSplash(S, x, y, z, n) { for (let i = 0; i < n; i++) { const a = rand(0, 6.28), sp = rand(1.2, 4); jetP(S, x, y, z, Math.cos(a) * sp, rand(1.5, 4.5), Math.sin(a) * sp, rand(0.35, 0.8), rand(0.04, 0.09), rand(0.05, 0.1), rand(0.7, 0.95), rand(0.9, 1), 1); }
+    for (let i = 0; i < 6; i++) jetP(S, x, y, z, rand(-0.6, 0.6), rand(0.4, 1.2), rand(-0.6, 0.6), rand(0.5, 0.9), rand(0.3, 0.45), rand(0.9, 1.4), rand(0.25, 0.4), 1, 2); }
+  const _wp = new THREE.Vector3(), FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
+  function nozzle(out) { // the water pistol's muzzle in world space (falls back to the hero's right hand while the tool is still being pulled out)
+    const c = E.player.c, tl = c.tools && c.tools.pistol;
+    if (tl && tl.visible) { tl.updateWorldMatrix(true, false); return tl.localToWorld(out.set(0, -0.07, 0.29)); }
+    const w = c.wrists && c.wrists[1]; if (w) { w.updateWorldMatrix(true, false); w.getWorldPosition(out); out.x += Math.sin(E.player.h) * 0.25; out.z += Math.cos(E.player.h) * 0.25; return out; }
+    return out.set(E.player.pos.x + Math.sin(E.player.h) * 0.6, E.player.pos.y + 1.1, E.player.pos.z + Math.cos(E.player.h) * 0.6);
+  }
+  function updJet(dt) {
+    const S = WJ; if (!S) return;
+    if (jets.from) nozzle(S.nz);
+    if (jets.from) { // the stream grows from the nozzle to the target while droplets are thrown along it
+      const k = Math.min(1, jets.T), L = S.nz.distanceTo(S.tg), dir = tmpV2.copy(S.tg).sub(S.nz).normalize(), v = Math.max(14, L / Math.max(0.16, jets.dur * 0.9)), up = 0.5 * 9 * (L / v) * 0.9 / v;
+      S.emit += dt * 330; while (S.emit > 1) { S.emit--; const sp = v * rand(0.92, 1.05), c = 0.035, o = Math.random() * L * k;
+        jetP(S, S.nz.x + dir.x * o, S.nz.y + dir.y * o, S.nz.z + dir.z * o, (dir.x + rand(-c, c)) * sp, (dir.y + up + rand(-c, c)) * sp, (dir.z + rand(-c, c)) * sp, Math.min(1.2, L / sp * rand(0.85, 1.3)), rand(0.035, 0.07), rand(0.08, 0.18), rand(0.55, 0.85), rand(0.9, 1), 0); }
+      S.fade = Math.min(1, S.fade + dt * 10); S.jet.position.copy(S.nz); S.jet.lookAt(S.tg); S.jet.scale.set(1, 1, Math.max(0.1, L * Math.min(1, k * 1.6))); S.jet.visible = true; }
+    else S.fade = Math.max(0, S.fade - dt * 7);
+    S.jet.material.opacity = 0.55 * S.fade; S.core.material.opacity = 0.9 * S.fade; S.jet.visible = S.fade > 0.01; S.jet.material.map.offset.y -= dt * 9; S.jet.material.map.offset.x += dt * 0.4;
+    for (let i = 0; i < S.N; i++) { const t = S.age[i]; if (t >= S.life[i]) { if (S.alpha[i] !== 0) { S.alpha[i] = 0; S.size[i] = 0; } continue; }
+      const nt = (S.age[i] = t + dt) / S.life[i], k = S.kind[i], j = i * 3, drag = k === 0 ? 0.25 : k === 1 ? 0.8 : 2;
+      S.vel[j] *= Math.exp(-drag * dt); S.vel[j + 2] *= Math.exp(-drag * dt); S.vel[j + 1] = S.vel[j + 1] * Math.exp(-drag * dt) + (k === 2 ? 0.5 : -9) * dt;
+      S.pos[j] += S.vel[j] * dt; S.pos[j + 1] += S.vel[j + 1] * dt; S.pos[j + 2] += S.vel[j + 2] * dt;
+      if (k !== 2 && S.pos[j + 1] < Hgt(S.pos[j + 2]) + 0.03) { S.life[i] = 0; S.alpha[i] = 0; S.size[i] = 0; continue; }
+      S.size[i] = S.s0[i] + (S.s1[i] - S.s0[i]) * Math.sqrt(Math.min(1, nt)); S.rot[i] += S.spin[i] * dt;
+      S.alpha[i] = S.a0[i] * Math.min(1, nt * 10) * (k === 0 ? (1 - nt * 0.5) : (1 - nt) * (1 - nt)); }
+    S.geo.attributes.position.needsUpdate = S.geo.attributes.aSize.needsUpdate = S.geo.attributes.aAlpha.needsUpdate = S.geo.attributes.aTint.needsUpdate = S.geo.attributes.aRot.needsUpdate = true;
+    S.mat.uniforms.uScale.value = renderer.domElement.height * 0.5 * camera.projectionMatrix.elements[5];
   }
   const ray = new THREE.Raycaster();
   const bodyV = new THREE.Vector3();
@@ -263,29 +323,23 @@
     const aimPt = tmpV.copy(d).multiplyScalar(o.distanceTo(from) + RNG()).add(o).clone(), dir = aimPt.sub(from).normalize();
     const to = best ? best.pos.clone() : from.clone().add(dir.multiplyScalar(RNG())); if (!best) to.y = Math.max(to.y - 1.5, H(to.z) + 0.1);
     p.h = Math.atan2(to.x - p.pos.x, to.z - p.pos.z);
+    const S = WJ || (WJ = makeJet()), dn = tmpV2.copy(to).sub(from).normalize(); nozzle(S.nz); S.tg.copy(to); jets.dur = clamp(from.distanceTo(to) / 48, 0.14, 0.5);
     jets.T = 0; jets.from = from; jets.to = to; jets.t = best; sfx(1400, 0.22, 'sawtooth', 0.025, 500); if (!best && far) toast(T('barcelona.tooFar'), 1.2);
   }
   P.click = (x, y) => shoot(isTouch ? x / innerWidth * 2 - 1 : 0, isTouch ? -(y / innerHeight * 2 - 1) : 0);
   P.action = (a) => { if (a !== 'fire') return false; shoot(0, 0); return true; };
-  P.question = () => null;
   P.update = (dt) => {
     if (shotCD > 0) shotCD -= dt;
     // water jet: droplets fly in an arc from the pistol to the target
-    if (jets.from) { jets.T += dt * 3.2; const k = Math.min(1, jets.T); jets.forEach((s, i) => { const u = Math.max(0, k - i * 0.05); s.visible = k < 1 && u > 0; s.position.lerpVectors(jets.from, jets.to, u); s.position.y += Math.sin(u * Math.PI) * 0.9; s.scale.setScalar(0.09 - i * 0.004); });
-      if (k >= 1) { if (jets.t) hit(jets.t); else burst(E.confetti, jets.to.x, jets.to.y, jets.to.z, 14, 2, [new THREE.Color(0x9ae0ff)]); jets.from = null; jets.forEach(s => s.visible = false); } }
+    if (jets.from) { jets.T += dt / (jets.dur || 0.3);
+      if (jets.T >= 1) { const S = WJ; if (S) jetSplash(S, jets.to.x, jets.to.y, jets.to.z, jets.t ? 46 : 26); if (jets.t) hit(jets.t); else burst(E.confetti, jets.to.x, jets.to.y, jets.to.z, 8, 2, [new THREE.Color(0x9ae0ff)]); jets.from = null; } }
+    updJet(dt);
     for (const t of targets) { const o = t.owner, r = o.c.root;
       if (t.kind === 'sign') { t.pos.set(r.position.x + Math.sin(r.rotation.y) * 0.12 + Math.cos(r.rotation.y) * 0.28, r.position.y + 2.9, r.position.z + Math.cos(r.rotation.y) * 0.12 - Math.sin(r.rotation.y) * 0.28);
-        if (!t.alive && t.g.visible) { t.fall += dt; t.g.rotation.z = Math.min(1.5, t.fall * 4); t.g.position.y = 2.55 - Math.min(1.6, t.fall * 2.4); if (t.fall > 1.1) t.g.visible = false; }
-        if (!t.alive && !o.balcony && !done) { o.reT -= dt; if (o.reT <= 0 && !o.converted) { t.alive = true; t.g.visible = true; t.g.rotation.z = 0; t.g.position.y = 2.55; } } // a street infiltrator finds a new placard after a while
+        if (!t.alive && t.g.parent === scene && !t.landed) { t.fall += dt; t.vy -= 14 * dt; t.g.position.y += t.vy * dt; t.g.quaternion.slerp(FLAT, Math.min(1, dt * 7)); const gy = Hgt(t.g.position.z) + 0.06; if (t.g.position.y <= gy) { t.g.position.y = gy; t.landed = true; t.g.quaternion.copy(FLAT); sfx(180, 0.08, 'square', 0.02, 90); } }   // the placard falls and lies on the pavement
+        if (!t.alive && !o.balcony && !done) { o.reT -= dt; if (o.reT <= 0 && !o.converted && t.home) { t.home.add(t.g); t.g.position.copy(t.p0); t.g.quaternion.copy(t.q0); t.g.visible = true; t.alive = true; o.c.signArm = true; } } // a street infiltrator picks up a new placard after a while
         if (o.balcony && o.hideT > 0) { o.hideT -= dt; if (o.hideT <= 0) r.visible = false; } }
       else t.pos.set(o.pos.x, 1.3 + Hgt(o.pos.z), o.pos.z); }
-    for (const t of tourists) { // stroll, stop to take pictures; once convinced they walk with the march
-      if (t.wait > 0) t.wait -= dt; else if (!t.goal) { t.goal = [Math.abs(t.pos.x) < 2 ? rand(-1.1, 1.1) : t.pos.x, clamp(t.pos.z + rand(-16, 16), ZS + 8, ZN - 8)]; t.gT = 0; }
-      let sp = 0; if (t.goal && t.wait <= 0) { const dx = t.goal[0] - t.pos.x, dz = t.goal[1] - t.pos.z, d = Math.hypot(dx, dz); if (d < 0.5) { t.goal = null; t.wait = rand(2, 6); } else { sp = t.joined ? 1.2 : 0.9; t.h = turnTo(t.h, Math.atan2(dx, dz) + (t.dodge || 0) * 0.9, dt * 4); const ox = t.pos.x, oz = t.pos.z; t.pos.x += Math.sin(t.h) * sp * dt; t.pos.z += Math.cos(t.h) * sp * dt;
-          const ah = {x:t.pos.x + Math.sin(t.h) * 1.2, y:0, z:t.pos.z + Math.cos(t.h) * 1.2}, ax = ah.x, az = ah.z; if (resolve(ah, 0.4)) { if (!t.dodge) t.dodge = ((ah.x - ax) * Math.cos(t.h) - (ah.z - az) * Math.sin(t.h)) >= 0 ? 1 : -1; t.dT = 0.8; } else if ((t.dT = (t.dT || 0) - dt) <= 0) t.dodge = 0;   // look ahead: turn round obstacles instead of walking into them
-          resolve(t.pos, 0.34); separate(t.pos, t, 0.6); if (Math.hypot(t.pos.x - ox, t.pos.z - oz) < sp * dt * 0.25) { t.stuck = (t.stuck || 0) + dt; if (t.stuck > 1.2) { t.goal = null; t.wait = 0.5; t.stuck = 0; } } else t.stuck = 0; t.gT += dt; if (t.gT > 22) { t.goal = null; t.wait = 1; } } }
-      t.c.root.position.set(t.pos.x, Hgt(t.pos.z), t.pos.z); t.c.root.rotation.y = t.h; animChar(t.c, dt, sp, sp ? 'walk' : t.joined ? 'cheer' : 'phone');
-      if (t.bub > 0) { t.bub -= dt; E.place(t.el, t.pos.x, 2.4 + Hgt(t.pos.z), t.pos.z); } else t.el.style.display = 'none'; }
     for (const e of E.enemies) if (e.reT > 0 && e.stun <= 0) e.reT -= 0;
   };
   // pedestrians never walk through solids: they look ahead along their path, sidestep round kiosks, trees, benches and statues, and keep apart from each other

@@ -5,11 +5,13 @@
 (window.PHASES = window.PHASES || []).push((() => {
   const ZMIN = -335, ZMAX = 28, MZ = -305, ZT = ZMIN - 62, ZF = ZMAX + 560; // ZT: the tunnel through Morro do Leme at the end of the avenue; ZF: how far the avenue goes on beyond the start
   const P = {
+    npcRegion:'rio', // NPC models: this map's own cast first (npc_rio_<kind>_<f|m>), then the shared cast
     id:'rio', flag:'br', music:'sambaEnredo', callMode:'video', need:20, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'bike'}, touchLabels:{use:'bike'},
     sky:{top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16},
     hero:{glb:'models/thiago.glb', cel:true, skin:0xde8a66, eye:0x3a1e12, hair:0x0a0606, hairImg:'textures/thiago_hair.png', style:'curly', top:{img:'textures/thiago_shirt.png'}, sleeve:{img:'textures/thiago_sleeve.png'}, collar:0x2f8a3c, cuff:0x2f8a3c, legs:{img:'textures/thiago_jeans.png'}, shoes:0xf4f4f2, extras:['backpack', 'megaphone'], female:false},
   };
-  let seaU, militants, crowd, posts, buildingMats, lampMat, endLights;
+  let seaU, militants, crowd, posts, buildingMats, lampMat, endLights, dissuaded = 0; const ND = 5;   // second mission: talk 5 enemies out of it with the megaphone or the phone
+  const rioDone = () => E.count >= P.need && dissuaded >= ND;
 
   function makeSea() {
     seaU = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
@@ -348,7 +350,16 @@
     // palms
     const trunkM = toon(0x8b6e4e, {roughness:0.95}), leafM = toon(0x3f8a3a, {roughness:0.8});
     const leafGeo = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.5, 0.25, 2.6, -0.4); s.quadraticCurveTo(0.6, -0.1, 0, 0); const g = new THREE.ShapeGeometry(s, 6); return g; })();
-    const palm = (x, z) => { const g = VEG.palm({h:rand(7.4, 9.2)}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; bake(g); E.circle(x, z, 0.4); }; // coconut palms: curved ringed trunk, arched fronds, coconuts
+    // each palm grows from a raised bed: a granite kerb, dark soil with sand, low ground cover (snake plants and grass tufts) round the trunk
+    const soilT = canvasTex(64, 64, (g) => { g.fillStyle = '#5a4232'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 160; i++) { g.fillStyle = pick(['#6a5038', '#4a3426', '#c8b48a', '#3a2a1e', '#7a6040']); g.fillRect(rand(0, 64), rand(0, 64), rand(1, 3), rand(1, 3)); } });
+    const bedM = {soil:stdMat({map:soilT, roughness:1}), kerb:toon(0xbfb8aa, {roughness:0.75}), cap:toon(0xd6d0c4, {roughness:0.6}), g:[toon(0x3d7232, {roughness:0.85}), toon(0x4f8a3a, {roughness:0.85}), toon(0x6a9a40, {roughness:0.85})], grass:toon(0x5a8e3a, {roughness:0.9})};
+    const palmBed = (g) => { const b = new THREE.Group(); b.rotation.y = -g.rotation.y; g.add(b); const S = 1.9, W = 0.16;
+      mesh(CG.box, bedM.soil, b, 0, 0.07, 0).scale.set(S - 2 * W, 0.1, S - 2 * W);
+      for (const [px, pz, w, d] of [[0, (S - W) / 2, S, W], [0, -(S - W) / 2, S, W], [(S - W) / 2, 0, W, S - 2 * W], [-(S - W) / 2, 0, W, S - 2 * W]]) { mesh(CG.box, bedM.kerb, b, px, 0.08, pz).scale.set(w, 0.16, d); mesh(CG.box, bedM.cap, b, px, 0.17, pz).scale.set(w + 0.02, 0.025, d + 0.02); }
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + rand(-0.3, 0.3), r = rand(0.5, 0.62); const m = mesh(CG.blob, pick(bedM.g), b, Math.cos(a) * r, 0.14, Math.sin(a) * r); m.scale.set(rand(0.2, 0.28), rand(0.13, 0.2), rand(0.2, 0.28)); }
+      for (let i = 0; i < 7; i++) { const a = rand(0, 6.283), r = rand(0.3, 0.7), cl = new THREE.Group(); cl.position.set(Math.cos(a) * r, 0.12, Math.sin(a) * r); b.add(cl);
+        for (let k = 0; k < 5; k++) { const l = mesh(CG.cone, bedM.grass, cl, 0, 0.1, 0); l.scale.set(0.025, 0.22, 0.025); l.rotation.set(Math.cos(k * 1.3) * 0.5, 0, Math.sin(k * 1.3) * 0.5); } } };
+    const palm = (x, z) => { const g = VEG.palm({h:rand(7.4, 9.2)}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; palmBed(g); bake(g); E.circle(x, z, 0.95); }; // coconut palms: curved ringed trunk, arched fronds, coconuts
     for (let z = ZF - 6; z > ZT + 6; z -= 11) palm(-0.6, z + Math.random() * 2);
     for (let z = ZF - 11; z > ZT + 10; z -= 22) palm(-24.8, z);
     lampMat = stdMat({color:0xfff4c8, emissive:0xffd27a, emissiveIntensity:0});
@@ -409,7 +420,7 @@
     flushBake();
   }
 
-  P.build = () => { MT = null;
+  P.build = () => { MT = null; dissuaded = 0;
     militants = []; crowd = []; posts = []; endLights = [];
     world();
     E.bounds = [-27.4, 39, ZMIN + 8, ZMAX];
@@ -424,11 +435,11 @@
     const camo = {tex:'camo', a:'#4b5a35', b:'#2f3a22', c:'#6b6b45'};
     const MIL = E.enemyPaths([[[-5, -18], [-5, -48]], [[10, -60], [26, -60], [26, -88], [10, -88]], [[-8, -100], [24, -100]], [[0, -128], [0, -158], [16, -158]], [[18, -170], [32, -198], [8, -204]], [[-7, -215], [-7, -245], [12, -245]], [[-18, -30], [-18, -140]], [[20, -262], [-4, -276], [20, -290]]]);
     MIL.forEach((path, i) => {
-      const c = makeChar({skin:pick(SKINS), top:camo, legs:camo, longSleeve:true, hat:i % 3 ? 'beret' : 'military', hatColor:0x2f3a22, extras:['shades', 'armband', i % 2 ? 'baton' : 'pistol'], shoes:'boots', bootColor:0x111111, angry:true, style:'buzz', hair:0x111111});
+      const c = makeChar({npc:'enemy_rio_militia', skin:pick(SKINS), top:camo, legs:camo, longSleeve:true, hat:i % 3 ? 'beret' : 'military', hatColor:0x2f3a22, extras:['shades', 'armband', i % 2 ? 'baton' : 'pistol'], shoes:'boots', bootColor:0x111111, angry:true, style:'buzz', hair:0x111111});
       E.addEnemy(c, path, {lines:'rio.fake', kind:'militia'});
     });
     E.enemyPaths([[[6, -4], [6, -16]], [[-24.5, -170], [-24.5, -265]], [[30, -112], [30, -146]]]).forEach((path) => {
-      const c = makeChar({skin:pick(SKINS), top:0xffffff, jacket:0x1a1a1f, sleeve:0x1a1a1f, longSleeve:true, legs:0x1a1a1f, extras:['tie', 'megaphone', 'bible'], tieColor:0x5a0f0f, angry:true, style:'short', hair:0x2b2016, shoes:0x111111});
+      const c = makeChar({npc:'enemy_rio_preacher', skin:pick(SKINS), top:0xffffff, jacket:0x1a1a1f, sleeve:0x1a1a1f, longSleeve:true, legs:0x1a1a1f, extras:['tie', 'megaphone', 'bible'], tieColor:0x5a0f0f, angry:true, style:'short', hair:0x2b2016, shoes:0x111111});
       E.addEnemy(c, path, {lines:'rio.preach', kind:'preacher', patrol:1.5, chase:3.6, rangeMul:0.85});
     });
     { const t = new THREE.Group();
@@ -449,17 +460,19 @@
   };
   P.qKey = 'rio.q';
   P.question = (v) => { const q = T('rio.q')[v.data.qi]; return {who:T('rio.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.counters = () => [['🗳️ ' + T('rio.counter'), Math.min(E.count, P.need), P.need]];
-  P.goal = () => E.count >= P.need ? T('rio.goalDone') : fmt(T('rio.goal'), {n:E.count, need:P.need});
-  P.onConvert = () => { if (E.count === P.need) E.later(() => toast(T('rio.goalDone'), 3.5), 1500); };
+  P.counters = () => [['🗳️ ' + T('rio.counter'), Math.min(E.count, P.need), P.need], ['📢 ' + T('ui.disCounter'), Math.min(dissuaded, ND), ND]];
+  P.goal = () => rioDone() ? T('rio.goalDone') : E.count >= P.need ? fmt(T('ui.disGoal'), {d:dissuaded, nd:ND}) : fmt(T('rio.goal'), {n:E.count, need:P.need}) + ' · ' + fmt(T('ui.disGoal'), {d:dissuaded, nd:ND});
+  P.onConvert = () => { if (E.count === P.need) E.later(() => toast(rioDone() ? T('rio.goalDone') : fmt(T('ui.disNeed'), {n:ND - dissuaded}), 3.5), 1500); };
+  P.onMegaphone = () => { if (dissuaded >= ND) return; const n = E.disHit(18, ND - dissuaded); if (!n) return; dissuaded += n; toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (rioDone()) E.later(() => toast(T('rio.goalDone'), 3.5), 1600); };
   let needCD = 0;
   P.update = (dt) => {
     if (P.id === 'rio') M.I = 0.35 + Math.min(1, E.count / P.need) * 0.6;
     if (needCD > 0) needCD -= dt;
+    E.disUpdate(dt);
     const pp = E.player.pos;
     if (pp.z < MZ + 14 && Math.abs(pp.x) < 16) {
-      if (E.count >= P.need) { toast(T('rio.sent'), 3.5); E.complete(); }
-      else if (needCD <= 0) { toast(fmt(T('rio.needMore'), {n:P.need - E.count})); needCD = 4; }
+      if (rioDone()) { toast(T('rio.sent'), 3.5); E.complete(); }
+      else if (needCD <= 0) { toast(E.count < P.need ? fmt(T('rio.needMore'), {n:P.need - E.count}) : fmt(T('ui.disNeed'), {n:ND - dissuaded})); needCD = 4; }
     }
   };
   P.always = (dt) => {

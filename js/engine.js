@@ -951,6 +951,10 @@ E.megaphone = (kind = 'mega') => {
   E.det = Math.max(0, E.det - (phone ? 0.3 : 0.6));
   E.phase.onMegaphone && E.phase.onMegaphone(kind);
 };
+// dissuasion: an enemy that was just pushed back by the megaphone / the phone beam (and is still within range) can be talked out of it: it gives up, walks away and disappears. max = how many more the mission still needs
+E.disHit = (R = 18, max = 99) => { let n = 0; for (const e of E.enemies) { if (n >= max) break; if (!e.dis && !e.converted && !e.noStun && e.stun > 2.7 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < R) { e.dis = true; e.leaveT = 0; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; n++; } } return n; };
+E.disUpdate = (dt) => { const pp = E.player.pos; for (const e of E.enemies) { if (!e.dis || e.converted) continue; e.leaveT += dt; e.stun = 99; const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk');
+  if (e.leaveT > 3.2) { e.converted = true; e.c.root.visible = false; e.holder && (e.holder.visible = false); e.el.style.display = 'none'; } } };
 function updMegaFx(dt) {
   if (E.megaCD > 0) E.megaCD -= dt;
   const mi = $('megaInd'); if (mi) { mi.classList.toggle('cd', E.megaCD > 0); }
@@ -1220,15 +1224,21 @@ function scatterPowers() { // tokens go to reachable spots away from the start, 
     if (Math.hypot(X(c) - pp.x, Z(c) - pp.z) > 14) cand.push([c, walls + Math.random() * 1.2]); }
   if (cand.length < 12) return; cand.sort((a, b) => b[1] - a[1]);
   const hard = E.diff === 'hard', kinds = []; for (let i = 0; i < (hard ? 3 : E.diff === 'easy' ? 6 : 5); i++) kinds.push('t5'); kinds.push('t10'); if (!hard) kinds.push('t10');
-  const th = PW_THEME[P.id]; if (th) kinds.push(th, th); if (P.touch && P.touch.includes('mega')) kinds.push('mega'); if (PW_BOCA.includes(P.id)) kinds.push('boca');
+  const th = PW_THEME[P.id], ths = th && P.themeSpots ? P.themeSpots() : null; if (th && !ths) kinds.push(th, th); if (P.touch && P.touch.includes('mega')) kinds.push('mega'); if (PW_BOCA.includes(P.id)) kinds.push('boca');
+  if (P.extraPowers) kinds.push(...P.extraPowers);
   const space = clamp(Math.sqrt((B[1] - B[0]) * (B[3] - B[2]) / (kinds.length * 5)), 9, 30), placed = [];
   for (const pass of [1, 0.6]) for (const [c] of cand) { if (placed.length >= kinds.length) break; const x = X(c), z = Z(c); if (placed.some(o => Math.hypot(o[0] - x, o[1] - z) < space * pass)) continue; if (Math.abs(gy(x, z) - E.groundAt(x, z, gy(x, z))) > 0.05) continue; placed.push([x, z]); }
   shuffle(placed).forEach(([x, z], i) => E.addPower(kinds[i], x, z, gy(x, z)));
+  if (ths) for (const [x, z] of ths) E.addPower(th, x, z, gy(x, z));
 }
+E.takePower = (o, i) => { // pick a token up (safe against any effect failing, so the token always disappears)
+  const k = E.powers.indexOf(o); if (k < 0) return; E.powers.splice(k, 1); scene.remove(o.sp); scene.remove(o.ring);
+  try { burst(E.confetti, o.x, o.y + 1.3, o.z, 40, 4, CC.slice(0, 3)); } catch (err) { console.error(err); }
+  try { E.givePower(o.kind); } catch (err) { console.error(err); } };
 function updPowers(dt) {
   if (E.state !== 'play') return; const p = E.player, P = E.phase, reach = p.vehicle ? (p.vehicle.radius || 1.5) + 1.6 : 1.5;
   for (let i = E.powers.length - 1; i >= 0; i--) { const o = E.powers[i]; o.t += dt; o.sp.position.y = o.y + 1.25 + Math.sin(o.t * 2.4) * 0.14; o.ring.scale.setScalar(1 + Math.sin(o.t * 3) * 0.12); o.sp.material.rotation = Math.sin(o.t * 1.3) * 0.12;
-    if (Math.hypot(o.x - p.pos.x, o.z - p.pos.z) < reach && Math.abs(p.pos.y - o.y) < 2.5) { scene.remove(o.sp); scene.remove(o.ring); E.powers.splice(i, 1); burst(E.confetti, o.x, o.y + 1.3, o.z, 40, 4, CC.slice(0, 3)); E.givePower(o.kind); } }
+    if (Math.hypot(o.x - p.pos.x, o.z - p.pos.z) < reach && Math.abs(p.pos.y - o.y) < 2.5) E.takePower(o, i); }
   let chips = ''; for (const k in E.fx) { if (!PW[k]) continue; if (PW[k].dur) { if (E.fx[k] > 0) { E.fx[k] -= dt; if (E.fx[k] > 0) chips += '<span>' + PW[k].i + ' ' + Math.ceil(E.fx[k]) + 's</span>'; else if (P.onPowerEnd) P.onPowerEnd(k); } } else if (E.fx[k]) chips += '<span>' + PW[k].i + '</span>'; }
   let el = E.fxEl; if (!el) { el = E.fxEl = document.createElement('div'); el.id = 'pwfx'; el.style.cssText = 'position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;pointer-events:none;z-index:6;font:700 14px/1 Oswald,Arial,sans-serif;color:#fff'; document.body.appendChild(el); const stl = document.createElement('style'); stl.textContent = '#pwfx span{background:rgba(10,12,18,.66);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:5px 9px}'; document.head.appendChild(stl); }
   if (el._h !== chips) { el._h = chips; el.innerHTML = chips; }
@@ -1402,7 +1412,7 @@ E.showNews = (n, onDone) => {
   const bars = (n.bars || []).map(([l, p, c, el]) => `<div class="row"><span>${esc(l)}${el ? `<span class="elected">${esc(el)}</span>` : ''}</span><div class="b"><i data-w="${p}" style="background:${c}"></i></div><span class="p">${String(p).replace('.', lang === 'en' || lang === 'zh' ? '.' : ',')}%</span></div>`).join('');
   const por = n.portraits ? `<div class="por">${n.portraits.map(([src, name]) => `<div><img src="${src}" alt="">${esc(name)}</div>`).join('')}</div>` : '';
   const photo = n.photo ? `<img class="photo" src="${n.photo}" alt=""><div style="font-size:11px;color:#aaa;margin-top:3px">${esc(n.caption || '')}</div>` : '';
-  const o = ovl(`<div class="card news"><div class="hd"><span>HOTNEWS</span><span>● ${esc(T('ui.live'))}</span></div><div class="bd">
+  const o = ovl(`<div class="card news"><div class="hd"><span>WORLD NEWS</span><span>● ${esc(T('ui.live'))}</span></div><div class="bd">
     <div class="tv">${photo}${por}
     <div class="kick">${esc(n.kicker)}</div>
     <div class="big"><h2>${esc(n.title)}</h2><p>${esc(n.line)}</p></div>
@@ -1459,7 +1469,7 @@ E.showOptions = (onBack) => {
   const row = (v, l) => `<button class="btn ${E.opts.read === v ? '' : 'alt'}" data-read="${v}">${esc(l)}</button>`;
   const sw = (k, on) => `<div class="optrow two"><button class="btn ${on ? '' : 'alt'}" data-au="${k}:1">${esc(T('ui.on'))}</button><button class="btn ${on ? 'alt' : ''}" data-au="${k}:0">${esc(T('ui.off'))}</button></div>`;
   const pct = Math.round(M.vol * 100);
-  ovl(`<div class="card" style="max-width:480px"><div class="hd"><span>⚙ ${esc(T('ui.options'))}</span><span>HOTNEWS</span></div>
+  ovl(`<div class="card" style="max-width:480px"><div class="hd"><span>⚙ ${esc(T('ui.options'))}</span><span>WORLD NEWS</span></div>
     <div class="bd opts"><h4>♪ ${esc(T('ui.musicLabel'))}</h4>${sw('m', M.musicOn)}
     <h4>🔊 ${esc(T('ui.sfxLabel'))}</h4>${sw('f', M.fxOn)}
     <h4>🎚 ${esc(T('ui.volume'))} · ${pct}%</h4><div class="volrow"><button class="btn alt" data-vol="-1" aria-label="-">−</button><div class="volbar"><i style="width:${pct}%"></i></div><button class="btn alt" data-vol="1" aria-label="+">+</button></div>
@@ -1483,25 +1493,25 @@ E.pause = () => {
   showPauseMenu();
 };
 function showPauseMenu() {
-  ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>HOTNEWS</span></div>
+  ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>WORLD NEWS</span></div>
     <div class="bd pausebd"><button class="btn wide" id="pRes">${esc(T('ui.resume'))}</button><button class="btn alt wide" id="pRestart">${esc(T('ui.restart'))}</button><button class="btn alt wide" id="pCmd">${esc(T('ui.commands'))}</button><button class="btn alt wide" id="pOpt">⚙ ${esc(T('ui.options'))}</button><button class="btn alt wide" id="pMenu">${esc(T('ui.mainMenu'))}</button></div></div>`);
   $('pRes').onclick = () => E.resume();
   $('pOpt').onclick = () => E.showOptions(showPauseMenu);
   $('pRestart').onclick = () => {
-    ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.restart'))}</span><span>HOTNEWS</span></div><div class="bd"><p>${esc(T('ui.confirmRestart'))}</p></div>
+    ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.restart'))}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(T('ui.confirmRestart'))}</p></div>
       <div class="ft"><button class="btn alt" id="pNo">${esc(T('ui.no'))}</button><button class="btn" id="pYes">${esc(T('ui.yes'))}</button></div></div>`);
     $('pNo').onclick = showPauseMenu; $('pYes').onclick = () => { closeOvl(); E.restart && E.restart(); };
     setMenuFocus(menuButtons(), 1);
   };
   $('pCmd').onclick = () => {
-    ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.commands'))}</span><span>HOTNEWS</span></div><div class="bd cmds">
+    ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.commands'))}</span><span>WORLD NEWS</span></div><div class="bd cmds">
       <h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div>
       <h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>
       <div class="ft"><button class="btn" id="pBack">${esc(T('ui.back'))}</button></div></div>`);
     $('pBack').onclick = showPauseMenu;
   };
   $('pMenu').onclick = () => {
-    ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.mainMenu'))}</span><span>HOTNEWS</span></div><div class="bd"><p>${esc(T('ui.confirmMenu'))}</p></div>
+    ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.mainMenu'))}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(T('ui.confirmMenu'))}</p></div>
       <div class="ft"><button class="btn alt" id="pNo">${esc(T('ui.no'))}</button><button class="btn" id="pYes">${esc(T('ui.yes'))}</button></div></div>`);
     $('pNo').onclick = showPauseMenu; $('pYes').onclick = () => location.reload();
   };

@@ -10,6 +10,7 @@
 (window.PHASES = window.PHASES || []).push((() => {
   const X0 = -95, X1 = 95, Z0 = -95, Z1 = 95, RX = 62, NEED2 = 20, NEED3 = 8, AX = -8, AZ = 66; // aldeia (indigenous village) centre
   const P = {
+    npcRegion:'amz', // NPC models: this map's own cast first (npc_amz_<kind>_<f|m>), then the shared cast
     id:'amazon', npcGround:true, flag:'br', music:'boi', callMode:'video', need:10, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'extinguish'}, touchLabels:{fire:'extinguish'},
     sky:{top:0x9a8a78, bot:0xe8b878, fog:0xc8a078, sunPos:[-300, 200, -900], clouds:3, hemi:0.5, sunColor:0xffc890},
     hero:{glb:'models/hero_amazon.glb', female:true, skin:0x9a6a44, eye:0x1a1008, hair:0x0d0a08, style:'long', top:0xe86a10, longSleeve:true, legs:0x3a4a2a, shoes:'boots', bootColor:0x2a2a2a, hat:'helmet', hatColor:0xe8e8e0, extras:['backpack', 'megaphone'], packColor:0xc8a020},
@@ -129,8 +130,8 @@
     plane(25, RX - 4, -39, 48, surf('grass', 10, 22, {color:0x9ab070}), 0.006);
     plane(37, 47.5, -34, 44, surf('sand', 3, 20, {color:0xe0c898}), 0.009);                                         // the sandy village street
     // the river: wide brown-green water with slow ripples, a beach sloping into it, giant water lilies by the bank
-    waterM = stdMat({map:rippleT(), color:0xc0c8b0, roughness:0.1, metalness:0.3, transparent:true, opacity:0.93}); waterM.map.repeat.set(70, 180);
-    plane(RX - 3, 432, -1400, 1400, waterM, -0.22);
+    waterM = makeRiver();
+    plane(RX - 3, 432, -1400, 1400, waterM, -0.22, false);
     { const g = new THREE.PlaneGeometry(10, 2800, 1, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > 0) p.setY(i, -0.75); const m = new THREE.Mesh(g, surf('sand', 3, 700, {color:0xd8b880})); m.position.set(RX + 0.5, 0.012, 0); m.receiveShadow = true; scene.add(m); }
     E.box(RX + 2, 900, -1500, 1.8, 99); E.box(RX + 2, 900, 6.2, 1500, 99); E.box(77, 900, 1.8, 6.2, 99);
     { const I = InstBatch(), padM = toon(0x4f8a3a, {roughness:0.7}), rimM = toon(0x3a6a2a, {roughness:0.8}), flM = toon(0xf6e8f0, {roughness:0.6});
@@ -249,6 +250,55 @@
     E.box(cx + hs - lane - 0.07, cx + hs - lane + 0.07, cz - hs + lane, cz + hs - lane, top + 1.05); E.box(cx - hs + lane, cx + hs - lane, cz - hs + lane - 0.07, cz - hs + lane + 0.07, top + 1.05);
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), stdMat({map:textTex('TORRE DE VIGIA', {w:256, h:54, bg:'#e86a10', color:'#fff', size:28}), side:THREE.DoubleSide})); sg.position.set(cx, top + 2.2, cz + hs - lane + 0.02); scene.add(sg);
   }
+  // ---- the river: a polished, tea-coloured Amazon water: shallow and turbid near the bank, deep and dark in the middle, reflecting the hazy sky, with a slow current, soft swells, fine ripples and the sun's glitter path
+  function makeRiver() {
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+      uTime:{value:0}, uShallow:{value:lin(0x8a7640)}, uMid:{value:lin(0x4e4426)}, uDeep:{value:lin(0x1d1a10)}, uSed:{value:lin(0xb59a60)},
+      uHor:{value:lin(0xe8c08a)}, uZen:{value:lin(0x8a8aa0)}, uSun:{value:new THREE.Vector3(-300, 200, -900).normalize()}, uSunC:{value:lin(0xffd49a)}, uShore:{value:RX + 3.4}
+    }]);
+    return new THREE.ShaderMaterial({uniforms:U, fog:true, transparent:true, depthWrite:false,
+      vertexShader:`varying vec3 vW;
+        #include <fog_pars_vertex>
+        void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader:`uniform float uTime; uniform vec3 uShallow; uniform vec3 uMid; uniform vec3 uDeep; uniform vec3 uSed; uniform vec3 uHor; uniform vec3 uZen; uniform vec3 uSun; uniform vec3 uSunC; uniform float uShore;
+        varying vec3 vW;
+        #include <common>
+        #include <fog_pars_fragment>
+        float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
+        float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * nz(p); p = p * 2.03 + 7.1; a *= .5; } return v; }
+        float hgt(vec2 p, float t){   // surface height: long slow swells carried downstream (+z), with finer chop on top
+          vec2 fl = vec2(0.0, t * 0.55);
+          return fbm(p * vec2(0.05, 0.035) - fl * 0.25) * 1.6 + fbm(p * 0.16 - fl * 0.6 + vec2(t * 0.05, 0.)) * 0.6 + fbm(p * 0.55 - fl * 1.4) * 0.16;
+        }
+        void main(){
+          vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 v = toC / dist;
+          float e = 0.35 + dist * 0.004;
+          float h0 = hgt(vW.xz, uTime), hx = hgt(vW.xz + vec2(e, 0.), uTime), hz = hgt(vW.xz + vec2(0., e), uTime);
+          float amp = 0.55 / (1.0 + dist * 0.012);                 // ripples calm down with distance (no shimmering): polished far water
+          vec3 n = normalize(vec3(-(hx - h0) / e * amp, 1.0, -(hz - h0) / e * amp));
+          float sh = vW.x - uShore - sin(vW.z * 0.21 + uTime * 0.5) * 0.35;        // metres of water measured out from the waterline
+          float d = clamp(sh / 70., 0., 1.);
+          vec3 water = mix(uShallow, uMid, smoothstep(0.0, 0.22, d)); water = mix(water, uDeep, smoothstep(0.12, 0.8, d));
+          water = mix(water, uSed, (1.0 - smoothstep(0.0, 14., sh)) * 0.55);            // sediment-laden shallows by the beach
+          float sw = fbm(vW.xz * 0.045 + vec2(0., -uTime * 0.03)); water *= 0.82 + 0.36 * sw;   // slow swirls of darker and lighter water
+          float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
+          vec3 r = reflect(-v, n);
+          vec3 sky = mix(uHor, uZen, smoothstep(0.0, 0.7, r.y)); sky = mix(sky, uHor * 0.55, smoothstep(0.0, -0.3, r.y) * 0.0);
+          vec3 col = mix(water, sky, clamp(fres * 0.9 + 0.06, 0., 1.));
+          vec3 rs = reflect(-uSun, n); float sp = max(dot(rs, v), 0.);
+          col += uSunC * (pow(sp, 140.) * 2.6 + pow(sp, 22.) * 0.3);              // sun glitter and a soft sheen: the polished look
+          float foam = (1.0 - smoothstep(0.0, 0.7, sh)) * (0.5 + 0.5 * nz(vW.zz * 1.4 + uTime * 0.6));
+          col = mix(col, vec3(0.82, 0.76, 0.6), clamp(foam, 0., 1.) * 0.5);
+          float a = mix(0.38, 1.0, smoothstep(0.0, 7.0, sh));                        // clear and see-through at the edge, opaque with depth
+          gl_FragColor = vec4(col, a);
+          #include <fog_fragment>
+          #include <tonemapping_fragment>
+          #include <encodings_fragment>
+        }`});
+  }
   function riverboat(x, z) { // "recreio": the two-deck boat of the Amazon rivers, hammocks on the decks
     const g = new THREE.Group(), white = toon(0xf4f2ea, {roughness:0.6}), blue = toon(0x1d5fa8, {roughness:0.6}), dk = mm('deck', () => texMat(deckT(), 1, 2, {roughness:0.9}));
     const hs = new THREE.Shape(); hs.moveTo(-11, -2.7); hs.lineTo(6, -2.7); hs.quadraticCurveTo(10.5, -1.8, 12, 0); hs.quadraticCurveTo(10.5, 1.8, 6, 2.7); hs.lineTo(-11, 2.7); hs.lineTo(-11, -2.7);
@@ -289,12 +339,12 @@
     s -= Math.PI * TR; if (s < TL) return [TB - s, TR, -Math.PI / 2, 0, TL - s];
     s -= TL; const a = s / TR; return [TA - TR * Math.sin(a), TR * Math.cos(a), -Math.PI / 2 - a, 1, 0]; }
   P.always = (dt) => {
-    if (waterM) { waterM.map.offset.y += dt * 0.012; waterM.map.offset.x = Math.sin(E.time * 0.2) * 0.01; }
+    if (waterM) waterM.uniforms.uTime.value += dt;
     if (birds) for (const b of birds) { if (b.g) { b.a += b.sp * dt; b.g.position.set(b.cx + Math.cos(b.a) * b.r, b.y + Math.sin(b.a * 3) * 2, b.cz + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a + (b.sp > 0 ? 0 : Math.PI); } else { b.ph += dt * 9; const w = Math.sin(b.ph) * 0.7; b.wl.rotation.z = -w; b.wr.rotation.z = w; } }
   };
   const far = [];
   P.build = () => {
-    rain = null; SPR = null; fires = []; put = 0; trucks = []; sprayT = 0; crowd = []; skyK = 0; far.length = 0;
+    rain = null; quenchT = -1; SPR = null; fires = []; put = 0; trucks = []; sprayT = 0; crowd = []; skyK = 0; far.length = 0;
     dis = 0; done = false; natives = [];
     world(); aldeia();
     const start = E.diff === 'hard' ? 20 : E.diff === 'easy' ? 14 : 17;
@@ -306,7 +356,7 @@
       const v = E.addVoter(makeChar(o), x, z, {type:t}); v.wander = true; v.home = new THREE.Vector3(x, 0, z); }
     // illegal loggers on foot (chainsaws) + log trucks on the dirt road
     E.enemyPaths([[[-60, -30], [-30, -30], [-30, -60]], [[-70, 80], [-70, 10]], [[20, 52], [20, 87], [45, 87]], [[-88, -20], [-50, -20]], [[-60, 84], [-30, 84]], [[30, -60], [50, -60], [50, -88]], [[-88, -70], [-88, -40]], [[-22, 40], [-40, 12]], [[-40, -80], [10, -80]], [[10, -40], [10, -15]], [[-80, 3], [-34, 3]], [[-12, -4], [22, -4]], [[-50, -52], [-8, -52]], [[30, -34], [30, 30]], [[-17, -62], [-17, -14]], [[42, 8], [56, 42]], [[-84, 30], [-60, 56]], [[8, 10], [24, 28]]]).forEach(path => {
-      const c = makeChar({skin:pick(SKINS), hair:0x2a2a2a, style:'short', top:pick([0x5a5a3a, 0x3a3a3a, 0x7a2a2a]), longSleeve:true, legs:0x3a3a3a, hat:'cap', hatColor:0x2a2a2a, extras:['shades', 'bat'], angry:true, shoes:'boots'});
+      const c = makeChar({npc:'enemy_amz_grileiro', skin:pick(SKINS), hair:0x2a2a2a, style:'short', top:pick([0x5a5a3a, 0x3a3a3a, 0x7a2a2a]), longSleeve:true, legs:0x3a3a3a, hat:'cap', hatColor:0x2a2a2a, extras:['shades', 'bat'], angry:true, shoes:'boots'});
       E.addEnemy(c, path, {lines:'amazon.fake', patrol:1.7, chase:4.0, kind:'logger'});
     });
     for (let i = 0; i < (E.diff === 'hard' ? 3 : 2); i++) {
@@ -361,7 +411,7 @@
     for (let i = 0; i < 12; i++) { const a = rand(0, 6.28), r = rand(15.5, 18.5); acai(AX + Math.cos(a) * r, AZ + Math.sin(a) * r); }
     for (let i = 0; i < 10; i++) acai(pick([rand(27, 34), rand(52, 57)]), rand(-36, 44));
     // people of the aldeia: some are voters you can talk to, the others take part in the celebration
-    const native = (i) => { const f = i % 2 === 0, o = {female:f, skin:pick([0xa86a42, 0xb47a50, 0x9a5e3a]), hair:0x0c0a09, style:f ? 'long' : 'short', top:f ? pick([0xc8501e, 0xd8a020, 0x1d7a5a]) : pick([0xc8a060, 0x8a3a1e]), bottom:f ? 'dress' : undefined, legs:0x6a4a2a, shoes:0x8a6a4a};
+    const native = (i) => { const f = i % 2 === 0, o = {npc:'npc_amz_indigenous', female:f, skin:pick([0xa86a42, 0xb47a50, 0x9a5e3a]), hair:0x0c0a09, style:f ? 'long' : 'short', top:f ? pick([0xc8501e, 0xd8a020, 0x1d7a5a]) : pick([0xc8a060, 0x8a3a1e]), bottom:f ? 'dress' : undefined, legs:0x6a4a2a, shoes:0x8a6a4a};
       const c = makeChar(o); // feather headdress (cocar) and necklace
       for (let k = -2; k <= 2; k++) { const ft = mesh(CG.box, toon(pick([0xd6001c, 0xf2c400, 0x1d6fb0, 0xffffff])), c.head, k * 0.07, 0.3 + (2 - Math.abs(k)) * 0.03, -0.02); ft.scale.set(0.05, 0.2, 0.012); ft.rotation.z = -k * 0.2; }
       const band = mesh(CG.cyl, toon(0xc8501e), c.head, 0, 0.17, 0); band.scale.set(0.235, 0.035, 0.24); return c; };
@@ -447,19 +497,25 @@
       const ready = p.tool === 'ext' && !(p.toolSw > 0);   // the jet only starts once the extinguisher is out of the backpack and in her hands
       if (ready) { f.k -= dt * 0.38; sprayT -= dt; sprayAt(f, dt); if (Math.random() < dt * 6) sfx(rand(2500, 4000), 0.05, 'sine', 0.006); }
       if (f.k <= 0) { putOut(f); put++; toast(T('amazon.out'), 1.6); jingle(); E.checkpoint.copy(pp); updHUD();
-        if (put >= NEED2) { fires.forEach(o => { if (o.alive) putOut(o); }); toast('🌧 ' + T('amazon.out'), 2.2); }   // goal reached: every remaining fire in the forest goes out
+        if (put >= NEED2) startQuench();   // goal reached: a 3 s downpour puts out every remaining fire in the forest
         finish(); }
     }
     const spraying = !!f && p.tool === 'ext' && !(p.toolSw > 0);
     // the loggers keep out of the flames: anyone inside a fire is pushed back to its edge
     for (const e of E.enemies) { if (!e.c.root.visible) continue; for (const f of fires) { if (!f.alive) continue; const R = 1.3 + f.k * 1.7, dx = e.pos.x - f.x, dz = e.pos.z - f.z, d = Math.hypot(dx, dz); if (d < R) { const k = (R - d) / (d || 1); e.pos.x += dx * k + (d < 0.01 ? R : 0); e.pos.z += dz * k; } } }
     updSpray(dt, spraying); updRain(dt);
+    // the downpour that ends the fires: 3 s of rain, the flames shrink and die together, the smoke thins out
+    if (quenchT >= 0) {
+      quenchT -= dt; const q = Math.max(0, quenchT / 3);
+      fires.forEach(f => { if (f.alive) f.k = Math.max(0.02, (f.q0 || f.k) * q * q); });
+      if (quenchT <= 0) { fires.forEach(o => { if (o.alive) putOut(o); }); quenchT = -1; jingle(); updHUD(); finish(); }
+    }
     // fires grow and spread; standing in the flames hurts
     let alive = 0;
     fires.slice().forEach(fr => {
       if (!fr.alive) { fr.smoke.forEach(sm => { sm.s.material.opacity = Math.max(0, sm.s.material.opacity - dt * 0.2); }); return; }
-      alive++; fr.k = Math.min(1.4, fr.k + dt * 0.022 * (E.diff === 'hard' ? 1.4 : 1));
-      fr.spread -= dt * fr.k; if (fr.spread <= 0 && fr.k > 0.7) { fr.spread = rand(9, 14); const a = rand(0, 6.28); spawnFire(fr.x + Math.cos(a) * rand(6, 9), fr.z + Math.sin(a) * rand(6, 9)); }
+      alive++; if (quenchT < 0) fr.k = Math.min(1.4, fr.k + dt * 0.022 * (E.diff === 'hard' ? 1.4 : 1));
+      fr.spread -= dt * fr.k; if (fr.spread <= 0 && fr.k > 0.7 && quenchT < 0) { fr.spread = rand(9, 14); const a = rand(0, 6.28); spawnFire(fr.x + Math.cos(a) * rand(6, 9), fr.z + Math.sin(a) * rand(6, 9)); }
       const s = 0.6 + fr.k * 1.6;
       fr.flames.forEach((fl, i) => { fl.ph += dt * (7 + i * 0.8); const fl1 = 1 + Math.sin(fl.ph) * 0.2 + Math.sin(fl.ph * 2.7) * 0.1, k = fl.k || 1; fl.s.scale.set(s * 1.05 * k * (1 + Math.sin(fl.ph * 1.9) * 0.1), s * 2.3 * k * fl1, 1); fl.s.material.rotation = Math.sin(fl.ph * 0.9) * 0.14; });
       if (fr.glow) { fr.glow.scale.setScalar(s * 2.6); fr.emb.forEach(e => { e.t += dt * 0.5; if (e.t > 1) { e.t = 0; e.a = rand(0, 6.28); } e.s.position.set(Math.cos(e.a) * e.r + Math.sin(e.t * 9 + e.a) * 0.3, 0.4 + e.t * s * 5, Math.sin(e.a) * e.r); e.s.visible = fr.alive; }); }
@@ -488,7 +544,12 @@
   };
   P.onPower = (k) => { if (k !== 'rain') return; startRain(); const pp = E.player.pos, near = fires.filter(f => f.alive).map(f => [Math.hypot(f.x - pp.x, f.z - pp.z), f]).sort((u, v) => u[0] - v[0]); let n = 0; near.forEach(([d, f], i) => { if (i >= 3 && d > 14) return; f.k = 0; f.alive = false; put++; n++; f.flames.forEach(fl => fl.s.visible = false); if (f.glow) f.glow.visible = false; if (f.emb) f.emb.forEach(e => e.s.visible = false); }); if (n) { jingle(); E.checkpoint.copy(pp); updHUD(); finish(); } };
   // rain: thousands of streaks falling round the camera, ripples on the ground, darker sky and fog, the hiss of the shower and a roll of thunder
-  let rain = null;
+  let rain = null, quenchT = -1;
+  function startQuench() {
+    if (quenchT >= 0) return; quenchT = 3; fires.forEach(o => { if (o.alive) o.q0 = o.k; });
+    startRain(); rain.T = 3.8;   // full rain for 3 s, then it fades out
+    toast('🌧 ' + T('amazon.out'), 2.6);
+  }
   function startRain() {
     if (!rain) { const N = 2600, pos = new Float32Array(N * 6), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const m = new THREE.LineBasicMaterial({color:0xc8d8e8, transparent:true, opacity:0, depthWrite:false, fog:false}), lines = new THREE.LineSegments(g, m); lines.frustumCulled = false; scene.add(lines);

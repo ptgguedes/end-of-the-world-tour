@@ -8,11 +8,41 @@
   const RX = 40, RZ = 30, HGT = 15;
   const CODES = ['no', 'eg', 'qa', 'tr', 'in', 'cn', 'za', 'de', 'jp', 'br', 'us', 'fr', 'id', 'ng'];
   const P = {
+    npcRegion:'gva', // NPC models: this map's own cast first (npc_gva_<kind>_<f|m>), then the shared cast
     id:'geneva', flag:'un', music:'orchestral', callMode:'video', need:10, touch:['talk', 'sprint', 'mega'],
     sky:{top:0x2f6fb0, bot:0xcfe0f0, fog:0xdfe6ee, fogNear:400, fogFar:900, indoor:true, hemi:0.62, sun:0.55, sunPos:[100, 300, 200]},
     hero:{glb:'models/hero_geneva.glb', noPack:true, female:true, skin:0x6a3f27, eye:0x2b1d14, hair:0x111111, style:'afro', top:0x1d2a5a, longSleeve:true, legs:0x1d2a5a, bottom:'skirt', shoes:0x111111, extras:['glasses']},
   };
   let dels, screen, screenMat, delegates;
+  // the public exit at the back of the hall: a deep stone-and-walnut surround, a pair of walnut doors set back in the reveal, tall frosted vision panels lit from the corridor behind, stainless push bars and kick plates, a lit EXIT sign above
+  function exitDoor(woodM) {
+    const Z = RZ, W = 3.6, H = 3.0, g = new THREE.Group(); scene.add(g);
+    const stone = toon(0xd8d0c0, {roughness:0.7}), steel = toon(0xc8ccd0, {metalness:0.85, roughness:0.25}), dark = toon(0x1a1612, {roughness:0.8});
+    const veneer = canvasTex(128, 256, (c, w, h) => { c.fillStyle = '#6e4428'; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 2) { c.fillStyle = `rgba(${rand(30, 60) | 0},${rand(15, 30) | 0},8,${rand(0.05, 0.22).toFixed(2)})`; c.fillRect(x, 0, 1, h); } for (let i = 0; i < 6; i++) { c.strokeStyle = 'rgba(40,22,10,.25)'; c.lineWidth = 1; c.beginPath(); let x = rand(0, w); c.moveTo(x, 0); for (let y = 0; y < h; y += 12) { x += rand(-2, 2); c.lineTo(x, y); } c.stroke(); } c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 3; c.strokeRect(10, 10, w - 20, h - 20); c.strokeStyle = 'rgba(255,220,170,.15)'; c.lineWidth = 1; c.strokeRect(13, 13, w - 26, h - 26); });
+    const leafM = stdMat({map:veneer, roughness:0.45});
+    const frost = canvasTex(64, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fff4dc'); gr.addColorStop(1, '#e8d2a8'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,100,80,.25)'; c.fillRect(w * 0.35, h * 0.3, w * 0.3, h * 0.6); noiseOverlay(c, w, h, 0.05, 1); });
+    const glassM = new THREE.MeshBasicMaterial({map:frost});
+    // dark corridor visible in the reveal, behind the doors
+    mesh(CG.box, dark, g, 0, H / 2, Z + 0.02).scale.set(W, H, 0.04);
+    // surround: stone jambs and head projecting from the wall, walnut architrave, a stone threshold
+    for (const sx of [-1, 1]) { mesh(CG.box, stone, g, sx * (W / 2 + 0.25), H / 2 + 0.15, Z - 0.3).scale.set(0.5, H + 0.3, 0.6); mesh(CG.box, woodM, g, sx * (W / 2 + 0.56), H / 2 + 0.2, Z - 0.55).scale.set(0.14, H + 0.4, 0.12); mesh(CG.box, steel, g, sx * (W / 2 + 0.04), H / 2, Z - 0.3).scale.set(0.06, H, 0.6); }
+    mesh(CG.box, stone, g, 0, H + 0.3, Z - 0.3).scale.set(W + 1.0, 0.6, 0.6); mesh(CG.box, woodM, g, 0, H + 0.66, Z - 0.55).scale.set(W + 1.3, 0.14, 0.14); mesh(CG.box, steel, g, 0, H + 0.03, Z - 0.3).scale.set(W, 0.06, 0.6);
+    mesh(CG.box, stone, g, 0, 0.03, Z - 0.35).scale.set(W + 1.0, 0.06, 0.8);
+    // the two leaves, set back in the reveal
+    for (const sx of [-1, 1]) { const x = sx * W / 4, lf = mesh(CG.box, leafM, g, x, H / 2, Z - 0.12); lf.scale.set(W / 2 - 0.04, H - 0.02, 0.08);
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 1.5), glassM); gl.position.set(x - sx * 0.45, 1.85, Z - 0.165); gl.rotation.y = Math.PI; g.add(gl); mesh(CG.box, steel, g, x - sx * 0.45, 1.85, Z - 0.17).scale.set(0.4, 1.56, 0.01).visible = false;
+      for (const [w, h, y] of [[0.42, 0.04, 2.62], [0.42, 0.04, 1.08], [0.04, 1.58, 1.85]]) for (const dx of (w > 0.1 ? [0] : [-0.19, 0.19])) mesh(CG.box, steel, g, x - sx * 0.45 + dx, y, Z - 0.17).scale.set(w, h, 0.02);
+      const bar = mesh(CG.cyl, steel, g, x, 1.05, Z - 0.26); bar.scale.set(0.035, W / 2 - 0.4, 0.035); bar.rotation.z = Math.PI / 2; for (const e of [-1, 1]) mesh(CG.box, steel, g, x + e * (W / 4 - 0.25), 1.05, Z - 0.2).scale.set(0.06, 0.1, 0.12);
+      mesh(CG.box, steel, g, x, 0.18, Z - 0.165).scale.set(W / 2 - 0.12, 0.3, 0.01);
+      for (const y of [0.4, 1.5, 2.6]) mesh(CG.box, steel, g, sx * (W / 2 - 0.03), y, Z - 0.17).scale.set(0.03, 0.14, 0.04); }
+    mesh(CG.box, dark, g, 0, H / 2, Z - 0.165).scale.set(0.02, H - 0.05, 0.01);
+    // door mat, a downlight in the soffit, the EXIT sign on a stand-off above the head
+    mesh(CG.box, toon(0x2a2a2e, {roughness:1}), g, 0, 0.012, Z - 1.4).scale.set(W, 0.02, 1.4);
+    const dl = mesh(new THREE.CircleGeometry(0.12, 16), new THREE.MeshBasicMaterial({color:0xfff2d0}), g, 0, H - 0.001, Z - 0.45); dl.rotation.x = Math.PI / 2;
+    const sgn = mesh(CG.box, toon(0xe8ecee), g, 0, H + 1.25, Z - 0.3); sgn.scale.set(1.5, 0.46, 0.12);
+    const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.4), new THREE.MeshBasicMaterial({map:textTex('🚪 EXIT · SORTIE', {w:320, h:92, bg:'#1d8a3a', color:'#fff', size:34})})); ex.position.set(0, H + 1.25, Z - 0.37); ex.rotation.y = Math.PI; g.add(ex);
+    E.boxes.push({x0:-W / 2 - 0.5, x1:W / 2 + 0.5, z0:Z - 0.6, z1:Z + 1, h:5});
+  }
   function screenTex(lines, bg = '#0b3d7a') {
     return canvasTex(1024, 384, (g, w, h) => {
       g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -20,7 +50,9 @@
       g.beginPath(); g.arc(cx, cy, 95, 0, 7); g.stroke(); g.beginPath(); g.ellipse(cx, cy, 45, 95, 0, 0, 7); g.stroke();
       g.beginPath(); g.moveTo(cx - 95, cy); g.lineTo(cx + 95, cy); g.moveTo(cx - 82, cy - 48); g.lineTo(cx + 82, cy - 48); g.moveTo(cx - 82, cy + 48); g.lineTo(cx + 82, cy + 48); g.stroke();
       g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
-      lines.forEach((l, i) => { g.font = (i === 0 ? '700 58px' : '600 40px') + ' Oswald, Impact, sans-serif'; g.fillText(l, 300, 110 + i * 82); });
+      lines.forEach((l, i) => { const max = w - 330; let fs = i === 0 ? 58 : 40; g.font = (i === 0 ? '700 ' : '600 ') + fs + 'px Oswald, Impact, sans-serif';
+        if (i > 0 && g.measureText(l).width > max && l.includes(' ')) { const ws = l.split(' '); let best = 1, bd = 1e9; for (let k = 1; k < ws.length; k++) { const d = Math.abs(ws.slice(0, k).join(' ').length - ws.slice(k).join(' ').length); if (d < bd) { bd = d; best = k; } } const ls = [ws.slice(0, best).join(' '), ws.slice(best).join(' ')]; fs = 38; do { g.font = '600 ' + fs + 'px Oswald, Impact, sans-serif'; fs -= 2; } while (Math.max(...ls.map(x => g.measureText(x).width)) > max && fs > 16); ls.forEach((x, k) => g.fillText(x, 300, 180 + k * 48)); return; }
+        while (g.measureText(l).width > max && fs > 16) { fs -= 2; g.font = (i === 0 ? '700 ' : '600 ') + fs + 'px Oswald, Impact, sans-serif'; } g.fillText(l, 300, 110 + i * 82); });
     });
   }
   function world() {
@@ -35,7 +67,7 @@
     const wainL = texMat(walnut, 16, 1, {roughness:0.5}), wainS = texMat(walnut, 12, 1, {roughness:0.5});
     boxAt(2 * RX + 2, HGT, 1, 0, HGT / 2, -RZ - 0.5, wallM); boxAt(2 * RX + 2, HGT, 1, 0, HGT / 2, RZ + 0.5, wallM);
     boxAt(1, HGT, 2 * RZ, -RX - 0.5, HGT / 2, 0, wallM); boxAt(1, HGT, 2 * RZ, RX + 0.5, HGT / 2, 0, wallM);
-    boxAt(2 * RX + 2, 3, 0.4, 0, 1.5, -RZ + 0.2, wainL); boxAt(2 * RX + 2, 3, 0.4, 0, 1.5, RZ - 0.2, wainL);
+    boxAt(2 * RX + 2, 3, 0.4, 0, 1.5, -RZ + 0.2, wainL); for (const sx of [-1, 1]) boxAt(RX - 1.4, 3, 0.4, sx * (RX + 3.4) / 2, 1.5, RZ - 0.2, texMat(walnut, 8, 1, {roughness:0.5}));
     boxAt(0.4, 3, 2 * RZ, -RX + 0.2, 1.5, 0, wainS); boxAt(0.4, 3, 2 * RZ, RX - 0.2, 1.5, 0, wainS);
     const coffer = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#b8ad98'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8cfbc'; g.fillRect(10, 10, w - 20, h - 20); g.fillStyle = '#cfc5b0'; g.fillRect(18, 18, w - 36, h - 36); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(10, 10, w - 20, 3); g.fillRect(10, 10, 3, h - 20); });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * RX + 2, 2 * RZ + 2), texMat(coffer, 14, 10, {color:0x8a8478})); ceil.rotation.x = Math.PI / 2; ceil.position.y = HGT; scene.add(ceil);
@@ -111,7 +143,7 @@
     for (const sx of [-1, 1]) { const st = new THREE.Mesh(CG.box, glowM); st.scale.set(0.06, 0.05, 2 * RZ - 2); st.position.set(sx * (RX - 0.45), 3.05, 0); scene.add(st); }   // light line on top of the wainscot
     // back wall: tall walnut slat screen with the public gallery entrance
     for (let x = -RX + 1; x <= RX - 1; x += 0.6) { if (Math.abs(x) < 2.6) continue; const sl = mesh(CG.box, woodM, scene, x, 6.5, RZ - 0.15); sl.scale.set(0.14, 7, 0.12); sl.castShadow = false; }
-    boxAt(5.4, 0.6, 0.4, 0, 3.4, RZ - 0.2, woodM); { const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.36), new THREE.MeshBasicMaterial({map:textTex('EXIT · SORTIE', {w:256, h:76, bg:'#1d8a3a', color:'#fff', size:30})})); ex.position.set(0, 4.0, RZ - 0.42); ex.rotation.y = Math.PI; scene.add(ex); }
+    exitDoor(woodM);
     // parquet border around the carpet, stanchions with velvet ropes along the aisle, plants, two TV cameras for the press
     const parq = canvasTex(128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 64) { g.fillStyle = `rgb(${150 + Math.random() * 30 | 0},${100 + Math.random() * 20 | 0},${60 + Math.random() * 15 | 0})`; g.fillRect((x + (y / 16 % 2) * 32) % w, y, 64, 16); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 1); } });
     const pm = texMat(parq, 1, 1, {roughness:0.45});
@@ -168,7 +200,7 @@
         g.position.set(x, 0, z); g.rotation.y = h + Math.PI; scene.add(g); E.circle(x, z, 1.5); } }
     const PATHS = [[[-34, 24], [34, 24]], [[34, 12], [-34, 12]], [[-36, -16], [-36, 26]], [[36, 26], [36, -16]]];
     E.enemyPaths(PATHS).forEach((path) => {
-      const c = makeChar({skin:pick(SKINS), hair:0x111111, style:'short', top:0x111111, longSleeve:true, legs:0x111111, extras:['shades', 'briefcase', 'tie'], tieColor:0x8a0000, angry:true});
+      const c = makeChar({npc:'enemy_gva_lobbyist', skin:pick(SKINS), hair:0x111111, style:'short', top:0x111111, longSleeve:true, legs:0x111111, extras:['shades', 'briefcase', 'tie'], tieColor:0x8a0000, angry:true});
       E.addEnemy(c, path, {lines:'geneva.fake', patrol:1.8, chase:3.9, rangeMul:0.8});
     });
     E.setHero(P.hero, 0, RZ - 4, Math.PI);

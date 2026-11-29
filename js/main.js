@@ -45,7 +45,7 @@ function renderTitle() {
 }
 // every section of the main menu opens as a pop-up; a click outside the card (or Back / Esc) closes it
 function menuPop(title, body, maxW = 460) {
-  const o = ovl(`<div class="card" style="max-width:${maxW}px"><div class="hd"><span>${title}</span><span>HOTNEWS</span></div><div class="bd">${body}</div>
+  const o = ovl(`<div class="card" style="max-width:${maxW}px"><div class="hd"><span>${title}</span><span>WORLD NEWS</span></div><div class="bd">${body}</div>
     <div class="ft"><button class="btn alt" id="mBack">${esc(T('ui.back'))}</button></div></div>`);
   const done = () => { o.onclick = null; closeOvl(); renderTitle(); };
   $('mBack').onclick = done; o.onclick = e => { if (e.target === o) done(); };
@@ -70,7 +70,7 @@ $('mChap').onclick = () => {
 $('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
 $('loadBtn').onclick = () => { const sv = readSave(); if (!sv) return; for (let i = 0; i <= sv.phase; i++) unlocked.add(i); selected = sv.phase; if (DIFF[sv.diff]) E.diff = sv.diff; begin(sv.phase); };
 $('pwBtn').onclick = () => {
-  ovl(`<div class="card" style="max-width:440px"><div class="hd"><span>${esc(T('ui.password'))}</span><span>HOTNEWS</span></div>
+  ovl(`<div class="card" style="max-width:440px"><div class="hd"><span>${esc(T('ui.password'))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><p style="margin-bottom:10px">${esc(T('ui.pwTitle'))}</p><input id="pwIn" class="pwin" maxlength="8" autocomplete="off" spellcheck="false"><div class="pwmsg" id="pwMsg"></div></div>
     <div class="ft"><button class="btn alt" id="pwCancel">${esc(T('ui.back'))}</button><button class="btn" id="pwOk">OK</button></div></div>`);
   const inp = $('pwIn'); setTimeout(() => inp.focus(), 50);
@@ -111,7 +111,7 @@ function startPhase(i) {
 // ---- controls per map: which actions exist here, the icon that says what each one does on this map, its label and keys
 const SVG = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
 const EMO = (e) => '<span class="emo" aria-hidden="true">' + e + '</span>';
-const TICON = {talk:EMO('💬'), crouch:EMO('🧎'), sprint:EMO('🏃'), car:EMO('🚗'), bike:EMO('🚲'), extinguish:EMO('🧯'), squirt:EMO('💦'), violin:EMO('🎻'), kick:EMO('⚽'), stove:EMO('🍳'),
+const TICON = {talk:EMO('💬'), crouch:EMO('🧎'), sprint:EMO('🏃'), car:EMO('🚗'), bike:EMO('🚲'), extinguish:EMO('🧯'), squirt:EMO('💦'), violin:EMO('🎻'), kick:EMO('⚽'), stove:EMO('🍳'), drone:EMO('🛸'),
   mega:EMO('📢'), phone:EMO('📱'), jump:EMO('🤸'), pause:EMO('⏸️'), cam:EMO('🎥')};   // one emoji per action, the same style as the objectives
 const KEYS = {talk:'E', crouch:'C', sprint:'Shift', use:'F', fire:'R', mega:'Q', jump:'␣', phone:'T'};
 const PAD = {talk:'Ⓧ', crouch:'Ⓑ', sprint:'RB', use:'Ⓨ', fire:'RT', mega:'LB', jump:'Ⓐ', phone:'—'};
@@ -134,7 +134,7 @@ function showIntro(P) {
   if (E.quickStart) { E.quickStart = false; closeOvl(); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); return; }
   E.state = 'intro';
   const img = portrait(P.id, P.hero);
-  ovl(`<div class="card"><div class="hd"><span>${esc(fmt(T('ui.phase'), {n:E.phaseIdx + 1}))} · ${esc(T('ui.mission'))} · ${esc(T('ui.' + E.diff))}</span><span>HOTNEWS</span></div>
+  ovl(`<div class="card"><div class="hd"><span>${esc(fmt(T('ui.phase'), {n:E.phaseIdx + 1}))} · ${esc(T('ui.mission'))} · ${esc(T('ui.' + E.diff))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><div class="intro"><img src="${img}" alt=""><div>
       <h2>${esc(T(P.id + '.city'))}</h2><div class="dt">${esc(T(P.id + '.date'))}</div>
       <div class="hn">${esc(T('ui.hero'))}: <b>${esc(T(P.id + '.hero'))}</b> — ${esc(T(P.id + '.heroDesc'))}</div>
@@ -178,7 +178,7 @@ function afterNews() {
   if (i >= PHASES.length - 1) { showFinal(); return; }
   unlocked.add(i + 1);
   const pw = PW_OF[i + 1];
-  ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>HOTNEWS</span></div>
+  ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><p>${esc(T('ui.saveText'))}</p><div class="savebox">${esc(T('ui.nextPw'))}<br><b>${pw}</b></div><div class="pwmsg" id="svMsg"></div></div>
     <div class="ft"><button class="btn alt" id="svNo">${esc(T('ui.noSaveBtn'))}</button><button class="btn" id="svYes">${esc(T('ui.saveBtn'))}</button></div></div>`);
   const go = () => callNext(i);
@@ -194,7 +194,7 @@ function callNext(i) {
 function showFinal() {
   E.state = 'final';
   const heroes = PHASES.map(P => `<div><img src="${portrait(P.id, P.hero)}" alt="">${esc(T(P.id + '.hero'))}<br><small>${esc(T(P.id + '.city'))}</small></div>`).join('');
-  ovl(`<div class="card news"><div class="hd"><span>HOTNEWS</span><span>THE END OF THE WORLD TOUR</span></div><div class="bd"><div class="tv">
+  ovl(`<div class="card news"><div class="hd"><span>WORLD NEWS</span><span>THE END OF THE WORLD TOUR</span></div><div class="bd"><div class="tv">
     <div class="por">${heroes}</div><div class="kick">${esc(T('ui.finalKicker'))}</div>
     <div class="big"><h2>${esc(T('ui.finalTitle'))}</h2><p>${esc(T('ui.finalLine'))}</p></div></div>
     <p style="margin-top:12px;font-weight:600">${esc(T('ui.thanks'))}</p><div class="fic">${esc(T('ui.fiction'))}</div></div>
@@ -206,7 +206,7 @@ E.gameOver = (reason) => {
   if (E.state === 'over') return;
   E.state = 'over'; closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
   sfx(300, 0.6, 'sawtooth', 0.06, 80);
-  ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>HOTNEWS</span></div>
+  ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><h2 class="osw" style="font-size:30px">${esc(T('ui.overTitle'))}</h2><p style="margin-top:6px">${esc(T(reason === 'time' ? 'ui.overTime' : 'ui.overLives'))}</p></div>
     <div class="ft"><button class="btn alt" id="oMenu">${esc(T('ui.menu'))}</button><button class="btn" id="oRetry">${esc(T('ui.retry'))}</button></div></div>`);
   $('oRetry').onclick = () => startPhase(E.phaseIdx);
@@ -280,7 +280,7 @@ function loop() {
       if (near !== c.lodNear) { c.lodNear = near; c.detail.forEach(m => m.visible = near); }
       if (mid !== c.lodMid) { c.lodMid = mid; c.mid.forEach(m => m.visible = mid); }
       if (sh !== c.lodShadow) { c.lodShadow = sh; c.casters.forEach(m => m.castShadow = sh); }
-      if (c !== E.player.c) c.body.visible = d < 125; }
+      if (c !== E.player.c) { c.body.visible = d < 125; if (c.glbScene) c.glbScene.visible = c.body.visible; } }
     vxLOD(camera.position, tmpV);
   }
   if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true; // shadows refresh every other frame

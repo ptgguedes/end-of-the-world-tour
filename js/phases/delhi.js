@@ -16,6 +16,7 @@
   // police barricades: chokepoints across the roads [x, z, axis the bar runs along, length]
   const BARS = [[0, -50, 'x', 16], [0, 100, 'x', 16], [50, 0, 'z', 16], [-50, 0, 'z', 16], [95, -60, 'x', 12], [-95, 60, 'x', 12], [50, 110, 'z', 12], [-50, -110, 'z', 12]];
   const P = {
+    npcRegion:'del', npcGeneric:false, // NPC models: this map's own cast first (npc_del_<kind>_<f|m>), then the shared cast
     id:'delhi', flag:'in', music:'hindustani', callMode:'video', need:20, stealth:false, keepVehicle:true, touch:['mega'],
     sky:{top:0x2f7fd6, bot:0xbfe0f6, fog:0xcfe4f2, sunPos:[-260, 420, -900], clouds:5, hemi:0.62, sun:2.3, sunColor:0xfff4dc},
     hero:{glb:'models/hero_delhi.glb', noPack:true, female:true, skin:0xb27a52, eye:0x2a1a10, hair:0x0d0b0a, style:'pony', top:0xe8b84a, longSleeve:true, legs:0x2a3a5a, shoes:0x6a4a2a, extras:['scarf'], scarfColor:0xc8203a},

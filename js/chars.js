@@ -121,7 +121,7 @@ function accLoad(url, done) {
 // tools held by a model hero hang from its hand bones (rest offset undone so they sit like on the procedural rig); the violin body rides the other hand
 function glbAdoptTools(c) {
   const G = c.glb; if (!G || !c.tools) return;
-  for (const [i, w] of [[0, c.wrists[0]], [1, c.wrists[1]]]) { const hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rai[i];
+  for (const [i, w] of [[0, c.wrists[0]], [1, c.wrists[1]]]) { const hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i];
     for (const t of Object.values(c.tools)) { for (const o of [t, t.userData.mate]) if (o && o.parent === w) { hb.add(o); o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh && !m.userData.accHidden) m.visible = true; }); } } }
 }
 function fitPack(c, sk, B, wp) {
@@ -154,27 +154,57 @@ function fitPack(c, sk, B, wp) {
   });
 }
 const QI = new THREE.Quaternion(), _e = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
-function attachGlb(c, url) {
-  if (!THREE.GLTFLoader) return;
-  loadGlb(url, g => {
-    let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) return;
+// each model file is parsed once; every character using it gets its own skeleton (SkeletonUtils.clone) over the shared geometry, texture and material
+const _glbT = {};
+function glbTemplate(url, done) {
+  const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null}); if (T.g) return done(T);
+  T.wait.push(done); if (T.wait.length > 1) return;
+  loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
-    sk.material = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); // the painted texture carries its own shading: one soft band from the light
-    // contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
-    sk.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
-    sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = false;
-    const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); g.scene.updateMatrixWorld(true);
+    // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
+    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
+    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; return m; });   // three shades so a crowd of the same model does not look stamped
+    sk.geometry.computeBoundingSphere(); sk.geometry.boundingSphere.radius *= 1.35;   // room for raised arms and strides when the crowd is frustum-culled
+    T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
+}
+// a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
+function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
+// NPC models: models/npc/<id>.glb listed in NPC_MODELS (models/npc/index.js). Lookup: explicit o.npc, then by outfit kind and sex (the map's cast P.npcRegion before the shared one)
+const NPC_ALIAS = {owner:'shopkeeper', grandpa:'grandparent', grandma:'grandparent'};
+function npcModelUrl(o) {
+  const have = window.NPC_MODELS || {}, P = E.phase || {}, g = o.female ? 'f' : 'm', reg = P.npcRegion, ids = [];
+  if (o.npc === false || o.glb) return null;
+  if (o.npc) ids.push(o.npc + '_' + g, o.npc);
+  else if (o.kind) { const k = NPC_ALIAS[o.kind] || o.kind; const gen = !reg || P.npcGeneric !== false; if (reg) ids.push(`npc_${reg}_${k}_${g}`, `npc_${reg}_${k}`); if (gen) ids.push(`npc_${k}_${g}`); if (k !== 'bather') { if (reg) ids.push(`npc_${reg}_crowd_${g}`); if (gen) ids.push(`npc_crowd_${g}`); } }   // own kind first (map, then shared), then the map's crowd, then the shared crowd: a street never mixes the two styles
+  for (const id of ids) { const n = have[id]; if (n) return 'models/npc/' + id + (n > 1 ? '_' + (1 + (Math.random() * n | 0)) : '') + '.glb'; }   // n > 1: variants id_1 … id_n
+  return null;
+}
+function attachGlb(c, url, npc) {
+  if (!THREE.GLTFLoader) return;
+  glbTemplate(url, T => {
+    if (npc && !THREE.SkeletonUtils) return;
+    const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
+    let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; });
+    sk.material = T.mats[npc ? c.tint || 0 : 0]; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
+    const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
-    const G = {B, hipsRest:B.hips.position.clone(), hipH:wp('hips').y, Lt:wp('shin_n').distanceTo(wp('thigh_n')), Ls:wp('foot_n').distanceTo(wp('shin_n')), Ra:[], Rai:[], Rl:[], Rli:[], cur:{}, t:0};
+    const G = {B, hipsRest:B.hips.position.clone(), hipH:wp('hips').y, Lt:wp('shin_n').distanceTo(wp('thigh_n')), Ls:wp('foot_n').distanceTo(wp('shin_n')), Ra:[], Rai:[], Raf:[], Rafi:[], Rl:[], Rli:[], cur:{}, t:0};
     G.handDir = ['n', 'p'].map(t => wp('hand_' + t).sub(wp('forearm_' + t)).normalize());   // rest direction of the hands (model space)
-    for (const t of ['n', 'p']) { const ra = r0('upperarm_' + t, 'forearm_' + t, 0.2), rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
+    for (const t of ['n', 'p']) { const ra = r0('upperarm_' + t, 'forearm_' + t, npc ? 0.02 : 0.2), rf = npc ? r0('forearm_' + t, 'hand_' + t, 0.02) : ra, rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
+    if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
+      const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
+      c.body.traverse(m => { if (m.isMesh) m.visible = false; });
+      c.root.add(scn); c.glb = G; c.glbNpc = true; c.glbScene = scn; scn.visible = c.body.visible;
+      props.forEach(([o, i]) => adoptProp(c, o, i));
+      c.detail = []; c.mid = []; c.casters = [sk]; sk.castShadow = c.lodShadow !== false; syncGlb(c, 1); return;
+    }
     const keep = new Set(); const tg = Object.values(c.tools || {}); tg.forEach(t => t.traverse(o => keep.add(o)));
     c.root.traverse(m => { if (m.isMesh && !keep.has(m)) m.visible = false; }); c.detail = []; c.mid = []; c.casters = [];
     tg.forEach(t => { if (t.userData.mate) t.userData.mate.traverse(o => keep.add(o)); });
     // the backpack the tools come out of, fitted to this body: sized to the shoulders, resting on the back, tilted with it, shoulder straps over the collarbones
     if (!c.opts.noPack) fitPack(c, sk, B, wp);
-    c.root.add(g.scene); c.glb = G; glbAdoptTools(c); syncGlb(c, 1);
+    c.root.add(scn); c.glb = G; glbAdoptTools(c); syncGlb(c, 1);
     // the stylised hero has short legs for an adult bike: his bikes are a 20-inch frame so the feet really reach the pedals
     if (E.player && E.player.c === c) { E.riderScale = Math.max(0.7, Math.min(1, 0.76 * (G.Lt + G.Ls) / 0.626)); (E.vehicles || []).forEach(v => { if (v.mode === 'ride' && v.g) v.g.scale.setScalar(E.riderScale); }); }
   });
@@ -184,7 +214,7 @@ function attachGlb(c, url) {
 // clavicles that lift with the arms, toes that bend at push-off, and spring smoothing per joint (limbs crisp, spine/head soft = follow-through)
 function syncGlb(c, snap) {
   const G = c.glb, B = G.B, dt = Math.min(0.05, c.dt || 0.016), spd = c.spd || 0, mode = c.mode;
-  const moving = spd > 0.15, w = Math.min(1.5, spd / 4.6), run = Math.max(0, Math.min(1, (spd - 5) / 3)), ph = c.phase, sn = Math.sin(ph);
+  const moving = spd > 0.15, w = Math.min(1.5, c.gait !== undefined ? c.gait : spd / 4.6), run = Math.max(0, Math.min(1, (spd - 5) / 3)), ph = c.phase, sn = Math.sin(ph);
   const loco = moving && (mode === 'walk' || mode === 'idle' || mode === 'run' || mode === 'hold' || mode === 'megaphone' || mode === 'phone' || mode === 'film');
   const T = (name, q, rate) => { const cur = G.cur[name] || (G.cur[name] = q.clone()); if (snap) cur.copy(q); else cur.slerp(q, 1 - Math.exp(-dt * rate)); B[name].quaternion.copy(cur); };
   // torso
@@ -203,8 +233,8 @@ function syncGlb(c, snap) {
     const ax = c.arms[i].rotation.x, raise = Math.max(0, Math.min(2.6, -ax - 0.5)), clavE = sg * raise * 0.11, clavP = -sg * Math.max(0, Math.min(1, -ax)) * 0.07;
     const qc = _qb.setFromEuler(_e.set(0, clavP, clavE, 'YXZ')); T('clavicle_' + t, qc, 12);
     _qa.copy(qc).invert().multiply(c.arms[i].quaternion).multiply(G.Ra[i]); T('upperarm_' + t, _qa, 34);
-    T('forearm_' + t, _qa.copy(G.Rai[i]).multiply(c.elbows[i].quaternion).multiply(G.Ra[i]), 34);
-    T('hand_' + t, _qa.copy(G.Rai[i]).multiply(c.wrists[i].quaternion).multiply(G.Ra[i]).multiply(_qb.setFromEuler(_e.set(loco ? -0.12 - run * 0.25 : -0.08, 0, 0))), 22);
+    T('forearm_' + t, _qa.copy(G.Rai[i]).multiply(c.elbows[i].quaternion).multiply(G.Raf[i]), 34);
+    T('hand_' + t, _qa.copy(G.Rafi[i]).multiply(c.wrists[i].quaternion).multiply(G.Raf[i]).multiply(_qb.setFromEuler(_e.set(loco ? -0.12 - run * 0.25 : -0.08, 0, 0))), 22);
     _qa.copy(_qb.setFromEuler(_e.set(0, -pyaw, -pdrop, 'YXZ'))).multiply(c.legs[i].quaternion).multiply(G.Rl[i]); T('thigh_' + t, _qa, 40); // legs keep their direction while the pelvis turns
     T('shin_' + t, _qa.copy(G.Rli[i]).multiply(c.knees[i].quaternion).multiply(G.Rl[i]), 40);
     T('foot_' + t, _qa.copy(G.Rli[i]).multiply(c.ankles[i].quaternion).multiply(G.Rl[i]), 40);
@@ -213,7 +243,7 @@ function syncGlb(c, snap) {
   // hips height: model legs are shorter than the procedural ones, so contact is solved again with the model's own leg lengths
   const by = c.body.position.y, L = G.Lt + G.Ls; let dy;
   if (['drive', 'ride', 'scooter'].includes(mode)) dy = by + (0.93 - G.hipH);
-  else if (['enter', 'jump', 'slide', 'getup', 'dive', 'statue'].includes(mode)) dy = by * L / 0.915;
+  else if (['enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup', 'statue'].includes(mode)) dy = by * L / 0.915;
   else { let rm = 0, rp = 0; for (let i = 0; i < 2; i++) { const a = c.legs[i].rotation.x, b = a + c.knees[i].rotation.x; rm = Math.max(rm, G.Lt * Math.cos(a) + G.Ls * Math.cos(b)); rp = Math.max(rp, 0.44 * Math.cos(a) + 0.475 * Math.cos(b)); }
     dy = rm - L + (by - (rp - 0.905)); }
   const sx = loco ? -sn * 0.018 * Math.min(1, w) : 0;
@@ -405,6 +435,7 @@ function giveFlag(c, code, skip) {
   if (c.hasFlag) return; c.hasFlag = true; const handR = c.wrists[1];
   const pole = mesh(CG.stick, toon(0xbbbbbb, {metalness:0.7, roughness:0.3}), handR, 0, -0.62, 0); pole.scale.y = 1.4;
   const f = flagMesh(code, 0.75, 0.5); f.position.set(0.39, -1.05, 0); f.rotation.x = Math.PI; handR.add(f); f.userData.wave = true;
+  if (c.glbNpc) { adoptProp(c, pole, 1); adoptProp(c, f, 1); }
 }
 function flagMesh(code, w = 0.9, h = 0.6) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 4), stdMat({map:flagTex(code), side:THREE.DoubleSide, roughness:0.9})); }
 
@@ -484,7 +515,7 @@ function mergeParts(group, list, basic) {
     vo += cnt; group.remove(m); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1));
   const mat = basic ? (_mbv || (_mbv = new THREE.MeshBasicMaterial({vertexColors:true}))) : (_sv || (_sv = new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.6, metalness:0})));
-  const out = new THREE.Mesh(geo, mat); out.castShadow = false; out.receiveShadow = !basic; group.add(out); return out;
+  const out = new THREE.Mesh(geo, mat); out.castShadow = false; out.receiveShadow = !basic; out.userData.merged = 1; group.add(out); return out;
 }
 // realistic skin & hair: subtle pores/blush variation and fine hair strands (tinted per character)
 let _skinTex, _hairTex; const _skinC = new Map(), _hairC = new Map();
@@ -627,6 +658,7 @@ function makeChar(o) {
   if (o.hat === 'cowboy') { const b = mesh(CG.cyl, toon(o.hatColor || 0xc8a165, {roughness:0.85}), head, 0, 0.13, 0); b.scale.set(0.42, 0.02, 0.38); const c = mesh(CG.cyl, toon(o.hatColor || 0xc8a165, {roughness:0.85}), head, 0, 0.23, -0.01); c.scale.set(0.2, 0.2, 0.18); }
   if (o.hat === 'driver' || o.hat === 'police') { const h = mesh(CG.cyl, toon(o.hatColor || 0x1d3c78), head, 0, 0.2, 0); h.scale.set(0.26, 0.1, 0.26); const br = mesh(CG.box, toon(0x111111, {roughness:0.3}), head, 0, 0.16, 0.24); br.scale.set(0.3, 0.025, 0.14); }
   // extras
+  const handBase = wrists.map(w => new Set(w.children));   // the hand itself: anything added to the wrist after this is a prop held in it
   const ex = new Set(o.extras), handR = wrists[1], handL = wrists[0];
   if (ex.has('glasses')) for (const s of [-1, 1]) { const r = mesh(CG.torus, toon(0x222222, {metalness:0.5, roughness:0.3}), head, 0.078 * s, 0.012, 0.235); r.scale.set(0.05, 0.04, 0.04); r.castShadow = false; }
   if (ex.has('shades')) { const g = mesh(CG.box, stdMat({color:0x050505, roughness:0.1, metalness:0.5}), head, 0, 0.015, 0.232); g.scale.set(0.3, 0.06, 0.03); }
@@ -670,6 +702,7 @@ function makeChar(o) {
   if (F) root.scale.setScalar(0.95);
   E.chars.push(c);
   if (o.glb) attachGlb(c, o.glb);
+  else { const u = npcModelUrl(o); if (u) { c.handBase = handBase; c.tint = Math.random() * 3 | 0; Promise.resolve().then(() => attachGlb(c, u, true)); } }   // after the caller has added its flags and placards
   return c;
 }
 
@@ -679,9 +712,11 @@ function animChar(c, dt, speed, mode = 'walk') {
   const moving = speed > 0.15;
   const ext = c.ext || 0;
   // stride length grows with speed (walk ~1.5 m per cycle, sprint ~3.2 m), so the cadence stays natural instead of the legs spinning faster and faster
-  const stride = 1.25 + 0.3 * Math.min(speed, 7);
+  const stride = 0.95 + 0.34 * Math.min(speed, 7);   // a slow stroll takes short quick steps (~1.9 steps/s at 1.3 m/s), so the feet do not skate
   c.phase += moving ? dt * speed * (Math.PI * 2) / stride : dt * 1.2;
-  const w = clamp(speed / 4.6, 0, 1.5), wl = Math.min(1, w), run = clamp((speed - 4.6) / 2.4, 0, 1);
+  // gait amplitude saturates early: a stroll (1-1.5 m/s) already swings hips ~±19°, knees ~40° and arms ~±17°; only a shuffle below ~0.5 m/s is small
+  const wRaw = clamp(speed / 4.6, 0, 1.5), rmp = clamp((speed - 0.15) / 0.75, 0, 1), gait = moving ? (0.35 + 0.65 * Math.pow(Math.min(wRaw, 1), 0.6)) * rmp * rmp * (3 - 2 * rmp) : 0;
+  const w = wRaw > 1 ? wRaw : gait, wl = Math.min(1, w), run = clamp((speed - 4.6) / 2.4, 0, 1); c.gait = w;
   const s = Math.sin(c.phase), co = Math.cos(c.phase);
   // turning: the body banks into the curve and the head leads it (works for any direction the stick points)
   const hNow = c.root.rotation.y, dH = c.hPrev === undefined ? 0 : Math.atan2(Math.sin(hNow - c.hPrev), Math.cos(hNow - c.hPrev)); c.hPrev = hNow;
@@ -730,17 +765,37 @@ function animChar(c, dt, speed, mode = 'walk') {
       twist = 0; sway = 0; by = 0; lift = 0; break; }
     case 'violin': { const b = Math.sin(c.t * 3.1); sh[1] = -1.4; shz[1] = 0.18; el[1] = -0.5; sh[0] = -0.95 - b * 0.12; shz[0] = -0.35 - b * 0.18; el[0] = -1.15 + b * 0.35; headX = 0.18; headY = 0.25; if (!moving) { sway = b * 0.025; } break; }
     // football: actions driven by the match (c.ap = progress 0..1 of the action, c.side = +1 right / -1 left). Leg / arm 1 is the right one: right-footed players
-    case 'kick': case 'pass': { const p = c.ap || 0, big = mode === 'kick' ? 1 : 0.6, E2 = (x) => x * x * (3 - 2 * x), wnd = E2(clamp(p / 0.35, 0, 1)), st = E2(clamp((p - 0.35) / 0.22, 0, 1)), fo = clamp((p - 0.57) / 0.43, 0, 1);
-      hip[1] = p < 0.35 ? 0.7 * big * wnd : p < 0.57 ? 0.7 * big + (-1.5 * big - 0.7 * big) * st : -1.5 * big + 0.9 * big * fo; knee[1] = p < 0.35 ? 1.55 * big * wnd : p < 0.57 ? 1.55 * big * (1 - st) + 0.08 : 0.08 + 0.45 * fo;
-      hip[0] = -0.22; knee[0] = 0.38; sh = [-0.85 * big, 0.5 * big]; shz = [0.8 * big + 0.1, -0.55 * big - 0.1]; el = [-0.45, -0.35]; lean = p < 0.35 ? 0.12 : -0.14 * big; twist = p < 0.35 ? -0.38 * big * wnd : 0.32 * big * st * (1 - fo * 0.6); headX = 0.32; sway = 0; break; }
+    case 'kick': case 'pass': { const p = c.ap || 0, big = mode === 'kick' ? 1 : 0.6, E2 = (x) => x * x * (3 - 2 * x), wnd = E2(clamp(p / 0.28, 0, 1)), st = E2(clamp((p - 0.28) / 0.17, 0, 1)), fo = clamp((p - 0.45) / 0.55, 0, 1);   // contact at ~40% of the action
+      hip[1] = p < 0.28 ? 0.7 * big * wnd : p < 0.45 ? 0.7 * big + (-1.5 * big - 0.7 * big) * st : -1.5 * big + 0.9 * big * fo; knee[1] = p < 0.28 ? 1.55 * big * wnd : p < 0.45 ? 1.55 * big * (1 - st) + 0.08 : 0.08 + 0.45 * fo;
+      hip[0] = -0.22; knee[0] = 0.38; sh = [-0.85 * big, 0.5 * big]; shz = [0.8 * big + 0.1, -0.55 * big - 0.1]; el = [-0.45, -0.35]; lean = p < 0.28 ? 0.12 : -0.14 * big; twist = p < 0.28 ? -0.38 * big * wnd : 0.32 * big * st * (1 - fo * 0.6); headX = 0.32; sway = 0; break; }
     case 'receive': { const q = Math.sin(clamp(c.ap || 0, 0, 1) * Math.PI); hip[1] = -0.5 * q + hip[1] * (1 - q); knee[1] = 0.6 * q + knee[1] * (1 - q); hip[0] = -0.15 * q + hip[0] * (1 - q); knee[0] = 0.32 * q + knee[0] * (1 - q); shz = [0.5 * q + 0.07, -0.5 * q - 0.07]; sh = [-0.25 * q + sh[0] * (1 - q), -0.25 * q + sh[1] * (1 - q)]; headX = 0.42 * q; lean += 0.1 * q; break; }
     case 'slide': hip = [-0.55, -1.48]; knee = [1.95, 0.06]; lean = -0.95; sh = [0.9, -1.25]; shz = [0.38, -0.3]; el = [-0.1, -0.45]; headX = 0.55; twist = 0.12; sway = 0; by = -0.64; lift = 0; break;
     case 'getup': { const q = clamp(c.ap || 0, 0, 1), e = q * q * (3 - 2 * q); hip = [-1.4 + 1.05 * e, -1.25 + 0.95 * e]; knee = [1.6 - 1.1 * e, 1.2 - 0.8 * e]; lean = -0.45 + 0.8 * e; sh = [0.8 - 0.8 * e, -0.3]; shz = [0.3, -0.25]; el = [-0.1, -0.5]; by = -0.62 + 0.5 * e; twist = 0; sway = 0; headX = 0.2; break; }
-    case 'gkReady': { const b = Math.sin(c.t * 7) * 0.04; hip = [-0.55 + s * 0.22 * w, -0.55 - s * 0.22 * w]; knee = [0.95 + b, 0.95 - b]; lean = 0.36; sh = [-0.55, -0.55]; shz = [0.55, -0.55]; el = [-0.75, -0.75]; headX = -0.12; twist = 0; sway = 0; break; }
+    case 'gkReady': { const b = Math.sin(c.t * 7) * 0.04; hip = [-0.55 + s * 0.22 * w, -0.55 - s * 0.22 * w]; knee = [0.95 + b, 0.95 - b]; lean = 0.36; sh = [-0.55, -0.55]; shz = [0.55, -0.55]; el = [-0.75, -0.75]; headX = -0.12; twist = 0; sway = clamp((c.lat || 0) * 0.035, -0.14, 0.14); by = -0.05 - Math.min(0.06, Math.abs(c.lat || 0) * 0.015); break; }
     case 'gkHold': sh = [-0.85, -0.85]; el = [-1.75, -1.75]; shz = [0.32, -0.32]; headX = 0.15; break;
     case 'gkCatch': { const q = Math.sin(clamp(c.ap || 0, 0, 1) * Math.PI * 0.5); hip = [-0.45 * q, -0.45 * q]; knee = [0.8 * q, 0.8 * q]; lean = 0.3 * q; sh = [-1.2 * q, -1.2 * q]; el = [-0.9 * q, -0.9 * q]; shz = [0.22, -0.22]; headX = 0.2; break; }
-    case 'dive': { const p = clamp(c.ap || 0, 0, 1), q = Math.min(1, p * 2.4), e = q * q * (3 - 2 * q), sd = c.side || 1, back = clamp((p - 0.7) / 0.3, 0, 1);
-      sway = sd * 1.3 * e * (1 - back * 0.25); by = -0.46 * e; sh = [-2.95 * e, -2.95 * e]; shz = [0.12 * sd, 0.12 * sd]; el = [-0.15, -0.15]; hip = [sd > 0 ? -0.15 : -0.5 * e, sd > 0 ? -0.5 * e : -0.15]; knee = [sd > 0 ? 0.2 : 0.7 * e, sd > 0 ? 0.7 * e : 0.2]; lean = -0.08; twist = 0; headX = -0.1; headY = sd * 0.3 * e; lift = 0; break; }
+    case 'dive': { const p = clamp(c.ap || 0, 0, 1), sd = c.side || 1, hi = c.hi === undefined ? 0.5 : c.hi, S = (x) => x * x * x * (x * (x * 6 - 15) + 10);   // load (crouch, arms back) -> push-off with the arms leading -> flight -> landing on the side, arms absorbing
+      if (p < 0.12) { const l = S(p / 0.12); hip = [-0.55 * l, -0.55 * l]; knee = [0.95 * l, 0.95 * l]; lean = 0.25 * l; sh = [-0.55 + 0.2 * l, -0.55 + 0.2 * l]; shz = [0.5, -0.5]; el = [-0.75 - 0.2 * l, -0.75 - 0.2 * l]; by = -0.12 * l; sway = sd * 0.08 * l; twist = 0; headX = -0.05; break; }
+      const ea = S(clamp((p - 0.08) / 0.3, 0, 1)), e = S(clamp((p - 0.12) / 0.4, 0, 1)), fl = Math.sin(clamp((p - 0.12) / 0.66, 0, 1) * Math.PI), lan = S(clamp((p - 0.7) / 0.3, 0, 1));
+      sway = sd * (1.4 * e - 0.1 * lan); by = -0.48 * e + 0.04 * fl; const reachA = -(2.3 + 0.6 * hi) * ea + 0.5 * lan;
+      sh = [reachA, reachA]; shz = [0.12 * sd + 0.16 * (1 - ea), 0.12 * sd - 0.16 * (1 - ea)]; el = [-0.15 - 0.3 * lan, -0.15 - 0.3 * lan];
+      const tr = 0.85 * e, ld = 0.2 * e + 0.45 * fl;
+      hip = [sd > 0 ? -0.2 - 0.3 * fl : -tr, sd > 0 ? -tr : -0.2 - 0.3 * fl]; knee = [sd > 0 ? 0.3 + ld : 0.85 * e, sd > 0 ? 0.85 * e : 0.3 + ld]; lean = 0.15 * (1 - e) - 0.1 * lan; twist = 0.1 * sd * e; headX = -0.12; headY = sd * 0.3 * e; lift = 0; break; }
+    case 'gkGetup': { const q = clamp(c.ap || 0, 0, 1), sd = c.side || 1, e = clamp((q - 0.4) / 0.6, 0, 1), s2 = e * e * (3 - 2 * e), mid = Math.sin(s2 * Math.PI);   // lies a moment, then pushes up with one hand and gets on his feet
+      sway = sd * 1.42 * (1 - s2); by = -0.5 * (1 - s2) - 0.2 * mid; sh = [-2.2 * (1 - s2) - 0.2 * s2, -2.2 * (1 - s2) - 0.2 * s2]; shz = [0.12 * sd * (1 - s2) + 0.25 * s2, 0.12 * sd * (1 - s2) - 0.25 * s2]; el = [-0.15 - 0.4 * mid, -0.15 - 0.4 * mid];
+      hip = [-0.6 * (1 - s2) - 0.7 * mid, -0.4 * (1 - s2) - 0.7 * mid]; knee = [0.8 * (1 - s2) + 1.0 * mid, 0.6 * (1 - s2) + 1.0 * mid]; lean = 0.35 * mid; twist = 0; headX = 0.1; headY = sd * 0.3 * (1 - s2); lift = 0; break; }
+    case 'gkSave': { const p = clamp(c.ap || 0, 0, 1), sd = c.side || 1, hi = clamp(c.hi || 0, 0, 1), lat = clamp(c.lat2 || 0, -1, 1), S = (x) => x * x * x * (x * (x * 6 - 15) + 10), lowK = 1 - hi;   // set (hands up, knees bent) -> reach to the ball -> gather it into the chest (catch) or flick it away (parry) -> recover
+      const ant = S(clamp(p / 0.14, 0, 1)), rch = S(clamp((p - 0.1) / 0.24, 0, 1)), rc = S(clamp((p - 0.72) / 0.28, 0, 1)), rs = -0.8 - 1.9 * hi, lead = sd > 0 ? 1 : 0, o = 1 - lead, step = Math.min(1, Math.abs(lat) * 1.3), fade = 1 - 0.75 * rc;
+      const dip = (0.28 * ant + 0.5 * rch * (0.35 + 0.65 * lowK)) * fade; hip = [-dip * 0.8, -dip * 0.8]; knee = [dip * 1.5, dip * 1.5];
+      hip[lead] -= 0.25 * rch * step * fade; knee[lead] += 0.12 * rch * step * fade; hip[o] += 0.12 * rch * step * fade;
+      if (c.kind === 1) { const sw = S(clamp((p - 0.24) / 0.2, 0, 1)), ret = S(clamp((p - 0.56) / 0.4, 0, 1)), out = lead ? -1 : 1, arm = rs * rch * (1 - ret * 0.55) - 0.5 * ant * (1 - rch);
+        sh = [(-0.5 - 0.5 * hi) * rch * (1 - ret) - 0.55 * ant * (1 - rch), (-0.5 - 0.5 * hi) * rch * (1 - ret) - 0.55 * ant * (1 - rch)]; sh[lead] = arm; el = [-0.75 * ant * (1 - rch) - 0.3 * rch, -0.75 * ant * (1 - rch) - 0.3 * rch]; el[lead] = -0.75 * ant * (1 - rch) - (0.12 + 0.3 * sw) * rch;
+        shz = [0.4 * ant * (1 - rch) + 0.3 * rch, -0.4 * ant * (1 - rch) - 0.3 * rch]; shz[lead] = out * (0.4 * ant * (1 - rch) + (0.12 + 0.95 * sw) * (1 - ret * 0.7) * rch); shz[o] = -out * (0.4 * ant * (1 - rch) + 0.28 * rch);
+        sway = sd * 0.28 * rch * (1 - ret * 0.7); lean = (0.1 * ant + (0.1 + 0.24 * lowK) * rch) * (1 - ret * 0.5); twist = 0; headX = 0.05; by = -(0.03 + 0.07 * lowK) * rch * fade; break; }
+      const gt = S(clamp((p - 0.34) / 0.28, 0, 1)), rsv = (rs * rch * (1 - gt) - 0.7 * gt * rch) * (1 - rc * 0.4) - 0.55 * ant * (1 - rch), la = Math.max(0, lat), lb = Math.max(0, -lat), ge = (0.2 + 0 * gt);
+      sh = [rsv, rsv]; el = [-0.75 * ant * (1 - rch) + (-0.15 - 2.1 * gt) * rch, -0.75 * ant * (1 - rch) + (-0.15 - 2.1 * gt) * rch];
+      shz = [(0.4 * ant * (1 - rch) + (0.22 + 0.5 * lb - 0.25 * la) * (1 - gt * 0.4) * rch), -(0.4 * ant * (1 - rch) + (0.22 + 0.5 * la - 0.25 * lb) * (1 - gt * 0.4) * rch)];
+      lean = (0.12 * ant + (0.16 + 0.36 * lowK + 0.22 * gt) * rch) * fade; sway = lat * 0.16 * rch * (1 - gt * 0.6); twist = 0; headX = 0.12; by = -(0.03 + 0.1 * lowK) * rch * fade; break; }
     case 'gkJump': { const p = clamp(c.ap || 0, 0, 1), up = Math.sin(p * Math.PI), r = Math.min(1, p * 3.5);   // vertical leap: arms straight up to the ball, one knee driving up
       sh = [-2.95 * r, -2.95 * r]; shz = [0.18, -0.18]; el = [-0.15, -0.15]; hip = [-0.35 * up, -1.0 * up]; knee = [0.55 * up, 1.4 * up]; lean = -0.06; twist = 0; sway = 0; headX = -0.35 * r; lift = 0; break; }
     case 'gkThrow': { const p = clamp(c.ap || 0, 0, 1), E2 = (x) => x * x * (3 - 2 * x), wu = E2(clamp(p / 0.45, 0, 1)), rl = E2(clamp((p - 0.45) / 0.2, 0, 1)), fo = clamp((p - 0.65) / 0.35, 0, 1);   // overarm throw with the right hand
@@ -748,6 +803,8 @@ function animChar(c, dt, speed, mode = 'walk') {
       hip = [-0.55 * wu + 0.25 * rl, 0.3 * wu - 0.2 * rl]; knee = [0.35 * wu, 0.25 + 0.3 * rl]; lean = -0.18 * wu + 0.42 * rl - 0.15 * fo; twist = -0.45 * wu + 0.75 * rl - 0.2 * fo; headX = 0.1; sway = 0; break; }
     case 'statue': sh = [0, -2.95]; el = [-0.1, 0]; hip = [0, 0]; knee = [0, 0]; lean = 0; twist = 0; by = 0; sway = 0; break;
   }
+  // carrying a placard: the right arm stays raised, fist around the pole (not while cheering / pointing a tool)
+  if (c.signArm && ['idle', 'walk', 'phone', 'talk', 'hold', 'run'].includes(mode)) { sh[1] = -2.55 + Math.sin(c.t * 2.2) * 0.05; el[1] = -0.2; shz[1] = -0.12; }
   // reaching over the shoulder into the backpack (taking a tool out / putting it back): c.reach 0..1
   if (c.reach > 0) { const r = c.reach * c.reach * (3 - 2 * c.reach); sh[1] += (-2.85 - sh[1]) * r; el[1] += (-2.25 - el[1]) * r; shz[1] += (0.42 - shz[1]) * r; twist += 0.38 * r; headY += 0.45 * r; headX += 0.12 * r; lean -= 0.06 * r; sh[0] += (0.25 - sh[0]) * r * 0.6; }
   // landing squash (absorbs impact through the knees)
@@ -758,7 +815,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   L(c.upper, 'x', lean); L(c.upper, 'y', twist); L(c.body, 'z', sway);
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
   // feet: keep soles parallel to the ground on the support leg, toe down on the swing leg
-  const contact = !['drive', 'ride', 'scooter', 'statue', 'enter', 'jump', 'slide', 'getup', 'dive'].includes(mode);
+  const contact = !['drive', 'ride', 'scooter', 'statue', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
   if (c.ankles) for (let i = 0; i < 2; i++) {
     const legA = c.legs[i].rotation.x + c.knees[i].rotation.x;
     const swing = moving && contact ? Math.max(0, Math.sin(c.phase + 1.9 + i * Math.PI)) : 0;
@@ -773,13 +830,13 @@ function animChar(c, dt, speed, mode = 'walk') {
   } else c.body.position.y += (by - c.body.position.y) * Math.min(1, dt * 16);
   if (mode === 'ride' && c.pedalPts && !c.glb) rideLegsIK(c);
   c.mode = mode;
-  if (c.glb) syncGlb(c);
+  if (c.glb && (!c.glbScene || c.glbScene.visible)) syncGlb(c);
 }
 
 // ---------- outfits per archetype
 function outfit(kind, female = Math.random() < 0.5) {
   const skin = pick(SKINS), F = female;
-  const base = {skin, female:F, hair:pick(HAIRS), eye:pick([0x3b2414, 0x2a4a2a, 0x2b4a7a, 0x5a3a1a])};
+  const base = {kind, skin, female:F, hair:pick(HAIRS), eye:pick([0x3b2414, 0x2a4a2a, 0x2b4a7a, 0x5a3a1a])};
   const style = F ? pick(['long', 'pony', 'bun', 'bob', 'wavy', 'curly', 'longer']) : pick(['short', 'textured', 'buzz', 'curly', 'short']);
   const denim = {tex:'denim', a:pick(['#2d4a78', '#3b5b8f', '#1f3456'])};
   switch (kind) {
@@ -837,7 +894,7 @@ function giveTools0(c) {
       if (vb) { vb.position.set(0, 0, 0.13); vb.rotation.set(-Math.PI / 2, 0, 0); vb.scale.setScalar(S); v.add(vb); }   // neck in the left hand, body under the chin
       if (bw) { bw.position.set(0, -0.08, 0.3); bw.rotation.set(Math.PI / 2, 0, 0); bw.scale.setScalar(S); g.add(bw); } }); });
   // the backpack itself (if the outfit has none): body, front pocket, flap, straps
-  if (!c.opts.extras || !c.opts.extras.includes('backpack')) { const col = toon(c.opts.packColor || 0x2b4a6a, {roughness:0.85}), col2 = toon(0x1a2e44, {roughness:0.85}); const U = c.upper;
+  if ((!c.opts.extras || !c.opts.extras.includes('backpack')) && !(c.opts.glb && !c.opts.noPack)) { const col = toon(c.opts.packColor || 0x2b4a6a, {roughness:0.85}), col2 = toon(0x1a2e44, {roughness:0.85}); const U = c.upper;
     const b = mesh(CG.box, col, U, 0, 0.27, -0.145); b.scale.set(0.27, 0.34, 0.12); const pk = mesh(CG.box, col2, U, 0, 0.2, -0.215); pk.scale.set(0.19, 0.16, 0.04); const fl = mesh(CG.box, col2, U, 0, 0.43, -0.15); fl.scale.set(0.28, 0.05, 0.13);
     for (const s of [-1, 1]) { const st = mesh(CG.box, col2, U, s * 0.1, 0.3, 0.085); st.scale.set(0.035, 0.34, 0.012); [b, pk, fl, st].forEach(m => m.castShadow = true); } }
   return T;

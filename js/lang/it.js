@@ -80,6 +80,11 @@ I18N.it = {
   },
   "lifeLost": "Hai perso una vita! Torni all'ultimo punto sicuro.",
   "repelled": "Indietreggiano…",
+  "disCounter": "Dissuasi",
+  "disGoal": "Dissuasi: {d}/{nd}",
+  "disOk": "Nemico dissuaso! {d}/{nd}",
+  "disNeed": "Dissuadi ancora {n} nemico/i con il megafono (Q) o il telefono (T) prima di proseguire.",
+  "disBubble": "Va bene… me ne vado.",
   "skipCine": "Tocca o premi un tasto per saltare",
   "act": {
    "jump": "Salta",
@@ -91,7 +96,8 @@ I18N.it = {
    "kick": "Tiro / passaggio",
    "stove": "Installare la stufa",
    "drive": "Guidare",
-   "bike": "Bici"
+   "bike": "Bici",
+   "drone": "Drone"
   },
   "slowDown": "Ferma il veicolo prima di scendere.",
   "overTitle": "FINE PARTITA",
@@ -121,7 +127,7 @@ I18N.it = {
    "Decide il popolo!"
   ],
   "fiction": "Finzione: personaggi, candidati e risultati elettorali sono inventati. I fatti spiegati agli elettori sono reali.",
-  "finalKicker": "HOTNEWS · EDIZIONE STORICA",
+  "finalKicker": "WORLD NEWS · EDIZIONE STORICA",
   "finalTitle": "LA FINE DEL MONDO È STATA EVITATA",
   "finalLine": "Nove città, nove eroi e milioni di voti consapevoli hanno garantito la democrazia, la giustizia sociale e la pace.",
   "replay": "↻ Gioca ancora",
@@ -194,7 +200,7 @@ I18N.it = {
    ],
    [
     "b",
-    "Thiago, che notizia incredibile! Ho visto tutto su HOTNEWS!"
+    "Thiago, che notizia incredibile! Ho visto tutto su WORLD NEWS!"
    ],
    [
     "a",
@@ -323,7 +329,7 @@ I18N.it = {
    ],
    [
     "b",
-    "Complimenti, Rachana! Qui a Pechino l'inverno ha riportato lo smog."
+    "Complimenti, Rachana! Qui a Tangshan sei fabbriche inquinano ancora l'aria e il canale."
    ],
    [
     "a",
@@ -331,7 +337,7 @@ I18N.it = {
    ],
    [
     "b",
-    "Sostituire le stufe a carbone con un riscaldamento pulito e spiegare i fatti ai vicini."
+    "Userò un drone per trovare l'inquinamento e convincere ogni direttore ad ammodernare."
    ],
    [
     "a",
@@ -345,7 +351,7 @@ I18N.it = {
    ],
    [
     "b",
-    "Che sollievo, Iara! Ho visto tutto su HOTNEWS!"
+    "Che sollievo, Iara! Ho visto tutto su WORLD NEWS!"
    ],
    [
     "a",
@@ -363,7 +369,7 @@ I18N.it = {
   "china": [
    [
     "a",
-    "Léa! L'indice di qualità dell'aria è crollato e il cielo di Pechino è azzurro 🇨🇳"
+    "Léa! Le fabbriche si sono ammodernate e il cielo di Tangshan è azzurro 🇨🇳"
    ],
    [
     "b",
@@ -399,7 +405,8 @@ I18N.it = {
   "intro": [
    "Parla con gli elettori e convincine 20 con i fatti. Attenzione: le risposte sbagliate sembrano giuste!",
    "Sfuggi ai miliziani in uniforme e ai predicatori fondamentalisti che diffondono fake news. Accovacciati (C) nei cespugli o usa il megafono (Q) per allontanarli.",
-   "Usa la bicicletta (F) per andare due volte più veloce. Alla fine, raggiungi gli attivisti a Leme."
+   "Usa la bicicletta (F) per andare due volte più veloce. Alla fine, raggiungi gli attivisti a Leme.",
+   "Seconda missione: dissuadi 5 nemici con il megafono (Q) o il telefono (T): rinunciano e se ne vanno."
   ],
   "goal": "Convinci gli elettori: {n}/{need}",
   "goalDone": "Raggiungi gli attivisti in fondo alla spiaggia (Leme) ★",
@@ -720,7 +727,8 @@ I18N.it = {
   "intro": [
    "Il \"presidente arancione\", eletto democraticamente, governa come se fosse un dittatore. Convinci 20 elettori a votare per mantenere i pesi e contrappesi.",
    "Usa il pickup o il monopattino (F). Per parlare, scendi dal veicolo. Il megafono (Q) funziona a piedi o in auto e allontana gli agitatori.",
-   "Attenzione agli agitatori col berretto rosso, a piedi e in pickup. Alla fine, torna a casa tua (🏠 sulla mappa)."
+   "Attenzione agli agitatori col berretto rosso, a piedi e in pickup. Alla fine, torna a casa tua (🏠 sulla mappa).",
+   "Seconda missione: dissuadi 5 agitatori con il megafono (Q) o il telefono (T): rinunciano e se ne vanno. Ci sono più elettori amici e più bonus sparsi per la mappa."
   ],
   "goal": "Convinci gli elettori: {n}/{need}",
   "goalDone": "Torna a casa 🏠 e segui il risultato",
@@ -756,7 +764,7 @@ I18N.it = {
    "I vaccini hanno il chip!"
   ],
   "news": {
-   "kicker": "HOTNEWS · ELEZIONI DI METÀ MANDATO",
+   "kicker": "WORLD NEWS · ELEZIONI DI METÀ MANDATO",
    "title": "PESI E CONTRAPPESI GARANTITI",
    "line": "I democratici vincono in Texas e in tutto il paese. Il Congresso torna a frenare il \"presidente arancione\" e l'economia respira.",
    "a": "Democratici (Camera)",
@@ -1022,12 +1030,18 @@ I18N.it = {
   "intro": [
    "11 novembre 2026: sciopero generale in Spagna per una casa dignitosa. Sulla Rambla i residenti chiedono affitti giusti, più case popolari, limiti agli affitti turistici e salari che permettano di pagare l'affitto.",
    "Infiltrati estremisti alzano cartelli contro la casa, gli immigrati e i diritti umani, in strada e sui balconi. Mira e abbatti 20 cartelli con la pistola ad acqua (clic, R o RT). Non avvicinarti troppo: reagiscono.",
-   "I turisti con cappello e camicia a fiori sono neutrali: uno spruzzo amichevole e capiscono i residenti e si uniscono al corteo. Convincine 5. Sali sui chioschi e sulle casse per mirare meglio ai balconi."
+   "I turisti con cappello e camicia a fiori sono neutrali: avvicinati e parlaci (tasto E o pulsante Parla). Rispondi bene ai loro dubbi sulla casa dignitosa e si uniscono alla manifestazione. Convincine 5. Sali sulle bancarelle e sulle casse per mirare meglio ai balconi."
   ],
   "goal": "Cartelli abbattuti: {n}/{need} · Turisti convinti: {m}/{need2}",
   "counter": "Cartelli",
   "counterB": "Turisti",
   "tooFar": "Troppo lontano!",
+  "talkFar": "Avvicinati per parlare!",
+  "ask": ["Ciao! Sapevi che molte persone qui non riescono a pagare l'affitto?", "Perché non ti unisci a noi? Una casa dignitosa è un diritto di tutti!", "Ehi, vieni con noi! Questa città è anche di chi ci vive."],
+  "ask2": ["Con turismo e abitazioni in equilibrio, ci guadagnano tutti. Ti unisci?", "Ci manca solo una voce. Marci con noi?"],
+  "doubt": ["Mmm… ma io sono qui solo per visitare…", "Non so… sono solo un turista.", "Gli affitti sono davvero così alti?"],
+  "types": {"tourist": "Turista"},
+  "q": [["Sono solo un turista. Cosa c'entra con me la casa qui?", "Molte case diventano appartamenti turistici: ne restano meno per chi vive qui e gli affitti salgono.", "Niente: il turismo non incide mai sugli affitti.", "Riguarda solo chi ha una casa di proprietà."], ["Cos'è una casa dignitosa?", "Una casa sicura, con un prezzo compatibile con lo stipendio e vicina a lavoro e scuola.", "Un tetto qualsiasi, anche se si mangia metà dello stipendio ed è insicuro.", "Solo immobili di lusso per turisti."], ["Perché si chiede un tetto agli affitti?", "Perché gli affitti non crescano più dei salari e nessuno sia cacciato dal quartiere.", "Per impedire a chiunque di affittare una casa.", "Per rendere più cara la vita agli inquilini."], ["A chi serve l'edilizia pubblica?", "A famiglie e giovani che non possono pagare i prezzi di mercato, con affitti accessibili.", "Solo a chi ha già più case.", "A nessuno: crea solo costi."], ["Uno sciopero generale per la casa è violento?", "No: è pacifico; la gente si ferma e sfila per chiedere cambiamenti con mezzi democratici.", "Sì: lo scopo è distruggere la città.", "Sì, funziona solo col caos."], ["Posso sostenere la lotta per la casa senza vivere qui?", "Sì: viaggiare con responsabilità, rispettare i vicini e sostenere cause giuste aiuta.", "No: solo i residenti possono sostenere.", "Solo se compro un immobile qui."], ["Lo stipendio di molte persone basta per l'affitto?", "Per molti no, per questo si chiedono salari che coprano l'affitto.", "Sempre: il problema è che si spende troppo.", "Solo chi lavora nel turismo ha questo problema."], ["Cosa aiuta di più il quartiere?", "Un'accoglienza regolamentata, che non toglie case a chi ci vive.", "Più appartamenti turistici ci sono, meglio è per i vicini.", "Non importa: le regole non cambiano nulla."]],
   "signDown": "Cartello abbattuto! {n}/{need}",
   "soaked": "Il mio cartello!…",
   "tourist": [
@@ -1049,7 +1063,7 @@ I18N.it = {
    "La democrazia è superata!"
   ],
   "news": {
-   "kicker": "HOTNEWS · SCIOPERO GENERALE IN SPAGNA",
+   "kicker": "WORLD NEWS · SCIOPERO GENERALE IN SPAGNA",
    "title": "LA RAMBLA MARCIA PER LA CASA",
    "line": "Residenti e turisti camminano insieme a Barcellona per affitti giusti, case popolari e diritti per tutti. I cartelli d'odio sono spariti.",
    "a": "Cartelli d'odio rimossi",
@@ -1085,7 +1099,7 @@ I18N.it = {
    "La democrazia è superata!"
   ],
   "news": {
-   "kicker": "HOTNEWS · ELEZIONI IN SPAGNA",
+   "kicker": "WORLD NEWS · ELEZIONI IN SPAGNA",
    "title": "VINCE LA CONVIVENZA",
    "line": "La socialdemocrazia rinnova la maggioranza e gli estremisti non crescono. Siviglia festeggia nei giardini dell'Alcázar.",
    "a": "Socialdemocratici e alleati",
@@ -1326,13 +1340,13 @@ I18N.it = {
    "Documenti!"
   ],
   "news": {
-   "kicker": "HOTNEWS · ELEZIONI PRESIDENZIALI IN FRANCIA",
+   "kicker": "WORLD NEWS · ELEZIONI PRESIDENZIALI IN FRANCIA",
    "title": "LA BANDA DELLA REPUBBLICA",
    "line": "La manifestazione musicale è diventata virale in tutto il mondo. Al ballottaggio, il candidato democratico batte l'estremista.",
    "a": "Candidato democratico",
    "b": "Candidato estremista",
    "won": "ELETTO",
-   "photo": "Foto: Jacques sul monumento della République — HOTNEWS"
+   "photo": "Foto: Jacques sul monumento della République — WORLD NEWS"
   },
   "q": [
    [
@@ -1701,7 +1715,92 @@ I18N.it = {
   "counterC": "Banda",
   "counterD": "Black bloc",
   "violinJoin": "🎻 +1 · è entrato nella banda!",
-  "qv": [["Quale museo custodisce la Gioconda?", "Il Louvre", "Il Musée d'Orsay", "Il Centre Pompidou"], ["Chi ha composto il Boléro (1928)?", "Maurice Ravel", "Claude Debussy", "Erik Satie"], ["Chi scrisse La Marsigliese nel 1792?", "Rouget de Lisle", "Hector Berlioz", "Georges Bizet"], ["Quale museo di Parigi si trova in un'ex stazione ferroviaria?", "Il Musée d'Orsay", "Il Louvre", "Il Musée Rodin"], ["Chi dipinse Impressione, levar del sole, che diede il nome all'Impressionismo?", "Claude Monet", "Auguste Renoir", "Paul Cézanne"], ["Chi compose l'opera Carmen?", "Georges Bizet", "Charles Gounod", "Jacques Offenbach"], ["Chi cantava La Vie en rose?", "Édith Piaf", "Juliette Gréco", "Dalida"], ["Che cosa espone soprattutto il Centre Pompidou?", "Arte moderna e contemporanea", "Antichità egizie", "Arazzi medievali"], ["In che giorno si celebra la Fête de la Musique?", "21 giugno", "14 luglio", "1º maggio"], ["Chi scolpì Il Pensatore?", "Auguste Rodin", "Auguste Bartholdi", "Aristide Maillol"], ["Clair de lune di Debussy fa parte di:", "Suite bergamasque", "Carmen", "Il lago dei cigni"], ["Il celebre cancan viene da Orfeo all'inferno, di chi?", "Jacques Offenbach", "Maurice Ravel", "Gabriel Fauré"], ["Quale museo ha sale ovali con Le ninfee di Monet?", "Musée de l'Orangerie", "Musée Picasso", "Petit Palais"], ["L'opera di Parigi progettata da Charles Garnier è il:", "Palais Garnier", "Opéra Bastille", "Philharmonie de Paris"]],
+  "qv": [
+   [
+    "Quale museo custodisce la Gioconda?",
+    "Il Louvre",
+    "Il Musée d'Orsay",
+    "Il Centre Pompidou"
+   ],
+   [
+    "Chi ha composto il Boléro (1928)?",
+    "Maurice Ravel",
+    "Claude Debussy",
+    "Erik Satie"
+   ],
+   [
+    "Chi scrisse La Marsigliese nel 1792?",
+    "Rouget de Lisle",
+    "Hector Berlioz",
+    "Georges Bizet"
+   ],
+   [
+    "Quale museo di Parigi si trova in un'ex stazione ferroviaria?",
+    "Il Musée d'Orsay",
+    "Il Louvre",
+    "Il Musée Rodin"
+   ],
+   [
+    "Chi dipinse Impressione, levar del sole, che diede il nome all'Impressionismo?",
+    "Claude Monet",
+    "Auguste Renoir",
+    "Paul Cézanne"
+   ],
+   [
+    "Chi compose l'opera Carmen?",
+    "Georges Bizet",
+    "Charles Gounod",
+    "Jacques Offenbach"
+   ],
+   [
+    "Chi cantava La Vie en rose?",
+    "Édith Piaf",
+    "Juliette Gréco",
+    "Dalida"
+   ],
+   [
+    "Che cosa espone soprattutto il Centre Pompidou?",
+    "Arte moderna e contemporanea",
+    "Antichità egizie",
+    "Arazzi medievali"
+   ],
+   [
+    "In che giorno si celebra la Fête de la Musique?",
+    "21 giugno",
+    "14 luglio",
+    "1º maggio"
+   ],
+   [
+    "Chi scolpì Il Pensatore?",
+    "Auguste Rodin",
+    "Auguste Bartholdi",
+    "Aristide Maillol"
+   ],
+   [
+    "Clair de lune di Debussy fa parte di:",
+    "Suite bergamasque",
+    "Carmen",
+    "Il lago dei cigni"
+   ],
+   [
+    "Il celebre cancan viene da Orfeo all'inferno, di chi?",
+    "Jacques Offenbach",
+    "Maurice Ravel",
+    "Gabriel Fauré"
+   ],
+   [
+    "Quale museo ha sale ovali con Le ninfee di Monet?",
+    "Musée de l'Orangerie",
+    "Musée Picasso",
+    "Petit Palais"
+   ],
+   [
+    "L'opera di Parigi progettata da Charles Garnier è il:",
+    "Palais Garnier",
+    "Opéra Bastille",
+    "Philharmonie de Paris"
+   ]
+  ],
   "doneT": "Tutti gli obiettivi raggiunti! 🎉",
   "doneB": "Porta la fanfara al centro della piazza e unisciti alla manifestazione al monumento della République. 🇫🇷",
   "talkOne": "+1 · va verso il monumento",
@@ -1730,9 +1829,13 @@ I18N.it = {
   "toClub": "Vai al campo del club ⚽",
   "enterPitch": "Entra in campo",
   "kickoff": "Calcio d'inizio!",
+  "otTime": "Pareggio! Supplementari di 1 minuto",
   "ctlKb": "Spazio: passaggio · E (tieni premuto): tiro · F: filtrante · C: lancio / scivolata · Q: cambia giocatore · Shift: scatto",
   "ctlPad": "A: passaggio · X o RT (tieni premuto): tiro · Y: filtrante · B: lancio / scivolata · LB: cambia giocatore · RB: scatto",
   "ctlTouch": "Pulsanti: passaggio · tiro · cambia giocatore · scatto",
+  "gkKb": "Direzione: scegli la compagna · Spazio: passaggio / rimessa · C: lancio con le mani · E: rinvio lungo",
+  "gkPad": "A: passaggio · B: lancio · X: rinvio lungo · stick: scegli la compagna",
+  "gkTouch": "Pulsanti: passaggio · lancio · rinvio lungo",
   "shoot": "Tira",
   "against": "Gol del Motosega FC… palla al centro!",
   "goal": "GOOOL! La tribuna approva!",
@@ -1754,7 +1857,7 @@ I18N.it = {
    "I soci non decidono niente!"
   ],
   "news": {
-   "kicker": "HOTNEWS · ASSEMBLEA DEL CLUB",
+   "kicker": "WORLD NEWS · ASSEMBLEA DEL CLUB",
    "title": "IL CLUB È DEI SOCI",
    "line": "L'assemblea respinge la vendita del club al fondo e i negozi della Boca riaprono. L'Argentina vota per la protezione sociale.",
    "a": "Contro la vendita",
@@ -1995,7 +2098,7 @@ I18N.it = {
   "hero": "Léa",
   "heroDesc": "interprete e negoziatrice svizzera di origine ghanese",
   "intro": [
-   "Nella sala dell'ONU, delegazioni di tutto il mondo discutono una risoluzione di pace per il Medio Oriente e l'Europa orientale.",
+   "Nella sala dell'ONU, delegazioni di tutto il mondo discutono una risoluzione per la pace e la stabilità del mondo.",
    "Parla con le delegazioni (E): prima ascolta la loro preoccupazione, poi proponi una soluzione in cui vincono tutti. Attenzione: le risposte sbagliate sembrano ragionevoli!",
    "Convinci almeno 10 delegazioni. I lobbisti della guerra fanno pressione sui delegati (⚠) e ti attaccano; il megafono (Q) li allontana."
   ],
@@ -2022,13 +2125,13 @@ I18N.it = {
    "La diplomazia è tempo perso!"
   ],
   "screen1": "RISOLUZIONE DI PACE 2027",
-  "screen2": "Medio Oriente · Europa orientale",
+  "screen2": "Panel per la pace e la stabilità del mondo",
   "vote": "RISOLUZIONE APPROVATA",
   "yes": "Sì",
   "no": "No",
   "abst": "Ast.",
   "news": {
-   "kicker": "HOTNEWS · EDIZIONE SPECIALE",
+   "kicker": "WORLD NEWS · EDIZIONE SPECIALE",
    "title": "LA FINE DEL MONDO È STATA EVITATA",
    "line": "L'ONU approva la risoluzione di pace. Gli eroi del tour sono applauditi dal popolo e dai leader di tutto il mondo."
   },
@@ -2354,7 +2457,7 @@ I18N.it = {
    "Protestare è un caos!"
   ],
   "news": {
-   "kicker": "HOTNEWS · INDIA",
+   "kicker": "WORLD NEWS · INDIA",
    "title": "ESAMI PULITI, VOCE AI GIOVANI",
    "line": "La protesta pacifica a Jantar Mantar riunisce migliaia di studenti, e il Parlamento crea una commissione indipendente per garantire esami senza fughe di notizie.",
    "a": "Sostegno alla riforma",
@@ -2532,7 +2635,7 @@ I18N.it = {
    "Un albero in piedi non rende!"
   ],
   "news": {
-   "kicker": "HOTNEWS · AMAZZONIA",
+   "kicker": "WORLD NEWS · AMAZZONIA",
    "title": "LA FORESTA RESPIRA",
    "line": "Vigili del fuoco e abitanti domano gli incendi, e i controlli sequestrano camion di legname illegale.",
    "a": "Focolai domati",
@@ -2759,57 +2862,53 @@ I18N.it = {
   ]
  },
  "china": {
-  "sky1": "Lo smog comincia a diradarsi",
-  "sky2": "Il cielo si rischiara sugli hutong",
-  "sky3": "Cielo azzurro su Pechino!",
+  "sky1": "Il fumo dei camini comincia a diradarsi",
+  "sky2": "Il cielo si schiarisce sulla città vecchia",
+  "sky3": "Cielo azzurro su Tangshan!",
   "ticker": [
-   "Allerta smog: il riscaldamento a carbone d'inverno pesa ancora sull'aria della Cina del nord",
-   "PM2,5 a Pechino: da 89,5 µg/m³ nel 2013 a 30,5 µg/m³ nel 2024, il 66% in meno",
-   "Giorni di inquinamento grave a Pechino: da 58 nel 2013 a soli 2 nel 2024",
-   "Quasi 1 milione di famiglie rurali intorno a Pechino ha sostituito il carbone con gas o elettricità",
-   "Pompe di calore al posto delle stufe a carbone in oltre 700.000 case dell'area di Pechino",
-   "L'ozono estivo resta una sfida per l'aria delle grandi città cinesi",
-   "Fiumi di Pechino: l'87% dei tratti con acqua di buona qualità nel 2024",
-   "Uno studio dell'Università Tsinghua mostra quali misure hanno pulito di più l'aria tra il 2013 e il 2017",
-   "Ricercatori dell'Accademia cinese delle scienze: il divieto di pesca ha fermato 70 anni di declino dello Yangtze",
-   "Le focene senza pinna dello Yangtze tornano a crescere: 1.426 censite nel 2025",
-   "Deserto di Kubuqi: la copertura vegetale è passata dal 16% al 53% grazie al ripristino",
-   "La foresta di Saihanba, piantata su terra degradata, ha vinto il premio Campioni della Terra dell'ONU",
-   "La Cina supera 1.200 GW di solare ed eolico sei anni prima dell'obiettivo 2030"
+   "Tangshan, il maggior polo siderurgico della Cina settentrionale, taglia la vecchia capacità e ammoderna le fabbriche",
+   "Le acciaierie con oltre l'80% della capacità cinese hanno completato l'adeguamento alle emissioni ultrabasse entro la fine del 2025",
+   "Il mercato nazionale del carbonio include ora acciaio, cemento e alluminio: circa 1.500 aziende in più",
+   "Yangtze: quasi 10.000 aziende chimiche chiuse, trasferite o ammodernate in dieci anni",
+   "Il 98,9% dei tratti monitorati dello Yangtze ha avuto acqua di buona qualità nel 2025",
+   "Pechino registra una media di PM2,5 di 27 µg/m³ nel 2025, la più bassa da quando ci sono le misure",
+   "Le auto elettriche e ibride plug-in superano la metà delle vendite di auto nuove in Cina",
+   "Solare da record nel 2025: emissioni di CO₂ della Cina stabili o in calo",
+   "Le focene senza pinna dello Yangtze tornano a crescere: 1.426 esemplari contati nel 2025",
+   "Il parco Nanhu di Tangshan è nato su un'ex area di miniere di carbone"
   ],
-  "city": "Pechino",
+  "city": "Tangshan",
   "date": "Ottobre 2028",
   "hero": "Lin Mei",
-  "heroDesc": "ingegnera ambientale che vive negli hutong",
+  "heroDesc": "ingegnera ambientale di Tangshan",
   "intro": [
-   "È arrivato l'inverno e lo smog copre di nuovo gli hutong di Pechino. L'indice di qualità dell'aria (IQA) supera 300.",
-   "Sostituisci 8 stufe a carbone nei cortili con il riscaldamento elettrico: avvicinati e tieni premuto R / clic / RT. Convinci 10 abitanti con i fatti.",
-   "Allontana con il megafono (Q) i venditori di \"cure miracolose\". La bici elettrica (F) aiuta a muoversi tra i vicoli. Ogni azione pulisce il cielo!"
+   "A Tangshan, la città dell'acciaio, sei fabbriche inquinano ancora l'aria, il canale e il suolo. L'indice di qualità dell'aria (IQA) supera 300.",
+   "Lancia il drone dallo zaino (R / RT / 🛸) e sorvola completamente ogni fabbrica (tutti i quadrati rossi), poi resta 5 secondi sopra per trovare il fumo, il tubo nel canale o i rifiuti nascosti. Poi convinci il direttore (E).",
+   "Fotografa con il telefono (T), a piedi o in bicicletta, 8 mucchi di riciclabili mescolati e convinci 8 abitanti. Gli imprenditori della \"vecchia industria\" trattengono i direttori: allontanali con il megafono (Q). Nelle case a corte, convinci le 6 famiglie (E) a mettere pannelli solari sul tetto."
   ],
-  "goal": "Stufe sostituite: {n}/{need} · Abitanti: {m}/{need2}",
-  "counterA": "Stufe",
+  "goal": "Fabbriche: {n}/{need} · Tetti solari: {s}/{need4} · Riciclabili: {p}/{need3} · Abitanti: {m}/{need2}",
+  "counterA": "Fabbriche",
   "counterB": "Abitanti",
-  "swap": "Sostituisci la stufa a carbone (tieni premuto)",
-  "swapped": "Stufa sostituita con riscaldamento pulito! 🌤️",
   "slogans": [
-   "Cielo azzurro per tutti!",
+   "Fabbrica pulita, cielo azzurro!",
    "Aria pulita è salute!",
-   "Viva la scienza!"
+   "Ammodernare conviene!"
   ],
   "fake": [
-   "È solo nebbia!",
-   "Purificatore ai cristalli: respirate tranquilli!",
-   "Le mascherine non servono a niente!",
-   "Il fumo di carbone fa bene!",
-   "Il tè miracoloso pulisce i polmoni!"
+   "Un filtro? È un costo!",
+   "Profitto ora, aria dopo!",
+   "Ammodernare è buttare soldi!",
+   "Nessuno vede cosa c'è nel cortile!",
+   "Il fumo è progresso!",
+   "Ci pensa il canale a portarlo via!"
   ],
   "news": {
-   "kicker": "HOTNEWS · PECHINO",
-   "title": "CIELO AZZURRO SU PECHINO",
-   "line": "Con il riscaldamento pulito e l'informazione, l'indice di qualità dell'aria crolla e gli abitanti tornano nei parchi.",
+   "kicker": "WORLD NEWS · TANGSHAN",
+   "title": "FABBRICHE PULITE, CIELO AZZURRO",
+   "line": "Sei fabbriche si ammodernano, il canale torna pulito e il cielo di Tangshan diventa azzurro.",
    "a": "Giorni di aria buona",
    "b": "Giorni inquinati",
-   "won": "NEL MESE"
+   "won": "QUESTO MESE"
   },
   "q": [
    [
@@ -3123,6 +3222,225 @@ I18N.it = {
     "Sì: dal 2020 la legge obbliga i residenti a dividere i rifiuti per categorie, come a Shanghai dal 2019.",
     "No: tutti i rifiuti finiscono nella stessa discarica.",
     "Solo per i ristoranti, mai per le case."
+   ]
+  ],
+  "counterC": "Riciclabili",
+  "fnames": [
+   "Chimica Hexin",
+   "Acciaierie Jinlong",
+   "Cementi Shilin",
+   "Cartiera Baiyun",
+   "Elettronica Xinghe",
+   "Tintoria Caihong"
+  ],
+  "director": "Direttore/trice",
+  "needDrone": "Prima sorvola questa fabbrica con il drone per avere la prova",
+  "blocked": "Un imprenditore della vecchia industria è con il direttore. Allontanalo prima!",
+  "dirWait": "Il direttore ha bisogno di un momento per pensarci…",
+  "talkDir": "Parlare con il direttore",
+  "upgrading": "Ammodernamento della fabbrica…",
+  "upgraded": "Fabbrica ammodernata!",
+  "found": {
+   "smoke": "📡 Fumo inquinante rilevato",
+   "pipe": "📡 Scarico nel canale rilevato",
+   "waste": "📡 Rifiuti nascosti nel cortile rilevati"
+  },
+  "sensor": "SENSORE DI PARTICOLATO",
+  "scan": "Scansione",
+  "droneUp": "Drone in volo! Sorvola le fabbriche",
+  "droneLand": "atterrare",
+  "droneLow": "Batteria del drone scarica: aspetta che si ricarichi",
+  "droneEmpty": "Batteria finita: il drone è tornato",
+  "photo": "Fotografare i riciclabili",
+  "photoDone": "Foto inviata all'app del comune",
+  "photoSent": "Foto inviata!",
+  "sorted": "È arrivata la squadra: rifiuti differenziati!",
+  "qf": [
+   [
+    "Un filtro nuovo costa troppo.",
+    "Si ripaga: recuperare calore e tagliare gli sprechi di energia abbassa la bolletta ogni mese.",
+    "È gratis: lo Stato paga tutto e avanza pure un guadagno.",
+    "Non costa niente, perché il filtro non ha mai bisogno di manutenzione."
+   ],
+   [
+    "Nessuno controllerà la mia fabbrica.",
+    "Gli obiettivi per aria e acqua valgono per tutta la città, e i grandi camini sono monitorati di continuo.",
+    "Si controllano solo le fabbriche straniere.",
+    "I controlli ci sono solo nelle feste nazionali."
+   ],
+   [
+    "Ci rimetterò dei soldi.",
+    "Nel breve periodo è un investimento, ma le macchine moderne consumano meno energia e materie prime e producono di più.",
+    "Ammodernare porta sempre al fallimento.",
+    "Profitto ed efficienza non hanno nessun legame."
+   ],
+   [
+    "Ai miei clienti non importa dell'inquinamento.",
+    "Sempre più acquirenti, come case automobilistiche e imprese edili, chiedono fornitori con produzione pulita.",
+    "Nessun cliente vuole sapere come è stato fatto il prodotto.",
+    "I clienti preferiscono le fabbriche che inquinano di più."
+   ],
+   [
+    "Il mercato del carbonio mi rovinerà.",
+    "Chi riduce le emissioni ha bisogno di meno quote e può perfino vendere quelle che avanzano.",
+    "Il mercato del carbonio vieta alla fabbrica di produrre.",
+    "Le quote di carbonio valgono solo per gli altri paesi."
+   ],
+   [
+    "Questo scarico nel canale non fa male a nessuno.",
+    "Sì: le acque reflue non trattate contaminano l'acqua, i pesci e l'irrigazione a valle.",
+    "L'acqua del canale si pulisce da sola in una notte.",
+    "Coloranti e sostanze chimiche evaporano prima di arrivare al fiume."
+   ],
+   [
+    "I rifiuti nel mio cortile sono affari miei.",
+    "I rifiuti industriali stoccati male contaminano il suolo e la falda; differenziarli e riciclarli porta perfino entrate.",
+    "I rifiuti sepolti diventano concime in pochi mesi.",
+    "I fusti di sostanze chimiche non perdono mai."
+   ],
+   [
+    "Il fumo dal camino è segno di progresso.",
+    "Era così una volta; oggi progresso è produrre di più con meno emissioni, come le acciaierie a emissioni ultrabasse.",
+    "Più fumo c'è, più la fabbrica produce.",
+    "Il fumo sale e non torna mai sulla città."
+   ],
+   [
+    "Il solare non basta per una fabbrica.",
+    "I pannelli sul tetto tagliano parte della bolletta, e la Cina è il paese che installa più solare al mondo.",
+    "I pannelli solari funzionano solo d'estate al sud.",
+    "Il solare costa dieci volte più del carbone."
+   ],
+   [
+    "I miei operai si sono abituati a quest'aria.",
+    "L'aria inquinata causa malattie respiratorie; un lavoratore sano fa meno assenze e produce di più.",
+    "Il corpo si adatta e diventa immune all'inquinamento.",
+    "Solo chi fuma sente l'inquinamento."
+   ],
+   [
+    "Ammodernare toglierà posti di lavoro.",
+    "L'ammodernamento crea posti per tecnici, manutenzione e riciclo, e mantiene la fabbrica competitiva.",
+    "Una fabbrica pulita non ha bisogno di nessun lavoratore.",
+    "Solo le fabbriche inquinanti creano lavoro."
+   ],
+   [
+    "Tangshan è sempre stata industriale, non avrà mai il cielo azzurro.",
+    "La città ha già chiuso vecchi altiforni e l'aria è migliorata mentre l'economia cresceva.",
+    "Le città industriali non possono avere il cielo azzurro.",
+    "Il cielo azzurro esiste solo nelle città senza fabbriche."
+   ],
+   [
+    "Riciclare cartone e plastica non vale niente.",
+    "Il materiale differenziato si vende come materia prima e riduce il costo dello smaltimento.",
+    "Riciclare costa sempre più che mandare tutto in discarica.",
+    "La plastica mescolata agli avanzi di cibo si ricicla meglio."
+   ],
+   [
+    "Depurare le acque reflue è uno spreco di soldi.",
+    "L'acqua depurata può tornare nella produzione, risparmiando acqua ed evitando multe.",
+    "Il fiume diluisce tutto, quindi non serve depurare.",
+    "Depurare l'acqua rende difettosi i prodotti."
+   ]
+  ],
+  "cover": "Copertura {a}/{b}: sorvola tutti i quadrati rossi",
+  "hold": "Tieni il drone sopra l'obiettivo: {s} s",
+  "droneBack": "Il drone torna nello zaino",
+  "photoMsgs": [
+   "Mando questa foto alla direzione di {f}: la raccolta differenziata deve partire subito! Le regole del riciclo valgono per tutti.",
+   "Cartone, plastica e lattine mescolati ai rifiuti comuni? Mando questa foto a {f} perché li separi con urgenza.",
+   "Foto inviata all'app del comune e a {f}. Anche le aziende devono differenziare i rifiuti!",
+   "Questo è materiale riciclabile buttato sul marciapiede. Chiederò a {f} una vera raccolta differenziata.",
+   "Differenziare i rifiuti è la regola. Mostrerò questa foto al direttore di {f} perché lo risolva oggi stesso."
+  ],
+  "counterD": "Tetti solari",
+  "talkHome": "Parlare di energia solare",
+  "homeowner": "Famiglia del cortile",
+  "installing": "Installazione dei pannelli solari…",
+  "installed": "Pannelli solari sul tetto!",
+  "homeWait": "La famiglia ci sta pensando…",
+  "qs": [
+   [
+    "Un pannello solare costa troppo per una casa.",
+    "L'investimento si ripaga in pochi anni con il risparmio in bolletta, e i pannelli durano 25 anni o più.",
+    "Si ripaga solo dopo 100 anni.",
+    "Il pannello solare fa salire la bolletta."
+   ],
+   [
+    "Con il cielo nuvoloso non produce niente.",
+    "Produce meno, ma continua con la luce diffusa; nell'arco dell'anno la produzione compensa.",
+    "Funziona solo con il sole a picco a mezzogiorno.",
+    "Le nuvole rovinano il pannello."
+   ],
+   [
+    "E l'energia che avanza durante il giorno?",
+    "Si può accumulare in una batteria o immettere in rete, secondo le regole locali.",
+    "Si perde e brucia i fili.",
+    "Bisogna spegnere i pannelli quando avanza energia."
+   ],
+   [
+    "Fabbricare pannelli solari inquina.",
+    "La produzione consuma energia, ma il pannello la restituisce in pochi anni e poi dà energia pulita per decenni.",
+    "Un pannello inquina più di una centrale a carbone.",
+    "Fabbricare pannelli non consuma energia."
+   ],
+   [
+    "Il mio tetto è vecchio, non regge.",
+    "I pannelli moderni sono leggeri e un tecnico controlla la struttura prima di installarli.",
+    "Un pannello pesa come un'auto.",
+    "Basta inchiodare i pannelli alle tegole senza controllare niente."
+   ],
+   [
+    "Ci vorrà tanta manutenzione.",
+    "Quasi nessuna: togliere la polvere ogni tanto e controllare l'impianto.",
+    "Bisogna cambiare i pannelli ogni anno.",
+    "Serve un tecnico che abiti in casa."
+   ],
+   [
+    "Perché cambiare, se la corrente arriva già dalla rete?",
+    "Produrre la propria energia abbassa la bolletta e aiuta la città a bruciare meno carbone.",
+    "La rete smetterà di dare corrente.",
+    "Non fa differenza da dove viene l'energia."
+   ],
+   [
+    "Il solare è roba da paesi ricchi.",
+    "La Cina è il paese che installa più solare al mondo, anche sui tetti delle case di campagna.",
+    "Il solare esiste solo in Europa.",
+    "I pannelli si vendono solo alle aziende."
+   ],
+   [
+    "E se un giorno vendo la casa?",
+    "Una casa con bollette più basse e energia propria di solito attira più acquirenti.",
+    "Nessuno compra una casa con i pannelli.",
+    "I pannelli vanno distrutti alla vendita."
+   ],
+   [
+    "I pannelli solari si rompono in pochi anni.",
+    "Di solito hanno una garanzia di 20-25 anni e perdono poca efficienza ogni anno.",
+    "Durano solo un'estate.",
+    "Smettono di funzionare al primo inverno."
+   ],
+   [
+    "Non è meglio aspettare che costi meno?",
+    "Il prezzo è già sceso molto nell'ultimo decennio; ogni anno di attesa è un altro anno a bolletta piena.",
+    "L'anno prossimo i pannelli saranno gratis.",
+    "Il solare diventa solo più caro col tempo."
+   ],
+   [
+    "Aiuta l'aria della città?",
+    "Sì: ogni tetto solare riduce l'elettricità da carbone e le emissioni che porta con sé.",
+    "No, i pannelli solari fanno fumo.",
+    "Solo se tutti i vicini li installano lo stesso giorno."
+   ],
+   [
+    "E di notte?",
+    "Di notte la casa usa la rete o la batteria; nel bilancio dell'anno il risparmio resta.",
+    "La casa resta senza corrente ogni notte.",
+    "Il pannello produce di più di notte."
+   ],
+   [
+    "Uno scaldabagno solare conviene?",
+    "Sì: costa poco, è diffusissimo sui tetti cinesi e fa risparmiare molta energia per l'acqua calda.",
+    "Scalda l'acqua solo d'estate nel deserto.",
+    "Consuma più di una doccia elettrica."
    ]
   ]
  }

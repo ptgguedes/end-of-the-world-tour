@@ -14,6 +14,7 @@
   const BT = [['H', 'H', 'C', 'H', 'H', 'A'], ['H', 'A', 'H', 'H', 'C', 'H'], ['C', 'H', 'H', 'P', 'H', 'H'], ['H', 'H', 'M', 'M', 'H', 'C'], ['H', 'C', 'H', 'H', 'A', 'H'], ['S', 'H', 'H', 'C', 'H', 'H']];
   const MALLZ = [6, 42];                                   // the street x = 0 is interrupted by the shopping centre between these z
   const P = {
+    npcRegion:'hou', // NPC models: this map's own cast first (npc_hou_<kind>_<f|m>), then the shared cast
     id:'houston', flag:'us', music:'country', callMode:'email', need:20, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
     sky:{top:0x3a86d8, bot:0xf2e2c4, fog:0xeedcbe, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1300, hemi:0.6, sun:2.3},
     hero:{glb:'models/hero_houston.glb', female:true, skin:0xf0cdb4, eye:0x4a2e18, hair:0x2a1a10, style:'longer', top:0x121212, bottom:'dress', dressLen:0.74, shoes:0x111111, extras:['megaphone']},
@@ -577,21 +578,24 @@
     }
     for (const a of E.voters) if (!a.custom && axisDist(c, a.pos.x, a.pos.z, c.len / 2) < 1.3) pushOut(a.pos, c.pos, 2.6, a.c);
   }
+  let dissuaded = 0; const ND = 5;   // second mission: talk 5 agitators out of it with the megaphone or the phone
+  const houDone = () => E.count >= P.need && dissuaded >= ND;
+  P.extraPowers = ['t5', 't5', 't5', 't5', 't10', 't10', 'mega', 'boca', 'check', 'heart', 'fuel', 't5'];   // more bonus tokens spread over the map
   P.build = () => {
-    crowd = []; traffic = []; eCars = []; walkers = [];
+    dissuaded = 0; crowd = []; traffic = []; eCars = []; walkers = [];
     world();
     E.bounds = [-LIM, LIM, -LIM, LIM];
     const types = ['skater', 'rocker', 'cowboy', 'geek', 'owner', 'grandpa', 'lawyer', 'engineer', 'mason', 'uni', 'grandma', 'business'];
     const spots = [];
     BT.forEach((row, bz) => row.forEach((t, bx) => { if (!(bx === 1 && bz === 2) && t !== 'M') { spots.push([BC[bx] + rand(-12, 12), BC[bz] + (Math.random() < 0.5 ? 17.3 : -17.3)]); if (Math.random() < 0.4) spots.push([BC[bx] + (Math.random() < 0.5 ? 17.3 : -17.3), BC[bz] + rand(-12, 12)]); } }));
     for (let i = 0; i < 6; i++) spots.push([pick([rand(-38, -10), rand(10, 38)]), 41]);
-    const nV = E.voterN(31);   // 20 % more voters on the streets
+    const nV = E.voterN(46);   // plenty of friendly voters on the streets
     shuffle(spots).slice(0, nV).forEach(([x, z], i) => { const t = types[i % types.length]; const v = E.addVoter(makeChar(outfit(t)), x, z, {type:t}); v.wander = true; v.home = v.pos.clone(); });
     const PATHS = E.enemyPaths([[[-144, -150], [-144, 60]], [[-48, 150], [-48, 20]], [[0, -150], [0, -48], [40, -48]], [[150, 48], [-30, 48]], [[-150, -48], [20, -48]], [[48, 48], [96, 48], [96, 96], [48, 96]], [[48, -150], [48, 0], [96, 0]], [[-96, 96], [-10, 96]], [[48, 20], [48, 100]], [[20, -96], [150, -96]], [[-96, -150], [-96, -60]], [[144, -40], [144, 140]], [[96, -150], [96, -60]], [[-48, -96], [-150, -96]]]);   // 15 % more Trumpists on patrol
     PATHS.forEach((path, i) => {
       const f = i % 3 === 2;
-      const c = f ? makeChar({female:true, skin:0xf3d3b8, hair:0xd9b26a, style:'long', top:0xb0122a, bottom:'dress', hat:'redcap', angry:true, shoes:0xf0f0f0, extras:['phone']})
-                  : makeChar({skin:pick([0xf3d3b8, 0xe9c09c]), hair:0x5a3e2b, style:'short', beard:pick([0x5a3e2b, 0x8a6a3a, 0x3b2a1e]), top:{tex:'plaid', a:'#8a2020', b:'#3a0d0d', c:'#000'}, longSleeve:true, legs:{tex:'denim', a:'#34507a'}, hat:'redcap', angry:true, shoes:'boots'});
+      const c = f ? makeChar({npc:'enemy_hou_maga', female:true, skin:0xf3d3b8, hair:0xd9b26a, style:'long', top:0xb0122a, bottom:'dress', hat:'redcap', angry:true, shoes:0xf0f0f0, extras:['phone']})
+                  : makeChar({npc:'enemy_hou_maga', skin:pick([0xf3d3b8, 0xe9c09c]), hair:0x5a3e2b, style:'short', beard:pick([0x5a3e2b, 0x8a6a3a, 0x3b2a1e]), top:{tex:'plaid', a:'#8a2020', b:'#3a0d0d', c:'#000'}, longSleeve:true, legs:{tex:'denim', a:'#34507a'}, hat:'redcap', angry:true, shoes:'boots'});
       E.addEnemy(c, path.map(([x, z]) => [x + (Math.abs(x) % 48 === 0 ? 7 : 0), z + (Math.abs(z) % 48 === 0 ? 7 : 0)]), {lines:'houston.fake', patrol:2.1, chase:4.4, mode:f ? 'phone' : 'walk'});
     });
     const all = [];
@@ -604,7 +608,7 @@
       const jog = i % 6 === 3, c = makeChar(outfit(jog ? 'student' : pick(['crowd', 'worker', 'business', 'grandpa', 'grandma', 'uni', 'retiree']))); scene.add(c.root);
       const k = rand(0, 4) | 0, t = rand(0, 1), a = route[k], b = route[(k + 1) % 4];
       const w = {c, route, wp:(k + 1) % 4, pos:new THREE.Vector3(a[0] + (b[0] - a[0]) * t, 0, a[1] + (b[1] - a[1]) * t), h:Math.atan2(b[0] - a[0], b[1] - a[1]), sp:jog ? 3.2 : rand(1.1, 1.5), jog, dog:null, pause:0};
-      if (!jog && Math.random() < 0.4) { const dg = PROP.dog(pick(['lab', 'blacklab', 'beagle', 'shepherd', 'dachshund', 'husky'])); scene.add(dg.g);
+      if (!jog && Math.random() < 0.4) { const dg = PROP.dogGLB(1 + (rand(0, 3) | 0), rand(0.62, 0.78)); scene.add(dg.g);
         const leash = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:12}, () => new THREE.Vector3())), new THREE.LineBasicMaterial({color:lin(pick([0xc81e2a, 0x1d5fb0, 0x2a2a2a]))})); leash.frustumCulled = false; scene.add(leash);
         dg.leash = leash; dg.side = Math.random() < 0.5 ? -1 : 1; dg.g.position.set(w.pos.x + Math.sin(w.h), 0, w.pos.z + Math.cos(w.h)); dg.g.rotation.y = w.h; w.dog = dg; }
       walkers.push(w); }
@@ -616,12 +620,18 @@
   };
   P.qKey = 'houston.q';
   P.question = (v) => { const q = T('houston.q')[v.data.qi]; return {who:T('houston.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.counters = () => [['🗳️ ' + T('houston.counter'), Math.min(E.count, P.need), P.need]];
-  P.goal = () => E.count >= P.need ? T('houston.goalDone') : fmt(T('houston.goal'), {n:E.count, need:P.need});
-  P.onConvert = () => { if (E.count === P.need) E.later(() => toast(T('houston.goalDone'), 3.5), 1500); };
-  P.onMegaphone = () => {
-    const pp = E.player.pos;
-    for (const c of eCars) if (c.pos.distanceTo(pp) < 14) { c.flee = 6; c.cd = 6; c.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; c.bubT = 2; } // they speed off and leave you alone for a while
+  P.counters = () => [['🗳️ ' + T('houston.counter'), Math.min(E.count, P.need), P.need], ['📢 ' + T('ui.disCounter'), Math.min(dissuaded, ND), ND]];
+  P.goal = () => houDone() ? T('houston.goalDone') : E.count >= P.need ? fmt(T('ui.disGoal'), {d:dissuaded, nd:ND}) : fmt(T('houston.goal'), {n:E.count, need:P.need}) + ' · ' + fmt(T('ui.disGoal'), {d:dissuaded, nd:ND});
+  P.onConvert = () => { if (E.count === P.need) E.later(() => toast(houDone() ? T('houston.goalDone') : fmt(T('ui.disNeed'), {n:ND - dissuaded}), 3.5), 1500); };
+  P.onMegaphone = (kind) => {
+    const pp = E.player.pos, ph = E.player.h, fx = Math.sin(ph), fz = Math.cos(ph); let nc = 0;
+    for (const c of eCars) { const dx = c.pos.x - pp.x, dz = c.pos.z - pp.z, l = Math.hypot(dx, dz) || 1;
+      if (kind === 'phone' ? (l > 16 || (l > 1.1 && (dx * fx + dz * fz) / l < Math.cos(0.4))) : c.pos.distanceTo(pp) >= 14) continue;   // megaphone: all around; phone: only what the beam is aimed at
+      c.flee = 6; c.cd = 6; c.bubT = 2;   // they speed off and leave you alone for a while
+      if (!c.dis && dissuaded + nc < ND) { c.dis = true; nc++; c.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; } else c.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; }   // a car talked out of it counts as a dissuasion (once per car)
+    dissuaded += nc;
+    if (dissuaded < ND) nc += (() => { const n = E.disHit(18, ND - dissuaded); dissuaded += n; return n; })();
+    if (nc) { toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (houDone()) E.later(() => toast(T('houston.goalDone'), 3.5), 1600); }
   };
   function loopPos(t, o) { // rounded square of half-size 250 (corner radius 8 on the centreline), o = lane offset outwards
     const A = 250, R = 8, r = R + o, Sg = 2 * (A - R), seg = Sg + r * Math.PI / 2, d = t * seg * 4, k = Math.floor(d / seg) % 4, u = d - k * seg;
@@ -630,6 +640,7 @@
     return [x, z, ry];
   }
   P.update = (dt) => {
+    E.disUpdate(dt);
     const all = traffic.concat(eCars);
     traffic.forEach(c => driveAgent(c, dt, all));
     eCars.forEach(c => {
@@ -638,8 +649,8 @@
       if (c.bub <= 0 && c.pos.distanceTo(E.player.pos) < 45) { c.bub = rand(5, 9); c.bubT = 3; c.el.innerHTML = '<div class="bubble bad">📢 ' + esc(pick(T('houston.carFake'))) + '</div>'; if (c.pos.distanceTo(E.player.pos) < 25) sfx(330, 0.25, 'square', 0.03, 300); }
       if (c.bubT > 0) { c.bubT -= dt; E.place(c.el, c.pos.x, 3.4, c.pos.z); } else c.el.style.display = 'none';
     });
-    E.place(homeEl, HOME.x, 8.5, HOME.z); homeEl.classList.toggle('pulse', E.count >= P.need);
-    if (E.count >= P.need) { const pp = E.player.vehicle ? E.player.vehicle.pos : E.player.pos; if (Math.hypot(pp.x - HOME.x, pp.z - HOME.z) < 7) E.complete(); }
+    E.place(homeEl, HOME.x, 8.5, HOME.z); homeEl.classList.toggle('pulse', houDone());
+    if (houDone()) { const pp = E.player.vehicle ? E.player.vehicle.pos : E.player.pos; if (Math.hypot(pp.x - HOME.x, pp.z - HOME.z) < 7) E.complete(); }
   };
   P.always = (dt) => {
     if (pumps) pumps.forEach(p => { p.ph += dt * 1.5; p.beam.rotation.x = Math.sin(p.ph) * 0.28; });
