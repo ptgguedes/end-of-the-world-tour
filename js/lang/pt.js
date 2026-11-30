@@ -193,7 +193,8 @@ I18N.pt = {
   ]
  },
  "finale": {
-  "title": "Especial: missão cumprida",
+  "open": "Olá, pessoal! Que bom ver cada um de vocês daí, do seu canto do mundo. Contem como foi a missão de cada um.",
+  "title": "Videoconferência: missão cumprida",
   "all": "Todos",
   "end": "Cada um fez a sua parte. E juntos, fizemos um planeta melhor!",
   "rio": "No Rio, conversamos com cada eleitor usando fatos. A democracia venceu porque ninguém desistiu.",

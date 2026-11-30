@@ -193,7 +193,8 @@ I18N.fr = {
   ]
  },
  "finale": {
-  "title": "Spécial : mission accomplie",
+  "open": "Bonjour à tous ! Ça fait plaisir de vous voir, chacun depuis son coin du monde. Racontez-nous comment s'est passée votre mission.",
+  "title": "Visioconférence : mission accomplie",
   "all": "Tous",
   "end": "Chacun a fait sa part. Et ensemble, nous avons fait une planète meilleure !",
   "rio": "À Rio, nous avons parlé à chaque électeur avec des faits. La démocratie a gagné parce que personne n'a abandonné.",

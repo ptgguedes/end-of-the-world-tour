@@ -193,7 +193,8 @@ I18N.es = {
   ]
  },
  "finale": {
-  "title": "Especial: misión cumplida",
+  "open": "¡Hola a todos! Qué bueno verlos a cada uno desde su rincón del mundo. Cuéntennos cómo fue su misión.",
+  "title": "Videoconferencia: misión cumplida",
   "all": "Todos",
   "end": "Cada uno hizo su parte. ¡Y juntos hicimos un planeta mejor!",
   "rio": "En Río, hablamos con cada votante usando hechos. La democracia ganó porque nadie se rindió.",

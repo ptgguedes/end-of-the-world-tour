@@ -193,7 +193,8 @@ I18N.en = {
   ]
  },
  "finale": {
-  "title": "Special: mission accomplished",
+  "open": "Hi everyone! It's so good to see each of you from your own corner of the world. Tell us how your mission went.",
+  "title": "Video conference: mission accomplished",
   "all": "Everyone",
   "end": "Each of us did our part. And together, we made a better planet!",
   "rio": "In Rio, we talked to every voter with facts. Democracy won because nobody gave up.",

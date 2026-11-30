@@ -173,76 +173,60 @@ const CINE = (() => {
       },
       render() { if (!pip) return; const r = rectW(); pip.cam.position.set(0, 1.45, 3.0); pip.cam.lookAt(0, 1.35, 0); pip.cam.aspect = r.w / r.h; pip.cam.updateProjectionMatrix(); drawWindow(r, pip); } });
   }
-  // ---------------- 3) the finale: all the heroes together in front of the planet, each one says what his/her part changed
-  function makeEarthTex() {
-    const c = canv(1024, 512), g = c.getContext('2d'), R = rnd(42);
-    const oc = g.createLinearGradient(0, 0, 0, 512); oc.addColorStop(0, '#1b4f9c'); oc.addColorStop(0.5, '#2a78cf'); oc.addColorStop(1, '#1b4f9c'); g.fillStyle = oc; g.fillRect(0, 0, 1024, 512);
-    const land = [[180, 150, 90], [250, 330, 70], [520, 140, 95], [560, 300, 75], [760, 170, 115], [850, 370, 50]];
-    land.forEach(([x, y, r]) => { for (let i = 0; i < 55; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r * 0.8, rr = 6 + R() * r * 0.22; g.fillStyle = `hsl(${95 + R() * 40},${45 + R() * 20}%,${30 + R() * 14}%)`; g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, rr, rr * 0.7, 0, 0, 7); g.fill(); } });
-    g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, 0, 1024, 18); g.fillRect(0, 494, 1024, 18);
-    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + R() * 0.3})`; g.beginPath(); g.ellipse(R() * 1024, 40 + R() * 430, 20 + R() * 70, 6 + R() * 12, 0, 0, 7); g.fill(); }
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
-  }
-  function makeSkyTex() {
-    const c = canv(16, 512), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, '#070b22'); gr.addColorStop(0.45, '#1d2a66'); gr.addColorStop(0.72, '#7a4c8a'); gr.addColorStop(0.88, '#f08a5a'); gr.addColorStop(1, '#ffd08a'); g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
-  }
-  function buildFinale() {
-    const s = new THREE.Scene(); s.background = makeSkyTex();
-    s.add(new THREE.HemisphereLight(0xffe6cc, 0x2a3a2a, 0.95)); const sun = new THREE.DirectionalLight(0xffd2a0, 1.0); sun.position.set(-4, 6, 8); s.add(sun);
-    const fill = new THREE.DirectionalLight(0x8fb0ff, 0.35); fill.position.set(5, 3, -4); s.add(fill);
-    const R = rnd(9), sp = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) { const a = R() * 6.283, h = 8 + R() * 60; sp[i * 3] = Math.cos(a) * 90; sp[i * 3 + 1] = h; sp[i * 3 + 2] = -Math.abs(Math.sin(a)) * 90 - 10; }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); s.add(new THREE.Points(sg, new THREE.PointsMaterial({color:0xffffff, size:0.35, sizeAttenuation:true, transparent:true, opacity:0.8})));
-    const earth = new THREE.Mesh(new THREE.SphereGeometry(16, 48, 32), new THREE.MeshStandardMaterial({map:makeEarthTex(), roughness:0.8})); earth.position.set(0, 9, -42); earth.rotation.z = 0.3; s.add(earth);
-    const atm = new THREE.Mesh(new THREE.SphereGeometry(17.2, 48, 32), new THREE.MeshBasicMaterial({color:0x6fb6ff, transparent:true, opacity:0.18, side:THREE.BackSide})); atm.position.copy(earth.position); s.add(atm);
-    const el = new THREE.PointLight(0x9fd0ff, 0.6, 80); el.position.set(0, 9, -24); s.add(el);
-    const hill = new THREE.Mesh(new THREE.CylinderGeometry(9, 11, 0.6, 48), new THREE.MeshStandardMaterial({color:new THREE.Color(0x3f7a2c).convertSRGBToLinear(), roughness:0.95})); hill.position.y = -0.3; s.add(hill);
-    const path = new THREE.Mesh(new THREE.CircleGeometry(5.6, 40), new THREE.MeshStandardMaterial({color:new THREE.Color(0xc9b088).convertSRGBToLinear(), roughness:0.9})); path.rotation.x = -Math.PI / 2; path.position.y = 0.01; path.scale.set(1, 0.42, 1); s.add(path);
-    const fl = [0xff5a7a, 0xffd23a, 0xffffff, 0x9a7aff, 0xff8a3a]; for (let i = 0; i < 70; i++) { const a = R() * 6.283, d = 6 + R() * 2.8, m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), new THREE.MeshStandardMaterial({color:fl[i % fl.length]})); m.position.set(Math.cos(a) * d, 0.06, Math.sin(a) * d * 0.9); s.add(m); }
-    for (let i = 0; i < 7; i++) { const a = Math.PI * (0.95 + i * 0.18), d = 7.6 + R() * 1.0, t = new THREE.Group(); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 1.2, 8), new THREE.MeshStandardMaterial({color:new THREE.Color(0x6a4a2a).convertSRGBToLinear()})); tr.position.y = 0.6; t.add(tr);
-      const cr = new THREE.Mesh(new THREE.SphereGeometry(0.8 + R() * 0.3, 12, 10), new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(0.28 + R() * 0.06, 0.55, 0.32).convertSRGBToLinear(), roughness:0.9})); cr.position.y = 1.65; t.add(cr); t.position.set(Math.cos(a) * d, 0, Math.sin(a) * d - 1.5); s.add(t); }
-    return {scene:s, cam:new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200), chars:[], earth, atm};
-  }
+  // ---------------- 3) the finale: a video conference (gallery view) — every hero on a laptop / phone camera, in the scenery of his/her own map
   let fin = null;
+  const DEVICE = {rio:'phone', amazon:'phone', houston:'laptop', barcelona:'laptop', paris:'phone', ba:'phone', delhi:'laptop', china:'laptop', geneva:'laptop'};
   function finale(onDone) {
-    const ids = PHASES.map(P => P.id), heroes = [], was = hideHud();
-    const lines = []; ids.forEach((id, k) => { const tx = T('finale.' + id); if (typeof tx === 'string' && tx && tx !== 'finale.' + id) lines.push({k, name:T(id + '.hero'), text:tx}); });
+    const ids = PHASES.map(P => P.id), n = ids.length, host = n - 1, was = hideHud();
+    const say = (key) => { const v = T('finale.' + key); return typeof v === 'string' && v && v !== 'finale.' + key ? v : ''; };
+    const lines = []; if (say('open')) lines.push({k:host, text:say('open')});
+    ids.forEach((id, k) => { if (say(id)) lines.push({k, text:say(id)}); });
     if (!lines.length) { onDone && onDone(); return; }
-    lines.push({k:-1, name:T('finale.all'), text:T('finale.end')});
-    fin = buildFinale();
-    const n = PHASES.length, mid = (n - 1) / 2;
-    PHASES.forEach((P, k) => { const x = (k - mid) * 1.05, z = -Math.pow(k - mid, 2) * 0.055; const c = addActor(fin, P.hero, x, z, -x * 0.035, 1); heroes.push({c, x, z, flag:P.flag}); });
-    const ui = mountUI(`<div style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:#d6001c;padding:4px 10px;border-radius:4px;font:800 14px Oswald,sans-serif;letter-spacing:.06em">WORLD NEWS</b><b style="font:700 18px Oswald,sans-serif;letter-spacing:.05em;text-shadow:0 2px 6px rgba(0,0,0,.6)">${esc(T('finale.title'))}</b></div>
-      <div id="fnTitle" style="position:absolute;left:0;right:0;top:30%;text-align:center;font:700 clamp(28px,6vw,64px) Oswald,sans-serif;letter-spacing:.06em;text-shadow:0 4px 18px rgba(0,0,0,.6);opacity:0;transition:opacity .8s">THE END OF THE WORLD TOUR</div>
-      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 24px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><div id="fnName" style="background:#1d63c8;padding:4px 12px;font:700 15px Oswald,sans-serif;letter-spacing:.04em;display:none"></div>
-      <div id="fnLine" style="background:rgba(10,14,24,.88);max-width:min(76vw,880px);padding:12px 18px;font:600 clamp(14px,2.1vw,20px)/1.4 Inter,sans-serif;min-height:2.8em;border-left:6px solid #00a651;display:none"></div>
-      <button id="fnNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
-    const INTRO = 3.2, durs = lines.map(l => 2.6 + l.text.length * 0.055); let k = -1, tt = 0, finished = false;
+    if (say('end')) lines.push({k:-1, text:say('end')});
+    fin = {tiles:[], chars:[]};
+    ids.forEach((id, k) => { const st = buildBackdropScene(id), dev = DEVICE[id] || 'laptop'; const c = addActor(st, PHASES[k].hero, 0, 0, 0, 1); fin.chars.push(c);
+      if (dev === 'phone') { try { const T2 = giveTools(c); Object.keys(T2).forEach(nm => T2[nm].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); } } catch (e) {} }
+      fin.tiles.push({st, c, dev, id, z:1.35, sway:k * 0.7}); });
+    const tilesHtml = ids.map((id, k) => `<div class="fnT" id="fnT${k}" style="position:absolute;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:box-shadow .25s">
+      <span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:4px;font:600 12px Inter,sans-serif;display:flex;gap:6px;align-items:center"><span id="fnM${k}" style="font-size:11px;opacity:.55">🎙️</span>${esc(T(id + '.hero'))} · ${esc(T(id + '.city'))}</span></div>`).join('');
+    mountUI(`
+      <div style="position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#0e1014;border-bottom:1px solid #262a33">
+        <b style="background:#d6001c;padding:3px 9px;border-radius:4px;font:800 13px Oswald,sans-serif;letter-spacing:.06em">WORLD NEWS</b><b style="font:600 14px Inter,sans-serif">${esc(T('finale.title'))}</b>
+        <span style="margin-left:auto;font:600 12px Inter,sans-serif;opacity:.7">👥 ${n}</span><span id="fnClock" style="font:600 12px Inter,sans-serif;opacity:.7;margin-left:12px">00:00</span></div>
+      ${tilesHtml}
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div id="fnLine" style="background:rgba(0,0,0,.78);max-width:min(86vw,900px);padding:9px 16px;border-radius:6px;font:600 clamp(13px,1.9vw,18px)/1.4 Inter,sans-serif;min-height:2.6em;text-align:center;display:none"></div>
+        <button id="fnNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
+    const layout = () => { const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, cols = W < H ? 2 : 3, rows = Math.ceil(n / cols);
+      let tw = (W - 32 - gap * (cols - 1)) / cols, th = tw * 9 / 16; const maxH = (H - top - bot - gap * (rows - 1)) / rows; if (th > maxH) { th = maxH; tw = th * 16 / 9; }
+      const gw = tw * cols + gap * (cols - 1), x0 = (W - gw) / 2, gh = th * rows + gap * (rows - 1), y0 = top + Math.max(0, (H - top - bot - gh) / 2);
+      return ids.map((_, k) => { const r = Math.floor(k / cols), c = k % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (tw + gap) / 2;
+        const left = x0 + off + c * (tw + gap), tp = y0 + r * (th + gap); const el = $('fnT' + k); if (el) { el.style.left = left + 'px'; el.style.top = tp + 'px'; el.style.width = tw + 'px'; el.style.height = th + 'px'; }
+        return {x:left, y:H - tp - th, w:tw, h:th}; }); };
+    const durs = lines.map(l => 2.6 + l.text.length * 0.055); let k = -1, tt = 0, finished = false, rects = layout();
     const finish = () => { finished = true; const b = $('fnNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } };
-    const show = (i) => { const L = lines[i]; $('fnName').style.display = ''; $('fnLine').style.display = ''; $('fnName').textContent = L.name; $('fnLine').textContent = '';
-      $('fnLine').style.borderLeftColor = L.k < 0 ? '#ffd23a' : '#00a651'; sfx(L.k < 0 ? 990 : 720 + (L.k % 3) * 60, 0.08, 'sine', 0.05);
-      if (L.k < 0) { heroes.forEach(h => { try { if (h.flag) giveFlag(h.c, h.flag); } catch (e) {} }); try { M.play(PHASES[PHASES.length - 1].music, 1); } catch (e) {} } };
-    const cam = fin.cam; cam.position.set(0, 3.2, 14); cam.lookAt(0, 1.4, 0);
-    const look = new THREE.Vector3(0, 1.4, 0), want = new THREE.Vector3(), wl = new THREE.Vector3();
+    const show = (i) => { const L = lines[i], el = $('fnLine'); el.style.display = ''; el.textContent = ''; sfx(L.k < 0 ? 990 : 700 + (L.k % 3) * 50, 0.07, 'sine', 0.04); };
     begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; show(k); }, cleanup() { restoreHud(was); if (fin) { fin.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); fin = null; } },
       done() { onDone && onDone(); },
       update(dt) {
-        const t = (run.t += dt); if (!fin) return; fin.earth.rotation.y += dt * 0.05;
-        if (t < INTRO) { const u = t / INTRO; want.set(Math.sin(u * 0.6 - 0.3) * 4, 3.2 - u * 1.0, 14 - u * 4.5); wl.set(0, 1.5 + (1 - u) * 1.5, 0); $('fnTitle') && ($('fnTitle').style.opacity = u < 0.8 ? 1 : 0); heroes.forEach(h => animChar(h.c, dt, 0, 'idle')); }
-        else {
-          if (!finished) { tt += dt; if (k < 0 || tt > durs[k]) { if (k + 1 >= lines.length) finish(); else { k++; tt = 0; show(k); } } }
-          const L = lines[Math.max(0, k)], sh = Math.min(L.text.length, Math.floor(tt * 40)), el = $('fnLine'); if (el && el.textContent.length !== sh) el.textContent = L.text.slice(0, sh);
-          const talking = tt * 40 < L.text.length + 10;
-          if (L.k >= 0) { const h = heroes[L.k]; want.set(h.x * 0.8, 1.62, h.z + 2.7); wl.set(h.x, 1.42, h.z);
-            heroes.forEach((o, j) => { animChar(o.c, dt, 0, j === L.k ? (talking ? 'talk' : 'idle') : 'idle'); o.c.root.rotation.y = lerpAngle(o.c.root.rotation.y, j === L.k ? -o.x * 0.035 : Math.atan2(h.x - o.x, 1.2) * 0.6, 1 - Math.exp(-dt * 3)); }); }
-          else { const u = Math.min(1, tt / 8); want.set(Math.sin(t * 0.15) * 1.5, 2.0 + u * 2.6, 9.5 + u * 6); wl.set(0, 1.5 + u * 3.5, -u * 6);
-            heroes.forEach(o => { animChar(o.c, dt, 0, o.flag ? 'flag' : 'cheer'); o.c.root.rotation.y = lerpAngle(o.c.root.rotation.y, -o.x * 0.035, 1 - Math.exp(-dt * 3)); }); }
-        }
-        const r = 1 - Math.exp(-dt * (t < 0.1 ? 60 : 2.2)); cam.position.lerp(want, r); look.lerp(wl, r); cam.lookAt(look);
+        const t = (run.t += dt); if (!fin) return;
+        const ck = $('fnClock'); if (ck) { const sct = Math.floor(t); ck.textContent = String(Math.floor(sct / 60)).padStart(2, '0') + ':' + String(sct % 60).padStart(2, '0'); }
+        if (t > 1.2 && !finished) { tt += dt; if (k < 0 || tt > durs[k]) { if (k + 1 >= lines.length) finish(); else { k++; tt = 0; show(k); } } }
+        const L = k >= 0 ? lines[k] : null; if (L && !finished) { const sh = Math.min(L.text.length, Math.floor(tt * 40)), el = $('fnLine'); if (el && el.textContent.length !== sh) el.textContent = (L.k >= 0 ? T(ids[L.k] + '.hero') : T('finale.all')) + ': ' + L.text.slice(0, sh); }
+        const talking = L && !finished && tt * 40 < L.text.length + 8;
+        fin.tiles.forEach((o, j) => { const me = L && (L.k === j || L.k < 0), tk = me && talking;
+          animChar(o.c, dt, 0, o.dev === 'phone' ? (tk ? 'selfieTalk' : 'selfie') : (tk ? 'talk' : 'laptop'));
+          o.c.root.rotation.y = (o.dev === 'phone' ? 0.12 : 0) + Math.sin(t * 0.4 + o.sway) * 0.05;
+          o.z += ((me && L.k >= 0 ? 1.12 : 1.35) - o.z) * (1 - Math.exp(-dt * 2));
+          const el = $('fnT' + j); if (el) el.style.boxShadow = me && talking ? 'inset 0 0 0 3px #35d07f' : 'inset 0 0 0 2px rgba(255,255,255,.08)';
+          const m = $('fnM' + j); if (m) m.style.opacity = me && talking ? 1 : 0.45; });
+        rects = layout();
       },
-      render() { if (!fin) return; fin.cam.aspect = innerWidth / innerHeight; fin.cam.updateProjectionMatrix(); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.render(fin.scene, fin.cam); } });
+      render() { if (!fin) return; const cc = renderer.getClearColor(tmpC0), ca = renderer.getClearAlpha(); renderer.setClearColor(0x15171c, 1); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.clear();
+        fin.tiles.forEach((o, j) => { const r = rects[j]; if (!r) return; const sw = o.dev === 'phone' ? 0.1 : 0; o.st.cam.fov = 40; o.st.cam.position.set(sw, 1.52, o.z); o.st.cam.lookAt(sw * 0.5, 1.42, 0); o.st.cam.aspect = r.w / r.h; o.st.cam.updateProjectionMatrix(); drawWindow(r, o.st); });
+        renderer.setClearColor(cc, ca); } });
   }
+  const tmpC0 = new THREE.Color();
   function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
 
   return {
