@@ -724,6 +724,66 @@ I18N.en = {
     "The Consumer Protection Code gives seven days to cancel purchases made outside a shop.",
     "You have 30 days to return any purchase, including in a physical shop.",
     "You can only return it if the product is faulty."
+   ],
+   [
+    "I got a voice message saying the election was postponed because of the rain.",
+    "It's a hoax: the date is set by the Constitution, the first Sunday in October. Always check the Electoral Court (TSE) website.",
+    "It can be postponed by a governor's decree when Civil Defense issues a heavy-rain alert.",
+    "It can be pushed back a week if abstention is above 30% by midday."
+   ],
+   [
+    "Before I share a shocking story in the group chat, what should I do?",
+    "Check the source and the date, and look for the same story in serious outlets or fact-checking agencies.",
+    "See how many likes it has: anything with over a thousand shares has already been checked by the platform.",
+    "Only share it if it comes with a screenshot of a newspaper, since screenshots can't be altered."
+   ],
+   [
+    "They say that if the other candidate wins, the churches will be closed.",
+    "No president can do that: freedom of worship is an entrenched clause, and not even a constitutional amendment can abolish it.",
+    "They can, by provisional measure, as long as Congress approves it within 120 days.",
+    "They can, if the Supreme Court authorizes it in an urgent ruling requested by the government."
+   ],
+   [
+    "Why do rumors about 'threats to children' pop up so much at election time?",
+    "Fear mobilizes: moral panic steers the debate away from concrete proposals on jobs, health and schools.",
+    "Because electoral law requires every candidate to present a plan for early-childhood education.",
+    "Because most of these warnings are issued by the Electoral Court itself."
+   ],
+   [
+    "Was the so-called 'gay kit' really handed out in schools?",
+    "No: that material was never distributed, and in 2018 the Electoral Court ordered the removal of videos presenting it as fact.",
+    "Yes, in 2011, to every public primary school.",
+    "Yes, but only in the private schools that joined the program."
+   ],
+   [
+    "Is inequality in Brazil really that big, or is it an exaggeration?",
+    "It's big: Brazil is among the most unequal countries in the world, and the richest 1% hold a huge share of income.",
+    "It's an exaggeration: Brazil is among the least unequal countries in Latin America.",
+    "It used to be, but since 2010 the country's inequality is similar to the Nordic countries'."
+   ],
+   [
+    "Who sets the minimum wage?",
+    "A federal law sets a national floor, adjusted every year; no formally employed worker can earn less.",
+    "Each company sets its own at the start of the year, based on last year's profit.",
+    "Each state sets its own, and there's no floor valid for the whole country."
+   ],
+   [
+    "How do the quotas at federal universities work?",
+    "The 2012 Quota Law reserves half of the places for public-school students, with part of them for Black, brown and Indigenous students.",
+    "They reserve 10% of the places for low-income students from private schools.",
+    "They were repealed in 2022 and replaced by a national lottery for places."
+   ],
+   [
+    "Does a Candomblé temple have the same protection as a church?",
+    "Yes: all religions have the same protection, and discriminating against someone for their religion is a crime under the law.",
+    "Only if it has been registered as a religious body for more than ten years.",
+    "The law protects the temple building, but not the people who attend it."
+   ],
+   [
+    "Does Brazil have an official religion?",
+    "No. The state has been secular since 1890: it has no official religion and can neither favor nor persecute any faith.",
+    "Yes. The 1988 Constitution recognized Catholicism as the official religion.",
+    "Yes. The official religion of 1824 was kept in every later Constitution."
    ]
   ]
  },
@@ -1028,6 +1088,66 @@ I18N.en = {
     "Yes. The First Amendment protects peaceful assembly and the right to petition the government to fix wrongs.",
     "Only with the mayor's written permission, which he can refuse without explanation.",
     "Only in election years; in other years it's banned."
+   ],
+   [
+    "How can I tell if a 'news' site is reliable?",
+    "Check whether stories are signed, cite verifiable sources and get corrected when they're wrong.",
+    "If the address ends in .com, the site is registered and supervised by the federal government.",
+    "If it shows up at the top of the search, the search engine has already confirmed it's true."
+   ],
+   [
+    "I saw a post saying vaccines cause autism.",
+    "They don't: the 1998 paper that raised the idea was retracted for fraud, and studies of more than a million children found no link.",
+    "They do: the CDC confirmed the link in 2010 but kept vaccinating as a precaution.",
+    "Only the flu vaccine has that link, according to the FDA."
+   ],
+   [
+    "Why trust a university study more than an influencer's video?",
+    "Academic research describes its methods, is reviewed by other experts and can be repeated and challenged.",
+    "Because federal law requires universities to agree with the government.",
+    "Because every university study must be approved by Congress before it's released."
+   ],
+   [
+    "What is peer review?",
+    "Before publication, other scientists in the field assess the methods and results and can ask for corrections or reject the work.",
+    "It's when two authors sign the same paper to share responsibility.",
+    "It's a vote in which readers choose which studies are true."
+   ],
+   [
+    "Did universities help create things I use every day?",
+    "Yes: university research, much of it federally funded, helped create the internet, MRI scans and many vaccines.",
+    "No: almost all innovations came from companies, without any public research.",
+    "Only in the military; none of it reached civilian use."
+   ],
+   [
+    "Do cuts to university research funding affect my life?",
+    "They do: the National Institutes of Health (NIH) fund research at universities across the country that leads to new treatments.",
+    "No: medical research is paid for only by students' tuition.",
+    "No: the federal government doesn't fund any university research."
+   ],
+   [
+    "What is SNAP, formerly food stamps?",
+    "A federal program that helps tens of millions of low-income Americans buy food.",
+    "A state program that serves meals only in private schools.",
+    "A loan the family has to pay back with interest within five years."
+   ],
+   [
+    "What is the EITC, the Earned Income Tax Credit?",
+    "A federal benefit that gives money back to low- and moderate-income workers, especially families with children.",
+    "An extra tax on people who work more than 40 hours a week.",
+    "A credit given only to companies that hire immigrants."
+   ],
+   [
+    "Do free school meals exist in the United States?",
+    "Yes: the National School Lunch Program, created in 1946, offers free or reduced-price meals to low-income students.",
+    "They were created in 2020 and ended with the pandemic.",
+    "Only in private schools, and parents pay for them."
+   ],
+   [
+    "Who does the CHIP program help?",
+    "Children in families that earn too much for Medicaid but not enough to afford private insurance.",
+    "Only seniors over 80.",
+    "Only the children of federal employees."
    ]
   ]
  },
@@ -1055,11 +1175,325 @@ I18N.en = {
   "counterB": "Tourists",
   "tooFar": "Too far!",
   "talkFar": "Get closer to talk!",
-  "ask": ["Hi! Did you know many people here can't afford their rent?", "Why not join us? Decent housing is a right for everyone!", "Hey, come along! This city belongs to the people who live in it too."],
-  "ask2": ["With tourism and housing in balance, everyone wins. Will you join us?", "We only need one more voice. Will you march with us?"],
-  "doubt": ["Hmm… but I'm only here to sightsee…", "I don't know… I'm just a tourist.", "Rents are really that high?"],
-  "types": {"tourist": "Tourist"},
-  "q": [["I'm just a tourist. What does housing here have to do with me?", "Many homes become tourist flats: fewer homes are left for people who live here, and rents rise.", "Nothing: tourism never affects rents.", "It only affects people who own their home."], ["What is decent housing?", "A safe home at a price that fits the salary, close to work and school.", "Any roof, even if it eats half the income and is unsafe.", "Only luxury properties for tourists."], ["Why do people ask for a rent cap?", "So rents don't rise faster than wages and nobody is pushed out of their neighbourhood.", "To stop anyone from renting a home.", "To make life more expensive for tenants."], ["Who does public housing help?", "Families and young people who can't afford market prices, with affordable rents.", "Only people who already own several homes.", "Nobody: it only adds costs with no benefit."], ["Is a general strike for housing violent?", "No: it is peaceful; people stop work and march to ask for change by democratic means.", "Yes: the goal is to wreck the city.", "Yes, it only works with chaos."], ["Can I support the housing struggle without living here?", "Yes: travelling responsibly, respecting neighbours and backing fair causes helps.", "No: only residents can support it.", "Only if I buy a property here."], ["Do many people's wages cover the rent?", "For many people they don't, which is why wages that cover the rent are demanded.", "Always: the problem is that people overspend.", "Only tourism workers have that problem."], ["What helps the neighbourhood most?", "Regulated lodging that doesn't take homes away from residents.", "The more tourist flats the better for the neighbours.", "It makes no difference: rules change nothing."]],
+  "ask": [
+   "Hi! Did you know many people here can't afford their rent?",
+   "Why not join us? Decent housing is a right for everyone!",
+   "Hey, come along! This city belongs to the people who live in it too."
+  ],
+  "ask2": [
+   "With tourism and housing in balance, everyone wins. Will you join us?",
+   "We only need one more voice. Will you march with us?"
+  ],
+  "doubt": [
+   "Hmm… but I'm only here to sightsee…",
+   "I don't know… I'm just a tourist.",
+   "Rents are really that high?"
+  ],
+  "types": {
+   "tourist": "Tourist"
+  },
+  "q": [
+   [
+    "I'm just a tourist. What does housing here have to do with me?",
+    "When many homes become tourist flats, fewer are left for the people who live here, and rents go up.",
+    "Nothing: studies show tourism only affects hotel prices.",
+    "It only affects homeowners, because property tax goes up."
+   ],
+   [
+    "What is gentrification?",
+    "It's when a neighborhood becomes pricier and pushes out lower-income residents, who can no longer afford to live there.",
+    "It's the city paying to renovate old buildings for the same residents.",
+    "It's people moving from the city center to the countryside for a better life."
+   ],
+   [
+    "Does the Spanish Constitution say anything about housing?",
+    "Yes: Article 47 guarantees the right to decent, adequate housing and tells the authorities to prevent speculation.",
+    "No: the Constitution leaves housing entirely to the market.",
+    "It does, but it only guarantees housing to civil servants and the military."
+   ],
+   [
+    "What changed with the 2023 Housing Law?",
+    "It allows rent caps in stressed-market areas, and Catalonia began applying them in 2024, including in Barcelona.",
+    "It banned foreigners from renting property for more than a year.",
+    "It abolished long-term rental contracts."
+   ],
+   [
+    "Is Barcelona going to end tourist flats?",
+    "The city announced it won't renew its roughly 10,000 licenses, which should expire by 2028, to return those homes to residents.",
+    "No: the city doubled the number of licenses in 2024 to attract more visitors.",
+    "It will only ban tourist flats facing the beach."
+   ],
+   [
+    "Why were there so many protests against mass tourism in 2024?",
+    "Residents complain about high rents, local shops replaced by souvenir stores and crowded streets; in July, thousands marched through the city.",
+    "Because tourists stopped coming and local businesses went bust.",
+    "Because the city had banned tourists from the center."
+   ],
+   [
+    "What is the tourist tax I paid at the hotel for?",
+    "Catalonia has charged a per-night tax since 2012, and part of the money goes to services and neighborhoods affected by tourism.",
+    "It's a national tax that goes straight back to the hotels.",
+    "It pays for tourists' tickets home in case of a strike."
+   ],
+   [
+    "How much of your income should go on rent?",
+    "The usual benchmark is no more than about 30% of income; in Barcelona many people spend far more.",
+    "Ideally 70%, because housing is a family's most important expense.",
+    "There's no benchmark: the law lets everyone spend what they like."
+   ],
+   [
+    "At what age do young Spaniards leave their parents' home?",
+    "On average around 30, one of the highest ages in the EU, largely because of housing costs.",
+    "At 18, because Spanish law requires young people to move out.",
+    "At 21, the lowest average in Europe."
+   ],
+   [
+    "How much of Spain's housing is social housing?",
+    "Very little: about 2.5% of the total, far below the European average.",
+    "More than half, the highest share in Europe.",
+    "None: Spanish law bans public housing."
+   ],
+   [
+    "What does Vienna do differently on housing?",
+    "About half of its residents live in municipal or subsidized housing, which keeps rents affordable.",
+    "It banned renting and requires all residents to buy a home.",
+    "It gives free housing to tourists who stay more than a month."
+   ],
+   [
+    "What is Barcelona's 30% rule?",
+    "Since 2018, new residential buildings and major renovations over 600 m² must set aside 30% for affordable housing.",
+    "Tourists may only occupy 30% of the city's hotel rooms.",
+    "Each neighborhood may have at most 30% foreign residents."
+   ],
+   [
+    "Are there empty homes in Spain?",
+    "Yes: the 2021 census counted about 3.8 million empty homes in the country.",
+    "No: with the housing shortage, every home is occupied.",
+    "Only a few hundred, all in abandoned villages."
+   ],
+   [
+    "Are evictions rare here?",
+    "No: after the 2008 crisis, hundreds of thousands of families lost their homes, and housing-rights movements sprang up.",
+    "They're rare: Spain has never had evictions for debt.",
+    "They only happen to companies, never to families."
+   ],
+   [
+    "What is the PAH?",
+    "The Platform for People Affected by Mortgages, founded in Barcelona in 2009 to help families facing eviction.",
+    "A political party made up of property owners.",
+    "A public bank that lends money to tourists."
+   ],
+   [
+    "What is the Tenants' Union?",
+    "An organization founded in 2017 that defends renters' rights and campaigns for fair rents.",
+    "A union of Catalan hotel owners.",
+    "The city office that collects overdue rent."
+   ],
+   [
+    "Do digital nomads affect rents?",
+    "They can: people with high foreign salaries compete for the same flats and help push prices up.",
+    "No: the law only lets them live in hotels.",
+    "They lower rents, because they bring more flats onto the market."
+   ],
+   [
+    "Is advertising an illegal tourist rental a problem?",
+    "Yes: in 2025 the government ordered tens of thousands of irregular listings taken down, and Barcelona imposes heavy fines.",
+    "No: online platforms aren't subject to Spanish law.",
+    "Only if the owner lives in the same building."
+   ],
+   [
+    "How can I travel without harming the neighborhood?",
+    "By staying in legal accommodation, respecting neighbors' rest and shopping at local businesses.",
+    "By staying in unlicensed flats, which leave more money with residents.",
+    "By visiting only the most crowded sights, so the neighborhoods aren't disturbed."
+   ],
+   [
+    "Why does Park Güell charge admission and limit visitors?",
+    "Since 2013 access to the monumental area has been paid and controlled, to protect the park and the lives of people living around it.",
+    "Because the park was sold to a private company in 2010.",
+    "Because it's for residents only and tourists can't go in."
+   ],
+   [
+    "Who designed the Sagrada Família?",
+    "Antoni Gaudí, who took over the project in 1883 and worked on it until his death in 1926; construction continues today.",
+    "Salvador Dalí, who finished it in 1960.",
+    "Pablo Picasso, who designed the façade in 1937."
+   ],
+   [
+    "What are Barcelona's superblocks?",
+    "Groups of blocks where through traffic is limited and streets become space for pedestrians and neighbors, since 2016.",
+    "Artificial islands built in the port for new hotels.",
+    "Gated communities where only tourists live."
+   ],
+   [
+    "Does tourism only bring good things?",
+    "It brings income and jobs, but without rules it also brings high rents, overcrowding and the loss of neighborhood shops.",
+    "Only good things: studies show it never affects residents' lives.",
+    "Only bad things: the city gains nothing from visitors."
+   ],
+   [
+    "Are tourism jobs good jobs?",
+    "Many are temporary and poorly paid, and the people who do them can barely afford rent in their own city.",
+    "By law they all pay more than the national average.",
+    "Almost all of them are taken by foreign tourists."
+   ],
+   [
+    "How do cruise ships affect the city?",
+    "They unload thousands of visitors into the center for a few hours, who spend little locally, and they pollute the air near the port.",
+    "They don't: passengers aren't allowed off the ship.",
+    "They reduce pollution, because they run only on solar power."
+   ],
+   [
+    "Why is the old town losing residents?",
+    "Whole buildings have become tourist accommodation, and everyday shops have given way to stores for visitors.",
+    "Because the city banned children from the old town.",
+    "Because the center was turned into an industrial zone."
+   ],
+   [
+    "What did the 2017 tourist accommodation plan, the PEUAT, do?",
+    "It banned new hotels and tourist flats in the most saturated areas, such as the center.",
+    "It allowed hotels in any residential building in the city.",
+    "It required every resident to host a tourist once a month."
+   ],
+   [
+    "Is a general strike for housing violent?",
+    "No: it's a peaceful protest, protected by law, in which people stop work and march to demand change.",
+    "Yes: Spanish law only recognizes strikes with clashes.",
+    "Yes, which is why strikes are banned in Catalonia."
+   ],
+   [
+    "Can I support the fight for housing as a tourist?",
+    "Yes: by choosing legal accommodation, respecting the neighbors and supporting local shops.",
+    "No: only Spanish citizens may support the cause.",
+    "Only by buying property in the city."
+   ],
+   [
+    "Does building more homes solve everything on its own?",
+    "It helps, but it needs public housing and affordable rents too; if new homes become investments or tourist flats, prices stay high.",
+    "Always: more homes bring prices down within a few months.",
+    "It doesn't help at all, because the city already has too many homes."
+   ],
+   [
+    "What are 'right of use' housing cooperatives?",
+    "Residents collectively own the building and pay an affordable fee, without being able to resell it for profit; La Borda in Barcelona is an example.",
+    "Buildings where tourists and residents share the same flat in shifts.",
+    "Homes the government lends for a year and then auctions off."
+   ],
+   [
+    "How did the 1992 Olympics change Barcelona?",
+    "They opened the city to the sea, with renewed beaches and waterfront, and turned it into a world tourist destination.",
+    "They closed the beaches to build the Olympic stadium.",
+    "They changed nothing, because the Games were held in Madrid."
+   ],
+   [
+    "Which languages are official in Barcelona?",
+    "Catalan and Spanish, both official in Catalonia.",
+    "Only Spanish; Catalan is banned in schools.",
+    "Catalan, Spanish and English, since 1992."
+   ],
+   [
+    "Is a market like La Boqueria just a tourist attraction?",
+    "It's a historic neighborhood market, and stallholders complain that too many tourists drive away the residents who shop there.",
+    "It's just a museum: no food is sold there anymore.",
+    "It's a mall built in 2015 for cruise passengers."
+   ],
+   [
+    "Why do rents rise faster than wages?",
+    "Tourist demand, speculative investment and little public housing push prices up, while wages rise slowly.",
+    "Because the government requires rents to rise 10% a year.",
+    "They don't: rents in Barcelona have fallen over the past decade."
+   ],
+   [
+    "What do funds that buy entire buildings do?",
+    "They buy property to profit from rent or resale, which can make housing in the neighborhood more expensive.",
+    "They're residents' associations that buy buildings for the tenants.",
+    "They're public bodies that build social housing."
+   ],
+   [
+    "Do other cities also limit tourist rentals?",
+    "Yes: Amsterdam, for example, limits renting a whole home to tourists to 30 nights a year.",
+    "No: Barcelona is the only city in the world with such rules.",
+    "Yes, but only Asian cities like Tokyo and Seoul."
+   ],
+   [
+    "What did Venice do about mass tourism?",
+    "In 2024 it began charging day-trippers an entry fee on its busiest dates.",
+    "It closed the city to tourists for the whole of 2023.",
+    "It banned gondolas to reduce the number of visitors."
+   ],
+   [
+    "Does more public housing help young people?",
+    "Yes: affordable rents let young people leave home and start families without spending almost their whole salary.",
+    "No: public housing is reserved for retirees.",
+    "It hurts, because the law bans young people from those buildings."
+   ],
+   [
+    "What is the single register for holiday rentals for?",
+    "Since 2025 Spain requires a registration number to advertise short-term rentals, which makes it easier to take illegal ones down.",
+    "It's a list of tourists banned from returning to the country.",
+    "It's compulsory insurance that tourists pay on arrival."
+   ],
+   [
+    "What makes a neighborhood good to live in?",
+    "Schools, bakeries, squares and neighbors: if it becomes just a backdrop for tourists, it loses the life that made it attractive.",
+    "Having no residents, to leave room for visitors.",
+    "Having more hotels than homes."
+   ],
+   [
+    "What is today's demonstration asking for?",
+    "Rents people can afford on their wages, more public housing and rules so tourism doesn't push out those who live here.",
+    "An end to tourism and the closure of the airport.",
+    "For tourists to pay residents' rent."
+   ],
+   [
+    "Does mass tourism weigh on water and waste?",
+    "Yes: more people use more water and produce more waste, and in droughts like Catalonia's in 2024 that's even more worrying.",
+    "No: tourists bring their own water.",
+    "It reduces waste, because tourists always eat in restaurants."
+   ],
+   [
+    "Is Barcelona a very dense city?",
+    "It's one of the densest in Europe: about 1.6 million people in a small area, which is why space is so contested.",
+    "No: it has fewer than 200,000 residents.",
+    "No: it has more green space than built-up area."
+   ],
+   [
+    "What is the Eixample?",
+    "The district planned by Ildefons Cerdà in the 19th century, with its blocks of chamfered corners.",
+    "The old port built by the Romans.",
+    "A district of beach houses built for the 1992 Olympics."
+   ],
+   [
+    "How can a tourist respect local life?",
+    "By keeping quiet at night, not drinking in the street where it's banned and remembering that people live there.",
+    "They don't need to: the city exists for tourism.",
+    "Only by staying in five-star hotels."
+   ],
+   [
+    "Why are traditional shops closing in the center?",
+    "High commercial rents make bakeries and grocers give way to souvenir shops and chains aimed at tourists.",
+    "Because the city banned local businesses in the center.",
+    "Because residents now shop only online."
+   ],
+   [
+    "Do rent caps reduce the supply of homes?",
+    "The effect is debated: caps protect tenants in the short term, but work best alongside more public housing.",
+    "There's no debate: caps always double the supply of homes.",
+    "All rent caps are banned by the European Union."
+   ],
+   [
+    "Who loses most when a neighborhood gentrifies?",
+    "Mostly older people, low-income families and small shopkeepers, who can't afford the new prices.",
+    "Nobody: every resident gains from rising values.",
+    "Only tourists, who end up paying more for hotels."
+   ],
+   [
+    "Is decent housing a human right?",
+    "Yes: the 1948 Universal Declaration of Human Rights includes housing in the right to an adequate standard of living.",
+    "No: it's a privilege for those who can afford to buy.",
+    "Only in Spain, and only since 2023."
+   ]
+  ],
   "signDown": "Placard down! {n}/{need}",
   "soaked": "My placard!…",
   "tourist": [
@@ -1607,6 +2041,66 @@ I18N.en = {
     "The president appoints, but the government depends on the Assembly's confidence, which can bring it down with a motion of censure.",
     "The deputies elect the prime minister directly.",
     "The president appoints, and nobody can bring the government down before the election."
+   ],
+   [
+    "What was the Dreyfus affair?",
+    "A Jewish officer wrongly convicted of treason in 1894; the campaign, with Zola's 'J'accuse', led to his rehabilitation in 1906.",
+    "A general who attempted a coup in 1958 and was acquitted.",
+    "A German spy who sold the plans of the Eiffel Tower in 1889."
+   ],
+   [
+    "Who was René Cassin?",
+    "A French jurist who helped draft the Universal Declaration of Human Rights and won the Nobel Peace Prize in 1968.",
+    "The president who created Social Security in 1945.",
+    "The founder of the Red Cross in Geneva."
+   ],
+   [
+    "Where was the Universal Declaration of Human Rights adopted?",
+    "In Paris, at the Palais de Chaillot, by the UN General Assembly, on 10 December 1948.",
+    "In New York, in 1945, together with the UN Charter.",
+    "In Geneva, in 1949, together with the Geneva Conventions."
+   ],
+   [
+    "Who was Simone Veil?",
+    "An Auschwitz survivor, the minister who got the 1975 abortion law passed, and the first president of the elected European Parliament.",
+    "The first woman elected president of France.",
+    "The philosopher who wrote The Second Sex."
+   ],
+   [
+    "What is the RSA?",
+    "The Active Solidarity Income, created in 2009: a minimum benefit for people with little or no income.",
+    "A bonus paid only to people earning more than three times the minimum wage.",
+    "A compulsory private pension for the self-employed."
+   ],
+   [
+    "Who do the APL housing benefits help?",
+    "Low-income families, students and workers to pay rent, depending on income and rent.",
+    "Only owners of more than two properties.",
+    "Only tourists on holiday rentals."
+   ],
+   [
+    "Why does bringing factories back to France matter?",
+    "The pandemic exposed dependence on imported medicines and parts; industry creates skilled jobs and more research.",
+    "It doesn't: France already makes everything it consumes.",
+    "Because the EU bans imports of industrial goods."
+   ],
+   [
+    "Which industries are a source of French pride?",
+    "Aerospace, with Airbus in Toulouse, high-speed trains and pharmaceuticals, among others.",
+    "Only tourism: France has no industry left.",
+    "Gold mining, the largest in Europe."
+   ],
+   [
+    "Since when has the TGV existed?",
+    "Since 1981, when it began linking Paris and Lyon and became a symbol of French engineering.",
+    "Since 2001, as a copy of the Japanese bullet train.",
+    "Since 1945, as part of postwar reconstruction."
+   ],
+   [
+    "What did workers win in 1936 under the Popular Front?",
+    "Pay rises, the first paid holidays and the 40-hour week.",
+    "The end of the minimum wage and collective agreements.",
+    "The right to vote, which had belonged only to employers."
    ]
   ],
   "eq": [
@@ -1818,6 +2312,222 @@ I18N.en = {
     "Palais Garnier",
     "Opéra Bastille",
     "Philharmonie de Paris"
+   ],
+   [
+    "Who composed the Symphonie fantastique in 1830?",
+    "Hector Berlioz",
+    "Camille Saint-Saëns",
+    "César Franck"
+   ],
+   [
+    "Who composed The Carnival of the Animals?",
+    "Camille Saint-Saëns",
+    "Hector Berlioz",
+    "Paul Dukas"
+   ],
+   [
+    "Who composed the Gymnopédies?",
+    "Erik Satie",
+    "Gabriel Fauré",
+    "Maurice Ravel"
+   ],
+   [
+    "Who composed the Requiem with the famous Pie Jesu, in the late 19th century?",
+    "Gabriel Fauré",
+    "Georges Bizet",
+    "Jules Massenet"
+   ],
+   [
+    "Which Belgian singer, an icon of French song, wrote Ne me quitte pas?",
+    "Jacques Brel",
+    "Georges Brassens",
+    "Charles Aznavour"
+   ],
+   [
+    "Who sang and wrote La Bohème in 1965?",
+    "Charles Aznavour",
+    "Serge Gainsbourg",
+    "Yves Montand"
+   ],
+   [
+    "Which style was born in Paris's popular dance halls, with the accordion?",
+    "Musette",
+    "Zouk",
+    "Raï"
+   ],
+   [
+    "Who was Django Reinhardt?",
+    "The guitarist who created Gypsy jazz",
+    "An Impressionist-era pianist",
+    "A conductor at the Paris Opera"
+   ],
+   [
+    "Which French duo shaped electronic music with the 2001 album Discovery?",
+    "Daft Punk",
+    "Air",
+    "Justice"
+   ],
+   [
+    "Which Paris museum is devoted to the arts of Africa, Asia, Oceania and the Americas?",
+    "Musée du quai Branly",
+    "Musée Carnavalet",
+    "Musée de Cluny"
+   ],
+   [
+    "Which museum tells the history of the city of Paris?",
+    "Musée Carnavalet",
+    "Musée Rodin",
+    "Musée Guimet"
+   ],
+   [
+    "Where are The Lady and the Unicorn tapestries?",
+    "Musée de Cluny",
+    "The Louvre",
+    "Musée d'Orsay"
+   ],
+   [
+    "Which French painter became famous for his ballet dancers?",
+    "Edgar Degas",
+    "Henri Matisse",
+    "Georges Seurat"
+   ],
+   [
+    "Who painted A Sunday Afternoon on the Island of La Grande Jatte, made of tiny dots?",
+    "Georges Seurat",
+    "Paul Signac",
+    "Camille Pissarro"
+   ],
+   [
+    "Who painted Liberty Leading the People in 1830?",
+    "Eugène Delacroix",
+    "Jacques-Louis David",
+    "Théodore Géricault"
+   ],
+   [
+    "Who painted The Raft of the Medusa?",
+    "Théodore Géricault",
+    "Eugène Delacroix",
+    "Gustave Courbet"
+   ],
+   [
+    "Which movement, led by Matisse, used pure, intense colors?",
+    "Fauvism",
+    "Cubism",
+    "Surrealism"
+   ],
+   [
+    "Which Spanish-born artist created Cubism in Paris with Georges Braque?",
+    "Pablo Picasso",
+    "Salvador Dalí",
+    "Joan Miró"
+   ],
+   [
+    "Who wrote Les Misérables?",
+    "Victor Hugo",
+    "Émile Zola",
+    "Alexandre Dumas"
+   ],
+   [
+    "Who wrote The Little Prince?",
+    "Antoine de Saint-Exupéry",
+    "Jules Verne",
+    "Albert Camus"
+   ],
+   [
+    "Who wrote Twenty Thousand Leagues Under the Seas?",
+    "Jules Verne",
+    "Victor Hugo",
+    "Gustave Flaubert"
+   ],
+   [
+    "Who wrote The Three Musketeers?",
+    "Alexandre Dumas",
+    "Honoré de Balzac",
+    "Stendhal"
+   ],
+   [
+    "Which playwright wrote The Miser and Tartuffe?",
+    "Molière",
+    "Jean Racine",
+    "Pierre Corneille"
+   ],
+   [
+    "Who held the first paid public film screening, in Paris in 1895?",
+    "The Lumière brothers",
+    "Georges Méliès",
+    "The Pathé brothers"
+   ],
+   [
+    "Who directed A Trip to the Moon in 1902?",
+    "Georges Méliès",
+    "The Lumière brothers",
+    "Jean Renoir"
+   ],
+   [
+    "In which city is France's most famous film festival held?",
+    "Cannes",
+    "Nice",
+    "Lyon"
+   ],
+   [
+    "Which 1960s French film movement included Truffaut and Godard?",
+    "The New Wave",
+    "Neorealism",
+    "Expressionism"
+   ],
+   [
+    "Which monument was built for the 1889 World's Fair?",
+    "The Eiffel Tower",
+    "The Arc de Triomphe",
+    "The Sacré-Cœur Basilica"
+   ],
+   [
+    "In which year did Notre-Dame Cathedral reopen after the 2019 fire?",
+    "2024",
+    "2022",
+    "2026"
+   ],
+   [
+    "Which French sculptor created New York's Statue of Liberty?",
+    "Auguste Bartholdi",
+    "Auguste Rodin",
+    "Camille Claudel"
+   ],
+   [
+    "Who was Camille Claudel?",
+    "A sculptor, Rodin's student and collaborator",
+    "An Impressionist painter",
+    "An opera singer"
+   ],
+   [
+    "Who composed Prelude to the Afternoon of a Faun?",
+    "Claude Debussy",
+    "Maurice Ravel",
+    "Paul Dukas"
+   ],
+   [
+    "Who composed The Sorcerer's Apprentice in 1897?",
+    "Paul Dukas",
+    "Camille Saint-Saëns",
+    "Erik Satie"
+   ],
+   [
+    "Since 2010, what French tradition has been on UNESCO's intangible heritage list?",
+    "The gastronomic meal of the French",
+    "The croissant recipe",
+    "Normandy cheeses"
+   ],
+   [
+    "Who wrote and sang La Mer, recorded in 1946?",
+    "Charles Trenet",
+    "Charles Aznavour",
+    "Yves Montand"
+   ],
+   [
+    "Which painter became famous for her portraits of Marie Antoinette?",
+    "Élisabeth Vigée Le Brun",
+    "Berthe Morisot",
+    "Rosa Bonheur"
    ]
   ],
   "doneT": "All objectives complete! 🎉",
@@ -1892,10 +2602,10 @@ I18N.en = {
     "The football federation, which can sell the club to a fund whenever it wants."
    ],
    [
-    "Have that many shops really closed in the country?",
-    "Yes: between late 2023 and mid-2026 about 30,000 companies closed, nearly 6% of the total, most of them small and medium-sized.",
-    "No: the number of companies grew 6% since 2023 thanks to the cuts.",
-    "Only large foreign companies closed; small ones were not affected."
+    "Have that many businesses really closed in the country?",
+    "Yes: between November 2023 and August 2026 the number of registered employers fell by about 32,000, or 6.3%, most of them small and medium-sized.",
+    "No: the number of businesses grew 6% since 2023 thanks to the cuts.",
+    "Only large foreign companies closed; small ones weren't affected."
    ],
    [
     "Inflation fell. So everything's fine, right?",
@@ -2100,6 +2810,90 @@ I18N.en = {
     "Yes, since 2019 the league has professional contracts, after a long fight by the players.",
     "No: the AFA bans professional contracts for women.",
     "Yes, since 1930, together with the men's game."
+   ],
+   [
+    "Does cutting spending to the bone always save the economy?",
+    "Not always: in 2001 the 'zero deficit' policy cut wages and pensions, and the recession deepened until the December crisis.",
+    "Always: no country has ever gone into recession after fiscal tightening.",
+    "Yes, and that's how Argentina avoided the 2001 crisis."
+   ],
+   [
+    "Who feels a very harsh austerity plan first?",
+    "The most vulnerable: retirees, informal workers and families who depend on public services.",
+    "The richest, because austerity only cuts taxes on large fortunes.",
+    "Nobody: austerity only affects the government, not people."
+   ],
+   [
+    "Has the IMF itself acknowledged the costs of austerity?",
+    "Yes: in 2016 IMF economists wrote that very harsh austerity can increase inequality and hurt growth.",
+    "No: the IMF holds that spending cuts never have negative effects.",
+    "Yes, and so in 2016 it banned countries from cutting social spending."
+   ],
+   [
+    "Is spending on health and education a waste?",
+    "No: it's an investment; healthier, better-trained workers produce more and earn more.",
+    "It's a waste, because it brings no economic return.",
+    "It's only worth it in rich countries, like those in Europe."
+   ],
+   [
+    "Why is the neighborhood grocery store important?",
+    "It gives trusted neighbors credit, creates local jobs and keeps the street lively and safer.",
+    "Because the law forces it to sell below cost.",
+    "Because it pays no rent and no taxes."
+   ],
+   [
+    "When a shop closes, what does the neighborhood lose?",
+    "Jobs, a meeting place and the money that circulated there; the effect spreads to suppliers and neighbors.",
+    "Nothing: another shop always opens the next day.",
+    "Only the owner loses; neighbors aren't affected."
+   ],
+   [
+    "What are 'PyMEs'?",
+    "Small and medium-sized enterprises, the vast majority of companies in the country.",
+    "Public companies owned by the provinces.",
+    "Multinationals with more than a thousand employees."
+   ],
+   [
+    "Does expensive credit affect small shopkeepers?",
+    "Yes: with high interest rates it's hard to restock, invest or get through months of weak sales.",
+    "No: small shops never use credit.",
+    "It helps, because high interest rates boost sales."
+   ],
+   [
+    "Why do so many members resist selling their club to companies?",
+    "Because the club is a civil association: becoming a company would take away members' vote on the club's future.",
+    "Because the law bans clubs from having any sponsor.",
+    "Because companies can't buy anything in Argentina."
+   ],
+   [
+    "What role did clubs play in the 2001 crisis?",
+    "Many became neighborhood refuges, with soup kitchens, activities for children and networks of mutual help.",
+    "They all closed by government order.",
+    "They became banks to pay back the 'corralito' money."
+   ],
+   [
+    "What is a 'sociedad de fomento'?",
+    "A residents' association that organizes to improve the neighborhood, with public works, squares and cultural activities.",
+    "A bank that lends only to large companies.",
+    "A federal office that collects taxes."
+   ],
+   [
+    "What do community soup kitchens do?",
+    "They serve meals to families who can't afford food, often run by neighbors and churches.",
+    "They sell food to tourists at high prices.",
+    "They're government restaurants only for civil servants."
+   ],
+   [
+    "Which La Boca club is famous worldwide?",
+    "Boca Juniors, founded in 1905 by young immigrants, whose stadium is La Bombonera.",
+    "River Plate, which never left La Boca.",
+    "Racing, founded on Caminito in 1950."
+   ],
+   [
+    "What does a neighborhood gain from strong clubs and associations?",
+    "More social life, less isolation and support networks that help families in hard times.",
+    "More taxes, because every association charges the neighbors a fee.",
+    "Nothing: associations only serve their founding members."
    ]
   ],
   "pass": "Pass"
@@ -2607,7 +3401,311 @@ I18N.en = {
     "The government can postpone the election whenever it likes.",
     "The Lok Sabha has a five-year term, and elections are run by the Election Commission, an independent constitutional body."
    ]
-  ]
+  ],
+  "q": [
+   [
+    "Is education a right in India?",
+    "Yes: since 2002 the Constitution has guaranteed free, compulsory education from 6 to 14, regulated by the 2009 Right to Education Act.",
+    "Only for the children of civil servants, under a 1950 law.",
+    "Only in higher education, not in basic schooling."
+   ],
+   [
+    "Do private schools have to admit poor students?",
+    "Yes: the Right to Education Act reserves 25% of entry-level places in unaided private schools for children from disadvantaged groups.",
+    "No: private schools can turn away any student.",
+    "Yes, but only 2% of places, and only in secondary school."
+   ],
+   [
+    "What are school meals for?",
+    "The school meal program, now PM POSHAN, feeds millions of children and helps keep them in school, especially the poorest.",
+    "They exist only in elite private schools.",
+    "They were created in 2020 and are only for secondary school."
+   ],
+   [
+    "Who was Savitribai Phule?",
+    "One of India's first women teachers, who in 1848 opened a school for girls in Pune with Jyotirao Phule.",
+    "India's first woman prime minister.",
+    "The founder of the first British university in the country."
+   ],
+   [
+    "What did Ambedkar say about education?",
+    "'Educate, agitate, organize': for him, education was the path for the oppressed to win their rights.",
+    "That education should be reserved for the upper castes.",
+    "That schools should teach only manual trades."
+   ],
+   [
+    "Why are there quotas at public universities?",
+    "To correct centuries of exclusion: places are reserved for Scheduled Castes and Tribes, Other Backward Classes and, since 2019, the economically weaker.",
+    "To guarantee places for alumni's children.",
+    "Because the law caps women at 10% of university students."
+   ],
+   [
+    "Can women read as much as men?",
+    "Not yet: in the 2011 census literacy was about 82% for men and 65% for women.",
+    "Yes: there has been no gap at all since 1950.",
+    "Women have 95% literacy, more than men."
+   ],
+   [
+    "Does being enrolled guarantee learning?",
+    "No: ASER reports show that about half of Class 5 children can't read a Class 2-level text.",
+    "Yes: the reports show every Class 5 student reads fluently.",
+    "ASER reports only measure attendance, not learning."
+   ],
+   [
+    "What did the 2024 law against exam cheating do?",
+    "It made leaking papers or organizing cheating in public exams punishable with prison and fines.",
+    "It abolished national entrance exams.",
+    "It let students retake any exam without limit."
+   ],
+   [
+    "What does the 2020 National Education Policy aim for?",
+    "Among other goals, raising higher-education enrollment to 50% by 2035 and strengthening literacy in the early years.",
+    "Closing rural schools and concentrating everything in state capitals.",
+    "Making higher education compulsory for everyone at 16."
+   ],
+   [
+    "In which language should children learn to read?",
+    "The 2020 policy recommends, wherever possible, the mother tongue or regional language at least until Class 5, because children learn better in their home language.",
+    "In English from day one, as a federal law requires.",
+    "In Hindi in every state, as the Constitution requires."
+   ],
+   [
+    "How many languages does the Constitution list in its Eighth Schedule?",
+    "22 languages.",
+    "Only Hindi and English.",
+    "More than 300 languages."
+   ],
+   [
+    "Do school toilets have anything to do with education?",
+    "Yes: a lack of separate toilets keeps many girls away from school, especially in adolescence.",
+    "No: girls' attendance depends only on how far away the school is.",
+    "They only matter in private schools."
+   ],
+   [
+    "Did giving girls bicycles help them stay in school?",
+    "Yes: in Bihar, a 2006 program that gave girls bicycles increased their secondary-school enrollment.",
+    "No: the program was canceled before it started.",
+    "It only increased boys' enrollment."
+   ],
+   [
+    "Are public schools short of teachers?",
+    "Yes: UNESCO estimated in 2021 that about 1 million teaching posts were unfilled in the country.",
+    "No: public schools have more teachers than students.",
+    "Only elite private schools are short."
+   ],
+   [
+    "How many pupils per teacher does the Right to Education Act set for primary school?",
+    "At most 30 pupils per teacher.",
+    "Up to 60 pupils per teacher.",
+    "There's no rule: each school decides."
+   ],
+   [
+    "Who oversees how my local school is run?",
+    "School Management Committees, created by the Right to Education Act, with at least three-quarters parents.",
+    "Nobody: public schools aren't accountable.",
+    "Only the principal, without parents taking part."
+   ],
+   [
+    "Can I ask how my school's money was spent?",
+    "Yes: the 2005 Right to Information Act lets any citizen request information from public bodies.",
+    "Only accredited journalists can ask.",
+    "Only after ten years, when documents become public."
+   ],
+   [
+    "Can a child work instead of going to school?",
+    "No: the law bans employing children under 14, and they have the right to school.",
+    "Yes, as long as it's only part-time.",
+    "Yes, from age 10, with parental permission."
+   ],
+   [
+    "Is it legal to marry off a 15-year-old girl?",
+    "No: a 2006 law bans marriage for girls under 18, and early marriage often pulls girls out of school.",
+    "It's allowed if she has finished primary school.",
+    "The minimum age for girls is 14."
+   ],
+   [
+    "What are Kasturba Gandhi Balika Vidyalaya schools?",
+    "Public boarding schools created in 2004 for out-of-school girls from disadvantaged groups.",
+    "Luxury private schools for politicians' daughters.",
+    "Schools only for urban boys."
+   ],
+   [
+    "What are Navodaya schools?",
+    "Free public boarding schools, created from 1986, for talented students, mostly from rural areas.",
+    "Fee-paying schools for foreigners.",
+    "Private coaching centers in Kota."
+   ],
+   [
+    "Did the pandemic hit poor students harder?",
+    "Yes: schools were closed for many months, and those without a phone, computer or internet fell behind.",
+    "No: the government gave every student a tablet.",
+    "It hit rich students harder, as they relied on in-person classes."
+   ],
+   [
+    "Are there free government online courses?",
+    "Yes: platforms such as SWAYAM and DIKSHA, launched in 2017, offer free courses and materials.",
+    "No: every online course in India is paid.",
+    "Only for people who already have a degree."
+   ],
+   [
+    "Does the Constitution allow discrimination against students by caste?",
+    "No: Article 15 bans caste discrimination, and Article 17 abolished untouchability.",
+    "It allows it in religious schools.",
+    "It allows it as long as the school is private."
+   ],
+   [
+    "Is protesting for quality education legitimate?",
+    "Yes: Article 19 of the Constitution guarantees the right to assemble peacefully and without arms.",
+    "No: all student protests are banned by law.",
+    "Only with the school principal's written permission."
+   ],
+   [
+    "Who is Kailash Satyarthi?",
+    "An Indian campaigner against child labor who shared the 2014 Nobel Peace Prize with Malala Yousafzai.",
+    "The founder of the country's first Institute of Technology.",
+    "The minister who created school meals in 1995."
+   ],
+   [
+    "Are women making it to university?",
+    "Yes: according to official data, women's enrollment rate in higher education now equals or exceeds men's.",
+    "No: women are banned from engineering courses.",
+    "Only 1% of university students are women."
+   ],
+   [
+    "Why is dropout higher in secondary than in primary school?",
+    "Costs, distance, the need to work and early marriage push many poor young people out of school.",
+    "Because secondary school is banned for rural residents.",
+    "There's no dropout: everyone finishes secondary school."
+   ],
+   [
+    "Does expensive coaching guarantee a university place?",
+    "No, and it creates inequality: those who can't pay depend on a good public school and fair exams.",
+    "Yes, because coaching centers have official agreements with public universities.",
+    "Coaching centers are banned by law in India."
+   ],
+   [
+    "Which was the first Indian Institute of Technology?",
+    "Kharagpur, founded in 1951.",
+    "Delhi, founded in 1890.",
+    "Bombay, founded in 1999."
+   ],
+   [
+    "What was Nalanda?",
+    "A great center of learning in ancient India that drew students from all over Asia.",
+    "A university founded by the British in the 19th century.",
+    "The first Institute of Technology, founded after independence."
+   ],
+   [
+    "Is education the responsibility of the Union or the states?",
+    "Both: since 1976 education has been on the concurrent list, and the Union and states share responsibility.",
+    "Only the municipalities.",
+    "Only the central government, since independence."
+   ],
+   [
+    "How much should the country invest in public education?",
+    "National policy has long recommended reaching 6% of GDP, a target reaffirmed in 2020.",
+    "The official target is 0.5% of GDP.",
+    "There's no target: education is paid for only by families."
+   ],
+   [
+    "What are Anganwadi centers?",
+    "Public centers for young children, created in 1975, providing nutrition, health care and early education.",
+    "English schools for adults.",
+    "Coaching centers for medical exams."
+   ],
+   [
+    "Why does early childhood education matter?",
+    "The first years are crucial for the brain: children with good early education arrive at school better prepared.",
+    "It doesn't: real learning only starts after age 10.",
+    "It only matters for children from rich families."
+   ],
+   [
+    "Is being the first in the family to go to university common in India?",
+    "For millions of young people, yes: scholarships and quotas opened doors that were closed to their parents.",
+    "No: the law only admits children of graduates.",
+    "It only happens to foreign students."
+   ],
+   [
+    "Are there scholarships for Scheduled Caste students?",
+    "Yes: the government pays scholarships so that Scheduled Caste students can keep studying after Class 10.",
+    "No: only private-school students get scholarships.",
+    "Yes, but only for study abroad."
+   ],
+   [
+    "What are Eklavya schools?",
+    "Public boarding schools for Scheduled Tribe students, offering free, quality education.",
+    "Fee-paying private schools for military families.",
+    "Government online coaching for medical exams."
+   ],
+   [
+    "Can a single-teacher school teach well?",
+    "It's very hard: one teacher handling several grades at once can't attend to each child, and such schools still exist in the country.",
+    "Yes: it's the model recommended by the 2020 policy.",
+    "No such school exists in India anymore."
+   ],
+   [
+    "When was the 'Save the Daughter, Educate the Daughter' program launched?",
+    "In 2015, to fight discrimination against girls and encourage their education.",
+    "In 1947, along with independence.",
+    "In 2023, only for university students."
+   ],
+   [
+    "Who is hurt by a leaked exam paper?",
+    "Above all honest, poor students who studied for years without coaching and lose their place to cheaters.",
+    "Nobody: a leaked paper helps everyone equally.",
+    "Only the teachers who mark the papers."
+   ],
+   [
+    "What does a quality school need?",
+    "Trained, well-paid teachers, books, safe buildings, toilets, meals and reasonable class sizes.",
+    "Basically more test hours and Saturday classes.",
+    "Basically new uniforms and buildings, even without teachers."
+   ],
+   [
+    "Does education help reduce poverty?",
+    "Yes: each extra year of schooling tends to raise income, and better-educated mothers raise healthier children.",
+    "Hardly: studies show income depends almost only on where you were born.",
+    "Only for people who study abroad."
+   ],
+   [
+    "What is Samagra Shiksha?",
+    "A national program, from 2018, that funds schooling from pre-school to secondary, including inclusion and teacher training.",
+    "A lottery that allocates university places.",
+    "A tax on textbooks."
+   ],
+   [
+    "Do children with disabilities have the right to go to school?",
+    "Yes: the 2016 law on the rights of persons with disabilities guarantees inclusive education.",
+    "No: the law requires them to study at home.",
+    "Only if they pay a special fee."
+   ],
+   [
+    "Why does having a school near home matter in rural areas?",
+    "Long distances and unsafe transport make many girls drop out; that's why the law provides for schools close to where children live.",
+    "It doesn't: the law guarantees free school transport for everyone.",
+    "It only matters for university students."
+   ],
+   [
+    "What is Jantar Mantar?",
+    "An 18th-century astronomical observatory in Delhi, near which there's a traditional area for peaceful protests.",
+    "A temple where demonstrations are banned by law.",
+    "A stadium built for the 2010 Commonwealth Games."
+   ],
+   [
+    "What is the greatest advantage of a quality public school?",
+    "Giving every child, rich or poor, the same chance to learn and choose their own future.",
+    "Guaranteeing every student an automatic government job.",
+    "Exempting students from exams."
+   ],
+   [
+    "Can a public school charge a fee or set an entrance test for elementary school?",
+    "No: from 6 to 14 schooling is free, and the law bans fees and screening tests for admission.",
+    "Yes, as long as the fee is small.",
+    "It can test, but only girls."
+   ]
+  ],
+  "quizWho": "Student",
+  "quizOk": "Right answer! A classmate got on too."
  },
  "amazon": {
   "ticker": [
@@ -2881,6 +3979,90 @@ I18N.en = {
     "Yes: they pollinate forest plants and crops like açaí, and many families produce honey with them.",
     "No: only European bees pollinate plants.",
     "They're a pest that destroys crops."
+   ],
+   [
+    "Why can't contact be forced on isolated peoples?",
+    "Since 1987 official policy has been not to force contact: common diseases like the flu can kill peoples with no immunity.",
+    "Because the law bans any scientific expedition in the Amazon.",
+    "Actually contact is mandatory, so they can be issued documents."
+   ],
+   [
+    "Who demarcates Indigenous lands?",
+    "The federal government: FUNAI does the studies, and the process ends with a presidential decree, as the Constitution provides.",
+    "The state governments, through a law passed by the state assembly.",
+    "The Indigenous peoples themselves, by registering it at a notary."
+   ],
+   [
+    "What happened in Yanomami territory in 2023?",
+    "The government declared a public health emergency: illegal gold mining had caused hunger, malaria and contamination in the territory.",
+    "The Yanomami were moved out of their territory to create a reserve.",
+    "They were authorized to open their own gold mines on the Indigenous land."
+   ],
+   [
+    "Who is Raoni?",
+    "A Kayapó leader who, since the 1980s, has traveled the world defending the forest and Indigenous rights.",
+    "A bandeirante who explored the Amazon River in the 17th century.",
+    "The first governor of the state of Amazonas."
+   ],
+   [
+    "What is the Parintins Festival?",
+    "A huge folk festival in Amazonas where the Garantido and Caprichoso 'bois' compete with songs, floats and dances.",
+    "A canoe race between Manaus and Belém held every July.",
+    "A film festival held in Rio Branco, in Acre."
+   ],
+   [
+    "What is the Meeting of the Waters near Manaus?",
+    "The stretch where the dark Rio Negro and the muddy Solimões run side by side for kilometers without mixing.",
+    "The mouth of the Amazon River on the Atlantic Ocean.",
+    "A dam linking the Rio Negro to the Madeira River."
+   ],
+   [
+    "What is the Teatro Amazonas?",
+    "An opera house opened in Manaus in 1896, during the rubber boom.",
+    "A theater built in Belém in the 1970s.",
+    "A floating theater that travels along the Amazon River."
+   ],
+   [
+    "Does managing the pirarucu fish work?",
+    "It does: with yearly counts and fishing quotas, communities such as those in Mamirauá brought the fish back and gained income.",
+    "No: the pirarucu went extinct in the 1990s.",
+    "It works because pirarucu fishing is open all year with no limit."
+   ],
+   [
+    "Which Amazonian fish is one of the largest scaled freshwater fish in the world?",
+    "The pirarucu, which can exceed 2 meters and comes up to the surface to breathe air.",
+    "The tambaqui, which can reach 5 meters long.",
+    "The black piranha, which can exceed 1 meter."
+   ],
+   [
+    "What do cassava, cacao and açaí have in common?",
+    "They are native to or were domesticated in the Amazon region and now feed millions of people worldwide.",
+    "They were brought from Africa by the Portuguese in the 16th century.",
+    "They came from Asia and adapted to the Amazon in the 20th century."
+   ],
+   [
+    "What is 'terra preta de índio'?",
+    "Dark, very fertile soils created by Indigenous peoples over centuries, with charcoal and organic waste.",
+    "A volcanic rock found only in Acre.",
+    "Sand carried every year by the rivers coming down from the Andes."
+   ],
+   [
+    "Is there a problem with buying wood of unproven origin?",
+    "Yes: legal wood needs a Forest Origin Document, and whoever buys illegal wood also commits a crime.",
+    "No: only the person who cuts the tree is liable.",
+    "Only if the wood is exported; there's no control on the domestic market."
+   ],
+   [
+    "What happens when a satellite detects deforestation?",
+    "DETER alerts guide IBAMA and ICMBio, who go to the field, issue fines and embargo the area.",
+    "Nothing: the alerts are only used for statistics published years later.",
+    "The government sends a letter asking the owner to replant within ten years."
+   ],
+   [
+    "What does it mean to embargo a deforested area?",
+    "Banning its use until it recovers: whatever is produced there can't be sold legally.",
+    "Charging a toll to anyone using the nearest road.",
+    "Handing the area over to the neighbor who reported the deforestation."
    ]
   ]
  },
@@ -2978,10 +4160,10 @@ I18N.en = {
     "No mask works; the best thing is to hold your breath outside."
    ],
    [
-    "Does this \"miracle\" crystal purifier work?",
-    "Purifiers with HEPA filters are proven to reduce particles indoors; crystals and herbs don't filter the air.",
-    "It works, because the crystals attract particles by magnetism.",
-    "Any plant in the bedroom cleans the air as well as a HEPA filter."
+    "Has China lifted many people out of poverty?",
+    "Yes: according to the World Bank, about 800 million people in the country have escaped extreme poverty since the late 1970s.",
+    "No: extreme poverty has risen in the country since 1980.",
+    "Yes, but only about 8 million people."
    ],
    [
     "What does an AQI above 300 mean?",
@@ -3002,10 +4184,10 @@ I18N.en = {
     "Large dust particles that the nose filters easily."
    ],
    [
-    "What's the difference between PM10 and PM2.5?",
-    "PM10 tends to stay in the nose and throat; the smaller PM2.5 reaches the air sacs and even the blood.",
-    "PM10 is ten times more dangerous because it's bigger.",
-    "There's no difference: they're two names for the same dust."
+    "What did China announce in 2020 about rural poverty?",
+    "That it had eliminated absolute rural poverty, by the national poverty line, after years of programs in the poorest villages.",
+    "That rural poverty had doubled during the pandemic.",
+    "That it would stop measuring poverty from that year on."
    ],
    [
     "Is ozone near the ground good for us?",
@@ -3032,10 +4214,10 @@ I18N.en = {
     "Because it only works on sunny days."
    ],
    [
-    "Is smoke from cooking with coal or wood indoors dangerous?",
-    "Yes: the WHO estimates about three million deaths a year worldwide linked to household air pollution.",
-    "No: indoors the smoke leaves by itself through the door.",
-    "Only if the wood is wet."
+    "Can an economy grow without destroying the environment?",
+    "That's the aim of sustainable development: China began holding officials to environmental targets, not just growth targets.",
+    "No: all economic growth requires more pollution.",
+    "Only in countries with no industry."
    ],
    [
     "Do children suffer more from pollution?",
@@ -3044,16 +4226,16 @@ I18N.en = {
     "Only babies under one year old."
    ],
    [
-    "Should I exercise outdoors when the AQI is very high?",
-    "Better not: cut down on outdoor effort and choose indoor activities with filtered air.",
-    "Yes: sweating flushes particles out of the body.",
-    "Yes, as long as you run fast so you breathe for less time."
+    "What is the goal of 'common prosperity'?",
+    "A government guideline, reinforced in 2021, to narrow income gaps between regions and between town and countryside.",
+    "A plan for everyone to earn exactly the same wage.",
+    "A single tax charged only to students."
    ],
    [
-    "How do I use an air purifier properly at home?",
-    "With doors and windows closed, a clean HEPA filter and the right size for the room.",
-    "With the windows open, so the air circulates better.",
-    "Running it one hour a week is enough."
+    "How did e-commerce help poor villages?",
+    "So-called 'Taobao villages' began selling local products online to the whole country, creating rural income.",
+    "Farmers were banned from selling online.",
+    "It didn't: the internet still doesn't reach any village."
    ],
    [
     "Does planting trees solve smog on its own?",
@@ -3062,10 +4244,10 @@ I18N.en = {
     "It makes it worse: trees produce smog in winter."
    ],
    [
-    "Does rain clean the air for good?",
-    "For a while, but pollution comes back if the sources keep emitting.",
-    "For good, because it makes factories stop.",
-    "Not at all: rain only spreads more pollution."
+    "Which country has the world's largest high-speed rail network?",
+    "China, with over 45,000 kilometers, more than the rest of the world combined.",
+    "Japan, with twice China's network.",
+    "France, with its TGV network."
    ],
    [
     "Are electric buses already a reality in Chinese cities?",
@@ -3110,16 +4292,16 @@ I18N.en = {
     "They improve it, because the bangs scatter the smog."
    ],
    [
-    "Does an N95 mask really protect someone with a beard?",
-    "Less: an N95 has to seal tightly on the face, and a beard or a loose mask lets air in at the sides.",
-    "Just the same: the filter works either way.",
-    "Better, because the beard filters too."
+    "Does China invest in research and development?",
+    "Yes: it's the world's second-largest R&D spender, and since 2019 it has led international patent filings.",
+    "No: almost all its technology is bought ready-made from abroad.",
+    "It does, but only in military research."
    ],
    [
-    "What AQI value counts as good?",
-    "Up to 50: the air is good and everyone can do outdoor activities.",
-    "Up to 300: that's normal for a big city.",
-    "Anything below 500."
+    "What did the Chang'e 4 mission achieve in 2019?",
+    "It was the first to land on the far side of the Moon.",
+    "It took the first Chinese astronauts to the Moon.",
+    "It brought samples from Mars back to Earth."
    ],
    [
     "What diseases can air pollution cause?",
@@ -3128,16 +4310,16 @@ I18N.en = {
     "None: it just makes the sky grey."
    ],
    [
-    "Can I check air quality in real time?",
-    "Yes: Beijing has dozens of official stations that publish data every hour.",
-    "No: the data only comes out once a year.",
-    "Only people with their own private monitor."
+    "What is BeiDou?",
+    "China's satellite navigation system, completed in 2020, an alternative to GPS.",
+    "A maglev train in Shanghai.",
+    "A social network banned in the country."
    ],
    [
-    "Does insulating your home help the city's air?",
-    "Yes: a well-insulated home uses less energy for heating, and less energy means less fuel burned.",
-    "It makes no difference at all.",
-    "It makes it worse, because it traps pollution indoors."
+    "Has the Kubuqi Desert in Inner Mongolia changed?",
+    "Yes: decades of planting drought-resistant trees and shrubs have restored thousands of square kilometers, in a model recognized by the UN.",
+    "No: it became a huge artificial lake.",
+    "It grew larger, because the planting dried up the region's rivers."
    ],
    [
     "Where does most of China's electricity come from today?",
@@ -3146,10 +4328,10 @@ I18N.en = {
     "Only from hydropower, like the Three Gorges Dam."
    ],
    [
-    "Is the white smoke from cooling towers pollution?",
-    "It's usually water vapour; the pollution comes out of the thin chimney next to it when there are no filters.",
-    "It's always the plant's most toxic smoke.",
-    "It's cooking gas released to relieve pressure."
+    "Why plant seedlings inside straw checkerboards on the sand?",
+    "The straw squares hold the dunes in place so the seedlings can take root; the technique began at Shapotou, in the Tengger Desert.",
+    "To store food for camels in winter.",
+    "To mark plots for sale in the desert."
    ],
    [
     "What changed in 2013 to improve Beijing's air?",

@@ -21,7 +21,7 @@
     sky:{top:0x2f7fd6, bot:0xbfe0f6, fog:0xcfe4f2, sunPos:[-260, 420, -900], clouds:5, hemi:0.62, sun:2.3, sunColor:0xfff4dc},
     hero:{glb:'models/hero_delhi.glb', noPack:true, female:true, skin:0xb27a52, eye:0x2a1a10, hair:0x0d0b0a, style:'pony', top:0xe8b84a, longSleeve:true, legs:0x2a3a5a, shoes:0x6a4a2a, extras:['scarf'], scarfColor:0xc8203a},
   };
-  let msgQ = [], msgT = 0, bus, stops, aboard, spawnT, traffic, barricades, crowd, destEl, destRing, boardT, barT, diners, metros, flyCars, train;
+  let msgQ = [], msgT = 0, bus, stops, aboard, spawnT, traffic, barricades, crowd, destEl, destRing, boardT, barT, diners, metros, flyCars, train, quizT = 6;
 
   // ------------------------------------------------------------------ relief
   // Delhi is not flat here: the avenue climbs 5.5 m to the Jantar Mantar plateau, the west side sits on a rise (the Ridge), the east falls towards the river, and the bus starts on a small hill
@@ -736,7 +736,7 @@
     const el = E.label('', '<div class="tagname">🪳📚</div>');
     st.q.push({c, ti, el, slot});
   }
-  P._dbg = () => ({traffic, bus, stops, lift, cast:() => cast});
+  P._dbg = () => ({traffic, bus, stops, lift, cast:() => cast, quizIn:(v) => { quizT = v; }});
   P.heartAt = [0, 8];
   P.camLimit = (t, w) => { // under the metro viaduct, its station and the flyover the camera stays below the deck instead of rising through it
     for (let k = 0; k < 16; k++) { let bad = false;
@@ -753,16 +753,23 @@
   P.update = (dt) => {
     spawnT -= dt; const waiting = stops.reduce((n, s) => n + s.q.length, 0);
     if (spawnT <= 0 && waiting < 40) { spawnStudent(); spawnT = waiting < 16 ? 0.7 : 2.0; }
-    msgT -= dt; if (msgT <= 0 && msgQ.length) { const tr = msgQ.shift(); factCard(tr[0], T('delhi.worry'), tr[1], T('delhi.fact'), 3.6, true); msgT = 3.3; } // every passenger's message stays on screen for more than 3 s; the others wait their turn
+    msgT -= dt; if (msgT <= 0 && msgQ.length && E.state === 'play') { const tr = msgQ.shift(); factCard(tr[0], T('delhi.worry'), tr[1], T('delhi.fact'), 3.6, true); msgT = 3.3; } // every passenger's message stays on screen for more than 3 s; the others wait their turn
     barT -= dt; if (barT <= 0) { barT = 30; setBarricades(); }
     const bp = bus.pos, slow = Math.abs(bus.vF) < 2.4;
-    boardT -= dt;
+    boardT -= dt; quizT -= dt;
     stops.forEach(st => {
       st.q.forEach(p => { E.place(p.el, p.c.root.position.x, p.c.root.position.y + 2.5, p.c.root.position.z); animChar(p.c, dt, 0, 'idle'); });
       if (slow && st.q.length && Math.hypot(bp.x - st.x, bp.z - st.z) < 8 && boardT <= 0) {
         if (aboard.length >= CAP) { if (boardT < -2) { toast(T('delhi.full'), 1.5); boardT = 1; } return; }
         const p = st.q.shift(); scene.remove(p.c.root); p.el.remove(); aboard.push(p); boardT = 0.45;
         if (msgQ.length < 8) msgQ.push(T('delhi.trips')[p.ti]);
+        if (quizT <= 0 && E.state === 'play' && Array.isArray(T('delhi.q'))) { quizT = 15; // a student who just boarded asks the driver a question about schools and exams; a right answer convinces a classmate too
+          const q = T('delhi.q')[E.drawT('delhi.q')];
+          E.later(() => { if (E.state !== 'play') { quizT = 3; return; }
+            const fc = document.getElementById('fact'); if (fc) fc.classList.remove('show'); msgT = Math.max(msgT, 1.5); // the passengers' message card waits until the question is answered
+            E.quiz({who:'🎒 ' + T('delhi.quizWho'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
+              if (ok && aboard.length < CAP) { aboard.push({ti:p.ti, bonus:true}); toast(T('delhi.quizOk'), 2.2); jingle(); updHUD(); }
+              else if (!ok) toast(T('ui.bad'), 1.8); } }); }, 500); }
         sfx(880, 0.06, 'square', 0.04); updHUD();
       }
     });

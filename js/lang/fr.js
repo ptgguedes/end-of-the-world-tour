@@ -724,6 +724,66 @@ I18N.fr = {
     "Le Code de défense du consommateur donne sept jours pour renoncer à un achat fait hors magasin.",
     "Vous avez 30 jours pour rendre n'importe quel achat, même en magasin.",
     "Vous ne pouvez le rendre que si le produit est défectueux."
+   ],
+   [
+    "J'ai reçu un audio disant que l'élection est reportée à cause de la pluie.",
+    "C'est une rumeur : la date est fixée par la Constitution, le premier dimanche d'octobre. Vérifiez toujours sur le site du TSE.",
+    "Elle peut être reportée par décret du gouverneur quand la protection civile lance une alerte aux fortes pluies.",
+    "Elle peut être reportée d'une semaine si l'abstention dépasse 30 % à midi."
+   ],
+   [
+    "Avant de partager une info choc dans le groupe, je fais quoi ?",
+    "Je vérifie la source et la date, et je cherche la même info dans des médias sérieux ou chez des vérificateurs.",
+    "Je regarde le nombre de likes : au-delà de mille partages, la plateforme l'a déjà vérifiée.",
+    "Je ne la partage que si elle vient avec une capture d'un journal, car une capture ne peut pas être truquée."
+   ],
+   [
+    "On dit que si l'autre candidat gagne, il fermera les églises.",
+    "Aucun président ne peut le faire : la liberté de culte est une clause intangible, que même un amendement constitutionnel ne peut abolir.",
+    "Il peut, par mesure provisoire, si le Congrès l'approuve sous 120 jours.",
+    "Il peut, si la Cour suprême l'autorise dans un jugement d'urgence demandé par le gouvernement."
+   ],
+   [
+    "Pourquoi les rumeurs de « menaces contre les enfants » se multiplient-elles en période électorale ?",
+    "La peur mobilise : la panique morale détourne le débat des propositions concrètes sur l'emploi, la santé et l'école.",
+    "Parce que la loi électorale oblige chaque candidat à présenter un plan pour la petite enfance.",
+    "Parce que la plupart de ces alertes sont publiées par la Justice électorale elle-même."
+   ],
+   [
+    "Le fameux « kit gay » a-t-il vraiment été distribué dans les écoles ?",
+    "Non : ce matériel n'a jamais été distribué, et en 2018 le TSE a fait retirer des vidéos qui le présentaient comme un fait.",
+    "Oui, en 2011, dans toutes les écoles primaires publiques.",
+    "Oui, mais seulement dans les écoles privées qui ont adhéré au programme."
+   ],
+   [
+    "Les inégalités au Brésil sont-elles si fortes, ou est-ce exagéré ?",
+    "Elles sont fortes : le Brésil est parmi les pays les plus inégalitaires du monde, et le 1 % le plus riche concentre une part énorme des revenus.",
+    "C'est exagéré : le Brésil est parmi les pays les moins inégalitaires d'Amérique latine.",
+    "Elles l'étaient, mais depuis 2010 le pays a un niveau d'inégalité proche de celui des pays nordiques."
+   ],
+   [
+    "Qui fixe le salaire minimum ?",
+    "Une loi fédérale fixe un plancher national, revalorisé chaque année ; aucun salarié déclaré ne peut gagner moins.",
+    "Chaque entreprise fixe le sien en début d'année, selon le bénéfice de l'année précédente.",
+    "Chaque État fixe le sien, et il n'existe aucun plancher valable pour tout le pays."
+   ],
+   [
+    "Comment fonctionnent les quotas dans les universités fédérales ?",
+    "La loi sur les quotas de 2012 réserve la moitié des places aux élèves du public, dont une part aux Noirs, Métis et Autochtones.",
+    "Ils réservent 10 % des places aux élèves modestes venant d'écoles privées.",
+    "Ils ont été abrogés en 2022 et remplacés par un tirage au sort national des places."
+   ],
+   [
+    "Un terreiro de candomblé a-t-il la même protection qu'une église ?",
+    "Oui : toutes les religions ont la même protection, et discriminer quelqu'un pour sa religion est un délit puni par la loi.",
+    "Seulement s'il est enregistré comme association religieuse depuis plus de dix ans.",
+    "La loi protège le bâtiment du terreiro, mais pas les personnes qui le fréquentent."
+   ],
+   [
+    "Le Brésil a-t-il une religion officielle ?",
+    "Non. L'État est laïque depuis 1890 : il n'a pas de religion officielle et ne peut ni favoriser ni persécuter aucune croyance.",
+    "Oui. La Constitution de 1988 a reconnu le catholicisme comme religion officielle.",
+    "Oui. La religion officielle de 1824 a été maintenue dans toutes les Constitutions suivantes."
    ]
   ]
  },
@@ -1028,6 +1088,66 @@ I18N.fr = {
     "Oui. Le premier amendement protège le droit de réunion pacifique et celui de demander au gouvernement de réparer une injustice.",
     "Seulement avec l'autorisation écrite du maire, qui peut refuser sans motif.",
     "Seulement les années d'élection ; les autres années, c'est interdit."
+   ],
+   [
+    "Comment savoir si un site d'« infos » est fiable ?",
+    "Regardez s'il signe ses articles, cite des sources vérifiables et publie des corrections quand il se trompe.",
+    "Si l'adresse finit en .com, le site est enregistré et contrôlé par le gouvernement fédéral.",
+    "S'il apparaît en tête de la recherche, le moteur a déjà confirmé que c'est vrai."
+   ],
+   [
+    "J'ai vu un post disant que les vaccins causent l'autisme.",
+    "C'est faux : l'article de 1998 à l'origine de l'idée a été retiré pour fraude, et des études sur plus d'un million d'enfants n'ont trouvé aucun lien.",
+    "C'est vrai : les CDC ont confirmé le lien en 2010 mais ont maintenu la vaccination par précaution.",
+    "Seul le vaccin contre la grippe a ce lien, selon la FDA."
+   ],
+   [
+    "Pourquoi croire davantage une étude universitaire qu'une vidéo d'influenceur ?",
+    "La recherche universitaire décrit sa méthode, est évaluée par d'autres experts et peut être reproduite et contestée.",
+    "Parce qu'une loi fédérale oblige les universités à être d'accord avec le gouvernement.",
+    "Parce que chaque étude universitaire doit être approuvée par le Congrès avant de paraître."
+   ],
+   [
+    "Qu'est-ce que l'évaluation par les pairs ?",
+    "Avant publication, d'autres scientifiques du domaine examinent la méthode et les résultats et peuvent demander des corrections ou refuser le travail.",
+    "C'est quand deux auteurs signent le même article pour partager la responsabilité.",
+    "C'est un vote où les lecteurs choisissent quelles études sont vraies."
+   ],
+   [
+    "Les universités ont-elles aidé à créer des choses que j'utilise tous les jours ?",
+    "Oui : la recherche universitaire, souvent financée par l'État fédéral, a aidé à créer Internet, l'IRM et de nombreux vaccins.",
+    "Non : presque toutes les innovations viennent d'entreprises, sans recherche publique.",
+    "Seulement dans le domaine militaire ; rien n'est arrivé dans la vie civile."
+   ],
+   [
+    "Couper les crédits de recherche des universités affecte-t-il ma vie ?",
+    "Oui : les Instituts nationaux de la santé (NIH) financent dans tout le pays des recherches universitaires qui mènent à de nouveaux traitements.",
+    "Non : la recherche médicale est payée uniquement par les frais d'inscription des étudiants.",
+    "Non : le gouvernement fédéral ne finance aucune recherche universitaire."
+   ],
+   [
+    "Qu'est-ce que le SNAP, les anciens bons alimentaires ?",
+    "Un programme fédéral qui aide des dizaines de millions d'Américains modestes à acheter de quoi manger.",
+    "Un programme d'État qui sert des repas seulement dans les écoles privées.",
+    "Un prêt que la famille doit rembourser avec intérêts en cinq ans."
+   ],
+   [
+    "Qu'est-ce que l'EITC, le crédit d'impôt sur les revenus du travail ?",
+    "Une aide fédérale qui reverse de l'argent aux travailleurs modestes et moyens, surtout aux familles avec enfants.",
+    "Un impôt supplémentaire pour ceux qui travaillent plus de 40 heures par semaine.",
+    "Un crédit accordé seulement aux entreprises qui embauchent des immigrés."
+   ],
+   [
+    "La cantine scolaire gratuite existe-t-elle aux États-Unis ?",
+    "Oui : le Programme national de déjeuner scolaire, créé en 1946, offre des repas gratuits ou moins chers aux élèves modestes.",
+    "Elle a été créée en 2020 et a disparu avec la pandémie.",
+    "Seulement dans les écoles privées, et ce sont les parents qui paient."
+   ],
+   [
+    "Qui le programme CHIP aide-t-il ?",
+    "Les enfants de familles qui gagnent trop pour Medicaid mais pas assez pour une assurance privée.",
+    "Seulement les personnes de plus de 80 ans.",
+    "Seulement les enfants des fonctionnaires fédéraux."
    ]
   ]
  },
@@ -1055,11 +1175,325 @@ I18N.fr = {
   "counterB": "Touristes",
   "tooFar": "Trop loin !",
   "talkFar": "Approche-toi pour parler !",
-  "ask": ["Salut ! Savais-tu que beaucoup de gens ici ne peuvent plus payer leur loyer ?", "Pourquoi ne pas nous rejoindre ? Un logement digne est un droit pour tous !", "Viens avec nous ! Cette ville est aussi à ceux qui y vivent."],
-  "ask2": ["Avec un tourisme et un logement équilibrés, tout le monde y gagne. Tu viens ?", "Il nous manque juste une voix. Tu marches avec nous ?"],
-  "doubt": ["Hmm… mais je suis juste venu me promener…", "Je ne sais pas… je ne suis qu'un touriste.", "Les loyers sont vraiment si chers ?"],
-  "types": {"tourist": "Touriste"},
-  "q": [["Je ne suis qu'un touriste. Quel rapport avec le logement ici ?", "Beaucoup de logements deviennent des appartements touristiques : il en reste moins pour ceux qui vivent ici, et les loyers montent.", "Aucun : le tourisme n'influence jamais les loyers.", "Cela ne touche que les propriétaires."], ["Qu'est-ce qu'un logement digne ?", "Un logement sûr, à un prix compatible avec le salaire, près du travail et de l'école.", "N'importe quel toit, même s'il mange la moitié du revenu et n'est pas sûr.", "Seulement des biens de luxe pour touristes."], ["Pourquoi demande-t-on un plafonnement des loyers ?", "Pour que les loyers n'augmentent pas plus vite que les salaires et que personne ne soit chassé du quartier.", "Pour empêcher quiconque de louer un logement.", "Pour rendre la vie plus chère aux locataires."], ["À qui sert le logement public ?", "Aux familles et aux jeunes qui ne peuvent pas payer les prix du marché, avec des loyers abordables.", "Seulement à ceux qui possèdent déjà plusieurs logements.", "À personne : cela ne fait que coûter."], ["Une grève générale pour le logement est-elle violente ?", "Non : elle est pacifique ; on s'arrête et on défile pour demander des changements par des moyens démocratiques.", "Oui : le but est de détruire la ville.", "Oui, elle ne marche que dans le chaos."], ["Puis-je soutenir la lutte pour le logement sans vivre ici ?", "Oui : voyager de façon responsable, respecter les voisins et soutenir les causes justes aide.", "Non : seuls les habitants peuvent soutenir.", "Seulement si j'achète un bien ici."], ["Les salaires de beaucoup de gens couvrent-ils le loyer ?", "Pour beaucoup non, c'est pourquoi on demande des salaires qui paient le loyer.", "Toujours : le problème, c'est que les gens dépensent trop.", "Seuls les employés du tourisme ont ce problème."], ["Qu'est-ce qui aide le plus le quartier ?", "Un hébergement réglementé, qui ne prend pas les logements des habitants.", "Plus il y a d'appartements touristiques, mieux c'est pour les voisins.", "Peu importe : les règles ne changent rien."]],
+  "ask": [
+   "Salut ! Savais-tu que beaucoup de gens ici ne peuvent plus payer leur loyer ?",
+   "Pourquoi ne pas nous rejoindre ? Un logement digne est un droit pour tous !",
+   "Viens avec nous ! Cette ville est aussi à ceux qui y vivent."
+  ],
+  "ask2": [
+   "Avec un tourisme et un logement équilibrés, tout le monde y gagne. Tu viens ?",
+   "Il nous manque juste une voix. Tu marches avec nous ?"
+  ],
+  "doubt": [
+   "Hmm… mais je suis juste venu me promener…",
+   "Je ne sais pas… je ne suis qu'un touriste.",
+   "Les loyers sont vraiment si chers ?"
+  ],
+  "types": {
+   "tourist": "Touriste"
+  },
+  "q": [
+   [
+    "Je ne suis qu'un touriste. Qu'est-ce que le logement d'ici a à voir avec moi ?",
+    "Quand beaucoup de logements deviennent des meublés touristiques, il en reste moins pour les habitants et les loyers montent.",
+    "Rien : les études montrent que le tourisme ne touche que le prix des hôtels.",
+    "Cela ne touche que les propriétaires, parce que la taxe foncière augmente."
+   ],
+   [
+    "Qu'est-ce que la gentrification ?",
+    "C'est quand la hausse des prix d'un quartier chasse les habitants modestes, qui ne peuvent plus payer pour y vivre.",
+    "C'est la rénovation de vieux immeubles payée par la mairie pour les mêmes habitants.",
+    "C'est le départ des habitants du centre vers la campagne pour mieux vivre."
+   ],
+   [
+    "La Constitution espagnole parle-t-elle du logement ?",
+    "Oui : l'article 47 garantit le droit à un logement digne et adapté et demande aux pouvoirs publics d'empêcher la spéculation.",
+    "Non : la Constitution laisse le logement entièrement au marché.",
+    "Oui, mais elle ne garantit un logement qu'aux fonctionnaires et aux militaires."
+   ],
+   [
+    "Qu'a changé la loi sur le logement de 2023 ?",
+    "Elle permet de plafonner les loyers dans les zones tendues, et la Catalogne l'applique depuis 2024, y compris à Barcelone.",
+    "Elle a interdit aux étrangers de louer un logement plus d'un an.",
+    "Elle a supprimé les baux de longue durée."
+   ],
+   [
+    "Barcelone va-t-elle en finir avec les meublés touristiques ?",
+    "La mairie a annoncé qu'elle ne renouvellera pas ses quelque 10 000 licences, qui doivent disparaître d'ici 2028, pour rendre ces logements aux habitants.",
+    "Non : la ville a doublé le nombre de licences en 2024 pour attirer plus de visiteurs.",
+    "Elle n'interdira que les meublés touristiques face à la plage."
+   ],
+   [
+    "Pourquoi tant de manifestations contre le tourisme de masse en 2024 ?",
+    "Les habitants dénoncent des loyers élevés, des commerces de quartier remplacés par des boutiques de souvenirs et des rues bondées ; en juillet, des milliers ont défilé.",
+    "Parce que les touristes ne venaient plus et que les commerces faisaient faillite.",
+    "Parce que la mairie avait interdit le centre aux touristes."
+   ],
+   [
+    "À quoi sert la taxe de séjour payée à l'hôtel ?",
+    "La Catalogne prélève depuis 2012 une taxe par nuit, et une partie finance des services et les quartiers touchés par le tourisme.",
+    "C'est un impôt national qui revient intégralement aux hôtels.",
+    "Elle paie le billet de retour des touristes en cas de grève."
+   ],
+   [
+    "Quelle part du revenu devrait aller au loyer ?",
+    "La référence habituelle est de ne pas dépasser environ 30 % du revenu ; à Barcelone beaucoup dépensent bien plus.",
+    "L'idéal est 70 %, car le logement est la dépense la plus importante.",
+    "Il n'y a pas de référence : la loi laisse chacun dépenser ce qu'il veut."
+   ],
+   [
+    "À quel âge les jeunes Espagnols quittent-ils le foyer parental ?",
+    "En moyenne vers 30 ans, l'un des âges les plus élevés de l'UE, en grande partie à cause du prix du logement.",
+    "À 18 ans, car la loi oblige les jeunes à partir.",
+    "À 21 ans, la moyenne la plus basse d'Europe."
+   ],
+   [
+    "Quelle part des logements en Espagne est du logement social ?",
+    "Très peu : environ 2,5 % du total, bien en dessous de la moyenne européenne.",
+    "Plus de la moitié, la plus forte proportion d'Europe.",
+    "Aucune : la loi espagnole interdit le logement public."
+   ],
+   [
+    "Que fait Vienne de différent pour le logement ?",
+    "Environ la moitié des habitants vit dans un logement municipal ou subventionné, ce qui garde les loyers abordables.",
+    "Elle a interdit la location et oblige tout le monde à acheter.",
+    "Elle loge gratuitement les touristes qui restent plus d'un mois."
+   ],
+   [
+    "Qu'est-ce que la règle des 30 % de Barcelone ?",
+    "Depuis 2018, les nouveaux immeubles et grandes réhabilitations résidentielles de plus de 600 m² doivent réserver 30 % au logement abordable.",
+    "Les touristes ne peuvent occuper que 30 % des chambres d'hôtel de la ville.",
+    "Chaque quartier peut compter au plus 30 % d'habitants étrangers."
+   ],
+   [
+    "Y a-t-il des logements vides en Espagne ?",
+    "Oui : le recensement de 2021 a compté environ 3,8 millions de logements vides dans le pays.",
+    "Non : avec la pénurie, tous les logements sont occupés.",
+    "Seulement quelques centaines, tous dans des villages abandonnés."
+   ],
+   [
+    "Les expulsions sont-elles rares ici ?",
+    "Non : après la crise de 2008, des centaines de milliers de familles ont perdu leur logement, et des mouvements pour le droit au logement sont nés.",
+    "Elles sont rares : l'Espagne n'a jamais expulsé pour dettes.",
+    "Elles ne touchent que les entreprises, jamais les familles."
+   ],
+   [
+    "Qu'est-ce que la PAH ?",
+    "La Plateforme des victimes du crédit hypothécaire, créée à Barcelone en 2009 pour aider les familles menacées d'expulsion.",
+    "Un parti politique de propriétaires immobiliers.",
+    "Une banque publique qui prête de l'argent aux touristes."
+   ],
+   [
+    "Qu'est-ce que le Syndicat des locataires ?",
+    "Une organisation créée en 2017 qui défend les droits des locataires et se bat pour des loyers justes.",
+    "Un syndicat des propriétaires d'hôtels de Catalogne.",
+    "Le service municipal qui recouvre les loyers impayés."
+   ],
+   [
+    "Les nomades numériques pèsent-ils sur les loyers ?",
+    "Ils peuvent : ceux qui touchent un salaire étranger élevé visent les mêmes appartements et poussent les prix à la hausse.",
+    "Non : la loi ne les autorise à vivre qu'à l'hôtel.",
+    "Ils font baisser les loyers, car ils mettent plus d'appartements sur le marché."
+   ],
+   [
+    "Publier une annonce de location touristique illégale, est-ce un problème ?",
+    "Oui : en 2025 le gouvernement a fait retirer des dizaines de milliers d'annonces irrégulières, et Barcelone inflige de lourdes amendes.",
+    "Non : les plateformes en ligne ne sont pas soumises à la loi espagnole.",
+    "Seulement si le propriétaire habite le même immeuble."
+   ],
+   [
+    "Comment voyager sans nuire au quartier ?",
+    "En logeant dans un hébergement légal, en respectant le repos des voisins et en achetant dans les commerces locaux.",
+    "En logeant dans des appartements sans licence, qui laissent plus d'argent aux habitants.",
+    "En ne visitant que les lieux les plus bondés, pour ne pas déranger les quartiers."
+   ],
+   [
+    "Pourquoi le parc Güell est-il payant et limité en visiteurs ?",
+    "Depuis 2013 l'accès à la zone monumentale est payant et contrôlé, pour protéger le parc et la vie des riverains.",
+    "Parce que le parc a été vendu à une entreprise privée en 2010.",
+    "Parce qu'il est réservé aux habitants et interdit aux touristes."
+   ],
+   [
+    "Qui a conçu la Sagrada Família ?",
+    "Antoni Gaudí, qui a repris le chantier en 1883 et y a travaillé jusqu'à sa mort en 1926 ; la construction continue aujourd'hui.",
+    "Salvador Dalí, qui l'a achevée en 1960.",
+    "Pablo Picasso, qui a dessiné la façade en 1937."
+   ],
+   [
+    "Que sont les superîlots de Barcelone ?",
+    "Des groupes de pâtés de maisons où la circulation de transit est limitée et les rues rendues aux piétons et aux voisins, depuis 2016.",
+    "Des îles artificielles construites dans le port pour de nouveaux hôtels.",
+    "Des résidences fermées où ne vivent que des touristes."
+   ],
+   [
+    "Le tourisme n'apporte-t-il que du bon ?",
+    "Il apporte revenus et emplois, mais sans règles il entraîne aussi loyers élevés, surfréquentation et disparition des commerces de quartier.",
+    "Que du bon : les études montrent qu'il ne touche jamais la vie des habitants.",
+    "Que du mauvais : la ville ne gagne rien avec les visiteurs."
+   ],
+   [
+    "Les emplois du tourisme sont-ils de bons emplois ?",
+    "Beaucoup sont temporaires et mal payés, et ceux qui les occupent peinent à se loger dans leur propre ville.",
+    "Par la loi, ils paient tous plus que la moyenne nationale.",
+    "Presque tous sont occupés par des touristes étrangers."
+   ],
+   [
+    "Comment les croisières affectent-elles la ville ?",
+    "Elles déversent des milliers de visiteurs dans le centre pour quelques heures, qui dépensent peu localement, et polluent l'air près du port.",
+    "Elles ne l'affectent pas : les passagers ne peuvent pas descendre.",
+    "Elles réduisent la pollution, car elles roulent uniquement au solaire."
+   ],
+   [
+    "Pourquoi la vieille ville perd-elle ses habitants ?",
+    "Des immeubles entiers sont devenus des hébergements touristiques, et les commerces du quotidien ont laissé place aux boutiques pour visiteurs.",
+    "Parce que la mairie a interdit les enfants dans la vieille ville.",
+    "Parce que le centre est devenu une zone industrielle."
+   ],
+   [
+    "Qu'a fait le plan des hébergements touristiques de 2017, le PEUAT ?",
+    "Il a interdit les nouveaux hôtels et meublés touristiques dans les zones les plus saturées, comme le centre.",
+    "Il a autorisé des hôtels dans n'importe quel immeuble d'habitation.",
+    "Il a obligé chaque habitant à héberger un touriste par mois."
+   ],
+   [
+    "Une grève générale pour le logement est-elle violente ?",
+    "Non : c'est une protestation pacifique, protégée par la loi, où les gens cessent le travail et défilent pour demander des changements.",
+    "Oui : la loi espagnole ne reconnaît que les grèves avec affrontements.",
+    "Oui, et c'est pourquoi les grèves sont interdites en Catalogne."
+   ],
+   [
+    "Puis-je soutenir la lutte pour le logement en tant que touriste ?",
+    "Oui : en choisissant un hébergement légal, en respectant les voisins et en soutenant les commerces locaux.",
+    "Non : seuls les citoyens espagnols peuvent soutenir la cause.",
+    "Seulement en achetant un bien dans la ville."
+   ],
+   [
+    "Construire plus de logements suffit-il à tout régler ?",
+    "Cela aide, mais il faut aussi du logement public et des loyers abordables ; si les logements neufs deviennent placements ou meublés touristiques, les prix restent hauts.",
+    "Toujours : plus de logements font baisser les prix en quelques mois.",
+    "Cela n'aide pas, car la ville a déjà trop de logements."
+   ],
+   [
+    "Que sont les coopératives de logement en droit d'usage ?",
+    "Les habitants possèdent collectivement l'immeuble et paient une redevance abordable, sans pouvoir le revendre avec profit ; La Borda, à Barcelone, en est un exemple.",
+    "Des immeubles où touristes et habitants partagent le même appartement à tour de rôle.",
+    "Des logements que l'État prête un an puis met aux enchères."
+   ],
+   [
+    "Comment les Jeux olympiques de 1992 ont-ils changé Barcelone ?",
+    "Ils ont ouvert la ville sur la mer, avec plages et front de mer rénovés, et en ont fait une destination touristique mondiale.",
+    "Ils ont fermé les plages pour construire le stade olympique.",
+    "Rien, car les Jeux ont eu lieu à Madrid."
+   ],
+   [
+    "Quelles langues sont officielles à Barcelone ?",
+    "Le catalan et le castillan, tous deux officiels en Catalogne.",
+    "Seulement le castillan ; le catalan est interdit à l'école.",
+    "Le catalan, le castillan et l'anglais, depuis 1992."
+   ],
+   [
+    "Un marché comme la Boqueria n'est-il qu'une attraction touristique ?",
+    "C'est un marché de quartier historique, et les commerçants se plaignent que l'afflux de touristes éloigne les habitants qui y faisaient leurs courses.",
+    "C'est un simple musée : on n'y vend plus de nourriture.",
+    "C'est un centre commercial construit en 2015 pour les croisiéristes."
+   ],
+   [
+    "Pourquoi les loyers augmentent-ils plus vite que les salaires ?",
+    "La demande touristique, l'investissement spéculatif et le manque de logement public poussent les prix, tandis que les salaires progressent lentement.",
+    "Parce que le gouvernement impose une hausse des loyers de 10 % par an.",
+    "Ils n'augmentent pas : les loyers ont baissé à Barcelone en dix ans."
+   ],
+   [
+    "Que font les fonds qui achètent des immeubles entiers ?",
+    "Ils achètent pour tirer profit des loyers ou de la revente, ce qui peut renchérir le logement du quartier.",
+    "Ce sont des associations de voisins qui achètent des immeubles pour les locataires.",
+    "Ce sont des organismes publics qui construisent du logement social."
+   ],
+   [
+    "D'autres villes limitent-elles aussi la location touristique ?",
+    "Oui : Amsterdam, par exemple, limite à 30 nuits par an la location d'un logement entier aux touristes.",
+    "Non : Barcelone est la seule ville au monde avec de telles règles.",
+    "Oui, mais seulement des villes asiatiques comme Tokyo et Séoul."
+   ],
+   [
+    "Qu'a fait Venise contre le tourisme de masse ?",
+    "En 2024, elle a commencé à faire payer un droit d'entrée aux visiteurs d'un jour, les jours de plus forte affluence.",
+    "Elle a fermé la ville aux touristes pendant toute l'année 2023.",
+    "Elle a interdit les gondoles pour réduire le nombre de visiteurs."
+   ],
+   [
+    "Plus de logement public, est-ce que ça aide les jeunes ?",
+    "Oui : des loyers abordables permettent aux jeunes de partir de chez leurs parents et de fonder une famille sans y laisser presque tout leur salaire.",
+    "Non : le logement public est réservé aux retraités.",
+    "Cela nuit, car la loi interdit aux jeunes d'y habiter."
+   ],
+   [
+    "À quoi sert le registre unique des locations saisonnières ?",
+    "Depuis 2025, l'Espagne exige un numéro d'enregistrement pour publier une location courte durée, ce qui facilite le retrait des annonces illégales.",
+    "C'est une liste de touristes interdits de revenir dans le pays.",
+    "C'est une assurance obligatoire que le touriste paie à son arrivée."
+   ],
+   [
+    "Qu'est-ce qui rend un quartier agréable à vivre ?",
+    "Écoles, boulangeries, places et voisins : s'il devient un simple décor pour touristes, il perd la vie qui le rendait attirant.",
+    "Ne pas avoir d'habitants, pour laisser de la place aux visiteurs.",
+    "Avoir plus d'hôtels que de logements."
+   ],
+   [
+    "Que demande la manifestation d'aujourd'hui ?",
+    "Des loyers compatibles avec les salaires, plus de logement public et des règles pour que le tourisme ne chasse pas ceux qui vivent ici.",
+    "La fin du tourisme et la fermeture de l'aéroport.",
+    "Que les touristes paient le loyer des habitants."
+   ],
+   [
+    "Le tourisme de masse pèse-t-il sur l'eau et les déchets ?",
+    "Oui : plus de monde consomme plus d'eau et produit plus de déchets, et lors de sécheresses comme celle de la Catalogne en 2024, c'est encore plus préoccupant.",
+    "Non : les touristes apportent leur propre eau.",
+    "Il réduit les déchets, car les touristes mangent toujours au restaurant."
+   ],
+   [
+    "Barcelone est-elle une ville très dense ?",
+    "C'est l'une des plus denses d'Europe : environ 1,6 million d'habitants sur un petit territoire, d'où la forte pression sur l'espace.",
+    "Non : elle compte moins de 200 000 habitants.",
+    "Non : elle a plus d'espaces verts que de surfaces bâties."
+   ],
+   [
+    "Qu'est-ce que l'Eixample ?",
+    "Le quartier conçu par Ildefons Cerdà au XIXe siècle, avec ses îlots aux angles coupés.",
+    "L'ancien port construit par les Romains.",
+    "Un quartier de maisons de plage construit pour les Jeux de 1992."
+   ],
+   [
+    "Comment un touriste peut-il respecter la vie locale ?",
+    "En parlant bas la nuit, en ne buvant pas dans la rue là où c'est interdit et en se rappelant que des gens vivent là.",
+    "Inutile : la ville existe pour le tourisme.",
+    "Seulement en séjournant dans des hôtels cinq étoiles."
+   ],
+   [
+    "Pourquoi les commerces traditionnels ferment-ils dans le centre ?",
+    "Des loyers commerciaux élevés font que boulangeries et épiceries cèdent la place aux boutiques de souvenirs et aux chaînes pour touristes.",
+    "Parce que la mairie a interdit le commerce local dans le centre.",
+    "Parce que les habitants n'achètent plus qu'en ligne."
+   ],
+   [
+    "Plafonner les loyers réduit-il l'offre de logements ?",
+    "L'effet est débattu : le plafond protège les locataires à court terme, mais marche mieux avec davantage de logement public.",
+    "Il n'y a pas de débat : le plafond double toujours l'offre.",
+    "L'Union européenne interdit tout plafonnement des loyers."
+   ],
+   [
+    "Qui perd le plus quand un quartier se gentrifie ?",
+    "Surtout les personnes âgées, les familles modestes et les petits commerçants, qui ne peuvent pas suivre les nouveaux prix.",
+    "Personne : tous les habitants profitent de la hausse des prix.",
+    "Seulement les touristes, qui paient des hôtels plus chers."
+   ],
+   [
+    "Un logement digne est-il un droit humain ?",
+    "Oui : la Déclaration universelle des droits de l'homme de 1948 inclut le logement dans le droit à un niveau de vie suffisant.",
+    "Non : c'est un privilège réservé à ceux qui peuvent acheter.",
+    "Seulement en Espagne, et seulement depuis 2023."
+   ]
+  ],
   "signDown": "Pancarte tombée ! {n}/{need}",
   "soaked": "Ma pancarte !…",
   "tourist": [
@@ -1607,6 +2041,66 @@ I18N.fr = {
     "Le président le nomme, mais le gouvernement dépend de la confiance de l'Assemblée, qui peut le renverser par une motion de censure.",
     "Les députés élisent directement le Premier ministre.",
     "Le président le nomme, et personne ne peut renverser le gouvernement avant l'élection."
+   ],
+   [
+    "Qu'est-ce que l'affaire Dreyfus ?",
+    "Un officier juif condamné à tort pour trahison en 1894 ; la mobilisation, avec le « J'accuse » de Zola, a mené à sa réhabilitation en 1906.",
+    "Un général qui a tenté un coup d'État en 1958 et a été acquitté.",
+    "Un espion allemand qui a vendu les plans de la tour Eiffel en 1889."
+   ],
+   [
+    "Qui était René Cassin ?",
+    "Un juriste français qui a contribué à rédiger la Déclaration universelle des droits de l'homme et a reçu le prix Nobel de la paix en 1968.",
+    "Le président qui a créé la Sécurité sociale en 1945.",
+    "Le fondateur de la Croix-Rouge, à Genève."
+   ],
+   [
+    "Où a été adoptée la Déclaration universelle des droits de l'homme ?",
+    "À Paris, au palais de Chaillot, par l'Assemblée générale de l'ONU, le 10 décembre 1948.",
+    "À New York, en 1945, avec la Charte des Nations unies.",
+    "À Genève, en 1949, avec les Conventions de Genève."
+   ],
+   [
+    "Qui était Simone Veil ?",
+    "Rescapée d'Auschwitz, ministre qui a fait adopter la loi sur l'IVG de 1975 et première présidente du Parlement européen élu.",
+    "La première femme élue présidente de la République.",
+    "La philosophe qui a écrit Le Deuxième Sexe."
+   ],
+   [
+    "Qu'est-ce que le RSA ?",
+    "Le revenu de solidarité active, créé en 2009 : une aide minimale pour les personnes ayant peu ou pas de revenus.",
+    "Une prime versée seulement à ceux qui gagnent plus de trois SMIC.",
+    "Une retraite privée obligatoire pour les indépendants."
+   ],
+   [
+    "Qui les aides au logement, les APL, aident-elles ?",
+    "Les familles, étudiants et travailleurs modestes à payer leur loyer, selon leurs revenus et le montant du loyer.",
+    "Seulement les propriétaires de plus de deux logements.",
+    "Seulement les touristes en location saisonnière."
+   ],
+   [
+    "Pourquoi relocaliser des usines en France est-il important ?",
+    "La pandémie a montré notre dépendance aux médicaments et pièces importés ; l'industrie crée des emplois qualifiés et plus de recherche.",
+    "Ce n'est pas important : la France produit déjà tout ce qu'elle consomme.",
+    "Parce que l'Union européenne interdit d'importer des produits industriels."
+   ],
+   [
+    "Quelles industries font la fierté de la France ?",
+    "L'aéronautique, avec Airbus à Toulouse, les trains à grande vitesse et la pharmacie, entre autres.",
+    "Seulement le tourisme : la France n'a plus d'industrie.",
+    "L'extraction d'or, la plus grande d'Europe."
+   ],
+   [
+    "Depuis quand le TGV existe-t-il ?",
+    "Depuis 1981, quand il a relié Paris à Lyon et est devenu un symbole de l'ingénierie française.",
+    "Depuis 2001, comme copie du train à grande vitesse japonais.",
+    "Depuis 1945, dans le cadre de la reconstruction d'après-guerre."
+   ],
+   [
+    "Qu'ont obtenu les travailleurs en 1936, avec le Front populaire ?",
+    "Des hausses de salaires, les premiers congés payés et la semaine de 40 heures.",
+    "La fin du salaire minimum et des conventions collectives.",
+    "Le droit de vote, réservé jusque-là aux patrons."
    ]
   ],
   "eq": [
@@ -1818,6 +2312,222 @@ I18N.fr = {
     "Palais Garnier",
     "Opéra Bastille",
     "Philharmonie de Paris"
+   ],
+   [
+    "Qui a composé la Symphonie fantastique, en 1830 ?",
+    "Hector Berlioz",
+    "Camille Saint-Saëns",
+    "César Franck"
+   ],
+   [
+    "Qui a composé Le Carnaval des animaux ?",
+    "Camille Saint-Saëns",
+    "Hector Berlioz",
+    "Paul Dukas"
+   ],
+   [
+    "Qui a composé les Gymnopédies ?",
+    "Erik Satie",
+    "Gabriel Fauré",
+    "Maurice Ravel"
+   ],
+   [
+    "Qui a composé le Requiem au célèbre Pie Jesu, à la fin du XIXe siècle ?",
+    "Gabriel Fauré",
+    "Georges Bizet",
+    "Jules Massenet"
+   ],
+   [
+    "Quel chanteur belge, icône de la chanson française, a écrit Ne me quitte pas ?",
+    "Jacques Brel",
+    "Georges Brassens",
+    "Charles Aznavour"
+   ],
+   [
+    "Qui a chanté et composé La Bohème, en 1965 ?",
+    "Charles Aznavour",
+    "Serge Gainsbourg",
+    "Yves Montand"
+   ],
+   [
+    "Quel style est né dans les bals populaires parisiens, avec l'accordéon ?",
+    "Le musette",
+    "Le zouk",
+    "Le raï"
+   ],
+   [
+    "Qui était Django Reinhardt ?",
+    "Le guitariste qui a créé le jazz manouche",
+    "Un pianiste de l'impressionnisme",
+    "Un chef d'orchestre de l'Opéra de Paris"
+   ],
+   [
+    "Quel duo français a marqué la musique électronique avec l'album Discovery, en 2001 ?",
+    "Daft Punk",
+    "Air",
+    "Justice"
+   ],
+   [
+    "Quel musée parisien est consacré aux arts d'Afrique, d'Asie, d'Océanie et des Amériques ?",
+    "Musée du quai Branly",
+    "Musée Carnavalet",
+    "Musée de Cluny"
+   ],
+   [
+    "Quel musée raconte l'histoire de la ville de Paris ?",
+    "Musée Carnavalet",
+    "Musée Rodin",
+    "Musée Guimet"
+   ],
+   [
+    "Où se trouvent les tapisseries de La Dame à la licorne ?",
+    "Musée de Cluny",
+    "Louvre",
+    "Musée d'Orsay"
+   ],
+   [
+    "Quel peintre français est célèbre pour ses danseuses ?",
+    "Edgar Degas",
+    "Henri Matisse",
+    "Georges Seurat"
+   ],
+   [
+    "Qui a peint Un dimanche après-midi à l'île de la Grande Jatte, tout en petits points ?",
+    "Georges Seurat",
+    "Paul Signac",
+    "Camille Pissarro"
+   ],
+   [
+    "Qui a peint La Liberté guidant le peuple, en 1830 ?",
+    "Eugène Delacroix",
+    "Jacques-Louis David",
+    "Théodore Géricault"
+   ],
+   [
+    "Qui a peint Le Radeau de La Méduse ?",
+    "Théodore Géricault",
+    "Eugène Delacroix",
+    "Gustave Courbet"
+   ],
+   [
+    "Quel mouvement, mené par Matisse, utilisait des couleurs pures et intenses ?",
+    "Le fauvisme",
+    "Le cubisme",
+    "Le surréalisme"
+   ],
+   [
+    "Quel artiste né en Espagne a créé le cubisme à Paris avec Georges Braque ?",
+    "Pablo Picasso",
+    "Salvador Dalí",
+    "Joan Miró"
+   ],
+   [
+    "Qui a écrit Les Misérables ?",
+    "Victor Hugo",
+    "Émile Zola",
+    "Alexandre Dumas"
+   ],
+   [
+    "Qui a écrit Le Petit Prince ?",
+    "Antoine de Saint-Exupéry",
+    "Jules Verne",
+    "Albert Camus"
+   ],
+   [
+    "Qui a écrit Vingt mille lieues sous les mers ?",
+    "Jules Verne",
+    "Victor Hugo",
+    "Gustave Flaubert"
+   ],
+   [
+    "Qui a écrit Les Trois Mousquetaires ?",
+    "Alexandre Dumas",
+    "Honoré de Balzac",
+    "Stendhal"
+   ],
+   [
+    "Quel dramaturge a écrit L'Avare et Tartuffe ?",
+    "Molière",
+    "Jean Racine",
+    "Pierre Corneille"
+   ],
+   [
+    "Qui a organisé la première projection publique payante de cinéma, à Paris, en 1895 ?",
+    "Les frères Lumière",
+    "Georges Méliès",
+    "Les frères Pathé"
+   ],
+   [
+    "Qui a réalisé Le Voyage dans la Lune, en 1902 ?",
+    "Georges Méliès",
+    "Les frères Lumière",
+    "Jean Renoir"
+   ],
+   [
+    "Dans quelle ville se tient le plus célèbre festival de cinéma de France ?",
+    "Cannes",
+    "Nice",
+    "Lyon"
+   ],
+   [
+    "Quel mouvement du cinéma français des années 1960 comptait Truffaut et Godard ?",
+    "La Nouvelle Vague",
+    "Le néoréalisme",
+    "L'expressionnisme"
+   ],
+   [
+    "Quel monument a été construit pour l'Exposition universelle de 1889 ?",
+    "La tour Eiffel",
+    "L'Arc de triomphe",
+    "La basilique du Sacré-Cœur"
+   ],
+   [
+    "En quelle année Notre-Dame a-t-elle rouvert après l'incendie de 2019 ?",
+    "2024",
+    "2022",
+    "2026"
+   ],
+   [
+    "Quel sculpteur français a créé la statue de la Liberté de New York ?",
+    "Auguste Bartholdi",
+    "Auguste Rodin",
+    "Camille Claudel"
+   ],
+   [
+    "Qui était Camille Claudel ?",
+    "Une sculptrice, élève et collaboratrice de Rodin",
+    "Une peintre impressionniste",
+    "Une chanteuse d'opéra"
+   ],
+   [
+    "Qui a composé le Prélude à l'après-midi d'un faune ?",
+    "Claude Debussy",
+    "Maurice Ravel",
+    "Paul Dukas"
+   ],
+   [
+    "Qui a composé L'Apprenti sorcier, en 1897 ?",
+    "Paul Dukas",
+    "Camille Saint-Saëns",
+    "Erik Satie"
+   ],
+   [
+    "Depuis 2010, quelle tradition française est inscrite au patrimoine immatériel de l'UNESCO ?",
+    "Le repas gastronomique des Français",
+    "La recette du croissant",
+    "Les fromages de Normandie"
+   ],
+   [
+    "Qui a écrit et chanté La Mer, enregistrée en 1946 ?",
+    "Charles Trenet",
+    "Charles Aznavour",
+    "Yves Montand"
+   ],
+   [
+    "Quelle peintre est célèbre pour ses portraits de Marie-Antoinette ?",
+    "Élisabeth Vigée Le Brun",
+    "Berthe Morisot",
+    "Rosa Bonheur"
    ]
   ],
   "doneT": "Tous les objectifs sont atteints ! 🎉",
@@ -1892,8 +2602,8 @@ I18N.fr = {
     "À la fédération de football, qui peut vendre le club à un fonds quand elle veut."
    ],
    [
-    "Autant de commerces ont vraiment fermé dans le pays ?",
-    "Oui : entre fin 2023 et mi-2026, environ 30 000 entreprises ont fermé, près de 6 % du total, surtout des PME.",
+    "Autant d'entreprises ont-elles vraiment fermé dans le pays ?",
+    "Oui : entre novembre 2023 et août 2026, le nombre d'employeurs déclarés a baissé d'environ 32 000, soit 6,3 %, surtout des PME.",
     "Non : le nombre d'entreprises a augmenté de 6 % depuis 2023 grâce aux coupes.",
     "Seules de grandes entreprises étrangères ont fermé ; les petites n'ont pas été touchées."
    ],
@@ -2100,6 +2810,90 @@ I18N.fr = {
     "Oui, depuis 2019 le championnat a des contrats professionnels, après une longue lutte des joueuses.",
     "Non : l'AFA interdit les contrats professionnels pour les femmes.",
     "Oui, depuis 1930, comme chez les hommes."
+   ],
+   [
+    "Couper les dépenses jusqu'à l'os sauve-t-il toujours l'économie ?",
+    "Pas toujours : en 2001, la politique du « déficit zéro » a réduit salaires et retraites, et la récession s'est aggravée jusqu'à la crise de décembre.",
+    "Toujours : aucun pays n'est entré en récession après un ajustement budgétaire.",
+    "Oui, et c'est ainsi que l'Argentine a évité la crise de 2001."
+   ],
+   [
+    "Qui subit en premier une austérité très dure ?",
+    "Les plus vulnérables : retraités, travailleurs informels et familles qui dépendent des services publics.",
+    "Les plus riches, car l'austérité ne réduit que l'impôt sur les grandes fortunes.",
+    "Personne : l'austérité ne touche que l'État, pas les gens."
+   ],
+   [
+    "Le FMI lui-même a-t-il reconnu les coûts de l'austérité ?",
+    "Oui : en 2016, des économistes du FMI ont écrit qu'une austérité très forte peut accroître les inégalités et freiner la croissance.",
+    "Non : le FMI estime que les coupes budgétaires n'ont jamais d'effet négatif.",
+    "Oui, et il a donc interdit en 2016 de réduire les dépenses sociales."
+   ],
+   [
+    "Dépenser pour la santé et l'éducation, est-ce du gaspillage ?",
+    "Non : c'est un investissement ; des travailleurs en meilleure santé et mieux formés produisent et gagnent plus.",
+    "C'est du gaspillage, car cela ne rapporte rien à l'économie.",
+    "Cela ne vaut la peine que dans les pays riches, comme en Europe."
+   ],
+   [
+    "Pourquoi l'épicerie de quartier est-elle importante ?",
+    "Elle fait crédit aux voisins de confiance, crée des emplois locaux et garde la rue vivante et plus sûre.",
+    "Parce que la loi l'oblige à vendre à perte.",
+    "Parce qu'elle ne paie ni loyer ni impôts."
+   ],
+   [
+    "Quand un commerce ferme, que perd le quartier ?",
+    "Des emplois, un lieu de rencontre et l'argent qui y circulait ; l'effet s'étend aux fournisseurs et aux voisins.",
+    "Rien : un autre magasin ouvre toujours le lendemain.",
+    "Seul le propriétaire y perd ; les voisins ne sont pas touchés."
+   ],
+   [
+    "Que sont les « PyMEs » ?",
+    "Les petites et moyennes entreprises, qui forment l'immense majorité des entreprises du pays.",
+    "Des entreprises publiques appartenant aux provinces.",
+    "Des multinationales de plus de mille salariés."
+   ],
+   [
+    "Le crédit cher pèse-t-il sur les petits commerçants ?",
+    "Oui : avec des taux élevés, il est difficile de refaire son stock, d'investir ou de traverser des mois de ventes faibles.",
+    "Non : les petits commerces n'utilisent jamais le crédit.",
+    "Il aide, car des taux élevés font augmenter les ventes."
+   ],
+   [
+    "Pourquoi tant de membres refusent-ils de vendre leur club à des entreprises ?",
+    "Parce que le club est une association : devenir une société anonyme retirerait aux membres leur vote sur son avenir.",
+    "Parce que la loi interdit aux clubs d'avoir des sponsors.",
+    "Parce que les entreprises ne peuvent rien acheter en Argentine."
+   ],
+   [
+    "Quel rôle les clubs ont-ils joué pendant la crise de 2001 ?",
+    "Beaucoup sont devenus des refuges de quartier, avec cantines, activités pour les enfants et réseaux d'entraide.",
+    "Ils ont tous fermé sur ordre du gouvernement.",
+    "Ils sont devenus des banques pour rembourser l'argent du « corralito »."
+   ],
+   [
+    "Qu'est-ce qu'une « sociedad de fomento » ?",
+    "Une association d'habitants qui s'organise pour améliorer le quartier, avec travaux, places et activités culturelles.",
+    "Une banque qui ne prête qu'aux grandes entreprises.",
+    "Un service fédéral qui collecte les impôts."
+   ],
+   [
+    "Que font les cantines solidaires ?",
+    "Elles servent des repas aux familles qui ne peuvent pas acheter à manger, souvent grâce aux voisins et aux églises.",
+    "Elles vendent des repas chers aux touristes.",
+    "Ce sont des restaurants publics réservés aux fonctionnaires."
+   ],
+   [
+    "Quel club de La Boca est célèbre dans le monde entier ?",
+    "Boca Juniors, fondé en 1905 par de jeunes immigrés, dont le stade est la Bombonera.",
+    "River Plate, qui n'a jamais quitté La Boca.",
+    "Racing, fondé sur le Caminito en 1950."
+   ],
+   [
+    "Que gagne un quartier avec des clubs et des associations solides ?",
+    "Plus de vie commune, moins d'isolement et des réseaux d'entraide qui aident les familles dans les moments difficiles.",
+    "Plus d'impôts, car chaque association fait payer les voisins.",
+    "Rien : les associations ne servent qu'à leurs fondateurs."
    ]
   ],
   "pass": "Passer"
@@ -2607,7 +3401,311 @@ I18N.fr = {
     "Le gouvernement peut reporter les élections quand il veut.",
     "La Lok Sabha a un mandat de cinq ans, et les élections sont organisées par la Commission électorale, un organe constitutionnel indépendant."
    ]
-  ]
+  ],
+  "q": [
+   [
+    "L'éducation est-elle un droit en Inde ?",
+    "Oui : depuis 2002, la Constitution garantit une éducation gratuite et obligatoire de 6 à 14 ans, encadrée par la loi sur le droit à l'éducation de 2009.",
+    "Seulement pour les enfants de fonctionnaires, selon une loi de 1950.",
+    "Seulement dans l'enseignement supérieur, pas à l'école de base."
+   ],
+   [
+    "Les écoles privées doivent-elles accueillir des élèves pauvres ?",
+    "Oui : la loi sur le droit à l'éducation réserve 25 % des places d'entrée des écoles privées non subventionnées aux enfants de groupes défavorisés.",
+    "Non : les écoles privées peuvent refuser n'importe quel élève.",
+    "Oui, mais seulement 2 % des places, et seulement au secondaire."
+   ],
+   [
+    "À quoi sert la cantine scolaire ?",
+    "Le programme de repas scolaires, aujourd'hui PM POSHAN, nourrit des millions d'enfants et aide à les garder à l'école, surtout les plus pauvres.",
+    "Elle n'existe que dans les écoles privées d'élite.",
+    "Elle a été créée en 2020 et ne concerne que le secondaire."
+   ],
+   [
+    "Qui était Savitribai Phule ?",
+    "L'une des premières enseignantes de l'Inde, qui ouvrit en 1848 avec Jyotirao Phule une école de filles à Pune.",
+    "La première femme Première ministre de l'Inde.",
+    "La fondatrice de la première université britannique du pays."
+   ],
+   [
+    "Que disait Ambedkar de l'éducation ?",
+    "« Éduquez, agitez, organisez » : pour lui, l'éducation était le chemin des opprimés vers leurs droits.",
+    "Que l'éducation devait être réservée aux castes supérieures.",
+    "Que l'école ne devait enseigner que des métiers manuels."
+   ],
+   [
+    "Pourquoi y a-t-il des quotas dans les universités publiques ?",
+    "Pour corriger des siècles d'exclusion : des places sont réservées aux castes et tribus répertoriées, aux autres classes défavorisées et, depuis 2019, aux plus modestes.",
+    "Pour garantir des places aux enfants d'anciens élèves.",
+    "Parce que la loi limite les femmes à 10 % des étudiants."
+   ],
+   [
+    "Les femmes savent-elles lire autant que les hommes ?",
+    "Pas encore : au recensement de 2011, l'alphabétisation était d'environ 82 % chez les hommes et 65 % chez les femmes.",
+    "Oui : il n'y a plus aucun écart depuis 1950.",
+    "Les femmes sont alphabétisées à 95 %, plus que les hommes."
+   ],
+   [
+    "Être inscrit à l'école garantit-il d'apprendre ?",
+    "Non : les rapports ASER montrent qu'environ la moitié des élèves de 5e année ne savent pas lire un texte de niveau 2e année.",
+    "Oui : les rapports montrent que tous les élèves de 5e année lisent couramment.",
+    "Les rapports ASER ne mesurent que la présence, pas les apprentissages."
+   ],
+   [
+    "Qu'a fait la loi de 2024 contre la fraude aux examens ?",
+    "Elle punit de prison et d'amendes ceux qui font fuiter des sujets ou organisent des fraudes aux examens publics.",
+    "Elle a supprimé les concours nationaux d'entrée.",
+    "Elle permet de repasser n'importe quel examen sans limite."
+   ],
+   [
+    "Que vise la Nouvelle politique d'éducation de 2020 ?",
+    "Entre autres, porter à 50 % le taux d'inscription dans le supérieur d'ici 2035 et renforcer l'apprentissage de la lecture dans les premières années.",
+    "Fermer les écoles rurales et tout concentrer dans les capitales.",
+    "Rendre le supérieur obligatoire pour tous dès 16 ans."
+   ],
+   [
+    "Dans quelle langue les enfants doivent-ils apprendre à lire ?",
+    "La politique de 2020 recommande, autant que possible, la langue maternelle ou régionale au moins jusqu'en 5e année, car on apprend mieux dans la langue de la maison.",
+    "En anglais dès le premier jour, comme l'exige une loi fédérale.",
+    "En hindi dans tous les États, comme l'exige la Constitution."
+   ],
+   [
+    "Combien de langues la Constitution énumère-t-elle dans sa huitième annexe ?",
+    "22 langues.",
+    "Seulement l'hindi et l'anglais.",
+    "Plus de 300 langues."
+   ],
+   [
+    "Les toilettes à l'école ont-elles un rapport avec l'éducation ?",
+    "Oui : l'absence de toilettes séparées éloigne beaucoup de filles de l'école, surtout à l'adolescence.",
+    "Non : la présence des filles ne dépend que de la distance de l'école.",
+    "Elles ne comptent que dans les écoles privées."
+   ],
+   [
+    "Donner des vélos aux filles les a-t-il aidées à l'école ?",
+    "Oui : au Bihar, un programme de 2006 qui a donné des vélos aux filles a augmenté leur inscription au secondaire.",
+    "Non : le programme a été annulé avant de commencer.",
+    "Il n'a augmenté que l'inscription des garçons."
+   ],
+   [
+    "Manque-t-il des enseignants dans les écoles publiques ?",
+    "Oui : l'UNESCO a estimé en 2021 à environ 1 million le nombre de postes d'enseignants vacants dans le pays.",
+    "Non : il y a plus d'enseignants que d'élèves dans le public.",
+    "Seulement dans les écoles privées d'élite."
+   ],
+   [
+    "Combien d'élèves par enseignant la loi sur le droit à l'éducation fixe-t-elle au primaire ?",
+    "30 élèves au maximum par enseignant.",
+    "Jusqu'à 60 élèves par enseignant.",
+    "Il n'y a pas de règle : chaque école décide."
+   ],
+   [
+    "Qui suit la gestion de l'école de mon quartier ?",
+    "Les comités de gestion scolaire, créés par la loi sur le droit à l'éducation, composés au moins aux trois quarts de parents.",
+    "Personne : les écoles publiques ne rendent pas de comptes.",
+    "Seulement le directeur, sans participation des parents."
+   ],
+   [
+    "Puis-je demander comment l'argent de mon école a été dépensé ?",
+    "Oui : la loi sur le droit à l'information de 2005 permet à tout citoyen de demander des données aux organismes publics.",
+    "Seuls les journalistes accrédités peuvent le demander.",
+    "Seulement après dix ans, quand les documents deviennent publics."
+   ],
+   [
+    "Un enfant peut-il travailler au lieu d'aller à l'école ?",
+    "Non : la loi interdit d'employer des enfants de moins de 14 ans, qui ont droit à l'école.",
+    "Oui, s'il ne travaille qu'à mi-temps.",
+    "Oui, dès 10 ans avec l'accord des parents."
+   ],
+   [
+    "Est-il permis de marier une fille de 15 ans ?",
+    "Non : une loi de 2006 interdit le mariage des filles avant 18 ans, et le mariage précoce les fait souvent quitter l'école.",
+    "C'est permis si elle a fini le primaire.",
+    "L'âge minimum pour les filles est de 14 ans."
+   ],
+   [
+    "Que sont les écoles Kasturba Gandhi Balika Vidyalaya ?",
+    "Des internats publics créés en 2004 pour les filles de groupes défavorisés qui n'étaient pas scolarisées.",
+    "Des écoles privées de luxe pour les filles de politiciens.",
+    "Des écoles réservées aux garçons des villes."
+   ],
+   [
+    "Que sont les écoles Navodaya ?",
+    "Des internats publics et gratuits, créés à partir de 1986, pour les élèves doués, surtout ruraux.",
+    "Des écoles payantes pour étrangers.",
+    "Des boîtes de préparation privées à Kota."
+   ],
+   [
+    "La pandémie a-t-elle davantage touché les élèves pauvres ?",
+    "Oui : les écoles ont fermé de longs mois, et ceux qui n'avaient ni téléphone, ni ordinateur, ni Internet ont pris du retard.",
+    "Non : le gouvernement a donné une tablette à chaque élève.",
+    "Elle a davantage touché les élèves riches, qui dépendaient des cours en présentiel."
+   ],
+   [
+    "Existe-t-il des cours en ligne gratuits du gouvernement ?",
+    "Oui : des plateformes comme SWAYAM et DIKSHA, lancées en 2017, proposent des cours et des ressources gratuits.",
+    "Non : tous les cours en ligne en Inde sont payants.",
+    "Seulement pour ceux qui ont déjà un diplôme universitaire."
+   ],
+   [
+    "La Constitution permet-elle de discriminer des élèves selon leur caste ?",
+    "Non : l'article 15 interdit la discrimination de caste, et l'article 17 a aboli l'intouchabilité.",
+    "Elle le permet dans les écoles religieuses.",
+    "Elle le permet si l'école est privée."
+   ],
+   [
+    "Manifester pour une éducation de qualité est-il légitime ?",
+    "Oui : l'article 19 de la Constitution garantit le droit de se réunir pacifiquement et sans armes.",
+    "Non : toute manifestation étudiante est interdite par la loi.",
+    "Seulement avec l'autorisation écrite du directeur de l'école."
+   ],
+   [
+    "Qui est Kailash Satyarthi ?",
+    "Un militant indien contre le travail des enfants, colauréat du prix Nobel de la paix 2014 avec Malala Yousafzai.",
+    "Le fondateur du premier Institut de technologie du pays.",
+    "Le ministre qui a créé la cantine scolaire en 1995."
+   ],
+   [
+    "Les femmes accèdent-elles à l'université ?",
+    "Oui : selon les données officielles, le taux d'inscription des femmes dans le supérieur égale ou dépasse désormais celui des hommes.",
+    "Non : les femmes sont interdites dans les cursus d'ingénieur.",
+    "Seulement 1 % des étudiants sont des femmes."
+   ],
+   [
+    "Pourquoi le décrochage est-il plus fort au secondaire qu'au primaire ?",
+    "Les coûts, la distance, la nécessité de travailler et le mariage précoce poussent beaucoup de jeunes pauvres à quitter l'école.",
+    "Parce que le secondaire est interdit aux habitants des campagnes.",
+    "Il n'y a pas de décrochage : tout le monde finit le secondaire."
+   ],
+   [
+    "Une prépa coûteuse garantit-elle une place à l'université ?",
+    "Non, et elle crée des inégalités : ceux qui ne peuvent pas payer dépendent d'une bonne école publique et d'examens équitables.",
+    "Oui, car les prépas ont des accords officiels avec les universités publiques.",
+    "Les prépas sont interdites par la loi en Inde."
+   ],
+   [
+    "Quel a été le premier Institut indien de technologie ?",
+    "Celui de Kharagpur, créé en 1951.",
+    "Celui de Delhi, créé en 1890.",
+    "Celui de Bombay, créé en 1999."
+   ],
+   [
+    "Qu'était Nalanda ?",
+    "Un grand centre d'enseignement de l'Inde ancienne, qui accueillait des étudiants de toute l'Asie.",
+    "Une université fondée par les Britanniques au XIXe siècle.",
+    "Le premier Institut de technologie, créé après l'indépendance."
+   ],
+   [
+    "L'éducation relève-t-elle de l'Union ou des États ?",
+    "Des deux : depuis 1976 l'éducation figure sur la liste concurrente, et l'Union et les États se partagent les responsabilités.",
+    "Seulement des municipalités.",
+    "Seulement du gouvernement central, depuis l'indépendance."
+   ],
+   [
+    "Combien le pays devrait-il investir dans l'éducation publique ?",
+    "La politique nationale recommande depuis des décennies d'atteindre 6 % du PIB, objectif réaffirmé en 2020.",
+    "L'objectif officiel est de 0,5 % du PIB.",
+    "Il n'y a pas d'objectif : l'éducation est payée seulement par les familles."
+   ],
+   [
+    "Que sont les centres Anganwadi ?",
+    "Des centres publics pour les jeunes enfants, créés en 1975, offrant nutrition, santé et éveil préscolaire.",
+    "Des écoles d'anglais pour adultes.",
+    "Des prépas aux concours de médecine."
+   ],
+   [
+    "Pourquoi l'éducation de la petite enfance compte-t-elle ?",
+    "Les premières années sont décisives pour le cerveau : les enfants bien accompagnés arrivent à l'école mieux préparés.",
+    "Elle ne compte pas : on n'apprend vraiment qu'après 10 ans.",
+    "Elle ne compte que pour les enfants de familles riches."
+   ],
+   [
+    "Être le premier de sa famille à l'université, est-ce courant en Inde ?",
+    "Pour des millions de jeunes, oui : bourses et quotas ont ouvert des portes fermées à leurs parents.",
+    "Non : la loi n'admet que les enfants de diplômés.",
+    "Cela n'arrive qu'aux étudiants étrangers."
+   ],
+   [
+    "Existe-t-il des bourses pour les élèves des castes répertoriées ?",
+    "Oui : l'État verse des bourses pour que ces élèves poursuivent leurs études après la 10e année.",
+    "Non : seuls les élèves du privé reçoivent des bourses.",
+    "Oui, mais seulement pour étudier à l'étranger."
+   ],
+   [
+    "Que sont les écoles Eklavya ?",
+    "Des internats publics pour les élèves des tribus répertoriées, offrant un enseignement gratuit de qualité.",
+    "Des écoles privées payantes pour enfants de militaires.",
+    "Des prépas en ligne du gouvernement pour la médecine."
+   ],
+   [
+    "Une école à enseignant unique peut-elle bien enseigner ?",
+    "C'est très difficile : un enseignant avec plusieurs niveaux à la fois ne peut pas suivre chaque enfant, et il existe encore de telles écoles.",
+    "Oui : c'est le modèle recommandé par la politique de 2020.",
+    "Il n'existe plus aucune école de ce type en Inde."
+   ],
+   [
+    "Quand a été lancé le programme « Sauvez votre fille, éduquez votre fille » ?",
+    "En 2015, pour lutter contre la discrimination envers les filles et encourager leur scolarité.",
+    "En 1947, avec l'indépendance.",
+    "En 2023, seulement pour les étudiantes."
+   ],
+   [
+    "À qui nuit une fuite de sujets d'examen ?",
+    "Surtout aux élèves honnêtes et pauvres, qui ont étudié des années sans prépa et perdent leur place au profit des tricheurs.",
+    "À personne : une fuite aide tout le monde à égalité.",
+    "Seulement aux enseignants qui corrigent les copies."
+   ],
+   [
+    "De quoi une école de qualité a-t-elle besoin ?",
+    "D'enseignants formés et bien payés, de livres, de bâtiments sûrs, de toilettes, de repas et de classes de taille raisonnable.",
+    "Essentiellement de plus d'heures d'examen et de cours le samedi.",
+    "Essentiellement d'uniformes et de bâtiments neufs, même sans enseignants."
+   ],
+   [
+    "L'éducation aide-t-elle à réduire la pauvreté ?",
+    "Oui : chaque année d'études en plus tend à augmenter le revenu, et des mères plus instruites élèvent des enfants en meilleure santé.",
+    "Peu : les études montrent que le revenu dépend presque uniquement de la région de naissance.",
+    "Seulement pour ceux qui étudient à l'étranger."
+   ],
+   [
+    "Qu'est-ce que le programme Samagra Shiksha ?",
+    "Un programme national de 2018 qui finance l'école de la maternelle au secondaire, y compris l'inclusion et la formation des enseignants.",
+    "Un tirage au sort des places à l'université.",
+    "Une taxe sur les manuels scolaires."
+   ],
+   [
+    "Les enfants handicapés ont-ils droit à l'école ?",
+    "Oui : la loi de 2016 sur les droits des personnes handicapées garantit une éducation inclusive.",
+    "Non : la loi exige qu'ils étudient à la maison.",
+    "Seulement s'ils paient des frais spéciaux."
+   ],
+   [
+    "Pourquoi une école proche de la maison compte-t-elle à la campagne ?",
+    "Les longues distances et les transports peu sûrs font abandonner beaucoup de filles ; c'est pourquoi la loi prévoit des écoles près des lieux de vie.",
+    "Peu importe : la loi garantit à tous un transport scolaire gratuit.",
+    "Cela ne compte que pour les étudiants."
+   ],
+   [
+    "Qu'est-ce que Jantar Mantar ?",
+    "Un observatoire astronomique du XVIIIe siècle à Delhi, près duquel se trouve un lieu traditionnel de manifestations pacifiques.",
+    "Un temple où les manifestations sont interdites par la loi.",
+    "Un stade construit pour les Jeux du Commonwealth de 2010."
+   ],
+   [
+    "Quel est le plus grand atout d'une école publique de qualité ?",
+    "Donner à chaque enfant, riche ou pauvre, la même chance d'apprendre et de choisir son avenir.",
+    "Garantir à chaque élève un emploi public automatique.",
+    "Dispenser les élèves d'examens."
+   ],
+   [
+    "Une école publique peut-elle exiger des frais ou un test d'entrée au primaire ?",
+    "Non : de 6 à 14 ans l'enseignement est gratuit, et la loi interdit les frais et les tests de sélection à l'entrée.",
+    "Oui, si les frais sont modestes.",
+    "Elle peut faire passer un test, mais seulement aux filles."
+   ]
+  ],
+  "quizWho": "Étudiant",
+  "quizOk": "Bonne réponse ! Un camarade est monté aussi."
  },
  "amazon": {
   "ticker": [
@@ -2881,6 +3979,90 @@ I18N.fr = {
     "Oui : elles pollinisent des plantes de la forêt et des cultures comme l'açaí, et beaucoup de familles produisent du miel avec elles.",
     "Non : seules les abeilles européennes pollinisent les plantes.",
     "Ce sont des nuisibles qui détruisent les cultures."
+   ],
+   [
+    "Pourquoi ne peut-on pas forcer le contact avec les peuples isolés ?",
+    "Depuis 1987, la politique officielle est de ne pas forcer le contact : des maladies courantes comme la grippe peuvent tuer des peuples sans immunité.",
+    "Parce que la loi interdit toute expédition scientifique en Amazonie.",
+    "En réalité le contact est obligatoire, pour qu'ils reçoivent des papiers."
+   ],
+   [
+    "Qui délimite les terres autochtones ?",
+    "Le gouvernement fédéral : la Funai fait les études, et le processus se termine par un décret du président, comme le prévoit la Constitution.",
+    "Les gouvernements des États, par une loi votée à l'assemblée.",
+    "Les peuples autochtones eux-mêmes, par un enregistrement chez le notaire."
+   ],
+   [
+    "Que s'est-il passé en Terre yanomami en 2023 ?",
+    "Le gouvernement a décrété une urgence sanitaire : l'orpaillage illégal avait causé faim, paludisme et contamination du territoire.",
+    "Les Yanomami ont été déplacés hors de leur territoire pour créer une réserve.",
+    "Ils ont été autorisés à ouvrir leurs propres mines d'or sur la terre autochtone."
+   ],
+   [
+    "Qui est Raoni ?",
+    "Un chef kayapo qui, depuis les années 1980, parcourt le monde pour défendre la forêt et les droits des peuples autochtones.",
+    "Un bandeirante qui a exploré le fleuve Amazone au XVIIe siècle.",
+    "Le premier gouverneur de l'État d'Amazonas."
+   ],
+   [
+    "Qu'est-ce que le festival de Parintins ?",
+    "Une immense fête folklorique en Amazonas, où les bœufs Garantido et Caprichoso s'affrontent en chants, chars et danses.",
+    "Une régate de pirogues entre Manaus et Belém, disputée chaque juillet.",
+    "Un festival de cinéma organisé à Rio Branco, dans l'Acre."
+   ],
+   [
+    "Qu'est-ce que la Rencontre des eaux, près de Manaus ?",
+    "Le tronçon où le Rio Negro, sombre, et le Solimões, boueux, coulent côte à côte sur des kilomètres sans se mélanger.",
+    "L'embouchure de l'Amazone dans l'océan Atlantique.",
+    "Un barrage qui relie le Rio Negro au rio Madeira."
+   ],
+   [
+    "Qu'est-ce que le Teatro Amazonas ?",
+    "Un opéra inauguré à Manaus en 1896, à l'époque de la richesse du caoutchouc.",
+    "Un théâtre construit à Belém dans les années 1970.",
+    "Un théâtre flottant qui parcourt le fleuve Amazone."
+   ],
+   [
+    "La gestion du pirarucu fonctionne-t-elle ?",
+    "Oui : avec un comptage annuel et des quotas, des communautés comme celles de Mamirauá ont fait revenir le poisson et gagné des revenus.",
+    "Non : le pirarucu s'est éteint dans les années 1990.",
+    "Oui, parce que sa pêche est autorisée toute l'année, sans limite."
+   ],
+   [
+    "Quel poisson amazonien est l'un des plus grands poissons d'eau douce à écailles du monde ?",
+    "Le pirarucu, qui peut dépasser 2 mètres et remonte à la surface pour respirer de l'air.",
+    "Le tambaqui, qui peut atteindre 5 mètres de long.",
+    "Le piranha noir, qui peut dépasser 1 mètre."
+   ],
+   [
+    "Qu'ont en commun le manioc, le cacao et l'açaï ?",
+    "Ils sont originaires de la région amazonienne ou y ont été domestiqués, et nourrissent aujourd'hui des millions de personnes.",
+    "Ils ont été apportés d'Afrique par les Portugais au XVIe siècle.",
+    "Ils sont venus d'Asie et se sont adaptés à l'Amazonie au XXe siècle."
+   ],
+   [
+    "Qu'est-ce que la « terra preta de índio » ?",
+    "Des sols sombres et très fertiles créés par des peuples autochtones au fil des siècles, avec du charbon et des déchets organiques.",
+    "Une roche volcanique qu'on ne trouve que dans l'Acre.",
+    "Un sable apporté chaque année par les fleuves qui descendent des Andes."
+   ],
+   [
+    "Acheter du bois d'origine non prouvée, est-ce un problème ?",
+    "Oui : le bois légal exige un Document d'origine forestière, et acheter du bois illégal est aussi un délit.",
+    "Non : seul celui qui coupe l'arbre est responsable.",
+    "Seulement s'il est exporté ; sur le marché intérieur il n'y a aucun contrôle."
+   ],
+   [
+    "Que se passe-t-il quand un satellite détecte une déforestation ?",
+    "Les alertes DETER guident l'Ibama et l'ICMBio, qui vont sur le terrain, verbalisent et placent la zone sous embargo.",
+    "Rien : les alertes ne servent qu'à des statistiques publiées des années plus tard.",
+    "Le gouvernement envoie une lettre demandant au propriétaire de replanter d'ici dix ans."
+   ],
+   [
+    "Que signifie mettre sous embargo une zone déboisée ?",
+    "Interdire son usage jusqu'à sa restauration : ce qui y est produit ne peut pas être vendu légalement.",
+    "Faire payer un péage sur la route la plus proche.",
+    "Donner la zone au voisin qui a dénoncé la déforestation."
    ]
   ]
  },
@@ -2978,10 +4160,10 @@ I18N.fr = {
     "Aucun masque ne marche ; le mieux est de retenir sa respiration dehors."
    ],
    [
-    "Ce purificateur « miracle » à cristaux fonctionne-t-il ?",
-    "Les purificateurs à filtre HEPA réduisent de façon prouvée les particules à l'intérieur ; cristaux et herbes ne filtrent pas l'air.",
-    "Oui, car les cristaux attirent les particules par magnétisme.",
-    "N'importe quelle plante dans la chambre purifie l'air autant qu'un filtre HEPA."
+    "La Chine a-t-elle sorti beaucoup de gens de la pauvreté ?",
+    "Oui : selon la Banque mondiale, environ 800 millions de personnes y sont sorties de l'extrême pauvreté depuis la fin des années 1970.",
+    "Non : l'extrême pauvreté a augmenté dans le pays depuis 1980.",
+    "Oui, mais seulement environ 8 millions de personnes."
    ],
    [
     "Que signifie un IQA supérieur à 300 ?",
@@ -3002,10 +4184,10 @@ I18N.fr = {
     "De grosses poussières que le nez filtre facilement."
    ],
    [
-    "Quelle différence entre PM10 et PM2,5 ?",
-    "Les PM10 restent plutôt dans le nez et la gorge ; les PM2,5, plus petites, atteignent les alvéoles et même le sang.",
-    "Les PM10 sont dix fois plus dangereuses parce qu'elles sont plus grosses.",
-    "Aucune : ce sont deux noms pour la même poussière."
+    "Qu'a annoncé la Chine en 2020 sur la pauvreté rurale ?",
+    "Qu'elle avait éliminé la pauvreté absolue à la campagne, selon le seuil national, après des années de programmes dans les villages les plus pauvres.",
+    "Que la pauvreté rurale avait doublé pendant la pandémie.",
+    "Qu'elle cesserait de mesurer la pauvreté à partir de cette année-là."
    ],
    [
     "L'ozone près du sol est-il bon pour nous ?",
@@ -3032,10 +4214,10 @@ I18N.fr = {
     "Parce qu'elle ne fonctionne que les jours de soleil."
    ],
    [
-    "La fumée de la cuisine au charbon ou au bois à l'intérieur est-elle dangereuse ?",
-    "Oui : l'OMS estime environ trois millions de décès par an dans le monde liés à la pollution de l'air domestique.",
-    "Non : à l'intérieur, la fumée sort toute seule par la porte.",
-    "Seulement si le bois est mouillé."
+    "Peut-on croître sans détruire l'environnement ?",
+    "C'est le but du développement durable : la Chine a commencé à fixer aux responsables des objectifs environnementaux, et pas seulement de croissance.",
+    "Non : toute croissance économique exige plus de pollution.",
+    "Seulement dans les pays sans industrie."
    ],
    [
     "Les enfants souffrent-ils davantage de la pollution ?",
@@ -3044,16 +4226,16 @@ I18N.fr = {
     "Seulement les bébés de moins d'un an."
    ],
    [
-    "Dois-je faire du sport dehors quand l'IQA est très élevé ?",
-    "Mieux vaut pas : réduisez l'effort en plein air et préférez des activités à l'intérieur avec de l'air filtré.",
-    "Oui : transpirer élimine les particules.",
-    "Oui, à condition de courir vite pour respirer moins longtemps."
+    "Qu'est-ce que l'objectif de « prospérité commune » ?",
+    "Une orientation du gouvernement, renforcée en 2021, pour réduire les écarts de revenus entre régions et entre ville et campagne.",
+    "Un plan pour que tout le monde touche exactement le même salaire.",
+    "Un impôt unique payé seulement par les étudiants."
    ],
    [
-    "Comment bien utiliser un purificateur d'air chez soi ?",
-    "Portes et fenêtres fermées, filtre HEPA propre et appareil adapté à la taille de la pièce.",
-    "Fenêtres ouvertes, pour que l'air circule mieux.",
-    "L'allumer une heure par semaine suffit."
+    "Comment le commerce en ligne a-t-il aidé les villages pauvres ?",
+    "Les « villages Taobao » se sont mis à vendre leurs produits en ligne dans tout le pays, créant des revenus à la campagne.",
+    "Les paysans ont été interdits de vente en ligne.",
+    "Il n'a pas aidé : Internet n'arrive encore dans aucun village."
    ],
    [
     "Planter des arbres suffit-il à régler le smog ?",
@@ -3062,10 +4244,10 @@ I18N.fr = {
     "Cela l'aggrave : les arbres produisent du smog en hiver."
    ],
    [
-    "La pluie nettoie-t-elle l'air pour de bon ?",
-    "Pour un temps, mais la pollution revient si les sources continuent d'émettre.",
-    "Pour de bon, car elle fait s'arrêter les usines.",
-    "Pas du tout : la pluie ne fait que répandre plus de pollution."
+    "Quel pays a le plus grand réseau de trains à grande vitesse du monde ?",
+    "La Chine, avec plus de 45 000 kilomètres, plus que le reste du monde réuni.",
+    "Le Japon, avec le double du réseau chinois.",
+    "La France, avec le réseau du TGV."
    ],
    [
     "Les bus électriques sont-ils déjà une réalité dans les villes chinoises ?",
@@ -3110,16 +4292,16 @@ I18N.fr = {
     "Ils l'améliorent, car les explosions dispersent le smog."
    ],
    [
-    "Un masque N95 protège-t-il aussi bien avec une barbe ?",
-    "Moins bien : le N95 doit être étanche sur le visage, et une barbe ou un masque lâche laissent passer l'air sur les côtés.",
-    "Aussi bien : le filtre marche de toute façon.",
-    "Mieux, car la barbe filtre aussi."
+    "La Chine investit-elle dans la recherche et le développement ?",
+    "Oui : c'est le deuxième investisseur mondial en R&D, et depuis 2019 elle est en tête des demandes internationales de brevets.",
+    "Non : presque toute sa technologie est achetée toute faite à l'étranger.",
+    "Oui, mais seulement dans la recherche militaire."
    ],
    [
-    "Quelle valeur d'IQA est considérée comme bonne ?",
-    "Jusqu'à 50 : l'air est bon et tout le monde peut faire des activités dehors.",
-    "Jusqu'à 300 : c'est normal pour une grande ville.",
-    "N'importe quelle valeur sous 500."
+    "Qu'a accompli la mission Chang'e 4 en 2019 ?",
+    "Elle a été la première à se poser sur la face cachée de la Lune.",
+    "Elle a emmené les premiers astronautes chinois sur la Lune.",
+    "Elle a rapporté sur Terre des échantillons de Mars."
    ],
    [
     "Quelles maladies la pollution de l'air peut-elle causer ?",
@@ -3128,16 +4310,16 @@ I18N.fr = {
     "Aucune : elle rend juste le ciel gris."
    ],
    [
-    "Peut-on connaître la qualité de l'air en temps réel ?",
-    "Oui : Pékin a des dizaines de stations officielles qui publient les données toutes les heures.",
-    "Non : les données ne sortent qu'une fois par an.",
-    "Seulement avec un capteur privé."
+    "Qu'est-ce que BeiDou ?",
+    "Le système chinois de navigation par satellite, achevé en 2020, une alternative au GPS.",
+    "Un train à sustentation magnétique de Shanghai.",
+    "Un réseau social interdit dans le pays."
    ],
    [
-    "Bien isoler sa maison aide-t-il l'air de la ville ?",
-    "Oui : une maison bien isolée consomme moins d'énergie pour se chauffer, et moins d'énergie veut dire moins de combustible brûlé.",
-    "Cela ne change rien.",
-    "Cela l'aggrave, car la pollution reste enfermée."
+    "Le désert de Kubuqi, en Mongolie-Intérieure, a-t-il changé ?",
+    "Oui : des décennies de plantation d'arbres et d'arbustes résistants à la sécheresse ont restauré des milliers de kilomètres carrés, un modèle reconnu par l'ONU.",
+    "Non : il est devenu un immense lac artificiel.",
+    "Il s'est agrandi, car les plantations ont asséché les rivières."
    ],
    [
     "D'où vient aujourd'hui la majeure partie de l'électricité chinoise ?",
@@ -3146,10 +4328,10 @@ I18N.fr = {
     "Uniquement de l'hydroélectricité, comme le barrage des Trois-Gorges."
    ],
    [
-    "La fumée blanche des tours de refroidissement est-elle de la pollution ?",
-    "C'est en général de la vapeur d'eau ; la pollution sort par la cheminée fine à côté quand il n'y a pas de filtres.",
-    "C'est toujours la fumée la plus toxique de la centrale.",
-    "C'est du gaz de cuisine relâché pour baisser la pression."
+    "Pourquoi planter dans des carrés de paille sur le sable ?",
+    "Les carrés de paille fixent les dunes pour que les plants prennent racine ; la technique est née à Shapotou, dans le désert de Tengger.",
+    "Pour stocker la nourriture des chameaux en hiver.",
+    "Pour marquer des terrains à vendre dans le désert."
    ],
    [
     "Qu'est-ce qui a changé en 2013 pour améliorer l'air de Pékin ?",
