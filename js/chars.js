@@ -747,6 +747,10 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'hold': sh[1] = -0.35; el[1] = -0.95; break;
     case 'phone': sh[1] = -0.35; el[1] = -2.0; shz[1] = -0.12; headX = 0.25; break;
     case 'talk': sh[0] = -0.4 - Math.abs(Math.sin(c.t * 2.2)) * 0.35; el[0] = -1.2; shz[0] = 0.25; sh[1] = -0.2; el[1] = -0.6; break;
+    case 'anchor': sh = [0.02, 0.02]; el = [-0.12, -0.12]; shz = [0.0, 0.0]; headX = 0.02; break;   // news anchor behind the desk: arms close to the body
+    case 'anchorTalk': sh = [0.02, -0.85 + Math.sin(c.t * 2.6) * 0.14]; el = [-0.12, -1.25 + Math.sin(c.t * 3.1) * 0.12]; shz = [0.0, 0.0]; headX = 0.02; break;
+    case 'selfie': sh = [0.04, -1.42]; el = [-0.3, -0.75]; shz = [0.05, -0.26]; headX = 0.04; break;   // right arm stretched toward the camera holding the phone
+    case 'selfieTalk': sh = [-0.55 - Math.abs(Math.sin(c.t * 2.2)) * 0.3, -1.42]; el = [-1.15, -0.75]; shz = [0.12, -0.26]; headX = 0.04; break;
     case 'film': sh[1] = -1.3; el[1] = -0.75; shz[1] = -0.25; headX = 0.08; break; // phone held up, recording
     case 'aim': sh[1] = -1.32; el[1] = -0.22; shz[1] = -0.12; sh[0] = -1.15; el[0] = -0.75; shz[0] = 0.5; lean += 0.06; twist += 0.12; break; // two-handed: extinguisher nozzle / water pistol
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
