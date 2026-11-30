@@ -161,9 +161,85 @@
       const blade = mesh(CG.cyl, toon(0xc8ccd0, {metalness:0.9, roughness:0.25}), g, 0.4, 1.15, 0); blade.scale.set(0.55, 0.02, 0.55); blade.rotation.z = Math.PI / 2; const lg = mesh(CG.cyl, barkM, g, -0.9, 1.25, 0); lg.scale.set(0.32, 3, 0.32); lg.rotation.x = Math.PI / 2; lg.rotation.z = Math.PI / 2;
       for (let k = 0; k < 5; k++) mesh(CG.box, mm('board', () => toon(0xd8b880, {roughness:0.9})), g, 2.6, 0.06 + k * 0.1, 2.2).scale.set(3, 0.08, 0.9);
       g.position.set(-51, 0, 48); bake(g); E.box(-53.2, -48.8, 47.3, 48.7, 0.95); for (const [a, b] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) E.circle(-51 + a, 48 + b, 0.2); E.box(-49.9, -46.9, 49.7, 50.7, 0.55); }
-    { const g = new THREE.Group(), yl = toon(0xe8b020, {roughness:0.5, metalness:0.2}), dk = toon(0x1a1a1a, {roughness:0.8}); mesh(CG.box, yl, g, 0, 1.25, -0.3).scale.set(2.0, 1.0, 2.8); mesh(CG.box, yl, g, 0, 2.2, -1.0).scale.set(1.8, 1.1, 1.5); mesh(CG.box, stdMat({color:0x1b2a36, roughness:0.1}), g, 0, 2.3, -0.24).scale.set(1.6, 0.8, 0.05);
-      mesh(CG.box, dk, g, 0, 0.75, 1.9).scale.set(2.6, 1.3, 0.14); mesh(CG.box, yl, g, 0, 1.0, 1.45).scale.set(0.3, 0.3, 0.9); for (const [a, b] of [[-1.15, 0.8], [1.15, 0.8], [-1.15, -1.2], [1.15, -1.2]]) { const w = mesh(CG.cyl, dk, g, a, 0.75, b); w.scale.set(0.75, 0.5, 0.75); w.rotation.z = Math.PI / 2; }
-      mesh(CG.cyl, dk, g, 0.7, 3.2, -1.5).scale.set(0.06, 0.9, 0.06); g.position.set(-44, 0, 40); g.rotation.y = 0.6; bake(g); E.circle(-44, 40, 1.9); }
+    { // forest skidder (articulated logging tractor): worn yellow paint with mud, perforated grille, louvred hood, ROPS cab with glass and guard mesh,
+      // curved dozer blade with a steel cutting edge, rear arch with grapple tongs and winch, big lugged tyres with yellow rims, exhaust, lights and steps
+      const T = (k, w, h, d) => canvasTex(w, h, d);
+      const wear = (c, w, h, mud) => { noiseOverlay(c, w, h, 0.07, 2);
+        for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(40,30,10,${rand(0.15, 0.4)})`; c.lineWidth = rand(0.6, 1.6); c.beginPath(); const x = rand(0, w), y = rand(0, h); c.moveTo(x, y); c.lineTo(x + rand(-30, 30), y + rand(-6, 6)); c.stroke(); }   // scratches
+        for (let i = 0; i < 18; i++) { c.fillStyle = `rgba(${pick(['120,70,30', '90,90,90', '150,90,40'])},${rand(0.25, 0.55)})`; c.beginPath(); c.ellipse(rand(0, w), rand(0, h), rand(1.5, 6), rand(1, 4), rand(0, 3), 0, 7); c.fill(); }   // chips and rust
+        if (mud) { const gr = c.createLinearGradient(0, h * (1 - mud), 0, h); gr.addColorStop(0, 'rgba(110,70,35,0)'); gr.addColorStop(0.55, 'rgba(110,70,35,.55)'); gr.addColorStop(1, 'rgba(80,50,25,.85)'); c.fillStyle = gr; c.fillRect(0, h * (1 - mud), w, h * mud);
+          for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(95,60,30,${rand(0.3, 0.8)})`; c.beginPath(); c.arc(rand(0, w), h * (1 - mud * rand(0.2, 1.4)), rand(0.8, 4), 0, 7); c.fill(); } } };   // mud splashes
+      const paintTex = T('skPaint', 256, 256, (c, w, h) => { c.fillStyle = '#e3ac1c'; c.fillRect(0, 0, w, h); const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,240,180,.18)'); gr.addColorStop(1, 'rgba(0,0,0,.12)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); wear(c, w, h, 0.32); });
+      const cleanTex = T('skPaint2', 128, 128, (c, w, h) => { c.fillStyle = '#e8b222'; c.fillRect(0, 0, w, h); wear(c, w, h, 0); });
+      const paint = stdMat({map:paintTex, roughness:0.55, metalness:0.15}), paint2 = stdMat({map:cleanTex, roughness:0.5, metalness:0.15});
+      const steelT = T('skSteel', 128, 128, (c, w, h) => { c.fillStyle = '#7d8084'; c.fillRect(0, 0, w, h); noiseOverlay(c, w, h, 0.12, 1); for (let i = 0; i < 60; i++) { c.strokeStyle = `rgba(220,225,230,${rand(0.15, 0.45)})`; c.lineWidth = rand(0.5, 1.2); c.beginPath(); const y = rand(0, h); c.moveTo(rand(0, w), y); c.lineTo(rand(0, w), y + rand(-3, 3)); c.stroke(); } for (let i = 0; i < 12; i++) { c.fillStyle = `rgba(130,70,30,${rand(0.2, 0.5)})`; c.beginPath(); c.arc(rand(0, w), rand(0, h), rand(2, 7), 0, 7); c.fill(); } });
+      const steel = stdMat({map:steelT, roughness:0.35, metalness:0.75}), chrome = toon(0xc8ccd0, {roughness:0.2, metalness:0.9}), dark = toon(0x1d1d1f, {roughness:0.75}), rub = toon(0x161616, {roughness:0.95});
+      const grille = stdMat({map:T('skGrille', 128, 128, (c, w, h) => { c.fillStyle = '#0e0e0f'; c.fillRect(0, 0, w, h); for (let y = 6; y < h; y += 8) for (let x = (y / 8 % 2) * 4 + 4; x < w; x += 8) { c.fillStyle = '#3a3a3c'; c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); } c.strokeStyle = '#d9a41a'; c.lineWidth = 8; c.strokeRect(0, 0, w, h); }), roughness:0.7, metalness:0.3});
+      const louver = stdMat({map:T('skLouver', 128, 128, (c, w, h) => { c.fillStyle = '#e3ac1c'; c.fillRect(0, 0, w, h); for (let y = 14; y < h - 10; y += 12) { c.fillStyle = '#141414'; c.fillRect(12, y, w - 24, 5); c.fillStyle = 'rgba(255,240,180,.5)'; c.fillRect(12, y + 5, w - 24, 1.5); } wear(c, w, h, 0.2); }), roughness:0.55, metalness:0.15});
+      const stripes = stdMat({map:T('skStripe', 128, 32, (c, w, h) => { c.fillStyle = '#f2c400'; c.fillRect(0, 0, w, h); c.fillStyle = '#121212'; for (let x = -h; x < w + h; x += 24) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 12, h); c.lineTo(x + 12 + h, 0); c.lineTo(x + h, 0); c.fill(); } noiseOverlay(c, w, h, 0.12, 1); }), roughness:0.6});
+      const glass = stdMat({color:0x23323c, roughness:0.05, metalness:0.4, transparent:true, opacity:0.5});
+      const guard = stdMat({map:T('skGuard', 128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = '#1a1a1a'; c.lineWidth = 2.2; for (let i = -h; i < w + h; i += 14) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); c.beginPath(); c.moveTo(i + h, 0); c.lineTo(i, h); c.stroke(); } }), transparent:true, alphaTest:0.3, side:THREE.DoubleSide, roughness:0.6, metalness:0.5});
+      const tread = stdMat({map:T('skTread', 256, 64, (c, w, h) => { c.fillStyle = '#121212'; c.fillRect(0, 0, w, h); c.fillStyle = '#2c2c2c'; for (let x = 0; x < w; x += 32) { for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x, h / 2); c.lineTo(x + 18, h / 2 + s * h * 0.48); c.lineTo(x + 30, h / 2 + s * h * 0.48); c.lineTo(x + 12, h / 2); c.fill(); } } noiseOverlay(c, w, h, 0.12, 1); c.fillStyle = 'rgba(100,65,30,.35)'; for (let i = 0; i < 40; i++) c.fillRect(rand(0, w), rand(0, h), rand(2, 8), rand(2, 6)); }), roughness:0.95});
+      const sidewall = stdMat({map:T('skSide', 128, 128, (c, w, h) => { c.fillStyle = '#161616'; c.fillRect(0, 0, w, h); c.strokeStyle = '#262626'; c.lineWidth = 3; for (const r of [56, 48, 40]) { c.beginPath(); c.arc(64, 64, r, 0, 7); c.stroke(); } c.fillStyle = '#2a2a2a'; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; c.fillRect(64 + Math.cos(a) * 52 - 2, 64 + Math.sin(a) * 52 - 2, 4, 4); } const gr = c.createRadialGradient(64, 64, 30, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(100,65,30,.35)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }), roughness:0.95});
+      const rimM = stdMat({map:T('skRim', 128, 128, (c, w, h) => { c.fillStyle = '#e0a81a'; c.fillRect(0, 0, w, h); c.fillStyle = '#b8860f'; c.beginPath(); c.arc(64, 64, 34, 0, 7); c.fill(); c.fillStyle = '#e8b222'; c.beginPath(); c.arc(64, 64, 26, 0, 7); c.fill(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; c.fillStyle = '#3a3a3a'; c.beginPath(); c.arc(64 + Math.cos(a) * 18, 64 + Math.sin(a) * 18, 3.4, 0, 7); c.fill(); c.fillStyle = '#9a9a9a'; c.beginPath(); c.arc(64 + Math.cos(a) * 18 - 0.8, 64 + Math.sin(a) * 18 - 0.8, 1.4, 0, 7); c.fill(); } c.fillStyle = '#222'; c.beginPath(); c.arc(64, 64, 8, 0, 7); c.fill(); wear(c, w, h, 0); const gr = c.createRadialGradient(64, 64, 40, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(100,65,30,.6)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }), roughness:0.5, metalness:0.2});
+      const g = new THREE.Group(), B = (m, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = mesh(CG.box, m, g, x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(rx, ry, rz); return o; };
+      const C = (m, r, len, x, y, z, rx = 0, ry = 0, rz = 0, geo = CG.cyl) => { const o = mesh(geo, m, g, x, y, z); o.scale.set(r, len, r); o.rotation.set(rx, ry, rz); return o; };
+      const openCyl = new THREE.CylinderGeometry(1, 1, 1, 28, 1, true), disc = new THREE.CircleGeometry(1, 28);
+      // front frame + engine hood
+      B(paint, 1.55, 0.95, 2.3, 0, 1.5, 1.45); B(paint2, 1.5, 0.12, 2.25, 0, 2.03, 1.45, -0.05);                      // hood body, top slightly sloping
+      B(grille, 1.35, 0.8, 0.04, 0, 1.52, 2.62); B(dark, 1.6, 0.14, 0.18, 0, 1.0, 2.55);                               // grille, bumper
+      for (const s of [-1, 1]) { const lv = B(louver, 0.04, 0.7, 1.4, s * 0.785, 1.55, 1.5); lv.rotation.y = s > 0 ? 0 : Math.PI;
+        B(toon(0xfff2c0, {emissive:0xffe9a0, emissiveIntensity:0.4}), 0.22, 0.16, 0.05, s * 0.55, 1.85, 2.64); B(dark, 0.3, 0.24, 0.06, s * 0.55, 1.85, 2.61); }   // headlights
+      B(dark, 1.4, 0.45, 2.4, 0, 0.92, 1.4);                                                                           // front frame under the hood
+      // articulation joint with steering cylinders
+      B(dark, 0.8, 0.55, 0.7, 0, 1.0, -0.05); C(chrome, 0.09, 0.62, 0, 1.0, -0.05);
+      for (const s of [-1, 1]) { C(steel, 0.07, 1.1, s * 0.42, 1.05, -0.05, Math.PI / 2, 0, s * 0.12); C(chrome, 0.035, 0.5, s * 0.42, 1.05, 0.45, Math.PI / 2, 0, s * 0.12); }
+      // rear frame, fuel tank, winch
+      B(paint, 1.6, 0.8, 2.5, 0, 1.25, -1.6); B(dark, 0.55, 0.5, 1.1, -0.98, 1.25, -1.2); B(paint2, 0.4, 0.06, 0.4, -0.98, 1.53, -1.0);
+      C(steel, 0.32, 1.1, 0, 1.15, -2.95, 0, 0, Math.PI / 2); C(dark, 0.36, 0.08, -0.58, 1.15, -2.95, 0, 0, Math.PI / 2); C(dark, 0.36, 0.08, 0.58, 1.15, -2.95, 0, 0, Math.PI / 2);   // winch drum
+      B(stripes, 1.6, 0.18, 0.04, 0, 0.98, -2.87);
+      // ROPS cab
+      B(dark, 1.55, 0.1, 1.6, 0, 1.68, -1.25);                                                                          // floor
+      for (const [px, pz] of [[-0.72, -0.5], [0.72, -0.5], [-0.72, -2.0], [0.72, -2.0]]) B(paint2, 0.1, 1.68, 0.1, px, 2.55, pz);
+      B(paint2, 1.75, 0.12, 1.85, 0, 3.44, -1.25); B(dark, 1.62, 0.05, 1.72, 0, 3.37, -1.25);                          // roof
+      B(glass, 1.36, 1.2, 0.03, 0, 2.5, -0.47); B(glass, 1.36, 1.2, 0.03, 0, 2.5, -2.03);                               // front / rear glass
+      for (const s of [-1, 1]) B(glass, 0.03, 1.2, 1.42, s * 0.74, 2.5, -1.25);
+      const gd = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 1.2), guard); gd.position.set(0, 2.5, -2.07); gd.rotation.y = Math.PI; g.add(gd);   // rear guard mesh (cable side)
+      B(dark, 0.55, 0.12, 0.5, 0, 2.05, -1.45); B(dark, 0.5, 0.55, 0.1, 0, 2.35, -1.7);                                // seat
+      C(dark, 0.16, 0.03, 0, 2.35, -0.85, -0.9); B(dark, 1.2, 0.32, 0.25, 0, 1.92, -0.65);                             // steering wheel, dash
+      for (const s of [-1, 1]) { B(dark, 0.06, 0.06, 0.4, s * 0.9, 3.05, -0.4); B(dark, 0.04, 0.26, 0.18, s * 1.02, 2.95, -0.25); }   // mirrors
+      for (const s of [-1, 1]) { B(dark, 0.22, 0.14, 0.12, s * 0.55, 3.55, -0.36); B(toon(0xfff6d0, {emissive:0xfff0b0, emissiveIntensity:0.5}), 0.16, 0.1, 0.02, s * 0.55, 3.55, -0.29); }   // roof work lights
+      C(toon(0xff8a10, {emissive:0xff6a00, emissiveIntensity:0.6, transparent:true, opacity:0.9}), 0.09, 0.16, 0.5, 3.58, -1.9); C(dark, 0.11, 0.05, 0.5, 3.49, -1.9);   // beacon
+      // steps and handrail (left side)
+      for (const y of [0.75, 1.2]) B(steel, 0.32, 0.04, 0.4, -0.96, y, -0.6); B(dark, 0.04, 0.9, 0.04, -1.1, 0.98, -0.42); B(dark, 0.04, 0.9, 0.04, -1.1, 0.98, -0.78);
+      C(chrome, 0.025, 1.3, -0.82, 2.6, -0.42); 
+      // exhaust stack + air precleaner on the hood
+      C(steel, 0.08, 1.35, 0.42, 2.7, 1.25); C(dark, 0.11, 0.08, 0.42, 3.4, 1.25); B(dark, 0.22, 0.03, 0.18, 0.42, 3.47, 1.2, 0.5);
+      C(dark, 0.13, 0.5, -0.42, 2.3, 1.05); C(steel, 0.16, 0.18, -0.42, 2.62, 1.05);
+      // front dozer blade: curved mouldboard in three bands, steel cutting edge, end bits, push arms and lift cylinders
+      for (const [y, rx, dz] of [[0.62, -0.35, 0.05], [1.02, 0, 0], [1.4, 0.38, 0.06]]) B(steel, 2.9, 0.42, 0.08, 0, y, 3.12 + dz, rx);
+      B(dark, 2.95, 0.1, 0.14, 0, 0.38, 3.2); for (const s of [-1, 1]) B(dark, 0.08, 1.2, 0.5, s * 1.46, 0.95, 3.05);
+      B(stripes, 2.8, 0.16, 0.03, 0, 1.6, 3.03);
+      for (const s of [-1, 1]) { B(paint, 0.16, 0.18, 1.3, s * 0.72, 0.75, 2.45, 0.12); C(steel, 0.06, 0.8, s * 0.35, 1.35, 2.75, 1.0); C(chrome, 0.03, 0.4, s * 0.35, 1.13, 3.0, 1.0); }
+      // rear arch, boom and grapple tongs
+      for (const s of [-1, 1]) B(paint, 0.16, 1.7, 0.18, s * 0.62, 2.1, -2.75, -0.2);
+      const seg = (m, w, d, z0, y0, z1, y1) => { const dz = z1 - z0, dy = y1 - y0, L = Math.hypot(dz, dy); return B(m, w, L + d * 0.6, d, 0, (y0 + y1) / 2, (z0 + z1) / 2, Math.atan2(dz, dy)); };   // a beam between two points of the side profile
+      B(paint, 1.4, 0.18, 0.2, 0, 2.95, -2.95); seg(paint, 0.22, 0.2, -2.95, 2.95, -4.1, 2.72);          // arch crossbar, boom going back
+      C(steel, 0.07, 1.0, 0, 2.4, -3.35, 1.25); C(chrome, 0.035, 0.45, 0, 2.62, -3.8, 1.25);             // boom cylinder
+      B(dark, 0.3, 0.3, 0.3, 0, 2.66, -4.12); C(chrome, 0.06, 0.3, 0, 2.42, -4.12);                     // rotator
+      for (const sd of [-1, 1]) { const P = [[-4.12 + sd * 0.08, 2.32], [-4.12 + sd * 0.48, 1.95], [-4.12 + sd * 0.56, 1.45], [-4.12 + sd * 0.3, 1.05], [-4.12 + sd * 0.08, 0.98]];   // a grapple tong, curved inward
+        for (let i = 0; i < P.length - 1; i++) seg(dark, 0.16, 0.13, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); }
+      // wheels: lugged tread, sidewalls, yellow rim with lug nuts, mud flaps / fenders
+      for (const [wx, wz] of [[-1.3, 1.45], [1.3, 1.45], [-1.3, -1.75], [1.3, -1.75]]) { const sg = wx < 0 ? -1 : 1, R = 0.88, W = 0.66;
+        const tr = new THREE.Mesh(openCyl, tread); tr.position.set(wx, R, wz); tr.scale.set(R, W, R); tr.rotation.z = Math.PI / 2; g.add(tr);
+        for (const f of [-1, 1]) { const sw = new THREE.Mesh(disc, f === sg ? sidewall : rub); sw.position.set(wx + f * W / 2, R, wz); sw.scale.set(R, R, 1); sw.rotation.y = f * Math.PI / 2; g.add(sw); }
+        const rm = new THREE.Mesh(disc, rimM); rm.position.set(wx + sg * (W / 2 + 0.01), R, wz); rm.scale.set(0.5, 0.5, 1); rm.rotation.y = sg * Math.PI / 2; g.add(rm);
+        C(dark, 0.12, 0.12, wx + sg * (W / 2 + 0.05), R, wz, 0, 0, Math.PI / 2);
+        B(paint2, 0.78, 0.06, 1.5, wx, 1.86, wz, 0, 0, sg * -0.08); B(paint, 0.74, 0.32, 0.06, wx, 1.68, wz + (wz > 0 ? 0.74 : -0.74)); }
+      // decals
+      for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.3), stdMat({map:textTex(['FLORESTAL 640'], {w:256, h:62, bg:'rgba(0,0,0,0)', color:'#141414', size:34}), transparent:true})); d.position.set(s * 0.79, 1.95, 1.45); d.rotation.y = s * Math.PI / 2; g.add(d); }
+      g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      g.position.set(-44, 0, 40); g.rotation.y = 0.6; bake(g); for (const o of [-3.0, -1.2, 0.6, 2.4]) E.circle(-44 + Math.sin(0.6) * o, 40 + Math.cos(0.6) * o, 1.5); }
     // signs on the road
     const sign = (x, z, lines, bg, ry = 0) => { PB(wood, x, 1.2, z, 0.12, 2.4, 0.12); const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), stdMat({map:textTex(lines, {w:256, h:108, bg, color:'#fff', size:30}), side:THREE.DoubleSide})); sg.position.set(x, 2.3, z); sg.rotation.y = ry; scene.add(sg); E.circle(x, z, 0.15); };
     sign(-60, 6.6, ['BR-319', 'KM 248'], '#1d6a3a'); sign(8, -6.6, ['RESERVA', 'EXTRATIVISTA'], '#7a4a1a'); sign(-26, 12, ['PROIBIDO', 'DESMATAR'], '#b81e1e', 0.5);
