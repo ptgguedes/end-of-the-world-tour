@@ -4,7 +4,7 @@ I18N.en = {
   "tapSound": "Click or tap the screen to turn on the music",
   "live": "LIVE",
   "breaking": "BREAKING",
-  "subtitle": "Nine cities, five minutes each, one mission: save democracy",
+  "subtitle": "Nine cities, five minutes each, one mission: save the planet",
   "headline": "Tour to prevent the end of the world kicks off in Copacabana",
   "start": "▶ NEW GAME",
   "newGame": "▶ NEW GAME",
@@ -129,7 +129,7 @@ I18N.en = {
   "fiction": "Fiction: characters, candidates and election results are invented. The facts explained to voters are real.",
   "finalKicker": "WORLD NEWS · HISTORIC EDITION",
   "finalTitle": "THE END OF THE WORLD HAS BEEN AVERTED",
-  "finalLine": "Nine cities, nine heroes and millions of informed votes secured democracy, social justice and peace.",
+  "finalLine": "Nine cities, nine heroes and millions of informed choices helped save the planet, with social justice and peace.",
   "replay": "↻ Play again",
   "thanks": "Thank you for playing The End of the World Tour!",
   "ticker": [

@@ -4,7 +4,7 @@ I18N.es = {
   "tapSound": "Haz clic o toca la pantalla para activar la música",
   "live": "EN VIVO",
   "breaking": "ÚLTIMA HORA",
-  "subtitle": "Nueve ciudades, cinco minutos cada una, una misión: salvar la democracia",
+  "subtitle": "Nueve ciudades, cinco minutos cada una, una misión: salvar el planeta",
   "headline": "La gira para evitar el fin del mundo arranca en Copacabana",
   "start": "▶ NUEVA PARTIDA",
   "newGame": "▶ NUEVA PARTIDA",
@@ -129,7 +129,7 @@ I18N.es = {
   "fiction": "Ficción: los personajes, candidatos y resultados electorales son inventados. Los hechos explicados a los votantes son reales.",
   "finalKicker": "WORLD NEWS · EDICIÓN HISTÓRICA",
   "finalTitle": "SE EVITÓ EL FIN DEL MUNDO",
-  "finalLine": "Nueve ciudades, nueve héroes y millones de votos informados aseguraron la democracia, la justicia social y la paz.",
+  "finalLine": "Nueve ciudades, nueve héroes y millones de decisiones informadas ayudaron a salvar el planeta, con justicia social y paz.",
   "replay": "↻ Jugar de nuevo",
   "thanks": "¡Gracias por jugar The End of the World Tour!",
   "ticker": [

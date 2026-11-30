@@ -4,7 +4,7 @@ I18N.zh = {
   "tapSound": "点击或轻触屏幕以开启音乐",
   "live": "直播",
   "breaking": "突发",
-  "subtitle": "九座城市，每座五分钟，一个使命：拯救民主",
+  "subtitle": "九座城市，每座五分钟，一个使命：拯救地球",
   "headline": "阻止世界末日的巡回之旅从科帕卡巴纳出发",
   "start": "▶ 新游戏",
   "newGame": "▶ 新游戏",
@@ -129,7 +129,7 @@ I18N.zh = {
   "fiction": "虚构声明：人物、候选人和选举结果均为虚构。向选民解释的事实是真实的。",
   "finalKicker": "WORLD NEWS · 历史特刊",
   "finalTitle": "世界末日被阻止了",
-  "finalLine": "九座城市、九位英雄和数百万知情的选票，守护了民主、社会正义与和平。",
+  "finalLine": "九座城市、九位英雄和数百万明智的选择，携手拯救了地球，带来社会正义与和平。",
   "replay": "↻ 再玩一次",
   "thanks": "感谢游玩 The End of the World Tour！",
   "ticker": [
