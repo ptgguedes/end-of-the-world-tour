@@ -56,7 +56,7 @@ const CINE = (() => {
     s.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.0)); const d = new THREE.DirectionalLight(0xffffff, 0.8); d.position.set(2, 4, 5); s.add(d);
     const mat = new THREE.MeshBasicMaterial({color:0x6b7a90}); const wall = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.375), mat); wall.position.set(0, 1.35, -2.4); s.add(wall);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.28})); sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0.01, 0.15); sh.scale.set(1, 0.6, 1); s.add(sh);
-    const apply = () => { const src = window.CINE_BG && CINE_BG[id]; if (!src) return; new THREE.TextureLoader().load(src, (tx) => { tx.encoding = THREE.sRGBEncoding; mat.map = tx; mat.color.set(0xffffff); mat.needsUpdate = true; }); };
+    const apply = () => { const src = window.CINE_BG && CINE_BG[id]; if (!src) return; new THREE.TextureLoader().load(src, (tx) => { tx.encoding = THREE.sRGBEncoding; tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); mat.map = tx; mat.color.set(0xffffff); mat.needsUpdate = true; }); };
     if (window.CINE_BG && CINE_BG[id]) apply(); else { const sc = document.createElement('script'); sc.src = 'js/cinebg/' + id + '.js'; sc.onload = apply; sc.onerror = () => {}; document.head.appendChild(sc); }
     return {scene:s, cam:new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 60), chars:[]};
   }
@@ -186,7 +186,7 @@ const CINE = (() => {
     fin = {tiles:[], chars:[]};
     ids.forEach((id, k) => { const st = buildBackdropScene(id), dev = DEVICE[id] || 'laptop'; const c = addActor(st, PHASES[k].hero, 0, 0, 0, 1); fin.chars.push(c);
       if (dev === 'phone') { try { const T2 = giveTools(c); Object.keys(T2).forEach(nm => T2[nm].visible = false); } catch (e) {} }   // the phone is the camera: the arm goes out of frame, no phone in the picture
-      fin.tiles.push({st, c, dev, id, z:1.35, sway:k * 0.7}); });
+      fin.tiles.push({st, c, dev, id, z:1.6, sway:k * 0.7}); });
     const tilesHtml = ids.map((id, k) => `<div class="fnT" id="fnT${k}" style="position:absolute;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:box-shadow .25s">
       <span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:4px;font:600 12px Inter,sans-serif;display:flex;gap:6px;align-items:center"><span id="fnM${k}" style="font-size:11px;opacity:.55">🎙️</span>${esc(T(id + '.hero'))} · ${esc(T(id + '.city'))}</span></div>`).join('');
     mountUI(`
@@ -197,7 +197,7 @@ const CINE = (() => {
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:6px">
         <div id="fnLine" style="background:rgba(0,0,0,.78);max-width:min(86vw,900px);padding:9px 16px;border-radius:6px;font:600 clamp(13px,1.9vw,18px)/1.4 Inter,sans-serif;min-height:2.6em;text-align:center;display:none"></div>
         <button id="fnNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
-    const grid = () => { const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, cols = W < H ? 2 : 3, rows = Math.ceil(n / cols);
+    const grid = () => { const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, cols = W < H ? 2 : Math.ceil(n / 2), rows = Math.ceil(n / cols);   // landscape: 5 above, 4 below
       let tw = (W - 32 - gap * (cols - 1)) / cols, th = tw * 9 / 16; const maxH = (H - top - bot - gap * (rows - 1)) / rows; if (th > maxH) { th = maxH; tw = th * 16 / 9; }
       const gw = tw * cols + gap * (cols - 1), x0 = (W - gw) / 2, gh = th * rows + gap * (rows - 1), y0 = top + Math.max(0, (H - top - bot - gh) / 2);
       return ids.map((_, k) => { const r = Math.floor(k / cols), c = k % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (tw + gap) / 2; return {l:x0 + off + c * (tw + gap), t:y0 + r * (th + gap), w:tw, h:th}; }); };
@@ -230,15 +230,15 @@ const CINE = (() => {
         const L = k >= 0 ? lines[k] : null; if (L && !finished) { const sh = Math.min(L.text.length, Math.floor(tt * 40)), el = $('fnLine'); if (el && el.textContent.length !== sh) el.textContent = (L.k >= 0 ? T(ids[L.k] + '.hero') : T('finale.all')) + ': ' + L.text.slice(0, sh); }
         const talking = L && !finished && tt * 40 < L.text.length + 8;
         fin.tiles.forEach((o, j) => { const me = L && (L.k === j || L.k < 0), tk = me && talking;
-          animChar(o.c, dt, 0, o.dev === 'phone' ? (tk ? 'selfieTalk' : 'selfie') : (tk ? 'talk' : 'laptop'));
-          o.c.root.rotation.y = (o.dev === 'phone' ? 0.12 : 0) + Math.sin(t * 0.4 + o.sway) * 0.05;
-          o.z += ((me && L.k >= 0 ? 1.25 : 1.35) - o.z) * (1 - Math.exp(-dt * 2));
+          animChar(o.c, dt, 0, tk ? 'confTalk' : 'confIdle');
+          o.c.root.rotation.y = Math.sin(t * 0.4 + o.sway) * 0.05;
+          o.z += ((me && L.k >= 0 ? 1.45 : 1.6) - o.z) * (1 - Math.exp(-dt * 2));
           const el = $('fnT' + j); if (el) el.style.boxShadow = me && talking ? 'inset 0 0 0 3px #35d07f' : 'inset 0 0 0 2px rgba(255,255,255,.08)';
           const m = $('fnM' + j); if (m) m.style.opacity = me && talking ? 1 : 0.45; });
         rects = layout(L && !finished && L.k >= 0 ? L.k : -1, dt);
       },
       render() { if (!fin) return; const cc = renderer.getClearColor(tmpC0), ca = renderer.getClearAlpha(); renderer.setClearColor(0x15171c, 1); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.clear();
-        fin.tiles.forEach((o, j) => { const r = rects[j]; if (!r) return; const sw = o.dev === 'phone' ? 0.1 : 0; o.st.cam.fov = 40; o.st.cam.position.set(sw, 1.52, o.z); o.st.cam.lookAt(sw * 0.5, 1.42, 0); o.st.cam.aspect = r.w / r.h; o.st.cam.updateProjectionMatrix(); drawWindow(r, o.st); });
+        fin.tiles.forEach((o, j) => { const r = rects[j]; if (!r) return; const sw = 0; o.st.cam.fov = 40; o.st.cam.position.set(sw, 1.46, o.z); o.st.cam.lookAt(sw * 0.5, 1.33, 0); o.st.cam.aspect = r.w / r.h; o.st.cam.updateProjectionMatrix(); drawWindow(r, o.st); });
         renderer.setClearColor(cc, ca); } });
   }
   const tmpC0 = new THREE.Color();

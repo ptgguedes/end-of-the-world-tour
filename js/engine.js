@@ -1415,7 +1415,7 @@ function closeOvl() { $('ovl').classList.add('hidden'); $('ovl').innerHTML = '';
 E.showNews = (n, onDone) => {
   E.state = 'news';
   const bars = (n.bars || []).map(([l, p, c, el]) => `<div class="row"><span>${esc(l)}${el ? `<span class="elected">${esc(el)}</span>` : ''}</span><div class="b"><i data-w="${p}" style="background:${c}"></i></div><span class="p">${String(p).replace('.', lang === 'en' || lang === 'zh' ? '.' : ',')}%</span></div>`).join('');
-  const por = n.portraits ? `<div class="por">${n.portraits.map(([src, name]) => `<div><img src="${src}" alt="">${esc(name)}</div>`).join('')}</div>` : '';
+  const por = n.portraits ? `<div class="por">${n.portraits.map(([src, name], k) => (n.portraits.length > 6 && k === Math.ceil(n.portraits.length / 2) ? '<span style="flex-basis:100%;height:0"></span>' : '') + `<div><img src="${src}" alt="">${esc(name)}</div>`).join('')}</div>` : '';
   const photo = n.photo ? `<img class="photo" src="${n.photo}" alt=""><div style="font-size:11px;color:#aaa;margin-top:3px">${esc(n.caption || '')}</div>` : '';
   const o = ovl(`<div class="card news"><div class="hd"><span>WORLD NEWS</span><span>● ${esc(T('ui.live'))}</span></div><div class="bd">
     <div class="tv">${photo}${por}

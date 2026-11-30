@@ -191,7 +191,21 @@ function attachGlb(c, url, npc) {
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
     const G = {B, hipsRest:B.hips.position.clone(), hipH:wp('hips').y, Lt:wp('shin_n').distanceTo(wp('thigh_n')), Ls:wp('foot_n').distanceTo(wp('shin_n')), Ra:[], Rai:[], Raf:[], Rafi:[], Rl:[], Rli:[], cur:{}, t:0};
     G.handDir = ['n', 'p'].map(t => wp('hand_' + t).sub(wp('forearm_' + t)).normalize());   // rest direction of the hands (model space)
-    for (const t of ['n', 'p']) { const ra = r0('upperarm_' + t, 'forearm_' + t, npc ? 0.02 : 0.2), rf = npc ? r0('forearm_' + t, 'hand_' + t, 0.02) : ra, rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
+    // palm normal of each hand at rest (smallest axis of the vertices skinned to the hand bone): used to turn the arm so the palms face the thighs, not the front
+    const GC = (a, k, j) => j === 0 ? a.getX(k) : j === 1 ? a.getY(k) : j === 2 ? a.getZ(k) : a.getW(k);
+    const palmN = (t) => { const cache = (T.palm = T.palm || {}); if (cache[t] !== undefined) return cache[t];
+      const bi = sk.skeleton.bones.indexOf(B['hand_' + t]), pos = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight, P = [], v = new THREE.Vector3();
+      if (bi >= 0 && si && sw) for (let k = 0; k < pos.count; k++) { let w = 0; for (let j = 0; j < 4; j++) if (GC(si, k, j) === bi) w += GC(sw, k, j); if (w > 0.5) P.push(v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld).clone()); }
+      if (P.length < 12) return cache[t] = null;
+      const m = new THREE.Vector3(); P.forEach(p => m.add(p)); m.multiplyScalar(1 / P.length); const C = [0, 0, 0, 0, 0, 0];
+      P.forEach(p => { const x = p.x - m.x, y = p.y - m.y, z = p.z - m.z; C[0] += x * x; C[1] += x * y; C[2] += x * z; C[3] += y * y; C[4] += y * z; C[5] += z * z; });
+      const mul = (a) => new THREE.Vector3(C[0] * a.x + C[1] * a.y + C[2] * a.z, C[1] * a.x + C[3] * a.y + C[4] * a.z, C[2] * a.x + C[4] * a.y + C[5] * a.z);
+      let e1 = new THREE.Vector3(1, 0.3, 0.2).normalize(); for (let k = 0; k < 40; k++) e1 = mul(e1).normalize();
+      let e2 = new THREE.Vector3(0.2, 1, 0.3); for (let k = 0; k < 40; k++) { e2 = mul(e2); e2.addScaledVector(e1, -e2.dot(e1)).normalize(); }
+      return cache[t] = new THREE.Vector3().crossVectors(e1, e2).normalize(); };
+    const palmTwist = (t, rf) => { const n = palmN(t); if (!n) return 0; const q = n.clone().applyQuaternion(rf); if (Math.hypot(q.x, q.z) < 0.35) return 0;
+      let ph = Math.atan2(q.z, q.x); if (ph > Math.PI / 2) ph -= Math.PI; if (ph < -Math.PI / 2) ph += Math.PI; return clamp(-ph, -1.3, 1.3); };
+    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), ra0 = r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? 0.2)), rf0 = npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw), rf = twq(rf0, tw), rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh) m.visible = false; });
@@ -230,7 +244,7 @@ function syncGlb(c, snap) {
   T('head', _qa.setFromEuler(_e.set(hx * 0.65 + stab * 0.5 + bob, hy * 0.6, hz * 0.6 + pdrop * 0.5, 'YXZ')), 10);
   // limbs
   for (let i = 0; i < 2; i++) { const t = i ? 'p' : 'n', sg = i ? 1 : -1;
-    const ax = c.arms[i].rotation.x, raise = Math.max(0, Math.min(2.6, -ax - 0.5)), clavE = sg * raise * 0.11, clavP = -sg * Math.max(0, Math.min(1, -ax)) * 0.07;
+    const ax = c.arms[i].rotation.x, raise = Math.max(0, Math.min(2.6, -ax - 0.5)), clavE = sg * raise * ((window.ARM_TEST || {}).clav ?? 0.11), clavP = -sg * Math.max(0, Math.min(1, -ax)) * 0.07;
     const qc = _qb.setFromEuler(_e.set(0, clavP, clavE, 'YXZ')); T('clavicle_' + t, qc, 12);
     _qa.copy(qc).invert().multiply(c.arms[i].quaternion).multiply(G.Ra[i]); T('upperarm_' + t, _qa, 34);
     T('forearm_' + t, _qa.copy(G.Rai[i]).multiply(c.elbows[i].quaternion).multiply(G.Raf[i]), 34);
@@ -749,6 +763,9 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'talk': sh[0] = -0.4 - Math.abs(Math.sin(c.t * 2.2)) * 0.35; el[0] = -1.2; shz[0] = 0.25; sh[1] = -0.2; el[1] = -0.6; break;
     case 'anchor': sh = [0.02, 0.02]; el = [-0.12, -0.12]; shz = [0.0, 0.0]; headX = 0.02; break;   // news anchor behind the desk: arms close to the body
     case 'anchorTalk': sh = [0.02, -0.85 + Math.sin(c.t * 2.6) * 0.14]; el = [-0.12, -1.25 + Math.sin(c.t * 3.1) * 0.12]; shz = [0.0, 0.0]; headX = 0.02; break;
+    case 'confIdle': { const br = Math.sin(c.t * 1.1) * 0.03; sh = [-0.4 + br, -0.4 - br]; el = [-1.35, -1.35]; shz = [0.02, -0.02]; headX = 0.03; break; }   // video call, listening: forearms resting forward, hands loosely together
+    case 'confTalk': { const g1 = 0.5 + 0.5 * Math.sin(c.t * 1.9), g2 = 0.5 + 0.5 * Math.sin(c.t * 1.6 + 1.7), r1 = Math.sin(c.t * 2.7), r2 = Math.sin(c.t * 2.3 + 0.9);   // video call, talking: both hands gesture in turn at chest height, small and fluid
+      sh = [-0.62 - 0.3 * g1, -0.6 - 0.28 * g2]; el = [-1.5 - 0.22 * g1 + 0.08 * r1, -1.48 - 0.2 * g2 + 0.08 * r2]; shz = [0.16 + 0.1 * g1, -0.16 - 0.1 * g2]; headX = 0.03 + 0.03 * r1; headY = 0.06 * Math.sin(c.t * 0.9); break; }
     case 'selfie': sh = [0.04, -1.42]; el = [-0.3, -0.75]; shz = [0.05, -0.26]; headX = 0.04; break;   // right arm stretched toward the camera holding the phone
     case 'selfieTalk': sh = [-0.55 - Math.abs(Math.sin(c.t * 2.2)) * 0.3, -1.42]; el = [-1.15, -0.75]; shz = [0.12, -0.26]; headX = 0.04; break;
     case 'film': sh[1] = -1.3; el[1] = -0.75; shz[1] = -0.25; headX = 0.08; break; // phone held up, recording
@@ -756,7 +773,7 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
     case 'play': sh = [-0.85, -0.85]; el = [-1.45, -1.45]; shz = [0.3, -0.3]; break;
     case 'laptop': sh = [-0.6, -0.6]; el = [-1.2, -1.2]; shz = [0.2, -0.2]; headX = 0.3; break;
-    case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; sh = [-2.85 - j * 0.15, -2.85 - j * 0.15]; shz = [0.28, -0.28]; el = [-0.15, -0.15]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
+    case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.05, AU = (window.ARM_TEST || {}).up ?? 2.7; /* arms open in a V: fully vertical arms crush the armpits of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [-0.15, -0.15]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
     case 'flag': { const j = Math.abs(Math.sin(c.t * 3.2)); by = j * 0.12; lift = by; sh[1] = -2.9 + Math.sin(c.t * 2) * 0.12; el[1] = -0.05; shz[1] = -0.1; sh[0] = -2.3 - j * 0.3; shz[0] = 0.3; el[0] = -0.3; hip = [-(1 - j) * 0.15, -(1 - j) * 0.15]; knee = [(1 - j) * 0.3, (1 - j) * 0.3]; break; }
     case 'drive': hip = [-1.45, -1.45]; knee = [1.4, 1.4]; sh = [-0.95, -0.95]; el = [-0.55, -0.55]; shz = [0.15, -0.15]; lean = -0.12; by = -0.4; twist = 0; sway = 0; break;
     case 'ride': { const p = c.pedal || 0; hip = [-1.05 + Math.sin(p) * 0.42, -1.05 - Math.sin(p) * 0.42]; knee = [1.35 + Math.cos(p) * 0.45, 1.35 - Math.cos(p) * 0.45]; sh = [-1.0, -1.0]; el = [-0.25, -0.25]; shz = [0.12, -0.12]; lean = 0.38; by = -0.08; twist = 0; sway = 0; headX = -0.25; break; }

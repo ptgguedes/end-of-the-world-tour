@@ -198,7 +198,7 @@ function callNext(i) {
 }
 function showFinal() {
   E.state = 'final';
-  const heroes = PHASES.map(P => `<div><img src="${portrait(P.id, P.hero)}" alt="">${esc(T(P.id + '.hero'))}<br><small>${esc(T(P.id + '.city'))}</small></div>`).join('');
+  const heroes = PHASES.map((P, k) => (k === Math.ceil(PHASES.length / 2) ? '<span style="flex-basis:100%;height:0"></span>' : '') + `<div><img src="${portrait(P.id, P.hero)}" alt="">${esc(T(P.id + '.hero'))}<br><small>${esc(T(P.id + '.city'))}</small></div>`).join('');   // two rows: 5 above, 4 below
   ovl(`<div class="card news"><div class="hd"><span>WORLD NEWS</span><span>THE END OF THE WORLD TOUR</span></div><div class="bd"><div class="tv">
     <div class="por">${heroes}</div><div class="kick">${esc(T('ui.finalKicker'))}</div>
     <div class="big"><h2>${esc(T('ui.finalTitle'))}</h2><p>${esc(T('ui.finalLine'))}</p></div></div>
