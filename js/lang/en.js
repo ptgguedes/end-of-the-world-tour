@@ -192,6 +192,20 @@ I18N.en = {
    ", according to recent reports."
   ]
  },
+ "finale": {
+  "title": "Special: mission accomplished",
+  "all": "Everyone",
+  "end": "Each of us did our part. And together, we made a better planet!",
+  "rio": "In Rio, we talked to every voter with facts. Democracy won because nobody gave up.",
+  "amazon": "In the Amazon, we put out the fires and showed that the forest belongs to everyone. Every tree saved counts.",
+  "houston": "In Houston, neighbor by neighbor, we defended checks and balances. Freedom is protected at the ballot box.",
+  "barcelona": "In Barcelona, the streets demanded decent housing and hate got nowhere. A home is a right, not a luxury.",
+  "paris": "In Paris, music brought the square together. When we play together, democracy sounds stronger.",
+  "ba": "In La Boca, the neighborhood saved the club and reopened the shops. United, a community is unbeatable.",
+  "delhi": "In Delhi, we drove the students until their voices were heard. Fair education is a future for everyone.",
+  "china": "In Tangshan, the factories modernized and the sky turned blue again. Clean industry is possible.",
+  "geneva": "In Geneva, we listened to every country and found win-win solutions. Peace is built through dialogue."
+ },
  "calls": {
   "rio": [
    [

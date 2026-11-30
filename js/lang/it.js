@@ -192,6 +192,20 @@ I18N.it = {
    ", secondo rapporti recenti."
   ]
  },
+ "finale": {
+  "title": "Speciale: missione compiuta",
+  "all": "Tutti",
+  "end": "Ognuno ha fatto la sua parte. E insieme abbiamo reso il pianeta migliore!",
+  "rio": "A Rio abbiamo parlato con ogni elettore usando i fatti. La democrazia ha vinto perché nessuno si è arreso.",
+  "amazon": "In Amazzonia abbiamo spento il fuoco e mostrato che la foresta è di tutti. Ogni albero salvato conta.",
+  "houston": "A Houston, vicino dopo vicino, abbiamo difeso i contrappesi. La libertà si protegge votando.",
+  "barcelona": "A Barcellona la strada ha chiesto una casa dignitosa e l'odio non ha avuto spazio. La casa è un diritto, non un lusso.",
+  "paris": "A Parigi la musica ha unito la piazza. Quando suoniamo insieme, la democrazia suona più forte.",
+  "ba": "A La Boca il quartiere ha salvato il club e riaperto i negozi. Unita, una comunità è imbattibile.",
+  "delhi": "A Delhi abbiamo portato gli studenti finché la loro voce è stata ascoltata. Un'istruzione giusta è il futuro di tutti.",
+  "china": "A Tangshan le fabbriche si sono modernizzate e il cielo è tornato azzurro. L'industria pulita è possibile.",
+  "geneva": "A Ginevra abbiamo ascoltato ogni paese e trovato soluzioni vantaggiose per tutti. La pace si costruisce dialogando."
+ },
  "calls": {
   "rio": [
    [

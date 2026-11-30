@@ -179,7 +179,7 @@ E.complete = () => {
 };
 function afterNews() {
   const i = E.phaseIdx;
-  if (i >= PHASES.length - 1) { showFinal(); return; }
+  if (i >= PHASES.length - 1) { if (window.CINE && CINE.finale) { try { const o = $('ovl'); o.classList.add('hidden'); o.innerHTML = ''; CINE.finale(showFinal); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } } showFinal(); return; }
   unlocked.add(i + 1);
   const pw = PW_OF[i + 1];
   ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>WORLD NEWS</span></div>
@@ -291,7 +291,7 @@ function loop() {
     vxLOD(camera.position, tmpV);
   }
   if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true; // shadows refresh every other frame
-  renderer.render(scene, camera);
+  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen())) renderer.render(scene, camera);
   if (window.CINE && CINE.active()) CINE.render();
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
   } catch (err) { console.error(err); }

@@ -192,6 +192,20 @@ I18N.pt = {
    ", segundo relatórios recentes."
   ]
  },
+ "finale": {
+  "title": "Especial: missão cumprida",
+  "all": "Todos",
+  "end": "Cada um fez a sua parte. E juntos, fizemos um planeta melhor!",
+  "rio": "No Rio, conversamos com cada eleitor usando fatos. A democracia venceu porque ninguém desistiu.",
+  "amazon": "Na Amazônia, apagamos o fogo e mostramos que a floresta é de todos. Cada árvore salva conta.",
+  "houston": "Em Houston, vizinho por vizinho, defendemos os freios e contrapesos. A liberdade se protege votando.",
+  "barcelona": "Em Barcelona, a rua pediu moradia digna e o ódio não teve vez. Casa é direito, não luxo.",
+  "paris": "Em Paris, a música uniu a praça. Quando tocamos juntos, a democracia soa mais forte.",
+  "ba": "Em La Boca, o bairro salvou o clube e reabriu as lojas. Unida, a comunidade é imbatível.",
+  "delhi": "Em Délhi, levamos os estudantes até que a voz deles fosse ouvida. Educação justa é futuro para todos.",
+  "china": "Em Tangshan, as fábricas se modernizaram e o céu voltou a ser azul. Indústria limpa é possível.",
+  "geneva": "Em Genebra, ouvimos cada país e encontramos soluções em que todos ganham. A paz se constrói conversando."
+ },
  "calls": {
   "rio": [
    [
