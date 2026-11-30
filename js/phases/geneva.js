@@ -8,6 +8,7 @@
   const RX = 40, RZ = 30, HGT = 15;
   const CODES = ['no', 'eg', 'qa', 'tr', 'in', 'cn', 'za', 'de', 'jp', 'br', 'us', 'fr', 'id', 'ng'];
   const P = {
+    camBox:{x:[-RX + 1.5, RX - 1.5], y:[0.6, HGT - 1.5], z:[-RZ + 1.5, RZ - 1.5]}, cineYaw:Math.PI, cineScale:0.6,   // cutscene camera stays inside the hall
     npcRegion:'gva', // NPC models: this map's own cast first (npc_gva_<kind>_<f|m>), then the shared cast
     id:'geneva', cine:true, flag:'un', music:'orchestral', callMode:'video', need:10, touch:['talk', 'sprint', 'mega'],
     sky:{top:0x2f6fb0, bot:0xcfe0f0, fog:0xdfe6ee, fogNear:400, fogFar:900, indoor:true, hemi:0.62, sun:0.55, sunPos:[100, 300, 200]},

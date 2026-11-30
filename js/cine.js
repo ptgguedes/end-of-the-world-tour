@@ -92,7 +92,9 @@ const CINE = (() => {
     r.skip = (e) => { if (run === r && r.t > 0.7 && (e.type === 'pointerdown' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E')) { e.stopPropagation && e.stopPropagation(); r.skipTo ? r.skipTo() : end(); } };
     ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, r.skip, true));
   }
-  function camLook(dt, px, py, pz, tx, ty, tz, rate) { camera.position.lerp(tmpV.set(px, py, pz), 1 - Math.exp(-dt * rate)); camera.lookAt(tx, ty, tz); }
+  function camLook(dt, px, py, pz, tx, ty, tz, rate) {   // an indoor map can give camBox {x:[a,b], y:[a,b], z:[a,b]} so the cutscene camera never leaves the room
+    const B = E.phase && E.phase.camBox; if (B) { px = clamp(px, B.x[0], B.x[1]); py = clamp(py, B.y[0], B.y[1]); pz = clamp(pz, B.z[0], B.z[1]); }
+    camera.position.lerp(tmpV.set(px, py, pz), 1 - Math.exp(-dt * rate)); camera.lookAt(tx, ty, tz); }
 
   // ---------------- 1) TV-news intro for a map
   function news(P, onDone) {
@@ -122,8 +124,9 @@ const CINE = (() => {
         animChar(anchor, dt, 0, tt * 42 < ln.length ? 'anchorTalk' : 'anchor'); anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
         // b-roll: the real map, three shots round the hero
         const s = Math.min(2, Math.floor(t / shotLen)), u = (t - s * shotLen) / shotLen, bx = base.x, by = base.y, bz = base.z, fx = Math.sin(ry), fz = Math.cos(ry);
-        if (s === 0) { const a = ry + 0.9 + u * 0.9, R = 22 - u * 6; camLook(dt, bx + Math.sin(a) * R, by + 9 - u * 3, bz + Math.cos(a) * R, bx, by + 1.4, bz, t < 0.2 ? 80 : 3); }
-        else if (s === 1) { const a = ry - 1.1 + u * 0.7, R = 11; camLook(dt, bx + Math.sin(a) * R, by + 2.1, bz + Math.cos(a) * R, bx + fx * 4, by + 1.5, bz + fz * 4, 2.2); }
+        const SY = P.cineYaw || 0, SC = P.cineScale || 1;
+        if (s === 0) { const a = ry + 0.9 + u * 0.9 + SY, R = (22 - u * 6) * SC; camLook(dt, bx + Math.sin(a) * R, by + (9 - u * 3) * SC, bz + Math.cos(a) * R, bx, by + 1.4, bz, t < 0.2 ? 80 : 3); }
+        else if (s === 1) { const a = ry - 1.1 + u * 0.7 + SY * 0.5, R = 11 * SC; camLook(dt, bx + Math.sin(a) * R, by + 2.1, bz + Math.cos(a) * R, bx + fx * 4, by + 1.5, bz + fz * 4, 2.2); }
         else { camLook(dt, bx + fx * (5.2 - u * 1.3), by + 1.7, bz + fz * (5.2 - u * 1.3), bx, by + 1.55, bz, 2.4); if (pl.c) pl.c.root.rotation.y = ry; }
         rect();
       },
