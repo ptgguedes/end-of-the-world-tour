@@ -185,7 +185,7 @@ const CINE = (() => {
     if (say('end')) lines.push({k:-1, text:say('end')});
     fin = {tiles:[], chars:[]};
     ids.forEach((id, k) => { const st = buildBackdropScene(id), dev = DEVICE[id] || 'laptop'; const c = addActor(st, PHASES[k].hero, 0, 0, 0, 1); fin.chars.push(c);
-      if (dev === 'phone') { try { const T2 = giveTools(c); Object.keys(T2).forEach(nm => T2[nm].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); } } catch (e) {} }
+      if (dev === 'phone') { try { const T2 = giveTools(c); Object.keys(T2).forEach(nm => T2[nm].visible = false); } catch (e) {} }   // the phone is the camera: the arm goes out of frame, no phone in the picture
       fin.tiles.push({st, c, dev, id, z:1.35, sway:k * 0.7}); });
     const tilesHtml = ids.map((id, k) => `<div class="fnT" id="fnT${k}" style="position:absolute;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:box-shadow .25s">
       <span style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:4px;font:600 12px Inter,sans-serif;display:flex;gap:6px;align-items:center"><span id="fnM${k}" style="font-size:11px;opacity:.55">🎙️</span>${esc(T(id + '.hero'))} · ${esc(T(id + '.city'))}</span></div>`).join('');
@@ -197,13 +197,28 @@ const CINE = (() => {
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:6px">
         <div id="fnLine" style="background:rgba(0,0,0,.78);max-width:min(86vw,900px);padding:9px 16px;border-radius:6px;font:600 clamp(13px,1.9vw,18px)/1.4 Inter,sans-serif;min-height:2.6em;text-align:center;display:none"></div>
         <button id="fnNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
-    const layout = () => { const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, cols = W < H ? 2 : 3, rows = Math.ceil(n / cols);
+    const grid = () => { const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, cols = W < H ? 2 : 3, rows = Math.ceil(n / cols);
       let tw = (W - 32 - gap * (cols - 1)) / cols, th = tw * 9 / 16; const maxH = (H - top - bot - gap * (rows - 1)) / rows; if (th > maxH) { th = maxH; tw = th * 16 / 9; }
       const gw = tw * cols + gap * (cols - 1), x0 = (W - gw) / 2, gh = th * rows + gap * (rows - 1), y0 = top + Math.max(0, (H - top - bot - gh) / 2);
-      return ids.map((_, k) => { const r = Math.floor(k / cols), c = k % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (tw + gap) / 2;
-        const left = x0 + off + c * (tw + gap), tp = y0 + r * (th + gap); const el = $('fnT' + k); if (el) { el.style.left = left + 'px'; el.style.top = tp + 'px'; el.style.width = tw + 'px'; el.style.height = th + 'px'; }
-        return {x:left, y:H - tp - th, w:tw, h:th}; }); };
-    const durs = lines.map(l => 2.6 + l.text.length * 0.055); let k = -1, tt = 0, finished = false, rects = layout();
+      return ids.map((_, k) => { const r = Math.floor(k / cols), c = k % cols, inRow = Math.min(cols, n - r * cols), off = (cols - inRow) * (tw + gap) / 2; return {l:x0 + off + c * (tw + gap), t:y0 + r * (th + gap), w:tw, h:th}; }); };
+    const speaker = (sp) => {   // active-speaker view: one big tile, the others as thumbnails
+      const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, aw = W - 32, ah = H - top - bot, others = ids.map((_, k) => k).filter(k => k !== sp), out = [];
+      if (W >= H) { const tc = 2, tr = Math.ceil(others.length / tc); let th = (ah - gap * (tr - 1)) / tr, tw = th * 16 / 9;
+        let bh = ah, bw = bh * 16 / 9; const room = aw - gap - (tw * tc + gap * (tc - 1)); if (bw > room) { bw = room; bh = bw * 9 / 16; }
+        if (bw < aw * 0.55) { bw = aw * 0.62; bh = Math.min(ah, bw * 9 / 16); bw = bh * 16 / 9; tw = (aw - bw - gap - gap * (tc - 1)) / tc; th = tw * 9 / 16; }
+        const gw = bw + gap + tw * tc + gap * (tc - 1), x0 = (W - gw) / 2, gh = Math.max(bh, th * tr + gap * (tr - 1)), y0 = top + (ah - gh) / 2;
+        out[sp] = {l:x0, t:y0 + (gh - bh) / 2, w:bw, h:bh}; const ty0 = y0 + (gh - (th * tr + gap * (tr - 1))) / 2;
+        others.forEach((k, m) => { out[k] = {l:x0 + bw + gap + (m % tc) * (tw + gap), t:ty0 + Math.floor(m / tc) * (th + gap), w:tw, h:th}; }); }
+      else { const tc = 4, tr = Math.ceil(others.length / tc), tw = (aw - gap * (tc - 1)) / tc, th = tw * 9 / 16, bw = aw, bh = Math.min(bw * 9 / 16, ah - tr * (th + gap)), bw2 = bh * 16 / 9, y0 = top;
+        out[sp] = {l:(W - bw2) / 2, t:y0, w:bw2, h:bh}; others.forEach((k, m) => { out[k] = {l:16 + (m % tc) * (tw + gap), t:y0 + bh + gap + Math.floor(m / tc) * (th + gap), w:tw, h:th}; }); }
+      return out; };
+    let cur = null;
+    const layout = (sp, dt) => { const want = sp >= 0 ? speaker(sp) : grid(), H = innerHeight, a = cur && dt ? 1 - Math.exp(-dt * 5) : 1;
+      if (!cur) cur = want.map(r => Object.assign({}, r));
+      return ids.map((_, k) => { const c = cur[k], w = want[k]; ['l', 't', 'w', 'h'].forEach(p => c[p] += (w[p] - c[p]) * a);
+        const el = $('fnT' + k); if (el) { el.style.left = c.l + 'px'; el.style.top = c.t + 'px'; el.style.width = c.w + 'px'; el.style.height = c.h + 'px'; }
+        return {x:c.l, y:H - c.t - c.h, w:c.w, h:c.h}; }); };
+    const durs = lines.map(l => 2.6 + l.text.length * 0.055); let k = -1, tt = 0, finished = false, rects = layout(-1, 0);
     const finish = () => { finished = true; const b = $('fnNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } };
     const show = (i) => { const L = lines[i], el = $('fnLine'); el.style.display = ''; el.textContent = ''; sfx(L.k < 0 ? 990 : 700 + (L.k % 3) * 50, 0.07, 'sine', 0.04); };
     begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; show(k); }, cleanup() { restoreHud(was); if (fin) { fin.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); fin = null; } },
@@ -217,10 +232,10 @@ const CINE = (() => {
         fin.tiles.forEach((o, j) => { const me = L && (L.k === j || L.k < 0), tk = me && talking;
           animChar(o.c, dt, 0, o.dev === 'phone' ? (tk ? 'selfieTalk' : 'selfie') : (tk ? 'talk' : 'laptop'));
           o.c.root.rotation.y = (o.dev === 'phone' ? 0.12 : 0) + Math.sin(t * 0.4 + o.sway) * 0.05;
-          o.z += ((me && L.k >= 0 ? 1.12 : 1.35) - o.z) * (1 - Math.exp(-dt * 2));
+          o.z += ((me && L.k >= 0 ? 1.25 : 1.35) - o.z) * (1 - Math.exp(-dt * 2));
           const el = $('fnT' + j); if (el) el.style.boxShadow = me && talking ? 'inset 0 0 0 3px #35d07f' : 'inset 0 0 0 2px rgba(255,255,255,.08)';
           const m = $('fnM' + j); if (m) m.style.opacity = me && talking ? 1 : 0.45; });
-        rects = layout();
+        rects = layout(L && !finished && L.k >= 0 ? L.k : -1, dt);
       },
       render() { if (!fin) return; const cc = renderer.getClearColor(tmpC0), ca = renderer.getClearAlpha(); renderer.setClearColor(0x15171c, 1); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.clear();
         fin.tiles.forEach((o, j) => { const r = rects[j]; if (!r) return; const sw = o.dev === 'phone' ? 0.1 : 0; o.st.cam.fov = 40; o.st.cam.position.set(sw, 1.52, o.z); o.st.cam.lookAt(sw * 0.5, 1.42, 0); o.st.cam.aspect = r.w / r.h; o.st.cam.updateProjectionMatrix(); drawWindow(r, o.st); });
