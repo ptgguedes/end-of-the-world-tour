@@ -189,7 +189,7 @@ function attachGlb(c, url, npc) {
     const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
-    const G = {B, hipsRest:B.hips.position.clone(), hipH:wp('hips').y, Lt:wp('shin_n').distanceTo(wp('thigh_n')), Ls:wp('foot_n').distanceTo(wp('shin_n')), Ra:[], Rai:[], Raf:[], Rafi:[], Rl:[], Rli:[], cur:{}, t:0};
+    const G = {B, hipsRest:B.hips.position.clone(), hipH:wp('hips').y, Lt:wp('shin_n').distanceTo(wp('thigh_n')), Ls:wp('foot_n').distanceTo(wp('shin_n')), Ra:[], Rai:[], Raf:[], Rafi:[], Rl:[], Rli:[], Rs:[], Rsi:[], cur:{}, t:0};
     G.handDir = ['n', 'p'].map(t => wp('hand_' + t).sub(wp('forearm_' + t)).normalize());   // rest direction of the hands (model space)
     // palm normal of each hand at rest (smallest axis of the vertices skinned to the hand bone): used to turn the arm so the palms face the thighs, not the front
     const GC = (a, k, j) => j === 0 ? a.getX(k) : j === 1 ? a.getY(k) : j === 2 ? a.getZ(k) : a.getW(k);
@@ -205,7 +205,30 @@ function attachGlb(c, url, npc) {
       return cache[t] = new THREE.Vector3().crossVectors(e1, e2).normalize(); };
     const palmTwist = (t, rf) => { const n = palmN(t); if (!n) return 0; const q = n.clone().applyQuaternion(rf); if (Math.hypot(q.x, q.z) < 0.35) return 0;
       let ph = Math.atan2(q.z, q.x); if (ph > Math.PI / 2) ph -= Math.PI; if (ph < -Math.PI / 2) ph += Math.PI; return clamp(-ph, -1.3, 1.3); };
-    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), ra0 = r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? c.armSpread ?? 0.2)), rf0 = npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw * (AS.fo === false ? 1 : (AS.split ?? 0))), rf = twq(rf0, tw),   /* the palm turns in the forearm (pronation), not at the shoulder: a twisted upper arm would make the elbow bend sideways */ rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
+    // rest pose fitted to this body (once per model): the arms hang just clear of the torso, hips and thighs — never through a wide jacket, never sticking out —
+    // with the upper arm a little forward and a relaxed elbow, so the hands rest beside the thighs instead of behind them
+    const armFit = (t) => { const cache = (T.armFit = T.armFit || {}); if (cache[t] !== undefined) return cache[t];
+      const bones = sk.skeleton.bones, pos = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight; if (!si || !sw) return cache[t] = null;
+      const idx = n => bones.indexOf(B[n]), torsoB = new Set(['hips', 'spine', 'chest', 'thigh_n', 'thigh_p'].map(idx).filter(i => i >= 0)), uaI = idx('upperarm_' + t), faI = idx('forearm_' + t), hdI = idx('hand_' + t);
+      const torso = [], ua = [], fa = [], v = new THREE.Vector3();
+      for (let k = 0; k < pos.count; k++) { let bi = -1, bw = 0; for (let j = 0; j < 4; j++) { const w = GC(sw, k, j); if (w > bw) { bw = w; bi = GC(si, k, j); } }
+        if (torsoB.has(bi)) { v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld); torso.push(v.x, v.y, v.z); } else if (bi === uaI || bi === faI || bi === hdI) { v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld); (bi === uaI ? ua : fa).push(v.clone()); } }
+      if (torso.length < 300 || ua.length < 20 || fa.length < 20) return cache[t] = null;
+      const S = wp('upperarm_' + t), Eb = wp('forearm_' + t), Hb = wp('hand_' + t), La = S.distanceTo(Eb), Lf = Eb.distanceTo(Hb);
+      const rad = (P, a, b) => { const d = b.clone().sub(a).normalize(), r = P.map(p => { const q = p.clone().sub(a); return q.addScaledVector(d, -q.dot(d)).length(); }).sort((x, y) => x - y); return r[Math.floor(r.length * 0.7)]; };
+      const rA = Math.min(0.075, rad(ua, S, Eb)), rF = Math.min(0.06, rad(fa, Eb, Hb)), side = Math.sign(S.x) || 1;
+      const need = (p, r) => { let m = -1; for (let k = 0; k < torso.length; k += 3) { if (Math.abs(torso[k + 1] - p.y) > 0.035 || Math.abs(torso[k + 2] - p.z) > r + 0.05) continue; const x = torso[k] * side; if (x > m) m = x; } return m < 0 ? -1 : m + r + 0.012; };
+      const FZ = 0.07, BEND = 0.2, AS0 = window.ARM_TEST || {}, CAP = AS0.cap ?? 0.19;
+      const dirs = (a) => ({a, du:new THREE.Vector3(side * Math.sin(a), -Math.cos(a), FZ).normalize(), df:new THREE.Vector3(side * Math.sin(a + 0.02), -Math.cos(BEND), Math.sin(BEND) + FZ).normalize()});
+      // only the forearm and the hand are tested: they must pass beside the hips and thighs (the upper arm's clearance at the armpit is the pivot's job, not the angle's)
+      let best = null; for (let a = 0.02; a <= CAP; a += 0.005) { const d = dirs(a), el = S.clone().addScaledVector(d.du, La); let ok = true;
+        for (const u of [0.35, 0.6, 0.85, 1.1]) { const p = el.clone().addScaledVector(d.df, Lf * u); if (p.x * side < need(p, rF)) { ok = false; break; } }
+        if (ok) { best = d; break; } }
+      best = best || dirs(CAP); best.mk = dirs;
+      return cache[t] = best; };
+    const rTo = (a, b, dir) => new THREE.Quaternion().setFromUnitVectors(wp(b).sub(wp(a)).normalize(), dir);
+    G.armFitA = [];
+    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), fit = npc && AS.fit !== false && armFit('n') && armFit('p') ? armFit(t).mk(Math.max(armFit('n').a, armFit('p').a)) : null, ra0 = fit ? rTo('upperarm_' + t, 'forearm_' + t, fit.du) : r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? c.armSpread ?? 0.2)), rf0 = fit ? rTo('forearm_' + t, 'hand_' + t, fit.df) : npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw * (AS.fo === false ? 1 : (AS.split ?? 0))), rf = twq(rf0, tw),   /* the palm turns in the forearm (pronation), not at the shoulder: a twisted upper arm would make the elbow bend sideways */ lk = npc ? (() => { const d = wp('foot_' + t).sub(wp('thigh_' + t)); return Math.max(0, Math.abs(d.x) / Math.max(0.1, -d.y) - (AS.legKeep ?? 0.27)); })() : 0, rl = r0('thigh_' + t, 'shin_' + t, lk), rs = npc ? r0('shin_' + t, 'foot_' + t, lk) : rl;   /* a model built with its feet far apart keeps part of that stance: pulling such a leg all the way in pinches the crotch and bows the knees */ G.armFitA.push(fit ? +fit.a.toFixed(3) : null); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); G.Rs.push(rs); G.Rsi.push(rs.clone().invert());   /* the shin has its own rest: a model built with bent knees stands straight */ }
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh) m.visible = false; });
@@ -250,8 +273,8 @@ function syncGlb(c, snap) {
     T('forearm_' + t, _qa.copy(G.Rai[i]).multiply(c.elbows[i].quaternion).multiply(G.Raf[i]), 34);
     T('hand_' + t, _qa.copy(G.Rafi[i]).multiply(c.wrists[i].quaternion).multiply(G.Raf[i]).multiply(_qb.setFromEuler(_e.set(loco ? -0.12 - run * 0.25 : -0.08, 0, 0))), 22);
     _qa.copy(_qb.setFromEuler(_e.set(0, -pyaw, -pdrop, 'YXZ'))).multiply(c.legs[i].quaternion).multiply(G.Rl[i]); T('thigh_' + t, _qa, 40); // legs keep their direction while the pelvis turns
-    T('shin_' + t, _qa.copy(G.Rli[i]).multiply(c.knees[i].quaternion).multiply(G.Rl[i]), 40);
-    T('foot_' + t, _qa.copy(G.Rli[i]).multiply(c.ankles[i].quaternion).multiply(G.Rl[i]), 40);
+    T('shin_' + t, _qa.copy(G.Rli[i]).multiply(c.knees[i].quaternion).multiply(G.Rs[i]), 40);
+    T('foot_' + t, _qa.copy(G.Rsi[i]).multiply(c.ankles[i].quaternion).multiply(G.Rl[i]), 40);
     const push = loco ? Math.max(0, Math.min(0.75, c.legs[i].rotation.x)) * 1.15 : 0;
     T('toe_' + t, _qa.setFromEuler(_e.set(-push, 0, 0)), 30); }
   // hips height: model legs are shorter than the procedural ones, so contact is solved again with the model's own leg lengths
@@ -778,7 +801,7 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
     case 'play': sh = [-0.85, -0.85]; el = [-1.45, -1.45]; shz = [0.3, -0.3]; break;
     case 'laptop': sh = [-0.6, -0.6]; el = [-1.2, -1.2]; shz = [0.2, -0.2]; headX = 0.3; break;
-    case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.05, AU = (window.ARM_TEST || {}).up ?? 2.7; /* arms open in a V: fully vertical arms crush the armpits of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [-0.15, -0.15]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
+    case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.3, AU = (window.ARM_TEST || {}).up ?? 2.45; /* arms open in a wide V with the elbows a little bent: fully vertical, locked arms crush the shoulders of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [(window.ARM_TEST || {}).cel ?? -0.35, (window.ARM_TEST || {}).cel ?? -0.35]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
     case 'flag': { const j = Math.abs(Math.sin(c.t * 3.2)); by = j * 0.12; lift = by; sh[1] = -2.9 + Math.sin(c.t * 2) * 0.12; el[1] = -0.05; shz[1] = -0.1; sh[0] = -2.3 - j * 0.3; shz[0] = 0.3; el[0] = -0.3; hip = [-(1 - j) * 0.15, -(1 - j) * 0.15]; knee = [(1 - j) * 0.3, (1 - j) * 0.3]; break; }
     case 'drive': hip = [-1.45, -1.45]; knee = [1.4, 1.4]; sh = [-0.95, -0.95]; el = [-0.55, -0.55]; shz = [0.15, -0.15]; lean = -0.12; by = -0.4; twist = 0; sway = 0; break;
     case 'ride': { const p = c.pedal || 0; hip = [-1.05 + Math.sin(p) * 0.42, -1.05 - Math.sin(p) * 0.42]; knee = [1.35 + Math.cos(p) * 0.45, 1.35 - Math.cos(p) * 0.45]; sh = [-1.0, -1.0]; el = [-0.25, -0.25]; shz = [0.12, -0.12]; lean = 0.38; by = -0.08; twist = 0; sway = 0; headX = -0.25; break; }
