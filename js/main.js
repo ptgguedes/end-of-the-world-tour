@@ -191,7 +191,7 @@ function afterNews() {
 }
 function callNext(i) {
   const P = PHASES[i], N = PHASES[i + 1];
-  if (P.cine && window.CINE) { try { CINE.call(i, () => startPhase(i + 1)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
+  if (P.cine && window.CINE) { try { const o = $('ovl'); o.classList.add('hidden'); o.innerHTML = ''; CINE.call(i, () => startPhase(i + 1)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
   E.showCall({mode:P.callMode, subject:T('calls.' + P.id + 'Subject'),
     a:{name:T(P.id + '.hero'), img:portrait(P.id, P.hero)}, b:{name:T(N.id + '.hero'), img:portrait(N.id, N.hero)},
     lines:T('calls.' + P.id)}, () => startPhase(i + 1));
