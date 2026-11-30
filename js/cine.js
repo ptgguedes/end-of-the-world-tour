@@ -102,7 +102,7 @@ const CINE = (() => {
     if (!lines.length) { onDone && onDone(); return; }
     const was = hideHud(), pl = E.player, base = pl.pos.clone(), ry = pl.c ? pl.c.root.rotation.y : 0, hue = 205;
     studio = buildNewsStudio(T(P.id + '.city'));
-    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob'}), -0.5, 0.05, 0, 1);
+    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1);
     const dur = lines.map(s => 2.6 + s.length * 0.055); const total = dur.reduce((a, b) => a + b, 0) + 1.2;
     const ui = mountUI(`<div id="cnTop" style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:#d6001c;padding:4px 10px;border-radius:4px;font:800 14px Oswald,sans-serif;letter-spacing:.06em">● ${esc(T('ui.live'))}</b><b style="font:700 18px Oswald,sans-serif;text-shadow:0 1px 4px #000">WORLD NEWS</b></div>
       <div id="cnWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:6px"></div>

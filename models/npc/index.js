@@ -65,6 +65,7 @@ window.NPC_MODELS = {
   npc_grandparent_f: 1,
   npc_grandparent_m: 1,
   npc_hou_crowd_m: 1,
+  npc_journalist_f: 1,
   npc_lawyer_f: 1,
   npc_lawyer_m: 1,
   npc_mason_m: 1,

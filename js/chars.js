@@ -205,7 +205,7 @@ function attachGlb(c, url, npc) {
       return cache[t] = new THREE.Vector3().crossVectors(e1, e2).normalize(); };
     const palmTwist = (t, rf) => { const n = palmN(t); if (!n) return 0; const q = n.clone().applyQuaternion(rf); if (Math.hypot(q.x, q.z) < 0.35) return 0;
       let ph = Math.atan2(q.z, q.x); if (ph > Math.PI / 2) ph -= Math.PI; if (ph < -Math.PI / 2) ph += Math.PI; return clamp(-ph, -1.3, 1.3); };
-    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), ra0 = r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? 0.2)), rf0 = npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw), rf = twq(rf0, tw), rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
+    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), ra0 = r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? c.armSpread ?? 0.2)), rf0 = npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw), rf = twq(rf0, tw), rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh) m.visible = false; });
@@ -715,7 +715,7 @@ function makeChar(o) {
   if (o.guitar) makeInstrument('guitar', c);
   if (F) root.scale.setScalar(0.95);
   E.chars.push(c);
-  if (o.glb) attachGlb(c, o.glb);
+  if (o.glb) { c.armSpread = o.armSpread; attachGlb(c, o.glb); }
   else { const u = npcModelUrl(o); if (u) { c.handBase = handBase; c.tint = Math.random() * 3 | 0; Promise.resolve().then(() => attachGlb(c, u, true)); } }   // after the caller has added its flags and placards
   return c;
 }
