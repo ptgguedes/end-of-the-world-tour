@@ -205,7 +205,7 @@ function attachGlb(c, url, npc) {
       return cache[t] = new THREE.Vector3().crossVectors(e1, e2).normalize(); };
     const palmTwist = (t, rf) => { const n = palmN(t); if (!n) return 0; const q = n.clone().applyQuaternion(rf); if (Math.hypot(q.x, q.z) < 0.35) return 0;
       let ph = Math.atan2(q.z, q.x); if (ph > Math.PI / 2) ph -= Math.PI; if (ph < -Math.PI / 2) ph += Math.PI; return clamp(-ph, -1.3, 1.3); };
-    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), ra0 = r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? c.armSpread ?? 0.2)), rf0 = npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw), rf = twq(rf0, tw), rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
+    for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), ra0 = r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? c.armSpread ?? 0.2)), rf0 = npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw * (AS.fo === false ? 1 : (AS.split ?? 0))), rf = twq(rf0, tw),   /* the palm turns in the forearm (pronation), not at the shoulder: a twisted upper arm would make the elbow bend sideways */ rl = r0('thigh_' + t, 'shin_' + t); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); }
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh) m.visible = false; });
@@ -721,7 +721,12 @@ function makeChar(o) {
 }
 
 // ---------- natural animation (targets + smoothing)
+const NOGAIT = new Set(['drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue']);
 function animChar(c, dt, speed, mode = 'walk') {
+  // some phase scripts move a character without telling how fast: measure how far the root really went, so it walks instead of sliding
+  const rp = c.root.position;
+  if (c.mPrev && dt > 0 && !NOGAIT.has(mode)) { const md = Math.hypot(rp.x - c.mPrev.x, rp.z - c.mPrev.z) / dt; c.mSpd = (c.mSpd || 0) * 0.75 + (md < 12 ? md : 0) * 0.25; if (speed < 0.15 && c.mSpd > 0.45) speed = Math.min(c.mSpd, 6); }
+  (c.mPrev || (c.mPrev = new THREE.Vector3())).copy(rp);
   c.t += dt; c.dt = dt; c.spd = speed;
   const moving = speed > 0.15;
   const ext = c.ext || 0;

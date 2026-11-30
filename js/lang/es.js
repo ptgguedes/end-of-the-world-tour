@@ -4,7 +4,7 @@ I18N.es = {
   "tapSound": "Haz clic o toca la pantalla para activar la música",
   "live": "EN VIVO",
   "breaking": "ÚLTIMA HORA",
-  "subtitle": "Nueve ciudades, cinco minutos cada una, una misión: salvar el planeta",
+  "subtitle": "Nueve ciudades, una carrera contra el reloj, una misión: salvar el planeta",
   "headline": "La gira para evitar el fin del mundo arranca en Copacabana",
   "start": "▶ NUEVA PARTIDA",
   "newGame": "▶ NUEVA PARTIDA",

@@ -4,7 +4,7 @@ I18N.pt = {
   "tapSound": "Clique ou toque na tela para ativar a música",
   "live": "AO VIVO",
   "breaking": "PLANTÃO",
-  "subtitle": "Nove cidades, cinco minutos cada, uma missão: salvar o planeta",
+  "subtitle": "Nove cidades, uma corrida contra o relógio, uma missão: salvar o planeta",
   "headline": "Turnê para evitar o fim do mundo começa em Copacabana",
   "start": "▶ NOVO JOGO",
   "newGame": "▶ NOVO JOGO",

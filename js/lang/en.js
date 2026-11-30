@@ -4,7 +4,7 @@ I18N.en = {
   "tapSound": "Click or tap the screen to turn on the music",
   "live": "LIVE",
   "breaking": "BREAKING",
-  "subtitle": "Nine cities, five minutes each, one mission: save the planet",
+  "subtitle": "Nine cities, a race against the clock, one mission: save the planet",
   "headline": "Tour to prevent the end of the world kicks off in Copacabana",
   "start": "▶ NEW GAME",
   "newGame": "▶ NEW GAME",
