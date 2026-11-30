@@ -460,11 +460,12 @@
   };
   P.qKey = 'rio.q';
   P.question = (v) => { const q = T('rio.q')[v.data.qi]; return {who:T('rio.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.counters = () => [['🗳️ ' + T('rio.counter'), Math.min(E.count, P.need), P.need], ['📢 ' + T('ui.disCounter'), Math.min(dissuaded, ND), ND]];
+  P.counters = () => [['🗳️ ' + T('rio.counter'), E.count, P.need], ['📢 ' + T('ui.disCounter'), dissuaded, ND]];   // no cap: every voter and every dissuasion beyond the goal is worth points
+  P.goalMet = rioDone;
   P.goal = () => rioDone() ? T('rio.goalDone') : E.count >= P.need ? fmt(T('ui.disGoal'), {d:dissuaded, nd:ND}) : fmt(T('rio.goal'), {n:E.count, need:P.need}) + ' · ' + fmt(T('ui.disGoal'), {d:dissuaded, nd:ND});
   P.onConvert = () => { if (E.count === P.need) E.later(() => toast(rioDone() ? T('rio.goalDone') : fmt(T('ui.disNeed'), {n:ND - dissuaded}), 3.5), 1500); };
   P.cine = true;   // TV-news intro and a hero-to-hero scene to the next map (js/cine.js)
-  P.onMegaphone = () => { if (dissuaded >= ND) return; const n = E.disHit(18, ND - dissuaded); if (!n) return; dissuaded += n; toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (rioDone()) E.later(() => toast(T('rio.goalDone'), 3.5), 1600); };
+  P.onMegaphone = () => { const was = rioDone(), n = E.disHit(18); if (!n) return; dissuaded += n; toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (!was && rioDone()) E.later(() => toast(T('rio.goalDone'), 3.5), 1600); };
   let needCD = 0;
   P.update = (dt) => {
     if (P.id === 'rio') M.I = 0.35 + Math.min(1, E.count / P.need) * 0.6;

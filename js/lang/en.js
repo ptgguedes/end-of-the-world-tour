@@ -190,7 +190,28 @@ I18N.en = {
    ", as experts explain.",
    ", and this is well documented.",
    ", according to recent reports."
-  ]
+  ],
+  "score": {
+   "title": "MISSION SCORE",
+   "base": "Mission accomplished",
+   "obj": "Objective",
+   "extra": "Beyond the goal",
+   "time": "Time left",
+   "hearts": "Hearts",
+   "lives": "Lives",
+   "pw": "Power-ups collected",
+   "flawless": "No damage taken",
+   "diff": "Difficulty",
+   "total": "Mission total",
+   "tour": "Tour total",
+   "best": "Best in this city",
+   "newBest": "NEW RECORD!",
+   "tourTitle": "TOUR SCORE",
+   "otMsg": "Goal reached! Keep going for bonus points",
+   "otEnd": "End mission",
+   "otToast": "Goal reached! Every extra objective is worth +100 points — end it whenever you like.",
+   "hint": "Points: every objective beyond the goal (+100), time left, hearts, lives and power-ups. No damage: +500."
+  }
  },
  "finale": {
   "open": "Hi everyone! It's so good to see each of you from your own corner of the world. Tell us how your mission went.",

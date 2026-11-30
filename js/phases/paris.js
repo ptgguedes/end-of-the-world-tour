@@ -430,7 +430,8 @@
     checkDone();
   };
   P.heartAt = [1, 2];
-  P.counters = () => [['✊ ' + T('paris.counterA'), Math.min(E.count, P.need), P.need], ['🎺 ' + T('paris.counterC'), Math.min(band ? band.length : 0, NEED_BAND), NEED_BAND], ['👮 ' + T('paris.counterB'), Math.min(calmed || 0, NEED2), NEED2], ['📢 ' + T('paris.counterD'), Math.min(blocs || 0, NEED_BLOC), NEED_BLOC]];
+  P.counters = () => [['✊ ' + T('paris.counterA'), E.count, P.need], ['🎺 ' + T('paris.counterC'), band ? band.length : 0, NEED_BAND], ['👮 ' + T('paris.counterB'), calmed || 0, NEED2], ['📢 ' + T('paris.counterD'), blocs || 0, NEED_BLOC]];   // no cap: extras score
+  P.goalMet = done;
   P.goal = () => done() ? T('paris.goalDone') : fmt(T('paris.goal'), {n:E.count, need:P.need, b:band.length, nb:NEED_BAND, m:calmed, need2:NEED2, d:blocs, nd:NEED_BLOC});
   P.update = (dt) => {
     const pp = E.player.pos;

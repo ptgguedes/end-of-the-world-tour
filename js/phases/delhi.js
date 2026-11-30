@@ -839,7 +839,8 @@
     for (const c of flyCars) { let sp = c.sp; for (const o of flyCars) if (o !== c && o.dir === c.dir) { let gap = (o.v.g.position.z - c.v.g.position.z) * c.dir; if (gap < 0) gap += 770; if (gap < 10) sp = Math.min(sp, o.sp * (gap < 6.5 ? 0.6 : 1)); } c.v.g.position.z += c.dir * sp * dt; if (c.v.g.position.z * c.dir > 385) c.v.g.position.z = -c.dir * 385; for (const w of c.v.wheels) w.rotation.x += c.sp * dt / (w.userData.r || 0.4); }
     train.position.x += 11 * dt; if (train.position.x > 760) train.position.x = -560;
   };
-  P.counters = () => [['🎓 ' + T('delhi.counter'), Math.min(E.count, P.need), P.need], ['🚌 ' + T('delhi.aboardL'), aboard ? aboard.length : 0, CAP]];
+  P.counters = () => [['🎓 ' + T('delhi.counter'), E.count, P.need], ['🚌 ' + T('delhi.aboardL'), aboard ? aboard.length : 0, CAP]];   // no cap on students: extras score
+  P.scoreSkip = [1]; P.overtime = true;   // the bus load is not an objective
   P.goal = () => (aboard && aboard.length ? T('delhi.goalAboard') : T('delhi.goal'));
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 70, 40, 60 + Math.cos(t * 0.06) * 70); camera.lookAt(0, 6, 60); };
   P.mini = {x0:-LX, x1:LX, z0:-LZ, z1:LZ,

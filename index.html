@@ -84,6 +84,13 @@ button{font-family:inherit;cursor:pointer}
 .hearts{font-size:18px;letter-spacing:2px}
 .lives{font-family:Oswald;font-size:15px}
 #hud .tr{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+.scorebox{margin:10px 0 4px;border:1px solid rgba(0,0,0,.12);border-radius:6px;overflow:hidden;font-size:13.5px}
+.sbHead{display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;padding:6px 10px;font:700 14px Oswald,sans-serif;letter-spacing:.04em}
+.sbStars{color:#ffc400;font-size:18px;letter-spacing:2px}.sbTab{width:100%;border-collapse:collapse}.sbTab td{padding:3px 10px;border-top:1px solid rgba(0,0,0,.06)}
+.sbTab small{opacity:.65}.sbTot td{font:700 17px Oswald,sans-serif;background:#fff6d0}
+.count.over{border-left-color:#ffc400}.count.over b{color:#ffd84a}
+#otBar{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:25;background:rgba(10,14,24,.9);color:#fff;border:2px solid #ffc400;border-radius:8px;padding:8px 12px;display:none;gap:10px;align-items:center;font:600 14px Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#otBar button{pointer-events:auto}
 .count{background:rgba(0,0,0,.6);padding:5px 11px;border-radius:4px;border-left:4px solid var(--green);font-size:12.5px}
 .count b{font-family:Oswald;font-size:20px;color:var(--yellow);margin-left:6px}
 .tools{display:flex;gap:6px}
@@ -504,6 +511,7 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
 <script src="js/props.js"></script>
 <script src="js/music.js"></script>
 <script src="js/cine.js"></script>
+<script src="js/score.js"></script>
 <script src="js/phases/rio.js"></script>
 <script src="js/phases/amazon.js"></script>
 <script src="js/phases/houston.js"></script>

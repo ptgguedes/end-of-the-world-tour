@@ -654,18 +654,19 @@
   };
   P.qKey = 'houston.q';
   P.question = (v) => { const q = T('houston.q')[v.data.qi]; return {who:T('houston.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.counters = () => [['🗳️ ' + T('houston.counter'), Math.min(E.count, P.need), P.need], ['📢 ' + T('ui.disCounter'), Math.min(dissuaded, ND), ND]];
+  P.counters = () => [['🗳️ ' + T('houston.counter'), E.count, P.need], ['📢 ' + T('ui.disCounter'), dissuaded, ND]];   // no cap: extras score
+  P.goalMet = houDone;
   P.goal = () => houDone() ? T('houston.goalDone') : E.count >= P.need ? fmt(T('ui.disGoal'), {d:dissuaded, nd:ND}) : fmt(T('houston.goal'), {n:E.count, need:P.need}) + ' · ' + fmt(T('ui.disGoal'), {d:dissuaded, nd:ND});
   P.onConvert = () => { if (E.count === P.need) E.later(() => toast(houDone() ? T('houston.goalDone') : fmt(T('ui.disNeed'), {n:ND - dissuaded}), 3.5), 1500); };
   P.onMegaphone = (kind) => {
-    const pp = E.player.pos, ph = E.player.h, fx = Math.sin(ph), fz = Math.cos(ph); let nc = 0;
+    const pp = E.player.pos, ph = E.player.h, fx = Math.sin(ph), fz = Math.cos(ph), was = houDone(); let nc = 0;
     for (const c of eCars) { const dx = c.pos.x - pp.x, dz = c.pos.z - pp.z, l = Math.hypot(dx, dz) || 1;
       if (kind === 'phone' ? (l > 16 || (l > 1.1 && (dx * fx + dz * fz) / l < Math.cos(0.4))) : c.pos.distanceTo(pp) >= 14) continue;   // megaphone: all around; phone: only what the beam is aimed at
       c.flee = 6; c.cd = 6; c.bubT = 2;   // they speed off and leave you alone for a while
-      if (!c.dis && dissuaded + nc < ND) { c.dis = true; nc++; c.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; } else c.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; }   // a car talked out of it counts as a dissuasion (once per car)
+      if (!c.dis) { c.dis = true; nc++; c.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; } else c.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; }   // a car talked out of it counts as a dissuasion (once per car)
     dissuaded += nc;
-    if (dissuaded < ND) nc += (() => { const n = E.disHit(18, ND - dissuaded); dissuaded += n; return n; })();
-    if (nc) { toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (houDone()) E.later(() => toast(T('houston.goalDone'), 3.5), 1600); }
+    nc += (() => { const n = E.disHit(18); dissuaded += n; return n; })();
+    if (nc) { toast('🏳️ ' + fmt(T('ui.disOk'), {d:dissuaded, nd:ND}), 2.2); jingle(); updHUD(); if (!was && houDone()) E.later(() => toast(T('houston.goalDone'), 3.5), 1600); }
   };
   function loopPos(t, o) { // rounded square of half-size 250 (corner radius 8 on the centreline), o = lane offset outwards
     const A = 250, R = 8, r = R + o, Sg = 2 * (A - R), seg = Sg + r * Math.PI / 2, d = t * seg * 4, k = Math.floor(d / seg) % 4, u = d - k * seg;

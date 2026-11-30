@@ -190,7 +190,28 @@ I18N.es = {
    ", como explican los especialistas.",
    ", y eso está bien documentado.",
    ", según informes recientes."
-  ]
+  ],
+  "score": {
+   "title": "PUNTUACIÓN DE LA MISIÓN",
+   "base": "Misión cumplida",
+   "obj": "Objetivo",
+   "extra": "Más allá de la meta",
+   "time": "Tiempo restante",
+   "hearts": "Corazones",
+   "lives": "Vidas",
+   "pw": "Power-ups recogidos",
+   "flawless": "Sin recibir daño",
+   "diff": "Dificultad",
+   "total": "Total de la misión",
+   "tour": "Total de la gira",
+   "best": "Récord en esta ciudad",
+   "newBest": "¡NUEVO RÉCORD!",
+   "tourTitle": "PUNTUACIÓN DE LA GIRA",
+   "otMsg": "¡Meta cumplida! Sigue para ganar puntos extra",
+   "otEnd": "Terminar misión",
+   "otToast": "¡Meta cumplida! Cada objetivo extra vale +100 puntos — termina cuando quieras.",
+   "hint": "Puntos: cada objetivo más allá de la meta (+100), tiempo restante, corazones, vidas y power-ups. Sin daño: +500."
+  }
  },
  "finale": {
   "open": "¡Hola a todos! Qué bueno verlos a cada uno desde su rincón del mundo. Cuéntennos cómo fue su misión.",

@@ -365,8 +365,9 @@
       walkSolid(c, dt); if (c.z < ZS + 5) { c.z = ZN - 6; c.x = c.lane = LANE(); c.dodge = 0; } c.ph += dt; if (Math.random() < dt * 0.02) c.stop = rand(2, 5);
       tmpV.set(c.x, 0, c.z); tmpV.y = Hgt(tmpV.z); r.position.copy(tmpV); r.rotation.y = Math.PI; animChar(c.c, dt, c.sp, c.hop > 0 ? 'cheer' : 'walk'); if (c.hop > 0) c.hop -= dt; }
   };
-  P.counters = () => [['🪧 ' + T('barcelona.counter'), Math.min(hits || 0, NEED), NEED], ['🧳 ' + T('barcelona.counterB'), Math.min(joined || 0, NEED2), NEED2]];
-  P.goal = () => fmt(T('barcelona.goal'), {n:Math.min(hits || 0, NEED), need:NEED, m:Math.min(joined || 0, NEED2), need2:NEED2});
+  P.counters = () => [['🪧 ' + T('barcelona.counter'), hits || 0, NEED], ['🧳 ' + T('barcelona.counterB'), joined || 0, NEED2]];   // no cap: extras score
+  P.overtime = true;   // the goal met, the player may keep going for points
+  P.goal = () => fmt(T('barcelona.goal'), {n:hits || 0, need:NEED, m:joined || 0, need2:NEED2});
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 6, 24, 110); camera.lookAt(0, 6, 0); };
   P.mini = {x0:-50, x1:50, z0:ZS, z1:ZN,
     bg(g, mx, mz, s) { g.fillStyle = '#8a8880'; g.fillRect(mx(-50), mz(ZS), 100 * s, (ZN - ZS) * s); g.fillStyle = '#c8c2b4'; g.fillRect(mx(-7), mz(ZS), 14 * s, (ZN - ZS) * s); g.fillStyle = '#b08a5a'; for (const b of E.boxes) if (b.h > 8) g.fillRect(mx(b.x0), mz(b.z0), (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); },

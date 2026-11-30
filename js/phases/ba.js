@@ -891,7 +891,7 @@
     matchStep(dt);
   };
   P.always = (dt) => { if (match || hudEl) hud(); if (tgtCur && (!match || E.state !== 'play')) tgtCur.visible = false; if (cursor && E.state !== 'play') cursor.visible = false; else if (cursor && match) cursor.visible = true; if (squad && !match && E.state !== 'outro') squad.forEach(e => { if (!e.isHero) { e.c.root.rotation.y = e.h; animChar(e.c, dt, 0, 'idle'); } }); if (crowd) crowd.forEach(p => { if (p.hop > 0) p.hop -= dt; animChar(p.c, dt, 0, p.hop > 0 ? 'cheer' : p.flag ? 'flag' : 'idle'); }); };
-  P.counters = () => match ? [['🤝 ' + T('ba.counter'), Math.min(E.count, P.need), P.need], ['⚽ ' + T('ba.counterB'), goals || 0, NEED2]] : [['🤝 ' + T('ba.counter'), Math.min(E.count, P.need), P.need]];   // the 3-goal objective appears once the team is on the pitch
+  P.counters = () => match ? [['🤝 ' + T('ba.counter'), E.count, P.need], ['⚽ ' + T('ba.counterB'), goals || 0, NEED2]] : [['🤝 ' + T('ba.counter'), E.count, P.need]];   // the 3-goal objective appears once the team is on the pitch
   P.onTimeUp = () => { if (match && goals === them && !match.ot) { match.ot = true; E.timeLeft = 60; whistle('start'); toast('⏱ ' + T('ba.otTime'), 3); sfx(900, 0.4, 'sine', 0.05); return true; }   // level at full time: one minute of extra time
     if (match) whistle('end'); if (match && goals > them) { toast('⏱ ' + goals + ' × ' + them, 2.5); jingle(); E.timeLeft = 0.01; E.complete(); return true; } return false; }; // full time with the lead = victory
   P.goal = () => match ? fmt(T('ba.goalMatch'), {n:goals, need:NEED2}) + ' · ' + goals + ' × ' + them + (goals > them ? ' ✔' : '') : (E.count >= P.need ? T('ba.toClub') : fmt(T('ba.goalStreet'), {n:E.count, need:P.need}));

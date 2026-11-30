@@ -245,7 +245,8 @@
   };
   P.always = () => {};
   P.onLang = () => { if (screenMat && E.state !== 'outro') { screenMat.map = screenTex([T('geneva.screen1'), T('geneva.screen2')]); screenMat.needsUpdate = true; } };
-  P.counters = () => [['🌐 ' + T('geneva.counter'), Math.min(E.count, P.need), P.need]];
+  P.counters = () => [['🌐 ' + T('geneva.counter'), E.count, P.need]];   // no cap: extras score
+  P.overtime = true;
   P.goal = () => fmt(T('geneva.goal'), {n:E.count, need:P.need});
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.1) * 12, 8, 24); camera.lookAt(0, 4, -20); };
   P.mini = {x0:-RX, x1:RX, z0:-RZ, z1:RZ,

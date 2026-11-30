@@ -92,7 +92,7 @@ function begin(i) { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.re
 function startPhase(i) {
   E.run++; closeOvl(); closeDialog(true);
   E.phaseIdx = i; const P = E.phase = PHASES[i];
-  E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = P.time || 300; E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
+  E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = P.time || 300; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
   E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
   newScene(P.sky); VX.live.length = 0;
   P.build(); flushBake(); // any prop still queued for baking
@@ -143,7 +143,7 @@ function showIntroCard(P) {
       <h2>${esc(T(P.id + '.city'))}</h2><div class="dt">${esc(T(P.id + '.date'))}</div>
       <div class="hn">${esc(T('ui.hero'))}: <b>${esc(T(P.id + '.hero'))}</b> — ${esc(T(P.id + '.heroDesc'))}</div>
       <ul>${T(P.id + '.intro').map(s => '<li>' + esc(s) + '</li>').join('')}</ul>
-      <div class="ctl">⏱ 5:00 · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×3 · ⏸ Enter / Start</div><div class="ctls">${controlsLine(P)}</div>
+      <div class="ctl">⏱ ${Math.floor((P.time || 300) / 60)}:${String((P.time || 300) % 60).padStart(2, '0')} · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×${E.lives} · ⏸ Enter / Start</div><div class="ctl">🏆 ${esc(T('ui.score.hint'))}${SCORE.best(P.id) ? ' · ' + esc(T('ui.score.best')) + ': <b>' + SCORE.num(SCORE.best(P.id)) + '</b>' : ''}</div><div class="ctls">${controlsLine(P)}</div>
     </div></div></div>
     <div class="ft"><button class="btn" id="goBtn">${esc(T('ui.play'))}</button></div></div>`);
   $('goBtn').onclick = () => { closeOvl(); if (P.openUpdate) return startOpening(P); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); };
@@ -164,8 +164,20 @@ function endOpening(P) {
   $('hud').classList.remove('hidden'); $('goal').classList.remove('hidden'); $('timer').classList.remove('hidden'); $('mini').classList.toggle('hidden', !P.mini);
   E.cam.snap = true; E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle();
 }
-E.complete = () => {
+// overtime: in the phases that end the moment the goal is met, the player may keep going (22/20, 23/20...) and end it with the button, X, the pause menu or when the clock runs out
+function otBar(on) {
+  let b = $('otBar'); if (!b) { if (!on) return; b = document.createElement('div'); b.id = 'otBar'; document.body.appendChild(b); }
+  if (on) { b.innerHTML = `<span>🏆 ${esc(T('ui.score.otMsg'))}</span><button class="btn" id="otEnd" style="padding:6px 12px;font-size:13px">🏁 ${esc(T('ui.score.otEnd'))}${isTouch ? '' : ' [X]'}</button>`; $('otEnd').onclick = () => E.endMission(); }
+  b.style.display = on ? 'flex' : 'none';
+}
+E.endMission = () => { if (E.state === 'play' && E.ot) E.complete(true); };
+E.goalMet = () => { const P = E.phase; return P.goalMet ? !!P.goalMet() : false; };
+E.complete = (force) => {
   if (E.state !== 'play') return;
+  if (!force && E.ot) return;   // goal already met: the player decides when to stop
+  if (!force && E.phase.overtime && E.timeLeft > 15) { E.ot = true; otBar(true); toast('🏆 ' + T('ui.score.otToast'), 3.5); jingle(); updHUD(); return; }
+  otBar(false);
+  try { E.lastScore = SCORE.calc(); E.lastRec = SCORE.record(E.phaseIdx, E.lastScore); } catch (err) { console.error(err); E.lastScore = null; }
   { let L = E.lives, msg = ''; if (E.hits === 0) { L++; msg = T('ui.pw.flawless'); } if ((E.phaseIdx + 1) % 3 === 0) { L++; msg = msg || T('ui.pw.third'); } E.carryLives = clamp(L, 3, 5); if (msg && E.carryLives > E.lives) E.later(() => toast('💚 ' + msg, 3.2), 1500); }
   E.state = 'outro'; E.outroT = 0; E.prompt.style.display = 'none';
   $('detBox').classList.add('hidden'); $('timer').classList.add('hidden'); $('goal').classList.add('hidden'); $('mini').classList.add('hidden'); $('touch').classList.add('hidden'); $('cross').classList.add('hidden');
@@ -183,7 +195,7 @@ function afterNews() {
   unlocked.add(i + 1);
   const pw = PW_OF[i + 1];
   ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>WORLD NEWS</span></div>
-    <div class="bd"><p>${esc(T('ui.saveText'))}</p><div class="savebox">${esc(T('ui.nextPw'))}<br><b>${pw}</b></div><div class="pwmsg" id="svMsg"></div></div>
+    <div class="bd">${E.lastScore ? SCORE.panel(E.lastScore, E.lastRec) : ''}<p>${esc(T('ui.saveText'))}</p><div class="savebox">${esc(T('ui.nextPw'))}<br><b>${pw}</b></div><div class="pwmsg" id="svMsg"></div></div>
     <div class="ft"><button class="btn alt" id="svNo">${esc(T('ui.noSaveBtn'))}</button><button class="btn" id="svYes">${esc(T('ui.saveBtn'))}</button></div></div>`);
   const go = () => callNext(i);
   $('svYes').onclick = () => { $('svYes').disabled = $('svNo').disabled = true; const ok = writeSave(i + 1); $('svMsg').style.color = ok ? '#00a651' : '#d6001c'; $('svMsg').textContent = ok ? T('ui.saved') : T('ui.saveFail'); jingle(); setTimeout(go, 900); };
@@ -202,13 +214,15 @@ function showFinal() {
   ovl(`<div class="card news"><div class="hd"><span>WORLD NEWS</span><span>THE END OF THE WORLD TOUR</span></div><div class="bd"><div class="tv">
     <div class="por">${heroes}</div><div class="kick">${esc(T('ui.finalKicker'))}</div>
     <div class="big"><h2>${esc(T('ui.finalTitle'))}</h2><p>${esc(T('ui.finalLine'))}</p></div></div>
-    <p style="margin-top:12px;font-weight:600">${esc(T('ui.thanks'))}</p><div class="fic">${esc(T('ui.fiction'))}</div></div>
+    ${SCORE.tourTable()}<p style="margin-top:12px;font-weight:600">${esc(T('ui.thanks'))}</p><div class="fic">${esc(T('ui.fiction'))}</div></div>
     <div class="ft"><button class="btn alt" id="fMenu">${esc(T('ui.menu'))}</button><button class="btn" id="fAgain">${esc(T('ui.replay'))}</button></div></div>`);
   $('fMenu').onclick = () => location.reload();
   $('fAgain').onclick = () => startPhase(0);
 }
 E.gameOver = (reason) => {
   if (E.state === 'over') return;
+  if (E.state === 'play' && (E.ot || E.goalMet())) { E.complete(true); return; }   // the goal was already met: the mission is won, the losses only cost points
+  otBar(false);
   E.state = 'over'; closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
   sfx(300, 0.6, 'sawtooth', 0.06, 80);
   ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>WORLD NEWS</span></div>
@@ -232,7 +246,7 @@ function update(dt) {
     E.grace = 99; P.titleCam(dt, E.time); updEnemies(dt); updVoters(dt); if (E.player.c) animChar(E.player.c, dt, 0, 'idle');
   } else if (E.state === 'play') {
     E.timeLeft -= dt; updTimerHUD();
-    if (E.timeLeft <= 0) { if (!(P.onTimeUp && P.onTimeUp())) E.gameOver('time'); return; } // a phase may turn time-up into a win (a match won on the clock)
+    if (E.timeLeft <= 0) { E.timeLeft = 0; if (E.ot || E.goalMet()) { E.complete(true); return; } if (!(P.onTimeUp && P.onTimeUp())) E.gameOver('time'); return; } // goal met and the clock runs out: the mission is still won (no time bonus) // a phase may turn time-up into a win (a match won on the clock)
     updPlayer(dt); if (E.state !== 'play') return;
     updEnemies(dt); if (E.state !== 'play') return;
     updVoters(dt);
@@ -314,4 +328,4 @@ function loop() {
 })();
 E.restart = () => { E.quickStart = true; startPhase(E.phaseIdx); };   // restart from the pause menu: straight back into play, no intro card and no opening cutscene
 $('optBtn').onclick = () => E.showOptions(() => { closeOvl(); E.state = 'title'; renderTitle(); });
-window.EOWT = {E, startPhase, PHASES, setLang, unlocked, renderTitle};
+window.EOWT = {E, startPhase, PHASES, setLang, unlocked, renderTitle, afterNews, showFinal};

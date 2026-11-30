@@ -838,7 +838,8 @@
   };
   P._dbg = () => ({factories, piles, drone, gates, homes});
   P._air = (v) => { aqi = v; applyAir(0, true); };
-  P.counters = () => [['🏭 ' + T('china.counterA'), Math.min(fixed || 0, NEED2), NEED2], ['♻️ ' + T('china.counterC'), Math.min(photos || 0, NEED3), NEED3], ['☀️ ' + T('china.counterD'), Math.min(solar || 0, NEED4), NEED4], ['🤝 ' + T('china.counterB'), Math.min(E.count, P.need), P.need]];
+  P.counters = () => [['🏭 ' + T('china.counterA'), fixed || 0, NEED2], ['♻️ ' + T('china.counterC'), photos || 0, NEED3], ['☀️ ' + T('china.counterD'), solar || 0, NEED4], ['🤝 ' + T('china.counterB'), E.count, P.need]];   // no cap: extras score
+  P.overtime = true;
   P.goal = () => fmt(T('china.goal'), {n:fixed || 0, need:NEED2, p:photos || 0, need3:NEED3, s:solar || 0, need4:NEED4, m:E.count, need2:P.need});
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 50, 25, Math.cos(t * 0.06) * 50); camera.lookAt(0, 3, 0); };
   P.mini = {x0:X0, x1:X1, z0:Z0, z1:Z1,

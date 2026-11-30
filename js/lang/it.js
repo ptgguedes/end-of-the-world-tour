@@ -190,7 +190,28 @@ I18N.it = {
    ", come spiegano gli esperti.",
    ", ed è ben documentato.",
    ", secondo rapporti recenti."
-  ]
+  ],
+  "score": {
+   "title": "PUNTEGGIO DELLA MISSIONE",
+   "base": "Missione compiuta",
+   "obj": "Obiettivo",
+   "extra": "Oltre l’obiettivo",
+   "time": "Tempo rimasto",
+   "hearts": "Cuori",
+   "lives": "Vite",
+   "pw": "Power-up raccolti",
+   "flawless": "Nessun danno subito",
+   "diff": "Difficoltà",
+   "total": "Totale della missione",
+   "tour": "Totale del tour",
+   "best": "Record in questa città",
+   "newBest": "NUOVO RECORD!",
+   "tourTitle": "PUNTEGGIO DEL TOUR",
+   "otMsg": "Obiettivo raggiunto! Continua per punti extra",
+   "otEnd": "Termina missione",
+   "otToast": "Obiettivo raggiunto! Ogni obiettivo in più vale +100 punti — termina quando vuoi.",
+   "hint": "Punti: ogni obiettivo oltre la meta (+100), tempo rimasto, cuori, vite e power-up. Nessun danno: +500."
+  }
  },
  "finale": {
   "open": "Ciao a tutti! Che bello vedervi, ognuno dal proprio angolo di mondo. Raccontateci com'è andata la vostra missione.",

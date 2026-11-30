@@ -190,7 +190,28 @@ I18N.pt = {
    ", como explicam os especialistas.",
    ", e isso está bem documentado.",
    ", segundo relatórios recentes."
-  ]
+  ],
+  "score": {
+   "title": "PONTUAÇÃO DA MISSÃO",
+   "base": "Missão cumprida",
+   "obj": "Objetivo",
+   "extra": "Além da meta",
+   "time": "Tempo restante",
+   "hearts": "Corações",
+   "lives": "Vidas",
+   "pw": "Power-ups coletados",
+   "flawless": "Sem levar dano",
+   "diff": "Dificuldade",
+   "total": "Total da missão",
+   "tour": "Total da turnê",
+   "best": "Recorde nesta cidade",
+   "newBest": "NOVO RECORDE!",
+   "tourTitle": "PONTUAÇÃO DA TURNÊ",
+   "otMsg": "Meta cumprida! Continue para ganhar pontos extras",
+   "otEnd": "Encerrar missão",
+   "otToast": "Meta cumprida! Cada objetivo extra vale +100 pontos — encerre quando quiser.",
+   "hint": "Pontos: cada objetivo além da meta (+100), tempo restante, corações, vidas e power-ups. Sem levar dano: +500."
+  }
  },
  "finale": {
   "open": "Olá, pessoal! Que bom ver cada um de vocês daí, do seu canto do mundo. Contem como foi a missão de cada um.",

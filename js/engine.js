@@ -422,6 +422,7 @@ addEventListener('keydown', e => {
     if (e.code === 'KeyT') action('phone');
     if (e.code === 'Space') action('jump');
     if (e.code === 'KeyR') action('fire');
+    if (e.code === 'KeyX' && E.ot && E.endMission) E.endMission();   // overtime: end the mission now
     if (e.code === 'Enter' || e.code === 'NumpadEnter') { E.pause(); e.preventDefault(); }
   } else if (E.state === 'pause') {
     if (e.code === 'Enter' || e.code === 'Escape') { E.resume(); e.preventDefault(); }
@@ -1218,7 +1219,7 @@ E.addPower = (kind, x, z, y) => {
   sp.position.set(x, gy + 1.25, z); scene.add(sp); scene.add(ring); const o = {kind, x, z, y:gy, sp, ring, t:Math.random() * 6}; E.powers.push(o); return o;
 };
 function scatterPowers() { // tokens go to reachable spots away from the start, preferably tucked beside walls and corners
-  E.powers = []; E.fx = {}; PWTX = {}; E.msDone = false;
+  E.powers = []; E.fx = {}; PWTX = {}; E.msDone = false; E.pwTaken = 0;
   const P = E.phase, B = E.bounds || (P.mini ? [P.mini.x0 + 3, P.mini.x1 - 3, P.mini.z0 + 3, P.mini.z1 - 3] : null); if (!B || P.noPowers) return;
   const cs = 2, R = P.keepVehicle ? 2.1 : 0.7, nx = Math.floor((B[1] - B[0]) / cs) + 1, nz = Math.floor((B[3] - B[2]) / cs) + 1; if (nx * nz > 60000) return;
   const gy = (x, z) => (P.groundAt ? P.groundAt(x, z) : 0), free = new Int8Array(nx * nz), X = i => B[0] + (i % nx) * cs, Z = i => B[2] + (i / nx | 0) * cs;
@@ -1237,7 +1238,7 @@ function scatterPowers() { // tokens go to reachable spots away from the start, 
   if (ths) for (const [x, z] of ths) E.addPower(th, x, z, gy(x, z));
 }
 E.takePower = (o, i) => { // pick a token up (safe against any effect failing, so the token always disappears)
-  const k = E.powers.indexOf(o); if (k < 0) return; E.powers.splice(k, 1); scene.remove(o.sp); scene.remove(o.ring);
+  const k = E.powers.indexOf(o); if (k < 0) return; E.powers.splice(k, 1); E.pwTaken = (E.pwTaken || 0) + 1; scene.remove(o.sp); scene.remove(o.ring);
   try { burst(E.confetti, o.x, o.y + 1.3, o.z, 40, 4, CC.slice(0, 3)); } catch (err) { console.error(err); }
   try { E.givePower(o.kind); } catch (err) { console.error(err); } };
 function updPowers(dt) {
@@ -1357,7 +1358,7 @@ function updHUD() {
   $('hearts').textContent = '❤️'.repeat(Math.max(0, E.hearts)) + '🖤'.repeat(Math.max(0, 3 - E.hearts)); if (E.fxEl && E.state !== 'play' && E.fxEl._h) { E.fxEl._h = ''; E.fxEl.innerHTML = ''; }
   $('lives').textContent = T('ui.lives') + ' ×' + Math.max(0, E.lives);
   $('phaseTxt').textContent = fmt(T('ui.phase'), {n:E.phaseIdx + 1}) + ' · ' + T(E.phase.id + '.city') + ' · ' + T(E.phase.id + '.date') + ' · ' + T('ui.' + E.diff);
-  $('counters').innerHTML = E.phase.counters().map(([l, v, m]) => `<div class="count">${esc(l)}<b>${v}/${m}</b></div>`).join('');
+  { const sk = E.phase.scoreSkip || []; $('counters').innerHTML = E.phase.counters().map(([l, v, m], i) => `<div class="count${v > m && !sk.includes(i) ? ' over' : ''}">${esc(l)}<b>${v}/${m}${v > m && !sk.includes(i) ? ' ★' : ''}</b></div>`).join(''); }   // beyond the goal: gold, every extra is worth points
   { const tr = document.querySelector('.tr'), mi = $('mini'); if (tr && mi && mi.parentNode === tr.parentNode) mi.style.top = Math.max(118, tr.offsetTop + tr.offsetHeight + 8) + 'px'; }   // the minimap always sits below the objectives, however many there are
   $('goal').textContent = E.phase.goal();
 }
@@ -1499,8 +1500,9 @@ E.pause = () => {
 };
 function showPauseMenu() {
   ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>WORLD NEWS</span></div>
-    <div class="bd pausebd"><button class="btn wide" id="pRes">${esc(T('ui.resume'))}</button><button class="btn alt wide" id="pRestart">${esc(T('ui.restart'))}</button><button class="btn alt wide" id="pCmd">${esc(T('ui.commands'))}</button><button class="btn alt wide" id="pOpt">⚙ ${esc(T('ui.options'))}</button><button class="btn alt wide" id="pMenu">${esc(T('ui.mainMenu'))}</button></div></div>`);
+    <div class="bd pausebd"><button class="btn wide" id="pRes">${esc(T('ui.resume'))}</button>${E.ot ? `<button class="btn alt wide" id="pEnd">🏁 ${esc(T('ui.score.otEnd'))}</button>` : ''}<button class="btn alt wide" id="pRestart">${esc(T('ui.restart'))}</button><button class="btn alt wide" id="pCmd">${esc(T('ui.commands'))}</button><button class="btn alt wide" id="pOpt">⚙ ${esc(T('ui.options'))}</button><button class="btn alt wide" id="pMenu">${esc(T('ui.mainMenu'))}</button></div></div>`);
   $('pRes').onclick = () => E.resume();
+  if ($('pEnd')) $('pEnd').onclick = () => { E.resume(); E.endMission && E.endMission(); };
   $('pOpt').onclick = () => E.showOptions(showPauseMenu);
   $('pRestart').onclick = () => {
     ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.restart'))}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(T('ui.confirmRestart'))}</p></div>

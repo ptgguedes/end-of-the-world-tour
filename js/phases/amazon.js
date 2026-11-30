@@ -645,7 +645,8 @@
     rain.lines.geometry.attributes.position.needsUpdate = true;
     rain.rings.forEach(r => { r.t += dt * 1.8; if (r.t > 1) { r.t = 0; r.m.position.set(gx + rand(-14, 14), 0.06, gz + rand(-14, 14)); } r.m.scale.setScalar(0.2 + r.t * 0.9); r.m.material.opacity = (1 - r.t) * 0.55 * rain.k; });
   }
-  P.counters = () => [['🔥 ' + T('amazon.counterA'), Math.min(put || 0, NEED2), NEED2], ['🏡 ' + T('amazon.counterB'), Math.min(E.count, P.need), P.need], ['📢 ' + T('amazon.counterC'), Math.min(dis || 0, NEED3), NEED3]];
+  P.counters = () => [['🔥 ' + T('amazon.counterA'), put || 0, NEED2], ['🏡 ' + T('amazon.counterB'), E.count, P.need], ['📢 ' + T('amazon.counterC'), dis || 0, NEED3]];   // no cap: extras score
+  P.goalMet = () => done;
   P.goal = () => done ? T('amazon.goVillage') : fmt(T('amazon.goal'), {n:put || 0, need:NEED2, m:E.count, need2:P.need}) + ' · ' + T('amazon.counterC') + ': ' + (dis || 0) + '/' + NEED3;
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 60, 30, Math.cos(t * 0.06) * 60); camera.lookAt(0, 6, 0); };
   P.mini = {x0:X0, x1:X1, z0:Z0, z1:Z1,
