@@ -454,7 +454,7 @@
   // ---------------- the match: five-a-side, broadcast side camera, controls in the style of the classic football sims
   // pass (Space / A): ground pass towards the stick · shoot (E, R or click / X, RT): hold for power, stick picks the corner · through ball (F / Y) · lob or slide tackle (C / B) · switch player (Q / LB) · sprint (Shift / RB)
   function startMatch() {
-    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('cancha', 0.8); updHUD(); toast(T('ba.kickoff'), 2.5); sfx(2900, 0.5, 'sine', 0.06);
+    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('cancha', 0.8); updHUD(); toast(T('ba.kickoff'), 2.5); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
     E.player.crouch = false; ctl = H; cursor.visible = true; camX = FC.x; resetBall();
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.converted = true; e.el.style.display = 'none'; });
   }
@@ -486,7 +486,8 @@
   }
   function goalIn(us) { // the ball has crossed the line: it carries on into the net, the stand reacts
     match.goal = {us, t:0, gx:us ? FC.x + FW : FC.x - FW, s:us ? 1 : -1}; owner = null; charge = null;
-    if (us) { crowdSound('goal'); crowd.forEach(p => p.hop = 3); burst(E.confetti, FC.x + FW, 3, FC.z, 140, 7, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]); fireworks(); fireworks(); }
+    S('ball_net', {pos:ball.pos, ref:16});
+    if (us) { if (!S('stadium_goal', {duck:0.45, delay:0.1})) crowdSound('goal'); crowd.forEach(p => p.hop = 3); burst(E.confetti, FC.x + FW, 3, FC.z, 140, 7, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]); fireworks(); fireworks(); }
     else { roar(1.6, 0.45); sfx(180, 0.6, 'sawtooth', 0.03, 90); }
   }
   function netStep(G, dt) { // inside the goal: the back net and the sloping roof net catch the ball and kill its speed, the side nets keep it in
@@ -520,6 +521,7 @@
     for (let i = 0; i < 6; i++) setTimeout(() => { const f = rand(320, 520); sfx(f, 0.55, 'sawtooth', 0.012, f * rand(0.9, 1.25)); }, 150 + i * rand(300, 700));   // voices
   }
   function whistle(kind) { // the referee's pea whistle: a piercing tone (two close frequencies, so it beats) with a fast trill. 'end' = two short blasts and one long one
+    if (S(kind === 'end' ? 'ref_whistle_end' : 'ref_whistle', {must:true})) return;
     const ctx = M.ctx; if (!ctx || M.muted || !M.fxOn) return; const blasts = kind === 'end' ? [[0, 0.32], [0.5, 0.32], [1.0, 0.95]] : [[0, 0.75]];
     blasts.forEach(([d, len]) => { const t = ctx.currentTime + 0.02 + d, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), vb = ctx.createGain(), g = ctx.createGain(), env = ctx.createGain();
       o1.type = 'sine'; o2.type = 'sine'; o1.frequency.value = 2860; o2.frequency.value = 3090; lfo.frequency.value = 27; lg.gain.value = 0.5; g.gain.value = 0.5; vb.gain.value = 90; lfo.connect(lg).connect(g.gain); lfo.connect(vb); vb.connect(o1.frequency); vb.connect(o2.frequency);
@@ -535,7 +537,7 @@
   function spinBall(vx, vz, dt) { const sp = Math.hypot(vx, vz); if (sp > 0.05) { _ax.set(vz, 0, -vx).normalize(); ball.m.rotateOnWorldAxis(_ax, sp * dt / BALL_R); } }   // rolls about the axis perpendicular to its travel
   function kickBall(e, dx, dz, sp, lift, now) { // the player plants, turns and strikes: the ball leaves at the moment of contact (about 40% into the swing), not when the button is pressed
     const l = Math.hypot(dx, dz) || 1, big = sp > 13 || lift > 3, d = big ? 0.45 : 0.38; owner = null; e.noTouch = 0.45 + (now ? 0 : d * 0.4); e.holdT = 0; e.act = {m:big ? 'kick' : 'pass', t:0, d};
-    ball.kb = e; ball.shot = (ball.shot || 0) + 1; sfx(sp > 12 ? 150 : 210, 0.08, 'triangle', 0.07);
+    ball.kb = e; ball.shot = (ball.shot || 0) + 1; S('ball_kick', {pos:ball.pos, ref:16, vol:sp > 12 ? 1 : 0.7}) || sfx(sp > 12 ? 150 : 210, 0.08, 'triangle', 0.07);
     if (now) { ball.vel.set(dx / l * sp, lift, dz / l * sp); e.h = Math.atan2(dx, dz); return; }
     ball.vel.set(0, 0, 0); e.pend = {t:d * 0.4, vx:dx / l * sp, vy:lift, vz:dz / l * sp, h:Math.atan2(dx, dz)}; ball.hold = e;
   }
@@ -715,7 +717,7 @@
     const tx = t.pos.x + t.vel.x * 0.4, tz = t.pos.z + t.vel.z * 0.4, d = Math.hypot(tx - g.pos.x, tz - g.pos.z), y0 = ball.pos.y;
     const sp = G.mode === 'throw' ? clamp(d * 0.75 + 5, 8, 14) : G.mode === 'kick' ? clamp(d * 0.9 + 6, 11, 19) : clamp(d * 1.2 + 4, 6, 13), tt = d / sp;
     const vy = G.mode === 'throw' ? clamp((0.4 - y0 + 7 * tt * tt) / tt, 0.5, 7) : G.mode === 'kick' ? clamp((0.3 - y0 + 7 * tt * tt) / tt, 2, 9) : 0.2;
-    const act = g.act; kickBall(g, tx - g.pos.x, tz - g.pos.z, sp, vy, true); g.act = act; ball.kb = g; k.give = null; k.s = 'guard'; k.t = 0; g.noTouch = 0.6; t.runT = 0; ev('pass' + g.team); sfx(G.mode === 'throw' ? 260 : 190, 0.08, 'triangle', 0.05);
+    const act = g.act; kickBall(g, tx - g.pos.x, tz - g.pos.z, sp, vy, true); g.act = act; ball.kb = g; k.give = null; k.s = 'guard'; k.t = 0; g.noTouch = 0.6; t.runT = 0; ev('pass' + g.team); (G.mode !== 'throw' && S('ball_kick', {pos:ball.pos, ref:16, vol:0.6})) || sfx(G.mode === 'throw' ? 260 : 190, 0.08, 'triangle', 0.05);
     if (g.team === 0) ctl = t;
   }
   function gkMove(g, tx, tz, sp, dt) { // smooth lateral shuffling: speed-limited, eased, no stop-and-go; the body stays square to the pitch
@@ -853,7 +855,7 @@
     if (!owner && ball.hold) { ball.vel.set(0, 0, 0); ball.pos.y = 0.22; }
     else if (!owner) { // ball physics
       ball.vel.y -= 14 * dt; ball.pos.addScaledVector(ball.vel, dt);
-      if (ball.pos.y < 0.22) { ball.pos.y = 0.22; if (ball.vel.y < -1.5) ball.vel.y *= -0.45; else ball.vel.y = 0; ball.vel.x *= 1 - dt * 0.9; ball.vel.z *= 1 - dt * 0.9; }
+      if (ball.pos.y < 0.22) { ball.pos.y = 0.22; if (ball.vel.y < -1.5) { S('ball_bounce', {pos:ball.pos, ref:14, vol:Math.min(1, -ball.vel.y / 7), gap:0.12}); ball.vel.y *= -0.45; } else ball.vel.y = 0; ball.vel.x *= 1 - dt * 0.9; ball.vel.z *= 1 - dt * 0.9; }
     }
     const inGoalMouth = Math.abs(ball.pos.z - FC.z) < GH - 0.12 && ball.pos.y < 1.9;
     // posts and crossbar: the ball rings off the woodwork

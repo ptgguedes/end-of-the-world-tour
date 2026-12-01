@@ -91,7 +91,7 @@ tickClock(); setInterval(tickClock, 15000);
 function begin(i) { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇'; startPhase(i); }
 function startPhase(i) {
   E.run++; closeOvl(); closeDialog(true);
-  E.phaseIdx = i; const P = E.phase = PHASES[i];
+  E.phaseIdx = i; const P = E.phase = PHASES[i]; SFX.phaseStart(P.id);
   E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = P.time || 300; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
   E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
   newScene(P.sky); VX.live.length = 0;
@@ -135,7 +135,7 @@ function showIntro(P) {   // maps with P.cine: a TV-news intro first (skippable)
   showIntroCard(P);
 }
 function showIntroCard(P) {
-  if (E.quickStart) { E.quickStart = false; closeOvl(); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); return; }
+  if (E.quickStart) { E.quickStart = false; closeOvl(); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh'); return; }
   E.state = 'intro';
   const img = portrait(P.id, P.hero);
   ovl(`<div class="card"><div class="hd"><span>${esc(fmt(T('ui.phase'), {n:E.phaseIdx + 1}))} · ${esc(T('ui.mission'))} · ${esc(T('ui.' + E.diff))}</span><span>WORLD NEWS</span></div>
@@ -146,7 +146,7 @@ function showIntroCard(P) {
       <div class="ctl">⏱ ${Math.floor((P.time || 300) / 60)}:${String((P.time || 300) % 60).padStart(2, '0')} · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×${E.lives} · ⏸ Enter / Start</div><div class="ctl">🏆 ${esc(T('ui.score.hint'))}${SCORE.best(P.id) ? ' · ' + esc(T('ui.score.best')) + ': <b>' + SCORE.num(SCORE.best(P.id)) + '</b>' : ''}</div><div class="ctls">${controlsLine(P)}</div>
     </div></div></div>
     <div class="ft"><button class="btn" id="goBtn">${esc(T('ui.play'))}</button></div></div>`);
-  $('goBtn').onclick = () => { closeOvl(); if (P.openUpdate) return startOpening(P); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle(); };
+  $('goBtn').onclick = () => { closeOvl(); if (P.openUpdate) return startOpening(P); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh'); };
 }
 // opening cutscene of a phase (P.openStart / P.openUpdate / P.openEnd, P.openDur s): HUD hidden, any key, click or tap skips it
 function startOpening(P) {
@@ -162,7 +162,7 @@ function endOpening(P) {
   if (E.state !== 'opening') return; ['keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, E._skipCine, true));
   $('skipCine').style.display = 'none'; P.openEnd && P.openEnd();
   $('hud').classList.remove('hidden'); $('goal').classList.remove('hidden'); $('timer').classList.remove('hidden'); $('mini').classList.toggle('hidden', !P.mini);
-  E.cam.snap = true; E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle();
+  E.cam.snap = true; E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh');
 }
 // overtime: in the phases that end the moment the goal is met, the player may keep going (22/20, 23/20...) and end it with the button, X, the pause menu or when the clock runs out
 function otBar(on) {
@@ -175,11 +175,11 @@ E.goalMet = () => { const P = E.phase; return P.goalMet ? !!P.goalMet() : false;
 E.complete = (force) => {
   if (E.state !== 'play') return;
   if (!force && E.ot) return;   // goal already met: the player decides when to stop
-  if (!force && E.phase.overtime && E.timeLeft > 15) { E.ot = true; otBar(true); toast('🏆 ' + T('ui.score.otToast'), 3.5); jingle(); updHUD(); return; }
+  if (!force && E.phase.overtime && E.timeLeft > 15) { E.ot = true; otBar(true); toast('🏆 ' + T('ui.score.otToast'), 3.5); jingle('ui_goal_met'); updHUD(); return; }
   otBar(false);
   try { E.lastScore = SCORE.calc(); E.lastRec = SCORE.record(E.phaseIdx, E.lastScore); } catch (err) { console.error(err); E.lastScore = null; }
-  { let L = E.lives, msg = ''; if (E.hits === 0) { L++; msg = T('ui.pw.flawless'); } if ((E.phaseIdx + 1) % 3 === 0) { L++; msg = msg || T('ui.pw.third'); } E.carryLives = clamp(L, 3, 5); if (msg && E.carryLives > E.lives) E.later(() => toast('💚 ' + msg, 3.2), 1500); }
-  E.state = 'outro'; E.outroT = 0; E.prompt.style.display = 'none';
+  { let L = E.lives, msg = ''; if (E.hits === 0) { L++; msg = T('ui.pw.flawless'); } if ((E.phaseIdx + 1) % 3 === 0) { L++; msg = msg || T('ui.pw.third'); } E.carryLives = clamp(L, 3, 5); if (msg && E.carryLives > E.lives) E.later(() => { toast('💚 ' + msg, 3.2); S('ui_life_up'); }, 1500); }
+  E.state = 'outro'; E.outroT = 0; E.prompt.style.display = 'none'; S('ui_mission_complete', {duck:0.6, must:true}); S('crowd_cheer', {delay:0.7});
   $('detBox').classList.add('hidden'); $('timer').classList.add('hidden'); $('goal').classList.add('hidden'); $('mini').classList.add('hidden'); $('touch').classList.add('hidden'); $('cross').classList.add('hidden');
   E.voters.forEach(v => v.el.style.display = 'none');
   if (E.player.vehicle && !E.phase.keepVehicle) { E.player.vehicle = null; E.player.c.root.visible = true; }
@@ -197,6 +197,7 @@ function afterNews() {
   ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>WORLD NEWS</span></div>
     <div class="bd">${E.lastScore ? SCORE.panel(E.lastScore, E.lastRec) : ''}<p>${esc(T('ui.saveText'))}</p><div class="savebox">${esc(T('ui.nextPw'))}<br><b>${pw}</b></div><div class="pwmsg" id="svMsg"></div></div>
     <div class="ft"><button class="btn alt" id="svNo">${esc(T('ui.noSaveBtn'))}</button><button class="btn" id="svYes">${esc(T('ui.saveBtn'))}</button></div></div>`);
+  if (E.lastScore) { for (let k = 0; k < E.lastScore.stars; k++) S('ui_star', {delay:0.35 + k * 0.32}); if (E.lastRec && E.lastRec.isBest) S('ui_new_record', {delay:0.5 + E.lastScore.stars * 0.32}); }   // the score card's stars ring in one by one
   const go = () => callNext(i);
   $('svYes').onclick = () => { $('svYes').disabled = $('svNo').disabled = true; const ok = writeSave(i + 1); $('svMsg').style.color = ok ? '#00a651' : '#d6001c'; $('svMsg').textContent = ok ? T('ui.saved') : T('ui.saveFail'); jingle(); setTimeout(go, 900); };
   $('svNo').onclick = () => { $('svYes').disabled = $('svNo').disabled = true; go(); };
@@ -216,6 +217,7 @@ function showFinal() {
     <div class="big"><h2>${esc(T('ui.finalTitle'))}</h2><p>${esc(T('ui.finalLine'))}</p></div></div>
     ${SCORE.tourTable()}<p style="margin-top:12px;font-weight:600">${esc(T('ui.thanks'))}</p><div class="fic">${esc(T('ui.fiction'))}</div></div>
     <div class="ft"><button class="btn alt" id="fMenu">${esc(T('ui.menu'))}</button><button class="btn" id="fAgain">${esc(T('ui.replay'))}</button></div></div>`);
+  S('cine_finale_applause', {duck:0.3});
   $('fMenu').onclick = () => location.reload();
   $('fAgain').onclick = () => startPhase(0);
 }
@@ -224,7 +226,7 @@ E.gameOver = (reason) => {
   if (E.state === 'play' && (E.ot || E.goalMet())) { E.complete(true); return; }   // the goal was already met: the mission is won, the losses only cost points
   otBar(false);
   E.state = 'over'; closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
-  sfx(300, 0.6, 'sawtooth', 0.06, 80);
+  S('ui_game_over', {duck:0.7, must:true}) || sfx(300, 0.6, 'sawtooth', 0.06, 80);
   ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><h2 class="osw" style="font-size:30px">${esc(T('ui.overTitle'))}</h2><p style="margin-top:6px">${esc(T(reason === 'time' ? 'ui.overTime' : 'ui.overLives'))}</p></div>
     <div class="ft"><button class="btn alt" id="oMenu">${esc(T('ui.menu'))}</button><button class="btn" id="oRetry">${esc(T('ui.retry'))}</button></div></div>`);
@@ -237,6 +239,7 @@ const clock = new THREE.Clock();
 function update(dt) {
   const P = E.phase; E.time += dt;
   pollGamepad(dt);
+  SFX.update(dt);
   if (E.state === 'pause') { engineSound(null, 0); return; }
   if (P && P.always) P.always(dt);
   updPools(dt); updMegaFx(dt); updVehFx(dt); updPowers(dt);

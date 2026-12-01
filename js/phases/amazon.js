@@ -509,7 +509,8 @@
         const step = Math.min(need, (lon < 4.8 ? 8 : 3.4) * dt * k); o.pos.x += fz * side * step; o.pos.z -= fx * side * step;   // walk off the road, sideways from the truck
         o.c.root.rotation.y = Math.atan2(fz * side, -fx * side); o.dodgeT = 0.6; if (o.speed !== undefined && lon > 4.8) o.speed = Math.max(o.speed || 0, 2.2);
         if (lon > 3 && lon < 3 + ahead * 0.6 && Math.abs(lat) < 1.6) block = 1; } }
-    if (block && t.spd > 2) { t.spd = Math.max(2, t.spd - 10 * dt); if (!t.hornT || E.time - t.hornT > 2.5) { t.hornT = E.time; sfx(330, 0.35, 'square', 0.03); setTimeout(() => sfx(392, 0.3, 'square', 0.03), 120); } }
+    { const pq = E.player.pos; if (t.spd > 4 && Math.hypot(tp.x - pq.x, tp.z - pq.z) < 24 && (!t.passT || E.time - t.passT > 9)) { t.passT = E.time; S('veh_truck_pass', {pos:tp, ref:12, max:60}); } }   // a log truck roaring past
+    if (block && t.spd > 2) { t.spd = Math.max(2, t.spd - 10 * dt); if (!t.hornT || E.time - t.hornT > 2.5) { t.hornT = E.time; if (!S('veh_bus_horn', {pos:tp, ref:14, dur:1.2})) { sfx(330, 0.35, 'square', 0.03); setTimeout(() => sfx(392, 0.3, 'square', 0.03), 120); } } }
   }
   function makeSpray() {
     const N = 700, pos = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N), tint = new Float32Array(N * 3), rot = new Float32Array(N);
@@ -544,7 +545,7 @@
     S.steam += dt * (22 + f.k * 18); while (S.steam > 1) { S.steam--; const a = rand(0, 6.28), r = rand(0, 0.9) * (0.6 + f.k), g = rand(0.72, 0.9);
       sprayP(S, f.x + Math.cos(a) * r, 0 + rand(0.2, 0.7), f.z + Math.sin(a) * r, rand(-0.4, 0.4), rand(1.2, 2.6), rand(-0.4, 0.4), rand(1.4, 2.2), rand(0.5, 0.8), rand(1.8, 3.0), rand(0.32, 0.5), g, g, g * 1.02, 1); }
     if (Math.random() < dt * 30) { const a = rand(0, 6.28); sprayP(S, S.tgt.x, S.tgt.y - 0.2, S.tgt.z, Math.cos(a) * rand(1, 2.5) - S.dir.x * 1.5, rand(1.5, 3), Math.sin(a) * rand(1, 2.5) - S.dir.z * 1.5, rand(0.35, 0.6), 0.06, 0.12, 0.85, 0.85, 0.95, 1, 2); }
-    if (Math.random() < dt * 4) sfx(rand(140, 220), 0.25, 'sawtooth', 0.008, rand(90, 120));   // hiss of the flames going out
+    if (!SFX.has('tool_extinguisher_loop') && Math.random() < dt * 4) sfx(rand(140, 220), 0.25, 'sawtooth', 0.008, rand(90, 120));   // hiss of the flames going out
   }
   function updSpray(dt, active) {
     const S = SPR; if (!S) return; if (!active) S.on = Math.max(0, S.on - dt * 5);
@@ -571,8 +572,8 @@
     if (f) {
       p.h = turnTo(p.h, Math.atan2(f.x - pp.x, f.z - pp.z), dt * 10); p.megaT = 0.15; E.useTool('ext', 'aim', 1.5);
       const ready = p.tool === 'ext' && !(p.toolSw > 0);   // the jet only starts once the extinguisher is out of the backpack and in her hands
-      if (ready) { f.k -= dt * 0.38; sprayT -= dt; sprayAt(f, dt); if (Math.random() < dt * 6) sfx(rand(2500, 4000), 0.05, 'sine', 0.006); }
-      if (f.k <= 0) { putOut(f); put++; toast(T('amazon.out'), 1.6); jingle(); E.checkpoint.copy(pp); updHUD();
+      if (ready) { f.k -= dt * 0.38; sprayT -= dt; sprayAt(f, dt); if (!SFX.loop('spray', 'tool_extinguisher_loop') && Math.random() < dt * 6) sfx(rand(2500, 4000), 0.05, 'sine', 0.006); }
+      if (f.k <= 0) { putOut(f); S('tool_fire_out', {pos:{x:f.x, z:f.z}}); put++; toast(T('amazon.out'), 1.6); jingle(); E.checkpoint.copy(pp); updHUD();
         if (put >= NEED2) startQuench();   // goal reached: a 3 s downpour puts out every remaining fire in the forest
         finish(); }
     }
@@ -587,6 +588,10 @@
       if (quenchT <= 0) { fires.forEach(o => { if (o.alive) putOut(o); }); quenchT = -1; jingle(); updHUD(); finish(); }
     }
     // fires grow and spread; standing in the flames hurts
+    { let nf = null, nd = 1e9; for (const o of fires) if (o.alive) { const d = Math.hypot(o.x - pp.x, o.z - pp.z); if (d < nd) { nd = d; nf = o; } }   // crackle of the nearest fire
+      if (nf && nd < 45) SFX.loop('fire', 'amb_fire_loop', {pos:{x:nf.x, z:nf.z}, ref:6, max:45, vol:0.6 + Math.min(1, nf.k) * 0.5});
+      let nl = null, ld = 1e9; for (const e of E.enemies) if (e.kind === 'logger' && e.c.root.visible && !e.converted) { const d = Math.hypot(e.pos.x - pp.x, e.pos.z - pp.z); if (d < ld) { ld = d; nl = e; } }   // the nearest logger's chainsaw
+      if (nl && ld < 32 && E.state === 'play') SFX.loop('saw', 'veh_chainsaw_loop', {pos:nl.pos, ref:5, max:32, vol:nl.state === 'chase' ? 0.7 : 0.4}); }
     let alive = 0;
     fires.slice().forEach(fr => {
       if (!fr.alive) { fr.smoke.forEach(sm => { sm.s.material.opacity = Math.max(0, sm.s.material.opacity - dt * 0.2); }); return; }

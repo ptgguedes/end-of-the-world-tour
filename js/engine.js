@@ -359,8 +359,9 @@ function sfx(f, d = 0.15, type = 'sine', v = 0.08, f2) {
   g.gain.setValueAtTime(v, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d);
   o.connect(g).connect(M.fx); o.start(); o.stop(ctx.currentTime + d);
 }
-const jingle = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.18, 'triangle', 0.07), i * 90));
+const jingle = (n) => S(n || (E.ot ? 'ui_goal_extra' : 'ui_goal_tick')) || [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.18, 'triangle', 0.07), i * 90));
 function megaSound() {
+  if (S('tool_megaphone', {duck:0.25})) return;
   const ctx = M.ctx; if (!ctx || M.muted) return; const t = ctx.currentTime;
   const o = ctx.createOscillator(); o.type = 'sawtooth'; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
   const g = ctx.createGain(); o.connect(bp); bp.connect(g); g.connect(M.fx);
@@ -540,7 +541,7 @@ E.jump = () => {
   const p = E.player; if (p.vehicle || p.anim || p.frozen || p.air) return;
   if (p.crouch) { p.crouch = false; syncTouch(); return; }
   p.vy = 5.4 + Math.min(p.speed, 7.6) * 0.06; p.air = true; p.airT = 0; p.jumpT = 0.12;
-  sfx(300, 0.08, 'triangle', 0.03, 380);
+  S('char_jump') || sfx(300, 0.08, 'triangle', 0.03, 380);
 };
 E.setHero = (opts, x, z, h) => {
   const p = E.player; E.riderScale = 0; p.c = makeChar(opts); scene.add(p.c.root);
@@ -591,7 +592,8 @@ function updPlayer(dt) {
   } else if (g > p.pos.y) p.pos.y += Math.min(g - p.pos.y, dt * 5.5); // climb a step smoothly
   if (p.land > 0) p.land -= dt;
   if (p.jumpT > 0) p.jumpT -= dt;
-  p.hidden = p.crouch && E.bushes.some(b => Math.hypot(b.x - p.pos.x, b.z - p.pos.z) < b.r);
+  const wasHid = p.hidden; p.hidden = p.crouch && E.bushes.some(b => Math.hypot(b.x - p.pos.x, b.z - p.pos.z) < b.r);
+  if (p.hidden && !wasHid) S('char_crouch_bush', {dur:1.1});   // slipping into a bush: rustle of leaves
   const c = p.c; c.root.position.copy(p.pos); c.root.rotation.set(0, p.h, 0);
   c.vy = p.vy; c.land = p.land;
   animChar(c, dt, p.speed, p.air ? 'jump' : toolMode(p) || (p.crouch ? 'crouch' : p.mode));
@@ -720,7 +722,7 @@ function updMountAnim(dt) {
       const k = Math.min(1, t / 0.5);
       p.pos.lerpVectors(a.door, v.pos, k * (v.rider ? 1 : 0.6)); p.h = turnTo(p.h, v.h, dt * 10);
       animChar(c, dt, 0, k < 0.6 ? 'enter' : v.mode);
-      if (k >= 1) { p.anim = null; p.vehicle = v; p.c.root.visible = !!v.rider; sfx(v.rider ? 300 : 160, 0.25, 'sawtooth', 0.035, v.rider ? 500 : 90); }
+      if (k >= 1) { p.anim = null; p.vehicle = v; p.c.root.visible = !!v.rider; (v.kind === 'bike' && S('veh_bike_bell', {vol:0.7})) || sfx(v.rider ? 300 : 160, 0.25, 'sawtooth', 0.035, v.rider ? 500 : 90); }
     }
   } else if (rig) { // open the door from inside, step out, swing it shut behind her
     const t = a.t;
@@ -850,10 +852,21 @@ function tyreSfx(vol) {
   src.connect(bp); bp.connect(g); g.connect(M.fx); src.start(t, Math.random() * 0.5); src.stop(t + 0.32);
 }
 const ENG = {};
+// recorded vehicle loops: pitch and level follow the revs (gear changes included) and the throttle; bicycle and scooter follow the road speed
+const ENG_REC = {pickup:'veh_car_loop', car:'veh_car_loop', bus:'veh_bus_loop', scooter:'veh_scooter_loop', bike:'veh_bike_loop'};
+function engineRec(v, thr) {
+  const name = ENG_REC[v.kind]; if (!name) return false;
+  const sp = Math.abs(v.vF || 0), th = Math.abs(thr);
+  if (v.kind === 'bike' || v.kind === 'scooter') { const k = clamp(sp / (v.kind === 'bike' ? 9 : 7), 0, 1);
+    return SFX.loop('eng', name, {vol:k < 0.04 ? 0 : 0.25 + 0.75 * k, rate:0.8 + k * 0.45}); }
+  const rev = clamp(0.18 + (v.rev || 0) * 0.92 - (v.shiftT > 0 ? 0.25 : 0), 0.1, 1.1), big = v.kind === 'bus';
+  return SFX.loop('eng', name, {vol:0.55 + th * 0.35 + rev * 0.15, rate:(big ? 0.72 : 0.68) + rev * (big ? 0.55 : 0.75), rateT:0.06});
+}
 function engineSound(v, thr) { // continuous engine note of the vehicle being driven (gears: the pitch climbs and drops back on each shift); electric whine for the scooter, freewheel tick for the bicycle
   const ctx = M.ctx; if (!ctx) return; const t = ctx.currentTime;
   const on = v && !M.muted && M.fxOn !== false && E.state === 'play';
   if (!on) { if (ENG.g) ENG.g.gain.setTargetAtTime(0, t, 0.06); return; }
+  if (engineRec(v, thr)) { if (ENG.g) ENG.g.gain.setTargetAtTime(0, t, 0.06); return; }   // recorded engine loop ready: the synthesized one stays silent
   if (v.kind === 'bike') { if (ENG.g) ENG.g.gain.setTargetAtTime(0, t, 0.06); if (Math.abs(v.vF) > 1.5 && Math.abs(thr) < 0.1) { v.tickA = (v.tickA || 0) + Math.abs(v.vF) * 0.016; if (v.tickA > 0.09) { v.tickA = 0; sfx(2600, 0.012, 'square', 0.006); } } return; }
   if (!ENG.g) { try { const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.Q.value = 1.2; g.gain.value = 0;
       o1.connect(f); o2.connect(f); f.connect(g); g.connect(M.fx); o1.start(); o2.start(); Object.assign(ENG, {o1, o2, f, g}); } catch (e) { return; } }
@@ -934,8 +947,8 @@ E.megaphone = (kind = 'mega') => {
   if (E.megaCD > 0) return;
   const phone = kind === 'phone', film = phone && Math.random() < 0.5;
   E.megaCD = 2.4; p.megaT = 1.1 + E.useTool(phone ? 'phone' : kind === 'violin' ? 'violin' : 'mega', phone ? (film ? 'film' : 'phone') : kind === 'violin' ? 'violin' : 'megaphone', 2.4);
-  if (kind === 'violin') { p.megaT = 2.0; [659, 784, 880, 988, 880, 784].forEach((f, i) => setTimeout(() => sfx(f, 0.26, 'sawtooth', 0.035, f * 1.01), i * 170)); E.pBubble.innerHTML = '<div class="bubble mega">🎻 ♪ ♫ ♪</div>'; E.pBubbleT = 2.2; }
-  else if (phone) { const L = T('ui.phoneLines'), half = L.length >> 1, line = film ? pick(L.slice(half)) : pick(L.slice(0, half)); E.pBubble.innerHTML = '<div class="bubble mega">' + (film ? '🎥 ' : '📱 ') + esc(line) + '</div>'; E.pBubbleT = 2.8; [1320, 1760].forEach((f, i) => setTimeout(() => sfx(f, 0.09, 'sine', 0.05), 450 + i * 110)); }
+  if (kind === 'violin') { p.megaT = 2.0; if (!S('tool_violin', {duck:0.35})) [659, 784, 880, 988, 880, 784].forEach((f, i) => setTimeout(() => sfx(f, 0.26, 'sawtooth', 0.035, f * 1.01), i * 170)); E.pBubble.innerHTML = '<div class="bubble mega">🎻 ♪ ♫ ♪</div>'; E.pBubbleT = 2.2; }
+  else if (phone) { const L = T('ui.phoneLines'), half = L.length >> 1, line = film ? pick(L.slice(half)) : pick(L.slice(0, half)); E.pBubble.innerHTML = '<div class="bubble mega">' + (film ? '🎥 ' : '📱 ') + esc(line) + '</div>'; E.pBubbleT = 2.8; if (!S(film ? 'tool_phone_video' : 'tool_phone_photo', {delay:0.45})) [1320, 1760].forEach((f, i) => setTimeout(() => sfx(f, 0.09, 'sine', 0.05), 450 + i * 110)); }
   else { const sl = T(E.phase.id + '.slogans'); const line = Array.isArray(sl) ? pick(sl) : pick(T('ui.slogans'));
     E.pBubble.innerHTML = '<div class="bubble mega">📢 ' + esc(line) + '</div>'; E.pBubbleT = 2.6; setTimeout(megaSound, 380); }
   const gy0 = E.groundAt(p.pos.x, p.pos.z, p.pos.y) + 0.08, fx = Math.sin(p.h), fz = Math.cos(p.h);
@@ -1022,7 +1035,7 @@ E.tryTalk = () => {
   const q = E.phase.question(v); if (!q) return;
   E.quiz(Object.assign(q, {onResult:ok => {
     if (ok) E.convert(v);
-    else { v.cool = 6; if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.25); sfx(220, 0.25, 'sawtooth', 0.05, 140); }
+    else { v.cool = 6; if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.25); S('npc_no', {pos:v.pos, delay:0.25}); S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140); }
   }}));
 };
 E.convert = (v) => {
@@ -1032,7 +1045,7 @@ E.convert = (v) => {
   burst(E.confetti, v.pos.x, 2.1, v.pos.z, 90, 5, CC.slice(0, 3));
   E.checkpoint.copy(E.player.pos);
   v.el.style.display = 'none';
-  toast(T('ui.ok'), 1.8); jingle();
+  toast(T('ui.ok'), 1.8); S('npc_yes', {pos:v.pos, delay:0.3}); S('ui_quiz_right') || jingle();
   if (E.phase.onConvert) E.phase.onConvert(v);
   updHUD();
 };
@@ -1120,7 +1133,7 @@ function updEnemies(dt) {
         if (!there) { spd = 2.5; e.pos.x += vx / vl * spd * dt; e.pos.z += vz / vl * spd * dt; e.h = turnTo(e.h, Math.atan2(vx, vz), dt * 6); } else e.h = turnTo(e.h, Math.atan2(-e.pos.x, -e.pos.z), dt * 3);
         resolve(e.pos, 0.35);
         if (!e.holding) for (const o of E.enemies) if (!o.converted && o.kind === e.protectFrom && o.pos.distanceTo(e.pos) < (there ? 7 : 4.5)) {
-          e.holding = o; o.heldBy = e; o.converted = true; o.state = 'patrol'; o.cone.visible = false; o.bubbleShow = 2; o.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble mega">🛡️ ' + esc(T('ui.protect')) + '</div>'; sfx(520, 0.12, 'triangle', 0.04); break; }
+          e.holding = o; o.heldBy = e; o.converted = true; o.state = 'patrol'; o.cone.visible = false; o.bubbleShow = 2; o.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble mega">🛡️ ' + esc(T('ui.protect')) + '</div>'; S('enemy_retreat', {pos:o.pos}) || sfx(520, 0.12, 'triangle', 0.04); break; }
         if (e.holding) { const o = e.holding, sx = e.pos.x + Math.cos(e.h) * 0.95, sz = e.pos.z - Math.sin(e.h) * 0.95, ox = sx - o.pos.x, oz = sz - o.pos.z, ol = Math.hypot(ox, oz), ms = Math.min(4.2, ol * 3);
           if (ol > 0.05) { o.pos.x += ox / ol * ms * dt; o.pos.z += oz / ol * ms * dt; } o.moveSpd = ol > 0.3 ? ms : spd; o.h = turnTo(o.h, ol > 1 ? Math.atan2(ox, oz) : e.h, dt * 6);
           if (there && ol < 0.5) { o.moveSpd = 0; e.holding = null; } } // delivered: the troublemaker stays at the edge
@@ -1166,7 +1179,7 @@ function updEnemies(dt) {
     }
     if (sees) {
       seeing++; closest = Math.min(closest, d / range); e.last.copy(pp); e.lostT = 0;
-      if (e.state !== 'chase') { e.state = 'chase'; e.bubbleShow = 1.6; e.el.innerHTML = '<div class="bubble bad"><b>!</b> ' + esc(T('ui.spotted')) + '</div>'; sfx(880, 0.12, 'square', 0.05); }
+      if (e.state !== 'chase') { e.state = 'chase'; e.bubbleShow = 1.6; e.el.innerHTML = '<div class="bubble bad"><b>!</b> ' + esc(T('ui.spotted')) + '</div>'; S(e.kind === 'police' ? 'enemy_police_whistle' : 'enemy_alert', {pos:e.pos, ref:14, max:90}) || sfx(880, 0.12, 'square', 0.05); }
     }
     if (e.state === 'chase') {
       if (!sees) { e.lostT += dt; if (e.lostT > 2.6) { e.state = 'patrol'; let bi = 0, bd = 1e9; e.path.forEach((w, i) => { const dd = Math.hypot(w[0] - e.pos.x, w[1] - e.pos.z); if (dd < bd) { bd = dd; bi = i; } }); e.wp = bi; } }
@@ -1191,6 +1204,7 @@ function updEnemies(dt) {
     if (e.bubbleT <= 0 && e.state === 'patrol' && e.lines) { e.bubbleT = 6 + Math.random() * 6; if (d < 40) { e.bubbleShow = 3; e.el.innerHTML = '<div class="bubble bad">' + esc(pick(T(e.lines))) + '</div>'; } }
     if (e.bubbleShow > 0) { e.bubbleShow -= dt; E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
   }
+  if (E.state === 'play' && E.enemies.some(e => e.state === 'chase' && !e.converted)) SFX.loop('chase', 'enemy_chase_loop', {fade:0.4});   // tension under a chase
   if (seeing) E.det = Math.min(1, E.det + dt * (0.5 + (1 - closest) * 1.1));
   else E.det = Math.max(0, E.det - dt * 0.22);
   if (E.det >= 1) { E.det = 0.35; E.hit(null); }
@@ -1208,7 +1222,7 @@ const PW_THEME = {rio:'coco', amazon:'rain', houston:'fuel', barcelona:'range', 
 E.fx = {}; E.powers = []; let PWTX = {};
 E.givePower = (kind, quiet) => {
   const d = PW[kind]; if (!d) return; if (d.dur) E.fx[kind] = d.dur; if (d.use) d.use(); if (E.phase.onPower) E.phase.onPower(kind);
-  if (!quiet) toast(d.i + ' ' + T('ui.pw.' + kind), 2.6); sfx(880, 0.09, 'triangle', 0.05, 1320); E.later(() => sfx(1320, 0.14, 'triangle', 0.05, 1760), 90); updHUD();
+  if (!quiet) toast(d.i + ' ' + T('ui.pw.' + kind), 2.6); if (!S(kind === 'heart' || kind === 'coco' ? 'ui_heart_up' : 'ui_powerup')) { sfx(880, 0.09, 'triangle', 0.05, 1320); E.later(() => sfx(1320, 0.14, 'triangle', 0.05, 1760), 90); } updHUD();
 };
 E.addPower = (kind, x, z, y) => {
   const d = PW[kind]; if (!d) return null;
@@ -1256,7 +1270,7 @@ function updPowers(dt) {
 E.hit = (src) => {
   if (E.grace > 0 || E.state !== 'play') return;
   E.hearts--; E.hits++; E.grace = 1.8; E.cam.shake = 0.35;
-  flash(); sfx(160, 0.4, 'sawtooth', 0.07, 70);
+  flash(); S(E.hearts <= 0 ? 'ui_life_lost' : 'char_hurt', {must:true}) || sfx(160, 0.4, 'sawtooth', 0.07, 70);
   const p = E.player;
   if (src && src.pos && !p.vehicle) { const dx = p.pos.x - src.pos.x, dz = p.pos.z - src.pos.z, d = Math.hypot(dx, dz) || 1; p.vel.set(dx / d * 6, 0, dz / d * 6); }
   if (E.hearts <= 0) {
@@ -1322,7 +1336,7 @@ E.quiz = (q) => {
   });
   dlgFocusIdx = 0; dlgFocus(0);
   $('dialog').classList.remove('hidden'); E.prompt.style.display = 'none';
-  E.state = 'dialog'; sfx(660, 0.08, 'triangle', 0.05);
+  E.state = 'dialog'; S('npc_talk_open', {dur:1.2}) || sfx(660, 0.08, 'triangle', 0.05);
   dlgLock = q.noRead ? 0 : E.opts.read; updDlgLock(0);
 };
 let dlgLock = 0;
@@ -1343,6 +1357,7 @@ function dlgFocus(d) {
 function dlgAnswer(k) {
   if (!dlg || dlgLock > 0) return; const d = dlg; const oi = d.order[k]; if (oi === undefined) return;
   closeDialog(true);
+  if (d.correct !== undefined) S(oi === d.correct ? 'ui_quiz_right' : 'ui_quiz_wrong', {must:true});   // answer chime (the callers' own success sounds are merged into it)
   d.onResult && d.onResult(oi === d.correct, oi);
 }
 function closeDialog(silent) {
@@ -1427,11 +1442,11 @@ E.showNews = (n, onDone) => {
     <div class="ft"><button class="btn" id="nx">${esc(n.btn || T('ui.cont'))}</button></div></div>`);
   setTimeout(() => o.querySelectorAll('.row .b i').forEach(i => i.style.width = i.dataset.w + '%'), 300);
   $('nx').onclick = () => { closeOvl(); onDone && onDone(); };
-  sfx(392, 0.25, 'triangle', 0.06); setTimeout(() => sfx(523, 0.4, 'triangle', 0.06), 220);
+  if (!S('cine_news_sting', {duck:0.5})) { sfx(392, 0.25, 'triangle', 0.06); setTimeout(() => sfx(523, 0.4, 'triangle', 0.06), 220); }
 };
 
 E.showCall = (c, onDone) => {
-  E.state = 'call';
+  E.state = 'call'; if (c.mode === 'video') S('cine_call_connect');
   const lines = c.lines; let i = 0;
   let html;
   if (c.mode === 'video') {
@@ -1465,7 +1480,7 @@ E.showCall = (c, onDone) => {
   };
   step();
   $('cSkip').onclick = () => { clearTimeout(timer); while (i < lines.length) { show(i); i++; } step(); };
-  $('cNext').onclick = () => { clearTimeout(timer); closeOvl(); onDone && onDone(); };
+  $('cNext').onclick = () => { clearTimeout(timer); S('cine_call_end'); closeOvl(); onDone && onDone(); };
 };
 
 // ------------------------------------------------ options

@@ -247,7 +247,7 @@
   function finish() { if (!done && hits >= NEED && joined >= NEED2 && E.state === 'play') { done = true; E.later(() => E.complete(), 1600); } }
   function hit(t) {
     if (!t.alive) return; const o = t.owner;
-    burst(E.confetti, t.pos.x, t.pos.y, t.pos.z, 40, 4, [new THREE.Color(0x6ac8ff), new THREE.Color(0xffffff), new THREE.Color(0x9ae0ff)]); sfx(900, 0.12, 'sine', 0.05, 300);
+    burst(E.confetti, t.pos.x, t.pos.y, t.pos.z, 40, 4, [new THREE.Color(0x6ac8ff), new THREE.Color(0xffffff), new THREE.Color(0x9ae0ff)]); S('tool_water_hit', {pos:t.pos, dur:1.6}) || sfx(900, 0.12, 'sine', 0.05, 300);
     if (t.kind === 'sign') { t.alive = false; t.fall = 0; t.vy = 0; t.landed = false; if (t.g.parent !== scene) { t.home = t.g.parent; t.p0 = t.g.position.clone(); t.q0 = t.g.quaternion.clone(); scene.attach(t.g); } o.c.signArm = false; hits++; toast('💦 ' + fmt(T('barcelona.signDown'), {n:Math.min(hits, NEED), need:NEED}), 1.4); jingle();
       if (!o.balcony) { o.stun = 7; o.state = 'patrol'; o.bubbleShow = 2.4; o.el.innerHTML = '<div class="bubble">😟 ' + esc(T('barcelona.soaked')) + '</div>'; o.reT = 26; } else o.hideT = 1.2;
       crowd.forEach(c => { if (!c.foe && c.c.root.position.distanceTo(t.pos) < 16) c.hop = 1.4; }); }
@@ -324,19 +324,19 @@
     const to = best ? best.pos.clone() : from.clone().add(dir.multiplyScalar(RNG())); if (!best) to.y = Math.max(to.y - 1.5, H(to.z) + 0.1);
     p.h = Math.atan2(to.x - p.pos.x, to.z - p.pos.z);
     const S = WJ || (WJ = makeJet()), dn = tmpV2.copy(to).sub(from).normalize(); nozzle(S.nz); S.tg.copy(to); jets.dur = clamp(from.distanceTo(to) / 48, 0.14, 0.5);
-    jets.T = 0; jets.from = from; jets.to = to; jets.t = best; sfx(1400, 0.22, 'sawtooth', 0.025, 500); if (!best && far) toast(T('barcelona.tooFar'), 1.2);
+    jets.T = 0; jets.from = from; jets.to = to; jets.t = best; SFX.has('tool_water_jet_loop') || sfx(1400, 0.22, 'sawtooth', 0.025, 500); if (!best && far) toast(T('barcelona.tooFar'), 1.2);
   }
   P.click = (x, y) => shoot(isTouch ? x / innerWidth * 2 - 1 : 0, isTouch ? -(y / innerHeight * 2 - 1) : 0);
   P.action = (a) => { if (a !== 'fire') return false; shoot(0, 0); return true; };
   P.update = (dt) => {
     if (shotCD > 0) shotCD -= dt;
     // water jet: droplets fly in an arc from the pistol to the target
-    if (jets.from) { jets.T += dt / (jets.dur || 0.3);
+    if (jets.from) { jets.T += dt / (jets.dur || 0.3); SFX.loop('jet', 'tool_water_jet_loop', {fade:0.03});
       if (jets.T >= 1) { const S = WJ; if (S) jetSplash(S, jets.to.x, jets.to.y, jets.to.z, jets.t ? 46 : 26); if (jets.t) hit(jets.t); else burst(E.confetti, jets.to.x, jets.to.y, jets.to.z, 8, 2, [new THREE.Color(0x9ae0ff)]); jets.from = null; } }
     updJet(dt);
     for (const t of targets) { const o = t.owner, r = o.c.root;
       if (t.kind === 'sign') { t.pos.set(r.position.x + Math.sin(r.rotation.y) * 0.12 + Math.cos(r.rotation.y) * 0.28, r.position.y + 2.9, r.position.z + Math.cos(r.rotation.y) * 0.12 - Math.sin(r.rotation.y) * 0.28);
-        if (!t.alive && t.g.parent === scene && !t.landed) { t.fall += dt; t.vy -= 14 * dt; t.g.position.y += t.vy * dt; t.g.quaternion.slerp(FLAT, Math.min(1, dt * 7)); const gy = Hgt(t.g.position.z) + 0.06; if (t.g.position.y <= gy) { t.g.position.y = gy; t.landed = true; t.g.quaternion.copy(FLAT); sfx(180, 0.08, 'square', 0.02, 90); } }   // the placard falls and lies on the pavement
+        if (!t.alive && t.g.parent === scene && !t.landed) { t.fall += dt; t.vy -= 14 * dt; t.g.position.y += t.vy * dt; t.g.quaternion.slerp(FLAT, Math.min(1, dt * 7)); const gy = Hgt(t.g.position.z) + 0.06; if (t.g.position.y <= gy) { t.g.position.y = gy; t.landed = true; S('tool_sign_fall', {pos:t.g.position}); t.g.quaternion.copy(FLAT); sfx(180, 0.08, 'square', 0.02, 90); } }   // the placard falls and lies on the pavement
         if (!t.alive && !o.balcony && !done) { o.reT -= dt; if (o.reT <= 0 && !o.converted && t.home) { t.home.add(t.g); t.g.position.copy(t.p0); t.g.quaternion.copy(t.q0); t.g.visible = true; t.alive = true; o.c.signArm = true; } } // a street infiltrator picks up a new placard after a while
         if (o.balcony && o.hideT > 0) { o.hideT -= dt; if (o.hideT <= 0) r.visible = false; } }
       else t.pos.set(o.pos.x, 1.3 + Hgt(o.pos.z), o.pos.z); }

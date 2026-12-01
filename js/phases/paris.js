@@ -8,6 +8,7 @@
 (window.PHASES = window.PHASES || []).push((() => {
   const X0 = -84, X1 = 84, Z0 = -42, Z1 = 42, NEED2 = 5, NEED_BAND = 8, NEED_BLOC = 5;   // 12 activists (1 point each), 8 musicians in the band, 5 police, 5 black blocs
   const INSTR = ['trumpet', 'trombone', 'tuba', 'drum', 'sax', 'clarinet', 'bassdrum', 'cymbals'];
+  const BAND_SND = {trumpet:'band_trumpet_loop', trombone:'band_trombone_loop', tuba:'band_tuba_loop', drum:'band_drum_loop', sax:'band_sax_loop', clarinet:'band_clarinet_loop', bassdrum:'band_drum_loop', cymbals:'band_drum_loop'};
   const P = {
     npcRegion:'par', // NPC models: this map's own cast first (npc_par_<kind>_<f|m>), then the shared cast
     id:'paris', cine:true, flag:'fr', music:'violon', callMode:'dm', need:12, touch:['talk', 'crouch', 'sprint', 'mega', 'fire'], touchIcons:{fire:'violin'}, touchLabels:{fire:'violin'},
@@ -387,7 +388,7 @@
   let doneShown = false;
   function checkDone() { // all four objectives met: a card tells Jacques to take the band to the centre of the square
     if (doneShown || !done()) return; doneShown = true;
-    E.later(() => { if (E.state !== 'play') return; jingle();
+    E.later(() => { if (E.state !== 'play') return; jingle('ui_goal_met');
       const c = document.createElement('div'); c.className = 'doneCard'; c.innerHTML = '<div class="dcT">' + esc(T('paris.doneT')) + '</div><div class="dcB">' + esc(T('paris.doneB')) + '</div><button class="btn">OK</button>';
       c.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);max-width:min(440px,86vw);background:#fff;color:#111;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45);border-top:6px solid #0055a4;padding:16px 18px;z-index:40;font:15px/1.4 system-ui,sans-serif;text-align:center';
       c.querySelector('.dcT').style.cssText = 'font-weight:800;font-size:19px;margin-bottom:6px'; c.querySelector('button').style.cssText = 'margin-top:12px';
@@ -404,7 +405,7 @@
         if (best.data.vqi == null) best.data.vqi = E.drawT('paris.qv'); const qv = T('paris.qv')[best.data.vqi], q = {who:T('paris.types.' + best.data.type), say:qv[0], options:[qv[1], qv[2], qv[3]], correct:0};   // with the violin, the talk is about French music, art and museums
         E.quiz(Object.assign(q, {who:'🎻 ' + q.who, onResult:ok => {
           if (ok) { best.viaViolin = true; E.convert(best); toast(T('paris.violinJoin'), 2.2); }
-          else { best.cool = 6; best.data.vqi = null; toast(T('ui.bad')); sfx(220, 0.25, 'sawtooth', 0.05, 140); } }})); }, 1300);
+          else { best.cool = 6; best.data.vqi = null; toast(T('ui.bad')); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); } }})); }, 1300);
       return; }
     // the megaphone (not the violin) talks black blocs out of it: the ones it just pushed back give up and leave the square
     for (const e of E.enemies) if (e.kind === 'blackbloc' && !e.dis && !e.disDone && !e.converted && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; blocs++; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ …</div>'; toast(T('paris.blocOut') + ' ' + blocs + '/' + NEED_BLOC, 1.8); updHUD(); checkDone(); }
@@ -426,7 +427,7 @@
   P.qKey = 'paris.q';
   P.question = (v) => { const q = T('paris.q')[v.data.qi]; return {who:T('paris.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
   P.onConvert = (v) => {
-    if (v.viaViolin) { v.custom = true; v.follow = true; makeInstrument(v.data.instr, v.c); band.push(v); }   // won over by the music: joins the band
+    if (v.viaViolin) { v.custom = true; v.follow = true; makeInstrument(v.data.instr, v.c); band.push(v); S('band_join', {pos:v.pos}); E.later(() => SFX.phrase(BAND_SND[v.data.instr] || 'band_trumpet_loop', v.pos, 4.2), 700); }   // won over by the music: joins the band and plays two bars
     else { v.custom = true; const a = rand(0, Math.PI * 2), r = rand(10.8, 13.5); v.gather = {x:Math.cos(a) * r, z:Math.sin(a) * r}; gathered.push(v); E.later(() => toast(T('paris.talkOne'), 1.6), 300); }   // won over in conversation: walks to the monument and joins the gathering there
     M.I = 0.25 + Math.min(1, band.length / NEED_BAND) * 0.75;
     checkDone();

@@ -595,7 +595,7 @@
     c.waitT = target < 0.5 && gap < 99 ? c.waitT + dt : 0;
     if (c.ghost > 0) c.ghost -= dt;
     else if (c.waitT > 5 && c.blk) { let o = c.blk, n = 0; while (o && o !== c && n < 8) { o = o.blk; n++; } if (o === c) { c.ghost = 1.5; c.waitT = 0; } } // only a true gridlock cycle lets a car pass through
-    if (c.waitT > 1.5 && what === 'ped' && (!c.honkT || E.time - c.honkT > 4) && Math.hypot(pp.x - c.pos.x, pp.z - c.pos.z) < 30) { c.honkT = E.time; sfx(c.enemy ? 330 : 440, 0.22, 'square', 0.025, c.enemy ? 300 : 420); }
+    if (c.waitT > 1.5 && what === 'ped' && (!c.honkT || E.time - c.honkT > 4) && Math.hypot(pp.x - c.pos.x, pp.z - c.pos.z) < 30) { c.honkT = E.time; S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(c.enemy ? 330 : 440, 0.22, 'square', 0.025, c.enemy ? 300 : 420); }
     const braking = target < c.cur - 0.3 || (c.cur < 0.3 && target < 0.3); if (braking !== c.braking) { c.braking = braking; c.v.brake(braking); }
     c.cur = target < c.cur ? Math.max(target, c.cur - 9 * dt) : Math.min(target, c.cur + 2.6 * dt); // brake firmly, accelerate gently — never in reverse
     const want = Math.atan2(dx, dz); c.h = turnTo(c.h, want, dt * (1.2 + c.cur * 0.24));
@@ -607,7 +607,7 @@
     // contact with the player or the player's vehicle
     if (c.cd <= 0) {
       if (pv && axisDist(c, pv.pos.x, pv.pos.z, c.len / 2) < 2.4) { c.cd = 1.6; c.cur = 0; pv.vel.multiplyScalar(-0.3); pushOut(pv.pos, c.pos, 3.4); E.cam.shake = 0.3; sfx(90, 0.2, 'square', 0.05); if (c.enemy) E.hit(c); }
-      else if (!pv && E.player.pos.y < 1 && axisDist(c, pp.x, pp.z, c.len / 2) < 1.5) { c.cd = 1.6; pushOut(E.player.pos, c.pos, 2.6); if (c.enemy) E.hit(c); else sfx(400, 0.3, 'square', 0.04, 380); }
+      else if (!pv && E.player.pos.y < 1 && axisDist(c, pp.x, pp.z, c.len / 2) < 1.5) { c.cd = 1.6; pushOut(E.player.pos, c.pos, 2.6); if (c.enemy) E.hit(c); else S('veh_car_horn', {pos:c.pos}) || sfx(400, 0.3, 'square', 0.04, 380); }
     }
     for (const a of E.voters) if (!a.custom && axisDist(c, a.pos.x, a.pos.z, c.len / 2) < 1.3) pushOut(a.pos, c.pos, 2.6, a.c);
   }
@@ -681,7 +681,7 @@
     eCars.forEach(c => {
       driveAgent(c, dt, all);
       c.bub -= dt;
-      if (c.bub <= 0 && c.pos.distanceTo(E.player.pos) < 45) { c.bub = rand(5, 9); c.bubT = 3; c.el.innerHTML = '<div class="bubble bad">📢 ' + esc(pick(T('houston.carFake'))) + '</div>'; if (c.pos.distanceTo(E.player.pos) < 25) sfx(330, 0.25, 'square', 0.03, 300); }
+      if (c.bub <= 0 && c.pos.distanceTo(E.player.pos) < 45) { c.bub = rand(5, 9); c.bubT = 3; c.el.innerHTML = '<div class="bubble bad">📢 ' + esc(pick(T('houston.carFake'))) + '</div>'; if (c.pos.distanceTo(E.player.pos) < 25) S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(330, 0.25, 'square', 0.03, 300); }
       if (c.bubT > 0) { c.bubT -= dt; E.place(c.el, c.pos.x, 3.4, c.pos.z); } else c.el.style.display = 'none';
     });
     E.place(homeEl, HOME.x, 8.5, HOME.z); homeEl.classList.toggle('pulse', houDone());

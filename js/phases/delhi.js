@@ -799,7 +799,7 @@
       const need = c.half + 1.5; let target = c.stopT > 0 ? 0 : c.speed * clamp((gap - need) / 6, 0, 1);
       c.waitT = target < 0.5 && c.stopT <= 0 ? c.waitT + dt : 0;
       if (c.ghost > 0) c.ghost -= dt; else if (c.waitT > 7 && (what === 'car' || what === 'queue') && !barricades.some(b => b.on && Math.hypot(b.x - c.pos.x, b.z - c.pos.z) < 40)) { c.ghost = 1.5; c.waitT = 0; } // rare gridlock in a crossing: let one car through
-      if (c.waitT > 4 && what === 'bus') { c.dodge = 2.5; c.waitT = 0; if (Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z) < 40) sfx(rand(380, 520), 0.25, 'square', 0.02); } // stuck behind something: squeeze past it
+      if (c.waitT > 4 && what === 'bus') { c.dodge = 2.5; c.waitT = 0; if (Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z) < 40) S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(rand(380, 520), 0.25, 'square', 0.02); } // stuck behind something: squeeze past it
       if (c.dodge > 0) { c.dodge -= dt; target = Math.max(target, 3); dx += fz * 2.8; dz -= fx * 2.8; }
       if (c.stopT > 0) c.stopT -= dt; else if (c.sign) c.sign.material.color.setHex(0xffffff);
       c.cur += (target - c.cur) * Math.min(1, dt * (target < c.cur ? 4 : 1.6)); // brake hard, accelerate gently — never in reverse
@@ -810,7 +810,7 @@
       c.v.g.position.copy(c.pos); c.v.g.rotation.y = c.h; c.v.wheels.forEach(wh => wh.rotation.x += c.cur * dt / (wh.userData.r || 0.4)); if (c.v.tick) c.v.tick(dt);
       if (c.cd > 0) c.cd -= dt;
       const near = Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z);
-      c.honk -= dt; if (c.honk <= 0) { c.honk = rand(3, 9); if (near < 40) sfx(rand(380, 520), 0.12, 'square', 0.015); }
+      c.honk -= dt; if (c.honk <= 0) { c.honk = rand(3, 9); if (near < 40) S('veh_car_horn', {pos:c.pos, ref:8, vol:0.6}) || sfx(rand(380, 520), 0.12, 'square', 0.015); }
       // contact with the bus: both bounce, fake-news trucks cost a heart
       if (near < 9 && busDist(c.pos.x, c.pos.z) < 1.25 + c.len * 0.3 && c.cd <= 0) {
         c.cd = 1.5; c.cur = 0; const rel = bus.vel.length(); bus.vel.multiplyScalar(-0.3); bus.vF *= -0.3; E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06);
@@ -871,7 +871,7 @@
       const step = mesh(CG.box, toon(0x3a3a3a), par, X - 0.18, 0.32, (z0 + z1) / 2); step.scale.set(0.4, 0.06, z1 - z0); mesh(CG.box, toon(0xf2c400), par, X - 0.02, 0.355, (z0 + z1) / 2).scale.set(0.04, 0.012, z1 - z0); }
     v.doors = D; v.doorK = {front:0, mid:0};
   }
-  function setBusDoor(key, k) { if (!bus.doors) return; k = clamp(k, 0, 1); if (bus.doorK[key] !== k) { if ((bus.doorK[key] === 0 && k > 0) || (bus.doorK[key] === 1 && k < 1)) sfx(k > 0 ? 260 : 180, 0.35, 'sawtooth', 0.025, k > 0 ? 140 : 90); bus.doorK[key] = k; }
+  function setBusDoor(key, k) { if (!bus.doors) return; k = clamp(k, 0, 1); if (bus.doorK[key] !== k) { if ((bus.doorK[key] === 0 && k > 0) || (bus.doorK[key] === 1 && k < 1)) S('veh_bus_door', {pos:bus.pos, ref:10, dur:2.2}) || sfx(k > 0 ? 260 : 180, 0.35, 'sawtooth', 0.025, k > 0 ? 140 : 90); bus.doorK[key] = k; }
     const e = k * k * (3 - 2 * k); bus.doors[key].forEach(d => { d.h.rotation.y = d.dir * 1.45 * e; }); }
   // ---------------------------------------------------------------- cutscenes: the walkers below move a character from a to b with the right gait, then do something else
   let cast = [];
@@ -914,7 +914,7 @@
     if (t < 3.2) { const a = 0.36 - t * 0.1; const [cx, cz] = L2W(19 * Math.sin(a), DOORF + 19 * Math.cos(a)); camLook(dt, cx, bus.pos.y + 10 - t * 1.2, cz, bus.pos.x, bus.pos.y + 1.5, bus.pos.z, t < 0.1 ? 60 : 2); }   // establishing shot round the bus on the hill
     else if (t < 7.6) { const [cx, cz] = L2W(5.6, DOORF + 3.4), [lx, lz] = L2W(DX + 0.6, DOORF - 0.6); camLook(dt, cx, H(dx, dz) + 1.75, cz, lx, H(dx, dz) + 1.15, lz, 2.4); }   // close on the front door
     else { const [cx, cz] = L2W(-1.5, -15); camLook(dt, cx, bus.pos.y + 5.5, cz, bus.pos.x - Math.sin(fh) * 6, bus.pos.y + 1.6, bus.pos.z - Math.cos(fh) * 6, 2.2);   // behind the bus: the trip begins
-      if (!P._rev) { P._rev = 1; sfx(70, 0.6, 'sawtooth', 0.05, 110); } }
+      if (!P._rev) { P._rev = 1; S('veh_bus_horn', {dur:1.4}) || sfx(70, 0.6, 'sawtooth', 0.05, 110); } }
   };
   P.openEnd = () => {
     cast.forEach(a => { if (a.c !== E.player.c) scene.remove(a.c.root); }); cast = []; P._rev = 0; setBusDoor('front', 0); setBusDoor('mid', 0);

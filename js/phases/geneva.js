@@ -217,15 +217,15 @@
     if (d.cool > 0) { toast(T('geneva.wait'), 1.4); return true; }
     const D = T('geneva.' + d.set)[d.i]; let trust = d.pressured ? 25 : 40;
     E.quiz({who:D[0], say:D[1], ask:T('geneva.step1'), trust, options:[D[2], D[3], D[4]], correct:0, onResult:(ok) => {
-      trust += ok ? 30 : -15; sfx(ok ? 700 : 220, 0.12, 'triangle', 0.05);
+      trust += ok ? 30 : -15; S(ok ? 'npc_yes' : 'npc_no', {pos:d.v.pos, delay:0.25}) || sfx(ok ? 700 : 220, 0.12, 'triangle', 0.05);
       E.quiz({who:D[0], say:T('geneva.ask'), ask:T('geneva.step2'), trust, options:[D[5], D[6], D[7]], correct:0, onResult:(ok2) => {
         trust += ok2 ? 40 : -20;
         if (trust >= 90) {
           d.ok = true; E.count++; d.v.heart = {m:makeHeart(0xffffff, 0x4b9fe1), t:0}; d.v.hop = 1.5;
           burst(E.confetti, d.v.pos.x, 2.5, d.v.pos.z, 80, 5, [new THREE.Color(0xffffff), new THREE.Color(0x4b9fe1)]);
-          toast(D[0] + ': ' + T('geneva.success'), 2.6); jingle(); updHUD();
+          toast(D[0] + ': ' + T('geneva.success'), 2.6); S('npc_yes', {pos:d.v.pos, delay:0.25}); jingle(); updHUD();
           if (E.count >= P.need) E.later(() => E.complete(), 1500);
-        } else { d.cool = 6; toast(D[0] + ': ' + T('geneva.fail'), 2.4); sfx(200, 0.3, 'sawtooth', 0.05, 120); }
+        } else { d.cool = 6; toast(D[0] + ': ' + T('geneva.fail'), 2.4); S('npc_no', {pos:d.v.pos, delay:0.25}) || sfx(200, 0.3, 'sawtooth', 0.05, 120); }
       }});
     }});
     return true;
@@ -260,7 +260,7 @@
     dels.forEach(d => d.el.style.display = 'none');
     const yes = 141 + E.count, no = 6, ab = 193 - yes - no;
     screenMat.map = screenTex([T('geneva.vote'), `${T('geneva.yes')}: ${yes}   ${T('geneva.no')}: ${no}   ${T('geneva.abst')}: ${ab}`], '#0b6b3a'); screenMat.needsUpdate = true;
-    sfx(523, 0.3, 'triangle', 0.07); setTimeout(() => sfx(659, 0.3, 'triangle', 0.07), 200); setTimeout(() => sfx(784, 0.6, 'triangle', 0.07), 400);
+    if (!S('cine_finale_applause', {duck:0.3})) { sfx(523, 0.3, 'triangle', 0.07); setTimeout(() => sfx(659, 0.3, 'triangle', 0.07), 200); setTimeout(() => sfx(784, 0.6, 'triangle', 0.07), 400); }   // the vote passes: the hall applauds
   };
   P.outroUpdate = (dt, t) => {
     camera.position.lerp(tmpV.set(Math.sin(t * 0.2) * 6, 4.5, 6), 1 - Math.exp(-dt * 1.2)); camera.lookAt(0, 6, -RZ);

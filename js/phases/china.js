@@ -277,7 +277,7 @@
     if (drone.state !== 'off') return;
     if (drone.bat < 0.15) { toast('🔋 ' + T('china.droneLow'), 1.8); return; }
     drone.state = 'launch'; drone.t = 0; packPos(drone.pos); drone.from = drone.pos.clone(); drone.vel.set(0, 0, 0); drone.g.visible = true; drone.g.scale.setScalar(0.4);
-    sfx(520, 0.3, 'sawtooth', 0.02, 900); E.pBubble.innerHTML = '<div class="bubble mega">🎒➜🛸</div>'; E.pBubbleT = 1.4;
+    SFX.has('veh_drone_loop') || sfx(520, 0.3, 'sawtooth', 0.02, 900); E.pBubble.innerHTML = '<div class="bubble mega">🎒➜🛸</div>'; E.pBubbleT = 1.4;
   }
   function recallDrone(msg) { if (drone.state !== 'fly') return; drone.state = 'return'; drone.t = 0; droneHudEl().style.display = 'none'; smokeView(false); factories.forEach(f => f.g.grid.visible = false); if (msg) toast(msg, 2); toast('🛸 ' + T('china.droneBack'), 1.6); }
   function smokeView(on) { // the particle sensor paints what pollutes: smoke plumes red, stains bright, the hidden waste glowing
@@ -314,6 +314,7 @@
       else { d.land = (d.land || 0) + dt / 1.3; d.pos.set(v3.x, v3.y + 3.2 * (1 - d.land) * (1 - d.land), v3.z); d.g.scale.setScalar(0.9 - 0.55 * Math.max(0, d.land - 0.6) / 0.4); if (d.land >= 1) { d.state = 'off'; d.g.visible = false; sfx(320, 0.2, 'sawtooth', 0.02, 160); } }
       d.g.rotation.set(0, E.player.h, 0);
     } else d.bat = Math.min(1, d.bat + dt / 14);
+    if (d.state !== 'off') SFX.loop('drone', 'veh_drone_loop', {vol:d.state === 'fly' ? 0.85 : 0.6, rate:0.92 + Math.min(0.3, Math.hypot(d.vel.x, d.vel.z) * 0.02)});   // rotor hum while it is out of the backpack
     if (d.state === 'fly' || (d.state === 'return' && !d.land)) d.g.scale.setScalar(0.9 + clamp((d.pos.y - 3) / 14, 0, 1) * 0.8);
     d.g.position.copy(d.pos); if (d.state === 'fly') d.g.position.y += Math.sin(E.time * 3) * 0.08;
   }
@@ -348,14 +349,14 @@
     if (boss) { toast('🔒 ' + T('china.blocked'), 2.6); boss.bubbleShow = 2.2; boss.el.innerHTML = '<div class="bubble">💼 ' + esc(pick(T('china.fake'))) + '</div>'; return; }
     const qi = E.drawT('china.qf'), q = T('china.qf')[qi]; if (f.photo) E.fx.check = 1;
     E.quiz({who:'🏭 ' + T('china.fnames')[f.i] + ' · ' + T('china.director'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-      if (ok) { f.up = 0; toast('🔧 ' + T('china.upgrading'), 2.2); sfx(660, 0.2, 'triangle', 0.05); }
-      else { f.cool = 6; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.2); sfx(220, 0.25, 'sawtooth', 0.05, 140); }
+      if (ok) { f.up = 0; toast('🔧 ' + T('china.upgrading'), 2.2); S('tool_solar_install', {pos:{x:f.x, z:f.z}, ref:14, delay:0.5}) || sfx(660, 0.2, 'triangle', 0.05); }
+      else { f.cool = 6; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.2); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); }
     }});
   }
   function takePhoto(pl) {
     const p = E.player, onBike = !!p.vehicle;
     if (!onBike) { p.megaT = 1.2 + E.useTool('phone', 'phone', 1.6); p.h = Math.atan2(pl.x - p.pos.x, pl.z - p.pos.z); }
-    E.megaCD = 1.2; flash('#ffffff', 0.7); sfx(2600, 0.04, 'square', 0.05); setTimeout(() => sfx(1800, 0.05, 'square', 0.04), 70);
+    E.megaCD = 1.2; flash('#ffffff', 0.7); if (!S('tool_phone_photo')) { sfx(2600, 0.04, 'square', 0.05); setTimeout(() => sfx(1800, 0.05, 'square', 0.04), 70); }
     pl.done = true; photos++; if (pl.f) pl.f.photo = true;
     const msgs = T('china.photoMsgs'), name = pl.f ? T('china.fnames')[pl.f.i] : ''; factCard(null, '', fmt(pick(msgs), {f:name}), '📸 ' + T('china.hero'), 5.5, true);
     toast('📸 ' + T('china.photoDone') + ' (' + photos + '/' + NEED3 + ')', 2.2); lowerAqi(3); updHUD();
@@ -383,8 +384,8 @@
     if (h.cool > 0) { toast(T('china.homeWait'), 1.6); return; }
     const qi = E.drawT('china.qs'), q = T('china.qs')[qi];
     E.quiz({who:'🏠 ' + T('china.homeowner'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-      if (ok) { h.up = 0; toast('🔧 ' + T('china.installing'), 2.2); sfx(660, 0.2, 'triangle', 0.05); }
-      else { h.cool = 5; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.12); sfx(220, 0.25, 'sawtooth', 0.05, 140); }
+      if (ok) { h.up = 0; toast('🔧 ' + T('china.installing'), 2.2); S('tool_solar_install', {pos:{x:h.cx, z:h.cz}, ref:14, delay:0.5}) || sfx(660, 0.2, 'triangle', 0.05); }
+      else { h.cool = 5; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.12); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); }
     }});
   }
   function homeDone(h) { h.done = true; h.up = -1; solar++; h.g.visible = true; toast('☀️ ' + T('china.installed') + ' (' + solar + '/' + NEED4 + ')', 2.6); jingle(); lowerAqi(5); burst(E.confetti, h.cx, 5, h.cz, 50, 5, [new THREE.Color(0xffd040), new THREE.Color(0x3d8fe0), new THREE.Color(0xffffff)]); updHUD(); check(); }
@@ -796,7 +797,7 @@
     factories.forEach(f => {
       if (f.cool > 0) f.cool -= dt;
       animChar(f.dir.c, dt, 0, 'idle');
-      if (f.up >= 0) { f.up += dt / 6; if (Math.random() < dt * 14) burst(E.confetti, f.x + rand(-6, 6), rand(3, 7), f.z + rand(-3, 3), 4, 3, [new THREE.Color(0xffd060), new THREE.Color(0xffffff)]); if (Math.random() < dt * 10) sfx(rand(300, 800), 0.03, 'square', 0.01); if (f.up >= 1) upgradeDone(f); }
+      if (f.up >= 0) { f.up += dt / 6; if (Math.random() < dt * 14) burst(E.confetti, f.x + rand(-6, 6), rand(3, 7), f.z + rand(-3, 3), 4, 3, [new THREE.Color(0xffd060), new THREE.Color(0xffffff)]); if (!SFX.has('tool_solar_install') && Math.random() < dt * 10) sfx(rand(300, 800), 0.03, 'square', 0.01); if (f.up >= 1) upgradeDone(f); }
       if (f.top) f.smoke.forEach(sm => { sm.t += dt * (f.done ? 0.2 : 0.11); if (sm.t > 1) sm.t -= 1; sm.s.position.set(f.top.x + Math.sin(sm.t * 4 + f.i) * 1.5 * sm.t + sm.t * 5, f.top.y + sm.t * 14, f.top.z + Math.cos(sm.t * 3) * sm.t); const ss = (f.done ? 1.2 : 2) + sm.t * (f.done ? 4 : 9); sm.s.scale.set(ss, ss, 1); sm.s.material.opacity = (1 - sm.t) * (f.done ? 0.22 : 0.7); });
       if (f.stain && f.done && f.stain.material.opacity > 0) { f.stain.material.opacity = Math.max(0, f.stain.material.opacity - dt * 0.3); if (f.stain.material.opacity <= 0) f.stain.visible = false; }
       if (f.doorT > 0 && f.doorT < 1) { f.doorT = Math.min(1, f.doorT + dt / 2); const k = f.doorT, sc = Math.max(0.04, 1 - k); f.door.scale.y = sc; f.door.position.y = f.doorH - f.doorH * sc / 2; if (k > 0.6) f.doorBox.h = -10; }
@@ -831,6 +832,9 @@
     if (boats) boats.forEach(o => { o.a += o.sp * dt; const x = o.cx + Math.cos(o.a) * o.rx, z = o.cz + Math.sin(o.a) * o.rz; o.b.g.position.set(x, o.y + Math.sin(E.time * 1.3 + o.a * 5) * 0.04, z); o.b.g.rotation.y = Math.atan2(-Math.sin(o.a) * o.rx * Math.sign(o.sp), Math.cos(o.a) * o.rz * Math.sign(o.sp)); o.b.g.rotation.z = Math.sin(E.time * 0.9 + o.a) * 0.02; animChar(o.b.c, dt, 0, 'idle'); });
     if (walkers) walkers.forEach(w => { w.z += w.dir * w.sp * dt; if (w.z > -84) w.dir = -1; if (w.z < -147) w.dir = 1; w.c.root.position.set(w.x, 0, w.z); w.c.root.rotation.y = w.dir > 0 ? 0 : Math.PI; animChar(w.c, dt, w.sp, 'walk'); });
     if (freight) { freight.position.x += 7 * dt; if (freight.position.x > 560) freight.position.x = -360; }
+    if (E.state === 'play') { const pp = E.player.pos;   // water and rails: the nearest tourist boat putters along, the goods train rumbles past now and then
+      if (boats) { let nb = null, nd = 1e9; boats.forEach(o => { const d = o.b.g.position.distanceTo(pp); if (d < nd) { nd = d; nb = o; } }); if (nb && nd < 32) SFX.loop('boat', 'veh_boat_loop', {pos:nb.b.g.position, ref:6, max:32}); }
+      if (freight && Math.abs(freight.position.z - pp.z) < 60 && Math.abs(freight.position.x - 40 - pp.x) < 70 && E.time - (P._trainT || -99) > 30) { P._trainT = E.time; S('veh_train_pass', {pos:{x:clamp(pp.x, freight.position.x - 80, freight.position.x), z:freight.position.z}, ref:25, max:110}); } }
     if (bullet) { bullet.position.z += 42 * dt; if (bullet.position.z > 760) bullet.position.z = -740; }
     if (WT && waterMats) waterMats.forEach((m, i) => { m.map.offset.x = (E.time * 0.012 * (1 + i % 2 * 0.4)) % 1; m.map.offset.y = (E.time * 0.007) % 1; });
     if (turbines) turbines.forEach((r, i) => r.rotation.x += dt * (0.9 + (i % 3) * 0.12));
