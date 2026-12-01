@@ -744,7 +744,7 @@ function makeChar(o) {
 }
 
 // ---------- natural animation (targets + smoothing)
-const NOGAIT = new Set(['poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue']);
+const NOGAIT = new Set(['gkGetupBall', 'poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue']);
 function animChar(c, dt, speed, mode = 'walk') {
   // some phase scripts move a character without telling how fast: measure how far the root really went, so it walks instead of sliding
   const rp = c.root.position;
@@ -860,6 +860,15 @@ function animChar(c, dt, speed, mode = 'walk') {
       sh = [reachA, reachA]; shz = [0.12 * sd + 0.16 * (1 - ea), 0.12 * sd - 0.16 * (1 - ea)]; el = [-0.15 - 0.3 * lan, -0.15 - 0.3 * lan];
       const tr = 0.85 * e, ld = 0.2 * e + 0.45 * fl;
       hip = [sd > 0 ? -0.2 - 0.3 * fl : -tr, sd > 0 ? -tr : -0.2 - 0.3 * fl]; knee = [sd > 0 ? 0.3 + ld : 0.85 * e, sd > 0 ? 0.85 * e : 0.3 + ld]; lean = 0.15 * (1 - e) - 0.1 * lan; twist = 0.1 * sd * e; headX = -0.12; headY = sd * 0.3 * e; lift = 0; break; }
+    case 'gkGetupBall': { // dive and catch: lies with the ball locked between the gloves, arms still out -> draws it into the chest and curls round it -> gets up with it hugged, ending in the holding pose
+      const q = clamp(c.ap || 0, 0, 1), sd = c.side || 1, SS = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, g1 = SS((q - 0.22) / 0.3), r1 = SS((q - 0.55) / 0.45), mid = Math.sin(r1 * Math.PI);
+      sway = sd * 1.42 * (1 - r1); by = -0.5 * (1 - r1) - 0.16 * mid;
+      const r2 = SS((q - 0.48) / 0.22);   // the ball comes down to the chest before she rises, so the gloves never cross her face
+      sh = [-1.95 + 1.05 * g1 + 0.7 * r2, -1.95 + 1.05 * g1 + 0.7 * r2]; el = [-0.2 - 1.45 * g1, -0.2 - 1.45 * g1];
+      shz = [0.12 * sd * (1 - r1) + (0.06 + 0.1 * g1) * (1 - r1) + 0.27 * r1, 0.12 * sd * (1 - r1) - (0.06 + 0.1 * g1) * (1 - r1) - 0.27 * r1];
+      const tuck = g1 * (1 - r1);   // knees drawn up round the ball while still down
+      hip = [(-0.6 - 0.4 * tuck) * (1 - r1) - 0.75 * mid, (-0.4 - 0.5 * tuck) * (1 - r1) - 0.75 * mid]; knee = [(0.8 + 0.6 * tuck) * (1 - r1) + 1.05 * mid, (0.6 + 0.7 * tuck) * (1 - r1) + 1.05 * mid];
+      lean = 0.2 * tuck + 0.32 * mid + 0.06 * r1; twist = 0; headX = 0.25 * g1 * (1 - r1) + 0.12 * r1; headY = sd * 0.3 * (1 - r1); lift = 0; break; }
     case 'gkGetup': { const q = clamp(c.ap || 0, 0, 1), sd = c.side || 1, e = clamp((q - 0.4) / 0.6, 0, 1), s2 = e * e * (3 - 2 * e), mid = Math.sin(s2 * Math.PI);   // lies a moment, then pushes up with one hand and gets on his feet
       sway = sd * 1.42 * (1 - s2); by = -0.5 * (1 - s2) - 0.2 * mid; sh = [-2.2 * (1 - s2) - 0.2 * s2, -2.2 * (1 - s2) - 0.2 * s2]; shz = [0.12 * sd * (1 - s2) + 0.25 * s2, 0.12 * sd * (1 - s2) - 0.25 * s2]; el = [-0.15 - 0.4 * mid, -0.15 - 0.4 * mid];
       hip = [-0.6 * (1 - s2) - 0.7 * mid, -0.4 * (1 - s2) - 0.7 * mid]; knee = [0.8 * (1 - s2) + 1.0 * mid, 0.6 * (1 - s2) + 1.0 * mid]; lean = 0.35 * mid; twist = 0; headX = 0.1; headY = sd * 0.3 * (1 - s2); lift = 0; break; }

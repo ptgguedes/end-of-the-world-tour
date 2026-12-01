@@ -627,7 +627,7 @@
     return true;
   };
   P.prompt = () => (!match && E.count >= P.need) ? {text:'⚽ ' + T('ba.enterPitch'), x:0, y:3, z:FC.z + FD + 1} : null;
-  P._dbg = () => ({st:match && match.st, match, ctl, owner, ball, goals, them, squad, startMatch, tackle, keeper, ourGK, setOwner:(o) => { owner = o; }});
+  P._dbg = () => ({st:match && match.st, match, ctl, owner, ball, goals, them, squad, startMatch, tackle, keeper, ourGK, setOwner:(o) => { owner = o; }, gkGain});
   P.drivePlayer = () => !!match;                                   // during the match the phase moves every player, the hero included
   P.camera = (dt) => { // TV camera high in the stand, panning with the ball
     if (!match || (E.state !== 'play' && E.state !== 'dialog')) return false;
@@ -700,7 +700,7 @@
   function gkGain(g, foot) { // the ball is under control: in the hands, or at the feet (back-pass)
     owner = g; ball.kb = null; ball.vel.set(0, 0, 0); const diving = g.k && (g.k.s === 'dive' || g.k.s === 'jump');
     g.k = {s:foot ? 'foot' : 'hold', t:0, foot, hold:foot ? rand(0.5, 0.9) : rand(0.9, 1.5), cmd:null, give:null};
-    if (diving) gkLie(g, 0.8); else g.act = foot ? {m:'receive', t:0, d:0.34} : {m:'gkCatch', t:0, d:0.5};
+    if (diving) { const a = g.act, rem = a && (a.m === 'dive' || a.m === 'gkJump') ? Math.max(0, a.d - a.t) : 0; gkLie(g, 1.45); g.down += rem; g.k.hold += 1.45 + rem; } else   // the dive finishes with the ball in the gloves   // caught in a dive: secures it on the ground, draws it in, then gets up with it g.act = foot ? {m:'receive', t:0, d:0.34} : {m:'gkCatch', t:0, d:0.5};
     ev('catch' + g.team); if (g.team === 0) { toast('🧤', 0.8); match.hint = Math.max(match.hint, 3.5); } sfx(130, 0.08, 'sine', 0.05);
   }
   function gkTouch(g, k, sk) { // glove / body contact with the ball. returns true when the ball was caught, parried or controlled
@@ -902,13 +902,13 @@
     squad.forEach(e => { const r = e.c.root, a = e.act; if (a) { a.t += dt; if (a.t >= a.d) e.act = null; }
       let mode = 'walk', off = 0; e.c.ap = a ? a.t / a.d : 0; e.c.side = a && a.side || 1; e.c.hi = a && a.hi || 0; e.c.lat2 = a && a.lat || 0; e.c.kind = a && a.kind === 'parry' ? 1 : 0;
       if (e.down <= 0) e.lie = 0;
-      if (e.slide > 0) { mode = 'slide'; e.act = null; } else if (e.down > 0) { if (e.lie) { mode = 'gkGetup'; e.c.side = e.lie; e.c.ap = 1 - e.down / (e.downMax || 0.9); } else { mode = 'getup'; e.c.ap = 1 - e.down / 0.55; } }
+      if (e.slide > 0) { mode = 'slide'; e.act = null; } else if (e.down > 0 && !(a && (a.m === 'dive' || a.m === 'gkJump'))) { if (e.lie) { mode = owner === e && e.k && !e.k.foot ? 'gkGetupBall' : 'gkGetup'; e.c.side = e.lie; e.c.ap = 1 - e.down / (e.downMax || 0.9); } else { mode = 'getup'; e.c.ap = 1 - e.down / 0.55; } }
       else if (a) { mode = a.m; }
       else if (e.role === 'gk') mode = owner === e ? (e.k && e.k.foot ? 'walk' : 'gkHold') : (e.vel.x * Math.sin(e.h) + e.vel.z * Math.cos(e.h)) > 3.2 ? 'walk' : 'gkReady';   // rushing out at full speed: she sprints upright; otherwise the ready-stance footwork
       const jy = a && a.m === 'gkJump' ? Math.sin(clamp(e.c.ap, 0, 1) * Math.PI) * 0.6 : a && a.m === 'gkSave' ? Math.sin(clamp(e.c.ap / 0.9, 0, 1) * Math.PI) * 0.22 * (a.hi || 0) * (a.kind === 'parry' ? 1 : 0.5) : a && a.m === 'dive' ? Math.sin(clamp((e.c.ap - 0.1) / 0.75, 0, 1) * Math.PI) * 0.2 * clamp(((e.k && e.k.D) || 1.5) / 1.6, 0.5, 1.4) : 0; e.jy = jy; e.c.lat = e.vel.z * dirOf(e.team);
             r.position.set(e.pos.x - Math.cos(e.h) * off, jy, e.pos.z + Math.sin(e.h) * off); r.rotation.order = 'YXZ'; r.rotation.set(0, e.h, 0);
-      animChar(e.c, dt, frozen || mode === 'slide' || mode === 'dive' || mode === 'getup' || mode === 'gkGetup' ? 0 : mode === 'gkReady' ? 0 : mode === 'gkSave' ? e.speed * 0.3 : e.speed, mode); });
-    if (owner && owner.role === 'gk' && owner.k && !owner.k.foot && (!owner.k.give || (owner.k.give.mode === 'throw' && owner.k.give.t / owner.k.give.d < 0.5)) && !(owner.down > 0)) gkBallInHands(owner);   // in her hands: holding, or winding up a throw
+      animChar(e.c, dt, frozen || mode === 'slide' || mode === 'dive' || mode === 'getup' || mode === 'gkGetup' || mode === 'gkGetupBall' ? 0 : mode === 'gkReady' ? 0 : mode === 'gkSave' ? e.speed * 0.3 : e.speed, mode); });
+    if (owner && owner.role === 'gk' && owner.k && !owner.k.foot && (!owner.k.give || (owner.k.give.mode === 'throw' && owner.k.give.t / owner.k.give.d < 0.5))) gkBallInHands(owner);   // in her hands: holding, or winding up a throw
     tgtCur.visible = false; if (owner && owner === ctl && !ctl.pend && (ctl.role !== 'gk' || (ctl.k && ctl.k.t > 0.3 && !ctl.k.give))) { const m = pickMate(ctl); if (m) { tgtCur.visible = true; tgtCur.position.set(m.pos.x, 0, m.pos.z); tgtCur.children[0].position.y = 2.1 + Math.sin(E.time * 7) * 0.07; } }   // who the pass will go to
     cursor.position.set(ctl.pos.x, 0, ctl.pos.z); cursor.children[0].position.y = 2.25 + Math.sin(E.time * 6) * 0.08;
   }
