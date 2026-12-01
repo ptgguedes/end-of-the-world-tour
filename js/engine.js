@@ -361,6 +361,8 @@ function sfx(f, d = 0.15, type = 'sine', v = 0.08, f2) {
 }
 const jingle = (n) => S(n || (E.ot ? 'ui_goal_extra' : 'ui_goal_tick')) || [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.18, 'triangle', 0.07), i * 90));
 function megaSound() {
+  const fem = !!(E.phase && E.phase.hero && E.phase.hero.female);   // the hero's own voice through the horn: three takes each for the heroines and the heroes, never the same one twice in a row
+  if (S(fem ? 'voice_mega_f' : 'voice_mega_m', {delay:0.12, duck:0.35, jit:0.03})) { S('tool_megaphone', {vol:0.45}); return; }
   if (S('tool_megaphone', {duck:0.25})) return;
   const ctx = M.ctx; if (!ctx || M.muted) return; const t = ctx.currentTime;
   const o = ctx.createOscillator(); o.type = 'sawtooth'; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;

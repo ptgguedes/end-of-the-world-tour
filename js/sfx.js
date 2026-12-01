@@ -17,7 +17,7 @@ const SFX_VOL = {
   ui_goal_met:0.6, ui_mission_complete:0.6, ui_game_over:0.6, ui_star:0.5, ui_new_record:0.6, ui_score_tick_loop:0.22,
   npc_yes:0.42, npc_no:0.42, npc_talk_open:0.32, char_jump:0.3, char_hurt:0.5, char_crouch_bush:0.42, char_step_sand:0.2,
   enemy_alert:0.42, enemy_retreat:0.42, enemy_police_whistle:0.38, enemy_chase_loop:0.16, crowd_cheer:0.42,
-  tool_phone_photo:0.5, tool_phone_video:0.45, tool_phone_ring:0.38, tool_megaphone:0.5, tool_violin:0.55, band_join:0.45,
+  voice_mega_m:0.62, voice_mega_f:0.62, tool_phone_photo:0.5, tool_phone_video:0.45, tool_phone_ring:0.38, tool_megaphone:0.5, tool_violin:0.55, band_join:0.45,
   veh_car_horn:0.4, veh_bike_bell:0.4, veh_bus_door:0.45, veh_bus_horn:0.45, veh_truck_pass:0.55, veh_train_pass:0.5,
   veh_car_loop:0.34, veh_bus_loop:0.5, veh_scooter_loop:0.4, veh_bike_loop:0.5, veh_drone_loop:0.5, veh_tractor_loop:0.4, veh_chainsaw_loop:0.4, veh_boat_loop:0.4,
   tool_water_hit:0.45, tool_sign_fall:0.5, tool_fire_out:0.45, tool_solar_install:0.4, tool_water_jet_loop:0.3, tool_extinguisher_loop:0.3, amb_fire_loop:0.55,
