@@ -68,7 +68,7 @@ I18N.es = {
    "bocaDone": "¡El vecino también se convenció!",
    "check": "Verificación: desaparece una respuesta errónea en la próxima pregunta",
    "cloak": "Entre la multitud: nadie te ve durante 8 s",
-   "rain": "¡Lluvia! Los focos cercanos se apagan",
+   "rain": "¡Lluvia! Los focos cercanos se apagan y los madereros y camiones se detienen mientras llueve",
    "fuel": "Depósito lleno: arranque fuerte durante 20 s",
    "range": "Presión máxima: doble alcance durante 20 s",
    "bis": "¡Bis! La música llega el doble de lejos durante 15 s",

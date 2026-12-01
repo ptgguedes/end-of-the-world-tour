@@ -68,7 +68,7 @@ I18N.fr = {
    "bocaDone": "Le voisin est convaincu aussi !",
    "check": "Vérification : une mauvaise réponse disparaît à la prochaine question",
    "cloak": "Dans la foule : personne ne te voit pendant 8 s",
-   "rain": "La pluie ! Les foyers alentour s’éteignent",
+   "rain": "La pluie ! Les foyers alentour s’éteignent, bûcherons et camions s’arrêtent tant qu’il pleut",
    "fuel": "Plein fait : forte accélération pendant 20 s",
    "range": "Pression maximale : portée doublée pendant 20 s",
    "bis": "Bis ! La musique porte deux fois plus loin pendant 15 s",

@@ -68,7 +68,7 @@ I18N.en = {
    "bocaDone": "The neighbour is convinced too!",
    "check": "Fact check: one wrong answer disappears next question",
    "cloak": "In the crowd: nobody sees you for 8 s",
-   "rain": "Rain! The fires around you go out",
+   "rain": "Rain! The fires around you go out, and the loggers and trucks stop while it rains",
    "fuel": "Full tank: strong acceleration for 20 s",
    "range": "Full pressure: double range for 20 s",
    "bis": "Encore! The music carries twice as far for 15 s",

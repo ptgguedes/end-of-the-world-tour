@@ -68,7 +68,7 @@ I18N.pt = {
    "bocaDone": "O vizinho também se convenceu!",
    "check": "Checagem: uma resposta errada some na próxima pergunta",
    "cloak": "Na multidão: ninguém vê você por 8 s",
-   "rain": "Chuva! Os focos ao redor se apagam",
+   "rain": "Chuva! Os focos ao redor se apagam e os madeireiros e caminhões param enquanto chove",
    "fuel": "Tanque cheio: arrancada forte por 20 s",
    "range": "Pressão máxima: jato com o dobro do alcance por 20 s",
    "bis": "Bis! A música alcança o dobro da distância por 15 s",

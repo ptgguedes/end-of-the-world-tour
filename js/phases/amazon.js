@@ -623,7 +623,15 @@
     skyK += ((put / NEED2) * 0.7 + (E.count / P.need) * 0.3 - skyK) * Math.min(1, dt * 0.5); applySky(Math.min(1, skyK));
     M.I = 0.3 + Math.min(1, (put + E.count) / (NEED2 + P.need)) * 0.7;
   };
-  P.onPower = (k) => { if (k !== 'rain') return; startRain(); const pp = E.player.pos, near = fires.filter(f => f.alive).map(f => [Math.hypot(f.x - pp.x, f.z - pp.z), f]).sort((u, v) => u[0] - v[0]); let n = 0; near.forEach(([d, f], i) => { if (i >= 3 && d > 14) return; f.k = 0; f.alive = false; put++; n++; f.flames.forEach(fl => fl.s.visible = false); if (f.glow) f.glow.visible = false; if (f.emb) f.emb.forEach(e => e.s.visible = false); }); if (n) { jingle(); E.checkpoint.copy(pp); updHUD(); finish(); } };
+  // the rain also stops the loggers and the log trucks while it falls: everyone runs for cover, nobody sees the heroine
+  const RAIN_OFF = 8.5;
+  function rainShelter() {
+    for (const e of E.enemies) { if (e.converted || e.dis || !e.c.root.visible) continue;
+      e.stun = Math.max(e.stun || 0, RAIN_OFF); e.state = 'patrol'; e.lostT = 0; e.pushT = 0; e.calmT = 0; e.bubbleShow = 2.6; e.el.innerHTML = '<div class="bubble">🌧️ ☂️</div>'; }
+    trucks.forEach(t => { t.stop = Math.max(t.stop || 0, RAIN_OFF); });
+    E.det = 0;
+  }
+  P.onPower = (k) => { if (k !== 'rain') return; startRain(); rainShelter(); const pp = E.player.pos, near = fires.filter(f => f.alive).map(f => [Math.hypot(f.x - pp.x, f.z - pp.z), f]).sort((u, v) => u[0] - v[0]); let n = 0; near.forEach(([d, f], i) => { if (i >= 3 && d > 14) return; f.k = 0; f.alive = false; put++; n++; f.flames.forEach(fl => fl.s.visible = false); if (f.glow) f.glow.visible = false; if (f.emb) f.emb.forEach(e => e.s.visible = false); }); if (n) { jingle(); E.checkpoint.copy(pp); updHUD(); finish(); } };
   // rain: thousands of streaks falling round the camera, ripples on the ground, darker sky and fog, the hiss of the shower and a roll of thunder
   let rain = null, quenchT = -1;
   function startQuench() {

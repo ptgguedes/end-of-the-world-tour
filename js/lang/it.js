@@ -68,7 +68,7 @@ I18N.it = {
    "bocaDone": "Anche il vicino si è convinto!",
    "check": "Verifica: una risposta sbagliata sparisce alla prossima domanda",
    "cloak": "Tra la folla: nessuno ti vede per 8 s",
-   "rain": "Pioggia! I focolai intorno si spengono",
+   "rain": "Pioggia! I focolai intorno si spengono e taglialegna e camion si fermano finché piove",
    "fuel": "Pieno fatto: forte accelerazione per 20 s",
    "range": "Pressione massima: gittata doppia per 20 s",
    "bis": "Bis! La musica arriva il doppio più lontano per 15 s",
