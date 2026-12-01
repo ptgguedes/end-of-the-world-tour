@@ -771,6 +771,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   const aamp = 0.45 * wl + 0.28 * run;   // arms swing against the legs, elbows bend more as she runs
   let sh = [-s * aamp - 0.04 * run, s * aamp - 0.04 * run], shz = [0.08 + 0.16 * run, -0.08 - 0.16 * run];   // elbows out a little when running so the hands pass beside the ribs, not across the chest
   let el = [-(0.2 + run * 0.95 + Math.max(0, -s) * (0.3 * wl + 0.3 * run)), -(0.2 + run * 0.95 + Math.max(0, s) * (0.3 * wl + 0.3 * run))];
+  let hipz = [0, 0];   // leg abduction (side steps); 0 for every other pose
   let lean = wl * 0.05 + run * 0.17, twist = s * (0.08 * wl + 0.05 * run), by = moving ? Math.abs(co) * (0.03 * wl + 0.035 * run) - 0.012 * wl : Math.sin(c.t * 1.4) * 0.004, sway = s * 0.024 * wl * (1 - run * 0.5) - c.turn * 0.035 * wl, headX = moving ? -(wl * 0.05 + run * 0.17) * 0.5 : 0, headY = moving ? c.turn * 0.06 : 0, lift = moving ? run * Math.max(0, co) * 0.06 : 0;
   if (!moving) {
     hip = [0.02, -0.02]; knee = [0.04, 0.06]; sh = [0.03 + Math.sin(c.t * 1.4) * 0.015, 0.03]; el = [-0.14, -0.14]; lean = Math.sin(c.t * 1.4) * 0.008; twist = 0; sway = 0;
@@ -820,7 +821,30 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'receive': { const q = Math.sin(clamp(c.ap || 0, 0, 1) * Math.PI); hip[1] = -0.5 * q + hip[1] * (1 - q); knee[1] = 0.6 * q + knee[1] * (1 - q); hip[0] = -0.15 * q + hip[0] * (1 - q); knee[0] = 0.32 * q + knee[0] * (1 - q); shz = [0.5 * q + 0.07, -0.5 * q - 0.07]; sh = [-0.25 * q + sh[0] * (1 - q), -0.25 * q + sh[1] * (1 - q)]; headX = 0.42 * q; lean += 0.1 * q; break; }
     case 'slide': hip = [-0.55, -1.48]; knee = [1.95, 0.06]; lean = -0.95; sh = [0.9, -1.25]; shz = [0.38, -0.3]; el = [-0.1, -0.45]; headX = 0.55; twist = 0.12; sway = 0; by = -0.64; lift = 0; break;
     case 'getup': { const q = clamp(c.ap || 0, 0, 1), e = q * q * (3 - 2 * q); hip = [-1.4 + 1.05 * e, -1.25 + 0.95 * e]; knee = [1.6 - 1.1 * e, 1.2 - 0.8 * e]; lean = -0.45 + 0.8 * e; sh = [0.8 - 0.8 * e, -0.3]; shz = [0.3, -0.25]; el = [-0.1, -0.5]; by = -0.62 + 0.5 * e; twist = 0; sway = 0; headX = 0.2; break; }
-    case 'gkReady': { const b = Math.sin(c.t * 7) * 0.04; hip = [-0.55 + s * 0.22 * w, -0.55 - s * 0.22 * w]; knee = [0.95 + b, 0.95 - b]; lean = 0.36; sh = [-0.55, -0.55]; shz = [0.55, -0.55]; el = [-0.75, -0.75]; headX = -0.12; twist = 0; sway = clamp((c.lat || 0) * 0.035, -0.14, 0.14); by = -0.05 - Math.min(0.06, Math.abs(c.lat || 0) * 0.015); break; }
+    case 'gkReady': { // keeper without the ball, square to the pitch: real footwork in the ready crouch, driven by the measured ground velocity so the planted foot never skates.
+      // Side-steps: the lead foot reaches out while the trail foot is planted, then the trail foot closes the gap (no crossing); forward / back: short steps in the crouch;
+      // diagonals mix both. Standing still: the little bounce on the balls of the feet.
+      const rp2 = c.root.position, hR = c.root.rotation.y; if (!c.gkP) c.gkP = rp2.clone();
+      const ivx = dt > 0 ? (rp2.x - c.gkP.x) / dt : 0, ivz = dt > 0 ? (rp2.z - c.gkP.z) / dt : 0; c.gkP.copy(rp2);
+      const kv = Math.min(1, dt * 10), okv = Math.hypot(ivx, ivz) < 15; c.gkVx = (c.gkVx || 0) + ((okv ? ivx : 0) - (c.gkVx || 0)) * kv; c.gkVz = (c.gkVz || 0) + ((okv ? ivz : 0) - (c.gkVz || 0)) * kv;
+      const vl = c.gkVx * Math.cos(hR) - c.gkVz * Math.sin(hR), vf = c.gkVx * Math.sin(hR) + c.gkVz * Math.cos(hR), sp = Math.hypot(vl, vf);   // vl + toward her left (leg 1), vf + forward
+      const D = 0.38 + 0.1 * Math.min(sp, 6);   // ground covered per full cycle (two steps)
+      if (sp > 0.06) c.gkPh = ((c.gkPh || 0) + dt * sp / D) % 1;
+      c.gkA = (c.gkA || 0) + (clamp(sp / 0.6, 0, 1) - (c.gkA || 0)) * Math.min(1, dt * 8);   // footwork weight: eases in and out, so starting and stopping settle the feet
+      const amp = c.gkA, x = c.gkPh || 0, fl = sp > 0.06 ? Math.abs(vl) / sp : c.gkFl || 0, ff = 1 - fl; c.gkFl = fl;
+      const m = vl >= 0 ? 1 : -1, lead = m > 0 ? 1 : 0, ez = (t) => t * t * (3 - 2 * t), half = D / 2;
+      const latLead = x < 0.5 ? half * ez(x / 0.5) : half * (1 - (x - 0.5) / 0.5), latTrail = x < 0.5 ? -half * (x / 0.5) : -half * (1 - ez((x - 0.5) / 0.5));
+      const fwdOf = (y) => (D / 4) * (y < 0.5 ? -1 + 2 * ez(y / 0.5) : 1 - 2 * (y - 0.5) / 0.5), fsg = vf >= 0 ? 1 : -1;
+      const swingOf = (y) => y < 0.5 ? Math.sin(Math.PI * y / 0.5) : 0, Le = 0.6, b = Math.sin(c.t * 7) * 0.04 * (1 - amp);
+      for (let i = 0; i < 2; i++) {
+        const isLead = i === lead, y = isLead ? x : (x + 0.5) % 1, rest = isLead ? 0.115 : -0.115;
+        const relL = rest + amp * fl * (isLead ? latLead : latTrail), footX = m * relL, hipX = i ? 0.085 : -0.085;   // foot position across her body (+ = her left)
+        const relF = amp * ff * fsg * fwdOf(y), lift = amp * swingOf(y) * (0.75 + 0.25 * Math.min(1, sp / 2.5));
+        hipz[i] = Math.asin(clamp((footX - hipX) / Le, -0.85, 0.85));
+        hip[i] = -0.55 - Math.asin(clamp(relF / Le, -0.6, 0.6)) - 0.2 * lift; knee[i] = 0.95 + (i ? -b : b) + 0.42 * lift;
+      }
+      lean = 0.36 + 0.05 * amp * ff * fsg; sh = [-0.55 - 0.05 * amp, -0.55 - 0.05 * amp]; shz = [0.55 + 0.06 * amp * fl, -0.55 - 0.06 * amp * fl]; el = [-0.75, -0.75]; headX = -0.12; twist = 0;
+      sway = clamp(vl * 0.025, -0.1, 0.1); by = -0.05 - 0.025 * amp + Math.abs(Math.sin(x * Math.PI * 2)) * 0.012 * amp; break; }
     case 'poke': { // standing tackle: plant on the far leg and crouch, cock the near leg, then jab it out low at the ball, arms out for balance, and recover
       const p = clamp(c.ap || 0, 0, 1), L = (c.side || 1) > 0 ? 1 : 0, O = 1 - L, E2 = (x) => x * x * (3 - 2 * x), ld = E2(clamp(p / 0.3, 0, 1)), jb = E2(clamp((p - 0.3) / 0.14, 0, 1)), rc = E2(clamp((p - 0.55) / 0.45, 0, 1)), on = (1 - rc);
       hip[O] = (-0.42 * ld) * on; knee[O] = (0.75 * ld) * on;                                     // standing leg: bent, weight on it
@@ -864,9 +888,9 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.reach > 0) { const r = c.reach * c.reach * (3 - 2 * c.reach); sh[1] += (-2.85 - sh[1]) * r; el[1] += (-2.25 - el[1]) * r; shz[1] += (0.42 - shz[1]) * r; twist += 0.38 * r; headY += 0.45 * r; headX += 0.12 * r; lean -= 0.06 * r; sh[0] += (0.25 - sh[0]) * r * 0.6; }
   // landing squash (absorbs impact through the knees)
   if (c.land > 0 && mode !== 'jump') { const q = Math.min(1, c.land / 0.15); hip = hip.map(v => v - 0.55 * q); knee = knee.map(v => v + 1.0 * q); lean += 0.18 * q; sh = sh.map(v => v - 0.3 * q); }
-  const k = 1 - Math.exp(-dt * (mode === 'jump' ? 18 : mode === 'kick' || mode === 'pass' || mode === 'dive' || mode === 'slide' ? 26 : 13));
+  const k = 1 - Math.exp(-dt * (mode === 'jump' ? 18 : mode === 'kick' || mode === 'pass' || mode === 'dive' || mode === 'slide' ? 26 : mode === 'gkReady' ? 60 : 13));   // keeper footwork targets are already continuous: follow them closely so the planted foot stays put
   const L = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
-  for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.elbows[i], 'x', el[i]); }
+  for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.elbows[i], 'x', el[i]); }
   L(c.upper, 'x', lean); L(c.upper, 'y', twist); L(c.body, 'z', sway);
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
   // feet: keep soles parallel to the ground on the support leg, toe down on the swing leg

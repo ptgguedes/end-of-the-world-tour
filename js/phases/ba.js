@@ -743,7 +743,7 @@
   }
   function gkMove(g, tx, tz, sp, dt) { // smooth lateral shuffling: speed-limited, eased, no stop-and-go; the body stays square to the pitch
     const dx = tx - g.pos.x, dz = tz - g.pos.z, d = Math.hypot(dx, dz), want = Math.min(sp, d * 4.5), vx = d > 0.02 ? dx / d * want : 0, vz = d > 0.02 ? dz / d * want : 0, k = Math.min(1, dt * 6);
-    g.vel.x += (vx - g.vel.x) * k; g.vel.z += (vz - g.vel.z) * k; g.pos.x += g.vel.x * dt; g.pos.z += g.vel.z * dt; g.speed = Math.hypot(g.vel.x, g.vel.z) * 0.7;
+    g.vel.x += (vx - g.vel.x) * k; g.vel.z += (vz - g.vel.z) * k; g.pos.x += g.vel.x * dt; g.pos.z += g.vel.z * dt; g.speed = Math.hypot(g.vel.x, g.vel.z);
   }
   function keeperAI(g, dt) {
     const dir = dirOf(g.team), goalX = ownGoalX(g.team), sk = gkSkill(g), gsp = 4.6 * (0.9 + 0.2 * sk), fwd = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -904,10 +904,10 @@
       if (e.down <= 0) e.lie = 0;
       if (e.slide > 0) { mode = 'slide'; e.act = null; } else if (e.down > 0) { if (e.lie) { mode = 'gkGetup'; e.c.side = e.lie; e.c.ap = 1 - e.down / (e.downMax || 0.9); } else { mode = 'getup'; e.c.ap = 1 - e.down / 0.55; } }
       else if (a) { mode = a.m; }
-      else if (e.role === 'gk') mode = owner === e ? (e.k && e.k.foot ? 'walk' : 'gkHold') : Math.abs(ball.pos.x - e.pos.x) < FW ? 'gkReady' : 'walk';
+      else if (e.role === 'gk') mode = owner === e ? (e.k && e.k.foot ? 'walk' : 'gkHold') : (e.vel.x * Math.sin(e.h) + e.vel.z * Math.cos(e.h)) > 3.2 ? 'walk' : 'gkReady';   // rushing out at full speed: she sprints upright; otherwise the ready-stance footwork
       const jy = a && a.m === 'gkJump' ? Math.sin(clamp(e.c.ap, 0, 1) * Math.PI) * 0.6 : a && a.m === 'gkSave' ? Math.sin(clamp(e.c.ap / 0.9, 0, 1) * Math.PI) * 0.22 * (a.hi || 0) * (a.kind === 'parry' ? 1 : 0.5) : a && a.m === 'dive' ? Math.sin(clamp((e.c.ap - 0.1) / 0.75, 0, 1) * Math.PI) * 0.2 * clamp(((e.k && e.k.D) || 1.5) / 1.6, 0.5, 1.4) : 0; e.jy = jy; e.c.lat = e.vel.z * dirOf(e.team);
             r.position.set(e.pos.x - Math.cos(e.h) * off, jy, e.pos.z + Math.sin(e.h) * off); r.rotation.order = 'YXZ'; r.rotation.set(0, e.h, 0);
-      animChar(e.c, dt, frozen || mode === 'slide' || mode === 'dive' || mode === 'getup' || mode === 'gkGetup' ? 0 : mode === 'gkReady' ? e.speed * 0.4 : mode === 'gkSave' ? e.speed * 0.3 : e.speed, mode); });
+      animChar(e.c, dt, frozen || mode === 'slide' || mode === 'dive' || mode === 'getup' || mode === 'gkGetup' ? 0 : mode === 'gkReady' ? 0 : mode === 'gkSave' ? e.speed * 0.3 : e.speed, mode); });
     if (owner && owner.role === 'gk' && owner.k && !owner.k.foot && (!owner.k.give || (owner.k.give.mode === 'throw' && owner.k.give.t / owner.k.give.d < 0.5)) && !(owner.down > 0)) gkBallInHands(owner);   // in her hands: holding, or winding up a throw
     tgtCur.visible = false; if (owner && owner === ctl && !ctl.pend && (ctl.role !== 'gk' || (ctl.k && ctl.k.t > 0.3 && !ctl.k.give))) { const m = pickMate(ctl); if (m) { tgtCur.visible = true; tgtCur.position.set(m.pos.x, 0, m.pos.z); tgtCur.children[0].position.y = 2.1 + Math.sin(E.time * 7) * 0.07; } }   // who the pass will go to
     cursor.position.set(ctl.pos.x, 0, ctl.pos.z); cursor.children[0].position.y = 2.25 + Math.sin(E.time * 6) * 0.08;
