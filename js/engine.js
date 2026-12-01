@@ -1055,12 +1055,25 @@ function updVoters(dt) {
     if (v.cool > 0) v.cool -= dt;
     const d = v.pos.distanceTo(pp);
     if (!v.custom) {
-      if (v.wander && !v.converted) {
+      if (v.wander && E.phase.wanderNext && (!v.converted || (v.tgt && v.keepWalking))) { // phase-routed pedestrians: pavement to pavement, over the zebra crossings, into squares and car parks, with pauses
+        if (!v.tgt) { v.speed = 0; v.wt = (v.wt || 0) - dt; if (v.wt <= 0 && !v.converted) { const n = E.phase.wanderNext(v); if (n) { v.tgt = new THREE.Vector3(n.x, 0, n.z); v.wt = n.wait || 0; v.stuckT = 0; v.lastL = 1e9; v.segT = 0; } else v.wt = 1; } }
+        else if (d > 5 || v.keepWalking) { const dx = v.tgt.x - v.pos.x, dz = v.tgt.z - v.pos.z, l = Math.hypot(dx, dz), sp = v.wsp || 1.3;   // never stops in the middle of a crossing
+          if (l > 0.35) { let ux = dx / l, uz = dz / l;
+            if (v.detT > 0) { v.detT -= dt; const c = 0.5, sn = 0.866 * v.detS; [ux, uz] = [ux * c - uz * sn, ux * sn + uz * c]; }   // side-step round a pole, a hydrant or a mailbox
+            v.pos.x += ux * sp * dt; v.pos.z += uz * sp * dt; v.h = turnTo(v.h, Math.atan2(ux, uz), dt * 5); v.speed = sp; resolve(v.pos, 0.4);
+            v.segT = (v.segT || 0) + dt;
+            if (l < v.lastL - 0.05) { v.lastL = l; v.stuckT = 0; }
+            if (v.segT > 30) { v.tgt = null; v.wt = 0.5; v.lost = true; v.keepWalking = false; }   // really blocked: find the nearest pavement point again
+            else if ((v.stuckT += dt) > 0.4 && !(v.detT > 0)) { v.detT = 0.8; v.detS = v.detS === 1 ? -1 : 1; v.lastL = 1e9; } }
+          else { v.tgt = null; v.keepWalking = false; } }
+        else v.speed = 0;
+      }
+      else if (v.wander && !v.converted) {
         v.wt = (v.wt || 0) - dt;
         if (v.wt <= 0) { v.wt = rand(3, 7); v.tgt = Math.random() < 0.5 ? null : new THREE.Vector3(v.home.x + rand(-4, 4), 0, v.home.z + rand(-4, 4)); }
         if (v.tgt && d > 5) { const dx = v.tgt.x - v.pos.x, dz = v.tgt.z - v.pos.z, l = Math.hypot(dx, dz); if (l > 0.3) { v.pos.x += dx / l * 1.3 * dt; v.pos.z += dz / l * 1.3 * dt; v.h = turnTo(v.h, Math.atan2(dx, dz), dt * 5); v.speed = 1.3; if (resolve(v.pos, 0.4)) v.tgt = null; } else v.speed = 0; } else v.speed = 0;
       }
-      if (d < 7 && !v.converted) { v.h = turnTo(v.h, Math.atan2(pp.x - v.pos.x, pp.z - v.pos.z), dt * 3); v.speed = 0; }
+      if (d < 7 && !v.converted && !v.keepWalking) { v.h = turnTo(v.h, Math.atan2(pp.x - v.pos.x, pp.z - v.pos.z), dt * 3); v.speed = 0; }
       if (E.phase.npcGround) npcGround(v, dt);
       v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h;
       animChar(v.c, dt, v.speed || 0, v.hop > 0 ? 'cheer' : (d < 4 && !v.converted ? 'talk' : v.mode));
@@ -1234,6 +1247,7 @@ E.addPower = (kind, x, z, y) => {
 };
 function scatterPowers() { // tokens go to reachable spots away from the start, preferably tucked beside walls and corners
   E.powers = []; E.fx = {}; PWTX = {}; E.msDone = false; E.pwTaken = 0;
+  if (E.phase.roadPowers) E.phase.roadPowers().forEach(([k, x, z]) => E.addPower(k, x, z));   // time-attack trails laid along the streets
   const P = E.phase, B = E.bounds || (P.mini ? [P.mini.x0 + 3, P.mini.x1 - 3, P.mini.z0 + 3, P.mini.z1 - 3] : null); if (!B || P.noPowers) return;
   const cs = 2, R = P.keepVehicle ? 2.1 : 0.7, nx = Math.floor((B[1] - B[0]) / cs) + 1, nz = Math.floor((B[3] - B[2]) / cs) + 1; if (nx * nz > 60000) return;
   const gy = (x, z) => (P.groundAt ? P.groundAt(x, z) : 0), free = new Int8Array(nx * nz), X = i => B[0] + (i % nx) * cs, Z = i => B[2] + (i / nx | 0) * cs;

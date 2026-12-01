@@ -330,7 +330,7 @@
     tank.position.set(wx, 20.5, wz); tank.castShadow = true; scene.add(tank);
     mesh(CG.cone, steel, SB, wx, 24.2, wz).scale.set(4.4, 2.4, 4.4); mesh(CG.cyl, steel, SB, wx, 17.8, wz).scale.set(4.3, 0.4, 4.3);
     for (let i = 0; i < 26; i++) { const x = cx + rand(-15, 15), z = cz + rand(-15, 15), r = Math.hypot(x - cx, z - cz);
-      if (r < 11.5 || Math.hypot(x - wx, z - wz) < 5.5 || Math.hypot(x - px, z - pz) < 5 || (z > cz + 12 && x < cx - 1)) continue;
+      if (r < 11.5 || Math.abs(x - cx) < 2 || Math.abs(z - cz) < 2 || Math.hypot(x - wx, z - wz) < 5.5 || Math.hypot(x - px, z - pz) < 5 || (z > cz + 12 && x < cx - 1)) continue;
       inst.add('trunk', CG.trunk, M.bark, x, 1.6, z, 0.26, 3.2, 0.26); inst.add('crown', CG.blob, M.leaf, x, 4.2, z, 2.4, 2.1, 2.4, 0, pick([0x7db06a, 0x8aba70, 0x98c47c])); E.circle(x, z, 0.5); E.bushes.push({x, z, r:1.6}); }
   }
   function school(cx, cz) { P._school = [cx, cz];
@@ -611,6 +611,85 @@
     }
     for (const a of E.voters) if (!a.custom && axisDist(c, a.pos.x, a.pos.z, c.len / 2) < 1.3) pushOut(a.pos, c.pos, 2.6, a.c);
   }
+
+  // ------------------------------------------------------------------ pedestrian network: pavements round every block, the zebra crossings, and walks into the public places
+  // (car parks and gas stations, apartment lawns, the park, the school yard). Voters walk it node to node, pausing now and then and lingering in the squares.
+  const PED = {nodes:[], adj:[], key:{}};
+  function pedNode(x, z, kind = 'walk') { const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (PED.key[k] !== undefined) { if (kind !== 'walk') PED.nodes[PED.key[k]].kind = kind; return PED.key[k]; }
+    PED.nodes.push({x, z, kind}); PED.adj.push([]); return (PED.key[k] = PED.nodes.length - 1); }
+  function pedEdge(a, b, cross) { if (a === b || PED.adj[a].some(e => e.to === b)) return; PED.adj[a].push({to:b, cross}); PED.adj[b].push({to:a, cross}); }
+  function pedChain(from, pts, stays) { let a = from; for (const [x, z] of pts) { const b = pedNode(x, z, 'poi'); pedEdge(a, b, false); a = b; } for (const [x, z] of stays) pedEdge(a, pedNode(x, z, 'stay'), false); }
+  function pedGraph() {
+    PED.nodes = []; PED.adj = []; PED.key = {};
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+      const x0 = S[i] + 7, x1 = S[i + 1] - 7, z0 = S[j] + 7, z1 = S[j + 1] - 7, cx = BC[i], cz = BC[j], t = BT[j][i];
+      const ring = [[x0, z0], [cx, z0], [x1, z0], [x1, cz], [x1, z1], [cx, z1], [x0, z1], [x0, cz]].map(([x, z]) => pedNode(x, z));
+      for (let k = 0; k < 8; k++) { const A = PED.nodes[ring[k]], B = PED.nodes[ring[(k + 1) % 8]]; if (t === 'M' && A.x === B.x && Math.abs(A.x) < 8) continue; pedEdge(ring[k], ring[(k + 1) % 8], false); }   // no pavement along x = ±7 inside the shopping centre
+      const mid = pedNode(cx, z1);
+      if (t === 'C') { pedChain(mid, [[cx - 3.4, cz + 15], [cx - 3.4, cz + 10], [cx - 3.4, cz - 3]], [[cx - 9, cz - 3.2], [cx + 3, cz - 3.2]]);   // through a gap in the parked cars to the shop fronts
+        pedChain(mid, [[cx + 6, cz + 15]], [[cx + 10.5, cz + 8.8]]); }                                                                         // the gas station forecourt
+      else if (t === 'A') pedChain(mid, [[cx + 2, cz + 15.6], [cx + 2, cz + 10.5]], [[cx - 9, cz + 9.5], [cx + 9, cz + 9.5], [cx + 2, cz + 5.2]]);   // the apartments' lawn
+      else if (t === 'P') { const R = 9.25, rn = []; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; rn.push(pedNode(cx + Math.sin(a) * R, cz + Math.cos(a) * R, 'stay')); }   // the ring walk round the park
+        for (let k = 0; k < 8; k++) pedEdge(rn[k], rn[(k + 1) % 8], false);
+        pedEdge(mid, rn[0], false); pedEdge(pedNode(cx, z0), rn[4], false); pedEdge(pedNode(x1, cz), rn[2], false); pedEdge(pedNode(x0, cz), rn[6], false);
+        pedEdge(rn[3], pedNode(cx + 9.6, cz - 9.6, 'stay'), false); }   // the playground
+      else if (t === 'S') pedChain(mid, [[cx - 3.5, cz + 16], [cx - 3.5, cz + 10], [cx + 2, cz + 9.5]], [[cx + 2, cz + 2.8], [cx + 2, cz + 6.3]]);   // the school yard
+    }
+    pedEdge(pedNode(-7, 7), pedNode(7, 7), false); pedEdge(pedNode(-7, 41), pedNode(7, 41), false);   // in front of the shopping centre, where the street x = 0 stops
+    // zebra crossings, exactly where they are painted (none at the edge of the map, none where x = 0 meets the shopping centre)
+    const IN = 138;
+    for (const a of S) for (const b of S) for (const [dx, dz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      if (a === 0 && ((b === 0 && dz > 0) || (b === 48 && dz < 0))) continue;
+      const p = dz ? [a - 7, b + dz * 7, a + 7, b + dz * 7] : [a + dx * 7, b - 7, a + dx * 7, b + 7];
+      if (p.some(v => Math.abs(v) > IN)) continue; pedEdge(pedNode(p[0], p[1]), pedNode(p[2], p[3]), true);
+    }
+  }
+  // pavement edges are checked against the scenery once: where a pole, a hydrant, a mailbox or a parked car stands on the line, the walk bends round it
+  const onRoad = (x, z) => S.some(s => Math.abs(x - s) < 5.5 && !(s === 0 && z > 4 && z < 42)) || S.some(s => Math.abs(z - s) < 5.5);   // the carriageway, give or take a step off the kerb
+  function pedClear() {
+    const free = (x, z) => !resolve({x, y:0, z}, 0.4), ok = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.4); for (let k = 0; k <= n; k++) if (!free(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n)) return false; return true; };
+    const N = PED.nodes, todo = [];
+    PED.adj.forEach((L, a) => L.forEach(e => { if (a < e.to) todo.push([a, e.to, e.cross]); }));
+    let bent = 0, cut = 0;
+    for (const [a, b, cross] of todo) { const A = N[a], B = N[b]; if (ok(A.x, A.z, B.x, B.z)) continue;
+      const L = Math.hypot(B.x - A.x, B.z - A.z), ux = (B.x - A.x) / L, uz = (B.z - A.z) / L; let s0 = null, s1 = null;
+      for (let t = 0; t <= L; t += 0.25) if (!free(A.x + ux * t, A.z + uz * t)) { if (s0 === null) s0 = t; s1 = t; }
+      let done = false;
+      for (const [d0, d1] of [[1.2, 1.2], [0.7, 0.7], [2, 1.2], [1.2, 2], [2.8, 2], [0.5, 2.8]]) { if (done) break; const t0 = Math.max(0.3, s0 - d0), t1 = Math.min(L - 0.3, s1 + d1);
+      for (const o of [0.8, -0.8, 1.4, -1.4, 2.0, -2.0, 2.8, -2.8, 3.6, -3.6, 4.5, -4.5]) {
+        const p1 = [A.x + ux * t0 - uz * o, A.z + uz * t0 + ux * o], p2 = [A.x + ux * t1 - uz * o, A.z + uz * t1 + ux * o];
+        if (!cross && (onRoad(p1[0], p1[1]) || onRoad(p2[0], p2[1]))) continue;   // bend into the verge, never into the traffic lane
+        if (!ok(A.x, A.z, p1[0], p1[1]) || !ok(p1[0], p1[1], p2[0], p2[1]) || !ok(p2[0], p2[1], B.x, B.z)) continue;
+        const n1 = pedNode(p1[0], p1[1], N[a].kind === 'walk' && N[b].kind === 'walk' ? 'walk' : 'poi'), n2 = pedNode(p2[0], p2[1], N[n1].kind);
+        PED.adj[a] = PED.adj[a].filter(e => e.to !== b); PED.adj[b] = PED.adj[b].filter(e => e.to !== a);
+        pedEdge(a, n1, cross); pedEdge(n1, n2, cross); pedEdge(n2, b, cross); done = true; bent++; break; }
+      }
+      if (!done) cut++; }
+    P._ped = {bent, cut, nodes:N.length};
+  }
+  function pedNearest(x, z) { let bi = 0, bd = 1e9; PED.nodes.forEach((n, i) => { if (!PED.adj[i].length) return; const d = (n.x - x) ** 2 + (n.z - z) ** 2; if (d < bd) { bd = d; bi = i; } }); return bi; }
+  P.wanderNext = (v) => {
+    const N = PED.nodes; if (!N.length) return null;
+    if (v.jx === undefined) { v.jx = rand(-0.5, 0.5); v.jz = rand(-0.5, 0.5); v.wsp = rand(1.1, 1.5); }
+    if (v.node == null || v.lost) { v.lost = false; v.node = pedNearest(v.pos.x, v.pos.z); v.prev = -1; v.keepWalking = false; const n = N[v.node]; return {x:n.x + v.jx, z:n.z + v.jz, wait:0}; }
+    let opts = PED.adj[v.node].filter(e => e.to !== v.prev); if (!opts.length) opts = PED.adj[v.node];
+    const w = opts.map(e => { const n = N[e.to], far = Math.hypot(n.x - v.home.x, n.z - v.home.z) > 60; return (far ? 0.04 : 1) * (e.cross ? 0.6 : 1) * (n.kind !== 'walk' && N[v.node].kind === 'walk' ? 0.8 : 1); });
+    let r = Math.random() * w.reduce((a, b) => a + b, 0), e = opts[0]; for (let i = 0; i < opts.length; i++) { r -= w[i]; if (r <= 0) { e = opts[i]; break; } }
+    v.prev = v.node; v.node = e.to; v.keepWalking = !!e.cross; const t = N[e.to];
+    return {x:t.x + v.jx, z:t.z + v.jz, wait:t.kind === 'stay' ? rand(5, 12) : Math.random() < 0.12 ? rand(1.5, 4) : 0};
+  };
+  // time attack: trails of clock tokens down the middle of the traffic lanes (+5 s, +5 s, +5 s, then +10 s), to be picked up at speed on the scooter or in the pickup
+  P.roadPowers = () => {
+    const segs = [];
+    for (let i = 0; i + 1 < S.length; i++) for (const b of S) { segs.push({h:true, a:S[i], b}); if (!(b === 0 && S[i] === 0)) segs.push({h:false, a:S[i], b}); }   // h: along the street z = b; v: along the street x = b
+    const vseg = segs.filter(g => !(!g.h && g.b === 0 && g.a === 0));   // x = 0 between z 0 and 48 is the shopping centre
+    const n = E.diff === 'hard' ? 6 : E.diff === 'easy' ? 10 : 8, used = [], out = [];
+    for (const g of shuffle(vseg)) { if (used.length >= n) break;
+      const mx = g.h ? g.a + 24 : g.b, mz = g.h ? g.b : g.a + 24; if (used.some(([x, z]) => Math.hypot(x - mx, z - mz) < 60) || Math.hypot(mx - HOME.x, mz - HOME.z) < 30) continue;
+      used.push([mx, mz]); const lane = Math.random() < 0.5 ? 3 : -3, dir = Math.random() < 0.5;
+      for (let k = 0; k < 4; k++) { const u = g.a + 12 + (dir ? k : 3 - k) * 8, x = g.h ? u : g.b + lane, z = g.h ? g.b + lane : u; out.push([k === 3 ? 't10' : 't5', x, z]); } }
+    return out;
+  };
   let dissuaded = 0; const ND = 5;   // second mission: talk 5 agitators out of it with the megaphone or the phone
   const houDone = () => E.count >= P.need && dissuaded >= ND;
   P.extraPowers = ['t5', 't5', 't5', 't5', 't10', 't10', 'mega', 'boca', 'check', 'heart', 'fuel', 't5'];   // more bonus tokens spread over the map
@@ -624,7 +703,8 @@
     BT.forEach((row, bz) => row.forEach((t, bx) => { if (!(bx === 1 && bz === 2) && t !== 'M') { spots.push([BC[bx] + rand(-12, 12), BC[bz] + (Math.random() < 0.5 ? 17.3 : -17.3)]); if (Math.random() < 0.4) spots.push([BC[bx] + (Math.random() < 0.5 ? 17.3 : -17.3), BC[bz] + rand(-12, 12)]); } }));
     for (let i = 0; i < 6; i++) spots.push([pick([rand(-38, -10), rand(10, 38)]), 41]);
     const nV = E.voterN(46);   // plenty of friendly voters on the streets
-    shuffle(spots).slice(0, nV).forEach(([x, z], i) => { const t = types[i % types.length]; const v = E.addVoter(makeChar(outfit(t)), x, z, {type:t}); v.wander = true; v.home = v.pos.clone(); });
+    pedGraph(); pedClear();
+    shuffle(spots).slice(0, nV).forEach(([x, z], i) => { const t = types[i % types.length]; const v = E.addVoter(makeChar(outfit(t)), x, z, {type:t}); v.wander = true; v.home = v.pos.clone(); v.wt = rand(0, 4); });
     const PATHS = E.enemyPaths([[[-144, -150], [-144, 60]], [[-48, 150], [-48, 20]], [[0, -150], [0, -48], [40, -48]], [[150, 48], [-30, 48]], [[-150, -48], [20, -48]], [[48, 48], [96, 48], [96, 96], [48, 96]], [[48, -150], [48, 0], [96, 0]], [[-96, 96], [-10, 96]], [[48, 20], [48, 100]], [[20, -96], [150, -96]], [[-96, -150], [-96, -60]], [[144, -40], [144, 140]], [[96, -150], [96, -60]], [[-48, -96], [-150, -96]]]);   // 15 % more Trumpists on patrol
     PATHS.forEach((path, i) => {
       const f = i % 3 === 2;
