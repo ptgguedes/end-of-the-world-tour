@@ -141,13 +141,12 @@
     plane(-300, 300, -53, -43.6, BATEX.mat('asphalt', 100, 1.6), 0.013); plane(-300, 300, 43.6, 53.4, BATEX.mat('asphalt', 100, 1.6), 0.013); // avenues
     { const steel = toon(0x8a8e92, {metalness:0.8, roughness:0.35}); for (const zc of [-48.3, 48.5]) for (const o of [-0.72, 0.72]) { const r = mesh(CG.box, steel, PG, 0, 0.02, zc + o); r.scale.set(600, 0.03, 0.07); r.castShadow = false; }
       for (const zc of [-48.3, 48.5]) for (let x = -296; x < 300; x += 8) { const d = mesh(CG.box, toon(0xe8e4d8), PG, x, 0.016, zc + (zc < 0 ? 3.0 : -3.2)); d.scale.set(3, 0.01, 0.14); d.castShadow = false; } }
-    { const g = new THREE.RingGeometry(0.01, HILL.r + 0.5, 48, 12); g.rotateX(-Math.PI / 2); g.translate(HILL.x, 0, HILL.z); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setY(i, Hgt(p.getX(i), p.getZ(i)) + 0.02); uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4); } g.computeVertexNormals(); const m = new THREE.Mesh(g, surf('grass', 1, 1)); m.receiveShadow = true; scene.add(m); } // the hill: a round lawn
+    { const g = new THREE.RingGeometry(0.01, HILL.r + 0.5, 48, 12); g.rotateX(-Math.PI / 2); g.translate(HILL.x, 0, HILL.z); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setY(i, Hgt(p.getX(i), p.getZ(i)) + 0.02); uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4); } g.computeVertexNormals(); const m = new THREE.Mesh(g, BAP.M('grass')); m.receiveShadow = true; scene.add(m); } // the hill: a round lawn
     plane(-68, -22, -90, -56, surf('dirt', 10, 8, {color:0xd0b890}), 0.008);                      // the feria ground
     // ---- trees (plane trees and violet jacarandás), street lamps
     const barkM = surf('bark', 1, 1), leafM = [0xb0d090, 0xa0c880, 0xc0dca0].map(c => surf('leaves', 1.5, 1.5, {color:c})), jac = [0xa98bd6, 0x9a78c8, 0xb89ae0].map(c => toon(c, {roughness:0.9}));
     const tree = (x, z, s = 1, violet) => { const g = VEG.tree({h:5.6 * s, r:2.3 * s, tr:0.24 * s, mat:violet ? VEG.bloom(0xb890f0) : null, mat2:violet ? VEG.bloom(0x9a78dc) : null, color:violet ? null : 0xa8cc90, sprigColor:violet ? 0x9ab878 : 0xa8cc90, sprigs:violet ? 8 : 20}); g.rotation.y = Math.random() * 6; g.position.set(x, Hgt(x, z), z); bake(g); E.circle(x, z, 0.3 * s); }; // tipas and blossoming jacarandas
-    const lampM = toon(0x1d2a1d, {metalness:0.6}), bulbM = stdMat({color:0xfff2c8, emissive:0xffe0a0, emissiveIntensity:0.45});
-    const farol = (x, z) => { const y = Hgt(x, z); mesh(CG.cyl, lampM, PG, x, y + 2.1, z).scale.set(0.06, 4.2, 0.06); mesh(CG.cyl, lampM, PG, x, y + 0.25, z).scale.set(0.14, 0.5, 0.14); mesh(CG.box, lampM, PG, x, y + 4.5, z).scale.set(0.34, 0.06, 0.34); const b = mesh(CG.sph, bulbM, PG, x, y + 4.25, z); b.scale.set(0.17, 0.24, 0.17); b.castShadow = false; E.circle(x, z, 0.14); };
+    const farol = (x, z) => { BAP.farol(x, Hgt(x, z), z); E.circle(x, z, 0.2); };   // cast-iron farola (js/baprops.js)
     // ---- the barrio: eight blocks of conventillos with raised pavements ("veredas altas"), shops spread over all of them
     const D = 9;
     const block = (x0, x1, z0, z1, sides, nShops, walks) => {
@@ -184,12 +183,9 @@
     for (const s of [-1, 1]) for (const z of [-30, -18, 16, 30]) laundry(s * 29, z, s * 43, z + rand(-1.5, 1.5), 5.6);
     const board = (x, z, ry, i) => { const g = new THREE.Group(), fr = toon(0x4a3424, {roughness:0.8}); const pn = mesh(CG.box, stdMat({map:mural(i), roughness:0.8}), g, 0, 1.45, 0); pn.scale.set(2.2, 1.3, 0.06); for (const k of [-0.95, 0.95]) mesh(CG.box, fr, g, k, 0.75, 0).scale.set(0.07, 1.5, 0.07); mesh(CG.box, fr, g, 0, 2.13, 0).scale.set(2.3, 0.07, 0.09); g.position.set(x, 0, z); g.rotation.y = ry; bake(g); E.obb(x, z, 2.3, 0.3, ry, 2.2); };
     [[-5.6, -34, 1.57], [5.6, -14, -1.57], [-5.6, 14, 1.57], [5.6, 33, -1.57], [-5.6, 28, 1.57], [5.6, -31, -1.57]].forEach(([x, z, ry], i) => board(x, z, ry, i));
-    const cafe = (x, z) => { const g = new THREE.Group(), al = toon(0xc8ccd0, {metalness:0.7, roughness:0.3}), col = pick([0xc8203a, 0x1d5fb0, 0xf2c400, 0x2f8a4a]);
-      mesh(CG.cyl, al, g, 0, 0.37, 0).scale.set(0.04, 0.74, 0.04); mesh(CG.cyl, toon(0xf2efe6), g, 0, 0.75, 0).scale.set(0.45, 0.04, 0.45); mesh(CG.cyl, al, g, 0, 1.3, 0).scale.set(0.025, 1.9, 0.025); const um = mesh(CG.cone, toon(col, {roughness:0.8}), g, 0, 2.35, 0); um.scale.set(1.25, 0.45, 1.25);
-      for (const a of [0.4, 2.5, 4.4]) { const cx = Math.cos(a) * 0.85, cz = Math.sin(a) * 0.85; mesh(CG.box, toon(col), g, cx, 0.45, cz).scale.set(0.4, 0.05, 0.4); mesh(CG.box, toon(col), g, cx * 1.22, 0.72, cz * 1.22).scale.set(0.4, 0.5, 0.05); for (const [u, w] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]]) mesh(CG.cyl, al, g, cx + u, 0.22, cz + w).scale.set(0.015, 0.44, 0.015); }
-      g.position.set(x, 0, z); g.rotation.y = rand(0, 6); bake(g); E.circle(x, z, 0.5, 0.78); };
+    const cafe = (x, z) => { BAP.cafe(x, z, rand(0, 6), pick(['#c8203a', '#1d5fb0', '#e8a000', '#2f8a4a'])); E.circle(x, z, 0.5, 0.78); };   // bistro set under a parasol (js/baprops.js)
     [[-4.8, -20], [4.6, -6.5], [-4.6, 7.5], [4.8, 20], [-4.8, 36], [4.8, 10.5], [-4.6, -9.5]].forEach(([x, z]) => cafe(x, z));
-    slab('wood', 6, 0.9, 4, 0, -0.05, -25, 0, 1.2); E.box(-3, 3, -27, -23, 0.4);                                               // tango stage (0.4 m)
+    slab('wood', 6, 0.9, 4, 0, -0.05, -25, 0, 1.2); E.box(-3, 3, -27, -23, 0.4); BAP.stage(0, -25);                                               // tango stage (0.4 m)
     { const bd = mesh(CG.box, stdMat({map:textTex(['TANGO', 'a la gorra'], {w:512, h:256, bg:'#7a1c22', color:'#f2c400', size:84}), roughness:0.8}), PG, 0, 2.0, -27.05); bd.scale.set(6, 3.2, 0.12); E.box(-3, 3, -27.2, -26.95, 3.6);
       const ch = toon(0x2a1a12); mesh(CG.box, ch, PG, 1.9, 0.85, -26.2).scale.set(0.45, 0.06, 0.45); mesh(CG.box, ch, PG, 1.9, 1.15, -26.42).scale.set(0.45, 0.6, 0.05); mesh(CG.box, toon(0x111111), PG, 1.9, 1.0, -26.15).scale.set(0.34, 0.24, 0.2); } // the bandoneón on its chair
     const crateM = stdMat({map:crateT(), roughness:0.9});
@@ -212,7 +208,7 @@
     for (const k in geos) { const m = new THREE.Mesh(geos[k], HM[k] ? HM[k]() : k.startsWith('roof:') ? BATEX.mat(k, 1, 1, {roughness:0.6, metalness:0.25}) : BATEX.mat('zinc:' + k, 1, 1, {roughness:0.55, metalness:0.15})); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(dv.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(dv.c, 3)); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide})));
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(cords, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:lin(0x2a2a2a)}))); }
-    bake(PG); flushBake();
+    BAP.flush(); bake(PG); flushBake();
     E.bounds = [X0 + 1, X1 - 1, Z0 + 9.6, 73.6];
   }
   function clubZone(tree, farol, stack) {
@@ -299,14 +295,10 @@
       for (const z of [fz0 - 1.4, fz1 + 5.2]) { const x = s * (FW + 3.4); mesh(CG.cyl, postM, PG, x, 6, z).scale.set(0.14, 12, 0.14); const lp = mesh(CG.box, stdMat({color:0xf8f8f0, emissive:0xfff4d0, emissiveIntensity:0.7}), PG, x - s * 0.3, 11.8, z + (z < FC.z ? 0.3 : -0.3)); lp.scale.set(1.8, 1.0, 0.25); lp.rotation.y = s * (z < FC.z ? -0.6 : 0.6); lp.castShadow = false; E.circle(x, z, 0.25); } }
     // stands with the neighbourhood watching
     stand = new THREE.Group(); scene.add(stand);
-    for (const sx of [-8.5, 8.5]) for (let r = 0; r < 4; r++) { const st = mesh(CG.box, toon(r % 2 ? 0xf2f2f2 : 0x1d7a4a, {roughness:0.7}), stand, sx, 0.4 + r * 0.5, FC.z + FD + 3.2 + r * 0.8); st.scale.set(9, 0.8 + r, 0.8); }
+    BAP.bleachers([[-8.5, FC.z + FD + 3.2], [8.5, FC.z + FD + 3.2]]);   // concrete terraces with plank seats (js/baprops.js)
     E.box(-13, -4, FC.z + FD + 2.8, FC.z + FD + 6.4, 2.2); E.box(4, 13, FC.z + FD + 2.8, FC.z + FD + 6.4, 2.2);
     // the feria: market stalls with striped awnings, crates of fruit, a parrilla; a bocce court
-    const stall = (x, z, i) => { const g = new THREE.Group(), pole = toon(0x5a4030), cols = [0xc8203a, 0x1d5fb0, 0x2f8a4a, 0xf2c400][i % 4];
-      mesh(CG.box, toon(0x8a6a48, {roughness:0.9}), g, 0, 0.45, 0).scale.set(2.6, 0.9, 1.3); for (const [a, b] of [[-1.25, -0.6], [1.25, -0.6], [-1.25, 0.6], [1.25, 0.6]]) mesh(CG.cyl, pole, g, a, 1.25, b).scale.set(0.04, 2.5, 0.04);
-      const aw = mesh(CG.box, toon(cols, {roughness:0.85}), g, 0, 2.55, 0.1); aw.scale.set(2.9, 0.06, 1.9); aw.rotation.x = 0.16; const aw2 = mesh(CG.box, toon(0xf2efe6, {roughness:0.85}), g, 0, 2.52, 1.02); aw2.scale.set(2.9, 0.3, 0.04);
-      for (let k = 0; k < 12; k++) { const f = mesh(CG.sph, toon(pick([0xe86a10, 0xc8203a, 0xf2c400, 0x6aa84a, 0x7a3fa0]), {roughness:0.6}), g, -1.05 + (k % 6) * 0.42, 0.98, -0.3 + (k / 6 | 0) * 0.5); f.scale.setScalar(0.13); f.castShadow = false; }
-      g.position.set(x, 0, z); g.rotation.y = i % 2 ? 0 : Math.PI; bake(g); E.box(x - 1.3, x + 1.3, z - 0.65, z + 0.65, 0.9); };
+    const stall = (x, z, i) => { BAP.stall(x, z, i % 2 ? 0 : Math.PI, ['#c8203a', '#1d5fb0', '#2f8a4a', '#e8a000'][i % 4]); E.box(x - 1.3, x + 1.3, z - 0.65, z + 0.65, 0.9); };   // feria stall (js/baprops.js)
     [[-60, -62], [-52, -62], [-44, -62], [-60, -74], [-52, -74], [-44, -74]].forEach(([x, z], i) => stall(x, z, i));
     [[-64.5, -66, 2], [-63.3, -66, 4], [-64.5, -67.3, 2], [-36, -60, 2], [-34.8, -60.2, 4], [-33.6, -60, 6], [-33.6, -61.3, 4], [-40, -79, 2]].forEach(([x, z, n]) => stack(x, z, 1.2, n));
     for (const [x, z] of [[-27, -62], [-27, -74], [-66, -58], [-38, -86], [-56, -86]]) tree(x, z, 1.1, x < -30 && z < -80);
@@ -315,10 +307,9 @@
     for (const [x, z] of [[-50, -86.3], [-52.2, -87.2], [-58, -85.8]]) mesh(CG.sph, toon(pick([0xc8203a, 0x1d5fb0, 0x2f8a4a]), {metalness:0.3}), PG, x, 0.1, z).scale.setScalar(0.09);
     // the hill park: jacarandás on the slopes, benches, and a bandstand (mirador) on top
     for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + 0.3, r = rand(8, 13); tree(HILL.x + Math.cos(a) * r, HILL.z + Math.sin(a) * r, rand(0.9, 1.2), i % 2 === 0); }
-    { const top = HILL.h, st = surf('granite', 2, 2); const base = mesh(CG.cyl, st, PG, HILL.x, top - 0.25, HILL.z); base.scale.set(3.4, 1.2, 3.4); E.circle(HILL.x, HILL.z, 3.4, top + 0.35);
-      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, x = HILL.x + Math.cos(a) * 3.0, z = HILL.z + Math.sin(a) * 3.0; mesh(CG.cyl, toon(0xf2efe6), PG, x, top + 1.85, z).scale.set(0.1, 3.0, 0.1); E.circle(x, z, 0.14); }
-      const rf = mesh(CG.cone, toon(0x2f6a3a, {metalness:0.3, roughness:0.5}), PG, HILL.x, top + 3.95, HILL.z); rf.scale.set(3.9, 1.3, 3.9); mesh(CG.cyl, toon(0xf2efe6), PG, HILL.x, top + 3.3, HILL.z).scale.set(3.5, 0.12, 3.5);
-      for (const a of [0.8, 2.4, 4.0, 5.6]) { const x = HILL.x + Math.cos(a) * 6.2, z = HILL.z + Math.sin(a) * 6.2, y = Hgt(x, z); mesh(CG.box, toon(0x6a4a2a, {roughness:0.8}), PG, x, y + 0.45, z).scale.set(1.6, 0.08, 0.5); E.box(x - 0.8, x + 0.8, z - 0.25, z + 0.25, y + 0.5); } farol(HILL.x + 5, HILL.z + 9); farol(HILL.x - 9, HILL.z - 2); }
+    { const top = HILL.h, st = BAP.M('granite'); const base = mesh(CG.cyl, st, PG, HILL.x, top - 0.25, HILL.z); base.scale.set(3.4, 1.2, 3.4); E.circle(HILL.x, HILL.z, 3.4, top + 0.35);
+      BAP.bandstand(HILL.x, top + 0.35, HILL.z); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; E.circle(HILL.x + Math.cos(a) * 3.0, HILL.z + Math.sin(a) * 3.0, 0.16); }   // the iron bandstand (js/baprops.js)
+      for (const a of [0.8, 2.4, 4.0, 5.6]) { const x = HILL.x + Math.cos(a) * 6.2, z = HILL.z + Math.sin(a) * 6.2, y = Hgt(x, z); BAP.bench(x, y, z, 0); E.box(x - 0.8, x + 0.8, z - 0.25, z + 0.25, y + 0.5); } farol(HILL.x + 5, HILL.z + 9); farol(HILL.x - 9, HILL.z - 2); }
   }
   function riverside(tree, farol, stack, crateM) {
     const Q = QUAY, ZR = 76.4;
@@ -327,12 +318,11 @@
     { const G = new THREE.Group(), rail = toon(0x1a2a1a, {metalness:0.6, roughness:0.4}), wd = toon(0x6a4a2a, {roughness:0.8});
       for (let x = X0 - 20; x <= X1 + 20; x += 2) mesh(CG.box, rail, G, x, Q + 0.5, ZR - 1).scale.set(0.06, 1, 0.06);
       mesh(CG.box, rail, G, 0, Q + 1.0, ZR - 1).scale.set(X1 - X0 + 40, 0.07, 0.08); mesh(CG.box, rail, G, 0, Q + 0.55, ZR - 1).scale.set(X1 - X0 + 40, 0.04, 0.05);
-      for (let x = -60; x <= 30; x += 10) { mesh(CG.box, wd, G, x, Q + 0.45, 72.4).scale.set(1.8, 0.08, 0.5); mesh(CG.box, wd, G, x, Q + 0.75, 72.65).scale.set(1.8, 0.45, 0.06); for (const s of [-0.8, 0.8]) mesh(CG.box, rail, G, x + s, Q + 0.22, 72.5).scale.set(0.06, 0.44, 0.5); E.box(x - 0.95, x + 0.95, 72.1, 72.8, Q + 0.5);
-        const bo = mesh(CG.cyl, toon(0x1a1a1a, {metalness:0.4}), G, x + 5, Q + 0.3, 74.6); bo.scale.set(0.22, 0.6, 0.22); mesh(CG.cyl, toon(0x1a1a1a, {metalness:0.4}), G, x + 5, Q + 0.62, 74.6).scale.set(0.3, 0.08, 0.3); E.circle(x + 5, 74.6, 0.3, Q + 0.66); }
+      for (let x = -60; x <= 30; x += 10) { BAP.bench(x, Q, 72.45, Math.PI); E.box(x - 0.95, x + 0.95, 72.1, 72.8, Q + 0.5); BAP.bollard(x + 5, Q, 74.6); E.circle(x + 5, 74.6, 0.3, Q + 0.7); }
       G.traverse(m => { if (m.isMesh) m.castShadow = false; }); bake(G); E.box(X0 - 20, X1 + 20, ZR - 1.2, ZR + 2, 99); }
     for (let x = -64; x <= 64; x += 16) { farol(x, 70.5); if (Math.abs(x) > 8) tree(x + 8, 60.5, 1, false); }
     // the mast monument of the Vuelta de Rocha and the flag
-    { const x = 5, z = 71, y = Q, wm = toon(0xf2efe6, {roughness:0.6}); mesh(CG.cyl, surf('granite', 1, 1), PG, x, y + 0.3, z).scale.set(1.5, 0.6, 1.5); E.circle(x, z, 1.5, y + 0.6); mesh(CG.cyl, wm, PG, x, y + 5.6, z).scale.set(0.11, 10, 0.11); const ya = mesh(CG.cyl, wm, PG, x, y + 7.6, z); ya.scale.set(0.06, 4.4, 0.06); ya.rotation.z = Math.PI / 2; E.circle(x, z, 0.2);
+    { const x = 5, z = 71, y = Q, wm = toon(0xf2efe6, {roughness:0.6}); mesh(CG.cyl, BAP.M('granite'), PG, x, y + 0.3, z).scale.set(1.5, 0.6, 1.5); E.circle(x, z, 1.5, y + 0.6); mesh(CG.cyl, wm, PG, x, y + 5.6, z).scale.set(0.11, 10, 0.11); const ya = mesh(CG.cyl, wm, PG, x, y + 7.6, z); ya.scale.set(0.06, 4.4, 0.06); ya.rotation.z = Math.PI / 2; E.circle(x, z, 0.2);
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), stdMat({map:flagTex('ar'), side:THREE.DoubleSide})); fl.position.set(x + 1.3, y + 9.6, z); scene.add(fl); }
     // containers of the old port and stacks of crates: walk up the crates to the roofs of the containers
     const container = (x, z, col, lvl = 0) => { const m = mesh(BAPORT.contGeo(), BAPORT.contMat(col), PG, x, Q + 1.3 + lvl * 2.6, z); m.scale.set(6.1, 2.6, 2.44); E.box(x - 3.05, x + 3.05, z - 1.22, z + 1.22, Q + 2.6 * (lvl + 1)); };
@@ -340,10 +330,7 @@
     for (let k = 0; k < 6; k++) stack(41.3 - k * 1.2, 69.6, 1.2, 6 - k, 0.4, Q);                             // stairs of crates (0.4 m steps) up to the container roofs
     [[60.5, 66.8, 2], [61.8, 66.9, 4], [43.5, 66.4, 2], [36, 71, 2], [36, 72.3, 4], [-40, 66, 2], [-41.3, 66.2, 4], [-20, 72.2, 2]].forEach(([x, z, n]) => stack(x, z, 1.2, n, 0.4, Q));
     // moored boats (painted hulls of the old lighters) and a jetty
-    const hull = (() => { const s = new THREE.Shape(); s.moveTo(-4.5, -1.5); s.lineTo(2.5, -1.5); s.quadraticCurveTo(5.2, -0.9, 5.6, 0); s.quadraticCurveTo(5.2, 0.9, 2.5, 1.5); s.lineTo(-4.5, 1.5); s.lineTo(-4.5, -1.5); const g = new THREE.ExtrudeGeometry(s, {depth:1.7, bevelEnabled:false}); g.rotateX(-Math.PI / 2); return g; })();
-    for (let i = 0; i < 6; i++) { const x = -62 + i * 24 + rand(-3, 3), col = pick([0xc8203a, 0x1d5fb0, 0xf2c400, 0x2f8a4a, 0xe86a10]), z = ZR + 3.4, y = Q - 1.6; const g = new THREE.Group();
-      mesh(hull, toon(col, {roughness:0.6}), g, 0, 0, 0); const dk = mesh(CG.box, toon(0x8a6a48, {roughness:0.9}), g, 0, 1.72, 0); dk.scale.set(8.4, 0.05, 2.6); mesh(CG.box, toon(0xf2f2f2), g, -2.2, 2.5, 0).scale.set(2.6, 1.5, 2.2); mesh(CG.box, toon(0x26323c, {roughness:0.2}), g, -2.2, 2.75, 0).scale.set(2.65, 0.5, 2.0);
-      mesh(CG.cyl, toon(0x3a2a1a), g, 1.5, 3.4, 0).scale.set(0.07, 3.4, 0.07); mesh(CG.box, toon(0xf2efe6), g, 0, 0.9, 0).scale.set(10.2, 0.14, 3.06); g.position.set(x, y, z); g.rotation.y = i % 2 ? Math.PI : 0; g.rotation.z = rand(-0.03, 0.03); bake(g); }
+    for (let i = 0; i < 6; i++) BAP.lighter(-62 + i * 24 + rand(-3, 3), Q - 1.6, ZR + 3.4, i % 2 ? Math.PI : 0, [0xc8203a, 0x1d5fb0, 0xf2c400, 0x2f8a4a, 0xe86a10, 0xc8203a][i]);   // painted river lighters (js/baprops.js)
     slab('wood', 3, 0.3, 14, -28, Q - 0.15, ZR + 7.6, 0, 1.2);
   }
   function backdrop(tree) {

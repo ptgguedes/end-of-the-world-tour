@@ -147,9 +147,9 @@ const BAPORT = (() => {
     return K;
   }
   // items: [x, y, z, ry, sx, sy, sz, tint]; tint applies to the keys listed in `tinted`
-  function place(G, items, tinted = []) {
+  function place(G, items, tinted = [], mat = M) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
-    for (const k in G) { const im = new THREE.InstancedMesh(G[k], M(k), items.length);
+    for (const k in G) { const im = new THREE.InstancedMesh(G[k], mat(k), items.length);
       items.forEach((it, i) => { e.set(0, it[3] || 0, 0); q.setFromEuler(e); const sx = it[4] || 1; m.compose(v.set(it[0], it[1], it[2]), q, s.set(sx, it[5] || sx, it[6] || sx)); im.setMatrixAt(i, m); if (tinted.includes(k)) im.setColorAt(i, lin(it[7] !== undefined ? it[7] : 0xffffff)); });
       if (im.instanceColor) im.instanceColor.needsUpdate = true; im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); }
   }
@@ -295,5 +295,5 @@ const BAPORT = (() => {
       cont.forEach((c, i) => { e.set(0, c[3], 0); q.setFromEuler(e); m.compose(v.set(c[0], c[1], c[2]), q, s.set(c[4], c[5], c[6])); im.setMatrixAt(i, m); im.setColorAt(i, lin(c[7])); });
       im.instanceColor.needsUpdate = true; im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); }
   }
-  return {build, contGeo, contMat};
+  return {build, contGeo, contMat, Kit, place, boxUVk, cv, tx, nrm, speck, streaks, paintT, V};
 })();

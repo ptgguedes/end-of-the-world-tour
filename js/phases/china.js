@@ -18,21 +18,14 @@
     hero:{glb:'models/hero_china.glb', female:true, face:'ea', bangs:true, skin:0xf2d4b6, eye:0x2a1608, hair:0x0a0808, style:'bob', top:0x2a5a8a, jacket:0x3a3a42, sleeve:0x3a3a42, longSleeve:true, legs:0x1a1a22, shoes:0xf2f2f2, extras:['megaphone', 'glasses']},
   };
   let stoves, fixed, aqi, smokeTex, aqiEl, crowd, holdT, lanterns, gates, GATE = null;
+  let YARDS = [];   // courtyards (houses and works): inside them the camera stays within the walls and rises to look down at the heroine
   let homes, solar, factories, piles, photos, drone, droneHud, waterMats, bgSmoke, turbines;
 
   let GREY = null, HALL = null; // Beijing hutong grey brick: blue-grey fired bricks, lime mortar, soot near the ground
   const brick = () => texMat(GREY || (GREY = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c8c4bc'; g.fillRect(0, 0, w, h);
     for (let r = 0; r < 16; r++) for (let c = -1; c < 5; c++) { const x = c * 64 + (r % 2) * 32, y = r * 16; g.fillStyle = `hsl(${rand(200, 230)},${rand(3, 8)}%,${rand(42, 56)}%)`; g.fillRect(x + 2, y + 2, 60, 12); }
     noiseOverlay(g, w, h, 0.12, 1); const gr = g.createLinearGradient(0, h * 0.75, 0, h); gr.addColorStop(0, 'rgba(30,30,30,0)'); gr.addColorStop(1, 'rgba(30,30,30,.3)'); g.fillStyle = gr; g.fillRect(0, h * 0.75, w, h * 0.25); })), 4, 1, {roughness:0.9});
-  function tileRoof(x, z, w, d, h, rot = 0) { // grey tiled roof with upturned eaves
-    const g = new THREE.Group(); g.position.set(x, h, z); g.rotation.y = rot; scene.add(g);
-    const tiles = canvasTex(64, 64, (gg) => { gg.fillStyle = '#4a4a4e'; gg.fillRect(0, 0, 64, 64); for (let i = 0; i < 64; i += 8) { gg.fillStyle = 'rgba(0,0,0,.35)'; gg.fillRect(i, 0, 3, 64); gg.fillStyle = 'rgba(255,255,255,.08)'; gg.fillRect(i + 4, 0, 2, 64); } });
-    const m = stdMat({map:tiles, roughness:0.8}); m.map.repeat.set(w / 2, 1);
-    for (const s of [-1, 1]) { const r = mesh(CG.box, m, g, 0, 0.7, s * d / 4); r.scale.set(w + 0.8, 0.12, d / 2 + 0.7); r.rotation.x = s * 0.5; }
-    mesh(CG.box, toon(0x3a3a3e), g, 0, 1.25, 0).scale.set(w + 1.2, 0.25, 0.3);
-    for (const s of [-1, 1]) { const e = mesh(CG.cone, toon(0x3a3a3e), g, s * (w / 2 + 0.6), 1.4, 0); e.scale.set(0.15, 0.4, 0.15); e.rotation.z = -s * 0.6; }
-    return g;
-  }
+  function tileRoof(x, z, w, d, h, rot = 0) { CNP.hallRoof(x, z, w, d, w < 6 ? 3.4 : h, rot); } // curved tiled roof (js/cnprops.js), instanced by size
   let LM = null;
   function lantern(x, y, z, cord) { // red silk lantern: body, gold caps, cord and tassel (baked)
     LM = LM || {red:stdMat({color:0xd8201a, emissive:0xff3010, emissiveIntensity:0.45, roughness:0.6}), gold:toon(0xc8a040, {metalness:0.6, roughness:0.35}), dark:toon(0x2a2a2a)};
@@ -64,8 +57,8 @@
   function siheyuan(cx, cz, face, withStove) { // courtyard house: grey brick walls, red gate with lanterns, coal stove in the yard
     const W = 18, D = 16, wallH = 3.4;
     const bm = brick();
-    for (const [x, z, w, d] of [[0, -D / 2, W, 0.6], [-W / 2, 0, 0.6, D], [W / 2, 0, 0.6, D]]) boxAt(w, wallH, d, cx + x, wallH / 2, cz + z * face, bm, {collide:true});
-    boxAt(W / 2 - 1.6, wallH, 0.6, cx - W / 4 - 0.8, wallH / 2, cz + D / 2 * face, bm, {collide:true}); boxAt(W / 2 - 1.6, wallH, 0.6, cx + W / 4 + 0.8, wallH / 2, cz + D / 2 * face, bm, {collide:true});
+    for (const [x, z, w, d] of [[0, -D / 2, W, 0.6], [-W / 2, 0, 0.6, D], [W / 2, 0, 0.6, D]]) { boxAt(w, wallH, d, cx + x, wallH / 2, cz + z * face, bm, {collide:true}); CNP.wallCap(cx + x, cz + z * face, w, d, wallH); }
+    for (const s of [-1, 1]) { boxAt(W / 2 - 1.6, wallH, 0.6, cx + s * (W / 4 + 0.8), wallH / 2, cz + D / 2 * face, bm, {collide:true}); CNP.wallCap(cx + s * (W / 4 + 0.8), cz + D / 2 * face, W / 2 - 1.6, 0.6, wallH); }
     // red gate + lanterns
     { // gate: a frame of red posts and lintel, a stone threshold and two drum stones, and two lacquered leaves with gold studs and ring knockers hung on hinges — some gates stand open, some ajar, the others open as the heroine walks up to them
       const gz = cz + D / 2 * face, red = toon(0x8a1a14, {roughness:0.55}), gold = toon(0xd8a840, {metalness:0.75, roughness:0.3}), stone = toon(0xa8a49c, {roughness:0.9});
@@ -78,6 +71,7 @@
         const kn = mesh(new THREE.TorusGeometry(0.09, 0.016, 6, 14), gold, hinge, -sx * 1.32, 1.4, face * 0.07); const bs = mesh(CG.cyl, gold, hinge, -sx * 1.32, 1.5, face * 0.05); bs.scale.set(0.06, 0.03, 0.06); bs.rotation.x = Math.PI / 2; return {hinge, sx}; });
       const box = {x0:cx - 1.56, x1:cx + 1.56, z0:gz - 0.12, z1:gz + 0.12, h:3}; E.boxes.push(box); gates.push({x:cx, z:gz, face, leaves, base:[base, base], a:[0, 0], open:0, box, hall:[]}); }
     tileRoof(cx, cz + D / 2 * face, 4.2, 1.6, 3.2);
+    { const za = cz - (D / 2 - 5.95) * face, zb = cz + D / 2 * face; YARDS.push({x0:cx - W / 2 + 0.3, x1:cx + W / 2 - 0.3, z0:Math.min(za, zb), z1:Math.max(za, zb), cap:9}); }
     for (const s of [-1, 1]) lantern(cx + s * 1.9, 2.75, cz + (D / 2 + 0.5) * face, 0.55);
     // main hall at the back + side rooms
     boxAt(W - 3, 3.0, 5, cx, 1.5, cz - (D / 2 - 3.4) * face, surf('stucco', 2, 1, {color:0xb8b4ac}), {collide:true});
@@ -175,8 +169,8 @@
   function factory(F, idx) {
     const {cx, cz} = F, face = cz < 0 ? 1 : -1, W = 18, D = 16, wallH = 3.4, M2 = factoryMats(), bm = brick(), Z = (lz) => cz + lz * face;
     const st = new THREE.Group(); scene.add(st); // static parts, baked
-    for (const [x, z, w, d] of [[0, -D / 2, W, 0.6], [-W / 2, 0, 0.6, D], [W / 2, 0, 0.6, D]]) boxAt(w, wallH, d, cx + x, wallH / 2, cz + z * face, bm, {collide:true, parent:st});
-    for (const s of [-1, 1]) boxAt(W / 2 - 2, wallH, 0.6, cx + s * (W / 4 + 1), wallH / 2, Z(D / 2), bm, {collide:true, parent:st});
+    for (const [x, z, w, d] of [[0, -D / 2, W, 0.6], [-W / 2, 0, 0.6, D], [W / 2, 0, 0.6, D]]) { boxAt(w, wallH, d, cx + x, wallH / 2, cz + z * face, bm, {collide:true, parent:st}); CNP.wallCap(cx + x, cz + z * face, w, d, wallH); }
+    for (const s of [-1, 1]) { boxAt(W / 2 - 2, wallH, 0.6, cx + s * (W / 4 + 1), wallH / 2, Z(D / 2), bm, {collide:true, parent:st}); CNP.wallCap(cx + s * (W / 4 + 1), Z(D / 2), W / 2 - 2, 0.6, wallH); }
     for (const s of [-1, 1]) boxAt(0.5, 4.2, 0.7, cx + s * 2.1, 2.1, Z(D / 2), M2.conc, {parent:st});
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), stdMat({map:textTex(F.sign, {w:320, h:80, bg:'#1a2a4a', color:'#f0e0a0', size:46}), roughness:0.5})); sg.position.set(cx - 5.5, 2.6, Z(D / 2 + 0.31)); if (face < 0) sg.rotation.y = Math.PI; st.add(sg); }
     // workshop hall across the middle of the yard: steel walls round a real interior, a roller door towards the gate
@@ -193,6 +187,8 @@
     boxAt(5, 6, 3.6, cx - 5.9, 3, Z(5), M2.office, {collide:true, parent:st}); boxAt(5.4, 0.3, 4, cx - 5.9, 6.15, Z(5), M2.roof, {parent:st});
     { const dr = mesh(CG.box, toon(0x3a2a1a), st, cx - 3.38, 1.1, Z(5)); dr.scale.set(0.06, 2.2, 1.1); mesh(CG.box, M2.steel, st, cx - 3.2, 2.4, Z(5)).scale.set(0.5, 0.08, 1.5); }
     bake(st);
+    { const za = cz - D / 2 * face, zb = cz + D / 2 * face; YARDS.push({x0:cx - W / 2 + 0.3, x1:cx + W / 2 - 0.3, z0:Math.min(za, zb), z1:Math.max(za, zb), cap:9});
+      const ha = Z(bz), hb = Z(fz); YARDS.push({x0:cx - HW / 2 + 0.15, x1:cx + HW / 2 - 0.15, z0:Math.min(ha, hb) + 0.15, z1:Math.max(ha, hb) - 0.15, cap:HH - 0.7, hall:true}); }
     const f = {i:idx, kind:F.kind, x:cx, z:cz, face, detected:false, cover:null, hold:0, done:false, up:-1, cool:0, photo:false, smoke:[], g:{}, doorT:0};
     // the roller door (rises when the factory is upgraded) and its collision box
     { const rd = new THREE.Mesh(new THREE.BoxGeometry(dx1 - dx0, DH, 0.08), M2.roller); rd.position.set((dx0 + dx1) / 2, DH / 2, Z(fz + 0.12)); scene.add(rd); f.door = rd; f.doorH = DH; f.doorBox = {x0:Math.min(dx0, dx1), x1:Math.max(dx0, dx1), z0:Z(fz) - 0.3, z1:Z(fz) + 0.3, h:DH}; if (f.doorBox.z0 > f.doorBox.z1) [f.doorBox.z0, f.doorBox.z1] = [f.doorBox.z1, f.doorBox.z0]; E.boxes.push(f.doorBox); }
@@ -326,6 +322,15 @@
     return true;
   };
   let camT = new THREE.Vector3(), camW = new THREE.Vector3();
+  P.camLimit = (t, w) => { // inside a courtyard (or a workshop) the camera stays within its walls; when the walls bring it close, it rises and looks down instead of sitting outside behind them
+    let Y = null; for (const y of YARDS) if (t.x > y.x0 && t.x < y.x1 && t.z > y.z0 && t.z < y.z1 && (!Y || y.hall)) Y = y; if (!Y) return;
+    const m = 0.45, want = Math.hypot(w.x - t.x, w.y - t.y, w.z - t.z);
+    let k = 1; const dx = w.x - t.x, dz = w.z - t.z;   // shorten the horizontal arm until it ends inside the yard, keeping its direction
+    if (dx > 0) k = Math.min(k, (Y.x1 - m - t.x) / dx); else if (dx < 0) k = Math.min(k, (Y.x0 + m - t.x) / dx);
+    if (dz > 0) k = Math.min(k, (Y.z1 - m - t.z) / dz); else if (dz < 0) k = Math.min(k, (Y.z0 + m - t.z) / dz);
+    k = Math.max(0, Math.min(1, k)); w.x = t.x + dx * k; w.z = t.z + dz * k;
+    const h = Math.hypot(w.x - t.x, w.z - t.z), up = Math.sqrt(Math.max(0, want * want - h * h)); w.y = Math.min(Y.cap, Math.max(w.y, t.y + Math.min(up, 5.5)));
+  };
   P.camera = (dt) => {
     if (!drone || drone.state !== 'fly') return false;
     const y = E.cam.yaw, d = drone.pos;
@@ -373,7 +378,8 @@
     // panels on the roof slope that faces the courtyard, raised a little above the tiles on their rails
     const g = new THREE.Group(); g.position.set(cx, roofY, hz); g.visible = false; scene.add(g);
     const n = new THREE.Vector3(0, Math.cos(th), Math.sin(th)), t = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
-    for (let i = 0; i < 5; i++) for (const r of [-0.82, 0.82]) { const p = mesh(CG.box, SP2, g, -5.6 + i * 2.8 + n.x * 0, 0.7 + n.y * 0.16 + t.y * r, face * 1.4 + n.z * 0.16 + t.z * r); p.scale.set(2.6, 0.05, 1.55); p.rotation.x = th; }
+    const RY = (zl) => 0.02 + 1.846 * Math.pow(Math.max(0, 1 - Math.abs(zl) / 3.55), 1.35);   // the hall roof's curve (CNP.hallRoof, 5.6 m deep on a 3 m wall)
+    for (let i = 0; i < 5; i++) for (const zc of [0.9, 2.3]) { const sl = (RY(zc - 0.05) - RY(zc + 0.05)) / 0.1, p = mesh(CG.box, SP2, g, -5.6 + i * 2.8, RY(zc) + 0.16, face * zc); p.scale.set(2.6, 0.05, 1.4); p.rotation.x = face * Math.atan(sl); }
     { const inv = mesh(CG.box, toon(0xe8ecee), g, 7.2, -1.2, face * 2.65); inv.scale.set(0.5, 0.7, 0.18); mesh(CG.box, new THREE.MeshBasicMaterial({color:0x40ff90}), g, 7.2, -1.05, face * 2.75).scale.setScalar(0.05); }
     // the family's elder or parent waits in the courtyard in front of the hall
     const o = outfit(pick(['retiree', 'grandpa', 'grandma', 'business', 'uni'])); o.skin = pick([0xf0d0b0, 0xe8c4a0, 0xf2d8bc]); if (!/grandpa|grandma|retiree/.test('')) o.hair = Math.random() < 0.6 ? 0x0d0b0a : 0x9a9690;
@@ -445,11 +451,7 @@
   function treePit(g, s = 1.6) { const M2 = wkMats(), p = new THREE.Group(); p.rotation.y = -g.rotation.y; g.add(p); mesh(CG.box, M2.soil, p, 0, 0.04, 0).scale.set(s - 0.2, 0.06, s - 0.2); const gt = new THREE.Mesh(new THREE.PlaneGeometry(s - 0.25, s - 0.25), M2.grate); gt.rotation.x = -Math.PI / 2; gt.position.y = 0.085; p.add(gt);
     for (const [a, b, w, d] of [[0, s / 2, s, 0.16], [0, -s / 2, s, 0.16], [s / 2, 0, 0.16, s], [-s / 2, 0, 0.16, s]]) mesh(CG.box, M2.cope, p, a, 0.08, b).scale.set(w, 0.16, d); }
   // a small tourist boat: white hull, wooden deck, a red or blue canopy on four posts, a boatman at the back
-  function boat(col) { const M2 = wkMats(), g = new THREE.Group();
-    const hull = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.7, 1, 12, 1, false, 0, Math.PI), M2.hull); hull.rotation.set(Math.PI / 2, 0, Math.PI / 2); hull.scale.set(1.25, 6.5, 0.6); hull.position.y = 0.15; g.add(hull);
-    mesh(CG.box, M2.wood, g, 0, 0.18, 0).scale.set(2.2, 0.08, 5.6); mesh(CG.box, M2.hullD, g, 0, 0.32, 0).scale.set(2.5, 0.12, 6.6);
-    for (const [x, z] of [[-0.9, -1.8], [0.9, -1.8], [-0.9, 1.4], [0.9, 1.4]]) mesh(CG.cyl, M2.wood, g, x, 1.1, z).scale.set(0.05, 1.7, 0.05);
-    const cp = mesh(CG.box, col ? M2.canopyB : M2.canopy, g, 0, 2.0, -0.2); cp.scale.set(2.3, 0.12, 3.8); mesh(CG.box, M2.wood, g, 0, 0.6, -0.2).scale.set(1.6, 0.4, 2.6);
+  function boat(col) { const g = new THREE.Group(); g.add(CNP.boat(col));   // lofted wooden hull, benches, canopy with a tiled roof and lanterns (js/cnprops.js)
     const bm = makeChar({skin:0xe8c4a0, hair:0x0d0b0a, style:'short', top:0x2a5a8a, legs:0x2a2a2a, shoes:0x111111, extras:[]}); bm.root.position.set(0, 0.22, 2.6); bm.root.rotation.y = Math.PI; g.add(bm.root);
     scene.add(g); return {g, c:bm}; }
   // ------------------------------------------------------------------ the city beyond the playable area, after the real Beijing: hutongs with tiled roofs round Houhai, the Drum and Bell Towers, Jingshan hill and the Forbidden City to the south, the Temple of Heaven, the Olympic Green with the Bird's Nest and the Water Cube to the north, the 2nd Ring Road all round, residential compounds, a shopping mall, the CBD towers to the east, the Central Radio & TV Tower and the Western Hills
@@ -708,24 +710,21 @@
     const lm0 = waterMat(); lm0.map.repeat.set(76 / 14, 12 / 14); const lake = plane(-78, -2, -80, -68, lm0, WD); E.box(-78, -2, -80, -68, 99);
     embank(-78, -68, -2, -68, -1); embank(-78, -80, -78, -68, 1); embank(-2, -80, -2, -68, -1); railing(-78, -67.45, -2, -67.45);
     for (const x of [-72, -60, -30, -19, -8]) { willow(x, -64.2, rand(0.85, 1)); E.circle(x, -64.2, 0.4); }
-    const pav = new THREE.Group(); pav.position.set(-40, 0, -64); scene.add(pav);
-    for (const [x, z] of [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]]) { mesh(CG.cyl, toon(0xa8201a), pav, x, 1.6, z).scale.set(0.18, 3.2, 0.18); E.circle(-40 + x, -64 + z, 0.25); }
-    const pr = mesh(CG.cone, toon(0x2a5a4a, {roughness:0.6}), pav, 0, 4.1, 0); pr.scale.set(4.2, 1.6, 4.2); pr.rotation.y = Math.PI / 4;
-    mesh(CG.cyl, toon(0xe8d8b0), pav, 0, 0.15, 0).scale.set(3.4, 0.3, 3.4);
+    CNP.pavilion(-40, -64, 0); for (const [x, z] of [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]]) E.circle(-40 + x, -64 + z, 0.3);   // lakeside pavilion (js/cnprops.js)
     // street trees (scholar trees), bike racks, lanterns over the alleys
     for (let z = Z0 + 6; z < Z1; z += 12) for (const x of [29.5, 42.5]) { const g = VEG.tree({h:rand(6, 7), r:rand(2.1, 2.5), tr:0.24, mat:VEG.bloom(0xe8c84a), mat2:VEG.bloom(0xd8a83a), sprigColor:0xd8c860, sprigs:12}); g.rotation.y = Math.random() * 6; g.position.set(x, 0, z); treePit(g, 1.7); bake(g); E.circle(x, z, 0.35); }
     for (let i = 0; i < 12; i++) { const b = makeVehicle('bike', pick([0x2a8a4a, 0xf2c400, 0x1d5fb0]), {share:true}); b.g.position.set(30.5, 0, -60 + i * 1.2); b.g.rotation.y = Math.PI / 2; bake(b.g); }
     // strings of lanterns across the alleys: a sagging cord between poles, lanterns hanging from it
     const sag = (x) => 5 - Math.abs(Math.sin((x - X0 - 2) / 8 * Math.PI)) * 0.45;
     for (const z of [-34, 0, 34]) { const pts = []; for (let x = X0 + 2; x <= 24; x += 1) pts.push(new THREE.Vector3(x, sag(x), z)); scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0x2a2a2a})));
-      for (let x = X0 + 2; x <= 24; x += 8) { mesh(CG.cyl, toon(0x4a3a2a), scene, x, 2.6, z + 2.6).scale.set(0.06, 5.2, 0.06); }
+      { const pts = []; for (let x = X0 + 2; x <= 24; x += 8) pts.push([x, z + 2.6]); CNP.lanternPosts(pts); }
       for (let x = X0 + 6; x < 24; x += 8) lantern(x, sag(x) - 0.25, z, 0.25); }
-    backdrop();
+    backdrop(); CNP.flush(brick());
     flushBake();
     E.bounds = [X0 + 1, 46, Z0 + 1, Z1 - 1];
   }
   P.build = () => {
-    SMAT = null; FM = null; stoves = []; fixed = 0; aqi = AQI0; crowd = []; holdT = 0; lanterns = []; gates = []; factories = []; piles = []; photos = 0; homes = []; solar = 0; waterMats = []; bgSmoke = []; turbines = [];
+    SMAT = null; FM = null; stoves = []; fixed = 0; aqi = AQI0; crowd = []; holdT = 0; lanterns = []; gates = []; YARDS = []; factories = []; piles = []; photos = 0; homes = []; solar = 0; waterMats = []; bgSmoke = []; turbines = [];
     smokeTex = smokeTex || canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
     world(); drone = makeDrone(); if (droneHud) droneHud.style.display = 'none';
     // residents: elders playing xiangqi, delivery riders, students, shop owners
