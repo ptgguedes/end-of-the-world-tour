@@ -67,7 +67,7 @@ $('mChap').onclick = () => {
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
   setMenuFocus(menuButtons(), selected);
 };
-$('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
+$('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4><div class="cmdHint">${esc(T('ui.cmdHint'))}</div><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
 $('loadBtn').onclick = () => { const sv = readSave(); if (!sv) return; for (let i = 0; i <= sv.phase; i++) unlocked.add(i); selected = sv.phase; if (DIFF[sv.diff]) E.diff = sv.diff; begin(sv.phase); };
 $('pwBtn').onclick = () => {
   ovl(`<div class="card" style="max-width:440px"><div class="hd"><span>${esc(T('ui.password'))}</span><span>WORLD NEWS</span></div>

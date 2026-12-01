@@ -1539,10 +1539,16 @@ function showPauseMenu() {
     $('pNo').onclick = showPauseMenu; $('pYes').onclick = () => { closeOvl(); E.restart && E.restart(); };
     setMenuFocus(menuButtons(), 1);
   };
+  // the commands of the city being played: keyboard, controller and what the action does here (each map has its own: the football match, the drone, the extinguisher…)
+  const cmdTable = (P) => { const L = T(P.id + '.cmds'), C = T('ui.cmdCols'); if (!Array.isArray(L)) return '';
+    const key = (s) => s === '—' ? '<span style="opacity:.4">—</span>' : s.split(' · ').map(x => '<b>' + esc(x) + '</b>').join(' · ');
+    return `<h4>🗺 ${esc(fmt(T('ui.cmdMap'), {city:T(P.id + '.city')}))}</h4><table class="cmdt"><tr><th>${esc(C[0])}</th><th>${esc(C[1])}</th><th>${esc(C[2])}</th></tr>${L.map(([k, p, d]) => `<tr><td>${key(k)}</td><td>${key(p)}</td><td>${esc(d)}</td></tr>`).join('')}</table>`; };
   $('pCmd').onclick = () => {
     ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.commands'))}</span><span>WORLD NEWS</span></div><div class="bd cmds">
-      <h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div>
-      <h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>
+      ${E.phase ? cmdTable(E.phase) : ''}
+      <h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4>
+      <h4 style="font-size:13px;opacity:.8">⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div>
+      <h4 style="font-size:13px;opacity:.8">🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>
       <div class="ft"><button class="btn" id="pBack">${esc(T('ui.back'))}</button></div></div>`);
     $('pBack').onclick = showPauseMenu;
   };

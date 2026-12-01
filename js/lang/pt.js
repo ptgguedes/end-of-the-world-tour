@@ -42,8 +42,8 @@ I18N.pt = {
   "keyboardTitle": "Teclado e mouse",
   "gamepadTitle": "Controle Xbox (USB)",
   "gamepadOn": "🎮 Controle conectado",
-  "controls": "<b>WASD/Setas</b> mover · <b>Arrastar o mouse</b> câmera · <b>Shift</b> correr · <b>Espaço</b> pular · <b>C</b> agachar (no arbusto = escondido) · <b>E</b> conversar · <b>Q</b> megafone · <b>F</b> entrar/sair do veículo · <b>Clique/R</b> estourar balão · <b>1–3</b> responder · <b>Enter</b> pausa · <b>M</b> música · <b>T</b> celular · <b>V</b> centralizar câmera · <b>Espaço/Space</b> freio de mão (veículo)",
-  "gpControls": "<b>Analógico esq.</b> mover · <b>Analógico dir.</b> câmera · <b>A</b> pular/confirmar · <b>X</b> conversar · <b>B</b> agachar/voltar · <b>LB</b> megafone · <b>Y</b> veículo · <b>RB</b> correr · <b>RT</b> estourar balão · <b>Direcional</b> escolher resposta · <b>Start</b> pausa · <b>LT</b> celular · <b>R3</b> centralizar câmera",
+  "controls": "<b>WASD/Setas</b> mover · <b>Arrastar o mouse</b> câmera · <b>Shift</b> correr · <b>Espaço</b> pular · <b>C</b> agachar (no arbusto = escondido) · <b>E</b> conversar · <b>Q</b> megafone · <b>F</b> entrar/sair do veículo · <b>R</b> ação especial do mapa (veja a lista da cidade) · <b>1–3</b> responder · <b>Enter</b> pausa · <b>M</b> música · <b>T</b> celular · <b>V</b> centralizar câmera · <b>Espaço</b> freio de mão (veículo)",
+  "gpControls": "<b>Analógico esq.</b> mover · <b>Analógico dir.</b> câmera · <b>A</b> pular/confirmar · <b>X</b> conversar · <b>B</b> agachar/voltar · <b>LB</b> megafone · <b>Y</b> veículo · <b>RB</b> correr · <b>RT</b> ação especial do mapa (veja a lista da cidade) · <b>Direcional</b> escolher resposta · <b>Start</b> pausa · <b>LT</b> celular · <b>R3</b> centralizar câmera",
   "lives": "Vidas",
   "detect": "Detecção",
   "hidden": "Escondido",
@@ -211,7 +211,15 @@ I18N.pt = {
    "otEnd": "Encerrar missão",
    "otToast": "Meta cumprida! Cada objetivo extra vale +100 pontos — encerre quando quiser.",
    "hint": "Pontos: cada objetivo além da meta (+100), tempo restante, corações, vidas e power-ups. Sem levar dano: +500."
-  }
+  },
+  "cmdGeneral": "Comandos gerais",
+  "cmdMap": "Comandos em {city}",
+  "cmdCols": [
+   "Teclado e mouse",
+   "Controle",
+   "Ação"
+  ],
+  "cmdHint": "Cada cidade tem a sua lista de comandos: pause durante a fase (Enter / Start) e abra Lista de comandos."
  },
  "finale": {
   "open": "Olá, pessoal! Que bom ver cada um de vocês daí, do seu canto do mundo. Contem como foi a missão de cada um.",
@@ -806,6 +814,38 @@ I18N.pt = {
     "Sim. A Constituição de 1988 reconheceu o catolicismo como religião oficial.",
     "Sim. A religião oficial de 1824 foi mantida em todas as Constituições seguintes."
    ]
+  ],
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Conversar com um eleitor; responda com 1–3 (ou o direcional)"
+   ],
+   [
+    "F",
+    "Y",
+    "Subir / descer da bicicleta (o dobro da velocidade)"
+   ],
+   [
+    "C",
+    "B",
+    "Agachar; dentro de um arbusto você fica escondido"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: afasta milicianos e pregadores e os dissuade"
+   ],
+   [
+    "T",
+    "LT",
+    "Celular: filme um inimigo para dissuadi-lo"
+   ],
+   [
+    "Espaço",
+    "A",
+    "Pular · na bicicleta: frear"
+   ]
   ]
  },
  "houston": {
@@ -1169,6 +1209,48 @@ I18N.pt = {
     "Crianças de famílias que ganham demais para o Medicaid, mas não o bastante para pagar um plano privado.",
     "Somente idosos com mais de 80 anos.",
     "Apenas filhos de funcionários públicos federais."
+   ]
+  ],
+  "cmds": [
+   [
+    "F",
+    "Y",
+    "Entrar / sair da picape ou do patinete (desça para conversar)"
+   ],
+   [
+    "WASD / setas",
+    "Analógico esq.",
+    "No veículo: acelerar, frear e virar"
+   ],
+   [
+    "Espaço",
+    "A",
+    "Freio de mão (no veículo) · pular (a pé)"
+   ],
+   [
+    "—",
+    "—",
+    "⏱️ +5 s e ⏰ +10 s nas ruas: passe por cima, de patinete ou de picape, e ganhe tempo"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone, a pé ou no carro: afasta e dissuade os agitadores"
+   ],
+   [
+    "T",
+    "LT",
+    "Celular: filme um agitador para dissuadi-lo"
+   ],
+   [
+    "E",
+    "X",
+    "Conversar com um eleitor"
+   ],
+   [
+    "C",
+    "B",
+    "Agachar / esconder-se num arbusto"
    ]
   ]
  },
@@ -1541,7 +1623,39 @@ I18N.pt = {
    "line": "Moradores e turistas caminham juntos em Barcelona por aluguel justo, moradia pública e direitos para todos. Os cartazes de ódio saíram de cena.",
    "a": "Cartazes de ódio retirados",
    "won": "RUA EM PAZ"
-  }
+  },
+  "cmds": [
+   [
+    "Mouse",
+    "Analógico dir.",
+    "Mirar (a cruz no centro da tela)"
+   ],
+   [
+    "R / clique",
+    "RT",
+    "Pistola d’água: derruba o cartaz do extremista (não chegue perto demais)"
+   ],
+   [
+    "Espaço",
+    "A",
+    "Pular: suba nas bancas e caixotes para mirar nas sacadas"
+   ],
+   [
+    "E",
+    "X",
+    "Conversar com um turista (camisa florida)"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: afasta os infiltrados"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Correr"
+   ]
+  ]
  },
  "seville": {
   "city": "Sevilha",
@@ -2554,7 +2668,39 @@ I18N.pt = {
   "doneT": "Todos os objetivos cumpridos! 🎉",
   "doneB": "Leve a fanfarra ao centro da praça e una-se à manifestação no monumento da République. 🇫🇷",
   "talkOne": "+1 · vai para o monumento",
-  "blocOut": "Black bloc dissuadido!"
+  "blocOut": "Black bloc dissuadido!",
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Conversar com um militante: ele vai para o monumento"
+   ],
+   [
+    "R",
+    "RT",
+    "Violino: perto de um militante, ele entra na fanfarra se você acertar; perto de um policial, convence-o"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: isola os black blocs da manifestação"
+   ],
+   [
+    "C",
+    "B",
+    "Agachar / esconder-se"
+   ],
+   [
+    "T",
+    "LT",
+    "Celular: filme um inimigo para dissuadi-lo"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Correr"
+   ]
+  ]
  },
  "ba": {
   "ticker": [
@@ -2917,7 +3063,54 @@ I18N.pt = {
     "Nada: as associações só servem aos sócios fundadores."
    ]
   ],
-  "pass": "Passar"
+  "pass": "Passar",
+  "cmds": [
+   [
+    "E",
+    "X",
+    "No bairro: conversar com vizinhos e comerciantes"
+   ],
+   [
+    "Q",
+    "LB",
+    "No bairro: megafone afasta os agentes do fundo · na quadra: trocar de jogadora"
+   ],
+   [
+    "WASD / setas",
+    "Analógico esq.",
+    "Na quadra: mover a jogadora do cursor"
+   ],
+   [
+    "R / E / clique (segurar e soltar)",
+    "RT / X",
+    "Chutar: quanto mais tempo, mais forte; a direção escolhe o canto"
+   ],
+   [
+    "Espaço",
+    "A",
+    "Passe rasteiro para a companheira indicada · sem a bola, perto da adversária: desarme"
+   ],
+   [
+    "F",
+    "Y",
+    "Passe em profundidade"
+   ],
+   [
+    "C",
+    "B",
+    "Passe por cima · sem a bola: carrinho"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Correr"
+   ],
+   [
+    "R · Espaço · C",
+    "RT · A · B",
+    "Goleira com a bola: chutão · passe · lançamento com a mão"
+   ]
+  ]
  },
  "geneva": {
   "ticker": [
@@ -3253,6 +3446,28 @@ I18N.pt = {
     "Controle e rastreamento das transferências de armas, como prevê o Tratado sobre o Comércio de Armas.",
     "Proibir só a venda de armas brancas.",
     "Um registro de armas voluntário e sem fiscalização."
+   ]
+  ],
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Falar com uma delegação: primeiro escute, depois proponha"
+   ],
+   [
+    "1–3",
+    "Direcional",
+    "Escolher a resposta"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: afasta os lobistas da guerra"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Correr"
    ]
   ]
  },
@@ -3726,7 +3941,34 @@ I18N.pt = {
    ]
   ],
   "quizWho": "Estudante",
-  "quizOk": "Resposta certa! Um colega também embarcou."
+  "quizOk": "Resposta certa! Um colega também embarcou.",
+  "cmds": [
+   [
+    "WASD / setas",
+    "Analógico esq.",
+    "Dirigir o ônibus: acelerar, frear e virar"
+   ],
+   [
+    "Espaço",
+    "A",
+    "Freio de mão"
+   ],
+   [
+    "—",
+    "—",
+    "Pare devagar num ponto: os estudantes embarcam (até 8). No anel amarelo, eles descem"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: os caminhões de FAKE NEWS param"
+   ],
+   [
+    "—",
+    "—",
+    "Desvie das vacas, dos riquixás e das barreiras policiais"
+   ]
+  ]
  },
  "amazon": {
   "ticker": [
@@ -4084,6 +4326,38 @@ I18N.pt = {
     "Proibir o uso da área até a recuperação: o que for produzido nela não pode ser vendido legalmente.",
     "Cobrar pedágio de quem passa pela estrada mais próxima da área.",
     "Passar a área para o vizinho que denunciou o desmatamento."
+   ]
+  ],
+  "cmds": [
+   [
+    "R / clique (segurar)",
+    "RT (segurar)",
+    "Bomba costal: perto de um foco, apaga o fogo. Não entre nas chamas"
+   ],
+   [
+    "E",
+    "X",
+    "Conversar com um morador"
+   ],
+   [
+    "F",
+    "Y",
+    "Entrar / sair da picape da brigada"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: afasta os madeireiros e faz os caminhões de toras pararem"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Correr"
+   ],
+   [
+    "T",
+    "LT",
+    "Celular: filme um inimigo para dissuadi-lo"
    ]
   ]
  },
@@ -4668,6 +4942,38 @@ I18N.pt = {
     "Sim: é barato, muito comum nos telhados chineses e economiza bastante energia no banho.",
     "Só esquenta água no verão do deserto.",
     "Gasta mais energia que um chuveiro elétrico."
+   ]
+  ],
+  "cmds": [
+   [
+    "R",
+    "RT",
+    "Lançar / recolher o drone"
+   ],
+   [
+    "WASD / setas · Shift",
+    "Analógico esq. · RB",
+    "Pilotar o drone (Shift: mais rápido). Cubra todos os quadrados e fique 5 s sobre a fábrica"
+   ],
+   [
+    "E",
+    "X",
+    "Convencer o diretor (depois do drone) e as famílias (painéis solares)"
+   ],
+   [
+    "T",
+    "LT",
+    "Celular: fotografar um monte de recicláveis (a pé ou de bicicleta)"
+   ],
+   [
+    "F",
+    "Y",
+    "Subir / descer da bicicleta"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafone: afasta os empresários da indústria velha"
    ]
   ]
  }

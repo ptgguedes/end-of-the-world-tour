@@ -42,8 +42,8 @@ I18N.it = {
   "keyboardTitle": "Tastiera e mouse",
   "gamepadTitle": "Controller Xbox (USB)",
   "gamepadOn": "🎮 Controller collegato",
-  "controls": "<b>WASD/Frecce</b> muoversi · <b>Trascina il mouse</b> telecamera · <b>Shift</b> correre · <b>Spazio</b> saltare · <b>C</b> accovacciarsi (in un cespuglio = nascosto) · <b>E</b> parlare · <b>Q</b> megafono · <b>F</b> salire/scendere dal veicolo · <b>Clic/R</b> scoppiare un palloncino · <b>1–3</b> rispondere · <b>Invio</b> pausa · <b>M</b> musica · <b>T</b> telefono · <b>V</b> centra la camera · <b>Espaço/Space</b> freno a mano (veicolo)",
-  "gpControls": "<b>Levetta sin.</b> muoversi · <b>Levetta des.</b> telecamera · <b>A</b> saltare/confermare · <b>X</b> parlare · <b>B</b> accovacciarsi/indietro · <b>LB</b> megafono · <b>Y</b> veicolo · <b>RB</b> correre · <b>RT</b> scoppiare un palloncino · <b>Croce direzionale</b> scegliere la risposta · <b>Start</b> pausa · <b>LT</b> telefono · <b>R3</b> centra la camera",
+  "controls": "<b>WASD/Frecce</b> muoversi · <b>Trascina il mouse</b> telecamera · <b>Shift</b> correre · <b>Spazio</b> saltare · <b>C</b> accovacciarsi (in un cespuglio = nascosto) · <b>E</b> parlare · <b>Q</b> megafono · <b>F</b> salire/scendere dal veicolo · <b>R</b> azione speciale della mappa (vedi l’elenco della città) · <b>1–3</b> rispondere · <b>Invio</b> pausa · <b>M</b> musica · <b>T</b> telefono · <b>V</b> centra la camera · <b>Spazio</b> freno a mano (veicolo)",
+  "gpControls": "<b>Levetta sin.</b> muoversi · <b>Levetta des.</b> telecamera · <b>A</b> saltare/confermare · <b>X</b> parlare · <b>B</b> accovacciarsi/indietro · <b>LB</b> megafono · <b>Y</b> veicolo · <b>RB</b> correre · <b>RT</b> azione speciale della mappa (vedi l’elenco della città) · <b>Croce direzionale</b> scegliere la risposta · <b>Start</b> pausa · <b>LT</b> telefono · <b>R3</b> centra la camera",
   "lives": "Vite",
   "detect": "Rilevamento",
   "hidden": "Nascosto",
@@ -211,7 +211,15 @@ I18N.it = {
    "otEnd": "Termina missione",
    "otToast": "Obiettivo raggiunto! Ogni obiettivo in più vale +100 punti — termina quando vuoi.",
    "hint": "Punti: ogni obiettivo oltre la meta (+100), tempo rimasto, cuori, vite e power-up. Nessun danno: +500."
-  }
+  },
+  "cmdGeneral": "Comandi generali",
+  "cmdMap": "Comandi a {city}",
+  "cmdCols": [
+   "Tastiera e mouse",
+   "Controller",
+   "Azione"
+  ],
+  "cmdHint": "Ogni città ha i suoi comandi: metti in pausa durante la missione (Invio / Start) e apri l’elenco comandi."
  },
  "finale": {
   "open": "Ciao a tutti! Che bello vedervi, ognuno dal proprio angolo di mondo. Raccontateci com'è andata la vostra missione.",
@@ -806,6 +814,38 @@ I18N.it = {
     "Sì. La Costituzione del 1988 ha riconosciuto il cattolicesimo come religione ufficiale.",
     "Sì. La religione ufficiale del 1824 è stata mantenuta in tutte le Costituzioni successive."
    ]
+  ],
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Parla con un elettore; rispondi con 1–3 (o la croce direzionale)"
+   ],
+   [
+    "F",
+    "Y",
+    "Sali / scendi dalla bicicletta (il doppio della velocità)"
+   ],
+   [
+    "C",
+    "B",
+    "Accovacciati; dentro un cespuglio sei nascosto"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: allontana miliziani e predicatori e li dissuade"
+   ],
+   [
+    "T",
+    "LT",
+    "Telefono: filma un nemico per dissuaderlo"
+   ],
+   [
+    "Spazio",
+    "A",
+    "Salta · in bicicletta: frena"
+   ]
   ]
  },
  "houston": {
@@ -1169,6 +1209,48 @@ I18N.it = {
     "I bambini di famiglie che guadagnano troppo per Medicaid ma non abbastanza per un'assicurazione privata.",
     "Solo gli anziani sopra gli 80 anni.",
     "Solo i figli dei dipendenti pubblici federali."
+   ]
+  ],
+  "cmds": [
+   [
+    "F",
+    "Y",
+    "Sali / scendi dal pick-up o dal monopattino (scendi per parlare)"
+   ],
+   [
+    "WASD / frecce",
+    "Levetta sin.",
+    "Nel veicolo: accelera, frena e sterza"
+   ],
+   [
+    "Spazio",
+    "A",
+    "Freno a mano (nel veicolo) · salta (a piedi)"
+   ],
+   [
+    "—",
+    "—",
+    "⏱️ +5 s e ⏰ +10 s nelle strade: passaci sopra in monopattino o in pick-up per guadagnare tempo"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono, a piedi o dall’auto: allontana e dissuade gli agitatori"
+   ],
+   [
+    "T",
+    "LT",
+    "Telefono: filma un agitatore per dissuaderlo"
+   ],
+   [
+    "E",
+    "X",
+    "Parla con un elettore"
+   ],
+   [
+    "C",
+    "B",
+    "Accovacciati / nasconditi in un cespuglio"
    ]
   ]
  },
@@ -1541,7 +1623,39 @@ I18N.it = {
    "line": "Residenti e turisti camminano insieme a Barcellona per affitti giusti, case popolari e diritti per tutti. I cartelli d'odio sono spariti.",
    "a": "Cartelli d'odio rimossi",
    "won": "STRADA IN PACE"
-  }
+  },
+  "cmds": [
+   [
+    "Mouse",
+    "Levetta des.",
+    "Mira (la croce al centro dello schermo)"
+   ],
+   [
+    "R / clic",
+    "RT",
+    "Pistola ad acqua: abbatte il cartello dell’estremista (non avvicinarti troppo)"
+   ],
+   [
+    "Spazio",
+    "A",
+    "Salta: sali su bancarelle e casse per mirare ai balconi"
+   ],
+   [
+    "E",
+    "X",
+    "Parla con un turista (camicia a fiori)"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: allontana gli infiltrati"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Corri"
+   ]
+  ]
  },
  "seville": {
   "city": "Siviglia",
@@ -2554,7 +2668,39 @@ I18N.it = {
   "doneT": "Tutti gli obiettivi raggiunti! 🎉",
   "doneB": "Porta la fanfara al centro della piazza e unisciti alla manifestazione al monumento della République. 🇫🇷",
   "talkOne": "+1 · va verso il monumento",
-  "blocOut": "Black bloc dissuaso!"
+  "blocOut": "Black bloc dissuaso!",
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Parla con un militante: va verso il monumento"
+   ],
+   [
+    "R",
+    "RT",
+    "Violino: vicino a un militante, entra nella fanfara se rispondi bene; vicino a un poliziotto, lo convince"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: isola i black bloc dal corteo"
+   ],
+   [
+    "C",
+    "B",
+    "Accovacciati / nasconditi"
+   ],
+   [
+    "T",
+    "LT",
+    "Telefono: filma un nemico per dissuaderlo"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Corri"
+   ]
+  ]
  },
  "ba": {
   "ticker": [
@@ -2917,7 +3063,54 @@ I18N.it = {
     "Niente: le associazioni servono solo ai soci fondatori."
    ]
   ],
-  "pass": "Passa"
+  "pass": "Passa",
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Nel quartiere: parla con vicini e negozianti"
+   ],
+   [
+    "Q",
+    "LB",
+    "Nel quartiere: il megafono allontana gli agenti del fondo · in campo: cambia giocatrice"
+   ],
+   [
+    "WASD / frecce",
+    "Levetta sin.",
+    "In campo: muovi la giocatrice sotto il cursore"
+   ],
+   [
+    "R / E / clic (tieni e rilascia)",
+    "RT / X",
+    "Tira: più tieni premuto, più è forte; la direzione sceglie l’angolo"
+   ],
+   [
+    "Spazio",
+    "A",
+    "Passaggio rasoterra alla compagna indicata · senza palla, vicino a un’avversaria: contrasto"
+   ],
+   [
+    "F",
+    "Y",
+    "Passaggio filtrante"
+   ],
+   [
+    "C",
+    "B",
+    "Pallonetto · senza palla: scivolata"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Corri"
+   ],
+   [
+    "R · Spazio · C",
+    "RT · A · B",
+    "Portiera con la palla: rinvio lungo · passaggio · rimessa con le mani"
+   ]
+  ]
  },
  "geneva": {
   "ticker": [
@@ -3253,6 +3446,28 @@ I18N.it = {
     "Controllo e tracciamento dei trasferimenti di armi, come prevede il Trattato sul commercio delle armi.",
     "Vietare solo la vendita di armi bianche.",
     "Un registro delle armi volontario e senza controlli."
+   ]
+  ],
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Parla con una delegazione: prima ascolta, poi proponi"
+   ],
+   [
+    "1–3",
+    "Croce direzionale",
+    "Scegli la risposta"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: allontana i lobbisti della guerra"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Corri"
    ]
   ]
  },
@@ -3726,7 +3941,34 @@ I18N.it = {
    ]
   ],
   "quizWho": "Studente",
-  "quizOk": "Risposta giusta! È salito anche un compagno."
+  "quizOk": "Risposta giusta! È salito anche un compagno.",
+  "cmds": [
+   [
+    "WASD / frecce",
+    "Levetta sin.",
+    "Guida l’autobus: accelera, frena e sterza"
+   ],
+   [
+    "Spazio",
+    "A",
+    "Freno a mano"
+   ],
+   [
+    "—",
+    "—",
+    "Fermati piano a una fermata: gli studenti salgono (fino a 8). Nell’anello giallo scendono"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: i camion delle FAKE NEWS si fermano"
+   ],
+   [
+    "—",
+    "—",
+    "Evita le mucche, i risciò e le barriere della polizia"
+   ]
+  ]
  },
  "amazon": {
   "ticker": [
@@ -4084,6 +4326,38 @@ I18N.it = {
     "Vietarne l'uso finché non si riprende: ciò che vi si produce non può essere venduto legalmente.",
     "Far pagare un pedaggio a chi usa la strada più vicina.",
     "Assegnare l'area al vicino che ha denunciato il disboscamento."
+   ]
+  ],
+  "cmds": [
+   [
+    "R / clic (tieni premuto)",
+    "RT (tieni premuto)",
+    "Pompa a zaino: vicino a un focolaio, spegne il fuoco. Non entrare nelle fiamme"
+   ],
+   [
+    "E",
+    "X",
+    "Parla con un abitante"
+   ],
+   [
+    "F",
+    "Y",
+    "Sali / scendi dal pick-up della brigata"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: allontana i taglialegna e ferma i camion di tronchi"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Corri"
+   ],
+   [
+    "T",
+    "LT",
+    "Telefono: filma un nemico per dissuaderlo"
    ]
   ]
  },
@@ -4668,6 +4942,38 @@ I18N.it = {
     "Sì: costa poco, è diffusissimo sui tetti cinesi e fa risparmiare molta energia per l'acqua calda.",
     "Scalda l'acqua solo d'estate nel deserto.",
     "Consuma più di una doccia elettrica."
+   ]
+  ],
+  "cmds": [
+   [
+    "R",
+    "RT",
+    "Lancia / richiama il drone"
+   ],
+   [
+    "WASD / frecce · Shift",
+    "Levetta sin. · RB",
+    "Pilota il drone (Shift: più veloce). Copri tutti i quadrati, poi resta 5 s sopra la fabbrica"
+   ],
+   [
+    "E",
+    "X",
+    "Convinci il direttore (dopo il drone) e le famiglie (pannelli solari)"
+   ],
+   [
+    "T",
+    "LT",
+    "Telefono: fotografa un mucchio di riciclabili (a piedi o in bici)"
+   ],
+   [
+    "F",
+    "Y",
+    "Sali / scendi dalla bicicletta"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megafono: allontana gli imprenditori della vecchia industria"
    ]
   ]
  }

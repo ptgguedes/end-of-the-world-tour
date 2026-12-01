@@ -42,8 +42,8 @@ I18N.en = {
   "keyboardTitle": "Keyboard and mouse",
   "gamepadTitle": "Xbox controller (USB)",
   "gamepadOn": "🎮 Controller connected",
-  "controls": "<b>WASD/Arrows</b> move · <b>Drag mouse</b> camera · <b>Shift</b> run · <b>Space</b> jump · <b>C</b> crouch (in a bush = hidden) · <b>E</b> talk · <b>Q</b> megaphone · <b>F</b> enter/exit vehicle · <b>Click/R</b> pop balloon · <b>1–3</b> answer · <b>Enter</b> pause · <b>M</b> music · <b>T</b> phone · <b>V</b> centre camera · <b>Espaço/Space</b> handbrake (vehicle)",
-  "gpControls": "<b>Left stick</b> move · <b>Right stick</b> camera · <b>A</b> jump/confirm · <b>X</b> talk · <b>B</b> crouch/back · <b>LB</b> megaphone · <b>Y</b> vehicle · <b>RB</b> run · <b>RT</b> pop balloon · <b>D-pad</b> choose answer · <b>Start</b> pause · <b>LT</b> phone · <b>R3</b> centre camera",
+  "controls": "<b>WASD/Arrows</b> move · <b>Drag mouse</b> camera · <b>Shift</b> run · <b>Space</b> jump · <b>C</b> crouch (in a bush = hidden) · <b>E</b> talk · <b>Q</b> megaphone · <b>F</b> enter/exit vehicle · <b>R</b> map's special action (see the city's list) · <b>1–3</b> answer · <b>Enter</b> pause · <b>M</b> music · <b>T</b> phone · <b>V</b> centre camera · <b>Space</b> handbrake (vehicle)",
+  "gpControls": "<b>Left stick</b> move · <b>Right stick</b> camera · <b>A</b> jump/confirm · <b>X</b> talk · <b>B</b> crouch/back · <b>LB</b> megaphone · <b>Y</b> vehicle · <b>RB</b> run · <b>RT</b> map's special action (see the city's list) · <b>D-pad</b> choose answer · <b>Start</b> pause · <b>LT</b> phone · <b>R3</b> centre camera",
   "lives": "Lives",
   "detect": "Detection",
   "hidden": "Hidden",
@@ -211,7 +211,15 @@ I18N.en = {
    "otEnd": "End mission",
    "otToast": "Goal reached! Every extra objective is worth +100 points — end it whenever you like.",
    "hint": "Points: every objective beyond the goal (+100), time left, hearts, lives and power-ups. No damage: +500."
-  }
+  },
+  "cmdGeneral": "General controls",
+  "cmdMap": "Controls in {city}",
+  "cmdCols": [
+   "Keyboard and mouse",
+   "Controller",
+   "Action"
+  ],
+  "cmdHint": "Each city has its own controls: pause during the mission (Enter / Start) and open the command list."
  },
  "finale": {
   "open": "Hi everyone! It's so good to see each of you from your own corner of the world. Tell us how your mission went.",
@@ -806,6 +814,38 @@ I18N.en = {
     "Yes. The 1988 Constitution recognized Catholicism as the official religion.",
     "Yes. The official religion of 1824 was kept in every later Constitution."
    ]
+  ],
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Talk to a voter; answer with 1–3 (or the D-pad)"
+   ],
+   [
+    "F",
+    "Y",
+    "Get on / off the bicycle (twice as fast)"
+   ],
+   [
+    "C",
+    "B",
+    "Crouch; inside a bush you are hidden"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: drives militiamen and preachers away and dissuades them"
+   ],
+   [
+    "T",
+    "LT",
+    "Phone: film an enemy to dissuade them"
+   ],
+   [
+    "Space",
+    "A",
+    "Jump · on the bicycle: brake"
+   ]
   ]
  },
  "houston": {
@@ -1169,6 +1209,48 @@ I18N.en = {
     "Children in families that earn too much for Medicaid but not enough to afford private insurance.",
     "Only seniors over 80.",
     "Only the children of federal employees."
+   ]
+  ],
+  "cmds": [
+   [
+    "F",
+    "Y",
+    "Get in / out of the pickup or the scooter (get off to talk)"
+   ],
+   [
+    "WASD / arrows",
+    "Left stick",
+    "In a vehicle: accelerate, brake and steer"
+   ],
+   [
+    "Space",
+    "A",
+    "Handbrake (in a vehicle) · jump (on foot)"
+   ],
+   [
+    "—",
+    "—",
+    "⏱️ +5 s and ⏰ +10 s on the streets: run over them on the scooter or in the pickup to gain time"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone, on foot or from the car: drives the agitators away and dissuades them"
+   ],
+   [
+    "T",
+    "LT",
+    "Phone: film an agitator to dissuade them"
+   ],
+   [
+    "E",
+    "X",
+    "Talk to a voter"
+   ],
+   [
+    "C",
+    "B",
+    "Crouch / hide in a bush"
    ]
   ]
  },
@@ -1541,7 +1623,39 @@ I18N.en = {
    "line": "Residents and tourists walk together in Barcelona for fair rents, public housing and rights for all. The hate placards are gone.",
    "a": "Hate placards removed",
    "won": "PEACEFUL STREET"
-  }
+  },
+  "cmds": [
+   [
+    "Mouse",
+    "Right stick",
+    "Aim (the cross in the middle of the screen)"
+   ],
+   [
+    "R / click",
+    "RT",
+    "Water pistol: knocks the extremist’s placard down (do not get too close)"
+   ],
+   [
+    "Space",
+    "A",
+    "Jump: climb onto the stalls and crates to aim at the balconies"
+   ],
+   [
+    "E",
+    "X",
+    "Talk to a tourist (flowery shirt)"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: drives the infiltrators away"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Run"
+   ]
+  ]
  },
  "seville": {
   "city": "Seville",
@@ -2554,7 +2668,39 @@ I18N.en = {
   "doneT": "All objectives complete! 🎉",
   "doneB": "Lead the band to the centre of the square and join the demonstration at the Monument à la République. 🇫🇷",
   "talkOne": "+1 · heading to the monument",
-  "blocOut": "Black bloc deterred!"
+  "blocOut": "Black bloc deterred!",
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Talk to an activist: they head for the monument"
+   ],
+   [
+    "R",
+    "RT",
+    "Violin: near an activist, they join the band if you answer right; near a police officer, it wins them over"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: isolates the black blocs from the march"
+   ],
+   [
+    "C",
+    "B",
+    "Crouch / hide"
+   ],
+   [
+    "T",
+    "LT",
+    "Phone: film an enemy to dissuade them"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Run"
+   ]
+  ]
  },
  "ba": {
   "ticker": [
@@ -2917,7 +3063,54 @@ I18N.en = {
     "Nothing: associations only serve their founding members."
    ]
   ],
-  "pass": "Pass"
+  "pass": "Pass",
+  "cmds": [
+   [
+    "E",
+    "X",
+    "In the neighbourhood: talk to neighbours and shopkeepers"
+   ],
+   [
+    "Q",
+    "LB",
+    "In the neighbourhood: the megaphone drives the fund’s agents away · on the pitch: switch player"
+   ],
+   [
+    "WASD / arrows",
+    "Left stick",
+    "On the pitch: move the player under the cursor"
+   ],
+   [
+    "R / E / click (hold and release)",
+    "RT / X",
+    "Shoot: the longer you hold, the harder; the direction picks the corner"
+   ],
+   [
+    "Space",
+    "A",
+    "Ground pass to the marked team-mate · without the ball, next to an opponent: tackle"
+   ],
+   [
+    "F",
+    "Y",
+    "Through ball"
+   ],
+   [
+    "C",
+    "B",
+    "Lob · without the ball: sliding tackle"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Run"
+   ],
+   [
+    "R · Space · C",
+    "RT · A · B",
+    "Keeper with the ball: long kick · pass · throw"
+   ]
+  ]
  },
  "geneva": {
   "ticker": [
@@ -3253,6 +3446,28 @@ I18N.en = {
     "Control and tracking of arms transfers, as the Arms Trade Treaty provides.",
     "Ban only the sale of knives and blades.",
     "A voluntary arms register with no oversight."
+   ]
+  ],
+  "cmds": [
+   [
+    "E",
+    "X",
+    "Speak to a delegation: listen first, then propose"
+   ],
+   [
+    "1–3",
+    "D-pad",
+    "Choose the answer"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: drives the war lobbyists away"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Run"
    ]
   ]
  },
@@ -3726,7 +3941,34 @@ I18N.en = {
    ]
   ],
   "quizWho": "Student",
-  "quizOk": "Right answer! A classmate got on too."
+  "quizOk": "Right answer! A classmate got on too.",
+  "cmds": [
+   [
+    "WASD / arrows",
+    "Left stick",
+    "Drive the bus: accelerate, brake and steer"
+   ],
+   [
+    "Space",
+    "A",
+    "Handbrake"
+   ],
+   [
+    "—",
+    "—",
+    "Stop gently at a bus stop: the students get on (up to 8). In the yellow ring they get off"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: the FAKE NEWS trucks pull over"
+   ],
+   [
+    "—",
+    "—",
+    "Steer round the cows, the rickshaws and the police barriers"
+   ]
+  ]
  },
  "amazon": {
   "ticker": [
@@ -4084,6 +4326,38 @@ I18N.en = {
     "Banning its use until it recovers: whatever is produced there can't be sold legally.",
     "Charging a toll to anyone using the nearest road.",
     "Handing the area over to the neighbor who reported the deforestation."
+   ]
+  ],
+  "cmds": [
+   [
+    "R / click (hold)",
+    "RT (hold)",
+    "Backpack pump: next to a fire, puts it out. Do not walk into the flames"
+   ],
+   [
+    "E",
+    "X",
+    "Talk to a villager"
+   ],
+   [
+    "F",
+    "Y",
+    "Get in / out of the brigade pickup"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: drives the loggers away and stops the log trucks"
+   ],
+   [
+    "Shift",
+    "RB",
+    "Run"
+   ],
+   [
+    "T",
+    "LT",
+    "Phone: film an enemy to dissuade them"
    ]
   ]
  },
@@ -4668,6 +4942,38 @@ I18N.en = {
     "Yes: it's cheap, very common on Chinese rooftops and saves a lot of energy for hot water.",
     "It only heats water in a desert summer.",
     "It uses more energy than an electric shower."
+   ]
+  ],
+  "cmds": [
+   [
+    "R",
+    "RT",
+    "Launch / recall the drone"
+   ],
+   [
+    "WASD / arrows · Shift",
+    "Left stick · RB",
+    "Fly the drone (Shift: faster). Cover every square, then hover 5 s over the factory"
+   ],
+   [
+    "E",
+    "X",
+    "Win over the director (after the drone) and the families (solar panels)"
+   ],
+   [
+    "T",
+    "LT",
+    "Phone: photograph a pile of mixed recyclables (on foot or by bike)"
+   ],
+   [
+    "F",
+    "Y",
+    "Get on / off the bicycle"
+   ],
+   [
+    "Q",
+    "LB",
+    "Megaphone: drives the old-industry businessmen away"
    ]
   ]
  }
