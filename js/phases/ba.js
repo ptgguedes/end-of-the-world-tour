@@ -583,7 +583,28 @@
   function tackle(e, slide) {
     if (e.down > 0 || e.slide > 0 || e.pend) return;
     if (slide) { e.slide = 0.3; const st = stick(); if (st.l > 0.3) e.h = Math.atan2(st.x, st.z); sfx(160, 0.18, 'sawtooth', 0.04); return; }
-    if (owner && owner.team !== e.team && owner.role === 'out' && fdist(e) < 1.45) { e.noTouch = 0; if (Math.random() < 0.62) { const prev = owner; owner = null; prev.noTouch = 0.7; prev.stun = 0.25; ball.vel.set((e.pos.x - prev.pos.x) * 2.5, 0.2, (e.pos.z - prev.pos.z) * 2.5); ev('tackle0'); sfx(100, 0.12, 'square', 0.05); } else e.noTouch = 0.35; }
+    if (owner && owner.team !== e.team && owner.role === 'out' && fdist(e) < 1.6) startPoke(e, owner, 0.62);
+  }
+  // standing tackle (pass key next to the carrier, and the AI defenders): she steps in, plants, and jabs the nearer foot at the ball; whether it comes away is decided at the moment of contact
+  const POKE_D = 0.5, POKE_HIT = 0.21;
+  function startPoke(e, victim, chance) {
+    if (e.poke || e.down > 0 || e.slide > 0 || e.pend) return;
+    const fx = Math.sin(e.h), fz = Math.cos(e.h), lat = (ball.pos.x - e.pos.x) * fz - (ball.pos.z - e.pos.z) * fx;   // ball to her right (+) or left (-): that foot goes for it
+    e.poke = {t:0, victim, chance, done:false}; e.act = {m:'poke', t:0, d:POKE_D, side:lat >= 0 ? 1 : -1}; e.noTouch = 0;
+  }
+  function pokeStep(e, dt) {
+    const k = e.poke; if (!k) return false; k.t += dt;
+    const dx = ball.pos.x - e.pos.x, dz = ball.pos.z - e.pos.z, d = Math.hypot(dx, dz);
+    e.h = turnTo(e.h, Math.atan2(dx, dz), dt * 12);
+    if (k.t < POKE_HIT && d > 0.75) { const sp = 2.6 * (1 - k.t / POKE_HIT); e.pos.x += dx / d * sp * dt; e.pos.z += dz / d * sp * dt; }   // the lunge in
+    e.vel.set(0, 0, 0); e.speed = 0;
+    if (!k.done && k.t >= POKE_HIT) { k.done = true; const prev = k.victim;
+      if (owner === prev && prev && fdist(e) < 1.3 && Math.random() < k.chance) { owner = null; prev.noTouch = 0.7; prev.stun = 0.3;
+        if (k.ai) ball.vel.set(k.ai * rand(3, 5), 0.3, rand(-2, 2)); else ball.vel.set((e.pos.x - prev.pos.x) * 2.5 + Math.sin(e.h) * 1.2, 0.2, (e.pos.z - prev.pos.z) * 2.5 + Math.cos(e.h) * 1.2); ball.kb = e; ev('tackle' + e.team);
+        S('ball_kick', {pos:ball.pos, ref:14, vol:0.45, rate:1.15}) || sfx(100, 0.12, 'square', 0.05); if (prev === ctl) toast('🦵', 0.6); }
+      else e.noTouch = 0.35; }   // missed: a moment off balance
+    if (k.t >= POKE_D) { e.poke = null; return false; }
+    return true;
   }
   P.onPower = (k) => { if (k === 'crowd') { crowdSound('power'); if (crowd) crowd.forEach(p => p.hop = 2.5); } };   // the stand answers the power-up with drums, claps and cheering
   P.onDialogClose = () => { if (match && match.pause) { match.pause = false; toast('📺 ' + T('ba.var'), 2.5); resetBall(); } };
@@ -787,7 +808,17 @@
     const face = Math.atan2(ball.pos.x - g.pos.x, ball.pos.z - g.pos.z); g.h = turnTo(g.h, fwd + clamp(angDiff(fwd, face), -0.9, 0.9), dt * 8);
     if (k.s === 'guard') gkTouch(g, k, sk);
   }
-  const _hb = new THREE.Vector3(), _hb2 = new THREE.Vector3();
+  const _hb = new THREE.Vector3(), _hb2 = new THREE.Vector3(), _pf = new THREE.Vector3(), _pa = new THREE.Vector3(), _pb = new THREE.Vector3();
+  function palm(c, i, out) { // centre of a glove: the model's hand bone, carried a little past the wrist along the forearm (the procedural wrist where there is no model)
+    const B = c.glb && c.glb.B, hb = B && B['hand_' + (i ? 'p' : 'n')], fb = B && B['forearm_' + (i ? 'p' : 'n')];
+    if (hb) { hb.getWorldPosition(out); if (fb) { fb.getWorldPosition(_pf); _pf.subVectors(out, _pf); const l = _pf.length(); if (l > 1e-4) out.addScaledVector(_pf, 0.085 / l); } return out; }
+    return c.wrists ? c.wrists[i].getWorldPosition(out) : out.copy(c.root.position);
+  }
+  function gkBallInHands(g) { // once the keeper has been posed this frame: the ball sits between the two gloves (both palms on its surface), so it moves with her hands
+    palm(g.c, 0, _pa); palm(g.c, 1, _pb); _pa.add(_pb).multiplyScalar(0.5);
+    ball.pos.set(_pa.x, _pa.y + 0.22 - BALL_R, _pa.z); ball.vel.set(0, 0, 0); ball.m.position.copy(_pa);
+    const hh = Math.max(0, ball.pos.y - 0.22); ball.sh.position.set(ball.pos.x + hh * 0.18, 0.045, ball.pos.z + hh * 0.1);
+  }
   function handBall(g, y, fwd, one) { // the ball sits between the keeper's gloves (from the real hand positions once the rig has been posed)
     if (g.c.wrists) { g.c.wrists[0].getWorldPosition(_hb); if (!one) { g.c.wrists[1].getWorldPosition(_hb2); _hb.add(_hb2).multiplyScalar(0.5); } if (_hb.y > 0.4) { ball.pos.set(_hb.x + Math.sin(g.h) * 0.12, _hb.y, _hb.z + Math.cos(g.h) * 0.12); return; } }
     ball.pos.set(g.pos.x + Math.sin(g.h) * fwd, y, g.pos.z + Math.cos(g.h) * fwd);
@@ -822,7 +853,7 @@
       if (match.swT <= 0) { const c = outOf(0).sort((a, b) => fdist(a) - fdist(b))[0]; if (c && c !== ctl && fdist(c) + 1.6 < fdist(ctl)) { ctl = c; match.swT = 0.5; sfx(900, 0.05, 'sine', 0.03); } } }
     if (!frozen) { // every player moves: the controlled one by the stick, the others by the AI
       if (owner && owner.team === 0 && owner.role === 'out' && owner !== ctl && !charge) ctl = owner; // the cursor follows the ball inside our team
-      const busy = e => slideStep(e, dt) || (e.pend && (pendStep(e, dt), true));
+      const busy = e => slideStep(e, dt) || (e.pend && (pendStep(e, dt), true)) || pokeStep(e, dt);
       if (owner === ourGK && ctl !== ourGK && ourGK.k && (ourGK.k.s === 'hold' || ourGK.k.s === 'foot')) { ctl = ourGK; match.hint = Math.max(match.hint, 4); }   // the keeper has it (save or back-pass): the player plays her
       if (ctl === ourGK && owner !== ourGK) { match.gkWait = (match.gkWait === undefined ? 1.6 : match.gkWait) - dt; if (match.gkWait <= 0) { ctl = outOf(0).sort((a, b) => fdist(a) - fdist(b))[0]; match.gkWait = 1.6; } } else match.gkWait = 1.6;
       outOf(0).forEach(e => { if (busy(e)) return; if (e === ctl) human(e, dt); else outfieldAI(e, dt, diff); }); rivals.forEach(r => { if (!busy(r)) outfieldAI(r, dt, diff); }); keeperAI(ourGK, dt); keeperAI(keeper, dt);
@@ -843,7 +874,7 @@
     if (owner && owner.role === 'out') squad.forEach(e => {
       if (!owner || e.team === owner.team || e.role !== 'out' || e.noTouch > 0 || e === ctl) return;
       if (fdist(e) < (e.team === 1 ? 1.0 : 0.85)) { e.tackleT += dt; const rate = e.team === 1 ? 1.7 * diff : 1.5;
-        if (e.tackleT > (e.team === 1 ? 0.12 : 0.25) && Math.random() < rate * dt) { const d = dirOf(e.team), prev = owner; owner = null; prev.noTouch = 0.6; e.tackleT = 0; ev('tackle' + e.team); ball.vel.set(d * rand(3, 5), 0.3, rand(-2, 2)); sfx(100, 0.12, 'square', 0.05); if (prev === ctl) toast('🦵', 0.6); } }
+        if (!e.poke && e.tackleT > (e.team === 1 ? 0.12 : 0.25) && Math.random() < rate * dt) { e.tackleT = 0; startPoke(e, owner, 0.88); if (e.poke) e.poke.ai = dirOf(e.team); } }
       else e.tackleT = 0;
     });
     if (owner && owner.role === 'gk' && !(owner.k && owner.k.give)) { if (owner.k && owner.k.foot) ball.pos.set(owner.pos.x + Math.sin(owner.h) * 0.45, 0.22, owner.pos.z + Math.cos(owner.h) * 0.45); else handBall(owner, 1.05, 0.38); }
@@ -877,6 +908,7 @@
       const jy = a && a.m === 'gkJump' ? Math.sin(clamp(e.c.ap, 0, 1) * Math.PI) * 0.6 : a && a.m === 'gkSave' ? Math.sin(clamp(e.c.ap / 0.9, 0, 1) * Math.PI) * 0.22 * (a.hi || 0) * (a.kind === 'parry' ? 1 : 0.5) : a && a.m === 'dive' ? Math.sin(clamp((e.c.ap - 0.1) / 0.75, 0, 1) * Math.PI) * 0.2 * clamp(((e.k && e.k.D) || 1.5) / 1.6, 0.5, 1.4) : 0; e.jy = jy; e.c.lat = e.vel.z * dirOf(e.team);
             r.position.set(e.pos.x - Math.cos(e.h) * off, jy, e.pos.z + Math.sin(e.h) * off); r.rotation.order = 'YXZ'; r.rotation.set(0, e.h, 0);
       animChar(e.c, dt, frozen || mode === 'slide' || mode === 'dive' || mode === 'getup' || mode === 'gkGetup' ? 0 : mode === 'gkReady' ? e.speed * 0.4 : mode === 'gkSave' ? e.speed * 0.3 : e.speed, mode); });
+    if (owner && owner.role === 'gk' && owner.k && !owner.k.foot && (!owner.k.give || (owner.k.give.mode === 'throw' && owner.k.give.t / owner.k.give.d < 0.5)) && !(owner.down > 0)) gkBallInHands(owner);   // in her hands: holding, or winding up a throw
     tgtCur.visible = false; if (owner && owner === ctl && !ctl.pend && (ctl.role !== 'gk' || (ctl.k && ctl.k.t > 0.3 && !ctl.k.give))) { const m = pickMate(ctl); if (m) { tgtCur.visible = true; tgtCur.position.set(m.pos.x, 0, m.pos.z); tgtCur.children[0].position.y = 2.1 + Math.sin(E.time * 7) * 0.07; } }   // who the pass will go to
     cursor.position.set(ctl.pos.x, 0, ctl.pos.z); cursor.children[0].position.y = 2.25 + Math.sin(E.time * 6) * 0.08;
   }
