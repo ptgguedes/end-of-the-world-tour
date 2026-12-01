@@ -335,7 +335,7 @@
     { const x = 5, z = 71, y = Q, wm = toon(0xf2efe6, {roughness:0.6}); mesh(CG.cyl, surf('granite', 1, 1), PG, x, y + 0.3, z).scale.set(1.5, 0.6, 1.5); E.circle(x, z, 1.5, y + 0.6); mesh(CG.cyl, wm, PG, x, y + 5.6, z).scale.set(0.11, 10, 0.11); const ya = mesh(CG.cyl, wm, PG, x, y + 7.6, z); ya.scale.set(0.06, 4.4, 0.06); ya.rotation.z = Math.PI / 2; E.circle(x, z, 0.2);
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), stdMat({map:flagTex('ar'), side:THREE.DoubleSide})); fl.position.set(x + 1.3, y + 9.6, z); scene.add(fl); }
     // containers of the old port and stacks of crates: walk up the crates to the roofs of the containers
-    const contM = {}; const container = (x, z, col, lvl = 0) => { const m = mesh(CG.box, contM[col] || (contM[col] = BATEX.mat('zinc:' + col, 2, 1, {roughness:0.5, metalness:0.3})), PG, x, Q + 1.3 + lvl * 2.6, z); m.scale.set(6.1, 2.6, 2.44); const d = mesh(CG.box, toon(0x2a2a2a, {metalness:0.5}), PG, x + 3.06, Q + 1.3 + lvl * 2.6, z); d.scale.set(0.03, 2.3, 2.1); d.castShadow = false; E.box(x - 3.05, x + 3.05, z - 1.22, z + 1.22, Q + 2.6 * (lvl + 1)); };
+    const container = (x, z, col, lvl = 0) => { const m = mesh(BAPORT.contGeo(), BAPORT.contMat(col), PG, x, Q + 1.3 + lvl * 2.6, z); m.scale.set(6.1, 2.6, 2.44); E.box(x - 3.05, x + 3.05, z - 1.22, z + 1.22, Q + 2.6 * (lvl + 1)); };
     container(45, 69.6, '#c8203a'); container(51.3, 69.6, '#1d5fb0'); container(57.6, 69.6, '#2f8a4a'); container(54.4, 69.6, '#e86a10', 1); container(48, 66.6, '#f2c400');
     for (let k = 0; k < 6; k++) stack(41.3 - k * 1.2, 69.6, 1.2, 6 - k, 0.4, Q);                             // stairs of crates (0.4 m steps) up to the container roofs
     [[60.5, 66.8, 2], [61.8, 66.9, 4], [43.5, 66.4, 2], [36, 71, 2], [36, 72.3, 4], [-40, 66, 2], [-41.3, 66.2, 4], [-20, 72.2, 2]].forEach(([x, z, n]) => stack(x, z, 1.2, n, 0.4, Q));
@@ -368,16 +368,8 @@
     for (let i = 0; i < 26; i++) { const a = rand(-2.9, -0.25), r = rand(430, 640), h = rand(50, 150); far.add('tower', CG.box, stdMat({map:btex('tower', 64, 256, (g, w, hh) => { g.fillStyle = '#7f95a8'; g.fillRect(0, 0, w, hh); for (let y = 0; y < hh; y += 8) for (let x2 = 0; x2 < w; x2 += 8) { g.fillStyle = `rgba(${200 + Math.random() * 55 | 0},${220 + Math.random() * 35 | 0},255,${0.1 + Math.random() * 0.4})`; g.fillRect(x2 + 1, y + 1, 6, 5); } }), roughness:0.2, metalness:0.5}), Math.cos(a) * r, h / 2, Math.sin(a) * r, rand(20, 34), h, rand(20, 34), rand(0, 1), pick([0xffffff, 0xd8e4f0, 0xf0e4d0])); }
     for (let x = -300; x <= 300; x += 40) { if (Math.abs(x) < 140) continue; tree(x + 8, -54.5, 1, true); tree(x, 6.6, 0.9, false); }
     stadium(SX, SZ, far);
-    // the far bank of the Riachuelo: sheds, silos, gantry cranes, chimneys; the transporter bridge
-    plane(-900, 900, 150, 900, surf('dirt', 120, 60, {color:0x9a8a70}), -1.2);
-    for (let i = 0; i < 46; i++) { const x = rand(-420, 420), z = rand(158, 330), w = rand(18, 40), h = rand(7, 13), d = rand(14, 26); far.add('shed', CG.box, stdMat({map:zinc('#9aa0a6'), roughness:0.6, metalness:0.3}), x, h / 2 - 1.2, z, w, h, d, 0, pick([0xffffff, 0xc8a890, 0xa8c0d0, 0xd0c8a0, 0xb0b8a8])); }
-    for (let i = 0; i < 8; i++) { const x = -260 + i * 70 + rand(-10, 10), z = 162; far.add('crleg', CG.box, toon(0xd8a020, {roughness:0.6}), x - 6, 14, z, 1.2, 30, 1.2); far.add('crleg', CG.box, toon(0xd8a020, {roughness:0.6}), x + 6, 14, z, 1.2, 30, 1.2); far.add('crleg', CG.box, toon(0xd8a020, {roughness:0.6}), x, 29, z - 8, 14, 1.6, 34); far.add('crleg', CG.box, toon(0x2a2a2a), x, 26, z - 20, 2.4, 3, 3); }
-    for (let i = 0; i < 6; i++) { const x = rand(-380, 380), z = rand(200, 320); far.add('chim', CG.cyl, surf('brick', 1, 6), x, 22, z, 2.2, 46, 2.2); }
-    for (let i = 0; i < 10; i++) far.add('silo', CG.cyl, toon(0xd8d4c8, {roughness:0.7}), 180 + (i % 5) * 9, 12, 190 + (i / 5 | 0) * 9, 4.2, 26, 4.2);
-    const steel = toon(0x2e3236, {metalness:0.6}), ZB = 118;
-    for (const s of [-1, 1]) { boxAt(3, 46, 3, s * 34, 21, ZB, steel); boxAt(1, 44, 1, s * 34 + s * 2.2, 20, ZB, steel); }
-    boxAt(76, 3, 3, 0, 43, ZB, steel); for (let x = -32; x <= 32; x += 4) { const d = mesh(CG.box, steel, PG, x, 41.4, ZB); d.scale.set(0.25, 3, 0.25); d.rotation.z = 0.7 * (x % 8 ? 1 : -1); }
-    const gond = mesh(CG.box, toon(0x2e3236, {metalness:0.5}), PG, 12, 1.5, ZB); gond.scale.set(10, 2.2, 6); const cab2 = mesh(CG.cyl, steel, PG, 12, 22, ZB); cab2.scale.set(0.05, 40, 0.05);
+    // the far bank of the Riachuelo: the working port (js/baport.js)
+    BAPORT.build();
     far.build();
   }
   const D9 = 9;
