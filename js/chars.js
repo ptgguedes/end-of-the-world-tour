@@ -802,6 +802,7 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
     case 'play': sh = [-0.85, -0.85]; el = [-1.45, -1.45]; shz = [0.3, -0.3]; break;
     case 'laptop': sh = [-0.6, -0.6]; el = [-1.2, -1.2]; shz = [0.2, -0.2]; headX = 0.3; break;
+    case 'greet': { const k = Math.sin(c.t * 7); sh[1] = -2.55; shz[1] = -0.5 + k * 0.22; el[1] = -0.6 + k * 0.12; sh[0] = 0.05; headX = -0.04; break; } // a wave to the camera
     case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.3, AU = (window.ARM_TEST || {}).up ?? 2.45; /* arms open in a wide V with the elbows a little bent: fully vertical, locked arms crush the shoulders of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [(window.ARM_TEST || {}).cel ?? -0.35, (window.ARM_TEST || {}).cel ?? -0.35]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
     case 'flag': { const j = Math.abs(Math.sin(c.t * 3.2)); by = j * 0.12; lift = by; sh[1] = -2.9 + Math.sin(c.t * 2) * 0.12; el[1] = -0.05; shz[1] = -0.1; sh[0] = -2.3 - j * 0.3; shz[0] = 0.3; el[0] = -0.3; hip = [-(1 - j) * 0.15, -(1 - j) * 0.15]; knee = [(1 - j) * 0.3, (1 - j) * 0.3]; break; }
     case 'drive': hip = [-1.45, -1.45]; knee = [1.4, 1.4]; sh = [-0.95, -0.95]; el = [-0.55, -0.55]; shz = [0.15, -0.15]; lean = -0.12; by = -0.4; twist = 0; sway = 0; break;

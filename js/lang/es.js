@@ -85,6 +85,7 @@ I18N.es = {
   "disOk": "¡Enemigo disuadido! {d}/{nd}",
   "disNeed": "Disuade a {n} enemigo(s) más con el megáfono (Q) o el móvil (T) antes de seguir.",
   "disBubble": "Está bien… me voy.",
+  "heroTag": "PROTAGONISTA",
   "skipCine": "Toca o pulsa cualquier tecla para saltar",
   "act": {
    "jump": "Saltar",

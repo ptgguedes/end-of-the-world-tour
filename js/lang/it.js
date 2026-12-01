@@ -85,6 +85,7 @@ I18N.it = {
   "disOk": "Nemico dissuaso! {d}/{nd}",
   "disNeed": "Dissuadi ancora {n} nemico/i con il megafono (Q) o il telefono (T) prima di proseguire.",
   "disBubble": "Va bene… me ne vado.",
+  "heroTag": "PROTAGONISTA",
   "skipCine": "Tocca o premi un tasto per saltare",
   "act": {
    "jump": "Salta",

@@ -85,6 +85,7 @@ I18N.en = {
   "disOk": "Enemy talked out of it! {d}/{nd}",
   "disNeed": "Talk {n} more enemy(ies) out of it with the megaphone (Q) or the phone (T) before moving on.",
   "disBubble": "Alright… I'm leaving.",
+  "heroTag": "HERO",
   "skipCine": "Tap or press any key to skip",
   "act": {
    "jump": "Jump",

@@ -97,41 +97,118 @@ const CINE = (() => {
     camera.position.lerp(tmpV.set(px, py, pz), 1 - Math.exp(-dt * rate)); camera.lookAt(tx, ty, tz); }
 
   // ---------------- 1) TV-news intro for a map
+  // Authored b-roll per map (world coordinates): each shot glides the camera from p[0] to p[1] while the aim goes from a[0] to a[1], the lens from f[0] to f[1] (vertical fov); w = share of the running time.
+  // The last shot is always generated: a reveal of the hero, chosen among several angles so that no wall, tree or vehicle sits between the lens and her.
+  const SHOTS = {
+    rio:[{p:[[96, 16, -78], [58, 11, -30]], a:[[-6, 4, -20], [-12, 5, -6]], f:[52, 46], w:1.25, air:1},          // over the waves towards Copacabana: sand, umbrellas, the promenade, the towers
+         {p:[[-3, 1.9, -16], [-3, 2.5, 2]], a:[[-1, 3.2, -90], [0, 3.6, -90]], f:[44, 50], w:1},                   // the wavy pavement, gliding back, the Sugarloaf at the end
+         {p:[[-24, 5.5, -70], [-24, 6.5, -42]], a:[[6, 1, -52], [8, 1, -24]], f:[50, 50], w:0.9}],                 // the Avenida Atlântica: traffic, palms, the beach behind
+    amazon:[{p:[[100, 34, -52], [92, 26, 4]], a:[[24, 0, -12], [20, 0, 12]], f:[50, 46], w:1.25, air:1},          // the river and the village on its bank, the forest beyond
+         {p:[[-12, 9, 8], [-28, 6, 16]], a:[[-52, 0, 36], [-58, 0, 40]], f:[50, 46], w:1, air:1},                 // the clearing: stumps where the forest stood
+         {p:[[72, 2.6, -34], [70, 2.8, -10]], a:[[44, 2.2, 6], [42, 2, 14]], f:[46, 46], w:0.9}],                  // from the river edge to the stilt houses
+    houston:[{p:[[-168, 62, -130], [-126, 48, -86]], a:[[-50, 0, 6], [-66, 0, 2]], f:[48, 44], w:1.2, air:1},    // the endless suburb grid
+         {p:[[-36, 2.6, 1.6], [-54, 2.8, 1.6]], a:[[-140, 2.2, 0.5], [-140, 2.2, 0.5]], f:[48, 52], w:1},                // down a residential street: lawns, porches, power lines
+         {p:[[64, 14, -4], [56, 11, -10]], a:[[40, 0, -30], [38, 0, -31]], f:[50, 46], w:0.9, air:1}],            // the park and its basketball court
+    barcelona:[{p:[[0, 50, 128], [0, 38, 92]], a:[[0, 8, -10], [0, 8, -40]], f:[50, 46], w:1.25, air:1},       // down the Rambla, the plane trees, the city
+         {p:[[96, 48, 34], [88, 40, 12]], a:[[60, 6, -18], [60, 6, -20]], f:[50, 46], w:1, air:1},                // an Eixample block: chamfered corners, inner courtyard
+         {p:[[12, 12, -38], [16, 11, -48]], a:[[30, 9, -60], [30, 9, -62]], f:[48, 44], w:0.9}],                  // the square with its fountain
+    paris:[{p:[[-96, 34, 64], [-62, 26, 52]], a:[[0, 2, 0], [4, 2, -2]], f:[50, 46], w:1.25, air:1},             // the great square, the crowd, the boulevards
+         {p:[[-32, 2.1, 16], [-15, 2.5, 9]], a:[[0, 4.5, 0], [0, 5, 0]], f:[46, 40], w:1},                         // through the crowd towards the monument
+         {p:[[42, 16, 24], [14, 16, 24]], a:[[30, 12, 62], [2, 12, 62]], f:[50, 50], w:0.9, air:1}],                      // along the Haussmann façades
+    ba:[{p:[[-86, 40, -44], [-62, 32, -14]], a:[[16, 0, 80], [22, 0, 90]], f:[50, 46], w:1.25, air:1},           // across the colourful barrio to the Riachuelo and the port
+         {p:[[0.5, 2.0, -21], [0.5, 2.4, -5]], a:[[0, 2.6, 30], [0, 2.8, 36]], f:[46, 50], w:1},                  // along Caminito, under the bunting
+         {p:[[-52, 2.6, 65.5], [-30, 3.2, 69]], a:[[30, 4, 100], [50, 6, 104]], f:[48, 44], w:0.9}],               // the promenade: lighters, the transporter bridge, the cranes
+    delhi:[{p:[[34, 56, 150], [26, 44, 110]], a:[[0, 0, 56], [0, 0, 50]], f:[50, 46], w:1.25, air:1},            // the roundabout and the avenues
+         {p:[[-34, 3.2, -2], [-22, 3.2, -8]], a:[[-12, 1, -28], [-12, 1, -30]], f:[50, 46], w:1},                 // the bazaar
+         {p:[[0, 32, -78], [0, 24, -100]], a:[[0, 4, -146], [0, 4, -148]], f:[48, 44], w:0.9, air:1}],          // the metro line across the city
+    china:[{p:[[24, 26, 96], [10, 20, 64]], a:[[-26, 0, -4], [-30, 0, -10]], f:[52, 48], w:1.25, air:1},           // over the hutong roofs and the works
+         {p:[[-24, 3.2, -82], [-31, 3.4, -79]], a:[[-40, 3, -64], [-40, 3, -63]], f:[44, 40], w:1},                // the pavilion on the lake
+         {p:[[22, 2.6, -33.4], [6, 2.8, -33.4]], a:[[-40, 3.4, -34], [-40, 3.4, -34]], f:[48, 50], w:0.9}],                // down a lantern alley
+    geneva:[{p:[[-30, 9, 24], [-18, 9, 23]], a:[[0, 2, -14], [4, 2, -16]], f:[56, 50], w:1.25},                  // the assembly hall
+         {p:[[26, 2.6, 12], [26, 2.9, -4]], a:[[0, 1.4, -2], [0, 1.4, -4]], f:[50, 46], w:1},                      // the rows of delegates
+         {p:[[0, 3.2, 6], [0, 3.0, -8]], a:[[0, 3, -26], [0, 3.2, -26]], f:[46, 40], w:0.9}],                      // up the carpet to the podium
+  };
+  const HERO_AT = {delhi:[-1.1, 142]};   // where the hero waits during the intro when her start point is taken (Delhi: beside the bus door, not inside the bus)
+  const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  function blockedAt(p, soft) {   // would a lens at p sit inside something?
+    const m = soft ? 0.05 : 0.4;
+    for (const b of E.boxes) if (p.y < b.h + (soft ? 0 : 0.3) && p.x > b.x0 - m && p.x < b.x1 + m && p.z > b.z0 - m && p.z < b.z1 + m) return true;
+    for (const c of E.colliders) if ((c.h == null || p.y < c.h + 0.3) && Math.hypot(p.x - c.x, p.z - c.z) < c.r + (soft ? 0.15 : 0.7)) return true;
+    for (const v of ((window.VX && VX.live) || []).concat(E.vehicles || [])) { const g = v.g; if (!g || !g.parent || g === skipG || !g.visible) continue; const bb = vbox.setFromObject(g); if (bb.isEmpty()) continue; bb.expandByScalar(soft ? 0.1 : 0.6); if (bb.containsPoint(p)) return true; }
+    return false;
+  }
+  function clearPath(a, b) { const d = a.distanceTo(b), n = Math.max(4, Math.ceil(d / 0.4)); for (let k = 0; k <= n - 2; k++) if (blockedAt(tmpA.lerpVectors(a, b, k / n), true)) return false; return true; }
+  const tmpA = new THREE.Vector3(), vbox = new THREE.Box3(); let skipG = null;
+  function heroShot(base, h) {   // the reveal: from a wide three-quarter angle down to a medium shot of her face; tries both sides and several angles
+    const head = base.clone().add(new THREE.Vector3(0, 1.5, 0)), dir = (a, r, y) => new THREE.Vector3(base.x + Math.sin(a) * r, base.y + y, base.z + Math.cos(a) * r);
+    for (const R of [1, 0.78, 0.6]) for (const a of [0.55, 0.32, 0.8, 1.05]) for (const side of [1, -1]) {
+      const S = dir(h + side * (a + 0.75), 9 * R, 3.4), F = dir(h + side * a, 3.7 * R, 1.72), M = dir(h + side * (a + 0.38), 6.3 * R, 2.5);
+      if ([S, M, F].some(q => blockedAt(q)) || !clearPath(F, head) || !clearPath(S, head) || !clearPath(M, head)) continue;
+      return {p:[S, F], m:M, a:[base.clone().add(new THREE.Vector3(0, 1.15, 0)), head], f:[50, 38], hero:true}; }
+    const S = dir(h, 6, 6.5), F = dir(h, 3.6, 3.2); return {p:[S, F], a:[base.clone().add(new THREE.Vector3(0, 1.0, 0)), head], f:[50, 42], hero:true};   // nothing clear at eye level: look down on her from above
+  }
   function news(P, onDone) {
     const heroName = T(P.id + '.hero'), lead = T(P.id + '.cineLead'), lines = [];
     if (typeof lead === 'string' && lead && lead !== P.id + '.cineLead') lines.push(fmt(lead, {hero:heroName}));
     (T(P.id + '.intro') || []).forEach(s => lines.push(s));
     if (!lines.length) { onDone && onDone(); return; }
-    const was = hideHud(), pl = E.player, base = pl.pos.clone(), ry = pl.c ? pl.c.root.rotation.y : 0, hue = 205;
+    const was = hideHud(), pl = E.player, base0 = pl.pos.clone(), base = pl.pos.clone(), ry = pl.h !== undefined ? pl.h : (pl.c ? pl.c.root.rotation.y : 0), fov0 = camera.fov;
+    if (HERO_AT[P.id]) { base.x = HERO_AT[P.id][0]; base.z = HERO_AT[P.id][1]; base.y = P.groundAt ? P.groundAt(base.x, base.z) : base.y; }
+    if (pl.c) { pl.c.root.position.copy(base); pl.c.root.rotation.y = ry; pl.c.root.visible = true; }   // she stands where the map starts, facing the way she will go
     studio = buildNewsStudio(T(P.id + '.city'));
     const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1);
     const dur = lines.map(s => 2.6 + s.length * 0.055); const total = dur.reduce((a, b) => a + b, 0) + 1.2;
-    const ui = mountUI(`<div id="cnTop" style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:#d6001c;padding:4px 10px;border-radius:4px;font:800 14px Oswald,sans-serif;letter-spacing:.06em">● ${esc(T('ui.live'))}</b><b style="font:700 18px Oswald,sans-serif;text-shadow:0 1px 4px #000">WORLD NEWS</b></div>
+    // the shot list: authored b-roll, then the hero; durations share the running time
+    const shots = (SHOTS[P.id] || []).map(o => ({p:o.p.map(V3), a:o.a.map(V3), f:o.f, w:o.w, air:o.air})); const hs = heroShot(base, ry); hs.w = 1.15; shots.push(hs);
+    { const W = shots.reduce((a, o) => a + o.w, 0); let t0 = 0; shots.forEach(o => { o.t0 = t0; o.d = total * o.w / W; t0 += o.d; }); }
+    const city = esc(T(P.id + '.city')), date = esc(T(P.id + '.date'));
+    const ui = mountUI(`<div id="cnLbT" style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div><div id="cnLbB" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div>
+      <div id="cnFade" style="position:absolute;inset:0;background:#000;opacity:1"></div>
+      <div id="cnTitle" style="position:absolute;left:0;right:0;top:30%;text-align:center;opacity:0;transition:opacity .9s,transform 6s linear;transform:scale(1.04);text-shadow:0 2px 18px rgba(0,0,0,.65)">
+        <div style="font:700 clamp(30px,6.4vw,76px)/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.14em">${city}</div>
+        <div style="width:min(38vw,360px);height:3px;margin:14px auto 10px;background:linear-gradient(90deg,transparent,#d6001c,transparent)"></div>
+        <div style="font:600 clamp(13px,1.7vw,19px) Inter,sans-serif;letter-spacing:.3em;opacity:.92">${date}</div></div>
+      <div id="cnHero" style="position:absolute;left:18px;top:30%;opacity:0;transform:translateX(-24px);transition:opacity .6s,transform .6s"><div style="font:600 12px Inter,sans-serif;letter-spacing:.24em;opacity:.85;margin-bottom:4px">★ ${esc(T('ui.heroTag') !== 'ui.heroTag' ? T('ui.heroTag') : '')}</div>
+        <div style="display:inline-block;background:#00a651;padding:5px 14px 6px;font:700 clamp(17px,2.4vw,26px) Oswald,sans-serif;letter-spacing:.06em;box-shadow:0 4px 16px rgba(0,0,0,.35)">${esc(heroName)}</div></div>
+      <div id="cnTop" style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:#d6001c;padding:4px 10px;border-radius:4px;font:800 14px Oswald,sans-serif;letter-spacing:.06em">● ${esc(T('ui.live'))}</b><b style="font:700 18px Oswald,sans-serif;text-shadow:0 1px 4px #000">WORLD NEWS</b></div>
       <div id="cnWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:6px"></div>
-      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div style="display:inline-block;background:#1d63c8;padding:5px 14px;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${esc(T(P.id + '.city'))} · ${esc(T(P.id + '.date'))}</div>
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div style="display:inline-block;background:#1d63c8;padding:5px 14px;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${city} · ${date}</div>
       <div id="cnLine" style="background:rgba(10,14,24,.88);max-width:min(66vw,760px);padding:12px 18px;font:600 clamp(14px,2.1vw,20px)/1.35 Inter,sans-serif;min-height:2.7em;border-left:6px solid #d6001c"></div></div>${skipHint()}`);
     const rect = () => { const r = frameRect(), w = $('cnWin'); if (w) { w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
-    rect();
-    let idx = -1, tt = 0; const shotLen = total / 3;
-    begin({cleanup() { restoreHud(was); if (pl.c) { pl.c.root.position.set(base.x, base.y, base.z); } E.cam.snap = true; }, done() { onDone && onDone(); },
+    rect(); setTimeout(() => { ['cnLbT', 'cnLbB'].forEach(id => { const e = $(id); if (e) e.style.height = '7vh'; }); }, 40);
+    let idx = -1, tt = 0, shotIdx = -1; const look = new THREE.Vector3(), hand = new THREE.Vector3(), hidden = [];
+    begin({cleanup() { hidden.forEach(g => g.visible = true); restoreHud(was); camera.fov = fov0; camera.updateProjectionMatrix(); if (pl.c) { pl.c.root.position.set(base0.x, base0.y, base0.z); pl.c.root.rotation.y = ry; pl.c.root.visible = !pl.vehicle; } E.cam.snap = true; }, done() { onDone && onDone(); },
       update(dt) {
-        const t = (run.t += dt); updVoters(dt); if (pl.c && !pl.vehicle) animChar(pl.c, dt, 0, 'idle');
+        const t = (run.t += dt); updVoters(dt);
         // line being read
         let acc = 0, k = 0; for (; k < dur.length; k++) { if (t < acc + dur[k]) break; acc += dur[k]; }
         if (k >= dur.length) { if (t > total) return end(); k = dur.length - 1; }
         if (k !== idx) { idx = k; tt = 0; $('cnLine') && ($('cnLine').textContent = ''); sfx(660, 0.07, 'sine', 0.04); }
         tt += dt; const ln = lines[idx], shown = Math.min(ln.length, Math.floor(tt * 42)); const el = $('cnLine'); if (el && el.textContent.length !== shown) el.textContent = ln.slice(0, shown);
         animChar(anchor, dt, 0, tt * 42 < ln.length ? 'anchorTalk' : 'anchor'); anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
-        // b-roll: the real map, three shots round the hero
-        const s = Math.min(2, Math.floor(t / shotLen)), u = (t - s * shotLen) / shotLen, bx = base.x, by = base.y, bz = base.z, fx = Math.sin(ry), fz = Math.cos(ry);
-        const SY = P.cineYaw || 0, SC = P.cineScale || 1;
-        if (s === 0) { const a = ry + 0.9 + u * 0.9 + SY, R = (22 - u * 6) * SC; camLook(dt, bx + Math.sin(a) * R, by + (9 - u * 3) * SC, bz + Math.cos(a) * R, bx, by + 1.4, bz, t < 0.2 ? 80 : 3); }
-        else if (s === 1) { const a = ry - 1.1 + u * 0.7 + SY * 0.5, R = 11 * SC; camLook(dt, bx + Math.sin(a) * R, by + 2.1, bz + Math.cos(a) * R, bx + fx * 4, by + 1.5, bz + fz * 4, 2.2); }
-        else { camLook(dt, bx + fx * (5.2 - u * 1.3), by + 1.7, bz + fz * (5.2 - u * 1.3), bx, by + 1.55, bz, 2.4); if (pl.c) pl.c.root.rotation.y = ry; }
+        // b-roll: the current shot, a slow eased glide with a touch of hand-held drift
+        let si = shots.length - 1; while (si > 0 && t < shots[si].t0) si--; const S = shots[si], u = clampc((t - S.t0) / S.d, 0, 1), e = u * u * (3 - 2 * u) * 0.7 + u * 0.3;
+        if (si !== shotIdx) { shotIdx = si; if (si > 0) sfx(220, 0.05, 'sine', 0.02); }
+        if (S.m) { const q = 1 - e; camera.position.set(0, 0, 0).addScaledVector(S.p[0], q * q).addScaledVector(S.m, 2 * q * e).addScaledVector(S.p[1], e * e); }   // the hero reveal curves round her
+        else camera.position.lerpVectors(S.p[0], S.p[1], e);
+        look.lerpVectors(S.a[0], S.a[1], e); const hh = S.air ? 0.35 : S.hero ? 0.05 : 0.08;
+        hand.set(Math.sin(t * 1.3) * 0.6 + Math.sin(t * 2.9) * 0.25, Math.sin(t * 1.7 + 1) * 0.5 + Math.sin(t * 3.7) * 0.15, Math.sin(t * 1.1 + 2) * 0.5).multiplyScalar(hh);
+        camera.position.add(hand); look.addScaledVector(hand, 0.6);
+        const B = E.phase && E.phase.camBox; if (B) { camera.position.x = clamp(camera.position.x, B.x[0], B.x[1]); camera.position.y = clamp(camera.position.y, B.y[0], B.y[1]); camera.position.z = clamp(camera.position.z, B.z[0], B.z[1]); }
+        for (const v of ((window.VX && VX.live) || []).concat(E.vehicles || [])) { const g = v.g; if (g && g.parent && g.visible && Math.hypot(g.position.x - base.x, g.position.z - base.z) > 9 && Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z) < 4 && camera.position.y < 5) { g.visible = false; hidden.push(g); } }   // clean plate: a vehicle about to brush the lens leaves the shot
+        camera.lookAt(look); const fv = S.f[0] + (S.f[1] - S.f[0]) * e; if (Math.abs(camera.fov - fv) > 0.01) { camera.fov = fv; camera.updateProjectionMatrix(); }
+        // the hero: idle, then a wave to the camera once the lens settles on her
+        if (pl.c && !pl.vehicle) { const greet = S.hero && u > 0.45 && u < 0.9; animChar(pl.c, dt, 0, greet ? 'greet' : 'idle'); pl.c.root.position.copy(base); if (S.hero) pl.c.root.rotation.y = lerpAngleC(pl.c.root.rotation.y, Math.atan2(camera.position.x - base.x, camera.position.z - base.z), 1 - Math.exp(-dt * (u > 0.3 ? 2.2 : 0))); }
+        // titles and transitions: fade in from black, a dip to black at each cut, the place name over the first shot, her name over the last
+        const toCut = S.t0 + S.d - t, fromCut = t - S.t0; let fade = 0; if (t < 1.0) fade = 1 - t / 1.0; else if (si < shots.length - 1 && toCut < 0.3) fade = 1 - toCut / 0.3; else if (si > 0 && fromCut < 0.35) fade = 1 - fromCut / 0.35; if (total - t < 0.5) fade = Math.max(fade, 1 - (total - t) / 0.5);
+        const fd = $('cnFade'); if (fd) fd.style.opacity = fade.toFixed(3);
+        const tl = $('cnTitle'); if (tl) { const on = t > 0.8 && t < Math.min(6.5, shots[0].d - 0.6); if (tl.dataset.on !== String(on)) { tl.dataset.on = String(on); tl.style.opacity = on ? 1 : 0; tl.style.transform = on ? 'scale(1)' : 'scale(1.04)'; } }
+        const hn = $('cnHero'); if (hn) { const on = S.hero && u > 0.35 && total - t > 0.8; if (hn.dataset.on !== String(on)) { hn.dataset.on = String(on); hn.style.opacity = on ? 1 : 0; hn.style.transform = on ? 'none' : 'translateX(-24px)'; } }
         rect();
       },
-      render() { if (!studio) return; const r = rect(), W = innerWidth, H = innerHeight; studio.cam.position.set(-0.1, 1.5, 2.35); studio.cam.lookAt(-0.1, 1.38, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
+      render() { if (!studio) return; const r = rect(); studio.cam.position.set(-0.1, 1.5, 2.35); studio.cam.lookAt(-0.1, 1.38, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
   }
+  function lerpAngleC(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
   function drawWindow(r, st) {
     renderer.setScissorTest(true); renderer.setViewport(r.x, r.y, r.w, r.h); renderer.setScissor(r.x, r.y, r.w, r.h); renderer.clearDepth(); renderer.render(st.scene, st.cam);
     renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);

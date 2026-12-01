@@ -85,6 +85,7 @@ I18N.zh = {
   "disOk": "敌人被劝退了！{d}/{nd}",
   "disNeed": "继续前进前，请再用扩音器（Q）或手机（T）劝退 {n} 名敌人。",
   "disBubble": "好吧……我走了。",
+  "heroTag": "主角",
   "skipCine": "点击或按任意键跳过",
   "act": {
    "jump": "跳跃",
