@@ -19,7 +19,7 @@
   };
   let tgtCur, mate, mates, ourGK, H, squad, owner, shops, ball, rivals, keeper, goals, match, crowd, clubEl, scoreEl, stand, ctl, cursor, charge = null, hudEl = null, camX = 0;
 
-  let BAWIN = null; const ZINC = {}; const zinc = (col) => ZINC[col] || (ZINC[col] = canvasTex(128, 128, (g, w, h) => { // corrugated zinc sheet painted in bright Caminito colours
+  let BAWIN = null, RIVER = null; const ZINC = {}; const zinc = (col) => ZINC[col] || (ZINC[col] = canvasTex(128, 128, (g, w, h) => { // corrugated zinc sheet painted in bright Caminito colours
     g.fillStyle = col; g.fillRect(0, 0, w, h);
     for (let x = 0; x < w; x += 6) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x + 3, 0, 2, h); }
     noiseOverlay(g, w, h, 0.08, 2); for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(120,70,30,.12)'; g.fillRect(Math.random() * w, Math.random() * h, rand(6, 20), rand(2, 10)); }
@@ -60,13 +60,14 @@
   let HB, PG, DV, BLK = [], scoreC = null, them = 0;
   const boxUV = (w, h, d, k = 3) => { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const f = i >> 2, su = f < 2 ? d : w, sv = f === 2 || f === 3 ? d : h; uv.setXY(i, uv.getX(i) * su / k, uv.getY(i) * sv / k); } return g; };
   const slab = (key, w, h, d, x, y, z, ry = 0, k = 3) => HB.push({geo:boxUV(w, h, d, k), mat:key, m:new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)}); // textured boxes with real-size UVs, merged per material
+  const ROOFC = ['#9a5a3a', '#7a7e82', '#3a6a9a', '#8a3a32', '#4a7a5a', '#b06a3a'];
   const TRIM = [0x2f6a3a, 0x8a2a2a, 0x2a3a6a, 0xf2c400, 0xf2efe6, 0x1d5fb0];
   function conventillo(x, z, w, d, dir, o = {}) { // La Boca tenement: corrugated zinc painted in two colours, wooden balcony, shutters. dir: 0 faces +z, 1 +x, 2 -z, 3 -x
     const ry = dir * Math.PI / 2, h1 = 3.3, h = pick([6.4, 7.2, 8.0]), c1 = pick(COLS); let c2 = pick(COLS); if (Math.random() < 0.35) c2 = c1;
     slab(c1, w, h1 + 2, d, x, (h1 - 2) / 2, z, ry); slab(c2, w, h - h1, d, x, (h + h1) / 2, z, ry);
     const G = new THREE.Group(); G.position.set(x, 0, z); G.rotation.y = ry; const f = d / 2, tc = toon(pick(TRIM), {roughness:0.7}), dk = toon(0x1a1a1a), wh = toon(0xf2efe6, {roughness:0.7});
     const B = (m, px, py, pz, sx, sy, sz) => { const b = mesh(CG.box, m, G, px, py, pz); b.scale.set(sx, sy, sz); b.castShadow = false; return b; };
-    B(toon(pick([0x8a4a2a, 0x5a5a5a, 0x2a5a8a, 0x7a2a2a]), {metalness:0.3, roughness:0.5}), 0, h + 0.12, 0, w + 0.5, 0.24, d + 0.5); // zinc roof edge
+    slab('roof:' + pick(ROOFC), w + 0.5, 0.24, d + 0.5, x, h + 0.12, z, ry); // corrugated zinc roof, painted or gone to rust
     B(toon(0x5a4030, {roughness:0.8}), 0, h1, f + 0.04, w, 0.2, 0.1); // floor beam
     if (!o.plain && Math.random() < 0.75) { // balcony: deck, brackets, handrail, balusters
       B(tc, 0, h1 + 0.12, f + 0.6, w * 0.8, 0.12, 1.2); B(dk, 0, h1 + 1.1, f + 1.16, w * 0.8, 0.05, 0.06);
@@ -131,13 +132,13 @@
     const laundry = (x0, z0, x1, z1, y) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 1.1), at = t => [x0 + (x1 - x0) * t, y - Math.sin(t * Math.PI) * 0.5, z0 + (z1 - z0) * t]; for (let i = 0; i < 8; i++) cords.push(...at(i / 8), ...at((i + 1) / 8));
       for (let i = 1; i < n; i++) { if (Math.random() < 0.3) continue; const t = i / n, a = at(t), b = at(t + 0.65 / L), hg = rand(0.5, 0.95), col = pick([0xffffff, 0xf2c400, 0x74acdf, 0xe86a10, 0xc8203a, 0xf28aa0]); tri(a, b, [b[0], b[1] - hg, b[2]], col); tri(a, [b[0], b[1] - hg, b[2]], [a[0], a[1] - hg, a[2]], col); } };
     // ---- ground: paving everywhere, cobbled streets, two avenues with old tram rails, the ramp down to the quay, the hill park
-    plane(-900, 900, -900, 57, surf('asphalt', 120, 64), -0.06);
-    plane(X0 - 6, X1 + 6, Z0 - 2, 57, surf('paving', 44, 50, {color:0xb8b0a4}), 0.004);
-    terr(-420, 420, 57, 77, surf('paving', 240, 6, {color:0xa8a49c}), 0.004, 2, 12);
-    plane(-300, 300, -5.4, 5.4, surf('cobble', 150, 3), 0.012);                                   // calle Magallanes
-    for (const x of [-36, 36]) plane(x - 4.4, x + 4.4, -53, 57, surf('cobble', 3, 36), 0.011);   // side streets
-    plane(-7, 7, -41, 43.6, surf('cobble', 4, 28, {color:0xd8c8b0}), 0.0115);                     // Caminito (pedestrian)
-    plane(-300, 300, -53, -43.6, surf('asphalt', 100, 2), 0.013); plane(-300, 300, 43.6, 53.4, surf('asphalt', 100, 2), 0.013); // avenues
+    plane(-900, 900, -900, 57, BATEX.mat('asphalt', 300, 160), -0.06);
+    plane(X0 - 6, X1 + 6, Z0 - 2, 57, BATEX.mat('vereda', 44, 50, {color:0xf0ece6}), 0.004);
+    terr(-420, 420, 57, 77, BATEX.mat('quay', 240, 6), 0.004, 2, 12);   // the riverside promenade: big granite slabs
+    plane(-300, 300, -5.4, 5.4, BATEX.mat('cobble', 180, 3.3), 0.012);                                   // calle Magallanes
+    for (const x of [-36, 36]) plane(x - 4.4, x + 4.4, -53, 57, BATEX.mat('cobble', 2.7, 33), 0.011);   // side streets
+    plane(-7, 7, -41, 43.6, BATEX.mat('cobble', 4.2, 25.6, {color:0xe8dcc8}), 0.0115);                     // Caminito (pedestrian)
+    plane(-300, 300, -53, -43.6, BATEX.mat('asphalt', 100, 1.6), 0.013); plane(-300, 300, 43.6, 53.4, BATEX.mat('asphalt', 100, 1.6), 0.013); // avenues
     { const steel = toon(0x8a8e92, {metalness:0.8, roughness:0.35}); for (const zc of [-48.3, 48.5]) for (const o of [-0.72, 0.72]) { const r = mesh(CG.box, steel, PG, 0, 0.02, zc + o); r.scale.set(600, 0.03, 0.07); r.castShadow = false; }
       for (const zc of [-48.3, 48.5]) for (let x = -296; x < 300; x += 8) { const d = mesh(CG.box, toon(0xe8e4d8), PG, x, 0.016, zc + (zc < 0 ? 3.0 : -3.2)); d.scale.set(3, 0.01, 0.14); d.castShadow = false; } }
     { const g = new THREE.RingGeometry(0.01, HILL.r + 0.5, 48, 12); g.rotateX(-Math.PI / 2); g.translate(HILL.x, 0, HILL.z); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setY(i, Hgt(p.getX(i), p.getZ(i)) + 0.02); uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4); } g.computeVertexNormals(); const m = new THREE.Mesh(g, surf('grass', 1, 1)); m.receiveShadow = true; scene.add(m); } // the hill: a round lawn
@@ -207,8 +208,8 @@
     // ---- what lies beyond: streets and houses of the barrio, the stadium, the city, the port
     backdrop(tree);
     // merge and bake everything static
-    const geos = vxMerge(HB), HM = {walk:() => surf('paving', 1, 1, {color:0xd6cec0}), wood:() => stdMat({map:woodT(), roughness:0.85}), stone:() => surf('granite', 1, 1), stucco:() => surf('stucco', 1, 1, {color:0xf0f0ea, roughness:0.8})};
-    for (const k in geos) { const m = new THREE.Mesh(geos[k], HM[k] ? HM[k]() : stdMat({map:zinc(k), roughness:0.6, metalness:0.15})); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+    const geos = vxMerge(HB), HM = {walk:() => BATEX.mat('vereda', 1, 1, {color:0xf4f0ea}), wood:() => BATEX.mat('planks', 1, 1, {roughness:0.8}), stone:() => surf('granite', 1, 1), stucco:() => surf('stucco', 1, 1, {color:0xf0f0ea, roughness:0.8})};
+    for (const k in geos) { const m = new THREE.Mesh(geos[k], HM[k] ? HM[k]() : k.startsWith('roof:') ? BATEX.mat(k, 1, 1, {roughness:0.6, metalness:0.25}) : BATEX.mat('zinc:' + k, 1, 1, {roughness:0.55, metalness:0.15})); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(dv.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(dv.c, 3)); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide})));
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(cords, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:lin(0x2a2a2a)}))); }
     bake(PG); flushBake();
@@ -321,7 +322,7 @@
   }
   function riverside(tree, farol, stack, crateM) {
     const Q = QUAY, ZR = 76.4;
-    boxAt(1800, 1, 80, 0, Q - 1.9, ZR + 40, stdMat({color:0x4a5c4e, roughness:0.08, metalness:0.35}));                 // the Riachuelo
+    RIVER = boxAt(1800, 1, 80, 0, Q - 1.9, ZR + 40, BATEX.water(240, 10));                 // the Riachuelo: dark green water with drifting ripples
     slab('stone', 840, 2.4, 1.4, 0, Q - 1.15, ZR, 0, 2);                                                 // quay wall
     { const G = new THREE.Group(), rail = toon(0x1a2a1a, {metalness:0.6, roughness:0.4}), wd = toon(0x6a4a2a, {roughness:0.8});
       for (let x = X0 - 20; x <= X1 + 20; x += 2) mesh(CG.box, rail, G, x, Q + 0.5, ZR - 1).scale.set(0.06, 1, 0.06);
@@ -334,7 +335,7 @@
     { const x = 5, z = 71, y = Q, wm = toon(0xf2efe6, {roughness:0.6}); mesh(CG.cyl, surf('granite', 1, 1), PG, x, y + 0.3, z).scale.set(1.5, 0.6, 1.5); E.circle(x, z, 1.5, y + 0.6); mesh(CG.cyl, wm, PG, x, y + 5.6, z).scale.set(0.11, 10, 0.11); const ya = mesh(CG.cyl, wm, PG, x, y + 7.6, z); ya.scale.set(0.06, 4.4, 0.06); ya.rotation.z = Math.PI / 2; E.circle(x, z, 0.2);
       const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), stdMat({map:flagTex('ar'), side:THREE.DoubleSide})); fl.position.set(x + 1.3, y + 9.6, z); scene.add(fl); }
     // containers of the old port and stacks of crates: walk up the crates to the roofs of the containers
-    const contM = {}; const container = (x, z, col, lvl = 0) => { const m = mesh(CG.box, contM[col] || (contM[col] = texMat(zinc(col), 3, 1, {roughness:0.55, metalness:0.3})), PG, x, Q + 1.3 + lvl * 2.6, z); m.scale.set(6.1, 2.6, 2.44); const d = mesh(CG.box, toon(0x2a2a2a, {metalness:0.5}), PG, x + 3.06, Q + 1.3 + lvl * 2.6, z); d.scale.set(0.03, 2.3, 2.1); d.castShadow = false; E.box(x - 3.05, x + 3.05, z - 1.22, z + 1.22, Q + 2.6 * (lvl + 1)); };
+    const contM = {}; const container = (x, z, col, lvl = 0) => { const m = mesh(CG.box, contM[col] || (contM[col] = BATEX.mat('zinc:' + col, 2, 1, {roughness:0.5, metalness:0.3})), PG, x, Q + 1.3 + lvl * 2.6, z); m.scale.set(6.1, 2.6, 2.44); const d = mesh(CG.box, toon(0x2a2a2a, {metalness:0.5}), PG, x + 3.06, Q + 1.3 + lvl * 2.6, z); d.scale.set(0.03, 2.3, 2.1); d.castShadow = false; E.box(x - 3.05, x + 3.05, z - 1.22, z + 1.22, Q + 2.6 * (lvl + 1)); };
     container(45, 69.6, '#c8203a'); container(51.3, 69.6, '#1d5fb0'); container(57.6, 69.6, '#2f8a4a'); container(54.4, 69.6, '#e86a10', 1); container(48, 66.6, '#f2c400');
     for (let k = 0; k < 6; k++) stack(41.3 - k * 1.2, 69.6, 1.2, 6 - k, 0.4, Q);                             // stairs of crates (0.4 m steps) up to the container roofs
     [[60.5, 66.8, 2], [61.8, 66.9, 4], [43.5, 66.4, 2], [36, 71, 2], [36, 72.3, 4], [-40, 66, 2], [-41.3, 66.2, 4], [-20, 72.2, 2]].forEach(([x, z, n]) => stack(x, z, 1.2, n, 0.4, Q));
@@ -924,7 +925,7 @@
     if (match.pause) return;
     matchStep(dt);
   };
-  P.always = (dt) => { if (match || hudEl) hud(); if (tgtCur && (!match || E.state !== 'play')) tgtCur.visible = false; if (cursor && E.state !== 'play') cursor.visible = false; else if (cursor && match) cursor.visible = true; if (squad && !match && E.state !== 'outro') squad.forEach(e => { if (!e.isHero) { e.c.root.rotation.y = e.h; animChar(e.c, dt, 0, 'idle'); } }); if (crowd) crowd.forEach(p => { if (p.hop > 0) p.hop -= dt; animChar(p.c, dt, 0, p.hop > 0 ? 'cheer' : p.flag ? 'flag' : 'idle'); }); };
+  P.always = (dt) => { if (RIVER && RIVER.material.normalMap) { const o = RIVER.material.normalMap.offset; o.x = (o.x + dt * 0.012) % 1; o.y = (o.y + dt * 0.004) % 1; } if (match || hudEl) hud(); if (tgtCur && (!match || E.state !== 'play')) tgtCur.visible = false; if (cursor && E.state !== 'play') cursor.visible = false; else if (cursor && match) cursor.visible = true; if (squad && !match && E.state !== 'outro') squad.forEach(e => { if (!e.isHero) { e.c.root.rotation.y = e.h; animChar(e.c, dt, 0, 'idle'); } }); if (crowd) crowd.forEach(p => { if (p.hop > 0) p.hop -= dt; animChar(p.c, dt, 0, p.hop > 0 ? 'cheer' : p.flag ? 'flag' : 'idle'); }); };
   P.counters = () => match ? [['🤝 ' + T('ba.counter'), E.count, P.need], ['⚽ ' + T('ba.counterB'), goals || 0, NEED2]] : [['🤝 ' + T('ba.counter'), E.count, P.need]];   // the 3-goal objective appears once the team is on the pitch
   P.onTimeUp = () => { if (match && goals === them && !match.ot) { match.ot = true; E.timeLeft = 60; whistle('start'); toast('⏱ ' + T('ba.otTime'), 3); sfx(900, 0.4, 'sine', 0.05); return true; }   // level at full time: one minute of extra time
     if (match) whistle('end'); if (match && goals > them) { toast('⏱ ' + goals + ' × ' + them, 2.5); jingle(); E.timeLeft = 0.01; E.complete(); return true; } return false; }; // full time with the lead = victory
