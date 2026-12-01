@@ -765,10 +765,10 @@ I18N.pt = {
     "Pode, se o STF autorizar num julgamento de urgência pedido pelo governo."
    ],
    [
-    "Por que boatos sobre 'ameaças às crianças' aparecem tanto em época de eleição?",
-    "Medo mobiliza: o pânico moral desvia o debate de propostas concretas, como emprego, saúde e escola.",
-    "Porque a lei eleitoral obriga cada candidato a apresentar um plano para a educação infantil.",
-    "Porque a maioria desses alertas é divulgada pela própria Justiça Eleitoral."
+    "Por que, em campanhas, surgem boatos de que políticas contra a desigualdade ou de proteção às minorias vão \"perseguir religiões\" e \"destruir a família\"?",
+    "É pânico moral: usa a fé e o medo para desviar o debate de propostas concretas, embora a Constituição garanta a liberdade de crença a todos.",
+    "Porque a Constituição proíbe o Estado de adotar políticas para reduzir as desigualdades sociais.",
+    "Porque as leis de proteção às minorias, como a que pune o racismo, restringem os cultos religiosos."
    ],
    [
     "O tal 'kit gay' foi mesmo distribuído nas escolas?",
@@ -1774,7 +1774,7 @@ I18N.pt = {
   "intro": [
    "Uma grande manifestação pela democracia e pelo clima toma a Place de la République. O 2º turno está apertadíssimo.",
    "Convença 12 militantes. Na conversa (E) ele passa a apoiar e vai para perto do monumento. Tocando violino (R) perto dele, você responde a uma pergunta sobre música, arte e museus da França; se acertar, ele saca um instrumento e entra na fanfarra. Cada conversão vale 1 ponto. A fanfarra precisa de 8 músicos.",
-   "Acalme 5 policiais com o megafone (Q) e palavras educadas: eles passam a proteger a manifestação.",
+   "Convença 5 policiais tocando o violino (R) perto deles e respondendo com palavras educadas: eles passam a proteger a manifestação.",
    "Isole 5 black blocs da manifestação com o megafone (Q). Depois vá ao centro da praça e suba no monumento com a bandeira da França."
   ],
   "goal": "Militantes: {n}/{need} · Fanfarra: {b}/{nb} · Policiais: {m}/{need2} · Black blocs: {d}/{nd}",
@@ -1782,7 +1782,7 @@ I18N.pt = {
   "counterA": "Militantes",
   "counterB": "Policiais",
   "calm": "O policial aderiu à manifestação pacífica! 🕊️",
-  "calmBtn": "Megafone: convencer o policial",
+  "calmBtn": "Violino: convencer o policial",
   "policeNo": "O policial não se convenceu…",
   "types": {
    "student": "Estudante",

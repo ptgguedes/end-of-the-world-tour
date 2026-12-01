@@ -765,10 +765,10 @@ I18N.en = {
     "They can, if the Supreme Court authorizes it in an urgent ruling requested by the government."
    ],
    [
-    "Why do rumors about 'threats to children' pop up so much at election time?",
-    "Fear mobilizes: moral panic steers the debate away from concrete proposals on jobs, health and schools.",
-    "Because electoral law requires every candidate to present a plan for early-childhood education.",
-    "Because most of these warnings are issued by the Electoral Court itself."
+    "Why do campaigns spread rumours that policies against inequality or protecting minorities will \"persecute religion\" and \"destroy the family\"?",
+    "It is a moral panic: it uses faith and fear to divert the debate from concrete proposals, although the Constitution guarantees freedom of belief to everyone.",
+    "Because the Constitution forbids the State from adopting policies to reduce social inequality.",
+    "Because laws protecting minorities, such as the one punishing racism, restrict religious worship."
    ],
    [
     "Was the so-called 'gay kit' really handed out in schools?",
@@ -1774,7 +1774,7 @@ I18N.en = {
   "intro": [
    "A huge rally for democracy and the climate fills the Place de la République. The run-off is neck and neck.",
    "Win over 12 activists. Talking (E), they come round and walk to the monument. Playing the violin (R) near them, you answer a question about French music, art and museums; get it right and they take out an instrument and join the band. Each one is worth 1 point. The band needs 8 musicians.",
-   "Calm 5 police officers with the megaphone (Q) and polite words: they start protecting the demonstration.",
+   "Win over 5 police officers by playing the violin (R) next to them and answering with polite words: they start protecting the demonstration.",
    "Isolate 5 black blocs from the demonstration with the megaphone (Q). Then go to the centre of the square and climb the monument with the French flag."
   ],
   "goal": "Activists: {n}/{need} · Band: {b}/{nb} · Police: {m}/{need2} · Black blocs: {d}/{nd}",
@@ -1782,7 +1782,7 @@ I18N.en = {
   "counterA": "Activists",
   "counterB": "Police",
   "calm": "The officer joined the peaceful rally! 🕊️",
-  "calmBtn": "Megaphone: persuade the officer",
+  "calmBtn": "Violin: persuade the officer",
   "policeNo": "The officer wasn't persuaded…",
   "types": {
    "student": "Student",

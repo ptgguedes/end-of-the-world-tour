@@ -765,10 +765,10 @@ I18N.es = {
     "Puede, si el Supremo lo autoriza en un juicio urgente pedido por el gobierno."
    ],
    [
-    "¿Por qué los rumores sobre 'amenazas a los niños' aparecen tanto en época electoral?",
-    "El miedo moviliza: el pánico moral aparta el debate de propuestas concretas como empleo, salud y escuela.",
-    "Porque la ley electoral obliga a cada candidato a presentar un plan de educación infantil.",
-    "Porque la mayoría de esas alertas las publica la propia Justicia Electoral."
+    "¿Por qué en las campañas aparecen rumores de que las políticas contra la desigualdad o de protección a las minorías van a \"perseguir a las religiones\" y \"destruir la familia\"?",
+    "Es pánico moral: usa la fe y el miedo para desviar el debate de propuestas concretas, aunque la Constitución garantiza la libertad de creencia a todos.",
+    "Porque la Constitución prohíbe al Estado adoptar políticas para reducir las desigualdades sociales.",
+    "Porque las leyes de protección a las minorías, como la que castiga el racismo, restringen los cultos religiosos."
    ],
    [
     "¿El llamado 'kit gay' se repartió de verdad en las escuelas?",
@@ -1774,7 +1774,7 @@ I18N.es = {
   "intro": [
    "Una gran manifestación por la democracia y el clima llena la Place de la République. La segunda vuelta está reñidísima.",
    "Convence a 12 activistas. Hablando (E), se suman y caminan hasta el monumento. Tocando el violín (R) cerca, respondes una pregunta sobre música, arte y museos de Francia; si aciertas, saca un instrumento y entra en la charanga. Cada conversión vale 1 punto. La charanga necesita 8 músicos.",
-   "Calma a 5 policías con el megáfono (Q) y palabras educadas: pasan a proteger la manifestación.",
+   "Convence a 5 policías tocando el violín (R) cerca de ellos y respondiendo con palabras educadas: pasan a proteger la manifestación.",
    "Aísla a 5 black blocs de la manifestación con el megáfono (Q). Luego ve al centro de la plaza y sube al monumento con la bandera de Francia."
   ],
   "goal": "Militantes: {n}/{need} · Charanga: {b}/{nb} · Policías: {m}/{need2} · Black blocs: {d}/{nd}",
@@ -1782,7 +1782,7 @@ I18N.es = {
   "counterA": "Militantes",
   "counterB": "Policías",
   "calm": "¡El policía se unió a la manifestación pacífica! 🕊️",
-  "calmBtn": "Megáfono: convencer al policía",
+  "calmBtn": "Violín: convencer al policía",
   "policeNo": "El policía no se convenció…",
   "types": {
    "student": "Estudiante",

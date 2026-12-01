@@ -765,10 +765,10 @@ I18N.it = {
     "Può farlo, se la Corte suprema lo autorizza con un giudizio urgente chiesto dal governo."
    ],
    [
-    "Perché in campagna elettorale girano così tante voci su 'minacce ai bambini'?",
-    "La paura mobilita: il panico morale distoglie il dibattito da proposte concrete su lavoro, sanità e scuola.",
-    "Perché la legge elettorale obbliga ogni candidato a presentare un piano per l'infanzia.",
-    "Perché la maggior parte di questi allarmi è diffusa dalla stessa Giustizia elettorale."
+    "Perché in campagna elettorale circolano voci secondo cui le politiche contro le disuguaglianze o di tutela delle minoranze \"perseguiteranno le religioni\" e \"distruggeranno la famiglia\"?",
+    "È panico morale: usa la fede e la paura per distogliere il dibattito dalle proposte concrete, anche se la Costituzione garantisce a tutti la libertà di credo.",
+    "Perché la Costituzione vieta allo Stato di adottare politiche per ridurre le disuguaglianze sociali.",
+    "Perché le leggi di tutela delle minoranze, come quella che punisce il razzismo, limitano i culti religiosi."
    ],
    [
     "Il cosiddetto 'kit gay' è stato davvero distribuito nelle scuole?",
@@ -1774,7 +1774,7 @@ I18N.it = {
   "intro": [
    "Una grande manifestazione per la democrazia e il clima riempie Place de la République. Il ballottaggio è testa a testa.",
    "Convinci 12 attivisti. Parlando (E), si uniscono e vanno verso il monumento. Suonando il violino (R) vicino a loro, rispondi a una domanda su musica, arte e musei francesi; se indovini, tirano fuori uno strumento ed entrano nella fanfara. Ogni conversione vale 1 punto. La fanfara ha bisogno di 8 musicisti.",
-   "Calma 5 poliziotti con il megafono (Q) e parole gentili: inizieranno a proteggere la manifestazione.",
+   "Convinci 5 poliziotti suonando il violino (R) vicino a loro e rispondendo con parole gentili: inizieranno a proteggere la manifestazione.",
    "Isola 5 black bloc dalla manifestazione con il megafono (Q). Poi vai al centro della piazza e sali sul monumento con la bandiera francese."
   ],
   "goal": "Militanti: {n}/{need} · Banda: {b}/{nb} · Poliziotti: {m}/{need2} · Black bloc: {d}/{nd}",
@@ -1782,7 +1782,7 @@ I18N.it = {
   "counterA": "Militanti",
   "counterB": "Poliziotti",
   "calm": "Il poliziotto si è unito alla manifestazione pacifica! 🕊️",
-  "calmBtn": "Megafono: convinci il poliziotto",
+  "calmBtn": "Violino: convinci il poliziotto",
   "policeNo": "Il poliziotto non si è convinto…",
   "types": {
    "student": "Studente/ssa",

@@ -765,10 +765,10 @@ I18N.fr = {
     "Il peut, si la Cour suprême l'autorise dans un jugement d'urgence demandé par le gouvernement."
    ],
    [
-    "Pourquoi les rumeurs de « menaces contre les enfants » se multiplient-elles en période électorale ?",
-    "La peur mobilise : la panique morale détourne le débat des propositions concrètes sur l'emploi, la santé et l'école.",
-    "Parce que la loi électorale oblige chaque candidat à présenter un plan pour la petite enfance.",
-    "Parce que la plupart de ces alertes sont publiées par la Justice électorale elle-même."
+    "Pourquoi voit-on surgir en campagne des rumeurs selon lesquelles les politiques contre les inégalités ou de protection des minorités vont « persécuter les religions » et « détruire la famille » ?",
+    "C'est une panique morale : elle utilise la foi et la peur pour détourner le débat des propositions concrètes, alors que la Constitution garantit la liberté de croyance à tous.",
+    "Parce que la Constitution interdit à l'État d'adopter des politiques de réduction des inégalités sociales.",
+    "Parce que les lois de protection des minorités, comme celle qui punit le racisme, restreignent les cultes religieux."
    ],
    [
     "Le fameux « kit gay » a-t-il vraiment été distribué dans les écoles ?",
@@ -1774,7 +1774,7 @@ I18N.fr = {
   "intro": [
    "Une grande manifestation pour la démocratie et le climat remplit la place de la République. Le second tour est très serré.",
    "Convainquez 12 militants. En discutant (E), ils vous rejoignent et marchent jusqu'au monument. En jouant du violon (R) près d'eux, vous répondez à une question sur la musique, l'art et les musées français ; bonne réponse, et ils sortent un instrument et entrent dans la fanfare. Chaque conversion vaut 1 point. La fanfare a besoin de 8 musiciens.",
-   "Calmez 5 policiers au mégaphone (Q) avec des mots polis : ils protègent alors la manifestation.",
+   "Convainquez 5 policiers en jouant du violon (R) près d'eux et en répondant avec des mots polis : ils protègent alors la manifestation.",
    "Isolez 5 black blocs de la manifestation au mégaphone (Q). Puis allez au centre de la place et montez sur le monument avec le drapeau français."
   ],
   "goal": "Militants : {n}/{need} · Fanfare : {b}/{nb} · Policiers : {m}/{need2} · Black blocs : {d}/{nd}",
@@ -1782,7 +1782,7 @@ I18N.fr = {
   "counterA": "Militants",
   "counterB": "Policiers",
   "calm": "Le policier a rejoint la manifestation pacifique ! 🕊️",
-  "calmBtn": "Mégaphone : convaincre le policier",
+  "calmBtn": "Violon : convaincre le policier",
   "policeNo": "Le policier n'est pas convaincu…",
   "types": {
    "student": "Étudiant(e)",

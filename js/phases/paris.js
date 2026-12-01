@@ -395,6 +395,7 @@
   }
   P.onMegaphone = (kind) => {
     if (kind === 'violin') { // music calms the street: the police nearby stop chasing and listen
+      const cop = nearestPolice(9); if (cop) { for (const e of E.enemies) if (!e.converted && e.kind === 'police' && e.pos.distanceTo(E.player.pos) < (E.fx.bis > 0 ? 34 : 16)) { e.state = 'patrol'; e.lostT = 0; e.alert = 0; } E.det = 0; cop.bubbleShow = 2.2; cop.el.innerHTML = '<div class="bubble">🎻 …</div>'; calmPolice(cop); return; }   // next to an officer: the music opens the conversation
       for (const e of E.enemies) if (!e.converted && e.kind === 'police' && e.pos.distanceTo(E.player.pos) < (E.fx.bis > 0 ? 34 : 16)) { e.state = 'patrol'; e.lostT = 0; e.alert = 0; e.bubbleShow = 2.2; e.el.innerHTML = '<div class="bubble">🎻 …</div>'; }
       E.det = 0;
       // the violin draws the nearest militant over: he still has to be convinced (the same question as in a conversation); if he is, he takes out an instrument and joins the band
@@ -407,7 +408,8 @@
       return; }
     // the megaphone (not the violin) talks black blocs out of it: the ones it just pushed back give up and leave the square
     for (const e of E.enemies) if (e.kind === 'blackbloc' && !e.dis && !e.disDone && !e.converted && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; blocs++; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ …</div>'; toast(T('paris.blocOut') + ' ' + blocs + '/' + NEED_BLOC, 1.8); updHUD(); checkDone(); }
-    const e = nearestPolice(9); if (!e) return;
+  };
+  function calmPolice(e) {   // the violin, played next to an officer, opens the conversation (the officer's question)
     if (e.qi == null) e.qi = E.drawT('paris.eq'); const q = T('paris.eq')[e.qi];
     E.later(() => {
       if (E.state !== 'play') return;
@@ -416,10 +418,10 @@
         else { e.qi = null; toast(T('paris.policeNo'), 2); e.state = 'chase'; e.last.copy(E.player.pos); }
       }});
     }, 650);
-  };
+  }
   P.prompt = () => {
     const e = nearestPolice(9); if (!e) return null;
-    return {text:(GP.connected ? 'LB ' : isTouch ? '📢 ' : '[Q] ') + T('paris.calmBtn'), x:e.pos.x, y:2.6, z:e.pos.z};
+    return {text:(GP.connected ? 'RT ' : isTouch ? '🎻 ' : '[R] ') + T('paris.calmBtn'), x:e.pos.x, y:2.6, z:e.pos.z};
   };
   P.qKey = 'paris.q';
   P.question = (v) => { const q = T('paris.q')[v.data.qi]; return {who:T('paris.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
