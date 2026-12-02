@@ -270,9 +270,41 @@
     for (const x of [-36, -24, 24, 36]) palm(cx + x, cz + 11, 7);
   }
   function palm(x, z, h) { const g = VEG.palm({kind:'fan', h}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; bake(g); E.circle(x, z, 0.35); } // fan palms
+  // flat roof of a mid-rise: membrane with seams and drains, brick parapet with metal coping, two packaged A/C units on curbs (louvred casing, fan grilles, duct drop),
+  // mushroom exhaust fans, vent stacks and an access hatch
+  function roofKit(x, y, z, W, D, s) {
+    const R = M.roofKit || (M.roofKit = (() => {
+      const mem = texMat(tex('roofMem', 256, 256, (g, w, h) => { g.fillStyle = '#c9c6bf'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.08, 2);
+        for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(90,85,78,.35)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 2, 0, 1, h); }
+        for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(80,74,64,${rand(0.05, 0.14)})`; g.beginPath(); g.ellipse(rand(0, w), rand(0, h), rand(10, 40), rand(6, 22), rand(0, 3), 0, 7); g.fill(); } }), 3, 3, {roughness:0.95});
+      const casing = texMat(tex('hvacSide', 256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#d9dcdf'); gr.addColorStop(1, '#b4b8bc'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (let x = 0; x < w; x += 128) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 0, 2, h); }
+        for (let y = 26; y < h - 14; y += 6) { g.fillStyle = '#7a7e84'; g.fillRect(12, y, 104, 3); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(12, y + 3, 104, 1); g.fillStyle = '#7a7e84'; g.fillRect(140, y, 104, 3); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(140, y + 3, 104, 1); }
+        g.fillStyle = '#eef0f2'; g.fillRect(150, 8, 40, 12); g.fillStyle = '#1d5fb0'; g.fillRect(152, 10, 14, 8); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, h - 4, w, 4);
+        for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(120,80,40,.18)'; g.fillRect(rand(0, w), rand(h * 0.5, h), 2, rand(8, 30)); } }), 1, 1, {roughness:0.45, metalness:0.35});
+      const fan = texMat(tex('hvacTop', 256, 128, (g, w, h) => { g.fillStyle = '#c4c8cc'; g.fillRect(0, 0, w, h);
+        for (const cxx of [w * 0.27, w * 0.73]) { g.fillStyle = '#2a2d31'; g.beginPath(); g.arc(cxx, h / 2, 50, 0, 7); g.fill();
+          for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28; g.fillStyle = '#5a5e64'; g.beginPath(); g.ellipse(cxx + Math.cos(a) * 22, h / 2 + Math.sin(a) * 22, 20, 8, a, 0, 7); g.fill(); }
+          g.strokeStyle = '#9aa0a6'; g.lineWidth = 1.2; for (let r = 12; r <= 50; r += 9.5) { g.beginPath(); g.arc(cxx, h / 2, r, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(cxx - 50, h / 2); g.lineTo(cxx + 50, h / 2); g.moveTo(cxx, h / 2 - 50); g.lineTo(cxx, h / 2 + 50); g.stroke();
+          g.fillStyle = '#7a7e84'; g.beginPath(); g.arc(cxx, h / 2, 7, 0, 7); g.fill(); } }), 1, 1, {roughness:0.5, metalness:0.4});
+      return {mem, casing, fan, curb:toon(0x4a4c50, {roughness:0.8}), alu:toon(0xc8ccd0, {metalness:0.75, roughness:0.3}), cope:toon(0xb0b4b8, {metalness:0.6, roughness:0.35}), duct:toon(0xa8acb0, {metalness:0.7, roughness:0.35}), pipe:toon(0x2a2c30, {roughness:0.6}),
+        brick:M.brickPar || (M.brickPar = texMat(brickHQ(), 4, 0.25, {roughness:0.9}))};
+    })());
+    const yt = y + 0.02, hw = W / 2, hd = D / 2;
+    bx(W, 0.12, D, x, y + 0.06, z, R.curb); pl(x - hw + 0.25, x + hw - 0.25, z - hd + 0.25, z + hd - 0.25, R.mem, y + 0.125);
+    for (const [px, pz, w, d] of [[x, z - hd + 0.125, W, 0.25], [x, z + hd - 0.125, W, 0.25], [x - hw + 0.125, z, 0.25, D - 0.5], [x + hw - 0.125, z, 0.25, D - 0.5]]) { bx(w, 0.75, d, px, yt + 0.375, pz, R.brick, {cast:true}); bx(w + 0.08, 0.06, d + 0.08, px, yt + 0.78, pz, R.cope); }
+    for (const [ux, uz] of [[x + s * 2.6, z - 1.8], [x - s * 1.6, z + 2.0]]) { const yb = y + 0.125;
+      bx(2.5, 0.2, 1.6, ux, yb + 0.1, uz, R.curb); bx(2.3, 1.15, 1.4, ux, yb + 0.2 + 0.575, uz, R.casing, {cast:true});
+      const top = pl(ux - 1.15, ux + 1.15, uz - 0.7, uz + 0.7, R.fan, yb + 1.355); top.castShadow = false;
+      bx(0.7, 0.5, 0.5, ux - 1.5, yb + 0.25 + 0.2, uz, R.duct); bx(0.12, 0.12, 0.9, ux + 1.0, yb + 0.15, uz + 1.1, R.pipe); }
+    for (const [fx, fz] of [[x - s * 4.6, z - 3.6], [x + s * 4.8, z + 3.4]]) { const yb = y + 0.125; mesh(CG.cyl, R.curb, SB, fx, yb + 0.12, fz).scale.set(0.42, 0.24, 0.42); mesh(CG.cyl, R.alu, SB, fx, yb + 0.42, fz).scale.set(0.2, 0.4, 0.2);
+      const cap = mesh(CG.sph, R.alu, SB, fx, yb + 0.66, fz); cap.scale.set(0.5, 0.22, 0.5); cap.castShadow = true; }
+    for (const [vx, vz] of [[x + s * 0.8, z + 4.4], [x - s * 3.8, z - 0.4], [x + s * 4.4, z + 0.6]]) mesh(CG.cyl, R.pipe, SB, vx, y + 0.125 + 0.3, vz).scale.set(0.06, 0.6, 0.06);
+    { const hx = x - s * 4.2, hz = z + 3.6; bx(1.0, 0.36, 1.0, hx, y + 0.125 + 0.18, hz, R.curb); bx(1.05, 0.06, 1.05, hx, y + 0.125 + 0.39, hz, R.cope); }
+  }
   function apartments(cx, cz) {
     const am = M.apt || (M.apt = texMat(aptHQ(), 1, 1, {roughness:0.85}));
-    for (const s of [-1, 1]) { bx(13, 12, 11, cx + s * 8, 6, cz - 2, am, {cast:true, collide:true}); bx(13.4, 0.6, 11.4, cx + s * 8, 12.3, cz - 2, toon(0x6a5a4a)); bx(2.6, 1.6, 2.6, cx + s * 8 + 3, 13.2, cz - 4, toon(0xb8bcc0, {metalness:0.4})); }
+    for (const s of [-1, 1]) { bx(13, 12, 11, cx + s * 8, 6, cz - 2, am, {cast:true, collide:true}); roofKit(cx + s * 8, 12, cz - 2, 13, 11, s); }
     pl(cx - 16, cx + 16, cz - 16, cz + 16, M.lawnBig, 0.02);
     for (const [lx, lz] of [[-5.5, 7.2], [5.5, 7.2], [0, 13.6]]) { const lb = new THREE.Mesh(PROP.litter(0x2a4a3a), PROP.mat()); lb.position.set(cx + lx, 0, cz + lz); lb.castShadow = true; SB.add(lb); E.circle(cx + lx, cz + lz, 0.3); }   // just the lawn, with litter baskets
     for (const px of [-5.2, 5.2]) palm(cx + px, cz + 15, 6);
@@ -313,15 +345,46 @@
     for (const s2 of [-1, 1]) { const g2 = new THREE.Group(); mesh(CG.box, toon(0x8a5a34), g2, 0, 0.45, 0).scale.set(2.2, 0.06, 0.4); mesh(CG.box, toon(0x2a2a2a, {metalness:0.5}), g2, -0.9, 0.22, 0).scale.set(0.06, 0.44, 0.36); mesh(CG.box, toon(0x2a2a2a, {metalness:0.5}), g2, 0.9, 0.22, 0).scale.set(0.06, 0.44, 0.36); g2.position.set(cx + s2 * 3.5, 0, cz - 5.0); SB.add(g2); E.box(cx + s2 * 3.5 - 1.1, cx + s2 * 3.5 + 1.1, cz - 5.2, cz - 4.8, 0.5); }
     { const ball = mesh(CG.sph, toon(0xd8601e, {roughness:0.7}), SB, cx + 2.2, 0.12, cz + 1.4); ball.scale.setScalar(0.12); }
     for (let i = 0; i < 4; i++) { const x = cx - 12 + i * 3; bx(1.8, 0.1, 0.5, x, 0.45, cz + 13.5, toon(0x8a5a3a)); bx(1.8, 0.45, 0.08, x, 0.7, cz + 13.75, toon(0x8a5a3a)); E.box(x - 0.9, x + 0.9, cz + 13.25, cz + 13.8, 0.5); }
-    // playground in a corner: sand, slide tower, swings
-    const px = cx + 12.6, pz = cz - 12.6;
-    pl(px - 3, px + 3, pz - 3, pz + 3, surf('sand', 2, 2), 0.04);
-    bx(1.4, 1.8, 1.4, px - 1.2, 0.9, pz - 1.2, toon(0xd6301c), {collide:true}); bx(1.6, 0.12, 1.6, px - 1.2, 1.86, pz - 1.2, toon(0x1d5fb0));
-    const sl = bx(0.8, 0.08, 2.8, px - 1.2, 0.95, pz + 0.6, toon(0xf2c400)); sl.rotation.x = 0.62;
-    const blue = toon(0x1d5fb0, {metalness:0.5});
-    for (const s of [-1, 1]) { const l = mesh(CG.cyl, blue, SB, px + 1.8, 1.2, pz + s * 1.3); l.scale.set(0.06, 2.4, 0.06); E.circle(px + 1.8, pz + s * 1.3, 0.1); }
-    { const top = mesh(CG.cyl, blue, SB, px + 1.8, 2.4, pz); top.scale.set(0.06, 2.7, 0.06); top.rotation.x = Math.PI / 2; }
-    for (const s of [-0.5, 0.5]) { const seat = bx(0.5, 0.05, 0.25, px + 1.8, 0.55, pz + s, toon(0x222222)); for (const k of [-0.2, 0.2]) { const ch = mesh(CG.cyl, toon(0x9a9a9a, {metalness:0.7}), SB, px + 1.8 + k, 1.47, pz + s); ch.scale.set(0.012, 1.85, 0.012); } }
+    // playground in a corner: rubber-mulch safety surface inside a timber edging, a play tower (green steel posts, plank deck, striped canopy, rails, a ladder, a panel game),
+    // a yellow wave slide with side walls, an A-frame swing set with two belt seats and a toddler bucket on chains, a spring rider
+    const px = cx + 12.6, pz = cz - 12.6, PGx = M.play || (M.play = (() => {
+      const mulch = texMat(tex('mulch', 256, 256, (g, w, h) => { g.fillStyle = '#8a4a30'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = pick(['#6a3420', '#a85a38', '#7a3e28', '#b8683e', '#5a2c1a']); g.save(); g.translate(rand(0, w), rand(0, h)); g.rotate(rand(0, 3)); g.fillRect(-3, -1, rand(4, 8), rand(1.5, 3)); g.restore(); } }), 3, 3, {roughness:1});
+      const plank = texMat(tex('playPlank', 128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = `hsl(${rand(24, 32)},${rand(35, 45)}%,${rand(38, 46)}%)`; g.fillRect(0, y, w, 15); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, y + 15, w, 1); for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(rand(0, w), y + rand(2, 12), rand(16, 50), 1); } } }), 1, 1, {roughness:0.85});
+      const canopy = texMat(tex('playCanopy', 128, 64, (g, w, h) => { for (let x = 0; x < w; x += 16) { g.fillStyle = (x / 16) % 2 ? '#f2c400' : '#d8301c'; g.fillRect(x, 0, 16, h); } g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, w, 6); }), 2, 1, {roughness:0.55, side:THREE.DoubleSide});
+      const panel = texMat(tex('playPanel', 128, 128, (g, w, h) => { g.fillStyle = '#1d6fb0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2f2ea'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12);
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { g.fillStyle = (r + c) % 2 ? '#f2c400' : '#d8301c'; g.beginPath(); g.arc(28 + c * 36, 28 + r * 36, 13, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(14 + c * 36, 26 + r * 36, 28, 4); } }), 1, 1, {roughness:0.5});
+      return {mulch, plank, canopy, panel, green:toon(0x2f8a4a, {metalness:0.35, roughness:0.45}), yellow:toon(0xf2c400, {roughness:0.35}), red:toon(0xd8301c, {roughness:0.4}), blue:toon(0x1d6fb0, {metalness:0.35, roughness:0.4}),
+        steel:toon(0xa8acb0, {metalness:0.8, roughness:0.3}), rubber:toon(0x1c1d1f, {roughness:0.8}), edge:toon(0x8a6a48, {roughness:0.9})};
+    })());
+    pl(px - 3.3, px + 3.3, pz - 3.3, pz + 3.3, PGx.mulch, 0.05);
+    for (const [ex, ez, ew, ed] of [[px, pz - 3.35, 6.8, 0.14], [px, pz + 3.35, 6.8, 0.14], [px - 3.35, pz, 0.14, 6.6], [px + 3.35, pz, 0.14, 6.6]]) bx(ew, 0.16, ed, ex, 0.08, ez, PGx.edge);
+    { const tx = px - 1.3, tz = pz - 1.3, dy = 1.35, hs = 0.75;   // play tower
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { mesh(CG.cyl, PGx.green, SB, tx + a * hs, 1.45, tz + b * hs).scale.set(0.055, 2.9, 0.055); mesh(CG.sph, PGx.yellow, SB, tx + a * hs, 2.92, tz + b * hs).scale.setScalar(0.07); }
+      bx(1.6, 0.08, 1.6, tx, dy, tz, PGx.plank, {cast:true}); E.box(tx - 0.85, tx + 0.85, tz - 0.85, tz + 0.85, dy + 0.05);
+      const cp = mesh(PGx.cone || (PGx.cone = new THREE.ConeGeometry(1, 1, 4)), PGx.canopy, SB, tx, 3.25, tz); cp.scale.set(1.25, 0.65, 1.25); cp.rotation.y = Math.PI / 4; cp.castShadow = true;
+      for (const [a, b, rot] of [[0, -1, 0], [-1, 0, 1]]) { const r1 = bx(rot ? 0.04 : 1.5, 0.04, rot ? 1.5 : 0.04, tx + a * hs, dy + 0.85, tz + b * hs, PGx.green); for (let k = -0.6; k <= 0.61; k += 0.2) mesh(CG.cyl, PGx.green, SB, tx + a * hs + (rot ? 0 : k), dy + 0.43, tz + b * hs + (rot ? k : 0)).scale.set(0.02, 0.82, 0.02); }
+      const pn = bx(1.4, 0.75, 0.05, tx, dy + 0.48, tz + hs, PGx.panel); pn.castShadow = true;   // panel game on the front
+      for (const s2 of [-0.3, 0.3]) { const st = bx(0.05, 1.5, 0.05, tx + hs + 0.2, 0.7, tz + s2, PGx.green); st.rotation.z = 0.27; }
+      for (let k = 0; k < 5; k++) { const ry = 0.25 + k * 0.27, r = mesh(CG.cyl, PGx.steel, SB, tx + hs + 0.2 + (0.7 - ry) * 0.277, ry, tz); r.scale.set(0.022, 0.6, 0.022); r.rotation.x = Math.PI / 2; }
+      // wave slide running south from the deck edge: bed + two side walls in segments, a flat run-out at the bottom
+      const seg = [[0, dy], [0.7, dy - 0.45], [1.3, dy - 0.7], [1.9, dy - 1.05], [2.5, dy - 1.2], [2.95, 0.22], [3.25, 0.2]];
+      for (let i = 0; i < seg.length - 1; i++) { const [z0, y0] = seg[i], [z1, y1] = seg[i + 1], L = Math.hypot(z1 - z0, y1 - y0), mz = tz + hs + (z0 + z1) / 2, my = (y0 + y1) / 2, ang = Math.atan2(y0 - y1, z1 - z0);
+        const bed = mesh(CG.box, PGx.yellow, SB, tx, my, mz); bed.scale.set(0.62, 0.05, L + 0.02); bed.rotation.x = ang; bed.castShadow = true;
+        for (const sx of [-0.33, 0.33]) { const wl = mesh(CG.box, PGx.yellow, SB, tx + sx, my + 0.12, mz); wl.scale.set(0.05, 0.26, L + 0.02); wl.rotation.x = ang; } }
+      for (const sx of [-0.25, 0.25]) mesh(CG.cyl, PGx.green, SB, tx + sx, 0.3, tz + hs + 3.1).scale.set(0.04, 0.6, 0.04);
+      E.box(tx - 0.4, tx + 0.4, tz + hs, tz + hs + 3.3, 0.6); }
+    { const sx = px + 1.9, sz = pz - 0.2, beamY = 2.35, half = 1.45;   // A-frame swing set along z
+      for (const e of [-1, 1]) { for (const lean of [-1, 1]) { const lg = mesh(CG.cyl, PGx.blue, SB, sx + lean * 0.42, beamY / 2, sz + e * half); lg.scale.set(0.055, beamY / Math.cos(0.36), 0.055); lg.rotation.z = -lean * 0.36; lg.castShadow = true; } E.circle(sx - 0.85, sz + e * half, 0.12); E.circle(sx + 0.85, sz + e * half, 0.12); }
+      const bm = mesh(CG.cyl, PGx.blue, SB, sx, beamY, sz); bm.scale.set(0.065, half * 2 + 0.2, 0.065); bm.rotation.x = Math.PI / 2; bm.castShadow = true;
+      for (const [oz, bucket] of [[-0.85, false], [0, false], [0.85, true]]) { const seatY = 0.5;
+        for (const cz2 of [-0.22, 0.22]) mesh(CG.cyl, PGx.steel, SB, sx, (beamY + seatY) / 2, sz + oz + cz2).scale.set(0.012, beamY - seatY, 0.012);
+        if (bucket) { const bk = mesh(CG.sph, PGx.red, SB, sx, seatY - 0.02, sz + oz); bk.scale.set(0.24, 0.17, 0.26); bk.castShadow = true; mesh(CG.box, PGx.rubber, SB, sx, seatY + 0.06, sz + oz).scale.set(0.34, 0.04, 0.4); }
+        else { const st = mesh(CG.box, PGx.rubber, SB, sx, seatY, sz + oz); st.scale.set(0.2, 0.035, 0.5); st.castShadow = true; for (const e2 of [-0.22, 0.22]) mesh(CG.box, PGx.steel, SB, sx, seatY + 0.02, sz + oz + e2).scale.set(0.06, 0.05, 0.04); } } }
+    { const rx = px + 0.2, rz = pz + 2.4;   // spring rider: coil + a little rocking horse
+      for (let k = 0; k < 6; k++) { const ring = mesh(PGx.coil || (PGx.coil = new THREE.TorusGeometry(0.1, 0.018, 6, 12)), PGx.steel, SB, rx, 0.08 + k * 0.07, rz); ring.rotation.x = Math.PI / 2; }
+      const body = mesh(CG.sph, PGx.red, SB, rx, 0.62, rz); body.scale.set(0.16, 0.16, 0.36); body.castShadow = true; const head = mesh(CG.sph, PGx.red, SB, rx, 0.86, rz + 0.3); head.scale.set(0.11, 0.14, 0.13);
+      const sd = mesh(CG.box, PGx.yellow, SB, rx, 0.78, rz - 0.04); sd.scale.set(0.2, 0.04, 0.24); for (const e2 of [-1, 1]) mesh(CG.cyl, PGx.yellow, SB, rx + e2 * 0.09, 0.84, rz + 0.22).scale.set(0.015, 0.08, 0.015); E.circle(rx, rz, 0.3); }
+    { const ball = mesh(CG.sph, toon(0xd8601e, {roughness:0.7}), SB, px - 2.6, 0.17, pz + 0.9); ball.scale.setScalar(0.12); }
     // water tower with the city name — landmark seen from far away
     const wx = cx - 11.5, wz = cz - 11.5, steel = toon(0xd8dce0, {metalness:0.5, roughness:0.4});
     for (const [a, b] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) { mesh(CG.cyl, steel, SB, wx + a, 9, wz + b).scale.set(0.2, 18, 0.2); E.circle(wx + a, wz + b, 0.3); }
@@ -631,7 +694,7 @@
     c.waitT = target < 0.5 && gap < 99 ? c.waitT + dt : 0;
     if (c.ghost > 0) c.ghost -= dt;
     else if (c.waitT > 5 && c.blk) { let o = c.blk, n = 0; while (o && o !== c && n < 8) { o = o.blk; n++; } if (o === c) { c.ghost = 1.5; c.waitT = 0; } } // only a true gridlock cycle lets a car pass through
-    if (c.waitT > 1.5 && what === 'ped' && (!c.honkT || E.time - c.honkT > 4) && Math.hypot(pp.x - c.pos.x, pp.z - c.pos.z) < 30) { c.honkT = E.time; S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(c.enemy ? 330 : 440, 0.22, 'square', 0.025, c.enemy ? 300 : 420); }
+    if (c.waitT > 1.5 && what === 'ped' && (!c.honkT || E.time - c.honkT > 4) && Math.hypot(pp.x - c.pos.x, pp.z - c.pos.z) < 30) { c.honkT = E.time; window.S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(c.enemy ? 330 : 440, 0.22, 'square', 0.025, c.enemy ? 300 : 420); }
     const braking = target < c.cur - 0.3 || (c.cur < 0.3 && target < 0.3); if (braking !== c.braking) { c.braking = braking; c.v.brake(braking); }
     c.cur = target < c.cur ? Math.max(target, c.cur - 9 * dt) : Math.min(target, c.cur + 2.6 * dt); // brake firmly, accelerate gently — never in reverse
     const want = Math.atan2(dx, dz); c.h = turnTo(c.h, want, dt * (1.2 + c.cur * 0.24));
@@ -643,7 +706,7 @@
     // contact with the player or the player's vehicle
     if (c.cd <= 0) {
       if (pv && axisDist(c, pv.pos.x, pv.pos.z, c.len / 2) < 2.4) { c.cd = 1.6; c.cur = 0; pv.vel.multiplyScalar(-0.3); pushOut(pv.pos, c.pos, 3.4); E.cam.shake = 0.3; sfx(90, 0.2, 'square', 0.05); if (c.enemy) E.hit(c); }
-      else if (!pv && E.player.pos.y < 1 && axisDist(c, pp.x, pp.z, c.len / 2) < 1.5) { c.cd = 1.6; pushOut(E.player.pos, c.pos, 2.6); if (c.enemy) E.hit(c); else S('veh_car_horn', {pos:c.pos}) || sfx(400, 0.3, 'square', 0.04, 380); }
+      else if (!pv && E.player.pos.y < 1 && axisDist(c, pp.x, pp.z, c.len / 2) < 1.5) { c.cd = 1.6; pushOut(E.player.pos, c.pos, 2.6); if (c.enemy) E.hit(c); else window.S('veh_car_horn', {pos:c.pos}) || sfx(400, 0.3, 'square', 0.04, 380); }
     }
     for (const a of E.voters) if (!a.custom && axisDist(c, a.pos.x, a.pos.z, c.len / 2) < 1.3) pushOut(a.pos, c.pos, 2.6, a.c);
   }
@@ -749,34 +812,81 @@
   let techs = [];
   function setupTechs() {
     techs = [];
-    const want = [[-30, -6.7, 'engineer'], [20, -41.3, 'geek'], [-115, 54.7, 'geek'], [76, 89.3, 'engineer']];
+    const want = [[-30, -6.7, 'engineer'], [20, -41.3, 'geek'], [-115, 54.7, 'geek'], [76, 89.3, 'engineer'], [-62, 104, 'geek'], [112, -74, 'engineer']];
     want.forEach(([x0, z0, type], i) => { const [x, z] = freeNear(x0, z0, 0.9), o = outfit(type); if (type === 'engineer') { o.hat = 'helmet'; o.hatColor = 0xf2b705; }
       const v = E.addVoter(makeChar(o), x, z, {type, tech:true, qi:-1}); v.custom = true; v.h = rand(0, 6); v.state = 'wait'; v.mode = 'idle';
       v.tag = E.label('', ''); v.drill = (() => { const g = new THREE.Group(), y = toon(0xf2b705, {roughness:0.4}), dk = toon(0x22252a, {roughness:0.5}), st = toon(0xc8ccd0, {metalness:0.8, roughness:0.3});
         const a = mesh(CG.box, y, g, 0, -0.12, 0.06); a.scale.set(0.07, 0.09, 0.2); const b = mesh(CG.box, dk, g, 0, -0.2, 0.0); b.scale.set(0.05, 0.14, 0.05); const c = mesh(CG.cyl, dk, g, 0, -0.12, 0.18); c.scale.set(0.03, 0.05, 0.03); c.rotation.x = Math.PI / 2; const d = mesh(CG.cyl, st, g, 0, -0.12, 0.25); d.scale.set(0.008, 0.09, 0.008); d.rotation.x = Math.PI / 2;
         g.visible = false; (v.c.handR || v.c.root).add(g); return g; })();
+      const kind = i % 2 ? 'scooter' : 'bike', ov = makeVehicle(kind, [0x1d5fb0, 0x2f8a3c, 0xc8203a, 0xf2b705, 0x5a3a8a, 0x1a1a1a][i]); scene.add(ov.g);   // his own ride, parked beside him
+      v.own = {kind, g:ov.g, wheels:ov.wheels, h:v.h + Math.PI / 2, x:0, z:0, spd:0}; const [px, pz] = [x + Math.cos(v.h) * 0.9, z - Math.sin(v.h) * 0.9]; v.own.x = px; v.own.z = pz; ownPlace(v, 0);
       techs.push(v); techLabel(v); });
   }
   function techLabel(v) { const nm = esc(T('houston.types.' + v.data.type)), st = v.state;
     v.tag.innerHTML = st === 'wait' ? '<div class="tagname" style="background:#1d5fb0;color:#fff;padding:2px 8px;border-radius:9px;font-weight:700">🔧 ' + nm + '</div>' : st === 'work' ? '<div class="tagname" style="background:#1aa860;color:#fff;padding:2px 8px;border-radius:9px;font-weight:700">🛠️ ' + nm + '</div>' : st === 'done' ? '' : '<div class="tagname" style="background:#1aa860;color:#fff;padding:2px 8px;border-radius:9px">⚡ ' + nm + '</div>'; }
-  const activeTech = () => techs.find(t => t.state === 'follow' || t.state === 'ride' || t.state === 'walkIn');
+  const activeTech = () => techs.find(t => ['follow', 'board', 'ride', 'alight', 'walkIn', 'cycle', 'mount'].includes(t.state));
+  function ownPlace(v, dist) { const o = v.own; o.g.position.set(o.x, 0, o.z); o.g.rotation.set(0, o.h, 0); if (dist) o.wheels.forEach(w => { w.rotation.x += dist / (w.userData.r || 0.33); }); }
+  const twoWheels = (w) => w && (w.kind === 'scooter' || w.mode === 'ride' || w.mode === 'scooter');
   P.customConvert = (v) => { if (!v.data.tech) return false;   // a technician agrees to help: no vote counted, he comes along
-    v.converted = true; v.noTalk = true; v.state = 'follow'; techLabel(v); toast('🔧 ' + fmt(T('houston.techJoin'), {who:T('houston.types.' + v.data.type)}), 3.2); jingle(); updHUD(); return true; };
+    v.converted = true; v.noTalk = true; v.state = 'follow'; techLabel(v); const who = T('houston.types.' + v.data.type);
+    toast('🔧 ' + who + ': “' + pick(T('houston.techCheer')) + '”', 4.6); jingle(); updHUD(); E.later(() => toast('🔧 ' + fmt(T('houston.techJoin'), {who}), 4), 4700); return true; };
   function updTechs(dt) {
     const pl = E.player, veh = pl.vehicle, H0 = (x, z) => 0;
     for (const v of techs) {
       if (v.state === 'wait') { const d = v.pos.distanceTo(pl.pos); if (d < 7) v.h = turnTo(v.h, Math.atan2(pl.pos.x - v.pos.x, pl.pos.z - v.pos.z), dt * 3); v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, 0, d < 4 ? 'talk' : 'idle'); }
-      else if (v.state === 'follow') {   // on foot behind her, or climbing into her car / onto her scooter
-        const tgt = veh ? veh.pos : pl.pos, dx = tgt.x - v.pos.x, dz = tgt.z - v.pos.z, d = Math.hypot(dx, dz);
-        if (veh && d < (veh.radius || 1) + 2.2 && Math.abs(veh.vF || 0) < 2) { v.state = 'ride'; v.veh = veh; techLabel(v); sfx(520, 0.06, 'triangle', 0.03); }
+      else if (v.state === 'follow') {   // on foot behind her pushing his bike, climbing into her car, or getting on his own bike/scooter when she rides one
+        const tgt = veh ? veh.pos : pl.pos, dx = tgt.x - v.pos.x, dz = tgt.z - v.pos.z, d = Math.hypot(dx, dz), o = v.own;
+        if (twoWheels(veh) && o && !o.parked) { v.state = 'mount'; v.mt = 0; toast('🚲 ' + fmt(T('houston.techRide'), {who:T('houston.types.' + v.data.type), what:T('houston.techVeh')[o.kind]}), 3); continue; }
+        if (veh && !twoWheels(veh) && o && !o.parked) o.parked = true;   // she took the car: his bike stays here
+        if (o && !o.parked) { const sx = Math.cos(v.h), sz = -Math.sin(v.h), nx = v.pos.x - sx * 0.62, nz = v.pos.z - sz * 0.62, md = Math.hypot(nx - o.x, nz - o.z); o.x = nx; o.z = nz; o.h = turnTo(o.h, v.h, dt * 8); ownPlace(v, md); }   // walking it by the handlebar
+        if (veh && !twoWheels(veh) && d < (veh.radius || 1) + 2.2 && Math.abs(veh.vF || 0) < 2) { v.veh = veh; techLabel(v);
+          if (veh.kind !== 'scooter' && E.hasDoors(veh)) { v.state = 'board'; v.bd = {t:0, from:v.pos.clone(), path:E.doorPath(veh, v.pos, -1)}; v.bd.len = E.pathLen(v.bd.from, v.bd.path); }   // round the car to the passenger door
+          else { v.state = 'ride'; sfx(520, 0.06, 'triangle', 0.03); } }
         else { const sp = d > 2.2 ? Math.min(veh ? 6 : 5.2, d * 1.4) : 0; if (sp) { v.pos.x += dx / d * sp * dt; v.pos.z += dz / d * sp * dt; resolve(v.pos, 0.35); v.h = turnTo(v.h, Math.atan2(dx, dz), dt * 6); }
           v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, sp, sp > 4.5 ? 'run' : 'walk'); }
+      } else if (v.state === 'mount') {   // swing a leg over his own bike / step onto his scooter
+        const o = v.own; v.mt += dt; if (o.parked) { o.parked = false; }
+        const dd = Math.hypot(o.x - v.pos.x, o.z - v.pos.z); if (dd > 0.3) { const sp = Math.min(4, dd * 4); v.pos.x += (o.x - v.pos.x) / dd * sp * dt; v.pos.z += (o.z - v.pos.z) / dd * sp * dt; v.h = turnTo(v.h, Math.atan2(o.x - v.pos.x, o.z - v.pos.z), dt * 8); v.c.root.position.copy(v.pos); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, sp, 'walk'); if (v.mt < 6) continue; }
+        v.pos.set(o.x, 0, o.z); v.h = o.h; v.state = 'cycle'; sfx(o.kind === 'bike' ? 900 : 300, 0.12, o.kind === 'bike' ? 'sine' : 'sawtooth', 0.03, o.kind === 'bike' ? 1200 : 500); techLabel(v); continue;
+      } else if (v.state === 'cycle') {   // riding his own bike/scooter a few metres behind her
+        const o = v.own, w = pl.vehicle;
+        const site = sites.find(q => !q.done && !q.tech && Math.hypot(v.pos.x - q.x, v.pos.z - q.z) < 6 && Math.hypot(pl.pos.x - q.x, pl.pos.z - q.z) < 9);
+        if (site || !twoWheels(w)) { // get off: park beside him, then on foot (to the post, or after her)
+          o.parked = !!site; o.spd = 0; const sx = Math.cos(o.h), sz = -Math.sin(o.h); v.pos.set(o.x + sx * 0.7, 0, o.z + sz * 0.7); resolve(v.pos, 0.35);
+          if (site) { site.tech = v; v.site = site; v.state = 'walkIn'; toast('🔧 ' + T('houston.techOut'), 2.4); } else v.state = 'follow';
+          v.c.root.rotation.set(0, v.h, 0); techLabel(v); continue; }
+        const back = 3.2 + (techs.indexOf(v) % 2) * 0.8, tx = pl.pos.x - Math.sin(w.h) * back + Math.cos(w.h) * 0.9, tz = pl.pos.z - Math.cos(w.h) * back - Math.sin(w.h) * 0.9;
+        const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), want = d > 0.6 ? Math.min(o.kind === 'bike' ? 11 : 10, d * 1.6 + Math.abs(w.vF || 0) * 0.6) : 0;
+        o.spd += clamp(want - o.spd, -12 * dt, 6 * dt); const st = o.spd * dt;
+        if (d > 0.05) o.h = turnTo(o.h, Math.atan2(dx, dz), dt * (2 + o.spd * 0.4));
+        if (d > 45) { o.x = tx; o.z = tz; o.h = w.h; }   // fell far behind (a jump, a teleport): catch up
+        o.x += Math.sin(o.h) * st; o.z += Math.cos(o.h) * st; const P2 = new THREE.Vector3(o.x, 0, o.z); resolve(P2, 0.4); o.x = P2.x; o.z = P2.z; ownPlace(v, st);
+        v.pos.set(o.x, 0, o.z); v.h = o.h; v.c.root.position.set(o.x, o.kind === 'scooter' ? 0.17 : 0.05, o.z); v.c.root.rotation.set(0, o.h, 0); animChar(v.c, dt, 0, o.kind === 'scooter' ? 'scooter' : 'ride');
+        continue;
+      } else if (v.state === 'board') {   // walk to the passenger door, open it, sit down, pull it shut
+        const w = v.veh, b = v.bd, OPEN = 0.4, IN = 0.6, CLOSE = 0.35; b.t += dt;
+        if (pl.vehicle !== w || Math.abs(w.vF || 0) > 2.5) { E.carDoor(w, -1, 0); v.state = 'follow'; v.c.root.visible = true; continue; }
+        const walkT = b.len / 3.4, t = b.t - walkT, [sx, sz] = localToWorld(w, -0.38, -0.15), door = b.path[b.path.length - 1];
+        if (b.t < walkT) { const q = E.pathAt(b.from, b.path, b.t * 3.4); v.pos.set(q.x, 0, q.z); v.h = turnTo(v.h, q.h, dt * 10); v.c.root.position.copy(v.pos); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 3.4, 'walk'); }
+        else if (t < OPEN) { E.carDoor(w, -1, t / OPEN); v.h = turnTo(v.h, w.h + Math.PI / 2, dt * 12); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 0, 'talk'); if (!b.click) { b.click = 1; sfx(420, 0.06, 'square', 0.03, 300); } }
+        else if (t < OPEN + IN) { const k = (t - OPEN) / IN; E.carDoor(w, -1, 1); v.pos.set(door.x + (sx - door.x) * k, 0, door.z + (sz - door.z) * k); v.h = turnTo(v.h, w.h, dt * 9); v.c.root.position.set(v.pos.x, w.pos.y + 0.12 * k, v.pos.z); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 0, k < 0.5 ? 'enter' : 'drive'); }
+        else { const k = Math.min(1, (t - OPEN - IN) / CLOSE); E.carDoor(w, -1, 1 - k); if (k >= 1) { v.state = 'ride'; sfx(110, 0.18, 'square', 0.05, 70); } }
+        continue;
+      } else if (v.state === 'alight') {   // open the passenger door, step out beside the car, swing it shut; then on to the post (or back to following her)
+        const w = v.veh, b = v.bd, OPEN = 0.38, OUT = 0.6, CLOSE = 0.34; b.t += dt; const [sx, sz] = localToWorld(w, -0.38, -0.15), [dx2, dz2] = localToWorld(w, ...E.doorSpot(w, -1));
+        if (b.t < OPEN) { E.carDoor(w, -1, b.t / OPEN); v.c.root.position.set(sx, w.pos.y + 0.12, sz); v.c.root.rotation.set(0, w.h, 0); animChar(v.c, dt, 0, 'drive'); if (!b.click) { b.click = 1; sfx(420, 0.06, 'square', 0.03, 300); } }
+        else if (b.t < OPEN + OUT) { const k = (b.t - OPEN) / OUT; E.carDoor(w, -1, 1); v.pos.set(sx + (dx2 - sx) * k, 0, sz + (dz2 - sz) * k); v.h = turnTo(v.h, w.h - Math.PI / 2, dt * 8); v.c.root.position.set(v.pos.x, w.pos.y + 0.12 * (1 - k), v.pos.z); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, k < 0.5 ? 0 : 1.5, k < 0.5 ? 'enter' : 'walk'); }
+        else { const k = Math.min(1, (b.t - OPEN - OUT) / CLOSE); E.carDoor(w, -1, 1 - k); v.h = turnTo(v.h, w.h + Math.PI / 2, dt * 10); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 0, 'idle');
+          if (k >= 1) { sfx(110, 0.18, 'square', 0.05, 70); if (b.site) { v.site = b.site; v.state = 'walkIn'; toast('🔧 ' + T('houston.techOut'), 2.4); } else v.state = 'follow'; techLabel(v); } }
+        continue;
       } else if (v.state === 'ride') {   // seated beside her in the car, standing behind her on the scooter
-        const w = v.veh; if (pl.vehicle !== w) { v.state = 'follow'; v.pos.set(w.pos.x + Math.cos(w.h) * 1.6, 0, w.pos.z - Math.sin(w.h) * 1.6); techLabel(v); continue; }
+        const w = v.veh; if (pl.vehicle !== w || (pl.anim && pl.anim.type === 'exit' && pl.anim.v === w && w.kind !== 'scooter')) { if (w.kind !== 'scooter' && E.hasDoors(w)) { v.state = 'alight'; v.bd = {t:0}; techLabel(v); continue; } v.state = 'follow'; v.pos.set(w.pos.x + Math.cos(w.h) * 1.6, 0, w.pos.z - Math.sin(w.h) * 1.6); techLabel(v); continue; }
         const scoot = w.kind === 'scooter', [x, z] = localToWorld(w, scoot ? 0 : -0.38, scoot ? -0.22 : -0.15);
         v.pos.set(x, 0, z); v.c.root.position.set(x, w.pos.y + (scoot ? 0.2 : 0.12), z); v.c.root.rotation.set(0, w.h, scoot ? (w.bank || 0) : 0); animChar(v.c, dt, 0, scoot ? 'scooter' : 'drive');
         const site = sites.find(o => !o.done && !o.tech && Math.hypot(w.pos.x - o.x, w.pos.z - o.z) < 4.5);
-        if (site && Math.abs(w.vF || 0) < 1.5) { site.tech = v; v.site = site; v.state = 'walkIn'; v.c.root.rotation.set(0, 0, 0); techLabel(v); toast('🔧 ' + T('houston.techOut'), 2.4); }
+        if (site && Math.abs(w.vF || 0) < 1.5) { site.tech = v; v.site = site;
+          if (!scoot && E.hasDoors(w)) { v.state = 'alight'; v.bd = {t:0, site}; techLabel(v); }
+          else { v.state = 'walkIn'; v.c.root.rotation.set(0, 0, 0); techLabel(v); toast('🔧 ' + T('houston.techOut'), 2.4); } }
       }
       if (v.state === 'follow' && !veh) { const site = sites.find(o => !o.done && !o.tech && Math.hypot(v.pos.x - o.x, v.pos.z - o.z) < 3.5); if (site) { site.tech = v; v.site = site; v.state = 'walkIn'; techLabel(v); } }
       if (v.state === 'walkIn') {   // to the spot in front of the post
@@ -791,7 +901,7 @@
           toast(fmt(T('houston.chDone'), {n:chargers, need:NCH}), 3); jingle(); updHUD(); try { burst(E.confetti, o.x, 1.5, o.z, 50, 4, [new THREE.Color(0x3aff9a), new THREE.Color(0xffffff), new THREE.Color(0x3ad1ff)]); } catch (e) {}
           if (houDone()) E.later(() => toast(T('houston.goalDone'), 3.5), 1600); }
       } else if (v.state === 'done') { v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, 0, v.workT < 9.5 ? 'cheer' : 'idle'); v.workT += dt; }
-      const show = v.state !== 'done' && v.state !== 'ride' && Math.hypot(v.pos.x - pl.pos.x, v.pos.z - pl.pos.z) < 60; v.tag.style.display = show ? '' : 'none'; if (show) E.place(v.tag, v.pos.x, 2.75, v.pos.z);
+      const show = v.state !== 'done' && v.state !== 'ride' && v.state !== 'board' && v.state !== 'alight' && Math.hypot(v.pos.x - pl.pos.x, v.pos.z - pl.pos.z) < 60; v.tag.style.display = show ? '' : 'none'; if (show) E.place(v.tag, v.pos.x, 2.75, v.pos.z);
     }
   }
   function updChargers(dt) {
@@ -877,7 +987,7 @@
     eCars.forEach(c => {
       driveAgent(c, dt, all);
       c.bub -= dt;
-      if (c.bub <= 0 && c.pos.distanceTo(E.player.pos) < 45) { c.bub = rand(5, 9); c.bubT = 3; c.el.innerHTML = '<div class="bubble bad">📢 ' + esc(pick(T('houston.carFake'))) + '</div>'; if (c.pos.distanceTo(E.player.pos) < 25) S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(330, 0.25, 'square', 0.03, 300); }
+      if (c.bub <= 0 && c.pos.distanceTo(E.player.pos) < 45) { c.bub = rand(5, 9); c.bubT = 3; c.el.innerHTML = '<div class="bubble bad">📢 ' + esc(pick(T('houston.carFake'))) + '</div>'; if (c.pos.distanceTo(E.player.pos) < 25) window.S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(330, 0.25, 'square', 0.03, 300); }
       if (c.bubT > 0) { c.bubT -= dt; E.place(c.el, c.pos.x, 3.4, c.pos.z); } else c.el.style.display = 'none';
     });
     E.place(homeEl, HOME.x, 8.5, HOME.z); homeEl.classList.toggle('pulse', houDone());

@@ -246,6 +246,18 @@ function vxWheelTex(style) { // atlas: left half = tyre (sidewall + tread lugs),
       g.fillStyle = style === 'alloy5' ? '#b81e1e' : '#555'; g.fillRect(cx + R * 0.38, cy - R * 0.28, R * 0.2, R * 0.56); } // brake disc + caliper
     const ring = (r0, r1, col, rough, met) => { g.fillStyle = T(col, rough, met); g.beginPath(); g.arc(cx, cy, r1, 0, 7); g.arc(cx, cy, r0, 0, 7, true); g.fill(); };
     ring(R * 0.86, R, metal, 0.25, 0.9); if (!mr) { ring(R * 0.97, R, '#f6f8fa', 0.2, 1); ring(R * 0.84, R * 0.87, '#6a6e72', 0.4, 0.8); }
+    if (style === 'aero') {   // EV aero wheel: a flat grey cover with ten curved turbine slots, a bright machined lip and a centre badge
+      ring(R * 0.25, R * 0.86, '#4a4e54', 0.3, 0.75);
+      if (!mr) { const gr = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R * 0.9); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 0.86, 0, 7); g.fill(); }
+      for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28; g.fillStyle = T('#121315', 0.7, 0.2); g.beginPath();
+        for (let u = 0; u <= 8; u++) { const r = R * (0.42 + 0.4 * u / 8), b = a + 0.5 * u / 8; g.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r); }
+        for (let u = 8; u >= 0; u--) { const r = R * (0.42 + 0.4 * u / 8), b = a + 0.5 * u / 8 + 0.16 + 0.06 * u / 8; g.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r); }
+        g.closePath(); g.fill();
+        if (!mr) { g.strokeStyle = 'rgba(230,234,238,.55)'; g.lineWidth = 1.2; g.beginPath(); for (let u = 0; u <= 8; u++) { const r = R * (0.42 + 0.4 * u / 8), b = a + 0.5 * u / 8 - 0.02; g.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r); } g.stroke(); } }
+      ring(R * 0.86, R, '#d6dade', 0.18, 1); if (!mr) { ring(R * 0.96, R, '#f6f8fa', 0.15, 1); ring(R * 0.84, R * 0.87, '#2a2c30', 0.5, 0.5); }
+      g.fillStyle = T('#2a2d31', 0.3, 0.8); g.beginPath(); g.arc(cx, cy, R * 0.25, 0, 7); g.fill();
+      if (!mr) { g.strokeStyle = '#9aa0a6'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R * 0.25, 0, 7); g.stroke(); g.fillStyle = '#d8dce0'; g.beginPath(); g.arc(cx, cy, R * 0.1, 0, 7); g.fill(); g.fillStyle = '#2a7ad8'; g.font = `bold ${R * 0.14 | 0}px Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('E', cx, cy + 1); }
+      return; }
     const spokes = style === 'alloy5' ? 5 : style === 'alloy6' || style === 'chrome' ? 6 : style === 'bus' ? 0 : 0;
     if (spokes) for (let k = 0; k < spokes; k++) { const a = k / spokes * 6.28 - Math.PI / 2, wd = style === 'chrome' ? 0.2 : 0.26; g.fillStyle = T(metal, 0.25, 0.9); g.beginPath();
       g.moveTo(cx + Math.cos(a - wd) * R * 0.3, cy + Math.sin(a - wd) * R * 0.3); g.lineTo(cx + Math.cos(a - wd * 0.42) * R * 0.88, cy + Math.sin(a - wd * 0.42) * R * 0.88); g.lineTo(cx + Math.cos(a + wd * 0.42) * R * 0.88, cy + Math.sin(a + wd * 0.42) * R * 0.88); g.lineTo(cx + Math.cos(a + wd) * R * 0.3, cy + Math.sin(a + wd) * R * 0.3); g.fill();
@@ -379,7 +391,7 @@ const VSPEC = {
     seams:{doors:[[1.1, 0.5, 1.35], [-0.36, 0.5, 1.35], [-1.16, 0.5, 1.35]], handles:[[0.55, 1.22], [-0.85, 1.22]], crease:[-2.85, 2.8, 1.12], rocker:0.62, fuel:[-2.4, 1.15], lines:[[-2.86, 1.37, -2.86, 0.62]]}},
 };
 // electric fastback (Tesla Model 3 / BYD Seal class): low smooth nose with no grille, long glass roof sweeping into a short tail, flush handles, no exhaust
-VSPEC.ev = {L:4.72, W:1.86, H:1.0, r:0.35, tw:0.235, wx:0.76, xf:1.45, xr:-1.42, wheel:'alloy6', model:'sedan', nose:[0.2, 0.12], crown:0.03, ev:true,
+VSPEC.ev = {L:4.72, W:1.86, H:1.0, r:0.35, tw:0.235, wx:0.76, xf:1.45, xr:-1.42, wheel:'aero', model:'sedan', nose:[0.2, 0.12], crown:0.03, ev:true,
   body:[[-2.3, 0.3], [-1.85, 0.3], [-1.85, 0.35], ['arc', -1.42, 0.35, 0.42], [-1.0, 0.26], [1.03, 0.26], [1.03, 0.35], ['arc', 1.45, 0.35, 0.42], [1.87, 0.3], [2.2, 0.3], [2.34, 0.37], [2.39, 0.48], [2.35, 0.58], [2.2, 0.68], [1.4, 0.8], [0.75, 0.89], [-1.4, 0.95], [-2.04, 0.95], [-2.28, 0.88], [-2.34, 0.7], [-2.35, 0.48], [-2.3, 0.33]],
   cab:[[0.86, 0.87], [-0.04, 1.4], [-0.86, 1.42], [-2.0, 0.96], [-2.0, 0.9]], Wc:1.64, belt:0.92, roof:1.42, tum:0.15, bp:-0.42, sill:0.97,
   seams:{doors:[[0.72, 0.3, 0.93], [-0.4, 0.3, 0.93], [-1.4, 0.42, 0.93]], handles:[[0.06, 0.84], [-0.95, 0.84]], crease:[-2.15, 2.2, 0.74], rocker:0.34, fuel:[-1.8, 0.8], lines:[[2.02, 0.74, 2.22, 0.6], [-1.98, 0.9, -2.12, 0.76]]}};
@@ -719,6 +731,23 @@ function vxShadowMat() { return vxM('cshadow', () => { const t = vxX('cshadowT',
     for (let i = 0; i < 16; i++) { const k = i / 15, ix = 4 + k * 26, iy = 3 + k * 16; g.fillStyle = 'rgba(0,0,0,.075)'; rr(ix, iy, w - 2 * ix, h - 2 * iy, 26 - k * 18); g.fill(); } });
   vxClamp(t); return new THREE.MeshBasicMaterial({map:t, color:0xffffff, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}); }); }
 const VNOSHADOW = new Set(['glass', 'glassF', 'glassL', 'plate', 'mirror', 'head', 'tail', 'amber', 'display', 'seat', 'grille', 'grilleB', 'grilleBus']);
+// the electric car's finish: pearl paint under a deep clear coat, dark reflective glass, gloss-black trim instead of chrome (own materials, other cars untouched)
+function evFinish(meshes) {
+  const own = (k, f) => { const m = meshes[k]; if (!m) return; m.material = m.material.clone(); f(m.material); m.material.needsUpdate = true; };
+  const sp = VSPEC.ev, sideAO = (t) => { if (!t || !t.image) return t; const c = document.createElement('canvas'); c.width = t.image.width; c.height = t.image.height; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0);
+      const w = c.width, h = c.height, X = x => (x / sp.L + 0.5) * w, Y = y => (1 - y / sp.H) * h;
+      let gr = g.createLinearGradient(0, Y(0.62), 0, Y(0.26)); gr.addColorStop(0, 'rgba(40,46,56,0)'); gr.addColorStop(1, 'rgba(40,46,56,.55)'); g.fillStyle = gr; g.fillRect(0, Y(0.62), w, Y(0.26) - Y(0.62));   // lower body falls into shade
+      gr = g.createLinearGradient(0, Y(0.95), 0, Y(0.7)); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,.0)'); gr.addColorStop(0.62, 'rgba(110,120,135,.35)'); gr.addColorStop(1, 'rgba(120,130,145,0)'); g.fillStyle = gr; g.fillRect(0, Y(0.95), w, Y(0.7) - Y(0.95));   // shoulder line catches a reflection
+      for (const ax of [sp.xf, sp.xr]) { const r = g.createRadialGradient(X(ax), Y(0.35), (sp.r + 0.02) / sp.L * w, X(ax), Y(0.35), (sp.r + 0.22) / sp.L * w); r.addColorStop(0, 'rgba(20,24,30,.6)'); r.addColorStop(1, 'rgba(20,24,30,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }   // arches
+      const n = new THREE.CanvasTexture(c); n.encoding = t.encoding; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.repeat.copy(t.repeat); n.offset.copy(t.offset); n.anisotropy = 8; return n; };
+  for (const k of ['sideL', 'sideR']) own(k, m => { m.map = sideAO(m.map); });
+  own('paint', m => { m.color.multiplyScalar(0.94); });
+  for (const k of ['paint', 'sideL', 'sideR']) own(k, m => { m.metalness = 0.2; m.roughness = 0.2; if (m.clearcoat !== undefined) { m.clearcoat = 1; m.clearcoatRoughness = 0.03; } m.envMapIntensity = 1.75; if (m.sheen !== undefined) m.reflectivity = 0.75; });
+  for (const k of ['glass', 'glassF']) own(k, m => { m.color = lin(0x0b151d); m.roughness = 0.02; m.metalness = 0.65; m.envMapIntensity = 2.4; m.opacity = 0.88; });
+  own('chrome', m => { m.color = lin(0x15171a); m.metalness = 0.75; m.roughness = 0.22; m.envMapIntensity = 1.6; });
+  own('trim', m => { m.roughness = Math.min(m.roughness, 0.3); m.envMapIntensity = 1.3; });
+  own('mirror', m => { m.envMapIntensity = 1.5; });
+}
 function makeVehicle(type, color = 0xb3001b, vo = {}) {
   const tpl = vxTemplate(type, vo);
   const C = {tpl, color, vo, region:vo.region || (typeof E !== 'undefined' && E.phase && E.phase.id) || '', plateV:Math.random() * 3 | 0, color2:vo.color2 !== undefined ? vo.color2 : type === 'taxiBA' ? 0xf2c400 : tpl.color2 !== undefined ? tpl.color2 : 0xf2c400};
@@ -757,6 +786,7 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   };
   if (tpl.lightbar) { meshes.lbR && (meshes.lbR.material = vxResolve('redOn', C)); meshes.lbB && (meshes.lbB.material = vxResolve('c:101a5a', C)); }
   if (!vo.lod) { const fine = [], cast = []; for (const k in meshes) { if (VFINE.has(k) || k.startsWith('sign:') || k.startsWith('c:')) fine.push(meshes[k]); if (meshes[k].castShadow) cast.push(meshes[k]); } wheels.forEach(w => cast.push(w)); VX.live.push({g, fine, cast, near:true, sh:true}); }
+  if (VSPEC[type] && VSPEC[type].ev && !vo.lod) evFinish(meshes);
   return {g, body, wheels, front, type, brake, indicate, tick, dims:tpl.dims, exhaust:tpl.exhaust, meshes, spec:VSPEC[type] || null};
 }
 function vxLOD(camPos, v3) { // distant vehicles: no small parts, no shadows (called a few times per second from the main loop)

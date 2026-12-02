@@ -851,7 +851,10 @@ I18N.en = {
   ]
  },
  "houston": {
-  "techJoin": "{who} is in! Give the technician a ride by car or scooter to a ⚡ bay",
+  "techJoin": "{who} is in! Drive the technician to a ⚡ bay, or ride your scooter and they'll follow on their own bike",
+  "techCheer": ["Let's go! I'll help you build the charging point, so more electric cars can hit the road in Houston!", "Count me in! More chargers means more people trading gasoline for electric.", "Let's do it! Every new charging point is less smoke in this city's air.", "Deal! I'll wire it up, you bring clean power closer to the people who need it."],
+  "techRide": "{who} hopped on their own {what} and will follow you to the bay",
+  "techVeh": {"bike": "bike", "scooter": "scooter"},
   "techOut": "The technician hopped out and started the install",
   "needTech": "To install it, bring a technician 🔧 (engineer or geek) who agrees to help",
   "techBusy": "You already have a technician with you: take them to a ⚡ bay first",

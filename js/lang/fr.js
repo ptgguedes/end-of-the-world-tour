@@ -851,7 +851,10 @@ I18N.fr = {
   ]
  },
  "houston": {
-  "techJoin": "{who} est partant ! Emmenez le technicien en voiture ou en trottinette jusqu'à une place ⚡",
+  "techJoin": "{who} est partant ! Conduisez le technicien jusqu'à une place ⚡, ou partez en trottinette : il vous suivra sur son propre vélo",
+  "techCheer": ["C'est parti ! Je t'aide à monter la borne, pour que plus de voitures électriques roulent à Houston !", "Compte sur moi ! Plus de bornes, c'est plus de monde qui passe de l'essence à l'électrique.", "Allons-y ! Chaque nouvelle borne, c'est moins de fumée dans l'air de cette ville.", "Marché conclu ! Je câble, et toi tu rapproches l'énergie propre de ceux qui en ont besoin."],
+  "techRide": "{who} a pris son propre {what} et vous suit jusqu'à la borne",
+  "techVeh": {"bike": "vélo", "scooter": "trottinette"},
   "techOut": "Le technicien est descendu et a commencé l'installation",
   "needTech": "Pour l'installer, amenez un technicien 🔧 (ingénieur ou geek) qui accepte d'aider",
   "techBusy": "Vous avez déjà un technicien avec vous : emmenez-le d'abord à une place ⚡",

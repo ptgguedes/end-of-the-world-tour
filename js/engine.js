@@ -667,36 +667,51 @@ E.toggleVehicle = () => {
   if (p.vehicle) {
     const v = p.vehicle; if (Math.abs(v.vF) > 3) { toast(T('ui.slowDown'), 1.2); return; }
     v.vel.set(0, 0, 0); v.vF = 0; if (v.tailLight && v.tl) { v.tl = false; v.tailLight(false); }
-    const [dx, dz] = localToWorld(v, v.doorX, 0);
+    const [dx, dz] = doorRig(v, 1) ? localToWorld(v, ...E.doorSpot(v, 1)) : localToWorld(v, v.doorX, 0);
     p.anim = {type:'exit', v, t:0, from:new THREE.Vector3(v.pos.x, v.pos.y, v.pos.z), to:new THREE.Vector3(dx, v.pos.y, dz)};
     p.c.root.visible = !doorRig(v); return;
   }
   let best = null, bd = 4.2;
   for (const v of E.vehicles) { if (v.noEnter) continue; const d = v.pos.distanceTo(p.pos); if (d < bd) { bd = d; best = v; } }
   if (best) {
-    const [dx, dz] = localToWorld(best, best.doorX, best.rider ? 0 : 0.6);
+    let [dx, dz] = localToWorld(best, best.doorX, best.rider ? 0 : 0.6), path = null;
+    if (doorRig(best, 1)) { path = E.doorPath(best, p.pos, 1); dx = path[path.length - 1].x; dz = path[path.length - 1].z; }   // always the driver's door, walking round the car if she is on the other side
     p.crouch = false; p.vel.set(0, 0, 0);
-    p.anim = {type:'enter', v:best, t:0, from:p.pos.clone(), door:new THREE.Vector3(dx, p.pos.y, dz)};
+    p.anim = {type:'enter', v:best, t:0, from:p.pos.clone(), door:new THREE.Vector3(dx, p.pos.y, dz), path};
   }
 };
 // the driver's door of cars and pickups: a hinged panel (painted lower half, glass and frame above, handle) that swings out, and the dark cabin seen through the opening
-function doorRig(v) {
-  if (v.rig !== undefined) return v.rig; const sp = v.spec;
-  if (!sp || v.rider || v.mode !== 'drive' || !sp.seams || !sp.seams.doors || sp.seams.doors.length < 2) return (v.rig = null);
+function doorRig(v, side = 1) {
+  const R = v.rigs || (v.rigs = {}); if (R[side] !== undefined) return R[side]; const sp = v.spec;
+  if (!sp || v.rider || v.mode !== 'drive' || !sp.seams || !sp.seams.doors || sp.seams.doors.length < 2) return (R[side] = null);
   const zf = sp.seams.doors[0][0] - 0.02, zr = sp.seams.doors[1][0] + 0.02, len = zf - zr, W = sp.W, Wc = sp.Wc || W * 0.92, y0 = sp.seams.doors[0][1], belt = sp.belt || sp.H * 0.85, roof = (sp.roof || sp.H + 0.5) - 0.06;
   const paint = v.meshes && v.meshes.paint ? v.meshes.paint.material : toon(0x888888), trim = toon(0x141516, {roughness:0.5}), chrome = toon(0xd8dcdf, {metalness:0.8, roughness:0.25});
   const glass = DOORGLASS || (DOORGLASS = stdMat({color:0x1c2a34, transparent:true, opacity:0.55, roughness:0.05, metalness:0.4}));
-  const hinge = new THREE.Group(); hinge.position.set(W / 2 + 0.01, 0, zf); v.body.add(hinge);
-  const B = (m, x, y, z, a, b, c) => { const q = new THREE.Mesh(CG.box, m); q.position.set(x, y, z); q.scale.set(a, b, c); q.castShadow = true; hinge.add(q); return q; };
+  const hinge = new THREE.Group(); hinge.position.set(side * (W / 2 + 0.01), 0, zf); v.body.add(hinge);
+  const B = (m, x, y, z, a, b, c) => { const q = new THREE.Mesh(CG.box, m); q.position.set(x * side, y, z); q.scale.set(a, b, c); q.castShadow = true; hinge.add(q); return q; };
   B(paint, 0, (y0 + belt) / 2, -len / 2, 0.07, belt - y0, len); B(toon(0x2a2b2e, {roughness:0.8}), -0.045, (y0 + belt) / 2 + 0.03, -len / 2, 0.02, belt - y0 - 0.12, len - 0.12);
   const ix = -(W - Wc) / 2; B(glass, ix, (belt + roof) / 2, -len * 0.47, 0.02, roof - belt - 0.06, len * 0.86); B(trim, ix, roof, -len * 0.47, 0.05, 0.05, len * 0.9); B(trim, ix, (belt + roof) / 2, -len * 0.92, 0.05, roof - belt, 0.05); B(trim, ix * 0.5, belt + 0.01, -len / 2, 0.06, 0.04, len);
   B(chrome, 0.045, belt - 0.12, -len * 0.82, 0.03, 0.04, 0.2); B(trim, 0.06, belt + 0.02, -0.12, 0.12, 0.1, 0.16); // handle, mirror base
   const cab = new THREE.Mesh(CG.box, CABIN || (CABIN = stdMat({map:canvasTex(128, 96, (g) => { g.fillStyle = '#16181a'; g.fillRect(0, 0, 128, 96); g.fillStyle = '#2c2e32'; g.fillRect(40, 30, 60, 60); g.fillStyle = '#34373c'; g.fillRect(44, 6, 50, 30); g.fillStyle = '#0c0d0e'; g.beginPath(); g.arc(24, 30, 16, 0, 7); g.fill(); g.fillStyle = '#222'; g.fillRect(0, 70, 128, 26); }), roughness:0.9})));
-  cab.position.set(W / 2 + 0.012, (y0 + roof) / 2, (zf + zr) / 2); cab.scale.set(0.02, roof - y0 - 0.04, len); v.body.add(cab);
-  hinge.visible = cab.visible = false; return (v.rig = {hinge, cab});
+  cab.position.set(side * (W / 2 + 0.012), (y0 + roof) / 2, (zf + zr) / 2); cab.scale.set(0.02, roof - y0 - 0.04, len); v.body.add(cab);
+  hinge.visible = cab.visible = false; return (R[side] = {hinge, cab, side});
 }
 let DOORGLASS = null, CABIN = null;
-function setDoor(v, k) { const r = doorRig(v); if (!r) return; v.doorK = k; const vis = k > 0.01; r.hinge.visible = r.cab.visible = vis; const e = k * k * (3 - 2 * k); r.hinge.rotation.y = -1.2 * e; }
+function setDoor(v, k, side = 1) { const r = doorRig(v, side); if (!r) return; if (side === 1) v.doorK = k; const vis = k > 0.01; r.hinge.visible = r.cab.visible = vis; const e = k * k * (3 - 2 * k); r.hinge.rotation.y = -1.2 * e * side; }
+E.carDoor = (v, side, k) => setDoor(v, k, side); E.hasDoors = (v) => !!doorRig(v, 1);
+// a walk to a car door that goes round the bonnet or the boot instead of through the car: waypoints (world) ending in front of the door on 'side' (+1 driver, -1 passenger)
+E.doorSpot = (v, side) => { const sp = v.spec || {}, W = sp.W || 1.9, dz = sp.seams && sp.seams.doors ? (sp.seams.doors[0][0] + sp.seams.doors[1][0]) / 2 - 0.12 : 0.6; return [side * (W / 2 + 0.42), dz]; };
+E.doorPath = (v, from, side) => {
+  const sp = v.spec || {}, W = sp.W || 1.9, L = sp.L || (v.wb || 2.7) + 1.6, c = Math.cos(v.h), s = Math.sin(v.h), dx = from.x - v.pos.x, dz = from.z - v.pos.z;
+  const lx = c * dx - s * dz, lz = s * dx + c * dz, m = W / 2 + 0.65, e = L / 2 + 0.75, door = E.doorSpot(v, side), pts = [];
+  if (lx * side < W / 2 + 0.15) { const ez = lz >= door[1] ? e : -e;
+    if (lx * side < -W / 2 && Math.abs(lz) < e) pts.push([-side * m, ez]);
+    pts.push([side * m, ez]); }
+  pts.push(door);
+  return pts.map(([x, z]) => { const [wx, wz] = localToWorld(v, x, z); return new THREE.Vector3(wx, from.y, wz); });
+};
+E.pathLen = (from, pts) => { let L = 0, a = from; for (const b of pts) { L += Math.hypot(b.x - a.x, b.z - a.z); a = b; } return L; };
+E.pathAt = (from, pts, d) => { let a = from; for (const b of pts) { const l = Math.hypot(b.x - a.x, b.z - a.z); if (d <= l || b === pts[pts.length - 1]) { const k = l > 1e-4 ? Math.min(1, d / l) : 1; return {x:a.x + (b.x - a.x) * k, z:a.z + (b.z - a.z) * k, h:Math.atan2(b.x - a.x, b.z - a.z)}; } d -= l; a = b; } return {x:a.x, z:a.z, h:0}; };
 function updMountAnim(dt) {
   const p = E.player, a = p.anim, v = a.v, c = p.c; a.t += dt;
   const rig = doorRig(v), OPEN = 0.38, IN = 0.55, CLOSE = 0.34;
@@ -715,8 +730,10 @@ function updMountAnim(dt) {
     placeCamera(dt); return;
   }
   if (a.type === 'enter') {
-    const walkT = Math.min(0.7, a.from.distanceTo(a.door) / 3.2), t = a.t - walkT;
-    if (a.t < walkT) { const k = a.t / walkT; p.pos.lerpVectors(a.from, a.door, k); p.h = turnTo(p.h, Math.atan2(a.door.x - a.from.x, a.door.z - a.from.z), dt * 12); animChar(c, dt, 3.2, 'walk'); }
+    if (a.path && a.len === undefined) { a.len = E.pathLen(a.from, a.path); a.spd = a.len > 5 ? 4.8 : 3.2; }
+    const walkT = a.path ? a.len / a.spd : Math.min(0.7, a.from.distanceTo(a.door) / 3.2), t = a.t - walkT;
+    if (a.t < walkT && a.path) { const q = E.pathAt(a.from, a.path, a.t * a.spd); p.pos.x = q.x; p.pos.z = q.z; p.h = turnTo(p.h, q.h, dt * 10); animChar(c, dt, a.spd, a.spd > 4 ? 'run' : 'walk'); }
+    else if (a.t < walkT) { const k = a.t / walkT; p.pos.lerpVectors(a.from, a.door, k); p.h = turnTo(p.h, Math.atan2(a.door.x - a.from.x, a.door.z - a.from.z), dt * 12); animChar(c, dt, 3.2, 'walk'); }
     else if (rig) { // open the door, climb in, pull the door shut
       if (t < OPEN) { setDoor(v, t / OPEN); p.h = turnTo(p.h, v.h - Math.PI / 2, dt * 12); animChar(c, dt, 0, 'talk'); if (!a.click) { a.click = 1; sfx(420, 0.06, 'square', 0.03, 300); } }
       else if (t < OPEN + IN) { const k = (t - OPEN) / IN; setDoor(v, 1); p.pos.lerpVectors(a.door, v.pos, k * 0.55); p.h = turnTo(p.h, v.h, dt * 9); animChar(c, dt, 0, k < 0.5 ? 'enter' : 'drive'); if (k > 0.75) p.c.root.visible = false; }

@@ -851,7 +851,10 @@ I18N.pt = {
   ]
  },
  "houston": {
-  "techJoin": "{who} topou ajudar! Leve o técnico de carro ou patinete até uma vaga ⚡",
+  "techJoin": "{who} topou ajudar! Leve o técnico de carro, ou vá de patinete que ele te segue na própria bike, até uma vaga ⚡",
+  "techCheer": ["Vamos lá! Te ajudo a montar o ponto de recarga, para que mais carros elétricos possam rodar por Houston!", "Conta comigo! Com mais eletropostos, mais gente vai trocar a gasolina pelo elétrico.", "Bora! Cada ponto de recarga a mais é menos fumaça no ar desta cidade.", "Fechado! Eu instalo, você leva a energia limpa pra perto de quem precisa."],
+  "techRide": "{who} subiu na própria {what} e vai te seguir até o posto",
+  "techVeh": {"bike": "bicicleta", "scooter": "patinete"},
   "techOut": "O técnico desceu e começou a instalação",
   "needTech": "Para instalar, traga um técnico 🔧 (engenheiro ou geek) que aceite ajudar",
   "techBusy": "Você já está com um técnico: leve-o primeiro até uma vaga ⚡",
