@@ -757,21 +757,29 @@ VXG.load = (done) => {
   setTimeout(() => { left = 0; fin(); }, 25000);   // never hold the game up: types still missing keep their procedural model
   for (const k of VXG.files) { try { loadGlb('models/veh/' + k + '.glb', gl => { try { VXG.prep(k, gl); } catch (e) { console.warn('veh glb', k, e); } fin(); }); } catch (e) { fin(); } }
 };
-VXG.prep = (k, gl) => {
-  let body = null; const wheels = []; gl.scene.updateMatrixWorld(true);
-  gl.scene.traverse(o => { if (!o.isMesh) return; if (/^body/.test(o.name) || /^body/.test(o.parent.name)) body = o; else { const p = new THREE.Vector3(); o.getWorldPosition(p); wheels.push({x:p.x, y:p.y, z:p.z, r:p.y, geo:o.geometry}); } });
-  if (!body) return; const m0 = body.material, map = m0.map, mask = m0.aoMap;
-  if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
-  const wm = stdMat({map, roughness:0.55, metalness:0.25}); wm.envMap = vxEnv(); wm.envMapIntensity = 0.8;
-  VXG.T[k] = {geo:body.geometry, map, mask, wheels, wmat:wm};
+VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on its axle); texture = cleaned albedo, emissive slot = masks (R paint, G glass, B lamps); AO per vertex from VXG_AO
+  let body = null; const wheels = []; gl.scene.updateMatrixWorld(true); const AO = (window.VXG_AO || {})[k] || {};
+  const addAO = (geo, key) => { const b64 = AO[key]; if (!b64) return; const bin = atob(b64), n = geo.attributes.position.count; if (bin.length !== n) return; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = bin.charCodeAt(i) / 255; a[i * 3] = a[i * 3 + 1] = a[i * 3 + 2] = v; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
+  gl.scene.traverse(o => { if (!o.isMesh) return; const nm = /^(body|wheel\d+)/.exec(o.name) ? o.name : o.parent.name; const key = (/^(body|wheel\d+)/.exec(nm) || [])[1]; if (!key) return; addAO(o.geometry, key);
+    if (key === 'body') body = o; else { const p = new THREE.Vector3(); o.getWorldPosition(p); wheels.push({x:p.x, y:p.y, z:p.z, r:p.y, geo:o.geometry}); } });
+  if (!body) return; const map = body.material.map, mask = body.material.emissiveMap;
+  if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 8; } if (mask) { mask.encoding = THREE.LinearEncoding; }
+  VXG.T[k] = {geo:body.geometry, map, mask, wheels};
 };
-VXG.mat = (T, k, color) => {   // body material per model and paint colour; baked instances use the white one and carry their colour per instance
+VXG.mat = (T, k, color) => {   // one physical material per model and paint colour: clear-coated paint where the mask says paint, glossy glass, lamps that glow a little
   const key = k + '|' + color; if (VXG.mats[key]) return VXG.mats[key];
-  const m = stdMat({map:T.map, roughness:0.38, metalness:0.15}); m.envMap = vxEnv(); m.envMapIntensity = 1.0; const paint = {value:lin(color)}, pm = {value:T.mask};
-  m.onBeforeCompile = sh => { sh.uniforms.uPaint = paint; sh.uniforms.uPaintMask = pm;
-    sh.fragmentShader = 'uniform vec3 uPaint;\nuniform sampler2D uPaintMask;\n' + sh.fragmentShader.replace('#include <color_fragment>',
-      '#ifdef USE_INSTANCING_COLOR\n vec3 pc = vColor;\n#else\n vec3 pc = uPaint;\n#endif\n float pmk = texture2D(uPaintMask, vUv).r; diffuseColor.rgb *= mix(vec3(1.0), pc, pmk);'); };
-  m.customProgramCacheKey = () => 'vxg-paint'; return (VXG.mats[key] = m);
+  const m = new THREE.MeshPhysicalMaterial({map:T.map, vertexColors:true, metalness:0.0, roughness:0.62, clearcoat:1, clearcoatRoughness:0.05, reflectivity:0.55});
+  const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = 1.25; }
+  const U = {uPaint:{value:lin(color)}, uMask:{value:T.mask}};
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.fragmentShader = 'uniform vec3 uPaint;\nuniform sampler2D uMask;\nvec3 vxMk;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', 'vxMk = texture2D(uMask, vUv).rgb;\n diffuseColor.rgb *= mix(vec3(1.0), uPaint, vxMk.r);\n#include <color_fragment>')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(mix(roughnessFactor, 0.3, vxMk.r), 0.12, vxMk.g);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, 0.22, vxMk.r);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vxMk.b * 0.9;')
+      .replace('material.clearcoat = clearcoat;', 'material.clearcoat = clearcoat * vxMk.r;')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= mix(1.0, 0.4, vxMk.g);\n#include <aomap_fragment>'); };
+  m.customProgramCacheKey = () => 'vxg3'; return (VXG.mats[key] = m);
 };
 function makeVehicle(type, color = 0xb3001b, vo = {}) {
   const tpl = vxTemplate(type, vo);
@@ -814,9 +822,8 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   if (TG) {   // Tripo model: drop the procedural body and wheels (the pedal crank stays for the rider's feet), keep the API
     for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
     wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
-    const bm = new THREE.Mesh(TG.geo, VXG.mat(TG, VXG.map[type], color)); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint';   // own colour in the material (live and baked alike: bakes batch per colour)
-    body.add(bm); meshes.paint = bm;
-    for (const w of TG.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, TG.wmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
+    const bm = new THREE.Mesh(TG.geo, VXG.mat(TG, VXG.map[type], color)); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
+    for (const w of TG.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, VXG.mat(TG, VXG.map[type], color)); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
     if (VXG.map[type] === 'bus') {   // the model's windows are open: glaze them (sides, windscreen, rear window)
       const gm = vxResolve('glass', C), pane = (w, h, x, y, z, ry) => { const q = new THREE.Mesh(VXG.pane || (VXG.pane = new THREE.PlaneGeometry(1, 1)), gm); q.scale.set(w, h, 1); q.position.set(x, y, z); q.rotation.y = ry; body.add(q); };
       pane(10.9, 1.14, 1.535, 2.01, 0, Math.PI / 2); pane(10.9, 1.14, -1.535, 2.01, 0, -Math.PI / 2); pane(2.9, 1.75, 0, 1.95, 5.62, 0); pane(2.7, 1.0, 0, 2.1, -5.74, Math.PI); }
