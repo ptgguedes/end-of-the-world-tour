@@ -151,7 +151,21 @@
     for (const sx of [-1, 1]) ob(sx * (W / 2 + 0.02), Dp / 2 + V / 2, 0.14, V, H0 + 1.05);
     if (!o.open) ob(-gap / 2, Dp / 2 + V + 0.02, fl, 0.14, H0 + 1.05);
     if (!o.noStairs) { const sxl = W / 2 - 0.75; for (let k = 0; k < 4; k++) { const top = H0 + 0.08 - 0.356 * (k + 1), lz = Dp / 2 + V + 0.35 + k * 0.42; const st = mesh(CG.box, deck, sb, 0, 0, 0); const [wx, wz] = l2w(x, z, ry, sxl, lz); st.position.set(wx, top - 0.04, wz); st.rotation.y = ry; st.scale.set(1.3, 0.08, 0.44); PGA.add(st); ob(sxl, lz, 1.3, 0.42, top); }
-      for (const k of [-0.62, 0.62]) { const [wx, wz] = l2w(x, z, ry, sxl + k, Dp / 2 + V + 0.95); const sr = mesh(CG.box, wood, PGA, wx, 0.86, wz); sr.rotation.order = 'YXZ'; sr.rotation.y = ry; sr.rotation.x = 0.7; sr.scale.set(0.07, 0.16, 2.3); } }
+      // stringers under both ends of the treads, and a handrail on each side: newel posts top and bottom, a middle post, sloped top rail and mid rail
+      const sg = new THREE.Group(); sg.position.set(x, 0, z); sg.rotation.y = ry; PGA.add(sg);
+      const z0 = Dp / 2 + V + 0.35, y0 = H0 + 0.08 - 0.356, sl = 0.356 / 0.42, rail = mm('rail', () => surf('bark', 2, 1, {color:0x9a7448, roughness:0.8}));
+      const beam = (m, xx, za, ya, zb, yb, w, h) => { const L = Math.hypot(zb - za, yb - ya), b = mesh(CG.box, m, sg, xx, (ya + yb) / 2, (za + zb) / 2); b.rotation.x = Math.atan2(ya - yb, zb - za); b.scale.set(w, h, L); b.castShadow = true; return b; };
+      const zS0 = Dp / 2 + V + 0.1, yS0 = y0 - 0.13 + (z0 - zS0) * sl, zS1 = z0 + (y0 - 0.13) / sl;
+      for (const k of [-0.6, 0.6]) beam(wood, sxl + k, zS0, yS0, zS1, 0, 0.06, 0.2);
+      const zb = z0 + 3 * 0.42, yb = y0 - 3 * 0.356, zt = Dp / 2 + V + 0.04, hr = 0.92, ytt = H0 + 0.08 + hr;
+      for (const k of [-0.68, 0.68]) { const xx = sxl + k;
+        const pb = mesh(CG.box, rail, sg, xx, (yb + hr + 0.04) / 2, zb); pb.scale.set(0.09, yb + hr + 0.04, 0.09); pb.castShadow = true;   // bottom newel post, from the ground
+        const pt = mesh(CG.box, rail, sg, xx, H0 + 0.08 + hr / 2, zt); pt.scale.set(0.08, hr, 0.08);                                  // top post on the veranda edge
+        const zm = (zb + zt) / 2, ym = y0 - ((zm - z0) * sl); const pm = mesh(CG.box, rail, sg, xx, (ym + hr) / 2, zm); pm.scale.set(0.06, ym + hr, 0.06);   // middle post down to the stringer line
+        beam(rail, xx, zt, ytt, zb, yb + hr, 0.07, 0.06);              // top rail
+        beam(rail, xx, zt, H0 + 0.08 + hr * 0.5, zb, yb + hr * 0.5, 0.045, 0.045);   // mid rail
+        const cap = mesh(CG.box, rail, sg, xx, yb + hr + 0.06, zb); cap.scale.set(0.12, 0.04, 0.12); }
+      for (const k of [-0.68, 0.68]) ob(sxl + k, (zt + zb) / 2, 0.1, zb - zt + 0.1, 99); }
     return {x, z, ry, W, Dp, V, H0};
   }
   let PGA; // props group (baked)
