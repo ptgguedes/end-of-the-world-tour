@@ -749,12 +749,12 @@ function evFinish(meshes) {
   own('mirror', m => { m.envMapIntensity = 1.5; });
 }
 // ---- Tripo3D vehicle models: one textured body + separate wheels per type, painted through a mask (white paint in the texture -> any colour)
-// the commonest types come pre-coloured from Tripo (their own paint, no recolouring): VXG.V lists the variants of each type; the others keep one model painted through a mask
+// the commonest types are Tripo models generated in their own colours, retextured texel by texel (clean paint, glass, satin trim, lamps, tyres, rims) and painted through a mask;
+// VXG.V lists each type's variants with the paint they were made in. Police, truck, tuk-tuk, bike and scooter keep a single masked model.
 const VXG = {files:['police', 'truck', 'tuktuk', 'bike', 'scooter', 'sedan_silver', 'sedan_blue', 'sedan_red', 'suv_white', 'suv_black', 'pickup_grey', 'pickup_red', 'taxi_yellow', 'taxi_blackyellow', 'bus_blue'], T:{}, ready:false, wait:[], mats:{},
   map:{sedan:'sedan', suv:'suv', pickup:'pickup', bus:'bus', colectivo:'bus', truck:'truck', auto:'tuktuk', taxiBA:'taxi', taxiRio:'taxi', police:'police', bike:'bike', scooter:'scooter'},
-  // n: lightness of a neutral paint; c: hue/saturation/value of a coloured paint; sh: the model has a paint mask, so its colour can be turned to another hue
-  V:{sedan:[{k:'sedan_silver', n:0.62}, {k:'sedan_blue', c:[0.64, 0.4, 0.25]}, {k:'sedan_red', c:[0.995, 0.51, 0.78], sh:1}], suv:[{k:'suv_white', n:0.92}, {k:'suv_black', n:0.12}],
-    pickup:[{k:'pickup_grey', n:0.4}, {k:'pickup_red', c:[0.99, 0.54, 0.75], sh:1}], bus:[{k:'bus_blue', c:[0.62, 0.53, 0.49], sh:1}]}};
+  V:{sedan:[{k:'sedan_silver', p:0xa9adb2}, {k:'sedan_blue', p:0x1c2b4d}, {k:'sedan_red', p:0xb3121c}], suv:[{k:'suv_white', p:0xeceeee}, {k:'suv_black', p:0x141618}],
+    pickup:[{k:'pickup_grey', p:0x4d5257}, {k:'pickup_red', p:0xb5161e}], bus:[{k:'bus_blue', p:0x1d3f8f}]}};
 VXG.load = (done) => {
   if (VXG.ready) return done(); VXG.wait.push(done); if (VXG.wait.length > 1) return;
   let left = VXG.files.length; const fin = () => { if (VXG.ready || --left > 0) return; VXG.ready = true; const w = VXG.wait; VXG.wait = []; w.forEach(f => f()); };
@@ -770,46 +770,27 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
   if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 8; } for (const t of [mask, mask2]) if (t) { t.encoding = THREE.LinearEncoding; t.anisotropy = 4; }
   VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels};
 };
-VXG.hsv = (color) => { const c = new THREE.Color(color), mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), d = mx - mn; let h = 0;
-  if (d > 1e-5) h = (mx === c.r ? ((c.g - c.b) / d + 6) % 6 : mx === c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4) / 6; return [h, mx > 0 ? d / mx : 0, mx]; };
-VXG.pick = (type, color) => {   // which pre-coloured variant (and hue shift, if any) shows the requested colour; generic traffic also gets a random variant now and then
-  if (type === 'taxiRio') return {k:'taxi_yellow', sh:[0, 1.75, 1.04]}; if (type === 'taxiBA') return {k:'taxi_blackyellow', sh:[0, 1.6, 1.0]};   // the bakes came out pale: richer taxi yellow
+VXG.pick = (type, color) => {   // which variant carries the requested colour: the one made in the nearest paint (its shape), painted in the colour asked for; generic traffic also shows the variants' own paints now and then
+  if (type === 'taxiRio') return {k:'taxi_yellow', col:0xf2c200}; if (type === 'taxiBA') return {k:'taxi_blackyellow', col:0x131416};
   const L = (VXG.V[VXG.map[type]] || []).filter(v => VXG.T[v.k]); if (!L.length) return null;
-  if (['sedan', 'suv', 'pickup'].includes(type) && !window.VXG_FIXED && Math.random() < 0.35) return {k:L[Math.random() * L.length | 0].k};
-  const [h, s, v] = VXG.hsv(color), hd = (a, b) => Math.abs(((a - b + 1.5) % 1) - 0.5), neutral = s < 0.22 || v < 0.16;
-  const N = L.filter(x => x.n !== undefined), Cc = L.filter(x => x.c), Sh = L.filter(x => x.sh);
-  const near = (arr, f) => arr.reduce((a, b) => f(b) < f(a) ? b : a);
-  const shift = (x) => ({k:x.k, sh:[((h - x.c[0]) % 1 + 1) % 1, THREE.MathUtils.clamp(s / x.c[1], 0, 1.8), THREE.MathUtils.clamp(v / x.c[2], 0.3, 2.2)]});
-  if (neutral) { if (N.length) return {k:near(N, x => Math.abs(x.n - (s < 0.22 ? v : 0.1))).k}; return Sh.length ? shift(Sh[0]) : {k:L[0].k}; }
-  if (Cc.length) { const b = near(Cc, x => hd(x.c[0], h) + Math.abs(x.c[2] - v) * 0.15); if (hd(b.c[0], h) < 0.045 && Math.abs(b.c[2] - v) < 0.3) return {k:b.k}; }
-  if (Sh.length) return shift(near(Sh, x => hd(x.c[0], h)));
-  return {k:near(N.length ? N : L, x => Math.abs((x.n || 0.5) - v)).k};
-};
-VXG.matN = (T, k, sh, wheel) => {   // the model's own texture: clear-coated body (optionally hue-shifted where the paint mask says so), satin rubber and alloy on the wheels; AO in the vertex colours
-  const key = ['N', k, wheel ? 'w' : 'b', sh ? sh.map(x => x.toFixed(3)).join(',') : ''].join('|'); if (VXG.mats[key]) return VXG.mats[key];
-  const m = new THREE.MeshPhysicalMaterial(wheel ? {map:T.map, vertexColors:true, metalness:0.15, roughness:0.55, reflectivity:0.4} : {map:T.map, vertexColors:true, metalness:0.06, roughness:0.4, clearcoat:0.85, clearcoatRoughness:0.05, reflectivity:0.55});
-  const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = wheel ? 0.8 : 1.15; }
-  if (sh && T.mask && !wheel) {
-    const U = {uPM:{value:T.mask}, uSh:{value:new THREE.Vector3(sh[0], sh[1], sh[2])}};
-    m.onBeforeCompile = c => { Object.assign(c.uniforms, U);
-      c.fragmentShader = 'uniform sampler2D uPM;\nuniform vec3 uSh;\nvec3 vxToHsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x); }\nvec3 vxToRgb(vec3 c) { vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0); return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y); }\n' + c.fragmentShader
-        .replace('#include <map_fragment>', 'vec4 texelColor = texture2D(map, vUv); float vxm = texture2D(uPM, vUv).r;\n if (vxm > 0.004) { vec3 q = vxToHsv(texelColor.rgb); q.x = fract(q.x + uSh.x); q.y = clamp(q.y * uSh.y, 0.0, 1.0); q.z = clamp(q.z * uSh.z, 0.0, 1.0); texelColor.rgb = mix(texelColor.rgb, vxToRgb(q), vxm); }\n texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;'); };
-    m.customProgramCacheKey = () => 'vxnS'; }
-  return (VXG.mats[key] = m);
+  if (['sedan', 'suv', 'pickup'].includes(type) && !window.VXG_FIXED && Math.random() < 0.35) { const v = L[Math.random() * L.length | 0]; return {k:v.k, col:v.p}; }
+  const c = new THREE.Color(color), d = v => { const q = new THREE.Color(v.p); return (q.r - c.r) ** 2 * 0.3 + (q.g - c.g) ** 2 * 0.55 + (q.b - c.b) ** 2 * 0.15; };
+  return {k:L.reduce((a, b) => d(b) < d(a) ? b : a).k, col:color};
 };
 // automotive finishes: the caller's colour becomes a real paint (metallic, solid or pearl) with its own gloss; generic cars get extra variety and some two-tone roofs
 VXG.PAL = [[0xf2f1ec, 'pearl'], [0xe4e6e8, 'solid'], [0xb8bcc1, 'metal'], [0x8e959d, 'metal'], [0x50555c, 'metal'], [0x2e3237, 'metal'], [0x121416, 'gloss'],
   [0x173462, 'metal'], [0x2b5a8c, 'metal'], [0x0f1d38, 'metal'], [0x9e1220, 'metal'], [0xc41f2a, 'solid'], [0x5a1420, 'metal'], [0x1d3a2b, 'metal'], [0x3f6b52, 'metal'],
   [0x6e6a4e, 'metal'], [0xc9b28e, 'metal'], [0x7a5a3e, 'metal'], [0xd8661c, 'solid'], [0xe9b30f, 'solid'], [0x3a2f5a, 'metal']];
-VXG.finish = (color, type, C) => {
+VXG.finish = (color, type, C, fixed) => {
   const c = new THREE.Color(color), hsl = {}; c.getHSL(hsl); let kind;
   if (hsl.s < 0.14) kind = hsl.l > 0.86 ? 'pearl' : hsl.l > 0.16 ? 'metal' : 'gloss';
   else if (hsl.h > 0.07 && hsl.h < 0.18) kind = 'solid';
   else { kind = 'metal'; hsl.s = Math.min(hsl.s, 0.82); hsl.l = THREE.MathUtils.clamp(hsl.l, 0.14, 0.52); c.setHSL(hsl.h, hsl.s, hsl.l); }
-  const generic = ['sedan', 'suv', 'pickup', 'truck'].includes(type) && !window.VXG_FIXED, R = Math.random();
+  const generic = ['sedan', 'suv', 'pickup', 'truck'].includes(type) && !window.VXG_FIXED && !fixed, R = Math.random();
   if (generic && R < 0.4) { const p = VXG.PAL[Math.random() * VXG.PAL.length | 0]; c.set(p[0]); kind = p[1]; }   // more variety than the map's short list
   let roof = null;
   if (type === 'taxiBA') roof = C.color2;
+  else if (type === 'bus' || type === 'colectivo') { const h = {}; c.getHSL(h); roof = (h.s > 0.5 && h.h > 0.1 && h.h < 0.18) || h.l > 0.85 ? c.getHex() : 0xf0f0ec; }   // white belt and roof; a school bus is yellow all over
   else if ((type === 'suv' && Math.random() < 0.35) || (type === 'sedan' && Math.random() < 0.12)) roof = 0x15171a;
   const F = {pearl:[0.12, 0.2], solid:[0.03, 0.24], metal:[0.55, 0.3], gloss:[0.25, 0.16]}[kind];
   return {col:c.getHex(), roof:roof === null ? c.getHex() : roof, metal:F[0], rough:F[1], kind};
@@ -867,12 +848,12 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   };
   if (tpl.lightbar) { meshes.lbR && (meshes.lbR.material = vxResolve('redOn', C)); meshes.lbB && (meshes.lbB.material = vxResolve('c:101a5a', C)); }
   const VP = !vo.proc && VXG.pick(type, color), TN = VP && VXG.T[VP.k];
-  if (TN) {   // pre-coloured Tripo model with its own paint
+  if (TN) {   // retextured Tripo variant
     for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
     wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
-    const bm = new THREE.Mesh(TN.geo, VXG.matN(TN, VP.k, VP.sh, false)); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
-    const wmat = VXG.matN(TN, VP.k, null, true);
-    for (const w of TN.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, wmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
+    const vmat = VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true));
+    const bm = new THREE.Mesh(TN.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
+    for (const w of TN.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
     g.userData.tripo = true; g.userData.variant = VP.k;
   }
   const TG = !TN && !vo.proc && VXG.T[VXG.map[type]];
