@@ -768,7 +768,9 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
     if (key === 'body') body = o; else { const p = new THREE.Vector3(); o.getWorldPosition(p); wheels.push({x:p.x, y:p.y, z:p.z, r:p.y, geo:o.geometry}); } });
   if (!body) return; const map = body.material.map, mask = body.material.emissiveMap, mask2 = body.material.metalnessMap || body.material.roughnessMap;
   if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 8; } for (const t of [mask, mask2]) if (t) { t.encoding = THREE.LinearEncoding; t.anisotropy = 4; }
-  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels};
+  // a model without masks is a Tripo model exactly as generated: its own material, only given the scene's reflections
+  let mat0 = null; if (!mask) { mat0 = body.material.clone(); const env = vxEnv(); if (env) { mat0.envMap = env; mat0.envMapIntensity = 1.0; } mat0.needsUpdate = true; }
+  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, mat0};
 };
 VXG.pick = (type, color) => {   // which variant carries the requested colour: the one made in the nearest paint (its shape), painted in the colour asked for; generic traffic also shows the variants' own paints now and then
   if (type === 'taxiRio') return {k:'taxi_yellow', col:0xf2c200}; if (type === 'taxiBA') return {k:'taxi_blackyellow', col:0x131416};
@@ -851,7 +853,7 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   if (TN) {   // retextured Tripo variant
     for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
     wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
-    const vmat = VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true), true);
+    const vmat = TN.mat0 || VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true), true);
     const bm = new THREE.Mesh(TN.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
     for (const w of TN.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
     g.userData.tripo = true; g.userData.variant = VP.k;
