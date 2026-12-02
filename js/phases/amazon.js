@@ -74,31 +74,72 @@
     for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(120,150,70,.5)'; g.fillRect(rand(0, w), pick([rand(0, 26), rand(230, 256), rand(118, 138)]), rand(2, 5), rand(2, 5)); } });
   const rippleT = () => atex('ripple', 256, 256, (g, w, h) => { g.fillStyle = '#6a7850'; g.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { g.strokeStyle = `rgba(${Math.random() < 0.5 ? '210,220,190' : '40,52,34'},${rand(0.06, 0.2)})`; g.lineWidth = rand(1, 2.5); const x = rand(0, w), y = rand(0, h), l = rand(14, 50); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + rand(-3, 3), x + l, y); g.stroke(); } });
   const ashT = () => atex('ash', 256, 256, (g, w, h) => { g.fillStyle = '#5a5046'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.25, 2); for (let i = 0; i < 60; i++) { g.fillStyle = pick(['rgba(20,16,12,.5)', 'rgba(170,165,155,.3)', 'rgba(120,90,50,.3)']); g.beginPath(); g.ellipse(rand(0, w), rand(0, h), rand(6, 30), rand(4, 16), rand(0, 3), 0, 7); g.fill(); } });
+  // ---- refined surfaces (colour + relief): painted plank walls, palm thatch, decks, beach sand, short grass, burnt ground
+  const XT = {}, xt = (k, w, h, draw, nk = 2) => XT[k] || (XT[k] = (() => { const c = BAPORT.cv(w, h, draw); return {map:BAPORT.tx(c), normal:BAPORT.nrm(c, nk)}; })());
+  const xmat = (t, rx, ry, o = {}) => { const m = stdMat(Object.assign({map:t.map.clone(), normalMap:t.normal.clone(), roughness:0.85}, o)); for (const k of ['map', 'normalMap']) { m[k].repeat.set(rx, ry); m[k].wrapS = m[k].wrapT = THREE.RepeatWrapping; m[k].needsUpdate = true; } return m; };
+  const R = (a, b) => a + Math.random() * (b - a);
+  const plank2 = () => xt('plank2', 256, 256, (g, w, h) => { g.fillStyle = '#f2f2f0'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 32) { g.fillStyle = `hsl(0,0%,${R(86, 98)}%)`; g.fillRect(x + 1, 0, 30, h); for (let k = 0; k < 18; k++) { g.fillStyle = `rgba(90,70,50,${R(0.04, 0.12).toFixed(2)})`; g.fillRect(x + R(2, 29), R(0, h), 1, R(30, 140)); }
+      if (Math.random() < 0.6) { g.fillStyle = 'rgba(120,96,70,.55)'; g.beginPath(); g.ellipse(x + R(6, 26), R(10, h - 10), R(3, 9), R(10, 40), 0, 0, 7); g.fill(); }   // paint peeled off down to the grey wood
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, 0, 1.5, h); g.fillStyle = '#ffffff'; g.fillRect(x - 4, 0, 8, h); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x + 4, 0, 1.5, h); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 4, 0, 1, h);   // a batten over each seam
+      for (const y of [18, 128, 238]) { g.fillStyle = 'rgba(40,30,20,.7)'; g.fillRect(x - 1, y, 2, 2); } }
+    const gr = g.createLinearGradient(0, h * 0.62, 0, h); gr.addColorStop(0, 'rgba(70,60,40,0)'); gr.addColorStop(1, 'rgba(70,72,40,.42)'); g.fillStyle = gr; g.fillRect(0, h * 0.62, w, h * 0.38);   // damp and mildew at the foot of the wall
+    BAPORT.streaks(g, 0, 0, w, h, 26, 'rgba(70,55,35,.18)'); }, 2.4);
+  const thatch2 = () => xt('thatch2', 512, 512, (g, w, h) => { g.fillStyle = '#8a6c38'; g.fillRect(0, 0, w, h);
+    for (let y = -20; y < h + 20; y += 32) { for (let i = 0; i < 520; i++) { const x = Math.random() * w, l = R(30, 46); g.strokeStyle = `hsl(${R(32, 44)},${R(28, 48)}%,${R(30, 66)}%)`; g.lineWidth = R(0.8, 2); g.beginPath(); g.moveTo(x, y + R(-4, 4)); g.quadraticCurveTo(x + R(-3, 3), y + l * 0.5, x + R(-4, 4), y + l); g.stroke(); }
+      const sh = g.createLinearGradient(0, y + 24, 0, y + 34); sh.addColorStop(0, 'rgba(30,18,6,0)'); sh.addColorStop(1, 'rgba(30,18,6,.55)'); g.fillStyle = sh; g.fillRect(0, y + 24, w, 10); g.fillStyle = 'rgba(255,240,190,.12)'; g.fillRect(0, y + 1, w, 3); }
+    BAPORT.speck(g, 0, 0, w, h, 400, ['rgba(30,20,8,.25)', 'rgba(60,70,30,.18)'], [2, 5]); }, 3.2);
+  const deck2 = () => xt('deck2', 256, 256, (g, w, h) => { for (let y = 0; y < h; y += 21) { g.fillStyle = `hsl(${R(24, 32)},${R(24, 36)}%,${R(30, 44)}%)`; g.fillRect(0, y, w, 20); for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,230,190'},.12)`; g.fillRect(R(0, w), y + R(1, 18), R(20, 90), 1); }
+      g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, y + 20, w, 1.5); for (const x of [10, 128, 246]) { g.fillStyle = 'rgba(30,25,20,.8)'; g.fillRect(x, y + 5, 2, 2); g.fillRect(x, y + 14, 2, 2); } const jx = R(30, 220); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(jx, y, 1.5, 20); }
+    BAPORT.speck(g, 0, 0, w, h, 300, ['rgba(20,15,10,.15)', 'rgba(90,110,60,.12)'], [1, 4]); }, 2.2);
+  const sand2 = () => xt('sand2', 256, 256, (g, w, h) => { g.fillStyle = '#d8bc8a'; g.fillRect(0, 0, w, h); BAPORT.speck(g, 0, 0, w, h, 9000, ['rgba(255,245,220,.18)', 'rgba(120,90,50,.16)', 'rgba(90,70,40,.12)'], [1, 2]);
+    for (let y = 0; y < h; y += R(7, 12)) { g.strokeStyle = 'rgba(120,90,50,.16)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * 0.05 + y) * 3); g.stroke(); }   // wind ripples
+    for (let i = 0; i < 14; i++) { const x = R(0, w), y = R(0, h), a = R(0, 6.28); for (let k = 0; k < 4; k++) { const fx = x + Math.cos(a) * k * 18 + Math.sin(a) * (k % 2 ? 5 : -5), fy = y + Math.sin(a) * k * 18 - Math.cos(a) * (k % 2 ? 5 : -5); g.fillStyle = 'rgba(110,80,45,.22)'; g.beginPath(); g.ellipse(fx, fy, 3, 6, a + Math.PI / 2, 0, 7); g.fill(); } }   // footprints
+    BAPORT.speck(g, 0, 0, w, h, 60, ['rgba(90,70,50,.5)', 'rgba(240,230,210,.6)'], [2, 4]); }, 1.6);
+  const grass2 = () => xt('grass2', 256, 256, (g, w, h) => { g.fillStyle = '#6a8a3a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { const x = R(0, w), y = R(0, h), r = R(18, 60), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, pick(['rgba(150,160,70,.3)', 'rgba(40,80,30,.3)', 'rgba(140,120,60,.25)'])); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) g.fillRect(x - r + ox, y - r + oy, r * 2, r * 2); }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = pick(['rgba(30,60,20,.35)', 'rgba(160,190,90,.3)', 'rgba(100,130,50,.3)', 'rgba(190,170,100,.18)']); g.fillRect(Math.random() * w, Math.random() * h, 1, R(2, 5)); } }, 2);
+  const ash2 = () => xt('ash2', 256, 256, (g, w, h) => { g.fillStyle = '#4a4038'; g.fillRect(0, 0, w, h); BAPORT.speck(g, 0, 0, w, h, 7000, ['rgba(20,16,12,.35)', 'rgba(180,175,165,.22)', 'rgba(110,80,45,.2)'], [1, 3]);
+    for (let i = 0; i < 30; i++) { const x = R(0, w), y = R(0, h), r = R(10, 34), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, pick(['rgba(15,12,10,.5)', 'rgba(150,145,135,.35)', 'rgba(120,80,40,.3)'])); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(15,10,8,.75)'; g.lineWidth = R(1.5, 3.5); const x = R(0, w), y = R(0, h), a = R(0, 3.14), l = R(8, 28); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }   // charred twigs
+    for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(255,120,30,.55)'; g.fillRect(R(0, w), R(0, h), 1.5, 1.5); } }, 2);
   const ROOF = (() => { const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0, 1); s.lineTo(-0.5, 0); const g = new THREE.ExtrudeGeometry(s, {depth:1, bevelEnabled:false}); g.translate(0, 0, -0.5); return g; })(); // gable prism, ridge along z
   const LOWB = new THREE.IcosahedronGeometry(1, 1), CYL6 = new THREE.CylinderGeometry(1, 1, 1, 6);
   const MM = {};
   const mm = (k, f) => MM[k] || (MM[k] = f());
+  const tankG = () => mm('tankG', () => new THREE.LatheGeometry([[0, 0], [0.9, 0], [0.97, 0.06], [1.0, 0.2], [1.06, 1.7], [1.12, 1.9], [1.14, 2.0], [0.98, 2.06], [0.55, 2.22], [0.5, 2.36], [0, 2.4]].map(([r, y]) => new THREE.Vector2(r, y)), 28));
+  const tankM = (col) => mm('tank' + col, () => stdMat({color:col, map:BAPORT.tx(BAPORT.cv(256, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for (let y = 10; y < h * 0.8; y += 14) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, y + 3, w, 2); } BAPORT.streaks(g, 0, 0, w, h, 20, 'rgba(60,70,50,.2)'); })), roughness:0.45}));
+  const waterTank = (parent, x, y, z, col, sc = 1) => { const t = mesh(tankG(), tankM(col), parent, x, y, z); t.scale.setScalar(sc); t.castShadow = true; const pipe = mesh(CG.cyl, toon(0xe8e8e2), parent, x + sc * 1.02, y + 0.25 * sc, z); pipe.scale.set(0.05, 0.4 * sc, 0.05); pipe.rotation.z = Math.PI / 2; const tap = mesh(CG.cyl, toon(0x2a5a9a), parent, x + sc * 1.2, y + 0.2 * sc, z); tap.scale.set(0.06, 0.12, 0.06); return t; };
+  const zincM = () => mm('zinc2', () => BATEX.mat('roof:#a8aeb4', 3, 2, {side:THREE.DoubleSide}));
+  const thatchM = () => mm('thatch2', () => xmat(thatch2(), 2, 1.5, {roughness:1, side:THREE.DoubleSide}));
+  const fringeM = () => mm('fringe', () => stdMat({map:BAPORT.tx(BAPORT.cv(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 520; i++) { const x = Math.random() * w, l = R(26, 62); g.strokeStyle = `hsl(${R(32, 44)},${R(30, 48)}%,${R(28, 58)}%)`; g.lineWidth = R(1, 2.4); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + R(-4, 4), l); g.stroke(); } })), transparent:true, alphaTest:0.35, side:THREE.DoubleSide, roughness:1}));
   const l2w = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
   // open areas where the forest does not grow (and where fires do not start)
   const openGround = (x, z) => Math.abs(z) < 9 || (x > 24 && z > -40 && z < 49) || (x > -86 && x < -26 && z > 14 && z < 76) || (Math.abs(x + 17) < 5 && z < 0) || (x > 6 && x < 27 && z > 5 && z < 32) || Math.abs(z + 52) < 4.5 || Math.hypot(x - AX, z - AZ) < 17;
   function palafita(x, z, ry, o = {}) { // stilt house of the riverside people: plank walls, veranda with railing, steps you can climb, thatched or zinc gable roof
     const W = o.w || 6, Dp = o.d || 4.6, V = 1.6, H0 = 1.7, wh = o.wh || 2.5, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
-    const col = o.col || pick([0x3a8ac8, 0xe8c040, 0x2f8a4a, 0xd85a3a, 0xf2f2ea, 0x7ab8a0, 0xe89ab0]), wallM = mm('wall' + col, () => texMat(plankT(), 2, 1, {color:col, roughness:0.85}));
-    const wood = mm('wood', () => surf('bark', 2, 1, {color:0xc8a070, roughness:0.85})), deck = mm('deck', () => texMat(deckT(), 1, 2, {roughness:0.9})), trim = toon(pick([0xf2f2ea, 0x1d5fb0, 0x2a5a3a, 0x7a2a1a]), {roughness:0.7});
+    const col = o.col || pick([0x3a8ac8, 0xe8c040, 0x2f8a4a, 0xd85a3a, 0xf2f2ea, 0x7ab8a0, 0xe89ab0]), wallM = mm('wall' + col, () => xmat(plank2(), 2, 1, {color:col, roughness:0.8}));
+    const wood = mm('wood', () => surf('bark', 2, 1, {color:0xc8a070, roughness:0.85})), deck = mm('deck', () => xmat(deck2(), 1, 2, {roughness:0.85})), trim = toon(pick([0xf2f2ea, 0x1d5fb0, 0x2a5a3a, 0x7a2a1a]), {roughness:0.7});
     const B = (m, px, py, pz, sx, sy, sz) => { const b = mesh(CG.box, m, g, px, py, pz); b.scale.set(sx, sy, sz); return b; };
     for (const sx of [-W / 2 + 0.3, 0, W / 2 - 0.3]) for (const sz of [-Dp / 2 + 0.3, Dp / 2 - 0.2, Dp / 2 + V - 0.2]) mesh(CG.cyl, barkM, g, sx, H0 / 2, sz).scale.set(0.11, H0, 0.11);
     for (const sx of [-W / 2 + 0.3, W / 2 - 0.3]) { const br = B(wood, sx, H0 * 0.5, 0.05, 0.06, 0.06, Dp * 1.05); br.rotation.x = 0.36; }
     B(deck, 0, H0, V / 2, W + 0.3, 0.16, Dp + V + 0.3);
     B(wallM, 0, H0 + 0.08 + wh / 2, 0, W, wh, Dp);
-    const rf = mesh(ROOF, o.zinc ? mm('zinc', () => texMat(zincT(), 3, 2, {roughness:0.5, metalness:0.4, side:THREE.DoubleSide})) : mm('thatch', () => texMat(thatchT(), 2, 1.5, {roughness:1, side:THREE.DoubleSide})), g, 0, H0 + wh + 0.05, V * 0.4); rf.scale.set(W + 1.3, o.zinc ? 1.3 : 1.9, Dp + V + 1.0);
+    const rf = mesh(ROOF, o.zinc ? zincM() : thatchM(), g, 0, H0 + wh + 0.05, V * 0.4); rf.scale.set(W + 1.3, o.zinc ? 1.3 : 1.9, Dp + V + 1.0);
+    { const rh = o.zinc ? 1.3 : 1.9, rl = Dp + V + 1.0, rz = V * 0.4, ry0 = H0 + wh + 0.05;   // ridge cap along the top, and a ragged fringe of thatch (or a fascia board under the zinc) along both eaves
+      B(o.zinc ? zincM() : thatchM(), 0, ry0 + rh + 0.02, rz, 0.34, 0.14, rl + 0.1).rotation.z = Math.PI / 4;
+      for (const sx of [-1, 1]) { if (o.zinc) B(trim, sx * (W + 1.3) / 2, ry0 - 0.04, rz, 0.05, 0.16, rl); else { const fr = new THREE.Mesh(new THREE.PlaneGeometry(rl, 0.42), fringeM()); fr.position.set(sx * ((W + 1.3) / 2 - 0.02), ry0 - 0.12, rz); fr.rotation.set(0, sx * Math.PI / 2, 0); fr.rotateX(sx * 0.0); g.add(fr); } } }
     for (const sx of [-W / 2 + 0.15, W / 2 - 0.15]) B(wood, sx, H0 + 1.3, Dp / 2 + V - 0.15, 0.1, 2.5, 0.1);
     // railing: front (gap for the steps on the right) and both sides
     const gap = o.noStairs ? 0 : 1.5, fl = W - gap; if (!o.open) { B(wood, -gap / 2, H0 + 1.0, Dp / 2 + V - 0.12, fl, 0.07, 0.07); for (let k = -W / 2 + 0.2; k <= W / 2 - gap - 0.05; k += 0.45) B(wood, k, H0 + 0.55, Dp / 2 + V - 0.12, 0.05, 0.9, 0.05); }
     for (const sx of [-1, 1]) { B(wood, sx * (W / 2 - 0.1), H0 + 1.0, Dp / 2 + V / 2, 0.07, 0.07, V); for (let k = 0.3; k < V; k += 0.45) B(wood, sx * (W / 2 - 0.1), H0 + 0.55, Dp / 2 + k, 0.05, 0.9, 0.05); }
-    B(toon(0x4a2e1a, {roughness:0.8}), -0.3, H0 + 1.1, Dp / 2 + 0.03, 0.9, 2.0, 0.05);
-    const win = mm('win', () => stdMat({color:0x2a3a44, roughness:0.2, metalness:0.2}));
-    for (const sx of [-W / 2 + 1.0, W / 2 - 1.0]) { B(win, sx, H0 + 1.5, Dp / 2 + 0.03, 0.9, 0.9, 0.05); for (const k of [-1, 1]) B(trim, sx + k * 0.68, H0 + 1.5, Dp / 2 + 0.05, 0.42, 0.95, 0.04); }
-    for (const sx of [-1, 1]) { B(win, sx * (W / 2 + 0.01), H0 + 1.5, -0.3, 0.05, 0.9, 1.0); B(trim, sx * (W / 2 + 0.03), H0 + 0.98, -0.3, 0.08, 0.08, 1.2); }
+    { const dM = mm('door' + (col & 0xff), () => xmat(plank2(), 0.5, 1, {color:pick([0x6a4a2a, 0x2a5a8a, 0x8a2a1a, 0x2f6a3a]), roughness:0.8})); B(toon(0x120c08, {roughness:1}), -0.3, H0 + 1.1, Dp / 2 + 0.01, 0.9, 2.0, 0.04); const dr = B(dM, -0.75 + 0.02, H0 + 1.1, Dp / 2 + 0.36, 0.05, 1.96, 0.7); dr.rotation.y = 0.15;   // the door stands half open
+      for (const sx of [-0.78, 0.18]) B(trim, sx, H0 + 1.12, Dp / 2 + 0.05, 0.1, 2.12, 0.06); B(trim, -0.3, H0 + 2.2, Dp / 2 + 0.05, 1.14, 0.1, 0.06); }
+    const win = mm('win', () => stdMat({color:0x6a8490, roughness:0.12, metalness:0.35, emissive:0x1a2226}));
+    const curt = toon(pick([0xd84a3a, 0xf2c400, 0x3a8ac8, 0xe89ab0]), {roughness:0.9});
+    for (const sx of [-W / 2 + 1.0, W / 2 - 1.0]) { B(win, sx, H0 + 1.5, Dp / 2 + 0.01, 0.9, 0.9, 0.04); B(curt, sx - 0.28, H0 + 1.52, Dp / 2 + 0.035, 0.3, 0.84, 0.02); for (const [dx, dy, ww, hh] of [[0, 0.48, 1.04, 0.08], [0, -0.48, 1.1, 0.1], [-0.5, 0, 0.07, 0.96], [0.5, 0, 0.07, 0.96]]) B(trim, sx + dx, H0 + 1.5 + dy, Dp / 2 + 0.05, ww, hh, 0.06);
+      for (const k of [-1, 1]) { const sh = B(trim, sx + k * 0.66, H0 + 1.5, Dp / 2 + 0.2, 0.44, 0.9, 0.04); sh.rotation.y = -k * 1.0; for (let j = -3; j <= 3; j++) B(toon(0x000000, {roughness:1, transparent:true, opacity:0.25}), sx + k * 0.66, H0 + 1.5 + j * 0.11, Dp / 2 + 0.2, 0.4, 0.012, 0.045).rotation.y = -k * 1.0; } }   // louvred shutters swung open
+    for (const sx of [-1, 1]) { B(win, sx * (W / 2 + 0.01), H0 + 1.5, -0.3, 0.05, 0.9, 1.0); B(curt, sx * (W / 2 + 0.035), H0 + 1.52, -0.08, 0.02, 0.84, 0.34); for (const [dy, dz, hh, dd] of [[0.48, 0, 0.08, 1.14], [-0.48, 0, 0.1, 1.2], [0, -0.54, 0.96, 0.07], [0, 0.54, 0.96, 0.07], [0, 0, 0.9, 0.04]]) B(trim, sx * (W / 2 + 0.05), H0 + 1.5 + dy, -0.3 + dz, 0.06, hh, dd); }
     if (o.sign) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.7, 0.6), stdMat({map:textTex(o.sign, {w:384, h:56, bg:o.signBg || '#1d6fb0', color:'#fff', size:o.sign.length > 18 ? 22 : 28})})), [sx, sz] = l2w(x, z, ry, 0, Dp / 2 + V + 0.2); sg.position.set(sx, H0 + wh - 0.1, sz); sg.rotation.y = ry; scene.add(sg); }
     if (o.cross) { B(toon(0xf2f2ea), 0, H0 + wh + 2.9, Dp / 2 + V * 0.4 + 0.3, 0.12, 1.5, 0.12); B(toon(0xf2f2ea), 0, H0 + wh + 3.2, Dp / 2 + V * 0.4 + 0.3, 0.8, 0.12, 0.12); }
     if (Math.random() < 0.6) { const hm = mesh(CG.sph, toon(pick([0xc8203a, 0xf2f2ea, 0x1d5fb0, 0xe8a000]), {roughness:0.9}), g, -W / 2 + 1.4, 0.75, -0.2); hm.scale.set(0.5, 0.22, 1.3); } // a hammock under the house
@@ -118,7 +159,7 @@
     textures(); PGA = new THREE.Group(); scene.add(PGA);
     barkM = surf('bark', 1, 2); leafMs = [0x88b070, 0x70a060, 0x98c080, 0x608850].map(c => surf('leaves', 1.5, 1.5, {color:c, roughness:0.9}));
     burnMat = stdMat({color:0x1a1410, roughness:1, transparent:true, opacity:0.85, depthWrite:false});
-    const wood = mm('wood', () => surf('bark', 2, 1, {color:0xc8a070, roughness:0.85})), deck = mm('deck', () => texMat(deckT(), 1, 2, {roughness:0.9}));
+    const wood = mm('wood', () => surf('bark', 2, 1, {color:0xc8a070, roughness:0.85})), deck = mm('deck', () => xmat(deck2(), 1, 2, {roughness:0.85}));
     const PB = (m, x, y, z, sx, sy, sz, ry = 0) => { const b = mesh(CG.box, m, PGA, x, y, z); b.scale.set(sx, sy, sz); b.rotation.y = ry; return b; };
     plane(-1400, RX - 4.4, -1400, 1400, surf('forest', 95, 180), -0.05); plane(428, 1400, -1400, 1400, surf('forest', 62, 180), -0.05); // forest floor on both banks (not under the river)
     plane(RX - 4.6, 432, -1400, 1400, stdMat({color:0x3a3222, roughness:1}), -1.6);                                           // river bed
@@ -127,12 +168,12 @@
       for (let i = 0; i < 900; i++) { g.fillStyle = pick(['#6a5a2a', '#7a6a32', '#5a6a2a', '#3a5a22', '#8a6a3a', '#4a3a1e']); g.save(); g.translate(Math.random() * w, Math.random() * h); g.rotate(Math.random() * 6.3); g.beginPath(); g.ellipse(0, 0, rand(2, 5), rand(1, 2), 0, 0, 7); g.fill(); g.restore(); }
       for (let i = 0; i < 12; i++) { g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = rand(1.5, 3); g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rand(-16, 16); y += rand(-16, 16); g.lineTo(x, y); } g.stroke(); } });
     plane(X0 - 30, RX - 4, Z0 - 30, Z1 + 30, texMat(litter, 44, 44, {roughness:1}), 0.004);
-    plane(25, RX - 4, -39, 48, surf('grass', 10, 22, {color:0x9ab070}), 0.006);
-    plane(37, 47.5, -34, 44, surf('sand', 3, 20, {color:0xe0c898}), 0.009);                                         // the sandy village street
+    plane(25, RX - 4, -39, 48, xmat(grass2(), 10, 22, {roughness:0.95, color:0xd8e8c0}), 0.006);
+    plane(37, 47.5, -34, 44, xmat(sand2(), 3, 24, {roughness:0.95, color:0xf0e0c8}), 0.009);                                         // the sandy village street
     // the river: wide brown-green water with slow ripples, a beach sloping into it, giant water lilies by the bank
     waterM = makeRiver();
     plane(RX - 3, 432, -1400, 1400, waterM, -0.22, false);
-    { const g = new THREE.PlaneGeometry(10, 2800, 1, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > 0) p.setY(i, -0.75); const m = new THREE.Mesh(g, surf('sand', 3, 700, {color:0xd8b880})); m.position.set(RX + 0.5, 0.012, 0); m.receiveShadow = true; scene.add(m); }
+    { const g = new THREE.PlaneGeometry(10, 2800, 1, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > 0) p.setY(i, -0.75); const sm = xmat(sand2(), 3, 700, {roughness:0.9}); const m = new THREE.Mesh(g, sm); m.position.set(RX + 0.5, 0.012, 0); m.receiveShadow = true; scene.add(m); }
     E.box(RX + 2, 900, -1500, 1.8, 99); E.box(RX + 2, 900, 6.2, 1500, 99); E.box(77, 900, 1.8, 6.2, 99);
     { const I = InstBatch(), padM = toon(0x4f8a3a, {roughness:0.7}), rimM = toon(0x3a6a2a, {roughness:0.8}), flM = toon(0xf6e8f0, {roughness:0.6});
       for (let i = 0; i < 70; i++) { const x = RX + rand(5, 22), z = rand(-90, 90); if (z > -2 && z < 10) continue; const r = rand(0.5, 1.1); I.add('pad', CG.cyl, padM, x, -0.19, z, r, 0.03, r); I.add('rim', CG.cyl, rimM, x, -0.2, z, r * 1.07, 0.035, r * 1.07); if (i % 5 === 0) I.add('lily', CG.sph, flM, x + r * 1.3, -0.1, z, 0.22, 0.14, 0.22, 0, i % 2 ? 0xf6e8f0 : 0xf0a8c8); }
@@ -140,7 +181,7 @@
     // dirt road with wheel ruts and puddles, the ramal to the north, the burnt pasture
     plane(X0 - 200, RX - 4, -5, 5, texMat(rutsT(), 60, 1, {roughness:0.95}), 0.012);
     { const m = texMat(rutsT(), 1, 16, {roughness:0.95}); m.map.center.set(0.5, 0.5); m.map.rotation = Math.PI / 2; m.map.repeat.set(16, 0.6); plane(-20, -14, Z0 - 120, -5, m, 0.011); }
-    plane(-82, -28, 18, 72, texMat(ashT(), 9, 9, {roughness:1}), 0.008);
+    plane(-82, -28, 18, 72, xmat(ash2(), 9, 9, {roughness:1}), 0.008);
     // the igarapé: a shallow stream running to the river, with a plank bridge on the ramal
     plane(X0 - 200, RX - 3, -54.5, -49.5, mm('creek', () => { const m = stdMat({map:rippleT(), color:0x9ab8a8, roughness:0.08, metalness:0.3, transparent:true, opacity:0.85}); return m; }), 0.016);
     for (const z of [-55.4, -48.6]) plane(X0 - 200, RX - 3, z - 0.9, z + 0.9, surf('sand', 80, 1, {color:0xc8b088}), 0.013);
@@ -156,7 +197,7 @@
       for (let r = 0; r < rows; r++) for (let k = 0; k < rows - r; k++) { const zz = z + (k - (rows - r - 1) / 2) * 0.92, y = 0.46 + r * 0.8; const lg = mesh(CG.cyl, barkM, PGA, x, y, zz); lg.scale.set(0.46, len, 0.46); lg.rotation.z = Math.PI / 2; for (const s of [-1, 1]) { const e = mesh(CG.cyl, endM, PGA, x + s * (len / 2 + 0.01), y, zz); e.scale.set(0.45, 0.02, 0.45); e.rotation.z = Math.PI / 2; e.castShadow = false; } }
       for (let r = 0; r < rows; r++) { const hw = (rows - r) * 0.46; E.box(x - len / 2, x + len / 2, z - hw, z + hw, 0.9 + r * 0.8); } };
     logPile(-70, 44, 3, 7); logPile(-70, 52, 2, 7); logPile(-36, 50, 3, 6);
-    { const g = new THREE.Group(), zn = mm('zinc', () => texMat(zincT(), 3, 2, {roughness:0.5, metalness:0.4, side:THREE.DoubleSide})); for (const [a, b] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) mesh(CG.cyl, barkM, g, a, 1.7, b).scale.set(0.14, 3.4, 0.14);
+    { const g = new THREE.Group(), zn = zincM(); for (const [a, b] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) mesh(CG.cyl, barkM, g, a, 1.7, b).scale.set(0.14, 3.4, 0.14);
       const rf = mesh(ROOF, zn, g, 0, 3.4, 0); rf.scale.set(9.4, 1.2, 7.2); mesh(CG.box, wood, g, 0, 0.85, 0).scale.set(4.4, 0.14, 1.3); for (const a of [-1.9, 1.9]) mesh(CG.box, wood, g, a, 0.42, 0).scale.set(0.14, 0.84, 1.1);
       const blade = mesh(CG.cyl, toon(0xc8ccd0, {metalness:0.9, roughness:0.25}), g, 0.4, 1.15, 0); blade.scale.set(0.55, 0.02, 0.55); blade.rotation.z = Math.PI / 2; const lg = mesh(CG.cyl, barkM, g, -0.9, 1.25, 0); lg.scale.set(0.32, 3, 0.32); lg.rotation.x = Math.PI / 2; lg.rotation.z = Math.PI / 2;
       for (let k = 0; k < 5; k++) mesh(CG.box, mm('board', () => toon(0xd8b880, {roughness:0.9})), g, 2.6, 0.06 + k * 0.1, 2.2).scale.set(3, 0.08, 0.9);
@@ -276,20 +317,35 @@
     palafita(42, -35.5, 0, {w:5.4, d:6, wh:3.0, col:0xf2f2ea, cross:true, sign:'CAPELA N. S. DE NAZARÉ', signBg:'#5a3a8a'});
     { const fp = mesh(CG.cyl, toon(0xdddddd, {metalness:0.7}), PGA, 39.2, 3.2, -9.5); fp.scale.set(0.05, 6.4, 0.05); const fl = flagMesh('br', 1.5, 1.0); fl.position.set(40.0, 5.8, -9.5); scene.add(fl); E.circle(39.2, -9.5, 0.12); }
     // the maloca: round communal hut with a conical thatched roof
-    { const cx = 42, cz = 15, th = mm('thatch', () => texMat(thatchT(), 2, 1.5, {roughness:1, side:THREE.DoubleSide})); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, x = cx + Math.cos(a) * 3.8, z = cz + Math.sin(a) * 3.8; mesh(CG.cyl, barkM, PGA, x, 1.35, z).scale.set(0.13, 2.7, 0.13); E.circle(x, z, 0.18); }
+    { const cx = 42, cz = 15, th = thatchM(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, x = cx + Math.cos(a) * 3.8, z = cz + Math.sin(a) * 3.8; mesh(CG.cyl, barkM, PGA, x, 1.35, z).scale.set(0.13, 2.7, 0.13); E.circle(x, z, 0.18); }
       const rf = mesh(CG.cone, th, PGA, cx, 4.3, cz); rf.scale.set(5.2, 3.4, 5.2); mesh(CG.cyl, barkM, PGA, cx, 2.4, cz).scale.set(0.16, 4.8, 0.16); E.circle(cx, cz, 0.22);
       for (const a of [0.6, 2.2, 3.8, 5.4]) { const x = cx + Math.cos(a) * 2.6, z = cz + Math.sin(a) * 2.6; const b = PB(wood, x, 0.4, z, 1.5, 0.1, 0.4, -a + Math.PI / 2); E.circle(x, z, 0.5, 0.45); } }
     // water tower, solar panels, radio mast
-    { const x = 29.5, z = -8.2; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(CG.cyl, barkM, PGA, x + a, 2.4, z + b).scale.set(0.12, 4.8, 0.12); PB(deck, x, 4.85, z, 2.8, 0.14, 2.8); mesh(CG.cyl, toon(0x1d6fb0, {roughness:0.5}), PGA, x, 5.9, z).scale.set(1.15, 2.0, 1.15); mesh(CG.cyl, toon(0x1a5a98), PGA, x, 6.95, z).scale.set(1.2, 0.1, 1.2); E.box(x - 1.2, x + 1.2, z - 1.2, z + 1.2, 99); }
+    { const x = 29.5, z = -8.2; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mesh(CG.cyl, barkM, PGA, x + a, 2.4, z + b).scale.set(0.12, 4.8, 0.12); PB(deck, x, 4.85, z, 2.8, 0.14, 2.8); waterTank(PGA, x, 4.92, z, 0x1d6fb0, 1.0); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const br = mesh(CG.box, mm('wood', () => surf('bark', 2, 1, {color:0xc8a070, roughness:0.85})), PGA, x + a, 2.4, z); br.scale.set(0.06, 0.06, 2.6); br.rotation.x = b * 0.95; } E.box(x - 1.2, x + 1.2, z - 1.2, z + 1.2, 99); }
     for (let k = 0; k < 3; k++) { const x = 49 + k * 2.4, z = 46; mesh(CG.cyl, toon(0x6a6e72, {metalness:0.6}), PGA, x, 0.9, z).scale.set(0.06, 1.8, 0.06); const pn = PB(stdMat({color:0x1a2a4a, roughness:0.15, metalness:0.6}), x, 1.9, z, 2.1, 0.06, 1.3); pn.rotation.x = -0.45; E.circle(x, z, 0.5, 2.2); }
     { const x = 27.5, z = 40; mesh(CG.cyl, toon(0xc8ccd0, {metalness:0.7}), PGA, x, 7, z).scale.set(0.07, 14, 0.07); for (let k = 0; k < 3; k++) PB(toon(0xc81e1e), x, 6 + k * 3.5, z, 0.5, 0.08, 0.08); E.circle(x, z, 0.15); }
     // kitchen gardens (raised beds), banana plants, drying fish nets, canoes pulled up on the beach
     for (const [x, z] of [[27.5, -22], [27.5, -18.5], [28, 24], [28, 27.5], [31, 41.5]]) { PB(wood, x, 0.2, z, 3.4, 0.4, 1.3); PB(mm('soil', () => toon(0x3a2616, {roughness:1})), x, 0.42, z, 3.2, 0.04, 1.1); for (let k = -1.3; k <= 1.3; k += 0.52) { const lf = mesh(LOWB, leafMs[(k * 10 | 0) & 1 ? 0 : 2], PGA, x + k, 0.62, z + rand(-0.2, 0.2)); lf.scale.set(0.24, 0.26, 0.24); lf.castShadow = false; } E.box(x - 1.7, x + 1.7, z - 0.65, z + 0.65, 0.45); }
     for (const [x, z] of [[26.5, -30], [57.5, -34], [57, 44], [27, 16], [45.5, 46]]) { const g = new THREE.Group(); mesh(CG.cyl, toon(0x8a9a52, {roughness:0.8}), g, 0, 1.2, 0).scale.set(0.15, 2.4, 0.15); VEG.rosette({into:g, kind:'broad', n:7, len:1.9, y:2.3, cast:true}); const bn = mesh(CG.sph, toon(0xd8c030), g, 0.2, 1.9, 0.1); bn.scale.set(0.16, 0.34, 0.16); g.position.set(x, 0, z); bake(g); E.circle(x, z, 0.25); }
-    { const x = 58.2, z = -7.5, net = mm('net', () => stdMat({map:atex('net', 32, 32, (g) => { g.clearRect(0, 0, 32, 32); g.strokeStyle = '#3a5a4a'; g.lineWidth = 1; for (let i = -32; i < 64; i += 5) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 32, 32); g.moveTo(i + 32, 0); g.lineTo(i, 32); g.stroke(); } }), transparent:true, alphaTest:0.3, side:THREE.DoubleSide})); net.map.repeat.set(5, 2);
-      for (const zz of [z - 2.2, z + 2.2]) { mesh(CG.cyl, barkM, PGA, x, 1.1, zz).scale.set(0.07, 2.2, 0.07); E.circle(x, zz, 0.12); } const nm = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.7), net); nm.position.set(x, 1.25, z); nm.rotation.y = Math.PI / 2; scene.add(nm); }
-    const canoeG = (() => { const s = new THREE.Shape(); s.moveTo(-2.6, 0); s.quadraticCurveTo(-1.6, 0.52, 0, 0.55); s.quadraticCurveTo(1.6, 0.52, 2.6, 0); s.quadraticCurveTo(1.6, -0.52, 0, -0.55); s.quadraticCurveTo(-1.6, -0.52, -2.6, 0); const g = new THREE.ExtrudeGeometry(s, {depth:0.42, bevelEnabled:false}); g.rotateX(-Math.PI / 2); return g; })();
-    const canoe = (x, y, z, ry, col) => { const g = new THREE.Group(); mesh(canoeG, toon(col, {roughness:0.7}), g, 0, 0, 0); const inn = mesh(CG.box, toon(0x3a2616, {roughness:0.9}), g, 0, 0.43, 0); inn.scale.set(3.9, 0.02, 0.72); for (const k of [-1, 0.2, 1.3]) mesh(CG.box, toon(0xb89060), g, k, 0.36, 0).scale.set(0.22, 0.04, 0.9); g.position.set(x, y, z); g.rotation.y = ry; g.rotation.z = rand(-0.05, 0.05); bake(g); };
+    { const x = 58.2, z = -7.5, net = mm('net2', () => { const t = BAPORT.tx(BAPORT.cv(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.strokeStyle = 'rgba(70,96,80,.95)'; g.lineWidth = 1.2; for (let i = -128; i < 256; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.moveTo(i + 128, 0); g.lineTo(i, 128); g.stroke(); } g.fillStyle = 'rgba(50,70,60,1)'; for (let i = 0; i < 128; i += 16) for (let j = 0; j < 128; j += 16) g.fillRect(i - 1, j - 1, 2, 2); })); t.repeat.set(6, 2.4); return stdMat({map:t, transparent:true, alphaTest:0.3, side:THREE.DoubleSide, roughness:0.9}); });
+      for (const zz of [z - 2.2, z + 2.2]) { mesh(CG.cyl, barkM, PGA, x, 1.1, zz).scale.set(0.07, 2.2, 0.07); E.circle(x, zz, 0.12); }
+      const ng = new THREE.PlaneGeometry(4.4, 1.7, 16, 6), np = ng.attributes.position; for (let i = 0; i < np.count; i++) { const u = np.getX(i) / 2.2, v = (np.getY(i) + 0.85) / 1.7; np.setY(i, np.getY(i) - (1 - u * u) * 0.22 * (0.4 + v)); np.setZ(i, Math.sin(u * 3 + v * 2) * 0.05); } ng.computeVertexNormals();
+      const nm = new THREE.Mesh(ng, net); nm.position.set(x, 1.25, z); nm.rotation.y = Math.PI / 2; scene.add(nm);
+      const cork = toon(0xe8a000, {roughness:0.7}), rope = toon(0x3a3020, {roughness:0.9}); for (let k = 0; k <= 10; k++) { const u = -1 + k / 5, zz = z + u * 2.1, yy = 2.1 - (1 - u * u) * 0.22 * 1.4; mesh(CG.sph, cork, PGA, x, yy, zz).scale.set(0.07, 0.05, 0.09); }
+      for (const [y0, sag] of [[2.1, 0.31], [0.4, 0.09]]) { let prev = null; for (let k = 0; k <= 10; k++) { const u = -1 + k / 5, P = new THREE.Vector3(x, y0 - (1 - u * u) * sag, z + u * 2.2); if (prev) { const m = mesh(CG.cyl, rope, PGA, (prev.x + P.x) / 2, (prev.y + P.y) / 2, (prev.z + P.z) / 2); m.scale.set(0.012, prev.distanceTo(P), 0.012); m.rotation.x = Math.PI / 2 - Math.atan2(P.y - prev.y, P.z - prev.z); } prev = P; } } }
+    const canoeG = (() => { // lofted dugout: fine upturned ends, a rounded belly with a little rocker; the same surface painted outside, bare wood inside
+      const N = 26, M = 12, pos = [], uv = [], idx = [];
+      for (let i = 0; i <= N; i++) { const t = -1 + 2 * i / N, w = 0.56 * Math.pow(Math.max(0, 1 - t * t), 0.62) + 0.015, top = 0.44 + 0.3 * Math.pow(Math.abs(t), 4), keel = 0.02 + 0.16 * Math.pow(Math.abs(t), 3);
+        for (let j = 0; j <= M; j++) { const ph = j / M * Math.PI, y = top - (top - keel) * Math.pow(Math.sin(ph), 0.7); pos.push(t * 2.6, y, -w * Math.cos(ph)); uv.push(t * 2.6, j / M); } }
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + 1, c = a + M + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
+    const canoeIn = mm('canoeIn', () => stdMat({map:surf('bark', 2, 1).map, color:0x6a4a2a, roughness:0.9, side:THREE.BackSide}));
+    const canoe = (x, y, z, ry, col) => { const g = new THREE.Group(), outM = stdMat({color:col, map:BAPORT.paintT(), roughness:0.55, side:THREE.FrontSide});
+      mesh(canoeG, outM, g, 0, 0, 0); mesh(canoeG, canoeIn, g, 0, 0, 0);
+      for (const s of [-1, 1]) { const N = 10; for (let k = 0; k < N; k++) { const t0 = -0.92 + 1.84 * k / N, t1 = -0.92 + 1.84 * (k + 1) / N, P = (t) => new THREE.Vector3(t * 2.6, 0.44 + 0.3 * Math.pow(Math.abs(t), 4) - 0.02, s * (0.56 * Math.pow(Math.max(0, 1 - t * t), 0.62) + 0.03)), a = P(t0), b = P(t1), m = mesh(CG.box, toon(0xf2efe6, {roughness:0.6}), g, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); m.scale.set(a.distanceTo(b) + 0.02, 0.05, 0.035); m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); m.rotation.z = Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)); } }
+      for (const k of [-1.25, 0.1, 1.2]) { const w = 0.56 * Math.pow(Math.max(0, 1 - (k / 2.6) ** 2), 0.62); mesh(CG.box, toon(0xb89060, {roughness:0.85}), g, k, 0.34, 0).scale.set(0.24, 0.04, w * 1.9); }
+      const pd = mesh(CG.cyl, toon(0x8a6038, {roughness:0.8}), g, -0.2, 0.3, 0.18); pd.scale.set(0.025, 1.3, 0.025); pd.rotation.z = Math.PI / 2; const bl = mesh(CG.sph, toon(0x8a6038, {roughness:0.8}), g, -1.05, 0.3, 0.18); bl.scale.set(0.3, 0.02, 0.1);
+      g.position.set(x, y, z); g.rotation.y = ry; g.rotation.z = rand(-0.04, 0.04); g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); bake(g); };
     canoe(59.6, 0.02, -13, 0.3, 0x6a3a1a); canoe(60, 0.02, -17, -0.2, 0x1d6fb0); canoe(59.8, 0.02, 11, 0.15, 0x2f8a4a); canoe(60.4, 0.02, 41, -0.3, 0x6a3a1a); canoe(66, -0.34, 30, 1.2, 0xc8203a); canoe(68, -0.34, -24, 1.9, 0x6a3a1a); canoe(79.5, -0.34, 8.6, 0.1, 0xe8a000);
     // the pier you can walk out on, and the two-deck river boat moored at its end
     PB(deck, 69.5, 0.32, 4, 15.4, 0.16, 4.2); E.box(61.6, 77.2, 1.9, 6.1, 0.4); for (let x = 63; x <= 77; x += 3.5) for (const z of [2.1, 5.9]) { mesh(CG.cyl, barkM, PGA, x, 0.1, z).scale.set(0.14, 1.9, 0.14); }
@@ -297,10 +353,30 @@
     riverboat(90.5, 4);
     // floating house downstream
     { const g = new THREE.Group(); for (let k = -2; k <= 2; k++) { const lg = mesh(CG.cyl, barkM, g, 0, 0.0, k * 1.5); lg.scale.set(0.42, 9, 0.42); lg.rotation.z = Math.PI / 2; } mesh(CG.box, deck, g, 0, 0.45, 0).scale.set(8.6, 0.12, 7); mesh(CG.box, mm('wall' + 0x7ab8a0, () => texMat(plankT(), 2, 1, {color:0x7ab8a0, roughness:0.85})), g, -0.6, 1.7, 0).scale.set(5.4, 2.4, 4.6);
-      const rf = mesh(ROOF, mm('zinc', () => texMat(zincT(), 3, 2, {roughness:0.5, metalness:0.4, side:THREE.DoubleSide})), g, -0.6, 2.9, 0); rf.scale.set(6.4, 1.2, 5.6); g.position.set(84, -0.3, -40); g.rotation.y = 0.25; bake(g); }
+      const rf = mesh(ROOF, zincM(), g, -0.6, 2.9, 0); rf.scale.set(6.4, 1.2, 5.6); g.position.set(84, -0.3, -40); g.rotation.y = 0.25; bake(g); }
     // brigade camp: canvas tent, water tank on a stand, hose reel, the lookout tower
-    { const tent = mesh(ROOF, toon(0xe86a10, {roughness:0.9}), PGA, 20, 0, 12); tent.scale.set(4.2, 2.5, 3.4); E.box(18, 22, 10.3, 13.7, 99); PB(toon(0x3a2a1a), 20, 1.0, 13.72, 1.1, 2.0, 0.04);
-      for (const [a, b] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) mesh(CG.cyl, toon(0x6a6e72, {metalness:0.6}), PGA, 24 + a, 0.7, 12 + b).scale.set(0.07, 1.4, 0.07); mesh(CG.cyl, toon(0x1d5fb0, {roughness:0.5}), PGA, 24, 2.2, 12).scale.set(1.25, 1.6, 1.25); E.circle(24, 12, 1.35);
+    { const canvasT = xt('canvas', 256, 256, (g, w, h) => { g.fillStyle = '#e06a1c'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(0,0,0,${R(0.02, 0.07)})`; g.fillRect(0, y, w, 1); } for (let x = 0; x < w; x += 2) { g.fillStyle = `rgba(255,255,255,${R(0.02, 0.06)})`; g.fillRect(x, 0, 1, h); }
+        for (const x of [0, 128]) { g.fillStyle = 'rgba(90,30,0,.45)'; g.fillRect(x, 0, 3, h); g.fillStyle = 'rgba(255,220,180,.25)'; g.fillRect(x + 3, 0, 1, h); }
+        for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(70,40,20,${R(0.06, 0.16)})`; g.beginPath(); g.ellipse(R(0, w), R(h * 0.6, h), R(10, 40), R(4, 14), 0, 0, 7); g.fill(); } });
+      const canvasM = xmat(canvasT, 2, 1, {roughness:0.92, side:THREE.DoubleSide}), poleM = toon(0x6a6e72, {metalness:0.6, roughness:0.4}), ropeM = toon(0xd8d0b8);
+      const tg = new THREE.Group(); tg.position.set(20, 0, 12); PGA.add(tg);
+      // ridge tent body + fly sheet with eaves, end poles, ridge pole, guy ropes and pegs, rolled-up door flap
+      const body = mesh(ROOF, canvasM, tg, 0, 0, 0); body.scale.set(4.0, 2.45, 3.3);
+      const flyM = xmat(canvasT, 2, 1, {roughness:0.9, color:0xe4e4e4, side:THREE.DoubleSide}), slope = Math.atan2(2.45, 2.0); // fly sheet: two panels just off the body, longer than it (open ends), down to 0.5 m
+      for (const sx of [-1, 1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.95, 2.62), flyM); pl.position.set(sx * (0.755 + 0.07), 1.56, 0); pl.rotation.set(0, sx * Math.PI / 2, 0); pl.rotateX(-sx * 0 - (Math.PI / 2 - slope)); pl.castShadow = true; tg.add(pl); }
+      for (const z of [-1.6, 1.6]) { const p = mesh(CG.cyl, poleM, tg, 0, 1.28, z); p.scale.set(0.05, 2.56, 0.05); }
+      const rp = mesh(CG.cyl, poleM, tg, 0, 2.5, 0); rp.scale.set(0.045, 3.5, 0.045); rp.rotation.x = Math.PI / 2;
+      for (const sx of [-1, 1]) for (const z of [-1.5, 0, 1.5]) { const a = new THREE.Vector3(sx * 2.45, 0.75, z), b = new THREE.Vector3(sx * 3.35, 0.02, z); const d = b.clone().sub(a), L = d.length(); const r = mesh(CG.cyl, ropeM, tg, (a.x + b.x) / 2, (a.y + b.y) / 2, z); r.scale.set(0.012, L, 0.012); r.rotation.z = Math.atan2(-d.x, d.y); const pg = mesh(CG.cyl, toon(0x9aa0a6, {metalness:0.6}), tg, b.x, 0.08, z); pg.scale.set(0.03, 0.18, 0.03); }
+      for (const z of [-1.86, 1.86]) { const r = mesh(CG.cyl, ropeM, tg, 0, 1.3, z + Math.sign(z) * 0.55); r.scale.set(0.012, 2.9, 0.012); r.rotation.x = Math.sign(z) * 0.43; }
+      PB(toon(0x4a3020, {roughness:1}), 20, 0.85, 13.66, 1.1, 1.7, 0.03);
+      const flap = mesh(CG.cyl, canvasM, tg, -0.55, 1.95, 1.68); flap.scale.set(0.12, 0.62, 0.12); flap.rotation.z = Math.PI / 2;
+      const fl = mesh(CG.box, xmat(deck2(), 1, 1, {roughness:0.85}), tg, 0, 0.04, 0); fl.scale.set(3.8, 0.08, 3.2);
+      E.box(18, 22, 10.3, 13.7, 99);
+      // elevated water tank on a steel stand (shared tank model), with a hose run down to the reel
+      for (const [a, b] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) mesh(CG.cyl, poleM, PGA, 24 + a, 0.7, 12 + b).scale.set(0.07, 1.4, 0.07);
+      PB(toon(0x5a5e62, {metalness:0.5, roughness:0.5}), 24, 1.43, 12, 2.1, 0.08, 2.1);
+      for (const b of [-0.9, 0.9]) { const x1 = mesh(CG.box, poleM, PGA, 24, 0.7, 12 + b); x1.scale.set(1.9, 0.04, 0.04); x1.rotation.z = 0.62; const x2 = mesh(CG.box, poleM, PGA, 24, 0.7, 12 + b); x2.scale.set(1.9, 0.04, 0.04); x2.rotation.z = -0.62; }
+      waterTank(PGA, 24, 1.47, 12, 0x1d5fb0, 1.0); E.circle(24, 12, 1.35);
       const reel = mesh(CG.cyl, toon(0xc81e1e), PGA, 22.2, 0.5, 14.6); reel.scale.set(0.5, 0.3, 0.5); reel.rotation.z = Math.PI / 2; E.circle(22.2, 14.6, 0.5, 1.0);
       const bs = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.6), stdMat({map:textTex('BRIGADA DE INCÊNDIO', {w:384, h:56, bg:'#e86a10', color:'#fff', size:28}), side:THREE.DoubleSide})); bs.position.set(20, 2.9, 13.9); scene.add(bs); }
     tower(13, 23, PB, wood, deck);
@@ -321,7 +397,7 @@
     PB(deck, cx - hs + lane / 2, top - 0.06, cz + hs - lane / 2, lane, 0.12, lane); E.box(cx - hs, cx - hs + lane, cz + hs - lane, cz + hs, top);
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { mesh(CG.cyl, barkM, PGA, cx + a * (hs - lane - 0.05), (top + 2.6) / 2, cz + b * (hs - lane - 0.05)).scale.set(0.12, top + 2.6, 0.12); const br = PB(wood, cx + a * (hs - lane - 0.05), top / 2, cz, 0.07, 0.07, S * 1.5); br.rotation.x = a * 0.95; }
     for (const [a, b, hh] of [[1, 1, 1.8], [1, -1, 3.6], [-1, -1, 5.4], [-1, 1, 7.2]]) mesh(CG.cyl, barkM, PGA, cx + a * (hs - 0.08), hh / 2, cz + b * (hs - 0.08)).scale.set(0.09, hh, 0.09);
-    const rf = mesh(ROOF, mm('zinc', () => texMat(zincT(), 3, 2, {roughness:0.5, metalness:0.4, side:THREE.DoubleSide})), PGA, cx, top + 2.5, cz); rf.scale.set(S - 1.6, 0.9, S - 1.6);
+    const rf = mesh(ROOF, zincM(), PGA, cx, top + 2.5, cz); rf.scale.set(S - 1.6, 0.9, S - 1.6);
     for (const s of [-1, 1]) { PB(wood, cx + s * (hs - lane), top + 1.0, cz, 0.07, 0.07, S - 2 * lane); PB(wood, cx, top + 1.0, cz - (hs - lane), S - 2 * lane, 0.07, 0.07); }
     E.box(cx + hs - lane - 0.07, cx + hs - lane + 0.07, cz - hs + lane, cz + hs - lane, top + 1.05); E.box(cx - hs + lane, cx + hs - lane, cz - hs + lane - 0.07, cz - hs + lane + 0.07, top + 1.05);
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), stdMat({map:textTex('TORRE DE VIGIA', {w:256, h:54, bg:'#e86a10', color:'#fff', size:28}), side:THREE.DoubleSide})); sg.position.set(cx, top + 2.2, cz + hs - lane + 0.02); scene.add(sg);
@@ -462,7 +538,7 @@
   function acai(x, z) { const g = VEG.palm({kind:'acai', h:rand(7, 10)}); // slender açaí palm with bunches of dark berries
     g.position.set(x, 0, z); bake(g); E.circle(x, z, 0.2); }
   function aldeia() {
-    const th = mm('thatch', () => texMat(thatchT(), 2, 1.5, {roughness:1, side:THREE.DoubleSide})), wood = toon(0x6a4a2a, {roughness:0.9});
+    const th = thatchM(), wood = toon(0x6a4a2a, {roughness:0.9});
     const yard = new THREE.Mesh(new THREE.CircleGeometry(15, 40), surf('sand', 5, 5, {color:0xc8a070, roughness:1})); yard.rotation.x = -Math.PI / 2; yard.position.set(AX, 0.02, AZ); yard.receiveShadow = true; scene.add(yard);
     const G = new THREE.Group();
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + 0.5, x = AX + Math.cos(a) * 10.5, z = AZ + Math.sin(a) * 10.5, r = i === 0 ? 3.6 : 2.8;
