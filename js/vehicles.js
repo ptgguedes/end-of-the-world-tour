@@ -799,7 +799,7 @@ VXG.mat = (T, k, f, soft) => {   // soft: the Tripo variants' bodies are not per
   const key = [k, f.col, f.roof, f.kind, soft ? 1 : 0].join('|'); if (VXG.mats[key]) return VXG.mats[key];
   const m = new THREE.MeshPhysicalMaterial({map:T.map, vertexColors:true, metalness:0.0, roughness:0.6, clearcoat:soft ? 0.55 : 1, clearcoatRoughness:soft ? 0.14 : 0.035, reflectivity:soft ? 0.45 : 0.6});
   const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = soft ? 0.85 : 1.35; }
-  const U = {uPaint:{value:lin(f.col)}, uRoof:{value:lin(f.roof)}, uMask:{value:T.mask}, uMask2:{value:T.mask2 || T.mask}, uPM:{value:f.metal}, uPR:{value:f.rough}, uHas2:{value:T.mask2 ? 1 : 0}, uGR:{value:soft ? 0.16 : 0.07}, uPRmin:{value:soft ? 0.3 : 0.0}};
+  const U = {uPaint:{value:lin(f.col)}, uRoof:{value:lin(f.roof)}, uMask:{value:T.mask}, uMask2:{value:T.mask2 || T.mask}, uPM:{value:f.metal}, uPR:{value:f.rough}, uHas2:{value:T.mask2 ? 1 : 0}, uGR:{value:soft ? 0.06 : 0.07}, uPRmin:{value:soft ? 0.3 : 0.0}};
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
     sh.fragmentShader = 'uniform float uGR;\nuniform float uPRmin;\nuniform vec3 uPaint;\nuniform vec3 uRoof;\nuniform sampler2D uMask;\nuniform sampler2D uMask2;\nuniform float uPM;\nuniform float uPR;\nuniform float uHas2;\nvec3 vxMk;\nvec3 vxM2;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', 'vxMk = texture2D(uMask, vUv).rgb; vxM2 = texture2D(uMask2, vUv).rgb * uHas2;\n vec3 pc = mix(uPaint, uRoof, vxM2.r);\n diffuseColor.rgb *= mix(vec3(1.0), pc, vxMk.r);\n#include <color_fragment>')
