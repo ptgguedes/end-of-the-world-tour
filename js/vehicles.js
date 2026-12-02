@@ -378,6 +378,11 @@ const VSPEC = {
     cab:[[1.16, 1.32], [0.28, 1.92], [-1.04, 1.95], [-1.16, 1.42], [-1.16, 1.32]], Wc:1.84, belt:1.33, roof:1.95, tum:0.09, bp:-0.36, sill:1.38,
     seams:{doors:[[1.1, 0.5, 1.35], [-0.36, 0.5, 1.35], [-1.16, 0.5, 1.35]], handles:[[0.55, 1.22], [-0.85, 1.22]], crease:[-2.85, 2.8, 1.12], rocker:0.62, fuel:[-2.4, 1.15], lines:[[-2.86, 1.37, -2.86, 0.62]]}},
 };
+// electric fastback (Tesla Model 3 / BYD Seal class): low smooth nose with no grille, long glass roof sweeping into a short tail, flush handles, no exhaust
+VSPEC.ev = {L:4.72, W:1.86, H:1.0, r:0.35, tw:0.235, wx:0.76, xf:1.45, xr:-1.42, wheel:'alloy6', model:'sedan', nose:[0.2, 0.12], crown:0.03, ev:true,
+  body:[[-2.3, 0.3], [-1.85, 0.3], [-1.85, 0.35], ['arc', -1.42, 0.35, 0.42], [-1.0, 0.26], [1.03, 0.26], [1.03, 0.35], ['arc', 1.45, 0.35, 0.42], [1.87, 0.3], [2.2, 0.3], [2.34, 0.37], [2.39, 0.48], [2.35, 0.58], [2.2, 0.68], [1.4, 0.8], [0.75, 0.89], [-1.4, 0.95], [-2.04, 0.95], [-2.28, 0.88], [-2.34, 0.7], [-2.35, 0.48], [-2.3, 0.33]],
+  cab:[[0.86, 0.87], [-0.04, 1.4], [-0.86, 1.42], [-2.0, 0.96], [-2.0, 0.9]], Wc:1.64, belt:0.92, roof:1.42, tum:0.15, bp:-0.42, sill:0.97,
+  seams:{doors:[[0.72, 0.3, 0.93], [-0.4, 0.3, 0.93], [-1.4, 0.42, 0.93]], handles:[[0.06, 0.84], [-0.95, 0.84]], crease:[-2.15, 2.2, 0.74], rocker:0.34, fuel:[-1.8, 0.8], lines:[[2.02, 0.74, 2.22, 0.6], [-1.98, 0.9, -2.12, 0.76]]}};
 VSPEC.taxiRio = Object.assign({}, VSPEC.sedan, {model:'sedanTR', wheel:'steel', livery:'taxiRio'});
 VSPEC.taxiBA = Object.assign({}, VSPEC.sedan, {model:'sedan', wheel:'steel'});
 VSPEC.police = Object.assign({}, VSPEC.suv, {model:'suvPol', wheel:'steel', livery:'police'});
@@ -416,6 +421,11 @@ function carTpl(type, lod) {
     B.sym(s => B.box('trim', s * 0.62, 0.56, front(0.6) + 0.12, 0.08, 0.06, 0.06));
     B.box('plate', 0, 0.66, front(0.62) + 0.125, 0.46, 0.13, 0.01);
     for (let k = -2; k <= 2; k++) B.box('amber', k * 0.18, 1.955, 0.24, 0.07, 0.035, 0.05);
+  } else if (m.ev) {   // no grille: a smooth fascia, slim LED headlamps joined by a light strip, a low black intake and the radar panel
+    B.sym(s => B.rbox('head', s * (hw - 0.34), 0.63, front(0.63) - 0.03, 0.5, 0.07, 0.1, 0.03, slope(0.59, 0.67)));
+    B.box('head', 0, 0.66, front(0.66) - 0.02, W - 0.7, 0.018, 0.04, slope(0.62, 0.7));
+    B.box('trim', 0, 0.38, front(0.38) - 0.02, W * 0.56, 0.09, 0.05); B.box('trim', 0, 0.5, front(0.5) - 0.01, 0.24, 0.07, 0.02);
+    B.box('plate', 0, 0.47, front(0.47) + 0.005, 0.46, 0.11, 0.012);
   } else {
     const yg = type === 'suv' || type === 'police' ? 0.86 : 0.6, gH = type === 'suv' || type === 'police' ? 0.22 : 0.15;
     B.box(type === 'suv' ? 'grilleB' : 'grille', 0, yg, front(yg) - 0.02, type === 'suv' ? 0.95 : 0.82, gH, 0.05, slope(yg - 0.08, yg + 0.08));
@@ -436,6 +446,9 @@ function carTpl(type, lod) {
     B.box('chrome', 0, 1.25, rz(1.25) - 0.012, 0.2, 0.05, 0.02);
     B.box('chrome', 0, 0.62, rz(0.62) - 0.05, W - 0.04, 0.2, 0.16); B.box('trim', 0, 0.62, rz(0.62) - 0.14, 0.12, 0.1, 0.14);
     B.box('plate', 0, 0.86, rz(0.86) - 0.005, 0.46, 0.13, 0.01);
+  } else if (m.ev) {   // a full-width light bar across the short tail, the plate low on the bumper
+    B.box('tail', 0, 0.86, rz(0.86) + 0.02, W - 0.1, 0.06, 0.06); B.sym(s => B.rbox('tail', s * (hw - 0.2), 0.84, rz(0.84) + 0.06, 0.32, 0.1, 0.08, 0.03));
+    B.box('plate', 0, 0.6, rz(0.6) - 0.005, 0.46, 0.12, 0.012); B.box('trim', 0, 0.42, rz(0.42), W * 0.72, 0.1, 0.06);
   } else {
     B.sym(s => B.rbox('tail', s * (hw - 0.26), yt, rz(yt) + 0.03, 0.4, 0.14, 0.08, 0.04));
     B.sym(s => B.box('tail', s * (hw - 0.02), yt, rz(yt) + 0.14, 0.05, 0.12, 0.2));
@@ -446,10 +459,10 @@ function carTpl(type, lod) {
     if (type === 'suv' || type === 'police') { B.box('trim', 0, 1.62, m.cab[3][0] + 0.06, 0.4, 0.02, 0.04, 0.3); B.box('tail', 0, 1.74, m.cab[2][0] - 0.12, 0.3, 0.035, 0.05); }
     else B.box('tail', 0, 1.0, m.cab[3][0] + 0.02, 0.3, 0.03, 0.03);
   }
-  B.cyl('chrome', 0.5, (type === 'pickup' ? 0.5 : type === 'suv' || type === 'police' ? 0.44 : 0.3), m.xr - 0.7 - (type === 'pickup' ? 0.6 : 0.25), 0.04, 0.2, Math.PI / 2, 0, 0);
+  if (!m.ev) B.cyl('chrome', 0.5, (type === 'pickup' ? 0.5 : type === 'suv' || type === 'police' ? 0.44 : 0.3), m.xr - 0.7 - (type === 'pickup' ? 0.6 : 0.25), 0.04, 0.2, Math.PI / 2, 0, 0);
   // sides: handles, mirrors, rocker trim, belt chrome, wipers, antenna
   B.sym(s => {
-    for (const [hx, hy] of m.seams.handles) B.box('chrome', s * (hw + 0.012), hy, hx, 0.025, 0.035, 0.17);
+    for (const [hx, hy] of m.seams.handles) B.box(m.ev ? 'trim' : 'chrome', s * (hw + (m.ev ? 0.004 : 0.012)), hy, hx, m.ev ? 0.012 : 0.025, m.ev ? 0.025 : 0.035, 0.17);
     const mz = m.cab[0][0] - 0.12, my = m.belt + 0.08;
     B.box('paint', s * (m.Wc / 2 + 0.05), my - 0.02, mz, 0.12, 0.05, 0.08); B.rbox('paint', s * (m.Wc / 2 + 0.18), my + 0.06, mz - 0.03, 0.2, 0.13, 0.08, 0.04, 0, -s * 0.12, 0);
     B.box('mirror', s * (m.Wc / 2 + 0.18), my + 0.06, mz - 0.075, 0.17, 0.1, 0.01, 0, -s * 0.12, 0);
@@ -458,7 +471,8 @@ function carTpl(type, lod) {
     if (type === 'pickup') { B.box('trim', s * (hw + 0.1), 0.55, (m.xf + m.xr) / 2 + 0.05, 0.2, 0.04, 2.0); B.box('trim', s * (hw - 0.05), 1.39, -2.02, 0.12, 0.04, 1.72); B.box('trim', s * 0.62, 0.58, m.xr - 0.55, 0.3, 0.32, 0.02); }
     B.box('trim', s * 0.26, m.cab[0][1] + 0.04, m.cab[0][0] - 0.08, 0.55, 0.015, 0.03, 0, s * 0.18, 0);
   });
-  B.cyl('trim', -0.45, m.roof + 0.12, (m.cab[1][0] + m.cab[2][0]) / 2 - 0.4, 0.006, 0.28, -0.3, 0, 0, true);
+  if (m.ev) { const C2 = m.cab; B.add(vxQuad([C2[1][0] + 0.06, C2[1][1] + 0.02], [C2[2][0] - 0.06, C2[2][1] + 0.02], m.Wc / 2 * (1 - m.tum) - 0.12, m.Wc / 2 * (1 - m.tum) - 0.12, 0.02, 0.0, 0.0), 'glass'); }   // panoramic glass roof
+  if (!m.ev) B.cyl('trim', -0.45, m.roof + 0.12, (m.cab[1][0] + m.cab[2][0]) / 2 - 0.4, 0.006, 0.28, -0.3, 0, 0, true);
   // pickup bed: floor liner, bed walls (paint outside, liner inside), cab back
   if (type === 'pickup') {
     const z0 = -1.18, z1 = -2.86, zc = (z0 + z1) / 2, yb = 1.0, yr = 1.37;
@@ -493,7 +507,7 @@ function carTpl(type, lod) {
   for (const z of [m.xf, m.xr]) for (const s of [1, -1]) wheels.push({x:s * m.wx, y:m.r, z, r:m.r, w:m.tw, front:z === m.xf, mat:'wheel:' + m.wheel + (m.tread === 'at' ? '' : ''), geo:vxWheelGeo(m.r, m.tw, lod ? 'lo' : 'car')});
   return {geos, wheels, model:m.model, L:m.L, H:m.H, seams:m.seams, livery:m.livery ? 'car' : null, dims:{L:m.L, W:m.W, r:m.r},
     ind:{R:[[-hw + 0.06, (type === 'pickup' ? 1.05 : yH), fz(yH) - 0.06], [-(hw - 0.06), yt, rz(yt) + 0.06]], L:[[hw - 0.06, (type === 'pickup' ? 1.05 : yH), fz(yH) - 0.06], [hw - 0.06, yt, rz(yt) + 0.06]]},
-    exhaust:[0.5, type === 'pickup' ? 0.5 : 0.32, m.xr - 0.95], lightbar:type === 'police'};
+    exhaust:m.ev ? null : [0.5, type === 'pickup' ? 0.5 : 0.32, m.xr - 0.95], lightbar:type === 'police'};
 }
 // police / Rio taxi side liveries (full colour, drawn per side so lettering reads correctly)
 const VLIV = {

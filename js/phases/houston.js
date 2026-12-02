@@ -11,11 +11,11 @@
   const S = [-144, -96, -48, 0, 48, 96, 144], BC = [-120, -72, -24, 24, 72, 120], LIM = 160;
   const SX = [-240, -192, ...S, 192, 240];                 // the street grid continues outside the playable area
   const HOME = new THREE.Vector3(-80, 0, -11.5);
-  const BT = [['H', 'H', 'C', 'H', 'H', 'A'], ['H', 'A', 'H', 'H', 'C', 'H'], ['C', 'H', 'H', 'P', 'H', 'H'], ['H', 'H', 'M', 'M', 'H', 'C'], ['H', 'C', 'H', 'H', 'A', 'H'], ['S', 'H', 'H', 'C', 'H', 'H']];
+  const BT = [['H', 'H', 'C', 'H', 'H', 'A'], ['H', 'A', 'H', 'K', 'C', 'H'], ['C', 'H', 'H', 'P', 'H', 'H'], ['H', 'H', 'M', 'M', 'H', 'C'], ['H', 'C', 'H', 'H', 'A', 'H'], ['S', 'H', 'H', 'C', 'H', 'H']];
   const MALLZ = [6, 42];                                   // the street x = 0 is interrupted by the shopping centre between these z
   const P = {
     npcRegion:'hou', // NPC models: this map's own cast first (npc_hou_<kind>_<f|m>), then the shared cast
-    id:'houston', cine:true, flag:'us', music:'country', callMode:'email', need:20, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
+    id:'houston', cine:true, flag:'us', music:'country', callMode:'email', need:12, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
     sky:{top:0x3a86d8, bot:0xf2e2c4, fog:0xeedcbe, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1300, hemi:0.6, sun:2.3},
     hero:{glb:'models/hero_houston.glb', female:true, skin:0xf0cdb4, eye:0x4a2e18, hair:0x2a1a10, style:'longer', top:0x121212, bottom:'dress', dressLen:0.74, shoes:0x111111, extras:['megaphone']},
   };
@@ -377,6 +377,42 @@
     for (let x = cx - 4; x <= cx + 15; x += 2.4) { if (Math.abs(x - (cx + 2)) < 2) continue; const b = mesh(CG.cyl, toon(0x6a6a6a, {metalness:0.5}), SB, x, 0.45, cz + 10.9); b.scale.set(0.12, 0.9, 0.12); mesh(CG.box, toon(0xf2c400), SB, x, 0.78, cz + 10.9).scale.set(0.25, 0.06, 0.25); E.circle(x, cz + 10.9, 0.14); }
   }
 
+  // ------------------------------------------------------------------ a white clapboard church with its steeple and car park (the fourth charging site)
+  function church(cx, cz) { P._church = [cx, cz];
+    pl(cx - 17, cx + 17, cz - 17, cz + 17, M.lawnBig, 0.02);
+    const sid = texMat(tex('churchSiding', 128, 128, (g, w, h) => { g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) { const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, 'rgba(0,0,0,.16)'); gr.addColorStop(0.2, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.03)'); g.fillStyle = gr; g.fillRect(0, y, w, 16); } noiseOverlay(g, w, h, 0.04, 1); }), 3, 2, {roughness:0.7});
+    const roofM = toon(0x3a3c42, {roughness:0.8}), trimM = toon(0xf8f8f4), x0 = cx - 5, z0 = cz - 3;
+    bx(10, 6, 16, x0, 3, z0, sid, {cast:true, collide:true}); bx(10.4, 0.3, 16.4, x0, 0.15, z0, toon(0xb8b2a6));
+    for (const s of [-1, 1]) { const r = bx(6.2, 0.22, 16.8, x0 + s * 2.7, 7.55, z0, roofM, {cast:true}); r.rotation.z = -s * 0.62; }
+    const gab = new THREE.Shape(); gab.moveTo(-5, 0); gab.lineTo(5, 0); gab.lineTo(0, 3.5); const gg = new THREE.ShapeGeometry(gab); for (const s of [-1, 1]) { const m = new THREE.Mesh(gg, sid); m.position.set(x0, 6, z0 + s * 8.01); m.rotation.y = s > 0 ? 0 : Math.PI; SB.add(m); }
+    const stained = stdMat({map:tex('stainedGlass', 64, 128, (g, w, h) => { const cols = ['#c8203a', '#1d5fb0', '#f2c400', '#2f8a4a', '#7a3fa0']; for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) { g.fillStyle = cols[(x + y * 3) / 16 % 5 | 0]; g.fillRect(x, y, 16, 16); } g.strokeStyle = '#2a2a2a'; g.lineWidth = 3; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 22); g.arc(w / 2, 22, w / 2, Math.PI, 0); g.lineTo(w, h); g.fill(); }), transparent:true, emissive:0x553322, emissiveIntensity:0.25, roughness:0.2, side:THREE.DoubleSide});
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.4), stained); w.position.set(x0 + s * 5.02, 3.2, z0 - 5.5 + k * 3.6); w.rotation.y = s * Math.PI / 2; SB.add(w); bx(0.12, 0.12, 1.4, x0 + s * 5.05, 1.95, z0 - 5.5 + k * 3.6, trimM); }
+    // the steeple: base with the doors, belfry with louvred openings, a spire and a cross
+    const tz = z0 + 9.6; bx(4, 8.5, 3.6, x0, 4.25, tz, sid, {cast:true, collide:true}); bx(4.3, 0.3, 3.9, x0, 8.6, tz, trimM);
+    bx(3.2, 3, 3, x0, 10.25, tz, sid, {cast:true}); for (const [dx, dz, ry] of [[0, 1.52, 0], [0, -1.52, 0], [1.62, 0, Math.PI / 2], [-1.62, 0, Math.PI / 2]]) { const o = bx(1.3, 2, 0.05, x0 + dx, 10.3, tz + dz, toon(0x22252a)); o.rotation.y = ry; }
+    bx(3.5, 0.3, 3.3, x0, 11.85, tz, trimM); const sp = mesh(CG.cone, roofM, SB, x0, 14.3, tz); sp.scale.set(2.2, 4.6, 2.2); sp.rotation.y = Math.PI / 4; sp.castShadow = true;
+    bx(0.12, 1.3, 0.12, x0, 17.2, tz, toon(0xd8b040, {metalness:0.7})); bx(0.7, 0.12, 0.12, x0, 17.4, tz, toon(0xd8b040, {metalness:0.7}));
+    bx(1.9, 2.8, 0.1, x0, 1.4, tz + 1.82, toon(0x8a1a1a, {roughness:0.5})); bx(2.3, 0.25, 0.2, x0, 2.95, tz + 1.86, trimM); bx(3.2, 0.3, 1.4, x0, 0.15, tz + 2.5, M.conc, {collide:false});
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.3), stdMat({map:textTex(['COMMUNITY CHURCH', 'ALL ARE WELCOME'], {w:384, h:140, bg:'#f4f2ec', color:'#1d3f7a', size:30}), side:THREE.DoubleSide})); sign.position.set(x0 + 7, 1.4, cz + 15); SB.add(sign); bx(0.12, 1.4, 0.12, x0 + 5.3, 0.7, cz + 15, toon(0x5a4030)); bx(0.12, 1.4, 0.12, x0 + 8.7, 0.7, cz + 15, toon(0x5a4030));
+    // its car park, on the east side
+    pl(cx + 4, cx + 17, cz - 8, cz + 17, M.lot, 0.03); for (let i = 0; i < 4; i++) pl(cx + 4.5, cx + 9, cz - 6 + i * 3, cz - 5.88 + i * 3, MB(0xeeeeee), 0.04, false);
+    for (const z of [cz - 4.5, cz + 1.5]) { const v = makeVehicle(pick(['sedan', 'suv']), pick(CARCOL), {lod:1}); v.g.position.set(cx + 6.8, 0, z); v.g.rotation.y = Math.PI / 2; bake(v.g); E.box(cx + 4.4, cx + 9.2, z - 1.1, z + 1.1, 1.8); }
+  }
+  // ------------------------------------------------------------------ EV chargers: a painted bay to stop on, then a charging post with its cable and a lit ring
+  const bayTex = () => tex('evBay', 128, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(40,170,90,.78)'; g.fillRect(6, 6, w - 12, h - 12); g.strokeStyle = '#f4f4f0'; g.lineWidth = 7; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(72, 70); g.lineTo(44, 132); g.lineTo(64, 132); g.lineTo(54, 186); g.lineTo(88, 116); g.lineTo(66, 116); g.closePath(); g.fill(); g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('EV', w / 2, 226); });
+  function chargerPost(x, z, ry) { const g = new THREE.Group(), wM = stdMat({color:0xf2f4f6, roughness:0.35, metalness:0.1}), dk = stdMat({color:0x23272b, roughness:0.5});
+    const base = mesh(CG.box, M.conc, g, 0, 0.08, 0); base.scale.set(0.9, 0.16, 0.7);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 1.7, 20), wM); body.scale.set(1.35, 1, 0.85); body.position.y = 1.01; body.castShadow = true; g.add(body);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), dk); cap.scale.set(1.3, 0.45, 0.82); cap.position.y = 1.86; g.add(cap);
+    const scr = mesh(CG.box, stdMat({color:0x0a2a30, emissive:0x30d0a0, emissiveIntensity:0.7, roughness:0.2}), g, 0, 1.38, 0.19); scr.scale.set(0.3, 0.38, 0.02);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 24), stdMat({color:0x30ff90, emissive:0x30ff90, emissiveIntensity:1.6})); ring.position.set(0, 0.96, 0.2); g.add(ring);
+    const hol = mesh(CG.box, dk, g, 0.25, 0.9, 0.05); hol.scale.set(0.08, 0.22, 0.12); const plug = mesh(CG.box, dk, g, 0.29, 1.0, 0.12); plug.scale.set(0.09, 0.16, 0.1);
+    const pts = [[0.29, 0.92, 0.12], [0.36, 0.5, 0.2], [0.3, 0.12, 0.3], [0.1, 0.1, 0.25], [0.0, 0.35, 0.18]].map(([a, b, c]) => new THREE.Vector3(a, b, c));
+    const cab = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.025, 6), dk); cab.castShadow = true; g.add(cab);
+    const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), stdMat({map:tex('evLogo', 64, 64, (gg, w, h) => { gg.fillStyle = '#1aa860'; gg.beginPath(); gg.arc(32, 32, 30, 0, 7); gg.fill(); gg.fillStyle = '#fff'; gg.beginPath(); gg.moveTo(36, 10); gg.lineTo(20, 36); gg.lineTo(31, 36); gg.lineTo(26, 54); gg.lineTo(44, 28); gg.lineTo(33, 28); gg.closePath(); gg.fill(); }), transparent:true})); logo.position.set(0, 1.66, 0.205); g.add(logo);
+    g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); E.circle(x, z, 0.36); return {g, ring};
+  }
   // ------------------------------------------------------------------ oil field props
   function pumpjack(x, z, rot) {
     const g = new THREE.Group(); const steel = toon(0x3a3a3a, {metalness:0.6, roughness:0.5});
@@ -484,7 +520,7 @@
           if (!isHome && Math.random() < 0.1) { const fx = cx + ox - 2 * oz, fz = cz + oz * 14.2; inst.add('fpole', CG.cyl, M.ac, fx, 2.6, fz, 0.04, 5.2, 0.04); const fl = flagMesh(pick(['us', 'us', 'tx']), 1.2, 0.75); fl.position.set(fx + 0.62, 4.6, fz); flags.add(fl); E.circle(fx, fz, 0.1); }
         }
         backyards(cx, cz); }
-      else if (t === 'C') mall(cx, cz); else if (t === 'A') apartments(cx, cz); else if (t === 'P') park(cx, cz); else if (t === 'S') school(cx, cz);
+      else if (t === 'C') mall(cx, cz); else if (t === 'A') apartments(cx, cz); else if (t === 'P') park(cx, cz); else if (t === 'S') school(cx, cz); else if (t === 'K') church(cx, cz);
     }));
     scene.add(flags);
     shoppingCenter(0, 24);
@@ -687,11 +723,88 @@
     for (const g of shuffle(vseg)) { if (used.length >= n) break;
       const mx = g.h ? g.a + 24 : g.b, mz = g.h ? g.b : g.a + 24; if (used.some(([x, z]) => Math.hypot(x - mx, z - mz) < 60) || Math.hypot(mx - HOME.x, mz - HOME.z) < 30) continue;
       used.push([mx, mz]); const lane = Math.random() < 0.5 ? 3 : -3, dir = Math.random() < 0.5;
-      for (let k = 0; k < 4; k++) { const u = g.a + 12 + (dir ? k : 3 - k) * 8, x = g.h ? u : g.b + lane, z = g.h ? g.b + lane : u; out.push([k === 3 ? 't10' : 't5', x, z]); } }
+      for (let k = 0; k < 4; k++) { const u = g.a + 12 + (dir ? k : 3 - k) * 8, x = g.h ? u : g.b + lane, z = g.h ? g.b + lane : u; out.push([k === 3 ? 't10' : 't5', x, z]); }
+      if (used.length % 2) { const u = g.a + (dir ? 5 : 43), x = g.h ? u : g.b + lane, z = g.h ? g.b + lane : u; out.push(['boost', x, z]); } }   // an electric boost before every other trail
     return out;
   };
-  let dissuaded = 0; const ND = 5;   // second mission: talk 5 agitators out of it with the megaphone or the phone
-  const houDone = () => E.count >= P.need && dissuaded >= ND;
+  let dissuaded = 0; const ND = 5;
+  // third mission: a network of EV chargers (gas station, school, mall, church); each one installed clears the smog a little
+  let sites = [], chargers = 0, smog = 1, FOG0 = null; const NCH = 4, SMOG = {c:new THREE.Color(0xb3a383), n:60, f:520};
+  function freeNear(x, z, r = 3) { // the closest spot to (x, z) with r metres of clear ground around it
+    const ok = (px, pz) => !E.boxes.some(b => px > b.x0 - r && px < b.x1 + r && pz > b.z0 - r && pz < b.z1 + r) && !E.colliders.some(c => Math.hypot(px - c.x, pz - c.z) < c.r + r);
+    for (let d = 0; d <= 14; d += 1) for (let a = 0; a < 16; a++) { const px = x + Math.cos(a / 16 * 6.283) * d, pz = z + Math.sin(a / 16 * 6.283) * d; if (ok(px, pz)) return [px, pz]; if (!d) break; }
+    return [x, z]; }
+  function setupChargers() {
+    sites = []; chargers = 0; smog = 1;
+    const C = BT.flatMap((row, bz) => row.map((t, bx) => [t, BC[bx], BC[bz]])), gas = C.filter(([t]) => t === 'C').sort((a, b) => Math.hypot(a[1] - HOME.x, a[2] - HOME.z) - Math.hypot(b[1] - HOME.x, b[2] - HOME.z))[0];
+    const want = [['gas', gas[1] + 2.5, gas[2] + 12], ['school', P._school[0] + 12, P._school[1] + 8], ['mall', 0, 38], ['church', P._church[0] + 12.5, P._church[1] + 10]];
+    for (const [key, x0, z0] of want) { const [x, z] = key === 'mall' ? [x0, z0] : freeNear(x0, z0, 2.6);
+      const bay = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 5.4).rotateX(-Math.PI / 2), stdMat({map:bayTex(), transparent:true, depthWrite:false, roughness:0.6, polygonOffset:true, polygonOffsetFactor:-3})); bay.position.set(x, 0.05, z); scene.add(bay);
+      const el = E.label('', ''); sites.push({key, x, z, bay, el, prog:0, done:false, post:null}); }
+    sites.forEach(siteLabel);
+  }
+  function siteLabel(o) { o.el.innerHTML = o.done ? '<div class="beacon" style="font-size:22px">✅</div>' : '<div class="beacon" style="font-size:24px">⚡ <span style="font-size:13px;font-weight:700;background:#1aa860;color:#fff;padding:2px 7px;border-radius:9px">' + esc(T('houston.sites.' + o.key)) + '</span>'
+    + (!o.done && !o.tech ? '<div style="font-size:11px;font-weight:600;margin-top:3px;text-shadow:0 1px 2px #000">🔧 ' + esc(T('houston.siteNeeds')) + '</div>' : '') + (o.prog > 0 ? '<div style="height:6px;width:96px;margin:4px auto 0;background:rgba(0,0,0,.45);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(o.prog * 100) + '%;background:#3aff9a"></i></div>' : '') + '</div>'; }
+  // the technicians who install them: two engineers and two geeks, each convinced with a question about electric cars; they ride along, step out at the bay and work 7 s with a drill
+  let techs = [];
+  function setupTechs() {
+    techs = [];
+    const want = [[-30, -6.7, 'engineer'], [20, -41.3, 'geek'], [-115, 54.7, 'geek'], [76, 89.3, 'engineer']];
+    want.forEach(([x0, z0, type], i) => { const [x, z] = freeNear(x0, z0, 0.9), o = outfit(type); if (type === 'engineer') { o.hat = 'helmet'; o.hatColor = 0xf2b705; }
+      const v = E.addVoter(makeChar(o), x, z, {type, tech:true, qi:-1}); v.custom = true; v.h = rand(0, 6); v.state = 'wait'; v.mode = 'idle';
+      v.tag = E.label('', ''); v.drill = (() => { const g = new THREE.Group(), y = toon(0xf2b705, {roughness:0.4}), dk = toon(0x22252a, {roughness:0.5}), st = toon(0xc8ccd0, {metalness:0.8, roughness:0.3});
+        const a = mesh(CG.box, y, g, 0, -0.12, 0.06); a.scale.set(0.07, 0.09, 0.2); const b = mesh(CG.box, dk, g, 0, -0.2, 0.0); b.scale.set(0.05, 0.14, 0.05); const c = mesh(CG.cyl, dk, g, 0, -0.12, 0.18); c.scale.set(0.03, 0.05, 0.03); c.rotation.x = Math.PI / 2; const d = mesh(CG.cyl, st, g, 0, -0.12, 0.25); d.scale.set(0.008, 0.09, 0.008); d.rotation.x = Math.PI / 2;
+        g.visible = false; (v.c.handR || v.c.root).add(g); return g; })();
+      techs.push(v); techLabel(v); });
+  }
+  function techLabel(v) { const nm = esc(T('houston.types.' + v.data.type)), st = v.state;
+    v.tag.innerHTML = st === 'wait' ? '<div class="tagname" style="background:#1d5fb0;color:#fff;padding:2px 8px;border-radius:9px;font-weight:700">🔧 ' + nm + '</div>' : st === 'work' ? '<div class="tagname" style="background:#1aa860;color:#fff;padding:2px 8px;border-radius:9px;font-weight:700">🛠️ ' + nm + '</div>' : st === 'done' ? '' : '<div class="tagname" style="background:#1aa860;color:#fff;padding:2px 8px;border-radius:9px">⚡ ' + nm + '</div>'; }
+  const activeTech = () => techs.find(t => t.state === 'follow' || t.state === 'ride' || t.state === 'walkIn');
+  P.customConvert = (v) => { if (!v.data.tech) return false;   // a technician agrees to help: no vote counted, he comes along
+    v.converted = true; v.noTalk = true; v.state = 'follow'; techLabel(v); toast('🔧 ' + fmt(T('houston.techJoin'), {who:T('houston.types.' + v.data.type)}), 3.2); jingle(); updHUD(); return true; };
+  function updTechs(dt) {
+    const pl = E.player, veh = pl.vehicle, H0 = (x, z) => 0;
+    for (const v of techs) {
+      if (v.state === 'wait') { const d = v.pos.distanceTo(pl.pos); if (d < 7) v.h = turnTo(v.h, Math.atan2(pl.pos.x - v.pos.x, pl.pos.z - v.pos.z), dt * 3); v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, 0, d < 4 ? 'talk' : 'idle'); }
+      else if (v.state === 'follow') {   // on foot behind her, or climbing into her car / onto her scooter
+        const tgt = veh ? veh.pos : pl.pos, dx = tgt.x - v.pos.x, dz = tgt.z - v.pos.z, d = Math.hypot(dx, dz);
+        if (veh && d < (veh.radius || 1) + 2.2 && Math.abs(veh.vF || 0) < 2) { v.state = 'ride'; v.veh = veh; techLabel(v); sfx(520, 0.06, 'triangle', 0.03); }
+        else { const sp = d > 2.2 ? Math.min(veh ? 6 : 5.2, d * 1.4) : 0; if (sp) { v.pos.x += dx / d * sp * dt; v.pos.z += dz / d * sp * dt; resolve(v.pos, 0.35); v.h = turnTo(v.h, Math.atan2(dx, dz), dt * 6); }
+          v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, sp, sp > 4.5 ? 'run' : 'walk'); }
+      } else if (v.state === 'ride') {   // seated beside her in the car, standing behind her on the scooter
+        const w = v.veh; if (pl.vehicle !== w) { v.state = 'follow'; v.pos.set(w.pos.x + Math.cos(w.h) * 1.6, 0, w.pos.z - Math.sin(w.h) * 1.6); techLabel(v); continue; }
+        const scoot = w.kind === 'scooter', [x, z] = localToWorld(w, scoot ? 0 : -0.38, scoot ? -0.22 : -0.15);
+        v.pos.set(x, 0, z); v.c.root.position.set(x, w.pos.y + (scoot ? 0.2 : 0.12), z); v.c.root.rotation.set(0, w.h, scoot ? (w.bank || 0) : 0); animChar(v.c, dt, 0, scoot ? 'scooter' : 'drive');
+        const site = sites.find(o => !o.done && !o.tech && Math.hypot(w.pos.x - o.x, w.pos.z - o.z) < 4.5);
+        if (site && Math.abs(w.vF || 0) < 1.5) { site.tech = v; v.site = site; v.state = 'walkIn'; v.c.root.rotation.set(0, 0, 0); techLabel(v); toast('🔧 ' + T('houston.techOut'), 2.4); }
+      }
+      if (v.state === 'follow' && !veh) { const site = sites.find(o => !o.done && !o.tech && Math.hypot(v.pos.x - o.x, v.pos.z - o.z) < 3.5); if (site) { site.tech = v; v.site = site; v.state = 'walkIn'; techLabel(v); } }
+      if (v.state === 'walkIn') {   // to the spot in front of the post
+        const o = v.site, px = o.x + 1.9, pz = o.z - 0.75, dx = px - v.pos.x, dz = pz - v.pos.z, d = Math.hypot(dx, dz);
+        if (d > 0.15) { const sp = Math.min(2.4, d * 3); v.pos.x += dx / d * sp * dt; v.pos.z += dz / d * sp * dt; v.h = turnTo(v.h, Math.atan2(dx, dz), dt * 8); v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, sp, 'walk'); }
+        else { v.state = 'work'; v.workT = 0; v.h = Math.PI; o.post = chargerPost(o.x + 1.9, o.z - 1.6, Math.PI); o.post.g.scale.set(1, 0.05, 1); v.drill.visible = true; techLabel(v); }
+      } else if (v.state === 'work') {   // 7 seconds with the drill: the post rises, sparks fly
+        const o = v.site; v.workT += dt; o.prog = Math.min(1, v.workT / 7); o.post.g.scale.set(1, 0.05 + 0.95 * o.prog, 1); v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, 0, 'aim');
+        v.sparkT = (v.sparkT || 0) - dt; if (v.sparkT <= 0) { v.sparkT = 0.3; try { burst(E.confetti, o.x + 1.9, 0.6 + o.prog * 1.1, o.z - 1.35, 8, 1.2, [new THREE.Color(0xffe080), new THREE.Color(0xffb020)]); } catch (e) {} if (Math.hypot(pl.pos.x - o.x, pl.pos.z - o.z) < 30) sfx(1400 + Math.random() * 600, 0.05, 'square', 0.012, 900); }
+        if (Math.round((o.prog - dt / 7) * 20) !== Math.round(o.prog * 20)) siteLabel(o);
+        if (v.workT >= 7) { v.state = 'done'; v.drill.visible = false; o.done = true; chargers++; techLabel(v); siteLabel(o);
+          toast(fmt(T('houston.chDone'), {n:chargers, need:NCH}), 3); jingle(); updHUD(); try { burst(E.confetti, o.x, 1.5, o.z, 50, 4, [new THREE.Color(0x3aff9a), new THREE.Color(0xffffff), new THREE.Color(0x3ad1ff)]); } catch (e) {}
+          if (houDone()) E.later(() => toast(T('houston.goalDone'), 3.5), 1600); }
+      } else if (v.state === 'done') { v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, 0, v.workT < 9.5 ? 'cheer' : 'idle'); v.workT += dt; }
+      const show = v.state !== 'done' && v.state !== 'ride' && Math.hypot(v.pos.x - pl.pos.x, v.pos.z - pl.pos.z) < 60; v.tag.style.display = show ? '' : 'none'; if (show) E.place(v.tag, v.pos.x, 2.75, v.pos.z);
+    }
+  }
+  function updChargers(dt) {
+    const pl = E.player, v = pl.vehicle, pos = v ? v.pos : pl.pos;
+    for (const o of sites) { if (!o.done && !o.tech && !activeTech() && Math.hypot(pos.x - o.x, pos.z - o.z) < 3.5 && (o.hintT || 0) <= 0) { o.hintT = 8; toast('🔧 ' + T('houston.needTech'), 3); } if (o.hintT > 0) o.hintT -= dt;
+      E.place(o.el, o.x, 3.2, o.z); o.el.style.opacity = o.done ? 0.7 : 1; }
+    updTechs(dt);
+    // the smog thins with every charger in service
+    const want = 1 - chargers / NCH; smog += (want - smog) * Math.min(1, dt * 0.6);
+    if (scene.fog && FOG0) { scene.fog.color.copy(FOG0.c).lerp(SMOG.c, smog * 0.75); scene.fog.near = FOG0.n + (SMOG.n - FOG0.n) * smog; scene.fog.far = FOG0.f + (SMOG.f - FOG0.f) * smog; }
+    for (const o of sites) if (o.post && o.done) o.post.ring.material.emissiveIntensity = 1.2 + Math.sin(performance.now() / 300) * 0.5;
+  }
+  const houDone = () => E.count >= P.need && dissuaded >= ND && chargers >= NCH;
   P.extraPowers = ['t5', 't5', 't5', 't5', 't10', 't10', 'mega', 'boca', 'check', 'heart', 'fuel', 't5'];   // more bonus tokens spread over the map
   P.build = () => {
     dissuaded = 0; crowd = []; traffic = []; eCars = []; walkers = [];
@@ -726,18 +839,21 @@
         const leash = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:12}, () => new THREE.Vector3())), new THREE.LineBasicMaterial({color:lin(pick([0xc81e2a, 0x1d5fb0, 0x2a2a2a]))})); leash.frustumCulled = false; scene.add(leash);
         dg.leash = leash; dg.side = Math.random() < 0.5 ? -1 : 1; dg.g.position.set(w.pos.x + Math.sin(w.h), 0, w.pos.z + Math.cos(w.h)); dg.g.rotation.y = w.h; w.dog = dg; }
       walkers.push(w); }
-    E.addVehicle(makeVehicle('pickup', 0x9fd889), -74.4, -5.4, 0, 'pickup');   // on the driveway, clear of the bins and the mailbox, nose to the street
+    E.addVehicle(makeVehicle('ev', 0xe9ecef), -74.4, -5.4, 0, 'ev');   // her electric car on the driveway, clear of the bins and the mailbox, nose to the street
     E.addVehicle(makeVehicle('scooter', 0x1d7a4a), -77.6, -9.4, 0, 'scooter');
     { const pole = mesh(CG.cyl, toon(0xdddddd, {metalness:0.7}), scene, -82.8, 3, -9.9); pole.scale.set(0.06, 6, 0.06); const fl = flagMesh('us', 1.6, 1); fl.position.set(-81.95, 5.4, -9.9); scene.add(fl); E.circle(-82.8, -9.9, 0.12); }
     homeEl = E.label('', '<div class="beacon home">🏠 <span>' + esc(T('houston.home')) + '</span></div>');
+    setupChargers(); setupTechs(); FOG0 = scene.fog ? {c:scene.fog.color.clone(), n:scene.fog.near, f:scene.fog.far} : null;
     E.setHero(P.hero, -80, -2.8, 0); E.cam.pitch = 0.32; E.cam.snap = true; // in front of her porch, so the camera behind her is not under the porch roof
   };
   P.qKey = 'houston.q';
-  P.question = (v) => { const q = T('houston.q')[v.data.qi]; return {who:T('houston.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.counters = () => [['🗳️ ' + T('houston.counter'), E.count, P.need], ['📢 ' + T('ui.disCounter'), dissuaded, ND]];   // no cap: extras score
+  P.question = (v) => { if (v.data.tech) { if (activeTech()) { toast('🔧 ' + T('houston.techBusy'), 2.6); return null; } const q = T('houston.evq')[E.drawT('houston.evq')]; return {who:'🔧 ' + T('houston.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; }
+    const q = T('houston.q')[v.data.qi]; return {who:T('houston.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
+  P.counters = () => [['🗳️ ' + T('houston.counter'), E.count, P.need], ['📢 ' + T('ui.disCounter'), dissuaded, ND], ['⚡ ' + T('houston.chargers'), chargers, NCH]];   // no cap: extras score
   P.goalMet = houDone;
-  P.goal = () => houDone() ? T('houston.goalDone') : E.count >= P.need ? fmt(T('ui.disGoal'), {d:dissuaded, nd:ND}) : fmt(T('houston.goal'), {n:E.count, need:P.need}) + ' · ' + fmt(T('ui.disGoal'), {d:dissuaded, nd:ND});
-  P.onConvert = () => { if (E.count === P.need) E.later(() => toast(houDone() ? T('houston.goalDone') : fmt(T('ui.disNeed'), {n:ND - dissuaded}), 3.5), 1500); };
+  P._sites = () => sites; P._techs = () => techs;   // debug / tests
+  P.goal = () => { if (houDone()) return T('houston.goalDone'); const g = []; if (E.count < P.need) g.push(fmt(T('houston.goal'), {n:E.count, need:P.need})); if (dissuaded < ND) g.push(fmt(T('ui.disGoal'), {d:dissuaded, nd:ND})); if (chargers < NCH) g.push(fmt(T('houston.chGoal'), {n:chargers, need:NCH})); return g.join(' · '); };
+  P.onConvert = () => { if (E.count === P.need) E.later(() => toast(P.goal(), 3.5), 1500); };
   P.onMegaphone = (kind) => {
     const pp = E.player.pos, ph = E.player.h, fx = Math.sin(ph), fz = Math.cos(ph), was = houDone(); let nc = 0;
     for (const c of eCars) { const dx = c.pos.x - pp.x, dz = c.pos.z - pp.z, l = Math.hypot(dx, dz) || 1;
@@ -755,7 +871,7 @@
     return [x, z, ry];
   }
   P.update = (dt) => {
-    E.disUpdate(dt);
+    E.disUpdate(dt); updChargers(dt);
     const all = traffic.concat(eCars);
     traffic.forEach(c => driveAgent(c, dt, all));
     eCars.forEach(c => {
@@ -791,7 +907,7 @@
         p.needsUpdate = true; }
     });
   };
-  P.onLang = () => { if (homeEl) homeEl.innerHTML = '<div class="beacon home">🏠 <span>' + esc(T('houston.home')) + '</span></div>'; };
+  P.onLang = () => { if (homeEl) homeEl.innerHTML = '<div class="beacon home">🏠 <span>' + esc(T('houston.home')) + '</span></div>'; sites.forEach(siteLabel); techs.forEach(techLabel); };
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.05) * 80, 35, Math.cos(t * 0.05) * 80); camera.lookAt(0, 0, 0); };
   P.mini = {x0:-LIM, x1:LIM, z0:-LIM, z1:LIM,
     bg(g, mx, mz, s) {
@@ -802,6 +918,8 @@
     marks(g, mx, mz) {
       g.fillStyle = '#1d3f7a'; g.beginPath(); g.arc(mx(HOME.x), mz(HOME.z), 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
       g.font = 'bold 10px sans-serif'; g.fillStyle = '#fff'; g.fillText('⌂', mx(HOME.x) - 4, mz(HOME.z) + 4);
+      for (const v of techs) if (v.state === 'wait') { g.fillStyle = '#1d5fb0'; g.beginPath(); g.arc(mx(v.pos.x), mz(v.pos.z), 5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 8px sans-serif'; g.fillText('🔧', mx(v.pos.x) - 5, mz(v.pos.z) + 3); }
+      for (const o of sites) { g.fillStyle = o.done ? '#8a8f96' : '#1aa860'; g.beginPath(); g.arc(mx(o.x), mz(o.z), 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 9px sans-serif'; g.fillText('⚡', mx(o.x) - 4, mz(o.z) + 3); }
       for (const c of eCars) { g.fillStyle = '#ff2030'; g.fillRect(mx(c.pos.x) - 3, mz(c.pos.z) - 3, 6, 6); }
       for (const v of E.vehicles) { g.fillStyle = '#ff9a00'; g.fillRect(mx(v.pos.x) - 2, mz(v.pos.z) - 2, 4, 4); }
     }
@@ -813,7 +931,7 @@
     eCars.forEach(c => { c.v.g.visible = false; c.el.style.display = 'none'; });
     traffic.forEach(c => { if (Math.hypot(c.pos.x - HOME.x, c.pos.z - HOME.z) < 45) c.v.g.visible = false; });
     walkers.forEach(w => { if (Math.hypot(w.pos.x - HOME.x, w.pos.z - HOME.z) < 30) { w.c.root.visible = false; if (w.dog) { w.dog.g.visible = false; w.dog.leash.visible = false; } } });
-    homeEl.style.display = 'none';
+    homeEl.style.display = 'none'; sites.forEach(o => o.el.style.display = 'none'); techs.forEach(v => { v.tag.style.display = 'none'; v.drill.visible = false; });
     E.player.c.root.visible = true;
     // the voters you convinced gather on the lawn and the pavement on both sides of the hero; neighbours with flags further out
     E.voters.filter(v => v.converted).forEach((v, i) => { const side = i % 2 ? 1 : -1, k = i >> 1; v.custom = true; v.pos.set(HOME.x + side * (2.6 + (k % 5) * 2.1), 0, HOME.z + 3 + (k / 5 | 0) * 2.2); v.c.root.position.copy(v.pos); v.c.root.rotation.y = -side * 0.35; });

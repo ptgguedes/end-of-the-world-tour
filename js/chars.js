@@ -683,7 +683,13 @@ function makeChar(o) {
   if (st === 'twin') for (const s of [-1, 1]) { const t = mesh(CG.cyl, hairM, head, 0.24 * s, -0.15, -0.08); t.scale.set(0.05, 0.45, 0.05); t.rotation.z = -0.2 * s; }
   if (st === 'afro') { const a = mesh(CG.sph, hairM, head, 0, 0.12, -0.1); a.scale.set(0.33, 0.3, 0.29); }
   if (st === 'curly') for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; const b = mesh(CG.sph, hairM, head, Math.cos(a) * 0.21, 0.13 + Math.sin(i * 1.7) * 0.05, Math.sin(a) * 0.19 - 0.05); b.scale.setScalar(0.075); }
-  if (o.beard) { const bm = toon(o.beard, {roughness:0.9}); const b = mesh(CG.sph, bm, head, 0, -0.15, 0.09); b.scale.set(0.19, 0.13, 0.15); const mu = mesh(CG.box, bm, head, 0, -0.085, 0.225); mu.scale.set(0.11, 0.025, 0.02); }
+  if (o.beard) { const bm = toon(o.beard, {roughness:0.9}); const b = mesh(CG.sph, bm, head, 0, -0.15, 0.09); b.scale.set(0.19, 0.13, 0.15); const mu = mesh(CG.box, bm, head, 0, -0.085, 0.225); mu.scale.set(0.11, 0.025, 0.02);
+    if (o.beardFull) { b.scale.set(0.17, 0.15, 0.13); b.position.set(0, -0.215, 0.1); for (const s of [-1, 1]) { const j = mesh(CG.sph, bm, head, s * 0.155, -0.11, 0.05); j.scale.set(0.055, 0.1, 0.09); } const mu2 = mesh(CG.box, bm, head, 0, -0.095, 0.222); mu2.scale.set(0.13, 0.03, 0.025); } }   // full beard: down to the chest, up the jaw to the ears
+  if (o.hat === 'turban') { // Sikh dastar: a smooth crown, wraps rising from the nape to a peak over the forehead, the inner patka showing at the front
+    const tm = toon(o.hatColor || 0x1d3c78, {roughness:0.85}), crown = mesh(CG.sph, tm, head, 0, 0.13, -0.02); crown.scale.set(0.29, 0.25, 0.31);
+    for (let k = 0; k < 4; k++) { const w = mesh(CG.sph, tm, head, 0, 0.05 + k * 0.05, 0.0 + k * 0.012); w.scale.set(0.3 - k * 0.012, 0.07, 0.315 - k * 0.01); w.rotation.x = -0.22 - k * 0.04; }
+    const pk = mesh(CG.box, tm, head, 0, 0.2, 0.24); pk.scale.set(0.16, 0.2, 0.05); pk.rotation.x = -0.32; pk.rotation.z = Math.PI / 4;
+    const pa = mesh(CG.box, toon(o.patka || 0x111111, {roughness:0.8}), head, 0, 0.1, 0.275); pa.scale.set(0.05, 0.06, 0.012); pa.rotation.z = Math.PI / 4; }
   // hats
   const hatM = toon(o.hatColor || 0x111111, {roughness:0.8});
   if (o.hat === 'cap' || o.hat === 'redcap') { const m = o.hat === 'redcap' ? toon(0xb0122a, {roughness:0.8}) : hatM; const h = mesh(CG.hem, m, head, 0, 0.05, 0); h.scale.setScalar(0.28); const br = mesh(CG.box, m, head, 0, 0.065, 0.27); br.scale.set(0.32, 0.025, 0.2); }

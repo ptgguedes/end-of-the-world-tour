@@ -21,6 +21,10 @@
     sky:{top:0x2f7fd6, bot:0xbfe0f6, fog:0xcfe4f2, sunPos:[-260, 420, -900], clouds:5, hemi:0.62, sun:2.3, sunColor:0xfff4dc},
     hero:{glb:'models/hero_delhi.glb', noPack:true, female:true, skin:0xb27a52, eye:0x2a1a10, hair:0x0d0b0a, style:'pony', top:0xe8b84a, longSleeve:true, legs:0x2a3a5a, shoes:0x6a4a2a, extras:['scarf'], scarfColor:0xc8203a},
   };
+  // second act: once Rachana has brought 20 students, the police seal the city; her friend Jaspal and his auto-rickshaw slip through the gaps with 3 students at a time
+  const JASPAL = {female:false, skin:0xa06a44, eye:0x2a1a10, hair:0x8c8a86, style:'short', beard:0x9a9893, beardFull:true, hat:'turban', hatColor:0x1d3c78, top:0xeee6d2, longSleeve:true, legs:0xe2dccb, shoes:0x6a4428, noPack:true};
+  const JN = 10, TCAP = 3, TUK0 = [-3.5, 128, Math.PI];   // his stand on the southern avenue, facing north
+  let stage = 1, tuk = null, jCount = 0, rach = null, jas = null, seats = [], callEl = null, bars2 = [];
   let msgQ = [], msgT = 0, bus, stops, aboard, spawnT, traffic, barricades, crowd, destEl, destRing, boardT, barT, diners, metros, flyCars, train, quizT = 6;
 
   // ------------------------------------------------------------------ relief
@@ -687,6 +691,8 @@
     return Math.hypot(bus.pos.x + fx * t - x, bus.pos.z + fz * t - z);
   };
   P.build = () => {
+    if (P._open0) Object.assign(P, P._open0); else P._open0 = {openStart:P.openStart, openUpdate:P.openUpdate, openEnd:P.openEnd, openDur:P.openDur};   // the second act borrows the opening hooks for its phone call
+    stage = 1; tuk = null; jCount = 0; rach = null; jas = null; seats = []; bars2 = []; if (callEl) { callEl.remove(); callEl = null; } P.scoreSkip = [1];
     aboard = []; stops = []; traffic = []; crowd = []; barricades = []; spawnT = 1; boardT = 0; barT = 25;
     world();
     E.bounds = [-LX + 2, LX - 2, -LZ + 2, LZ - 2];
@@ -736,7 +742,59 @@
     const el = E.label('', '<div class="tagname">🪳📚</div>');
     st.q.push({c, ti, el, slot});
   }
-  P._dbg = () => ({traffic, bus, stops, lift, cast:() => cast, quizIn:(v) => { quizT = v; }});
+  function bars2On(on) { bars2.forEach(b => { b.on = on; b.g.visible = on; b.box.h = on ? 99 : -20; }); }
+  function lockdown() { // every barricade goes up, but each leaves a 2.8 m gap: too narrow for the bus, wide enough for an auto-rickshaw
+    barricades.forEach(b => { b.on = false; b.g.visible = false; b.box.h = -20; });
+    if (!bars2.length) BARS.forEach(([x, z, ax, len]) => { const G = 2.8, half = (len - G) / 2;
+      const yb = canvasTex(64, 16, (gg) => { for (let k = 0; k < 8; k++) { gg.fillStyle = k % 2 ? '#c8203a' : '#f4f4f4'; gg.fillRect(k * 8, 0, 8, 16); } });
+      for (const s of [-1, 1]) { const g = new THREE.Group(), off = s * (G / 2 + half / 2);
+        const m = mesh(CG.box, stdMat({map:yb}), g, 0, 1.0, 0); m.scale.set(half, 0.35, 0.25); m.material.map.repeat.set(half / 2, 1);
+        for (let k = -half / 2 + 0.4; k <= half / 2 - 0.3; k += 2.2) mesh(CG.box, toon(0x3a3a3a), g, k, 0.45, 0).scale.set(0.12, 0.9, 0.8);
+        for (const o of [-0.6, 0.6]) { const cn = mesh(CG.cone, toon(0xff6a00), g, -s * (half / 2 - 0.3) + o * 0.3, 0.35, 1.0); cn.scale.set(0.22, 0.7, 0.22); }
+        const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.55), stdMat({map:textTex('DELHI POLICE', {w:256, h:56, bg:'#1d2f6a', color:'#fff', size:26}), side:THREE.DoubleSide})); sg.position.set(0, 1.55, 0); g.add(sg);
+        const gx = ax === 'x' ? x + off : x, gz = ax === 'x' ? z : z + off; put(g, gx, gz); if (ax === 'z') g.rotation.y = Math.PI / 2; scene.add(g);
+        const box = ax === 'x' ? {x0:gx - half / 2, x1:gx + half / 2, z0:gz - 0.6, z1:gz + 0.6, h:99} : {x0:gx - 0.6, x1:gx + 0.6, z0:gz - half / 2, z1:gz + half / 2, h:99};
+        E.boxes.push(box); bars2.push({g, box, on:true, x:gx, z:gz}); } });
+    bars2On(true); barT = 30;
+  }
+  function startHandover() { // the 20th student is at the square: the police seal the city and Rachana calls Jaspal
+    if (stage !== 1) return; if (E.state !== 'play') { E.later(startHandover, 700); return; }
+    stage = 1.5; aboard.length = 0; bus.vel.set(0, 0, 0); bus.vF = 0; lockdown();
+    tuk = E.addVehicle(makeVehicle('auto', 0x2f8a3a, {region:'delhi'}), TUK0[0], TUK0[1], TUK0[2], 'tuktuk');
+    Object.assign(P, {openStart:hoStart, openUpdate:hoUpdate, openEnd:hoEnd, openDur:15}); startOpening(P);
+  }
+  let hoLines = [], hoK = -1;
+  function hoStart() {
+    rach = E.player.c; E.player.vehicle = null; rach.root.visible = true; const [dx, dz] = L2W(DX + 1.3, DOORF + 0.6); rach.root.position.set(dx, H(dx, dz), dz); rach.root.rotation.y = bus.h + Math.PI / 2;
+    try { const T2 = giveTools(rach); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) T2.phone.visible = true; } catch (e) {}
+    jas = makeChar(JASPAL); jas.keepLod = true; scene.add(jas.root); const sx = tuk.pos.x + Math.cos(tuk.h) * 1.4, sz = tuk.pos.z - Math.sin(tuk.h) * 1.4; jas.root.position.set(sx, H(sx, sz), sz); jas.root.rotation.y = tuk.h + Math.PI;
+    hoLines = (T('delhi.call') || []).slice(); hoK = -1;
+    callEl = document.createElement('div'); callEl.id = 'hoCall'; callEl.style.cssText = 'position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:26;width:min(86vw,720px);pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#fff';
+    callEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b id="hoA" style="background:#c8203a;padding:4px 12px;border-radius:14px;font:700 14px Oswald,sans-serif;letter-spacing:.05em">📱 ' + esc(T('delhi.hero')) + '</b><span id="hoT" style="font:600 12px Inter;opacity:.8">📞 00:00</span><b id="hoB" style="background:#1d3c78;padding:4px 12px;border-radius:14px;font:700 14px Oswald,sans-serif;letter-spacing:.05em">📱 ' + esc(T('delhi.jaspal')) + '</b></div><div id="hoL" style="background:rgba(10,14,24,.88);padding:12px 18px;border-radius:8px;font:600 clamp(14px,2vw,19px)/1.4 Inter,sans-serif;min-height:2.8em;border-left:6px solid #c8203a"></div>';
+    document.body.appendChild(callEl); toast('🚧 ' + T('delhi.lockdown'), 3); S('ui_phone_ring') || [880, 0, 880].forEach((f, i) => f && setTimeout(() => sfx(f, 0.25, 'sine', 0.05), i * 300));
+  }
+  function hoUpdate(dt, t) {
+    const per = 13.6 / Math.max(1, hoLines.length), k = Math.min(hoLines.length - 1, Math.floor(t / per));
+    if (k !== hoK && hoLines[k]) { hoK = k; const [who] = hoLines[k], L = document.getElementById('hoL'); if (L) { L.style.borderLeftColor = who === 'a' ? '#c8203a' : '#1d3c78'; L.textContent = ''; } sfx(who === 'a' ? 880 : 660, 0.06, 'sine', 0.04); }
+    if (hoLines[k]) { const tt = t - k * per, txt = hoLines[k][1], L = document.getElementById('hoL'), n = Math.min(txt.length, Math.floor(tt * 42)); if (L && L.textContent.length !== n) L.textContent = txt.slice(0, n);
+      const A = document.getElementById('hoA'), B = document.getElementById('hoB'); if (A) A.style.outline = hoLines[k][0] === 'a' ? '2px solid #fff' : 'none'; if (B) B.style.outline = hoLines[k][0] === 'b' ? '2px solid #fff' : 'none'; }
+    const ck = document.getElementById('hoT'); if (ck) ck.textContent = '📞 00:' + String(Math.floor(t)).padStart(2, '0');
+    const speaking = hoLines[k] && hoLines[k][0];
+    animChar(rach, dt, 0, 'phone'); animChar(jas, dt, 0, t > 13.6 ? 'walk' : 'phone');
+    const rp = rach.root.position, jp = jas.root.position;
+    if (t < 13.6 && speaking === 'a') { const a = rach.root.rotation.y; camLook(dt, rp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.2, rp.y + 1.75, rp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.2, rp.x, rp.y + 1.5, rp.z, t < 0.1 ? 60 : 3); }
+    else if (t < 13.6) { const a = jas.root.rotation.y; camLook(dt, jp.x + Math.sin(a) * 3.2 + Math.cos(a) * 1.4, jp.y + 1.75, jp.z + Math.cos(a) * 3.2 - Math.sin(a) * 1.4, jp.x, jp.y + 1.5, jp.z, 3); }
+    else { const u = Math.min(1, (t - 13.6) / 1.4); jp.lerpVectors(jp, new THREE.Vector3(tuk.pos.x + Math.sin(tuk.h) * 0.42, tuk.pos.y + 0.14, tuk.pos.z + Math.cos(tuk.h) * 0.42), u * 0.25); jas.root.rotation.y = tuk.h;
+      camLook(dt, tuk.pos.x - Math.sin(tuk.h) * 6.5, tuk.pos.y + 2.6, tuk.pos.z - Math.cos(tuk.h) * 6.5, tuk.pos.x, tuk.pos.y + 1.2, tuk.pos.z, 2.2); }
+  }
+  function hoEnd() {
+    if (callEl) { callEl.remove(); callEl = null; } if (jas) { scene.remove(jas.root); const k = ALLCHARS.indexOf(jas); if (k >= 0) ALLCHARS.splice(k, 1); jas = null; }
+    if (rach) { const [dx, dz] = L2W(DX + 1.3, DOORF + 0.6); rach.root.position.set(dx, H(dx, dz), dz); rach.root.rotation.y = bus.h + Math.PI / 2; try { const T2 = rach.tools || {}; Object.keys(T2).forEach(n => T2[n].visible = false); } catch (e) {} }
+    E.setHero(JASPAL, tuk.pos.x, tuk.pos.z, tuk.h); E.player.vehicle = tuk; E.player.c.root.visible = true; E.checkpoint.copy(tuk.pos); E.cam.yaw = tuk.h + Math.PI; E.cam.snap = true;
+    seats = [-0.38, 0, 0.38].map((x) => { const o = outfit(pick(['uni', 'student'])); o.extras = ['books']; const c = makeChar(o); c.root.scale.setScalar(0.86); c.root.position.set(x, 0.12, -0.95); c.root.visible = false; tuk.g.add(c.root); return c; });
+    stage = 2; aboard.length = 0; P.scoreSkip = [2]; E.timeLeft += 90; updHUD(); E.later(() => toast('🛺 ' + T('delhi.tukGo'), 3.2), 400);
+  }
+  P._dbg = () => ({traffic, bus, stops, lift, stage:() => stage, tuk:() => tuk, jCount:() => jCount, handover:() => startHandover(), cast:() => cast, quizIn:(v) => { quizT = v; }});
   P.heartAt = [0, 8];
   P.camLimit = (t, w) => { // under the metro viaduct, its station and the flyover the camera stays below the deck instead of rising through it
     for (let k = 0; k < 16; k++) { let bad = false;
@@ -745,22 +803,23 @@
         else if (t.y < 8.9 && y > 8.9 && Math.abs(x - 95) < 6) bad = true; }
       if (!bad) break; w.y = t.y + (w.y - t.y) * 0.82; }
   };
-  P.onPower = (k) => { if (k === 'clear') { barricades.forEach(b => { b.on = false; b.g.visible = false; b.box.h = -20; }); barT = 20; } }; // the police lift every barricade for a while
+  P.onPower = (k) => { if (k === 'clear') { barricades.forEach(b => { b.on = false; b.g.visible = false; b.box.h = -20; }); bars2On(false); barT = 20; } }; // the police lift every barricade for a while
   P.action = (a) => a !== 'mega';
-  P.onMegaphone = () => { traffic.forEach(c => { if (c.fake && c.pos.distanceTo(bus.pos) < 24) { c.cd = 5; c.stopT = 4; if (c.sign) c.sign.material.color.setHex(0x777777); } }); }; // the fake-news trucks pull over and stop
+  P.onMegaphone = () => { const dp = stage === 2 && tuk ? tuk.pos : bus.pos; traffic.forEach(c => { if (c.fake && c.pos.distanceTo(dp) < 24) { c.cd = 5; c.stopT = 4; if (c.sign) c.sign.material.color.setHex(0x777777); } }); }; // the fake-news trucks pull over and stop
   P.prompt = () => null;
   P.question = () => null;
   P.update = (dt) => {
     spawnT -= dt; const waiting = stops.reduce((n, s) => n + s.q.length, 0);
     if (spawnT <= 0 && waiting < 40) { spawnStudent(); spawnT = waiting < 16 ? 0.7 : 2.0; }
     msgT -= dt; if (msgT <= 0 && msgQ.length && E.state === 'play') { const tr = msgQ.shift(); factCard(tr[0], T('delhi.worry'), tr[1], T('delhi.fact'), 3.6, true); msgT = 3.3; } // every passenger's message stays on screen for more than 3 s; the others wait their turn
-    barT -= dt; if (barT <= 0) { barT = 30; setBarricades(); }
-    const bp = bus.pos, slow = Math.abs(bus.vF) < 2.4;
+    barT -= dt; if (barT <= 0) { barT = 30; if (stage === 2) bars2On(true); else setBarricades(); }
+    const drv = stage === 2 && tuk ? tuk : bus, cap = stage === 2 ? TCAP : CAP, bp = drv.pos, slow = Math.abs(drv.vF) < 2.4;
+    if (stage === 2) { if (rach) animChar(rach, dt, 0, 'cheer'); seats.forEach((c, i) => { c.root.visible = i < aboard.length; if (c.root.visible) animChar(c, dt, 0, 'drive'); }); }
     boardT -= dt; quizT -= dt;
     stops.forEach(st => {
       st.q.forEach(p => { E.place(p.el, p.c.root.position.x, p.c.root.position.y + 2.5, p.c.root.position.z); animChar(p.c, dt, 0, 'idle'); });
-      if (slow && st.q.length && Math.hypot(bp.x - st.x, bp.z - st.z) < 8 && boardT <= 0) {
-        if (aboard.length >= CAP) { if (boardT < -2) { toast(T('delhi.full'), 1.5); boardT = 1; } return; }
+      if (slow && st.q.length && Math.hypot(bp.x - st.x, bp.z - st.z) < (stage === 2 ? 6 : 8) && boardT <= 0) {
+        if (aboard.length >= cap) { if (boardT < -2) { toast(T('delhi.full'), 1.5); boardT = 1; } return; }
         const p = st.q.shift(); scene.remove(p.c.root); p.el.remove(); aboard.push(p); boardT = 0.45;
         if (msgQ.length < 8) msgQ.push(T('delhi.trips')[p.ti]);
         if (quizT <= 0 && E.state === 'play' && Array.isArray(T('delhi.q'))) { quizT = 15; // a student who just boarded asks the driver a question about schools and exams; a right answer convinces a classmate too
@@ -768,7 +827,7 @@
           E.later(() => { if (E.state !== 'play') { quizT = 3; return; }
             const fc = document.getElementById('fact'); if (fc) fc.classList.remove('show'); msgT = Math.max(msgT, 1.5); // the passengers' message card waits until the question is answered
             E.quiz({who:'🎒 ' + T('delhi.quizWho'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-              if (ok && aboard.length < CAP) { aboard.push({ti:p.ti, bonus:true}); toast(T('delhi.quizOk'), 2.2); jingle(); updHUD(); }
+              if (ok && aboard.length < (stage === 2 ? TCAP : CAP)) { aboard.push({ti:p.ti, bonus:true}); toast(T('delhi.quizOk'), 2.2); jingle(); updHUD(); }
               else if (!ok) toast(T('ui.bad'), 1.8); } }); }, 500); }
         sfx(880, 0.06, 'square', 0.04); updHUD();
       }
@@ -777,11 +836,11 @@
     destRing.material.color.setHex(aboard.length ? 0x00ff88 : 0xffd400); destRing.scale.setScalar(1 + Math.sin(E.time * 4) * 0.05);
     E.place(destEl, DEST.x, H(DEST.x, DEST.z) + 8, DEST.z);
     if (aboard.length && slow && Math.hypot(bp.x - DEST.x, bp.z - DEST.z) < 9) {
-      const n = aboard.length; aboard.length = 0; E.count += n;
+      const n = aboard.length; aboard.length = 0; if (stage === 2) jCount += n; else E.count += n;
       for (let i = 0; i < n; i++) { const o = outfit(pick(['uni', 'student', 'uni'])); o.extras = ['books']; if (Math.random() < 0.4) o.flag = 'in'; const c = makeChar(o); const a = rand(0, 6.28), r = rand(3, 11); c.root.position.set(DEST.x + Math.cos(a) * r, H(DEST.x, DEST.z), DEST.z + 4 + Math.sin(a) * r * 0.6); c.root.rotation.y = Math.PI; scene.add(c.root); crowd.push({c, flag:!!o.flag}); }
       burst(E.confetti, DEST.x, H(DEST.x, DEST.z) + 4, DEST.z, 90, 6, [new THREE.Color(0xff9933), new THREE.Color(0xffffff), new THREE.Color(0x138808)]);
-      E.checkpoint.copy(bus.pos); jingle(); toast(fmt(T('delhi.dropped'), {n}), 2.2); updHUD();
-      if (E.count >= P.need) E.later(() => E.complete(), 1200);
+      E.checkpoint.copy(drv.pos); jingle(); toast(fmt(T(stage === 2 ? 'delhi.jDropped' : 'delhi.dropped'), {n, j:jCount, jn:JN}), 2.2); updHUD();
+      if (stage === 2 ? jCount >= JN : E.count >= P.need && stage === 1) E.later(() => stage === 2 ? E.complete() : startHandover(), 1400);
     }
     crowd.forEach((p, i) => animChar(p.c, dt, 0, i % 3 ? 'cheer' : 'hold'));
     // traffic: follow the loop, keep distance from whatever is ahead (cars, the bus, barricades)
@@ -795,7 +854,8 @@
         if (sees(o, c.pos.x, c.pos.z, 1.8) < 99 && traffic.indexOf(c) < j) return; // crossing: both see each other, the lower index goes first
         const g2 = Math.max(0, g - o.half); if (g2 < gap) { gap = g2; what = o.cur < 0.5 ? 'queue' : 'car'; } });
       for (let t = -4; t <= 4; t += 2) ahead(bus.pos.x + Math.sin(bus.h) * t, bus.pos.z + Math.cos(bus.h) * t, 2.3, 'bus');
-      for (const b of barricades) if (b.on) ahead(clamp(c.pos.x + fx * 6, b.box.x0, b.box.x1), clamp(c.pos.z + fz * 6, b.box.z0, b.box.z1), 2.0, 'bar');
+      for (const b of barricades.concat(bars2)) if (b.on) ahead(clamp(c.pos.x + fx * 6, b.box.x0, b.box.x1), clamp(c.pos.z + fz * 6, b.box.z0, b.box.z1), 2.0, 'bar');
+      if (stage === 2 && tuk) ahead(tuk.pos.x, tuk.pos.z, 1.3, 'bus');
       const need = c.half + 1.5; let target = c.stopT > 0 ? 0 : c.speed * clamp((gap - need) / 6, 0, 1);
       c.waitT = target < 0.5 && c.stopT <= 0 ? c.waitT + dt : 0;
       if (c.ghost > 0) c.ghost -= dt; else if (c.waitT > 7 && (what === 'car' || what === 'queue') && !barricades.some(b => b.on && Math.hypot(b.x - c.pos.x, b.z - c.pos.z) < 40)) { c.ghost = 1.5; c.waitT = 0; } // rare gridlock in a crossing: let one car through
@@ -812,9 +872,9 @@
       const near = Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z);
       c.honk -= dt; if (c.honk <= 0) { c.honk = rand(3, 9); if (near < 40) S('veh_car_horn', {pos:c.pos, ref:8, vol:0.6}) || sfx(rand(380, 520), 0.12, 'square', 0.015); }
       // contact with the bus: both bounce, fake-news trucks cost a heart
-      if (near < 9 && busDist(c.pos.x, c.pos.z) < 1.25 + c.len * 0.3 && c.cd <= 0) {
-        c.cd = 1.5; c.cur = 0; const rel = bus.vel.length(); bus.vel.multiplyScalar(-0.3); bus.vF *= -0.3; E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06);
-        const nx = c.pos.x - bus.pos.x, nz = c.pos.z - bus.pos.z, nl = Math.hypot(nx, nz) || 1; c.pos.x += nx / nl * 0.8; c.pos.z += nz / nl * 0.8;
+      if (near < 9 && (stage === 2 ? Math.hypot(tuk.pos.x - c.pos.x, tuk.pos.z - c.pos.z) < 1.1 + c.len * 0.35 : busDist(c.pos.x, c.pos.z) < 1.25 + c.len * 0.3) && c.cd <= 0) {
+        c.cd = 1.5; c.cur = 0; const rel = drv.vel.length(); drv.vel.multiplyScalar(-0.3); drv.vF *= -0.3; E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06);
+        const nx = c.pos.x - drv.pos.x, nz = c.pos.z - drv.pos.z, nl = Math.hypot(nx, nz) || 1; c.pos.x += nx / nl * 0.8; c.pos.z += nz / nl * 0.8;
         if (c.fake && c.stopT <= 0) E.hit(c); else toast('🛺 !', 0.8);
       }
     });
@@ -825,6 +885,7 @@
         return [bx * best, bz * best]; };
       const bodyOf = (c) => box(c.pos.x, c.pos.z, c.h, c.len, c.len < 3 ? 1.36 : 1.9), place = (c) => { c.v.g.position.x = c.pos.x; c.v.g.position.z = c.pos.z; };
       const busBox = () => box(bus.pos.x, bus.pos.z, bus.h, 11.2, 2.6);
+      if (stage === 2 && tuk) for (const a of traffic) { if (Math.abs(a.pos.x - tuk.pos.x) > 7 || Math.abs(a.pos.z - tuk.pos.z) > 7) continue; const m = mtv(box(tuk.pos.x, tuk.pos.z, tuk.h, 2.7, 1.4), bodyOf(a)); if (m) { a.pos.x += m[0]; a.pos.z += m[1]; resolve(a.pos, 0.9); place(a); a.cur = Math.min(a.cur, 1); } }   // the rickshaw shoulders its way through
       for (let pass = 0; pass < 4; pass++) {
         for (const a of traffic) { if (Math.abs(a.pos.x - bus.pos.x) > 10 || Math.abs(a.pos.z - bus.pos.z) > 10) continue; const m = mtv(busBox(), bodyOf(a)); if (!m) continue; a.pos.x += m[0]; a.pos.z += m[1]; resolve(a.pos, 0.9); place(a); a.cur = Math.min(a.cur, 2); }
         for (let i = 0; i < traffic.length; i++) { const a = traffic[i];
@@ -839,9 +900,10 @@
     for (const c of flyCars) { let sp = c.sp; for (const o of flyCars) if (o !== c && o.dir === c.dir) { let gap = (o.v.g.position.z - c.v.g.position.z) * c.dir; if (gap < 0) gap += 770; if (gap < 10) sp = Math.min(sp, o.sp * (gap < 6.5 ? 0.6 : 1)); } c.v.g.position.z += c.dir * sp * dt; if (c.v.g.position.z * c.dir > 385) c.v.g.position.z = -c.dir * 385; for (const w of c.v.wheels) w.rotation.x += c.sp * dt / (w.userData.r || 0.4); }
     train.position.x += 11 * dt; if (train.position.x > 760) train.position.x = -560;
   };
-  P.counters = () => [['🎓 ' + T('delhi.counter'), E.count, P.need], ['🚌 ' + T('delhi.aboardL'), aboard ? aboard.length : 0, CAP]];   // no cap on students: extras score
+  P.counters = () => stage === 2 ? [['🎓 ' + T('delhi.counter'), E.count, P.need], ['🛺 ' + T('delhi.jCounter'), jCount, JN], ['👥 ' + T('delhi.tukL'), aboard ? aboard.length : 0, TCAP]] : [['🎓 ' + T('delhi.counter'), E.count, P.need], ['🚌 ' + T('delhi.aboardL'), aboard ? aboard.length : 0, CAP]];
+  P.goalMet = () => stage === 2 && jCount >= JN;   // no cap on students: extras score
   P.scoreSkip = [1]; P.overtime = true;   // the bus load is not an objective
-  P.goal = () => (aboard && aboard.length ? T('delhi.goalAboard') : T('delhi.goal'));
+  P.goal = () => stage === 2 ? (aboard && aboard.length ? T('delhi.goalTukAboard') : fmt(T('delhi.goalTuk'), {j:jCount, jn:JN})) : (aboard && aboard.length ? T('delhi.goalAboard') : T('delhi.goal'));
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 70, 40, 60 + Math.cos(t * 0.06) * 70); camera.lookAt(0, 6, 60); };
   P.mini = {x0:-LX, x1:LX, z0:-LZ, z1:LZ,
     bg(g, mx, mz, s) {
@@ -854,7 +916,8 @@
       g.font = '12px sans-serif'; g.fillText('🪳', mx(DEST.x) - 7, mz(DEST.z) + 4);
       g.fillStyle = '#ffd400'; stops.forEach(st => { if (st.q.length) { g.beginPath(); g.arc(mx(st.sx), mz(st.sz), 3, 0, 7); g.fill(); } });
       traffic.forEach(c => { if (c.fake) { g.fillStyle = '#ff3b5c'; g.fillRect(mx(c.pos.x) - 1.5, mz(c.pos.z) - 1.5, 3, 3); } });
-      g.fillStyle = '#f2c400'; barricades.forEach(b => { if (b.on) g.fillRect(mx(b.box.x0), mz(b.box.z0), Math.max(2, (b.box.x1 - b.box.x0) * 0.4), Math.max(2, (b.box.z1 - b.box.z0) * 0.4)); });
+      if (tuk && stage === 2) { g.fillStyle = '#2f8a3a'; g.beginPath(); g.arc(mx(tuk.pos.x), mz(tuk.pos.z), 4, 0, 7); g.fill(); g.strokeStyle = '#f2c400'; g.lineWidth = 1.5; g.stroke(); }
+      g.fillStyle = '#f2c400'; barricades.concat(bars2).forEach(b => { if (b.on) g.fillRect(mx(b.box.x0), mz(b.box.z0), Math.max(2, (b.box.x1 - b.box.x0) * 0.4), Math.max(2, (b.box.z1 - b.box.z0) * 0.4)); });
     }
   };
   P.focus = DEST;
@@ -937,7 +1000,9 @@
       const ac = actor(c, ix, iz, out); ac.mode = 'cheer'; ac.face = Math.atan2(C.x - tx, C.z - tz);
       ac.path.push([0, t0, ix, iz, ix, iz, 'idle'], [t0, t0 + 0.55, ix, iz, dx, dz, 'enter', out], [t0 + 0.55, t0 + 2.6, dx, dz, tx, tz, 'walk']); ac.show = t0; cast.push(ac); }
     const [ix, iz] = L2W(0.2, DOORF), [dx, dz] = L2W(DX + 1.0, DOORF), [wx, wz] = L2W(DX + 2.6, DOORF + 1.2);
-    const hero = actor(E.player.c, ix, iz, out); hero.show = 2.6; hero.mode = 'cheer'; hero.face = Math.PI;
+    if (stage === 2 && tuk && E.player.c !== rach) { const jc = E.player.c; jc.root.visible = true; tuk.pos.set(C.x + 9, H(C.x + 9, C.z + 7), C.z + 7); tuk.h = -Math.PI / 2; tuk.vel.set(0, 0, 0); tuk.vF = 0; tuk.g.position.copy(tuk.pos); tuk.g.rotation.set(0, tuk.h, 0);
+      const ja = actor(jc, C.x + 2.6, C.z + 1.2, Math.PI); ja.mode = 'cheer'; ja.face = Math.PI; ja.path.push([0, 99, C.x + 2.6, C.z + 1.2, C.x + 2.6, C.z + 1.2, 'cheer']); cast.push(ja); seats.forEach(c => c.root.visible = false); }
+    const hero = actor(rach || E.player.c, ix, iz, out); hero.show = 2.6; hero.mode = 'cheer'; hero.face = Math.PI;
     hero.path = [[0, 2.6, ix, iz, ix, iz, 'idle'], [2.6, 3.3, ix, iz, dx, dz, 'enter', out], [3.3, 4.1, dx, dz, wx, wz, 'walk'], [4.1, 5.0, wx, wz, wx, wz, 'cheer', out], [5.0, 7.4, wx, wz, C.x, C.z, 'walk']]; cast.push(hero);
     P._C = C;
   };

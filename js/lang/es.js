@@ -68,6 +68,7 @@ I18N.es = {
    "bocaDone": "¡El vecino también se convenció!",
    "check": "Verificación: desaparece una respuesta errónea en la próxima pregunta",
    "cloak": "Entre la multitud: nadie te ve durante 8 s",
+   "boost": "Turbo eléctrico: más aceleración y velocidad durante 10 s",
    "rain": "¡Lluvia! Los focos cercanos se apagan y los madereros y camiones se detienen mientras llueve",
    "fuel": "Depósito lleno: arranque fuerte durante 20 s",
    "range": "Presión máxima: doble alcance durante 20 s",
@@ -850,6 +851,12 @@ I18N.es = {
   ]
  },
  "houston": {
+  "techJoin": "¡{who} se apunta! Lleva al técnico en coche o patinete hasta una plaza ⚡",
+  "techOut": "El técnico bajó y empezó la instalación",
+  "needTech": "Para instalarlo, trae a un técnico 🔧 (ingeniero o geek) que acepte ayudar",
+  "techBusy": "Ya vas con un técnico: llévalo primero a una plaza ⚡",
+  "siteNeeds": "necesita técnico",
+  "evq": [["¡Hola! ¿Quieres que instale un cargador? Antes dime: ¿qué sale del tubo de escape de un coche eléctrico?", "Nada: no tiene tubo de escape", "Vapor de agua y CO₂", "Solo un poco de humo negro"], ["¿Por qué cambiar coches de gasolina por eléctricos mejora el aire del barrio?", "No se quema combustible en la calle: sin humo ni hollín", "Porque los eléctricos van más despacio", "Porque gastan más neumáticos"], ["¿Qué energía hace un coche eléctrico aún más limpio?", "Cargarlo con energía solar o eólica", "Cargarlo solo de noche", "Cargarlo con un generador diésel"], ["¿Qué es el frenado regenerativo?", "El motor actúa como generador y recarga la batería al frenar", "Un freno que nunca se gasta", "Un sistema que enciende el aire acondicionado"], ["¿Dónde es más útil un cargador en el barrio?", "Donde la gente se detiene un rato: escuela, centro comercial, iglesia, trabajo", "En medio de la autopista, sin parada", "Solo dentro de garajes cerrados"], ["¿Qué enfermedades empeora el humo del tráfico?", "El asma y las enfermedades del corazón y del pulmón", "Solo el resfriado", "Ninguna, se dispersa"], ["Una batería de coche eléctrico al final de su vida…", "Puede almacenar energía y luego reciclarse", "Tiene que ir a la basura común", "No se puede reutilizar"], ["Además del coche eléctrico, ¿qué más reduce la contaminación?", "El autobús, la bici, el patinete y caminar", "Usar el coche para trayectos cortos", "Dejar el motor encendido parado"]],
   "ticker": [
    "Elecciones de medio mandato: Texas vota el 3 de noviembre",
    "La carrera por el Senado en Texas, una de las más reñidas en décadas",
@@ -864,16 +871,22 @@ I18N.es = {
   "heroDesc": "estudiante de enfermería y vecina comprometida",
   "cineLead": "Houston, Texas: el «presidente naranja», elegido democráticamente, gobierna como un dictador. {hero} recorre el barrio para convencer a los votantes de mantener los contrapesos.",
   "intro": [
-   "El \"presidente naranja\", elegido democráticamente, gobierna como si fuera un dictador. Convence a 20 votantes de votar para mantener los pesos y contrapesos.",
-   "Usa la camioneta o el patinete (F). Para hablar, baja del vehículo. El megáfono (Q) funciona a pie o en el coche y aleja a los agitadores.",
+   "El \"presidente naranja\", elegido democráticamente, gobierna como un dictador. Convence a 12 votantes de votar para mantener los contrapesos.",
+   "Usa tu coche eléctrico o el patinete (F). Para conversar, bájate del vehículo. El megáfono (Q) funciona a pie o en el coche y aleja a los agitadores.",
    "Cuidado con los agitadores de gorra roja, a pie y en camioneta. Al final, vuelve a tu casa (🏠 en el mapa).",
-   "Segunda misión: disuade a 5 agitadores con el megáfono (Q) o el móvil (T): desisten y se van. Hay más votantes amigos y más bonificaciones repartidas por el mapa."
+   "Segunda misión: disuade a 5 agitadores con el megáfono (Q) o el móvil (T): se rinden y se van.",
+   "Tercera misión: el barrio está cubierto de humo. Instala 4 cargadores eléctricos (⚡ en el mapa): en la gasolinera, la escuela, el centro comercial y la iglesia. Convence a un técnico 🔧 (ingeniero o geek) respondiendo a su pregunta, llévalo en coche o patinete hasta la plaza y él instala el cargador en 7 s. Cada uno limpia el aire. Recoge los ⚡ en las calles para un turbo eléctrico."
   ],
+  "chargers": "Cargadores",
+  "chGoal": "Instala cargadores: {n}/{need}",
+  "chDone": "⚡ ¡Cargador instalado! {n}/{need} · el aire del barrio está más limpio",
+  "sites": {"gas": "Gasolinera", "school": "Escuela", "mall": "Centro comercial", "church": "Iglesia"},
   "goal": "Convence a votantes: {n}/{need}",
   "goalDone": "Vuelve a casa 🏠 y sigue el resultado",
   "counter": "Votantes",
   "home": "Tu casa",
   "types": {
+   "engineer": "Ingeniero(a)",
    "skater": "Skater",
    "rocker": "Rockero(a)",
    "cowboy": "Vaquero",
@@ -3473,6 +3486,15 @@ I18N.es = {
   ]
  },
  "delhi": {
+  "jaspal": "Jaspal",
+  "lockdown": "La policía cerró la ciudad con barreras: ¡el autobús ya no pasa!",
+  "tukGo": "¡Ahora eres Jaspal! El tuk-tuk pasa por los huecos de las barreras. Lleva 10 estudiantes a la plaza, 3 por viaje.",
+  "jCounter": "Estudiantes de Jaspal",
+  "tukL": "En el tuk-tuk",
+  "goalTuk": "Jaspal: lleva estudiantes a la plaza ({j}/{jn})",
+  "goalTukAboard": "Lleva a los estudiantes a la plaza de Jantar Mantar 🪳",
+  "jDropped": "{n} estudiante(s) en la plaza · Jaspal: {j}/{jn}",
+  "call": [["a", "Jaspal, la policía bloqueó las avenidas. ¡El autobús ya no pasa las barreras!"], ["b", "¡Rachana! Sat Sri Akal. Oí lo de las barreras en la radio. ¿Cómo te ayudo?"], ["a", "Todavía hay estudiantes en las paradas. Tu tuk-tuk cabe por los huecos, ¿llevas tres por viaje?"], ["b", "¡Claro! Nadie conoce estas calles mejor que yo. Voy para allá: ¡al menos diez estudiantes llegarán a la plaza!"]],
   "ticker": [
    "Estudiantes protestan por la filtración de exámenes nacionales",
    "Jantar Mantar acoge un acto por exámenes justos",

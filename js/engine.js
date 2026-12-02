@@ -630,10 +630,12 @@ function placeCamera(dt) {
 
 // ------------------------------------------------ vehicles (bicycle-model physics)
 const VEH = { // max = top speed in m/s (car 68, pickup 60, bus 52, bicycle 38, scooter 33 km/h — the hero runs at 27 and walks at 16, so every step up is clearly faster); tTop = seconds of full throttle in a straight line to get there
+  ev:{mass:1.05, max:20.0, tTop:7.4, brake:10, drag:0.05, roll:2.0, grip:7, maxSteer:0.55, wb:2.87, radius:1.9, camDist:10, camY:1.9, doorX:1.25, mode:'drive', susp:1},   // electric: one gear, instant pull, silent
   car:{mass:1, max:18.889, gears:5, tTop:10.6, brake:9.5, drag:0.06, roll:2.2, grip:6.5, maxSteer:0.55, wb:2.7, radius:1.9, camDist:10, camY:1.9, doorX:1.25, mode:'drive', susp:1},
   pickup:{mass:1.4, max:16.667, gears:5, tTop:10.8, brake:8.5, drag:0.06, roll:2.2, grip:6, maxSteer:0.5, wb:3.4, radius:2.4, camDist:11, camY:2.1, doorX:1.35, mode:'drive', susp:1},
   bus:{mass:5, max:14.444, gears:4, tTop:11.2, brake:6.5, drag:0.07, roll:2.5, grip:7.5, maxSteer:0.52, wb:5.6, radius:1.45, span:4.1, camDist:15, camY:3.2, doorX:-1.6, mode:'drive', susp:0.7},
   bike:{mass:0.12, max:10.556, tTop:6.4, brake:5.5, drag:0.08, roll:1.2, grip:14, maxSteer:0.62, wb:1.05, radius:0.6, camDist:6.8, camY:1.6, doorX:-0.55, mode:'ride', rider:true, lean:true},
+  tuktuk:{mass:0.35, max:12.5, tTop:6.4, brake:7.5, drag:0.08, roll:2.0, grip:9, maxSteer:0.64, wb:1.95, radius:0.8, camDist:7.6, camY:2.1, doorX:0.75, mode:'drive', rider:true, riderY:0.3, riderZ:0.42, susp:1.2},   // Delhi auto-rickshaw: narrow, nimble, the driver in view
   scooter:{mass:0.1, max:9.167, tTop:6.3, brake:5, drag:0.1, roll:1.5, grip:12, maxSteer:0.6, wb:0.9, radius:0.55, camDist:6.5, camY:1.6, doorX:-0.5, mode:'scooter', rider:true, lean:true, riderY:0.17},
 };
 const GEAR_SHARE = {4:[0.15, 0.22, 0.28, 0.35], 5:[0.115, 0.155, 0.195, 0.235, 0.30]}, SHIFT_T = 0.24;
@@ -754,13 +756,14 @@ function driveVehicle(v, mv, dt) {
   const thr = mv.iz, st = mv.ix;
   if (v.hbT > 0) v.hbT -= dt;
   const hb = !v.rider && (keys.Space || v.hbT > 0) && Math.abs(vF) > 0.6; // handbrake: the rear wheels lock and the tail slides out
+  if (v.max0 === undefined) v.max0 = v.max; v.max = v.max0 * (E.fx.boost > 0 ? 1.4 : 1);   // electric boost power-up: higher top speed
   const sFrac = clamp(Math.abs(v.steer) / (v.maxSteer * 0.42), 0, 1), lim0 = v.max * (1 - 0.13 * sFrac); // the very top speed needs a straight line
   let kick = 1;
   if (v.kind === 'scooter') { // kick scooter: speed comes from the rider's kicks — strong pull while the foot pushes on the road, almost none in between
     const want = thr > 0.05 && vF > -0.3 && vF < lim0 * 0.97 ? 1 : 0; v.kickW = (v.kickW || 0) + (want - (v.kickW || 0)) * Math.min(1, dt * 5); v.kickPh = v.kickPh || 0;
     const fr = v.kickPh % 1; if (want || (fr > 0.02 && fr < 0.98)) v.kickPh += dt * (1.05 + 0.45 * clamp(vF / v.max, 0, 1)); else v.kickPh = Math.round(v.kickPh);
     const f2 = v.kickPh % 1; kick = f2 > 0.14 && f2 < 0.58 ? 2.25 : 0.12; }
-  if (thr > 0.05) { if (vF < -0.5) vF += v.brake * thr * dt; else if (vF < lim0) vF = Math.min(lim0, vF + driveAccel(v, vF, thr, dt) * kick * dt); else vF -= Math.min(vF - lim0, 1.6 * dt); }
+  if (thr > 0.05) { if (vF < -0.5) vF += v.brake * thr * dt; else if (vF < lim0) vF = Math.min(lim0, vF + driveAccel(v, vF, thr, dt) * kick * (E.fx.boost > 0 ? 1.8 : 1) * dt); else vF -= Math.min(vF - lim0, 1.6 * dt); }
   else { driveAccel(v, vF, 0, dt);
     if (thr < -0.05) { if (vF > 0.5) vF -= v.brake * (-thr) * dt; else vF -= (v.max / (v.tTop * 0.5)) * (-thr) * (1 - Math.max(0, -vF) / (v.max * 0.3)) * dt; }
     vF -= vF * v.drag * dt; if (Math.abs(thr) < 0.05) vF -= Math.sign(vF) * Math.min(Math.abs(vF), v.roll * dt); }
@@ -822,7 +825,7 @@ function driveVehicle(v, mv, dt) {
   }
   p.pos.copy(v.pos); p.h = v.h; p.moving = Math.abs(vF) > 0.5; p.speed = Math.abs(vF);
   if (v.rider) {
-    p.c.root.position.set(v.pos.x, v.pos.y + (v.riderY || 0.05), v.pos.z); p.c.root.rotation.set(0, v.h, v.bank);
+    p.c.root.position.set(v.pos.x + Math.sin(v.h) * (v.riderZ || 0), v.pos.y + (v.riderY || 0.05), v.pos.z + Math.cos(v.h) * (v.riderZ || 0)); p.c.root.rotation.set(0, v.h, v.bank);
     p.c.pedal = v.g.userData.crank ? v.g.userData.crank.rotation.x : 0;
     if (v.g.userData.crank) { const cr = v.g.userData.crank; cr.updateWorldMatrix(true, false); // pedal platforms in world space: the rider's feet are solved onto them (IK)
       p.c.pedalPts = p.c.pedalPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.pedalPts[0].set(-0.11, -0.16, 0).applyMatrix4(cr.matrixWorld); p.c.pedalPts[1].set(0.11, 0.16, 0).applyMatrix4(cr.matrixWorld);
@@ -874,10 +877,12 @@ function engineSound(v, thr) { // continuous engine note of the vehicle being dr
       o1.connect(f); o2.connect(f); f.connect(g); g.connect(M.fx); o1.start(); o2.start(); Object.assign(ENG, {o1, o2, f, g}); } catch (e) { return; } }
   const sp = Math.abs(v.vF), el = v.kind === 'scooter', big = v.kind === 'bus';
   let hz, vol, cut;
-  if (el) { hz = 180 + sp * 46; vol = sp > 0.3 ? 0.012 + Math.abs(thr) * 0.01 : 0; cut = 1800; }
+  if (v.kind === 'tuktuk') { const rev = clamp(sp / 12.5, 0, 1); hz = 52 + rev * 70 + Math.abs(thr) * 10; vol = 0.016 + Math.abs(thr) * 0.016; cut = 700 + rev * 900; }   // the two-stroke putter of an auto-rickshaw
+  else if (v.kind === 'ev') { hz = 140 + sp * 34; vol = sp > 0.3 || Math.abs(thr) > 0.05 ? 0.008 + Math.abs(thr) * 0.012 : 0; cut = 1400 + sp * 60; }   // electric motor: a soft rising whine
+  else if (el) { hz = 180 + sp * 46; vol = sp > 0.3 ? 0.012 + Math.abs(thr) * 0.01 : 0; cut = 1800; }
   else { const rev = 0.18 + (v.rev || 0) * 0.92 - (v.shiftT > 0 ? 0.25 : 0);
     hz = (big ? 34 : 46) + rev * (big ? 60 : 92); vol = 0.016 + Math.abs(thr) * 0.022 + rev * 0.008; cut = 260 + rev * 900 + Math.abs(thr) * 500; }
-  ENG.o1.frequency.setTargetAtTime(hz, t, 0.05); ENG.o2.frequency.setTargetAtTime(hz * (el ? 2.01 : 0.5), t, 0.05); ENG.f.frequency.setTargetAtTime(cut, t, 0.08); ENG.g.gain.setTargetAtTime(vol, t, 0.08);
+  ENG.o1.frequency.setTargetAtTime(hz, t, 0.05); ENG.o2.frequency.setTargetAtTime(hz * (el || v.kind === 'ev' ? 2.01 : 0.5), t, 0.05); ENG.f.frequency.setTargetAtTime(cut, t, 0.08); ENG.g.gain.setTargetAtTime(vol, t, 0.08);
 }
 // speed gauge (racing-game style, bottom corner): arc dial with a needle, digital read-out, current gear and a small rev bar
 function speedGauge(pv) {
@@ -1036,7 +1041,7 @@ E.tryTalk = () => {
   if (E.phase.qKey && v.data.qi == null) v.data.qi = E.drawT(E.phase.qKey);
   const q = E.phase.question(v); if (!q) return;
   E.quiz(Object.assign(q, {onResult:ok => {
-    if (ok) E.convert(v);
+    if (ok) { if (!(E.phase.customConvert && E.phase.customConvert(v))) E.convert(v); }
     else { v.cool = 6; if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.25); S('npc_no', {pos:v.pos, delay:0.25}); S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140); }
   }}));
 };
@@ -1231,9 +1236,9 @@ const PW = {
   t5:{i:'⏱️', c:'#3ad1ff', use:() => { E.timeLeft += 5; }}, t10:{i:'⏰', c:'#ffd400', use:() => { E.timeLeft += 10; }},
   heart:{i:'❤️', c:'#ff5a6e', use:() => { E.hearts = Math.min(5, E.hearts + 1); }}, coco:{i:'🥥', c:'#8ad06a', use:() => { E.hearts = Math.min(5, E.hearts + 1); }},
   mega:{i:'📢', c:'#ffd400', dur:15}, boca:{i:'🗣️', c:'#7affb0', use:() => { E.fx.boca = 1; }}, check:{i:'✅', c:'#7affb0', use:() => { E.fx.check = 1; }}, cloak:{i:'🫥', c:'#b8a0ff', dur:8},
-  rain:{i:'🌧️', c:'#6ab8ff'}, fuel:{i:'⛽', c:'#ff9a3c', dur:20}, range:{i:'💦', c:'#6ab8ff', dur:20}, bis:{i:'🎻', c:'#ffb070', dur:15}, crowd:{i:'🥁', c:'#7ab8e8', dur:20}, clear:{i:'🚧', c:'#ffd400', dur:20},
+  rain:{i:'🌧️', c:'#6ab8ff'}, boost:{i:'⚡', c:'#4ae0ff', dur:10}, fuel:{i:'⛽', c:'#ff9a3c', dur:20}, range:{i:'💦', c:'#6ab8ff', dur:20}, bis:{i:'🎻', c:'#ffb070', dur:15}, crowd:{i:'🥁', c:'#7ab8e8', dur:20}, clear:{i:'🚧', c:'#ffd400', dur:20},
 };
-const PW_THEME = {rio:'coco', amazon:'rain', houston:'fuel', barcelona:'range', paris:'bis', ba:'crowd', delhi:'clear', china:'cloak', geneva:'check'}, PW_BOCA = ['rio', 'houston', 'ba', 'amazon'];
+const PW_THEME = {rio:'coco', amazon:'rain', houston:'boost', barcelona:'range', paris:'bis', ba:'crowd', delhi:'clear', china:'cloak', geneva:'check'}, PW_BOCA = ['rio', 'houston', 'ba', 'amazon'];
 E.fx = {}; E.powers = []; let PWTX = {};
 E.givePower = (kind, quiet) => {
   const d = PW[kind]; if (!d) return; if (d.dur) E.fx[kind] = d.dur; if (d.use) d.use(); if (E.phase.onPower) E.phase.onPower(kind);

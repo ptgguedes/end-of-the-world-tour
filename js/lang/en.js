@@ -68,6 +68,7 @@ I18N.en = {
    "bocaDone": "The neighbour is convinced too!",
    "check": "Fact check: one wrong answer disappears next question",
    "cloak": "In the crowd: nobody sees you for 8 s",
+   "boost": "Electric boost: more pull and top speed for 10 s",
    "rain": "Rain! The fires around you go out, and the loggers and trucks stop while it rains",
    "fuel": "Full tank: strong acceleration for 20 s",
    "range": "Full pressure: double range for 20 s",
@@ -850,6 +851,12 @@ I18N.en = {
   ]
  },
  "houston": {
+  "techJoin": "{who} is in! Give the technician a ride by car or scooter to a ⚡ bay",
+  "techOut": "The technician hopped out and started the install",
+  "needTech": "To install it, bring a technician 🔧 (engineer or geek) who agrees to help",
+  "techBusy": "You already have a technician with you: take them to a ⚡ bay first",
+  "siteNeeds": "needs a technician",
+  "evq": [["Hi! Want me to install a charger? First tell me: what comes out of an electric car's exhaust?", "Nothing: it has no exhaust", "Water vapour and CO₂", "Just a little black smoke"], ["Why does swapping petrol cars for electric ones clean the neighbourhood air?", "No fuel is burnt in the street: no fumes, no soot", "Because electric cars drive slower", "Because they wear out more tyres"], ["What power makes an electric car even cleaner?", "Charging with solar or wind power", "Charging only at night", "Charging from a diesel generator"], ["What is regenerative braking?", "The motor becomes a generator and recharges the battery when braking", "A brake that never wears out", "A system that turns on the air conditioning"], ["Where is a charger most useful in the neighbourhood?", "Where people stop for a while: school, mall, church, work", "In the middle of the highway, with no stop", "Only inside closed garages"], ["Which illnesses does traffic smoke make worse?", "Asthma, heart and lung disease", "Only colds", "None, it blows away"], ["An electric car battery at the end of its life…", "Can store energy for the grid and then be recycled", "Has to go in the household bin", "Can't be reused"], ["Besides electric cars, what else cuts pollution?", "Buses, bikes, scooters and walking", "Driving for short trips", "Leaving the engine idling"]],
   "ticker": [
    "Midterm elections: Texas votes on 3 November",
    "Texas Senate race is one of the closest in decades",
@@ -864,16 +871,22 @@ I18N.en = {
   "heroDesc": "nursing student and engaged neighbor",
   "cineLead": "Houston, Texas: the \"orange president\", democratically elected, governs like a dictator. {hero} heads out through the neighborhood to convince voters to keep the checks and balances.",
   "intro": [
-   "The \"orange president\", democratically elected, governs as if he were a dictator. Convince 20 voters to vote to keep checks and balances.",
-   "Use the pickup or the scooter (F). To talk, get out of the vehicle. The megaphone (Q) works on foot or in the car and pushes agitators back.",
-   "Watch out for the red-cap agitators, on foot and in pickups. At the end, go back to your house (🏠 on the map).",
-   "Second mission: talk 5 agitators out of it using the megaphone (Q) or the phone (T): they give up and walk away. There are more friendly voters and more bonus tokens around the map."
+   "The \"orange president\", democratically elected, rules like a dictator. Convince 12 voters to vote to keep checks and balances.",
+   "Use your electric car or the scooter (F). Step out of the vehicle to talk. The megaphone (Q) works on foot or in the car and drives the agitators away.",
+   "Watch out for the red-cap agitators, on foot and in pickups. At the end, go back home (🏠 on the map).",
+   "Second mission: dissuade 5 agitators with the megaphone (Q) or the phone (T): they give up and leave.",
+   "Third mission: the neighbourhood is choking on smog. Install 4 EV chargers (⚡ on the map): at the gas station, the school, the mall and the church. Win over a technician 🔧 (engineer or geek) by answering their question, give them a ride by car or scooter to the bay, and they install the charger in 7 s. Each one clears the air. Grab the ⚡ on the streets for an electric boost."
   ],
+  "chargers": "EV chargers",
+  "chGoal": "Install EV chargers: {n}/{need}",
+  "chDone": "⚡ Charger installed! {n}/{need} · the neighbourhood air is cleaner",
+  "sites": {"gas": "Gas station", "school": "School", "mall": "Mall", "church": "Church"},
   "goal": "Convince voters: {n}/{need}",
   "goalDone": "Go back home 🏠 and follow the result",
   "counter": "Voters",
   "home": "Your home",
   "types": {
+   "engineer": "Engineer",
    "skater": "Skater",
    "rocker": "Rocker",
    "cowboy": "Cowboy",
@@ -3473,6 +3486,15 @@ I18N.en = {
   ]
  },
  "delhi": {
+  "jaspal": "Jaspal",
+  "lockdown": "The police have sealed the city with barricades: the bus can't get through any more!",
+  "tukGo": "You are Jaspal now! The tuk-tuk slips through the gaps in the barricades. Take 10 students to the square, 3 at a time.",
+  "jCounter": "Jaspal's students",
+  "tukL": "In the tuk-tuk",
+  "goalTuk": "Jaspal: take students to the square ({j}/{jn})",
+  "goalTukAboard": "Take the students to the square at Jantar Mantar 🪳",
+  "jDropped": "{n} student(s) at the square · Jaspal: {j}/{jn}",
+  "call": [["a", "Jaspal, the police have blocked the avenues. The bus can't get past the barricades!"], ["b", "Rachana! Sat Sri Akal. I heard about the barricades on the radio. How can I help?"], ["a", "There are still students at the stops. Your tuk-tuk fits through the gaps, can you take three at a time?"], ["b", "Of course! Nobody knows these streets better than me. I'm on my way: at least ten students will reach the square!"]],
   "ticker": [
    "Students protest against leaked national exam papers",
    "Jantar Mantar hosts a rally for fair exams",

@@ -68,6 +68,7 @@ I18N.it = {
    "bocaDone": "Anche il vicino si è convinto!",
    "check": "Verifica: una risposta sbagliata sparisce alla prossima domanda",
    "cloak": "Tra la folla: nessuno ti vede per 8 s",
+   "boost": "Turbo elettrico: più spinta e velocità per 10 s",
    "rain": "Pioggia! I focolai intorno si spengono e taglialegna e camion si fermano finché piove",
    "fuel": "Pieno fatto: forte accelerazione per 20 s",
    "range": "Pressione massima: gittata doppia per 20 s",
@@ -850,6 +851,12 @@ I18N.it = {
   ]
  },
  "houston": {
+  "techJoin": "{who} ci sta! Porta il tecnico in auto o in monopattino fino a uno stallo ⚡",
+  "techOut": "Il tecnico è sceso e ha iniziato l'installazione",
+  "needTech": "Per installarla, porta un tecnico 🔧 (ingegnere o geek) disposto ad aiutare",
+  "techBusy": "Hai già un tecnico con te: portalo prima a uno stallo ⚡",
+  "siteNeeds": "serve un tecnico",
+  "evq": [["Ciao! Vuoi che installi una colonnina? Prima dimmi: cosa esce dallo scarico di un'auto elettrica?", "Niente: non ha scarico", "Vapore acqueo e CO₂", "Solo un po' di fumo nero"], ["Perché sostituire le auto a benzina con quelle elettriche migliora l'aria del quartiere?", "In strada non si brucia carburante: niente fumi né fuliggine", "Perché le elettriche vanno più piano", "Perché consumano più gomme"], ["Quale energia rende un'auto elettrica ancora più pulita?", "Ricaricarla con energia solare o eolica", "Ricaricarla solo di notte", "Ricaricarla con un generatore diesel"], ["Cos'è la frenata rigenerativa?", "Il motore diventa generatore e ricarica la batteria in frenata", "Un freno che non si consuma mai", "Un sistema che accende l'aria condizionata"], ["Dove è più utile una colonnina nel quartiere?", "Dove la gente si ferma per un po': scuola, centro commerciale, chiesa, lavoro", "In mezzo all'autostrada, senza sosta", "Solo nei garage chiusi"], ["Quali malattie peggiora il fumo del traffico?", "Asma e malattie di cuore e polmoni", "Solo il raffreddore", "Nessuna, si disperde"], ["Una batteria d'auto elettrica a fine vita…", "Può accumulare energia e poi essere riciclata", "Deve finire nella spazzatura comune", "Non si può riutilizzare"], ["Oltre all'auto elettrica, cos'altro riduce l'inquinamento?", "Autobus, bici, monopattino e camminare", "Usare l'auto per tragitti brevi", "Lasciare il motore acceso da fermi"]],
   "ticker": [
    "Elezioni di metà mandato: il Texas vota il 3 novembre",
    "La corsa al Senato in Texas è tra le più combattute da decenni",
@@ -864,16 +871,22 @@ I18N.it = {
   "heroDesc": "studentessa di infermieristica e vicina impegnata",
   "cineLead": "Houston, Texas: il «presidente arancione», eletto democraticamente, governa come un dittatore. {hero} gira per il quartiere per convincere gli elettori a mantenere i contrappesi.",
   "intro": [
-   "Il \"presidente arancione\", eletto democraticamente, governa come se fosse un dittatore. Convinci 20 elettori a votare per mantenere i pesi e contrappesi.",
-   "Usa il pickup o il monopattino (F). Per parlare, scendi dal veicolo. Il megafono (Q) funziona a piedi o in auto e allontana gli agitatori.",
-   "Attenzione agli agitatori col berretto rosso, a piedi e in pickup. Alla fine, torna a casa tua (🏠 sulla mappa).",
-   "Seconda missione: dissuadi 5 agitatori con il megafono (Q) o il telefono (T): rinunciano e se ne vanno. Ci sono più elettori amici e più bonus sparsi per la mappa."
+   "Il \"presidente arancione\", eletto democraticamente, governa come un dittatore. Convinci 12 elettori a votare per mantenere i pesi e contrappesi.",
+   "Usa la tua auto elettrica o il monopattino (F). Per parlare, scendi dal veicolo. Il megafono (Q) funziona a piedi o in auto e allontana gli agitatori.",
+   "Attenzione agli agitatori col berretto rosso, a piedi e sui pick-up. Alla fine, torna a casa (🏠 sulla mappa).",
+   "Seconda missione: dissuadi 5 agitatori con il megafono (Q) o il telefono (T): si arrendono e se ne vanno.",
+   "Terza missione: il quartiere è soffocato dallo smog. Installa 4 colonnine di ricarica (⚡ sulla mappa): al distributore, alla scuola, al centro commerciale e alla chiesa. Convinci un tecnico 🔧 (ingegnere o geek) rispondendo alla sua domanda, portalo in auto o in monopattino fino allo stallo e lui installa la colonnina in 7 s. Ognuna pulisce l'aria. Raccogli i ⚡ per strada per un turbo elettrico."
   ],
+  "chargers": "Colonnine",
+  "chGoal": "Installa colonnine: {n}/{need}",
+  "chDone": "⚡ Colonnina installata! {n}/{need} · l'aria del quartiere è più pulita",
+  "sites": {"gas": "Distributore", "school": "Scuola", "mall": "Centro commerciale", "church": "Chiesa"},
   "goal": "Convinci gli elettori: {n}/{need}",
   "goalDone": "Torna a casa 🏠 e segui il risultato",
   "counter": "Elettori",
   "home": "Casa tua",
   "types": {
+   "engineer": "Ingegnere",
    "skater": "Skater",
    "rocker": "Rocker",
    "cowboy": "Cowboy",
@@ -3473,6 +3486,15 @@ I18N.it = {
   ]
  },
  "delhi": {
+  "jaspal": "Jaspal",
+  "lockdown": "La polizia ha chiuso la città con le transenne: l'autobus non passa più!",
+  "tukGo": "Ora sei Jaspal! Il tuk-tuk passa nei varchi delle transenne. Porta 10 studenti in piazza, 3 alla volta.",
+  "jCounter": "Studenti di Jaspal",
+  "tukL": "Sul tuk-tuk",
+  "goalTuk": "Jaspal: porta studenti in piazza ({j}/{jn})",
+  "goalTukAboard": "Porta gli studenti in piazza a Jantar Mantar 🪳",
+  "jDropped": "{n} studente/i in piazza · Jaspal: {j}/{jn}",
+  "call": [["a", "Jaspal, la polizia ha bloccato i viali. L'autobus non passa più le transenne!"], ["b", "Rachana! Sat Sri Akal. Ho sentito delle transenne alla radio. Come posso aiutarti?"], ["a", "Ci sono ancora studenti alle fermate. Il tuo tuk-tuk passa nei varchi, ne porti tre alla volta?"], ["b", "Certo! Nessuno conosce queste strade meglio di me. Arrivo: almeno dieci studenti arriveranno in piazza!"]],
   "ticker": [
    "Studenti protestano contro la fuga di tracce degli esami nazionali",
    "Jantar Mantar ospita un presidio per esami equi",

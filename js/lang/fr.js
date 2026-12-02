@@ -68,6 +68,7 @@ I18N.fr = {
    "bocaDone": "Le voisin est convaincu aussi !",
    "check": "Vérification : une mauvaise réponse disparaît à la prochaine question",
    "cloak": "Dans la foule : personne ne te voit pendant 8 s",
+   "boost": "Boost électrique : plus de reprise et de vitesse pendant 10 s",
    "rain": "La pluie ! Les foyers alentour s’éteignent, bûcherons et camions s’arrêtent tant qu’il pleut",
    "fuel": "Plein fait : forte accélération pendant 20 s",
    "range": "Pression maximale : portée doublée pendant 20 s",
@@ -850,6 +851,12 @@ I18N.fr = {
   ]
  },
  "houston": {
+  "techJoin": "{who} est partant ! Emmenez le technicien en voiture ou en trottinette jusqu'à une place ⚡",
+  "techOut": "Le technicien est descendu et a commencé l'installation",
+  "needTech": "Pour l'installer, amenez un technicien 🔧 (ingénieur ou geek) qui accepte d'aider",
+  "techBusy": "Vous avez déjà un technicien avec vous : emmenez-le d'abord à une place ⚡",
+  "siteNeeds": "il faut un technicien",
+  "evq": [["Salut ! Tu veux que j'installe une borne ? Dis-moi d'abord : qu'est-ce qui sort du pot d'échappement d'une voiture électrique ?", "Rien : elle n'a pas de pot d'échappement", "De la vapeur d'eau et du CO₂", "Juste un peu de fumée noire"], ["Pourquoi remplacer les voitures à essence par des électriques assainit-il l'air du quartier ?", "On ne brûle pas de carburant dans la rue : ni fumée ni suie", "Parce que les électriques roulent moins vite", "Parce qu'elles usent plus de pneus"], ["Quelle énergie rend une voiture électrique encore plus propre ?", "La recharger à l'énergie solaire ou éolienne", "La recharger seulement la nuit", "La recharger avec un groupe diesel"], ["Qu'est-ce que le freinage régénératif ?", "Le moteur devient générateur et recharge la batterie au freinage", "Un frein qui ne s'use jamais", "Un système qui allume la climatisation"], ["Où une borne est-elle la plus utile dans le quartier ?", "Là où l'on s'arrête un moment : école, centre commercial, église, travail", "Au milieu de l'autoroute, sans arrêt", "Seulement dans des garages fermés"], ["Quelles maladies la fumée du trafic aggrave-t-elle ?", "L'asthme et les maladies du cœur et des poumons", "Seulement le rhume", "Aucune, elle se dissipe"], ["Une batterie de voiture électrique en fin de vie…", "Peut stocker de l'énergie puis être recyclée", "Doit aller à la poubelle ordinaire", "Ne peut pas être réutilisée"], ["Outre la voiture électrique, qu'est-ce qui réduit aussi la pollution ?", "Le bus, le vélo, la trottinette et la marche", "Prendre la voiture pour les petits trajets", "Laisser tourner le moteur à l'arrêt"]],
   "ticker": [
    "Élections de mi-mandat : le Texas vote le 3 novembre",
    "La course au Sénat au Texas, l'une des plus serrées depuis des décennies",
@@ -864,16 +871,22 @@ I18N.fr = {
   "heroDesc": "étudiante infirmière et voisine engagée",
   "cineLead": "Houston, Texas : le « président orange », élu démocratiquement, gouverne en dictateur. {hero} parcourt le quartier pour convaincre les électeurs de préserver les contre-pouvoirs.",
   "intro": [
-   "Le « président orange », élu démocratiquement, gouverne comme un dictateur. Convaincs 20 électeurs de voter pour préserver les contre-pouvoirs.",
-   "Prends le pick-up ou la trottinette (F). Pour parler, descends du véhicule. Le mégaphone (Q) fonctionne à pied ou en voiture et repousse les agitateurs.",
-   "Attention aux agitateurs à casquette rouge, à pied et en pick-up. À la fin, rentre chez toi (🏠 sur la carte).",
-   "Deuxième mission : dissuade 5 agitateurs avec le mégaphone (Q) ou le téléphone (T) : ils renoncent et s'en vont. Il y a plus d'électeurs amis et plus de bonus répartis sur la carte."
+   "Le « président orange », élu démocratiquement, gouverne comme un dictateur. Convainquez 12 électeurs de voter pour garder les contre-pouvoirs.",
+   "Prenez votre voiture électrique ou la trottinette (F). Pour parler, descendez du véhicule. Le mégaphone (Q) marche à pied ou en voiture et éloigne les agitateurs.",
+   "Attention aux agitateurs à casquette rouge, à pied et en pick-up. À la fin, rentrez chez vous (🏠 sur la carte).",
+   "Deuxième mission : dissuadez 5 agitateurs avec le mégaphone (Q) ou le téléphone (T) : ils abandonnent et s'en vont.",
+   "Troisième mission : le quartier étouffe sous le smog. Installez 4 bornes de recharge (⚡ sur la carte) : à la station-service, à l'école, au centre commercial et à l'église. Convainquez un technicien 🔧 (ingénieur ou geek) en répondant à sa question, emmenez-le en voiture ou en trottinette jusqu'à la place, et il installe la borne en 7 s. Chacune assainit l'air. Ramassez les ⚡ dans les rues pour un boost électrique."
   ],
+  "chargers": "Bornes",
+  "chGoal": "Installez des bornes : {n}/{need}",
+  "chDone": "⚡ Borne installée ! {n}/{need} · l'air du quartier est plus pur",
+  "sites": {"gas": "Station-service", "school": "École", "mall": "Centre commercial", "church": "Église"},
   "goal": "Convaincs des électeurs : {n}/{need}",
   "goalDone": "Rentre chez toi 🏠 et suis le résultat",
   "counter": "Électeurs",
   "home": "Ta maison",
   "types": {
+   "engineer": "Ingénieur(e)",
    "skater": "Skateur",
    "rocker": "Rockeur(se)",
    "cowboy": "Cow-boy",
@@ -3473,6 +3486,15 @@ I18N.fr = {
   ]
  },
  "delhi": {
+  "jaspal": "Jaspal",
+  "lockdown": "La police a bouclé la ville avec des barrages : le bus ne passe plus !",
+  "tukGo": "Vous êtes Jaspal ! Le tuk-tuk se faufile dans les brèches des barrages. Amenez 10 étudiants sur la place, 3 à la fois.",
+  "jCounter": "Étudiants de Jaspal",
+  "tukL": "Dans le tuk-tuk",
+  "goalTuk": "Jaspal : amenez des étudiants sur la place ({j}/{jn})",
+  "goalTukAboard": "Amenez les étudiants sur la place de Jantar Mantar 🪳",
+  "jDropped": "{n} étudiant(s) sur la place · Jaspal : {j}/{jn}",
+  "call": [["a", "Jaspal, la police a bloqué les avenues. Le bus ne passe plus les barrages !"], ["b", "Rachana ! Sat Sri Akal. J'ai entendu parler des barrages à la radio. Comment je peux aider ?"], ["a", "Il reste des étudiants aux arrêts. Ton tuk-tuk passe par les brèches, tu peux en prendre trois à la fois ?"], ["b", "Bien sûr ! Personne ne connaît ces rues mieux que moi. J'arrive : au moins dix étudiants iront sur la place !"]],
   "ticker": [
    "Des étudiants protestent contre les fuites de sujets d'examens nationaux",
    "Jantar Mantar accueille un rassemblement pour des examens équitables",
