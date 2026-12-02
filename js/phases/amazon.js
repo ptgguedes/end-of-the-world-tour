@@ -495,8 +495,19 @@
     // blue hills (serras) in the haze
     for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), r = rand(900, 1300), h = rand(60, 170); lathe([[rand(160, 300), 0], [rand(110, 160), h * 0.55], [rand(40, 80), h * 0.92], [0, h]], 0, Math.cos(a) * r, Math.sin(a) * r, 1, rand(0.6, 1), -2, toon(pick([0x4a6a58, 0x587868, 0x40604e]), {roughness:1})); }
     // macaws circling over the canopy
-    birds = []; for (let f = 0; f < 3; f++) { const g = new THREE.Group(), col = [0xc8203a, 0x1d5fb0, 0xf2c400][f]; for (let k = 0; k < 5; k++) { const b = new THREE.Group(); const body = mesh(CG.sph, toon(col), b, 0, 0, 0); body.scale.set(0.12, 0.12, 0.5); const wl = mesh(CG.box, toon(k % 2 ? 0x1d5fb0 : col), b, -0.4, 0, 0), wr = mesh(CG.box, toon(k % 2 ? 0x1d5fb0 : col), b, 0.4, 0, 0); wl.scale.set(0.8, 0.02, 0.3); wr.scale.set(0.8, 0.02, 0.3); b.position.set(k * 1.6 - 3, rand(-0.6, 0.6), -Math.abs(k - 2) * 1.4); b.traverse(m => { if (m.isMesh) m.castShadow = false; }); g.add(b); birds.push({wl, wr, ph:rand(0, 6)}); }
+    // flocks of scarlet macaws (Tripo3D model): wings flap in the vertex shader, phase taken from each bird's world position so no two beat together
+    birds = []; const birdU = {value:0}; birds.U = birdU; const flock = [];
+    for (let f = 0; f < 3; f++) { const g = new THREE.Group(), n = [5, 4, 6][f]; for (let k = 0; k < n; k++) { const b = new THREE.Group(); b.position.set((k - (n - 1) / 2) * 1.9, rand(-0.6, 0.6), -Math.abs(k - (n - 1) / 2) * 1.5); b.scale.setScalar(rand(1.2, 1.45)); g.add(b); flock.push(b); }
       scene.add(g); birds.push({g, r:rand(50, 110), sp:rand(0.08, 0.14) * (f % 2 ? 1 : -1), y:rand(26, 38), a:rand(0, 6), cx:rand(-40, 30), cz:rand(-30, 30)}); }
+    loadGlb('models/bird_macaw.glb', gl => { let src = null; gl.scene.traverse(m => { if (m.isMesh) src = m; }); if (!src) return;
+      const map = src.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
+      const flap = `float bAx = abs(position.x), bS = sign(position.x), bPh = uBirdT * 8.5 + dot(modelMatrix[3].xyz, vec3(0.37, 0.11, 0.53)), bAmp = 0.62 * sin(bPh) + 0.12;
+        float bAng = bAmp * (smoothstep(0.05, 0.12, bAx) + 0.55 * smoothstep(0.2, 0.46, bAx)); float bC = cos(bAng), bSn = sin(bAng);`;
+      const mat = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), toneMapped:false, side:THREE.DoubleSide});
+      mat.onBeforeCompile = sh => { sh.uniforms.uBirdT = birdU; sh.vertexShader = 'uniform float uBirdT;\n' + sh.vertexShader
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + flap + '\n if (bAx > 0.05) objectNormal = vec3(bS * (objectNormal.x * bC - objectNormal.y * bSn * bS) * bS, objectNormal.x * bS * bSn + objectNormal.y * bC, objectNormal.z);')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n if (bAx > 0.05) { vec2 bp = vec2(bAx - 0.05, transformed.y); transformed.x = bS * (0.05 + bp.x * bC - bp.y * bSn); transformed.y = bp.x * bSn + bp.y * bC; }\n transformed.y -= 0.035 * sin(bPh + 1.2);'); };
+      for (const b of flock) { const m = new THREE.Mesh(src.geometry, mat); m.castShadow = false; m.frustumCulled = false; b.add(m); } });
     // distant smoke columns (regional fires) — fade as the sky clears
     for (let i = 0; i < 8; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex, depthWrite:false, transparent:true, opacity:0.8})); const a = rand(1.7, 4.6), r = rand(250, 450); s.position.set(Math.cos(a) * r, 60, Math.sin(a) * r); s.scale.set(120, 160, 1); scene.add(s); far.push(s); }
   }
@@ -509,7 +520,7 @@
     s -= TL; const a = s / TR; return [TA - TR * Math.sin(a), TR * Math.cos(a), -Math.PI / 2 - a, 1, 0]; }
   P.always = (dt) => {
     if (waterM) waterM.uniforms.uTime.value += dt;
-    if (birds) for (const b of birds) { if (b.g) { b.a += b.sp * dt; b.g.position.set(b.cx + Math.cos(b.a) * b.r, b.y + Math.sin(b.a * 3) * 2, b.cz + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a + (b.sp > 0 ? 0 : Math.PI); } else { b.ph += dt * 9; const w = Math.sin(b.ph) * 0.7; b.wl.rotation.z = -w; b.wr.rotation.z = w; } }
+    if (birds) { if (birds.U) birds.U.value += dt; } if (birds) for (const b of birds) { if (b.g) { b.a += b.sp * dt; b.g.position.set(b.cx + Math.cos(b.a) * b.r, b.y + Math.sin(b.a * 3) * 2, b.cz + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a + (b.sp > 0 ? 0 : Math.PI); } else { b.ph += dt * 9; const w = Math.sin(b.ph) * 0.7; b.wl.rotation.z = -w; b.wr.rotation.z = w; } }
   };
   const far = [];
   P.build = () => {
