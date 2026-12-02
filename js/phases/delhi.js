@@ -22,7 +22,7 @@
     hero:{glb:'models/hero_delhi.glb', noPack:true, female:true, skin:0xb27a52, eye:0x2a1a10, hair:0x0d0b0a, style:'pony', top:0xe8b84a, longSleeve:true, legs:0x2a3a5a, shoes:0x6a4a2a, extras:['scarf'], scarfColor:0xc8203a},
   };
   // second act: once Rachana has brought 20 students, the police seal the city; her friend Jaspal and his auto-rickshaw slip through the gaps with 3 students at a time
-  const JASPAL = {female:false, skin:0xa06a44, eye:0x2a1a10, hair:0x8c8a86, style:'short', beard:0x9a9893, beardFull:true, hat:'turban', hatColor:0x1d3c78, top:0xeee6d2, longSleeve:true, legs:0xe2dccb, shoes:0x6a4428, noPack:true};
+  const JASPAL = {glb:'models/hero_jaspal.glb', female:false, skin:0xa06a44, eye:0x2a1a10, hair:0x8c8a86, style:'short', top:0xeee6d2, longSleeve:true, legs:0xe2dccb, shoes:0x6a4428, noPack:true};
   const JN = 10, TCAP = 3, TUK0 = [-3.5, 128, Math.PI];   // his stand on the southern avenue, facing north
   let stage = 1, tuk = null, jCount = 0, rach = null, jas = null, seats = [], callEl = null, bars2 = [];
   let msgQ = [], msgT = 0, bus, stops, aboard, spawnT, traffic, barricades, crowd, destEl, destRing, boardT, barT, diners, metros, flyCars, train, quizT = 6;
@@ -691,6 +691,7 @@
     return Math.hypot(bus.pos.x + fx * t - x, bus.pos.z + fz * t - z);
   };
   P.build = () => {
+    glbTemplate(JASPAL.glb, () => {});   // parse Jaspal's model now, so he is ready the moment the call comes
     if (P._open0) Object.assign(P, P._open0); else P._open0 = {openStart:P.openStart, openUpdate:P.openUpdate, openEnd:P.openEnd, openDur:P.openDur};   // the second act borrows the opening hooks for its phone call
     stage = 1; tuk = null; jCount = 0; rach = null; jas = null; seats = []; bars2 = []; if (callEl) { callEl.remove(); callEl = null; } P.scoreSkip = [1];
     aboard = []; stops = []; traffic = []; crowd = []; barricades = []; spawnT = 1; boardT = 0; barT = 25;
@@ -760,14 +761,14 @@
   function startHandover() { // the 20th student is at the square: the police seal the city and Rachana calls Jaspal
     if (stage !== 1) return; if (E.state !== 'play') { E.later(startHandover, 700); return; }
     stage = 1.5; aboard.length = 0; bus.vel.set(0, 0, 0); bus.vF = 0; lockdown();
-    tuk = E.addVehicle(makeVehicle('auto', 0x2f8a3a, {region:'delhi'}), TUK0[0], TUK0[1], TUK0[2], 'tuktuk');
+    tuk = E.addVehicle(makeVehicle('auto', 0x2f8a3a, {region:'delhi'}), TUK0[0], TUK0[1], TUK0[2], 'tuktuk'); tuk.g.scale.setScalar(1.12);   // Jaspal's own auto: a touch roomier than the parked ones, so a tall driver in a turban clears the canopy
     Object.assign(P, {openStart:hoStart, openUpdate:hoUpdate, openEnd:hoEnd, openDur:15}); startOpening(P);
   }
   let hoLines = [], hoK = -1;
   function hoStart() {
     rach = E.player.c; E.player.vehicle = null; rach.root.visible = true; const [dx, dz] = L2W(DX + 1.3, DOORF + 0.6); rach.root.position.set(dx, H(dx, dz), dz); rach.root.rotation.y = bus.h + Math.PI / 2;
     try { const T2 = giveTools(rach); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) T2.phone.visible = true; } catch (e) {}
-    jas = makeChar(JASPAL); jas.keepLod = true; scene.add(jas.root); const sx = tuk.pos.x + Math.cos(tuk.h) * 1.4, sz = tuk.pos.z - Math.sin(tuk.h) * 1.4; jas.root.position.set(sx, H(sx, sz), sz); jas.root.rotation.y = tuk.h + Math.PI;
+    jas = makeChar(JASPAL); jas.keepLod = true; scene.add(jas.root); const sx = tuk.pos.x + Math.cos(tuk.h) * 1.6, sz = tuk.pos.z - Math.sin(tuk.h) * 1.6; jas.root.position.set(sx, H(sx, sz), sz); jas.root.rotation.y = tuk.h + Math.PI;
     hoLines = (T('delhi.call') || []).slice(); hoK = -1;
     callEl = document.createElement('div'); callEl.id = 'hoCall'; callEl.style.cssText = 'position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:26;width:min(86vw,720px);pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#fff';
     callEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b id="hoA" style="background:#c8203a;padding:4px 12px;border-radius:14px;font:700 14px Oswald,sans-serif;letter-spacing:.05em">📱 ' + esc(T('delhi.hero')) + '</b><span id="hoT" style="font:600 12px Inter;opacity:.8">📞 00:00</span><b id="hoB" style="background:#1d3c78;padding:4px 12px;border-radius:14px;font:700 14px Oswald,sans-serif;letter-spacing:.05em">📱 ' + esc(T('delhi.jaspal')) + '</b></div><div id="hoL" style="background:rgba(10,14,24,.88);padding:12px 18px;border-radius:8px;font:600 clamp(14px,2vw,19px)/1.4 Inter,sans-serif;min-height:2.8em;border-left:6px solid #c8203a"></div>';
@@ -783,7 +784,7 @@
     animChar(rach, dt, 0, 'phone'); animChar(jas, dt, 0, t > 13.6 ? 'walk' : 'phone');
     const rp = rach.root.position, jp = jas.root.position;
     if (t < 13.6 && speaking === 'a') { const a = rach.root.rotation.y; camLook(dt, rp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.2, rp.y + 1.75, rp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.2, rp.x, rp.y + 1.5, rp.z, t < 0.1 ? 60 : 3); }
-    else if (t < 13.6) { const a = jas.root.rotation.y; camLook(dt, jp.x + Math.sin(a) * 3.2 + Math.cos(a) * 1.4, jp.y + 1.75, jp.z + Math.cos(a) * 3.2 - Math.sin(a) * 1.4, jp.x, jp.y + 1.5, jp.z, 3); }
+    else if (t < 13.6) { const a = jas.root.rotation.y; camLook(dt, jp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.3, jp.y + 1.75, jp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.3, jp.x, jp.y + 1.5, jp.z, 3); }
     else { const u = Math.min(1, (t - 13.6) / 1.4); jp.lerpVectors(jp, new THREE.Vector3(tuk.pos.x + Math.sin(tuk.h) * 0.42, tuk.pos.y + 0.14, tuk.pos.z + Math.cos(tuk.h) * 0.42), u * 0.25); jas.root.rotation.y = tuk.h;
       camLook(dt, tuk.pos.x - Math.sin(tuk.h) * 6.5, tuk.pos.y + 2.6, tuk.pos.z - Math.cos(tuk.h) * 6.5, tuk.pos.x, tuk.pos.y + 1.2, tuk.pos.z, 2.2); }
   }

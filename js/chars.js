@@ -989,7 +989,7 @@ function giveTools0(c) {
       if (vb) { vb.position.set(0, 0, 0.13); vb.rotation.set(-Math.PI / 2, 0, 0); vb.scale.setScalar(S); v.add(vb); }   // neck in the left hand, body under the chin
       if (bw) { bw.position.set(0, -0.08, 0.3); bw.rotation.set(Math.PI / 2, 0, 0); bw.scale.setScalar(S); g.add(bw); } }); });
   // the backpack itself (if the outfit has none): body, front pocket, flap, straps
-  if ((!c.opts.extras || !c.opts.extras.includes('backpack')) && !(c.opts.glb && !c.opts.noPack)) { const col = toon(c.opts.packColor || 0x2b4a6a, {roughness:0.85}), col2 = toon(0x1a2e44, {roughness:0.85}); const U = c.upper;
+  if ((!c.opts.extras || !c.opts.extras.includes('backpack')) && !c.opts.glb) { const col = toon(c.opts.packColor || 0x2b4a6a, {roughness:0.85}), col2 = toon(0x1a2e44, {roughness:0.85}); const U = c.upper;
     const b = mesh(CG.box, col, U, 0, 0.27, -0.145); b.scale.set(0.27, 0.34, 0.12); const pk = mesh(CG.box, col2, U, 0, 0.2, -0.215); pk.scale.set(0.19, 0.16, 0.04); const fl = mesh(CG.box, col2, U, 0, 0.43, -0.15); fl.scale.set(0.28, 0.05, 0.13);
     for (const s of [-1, 1]) { const st = mesh(CG.box, col2, U, s * 0.1, 0.3, 0.085); st.scale.set(0.035, 0.34, 0.012); [b, pk, fl, st].forEach(m => m.castShadow = true); } }
   return T;

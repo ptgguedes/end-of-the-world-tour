@@ -635,7 +635,7 @@ const VEH = { // max = top speed in m/s (car 68, pickup 60, bus 52, bicycle 38, 
   pickup:{mass:1.4, max:16.667, gears:5, tTop:10.8, brake:8.5, drag:0.06, roll:2.2, grip:6, maxSteer:0.5, wb:3.4, radius:2.4, camDist:11, camY:2.1, doorX:1.35, mode:'drive', susp:1},
   bus:{mass:5, max:14.444, gears:4, tTop:11.2, brake:6.5, drag:0.07, roll:2.5, grip:7.5, maxSteer:0.52, wb:5.6, radius:1.45, span:4.1, camDist:15, camY:3.2, doorX:-1.6, mode:'drive', susp:0.7},
   bike:{mass:0.12, max:10.556, tTop:6.4, brake:5.5, drag:0.08, roll:1.2, grip:14, maxSteer:0.62, wb:1.05, radius:0.6, camDist:6.8, camY:1.6, doorX:-0.55, mode:'ride', rider:true, lean:true},
-  tuktuk:{mass:0.35, max:12.5, tTop:6.4, brake:7.5, drag:0.08, roll:2.0, grip:9, maxSteer:0.64, wb:1.95, radius:0.8, camDist:7.6, camY:2.1, doorX:0.75, mode:'drive', rider:true, riderY:0.3, riderZ:0.42, susp:1.2},   // Delhi auto-rickshaw: narrow, nimble, the driver in view
+  tuktuk:{mass:0.35, max:12.5, tTop:6.4, brake:7.5, drag:0.08, roll:2.0, grip:9, maxSteer:0.64, wb:1.95, radius:0.8, camDist:7.6, camY:2.1, doorX:0.75, mode:'drive', rider:true, riderY:0.3, riderYg:0.47, riderZg:0.3, riderZ:0.42, susp:1.2},   // Delhi auto-rickshaw: narrow, nimble, the driver in view
   scooter:{mass:0.1, max:9.167, tTop:6.3, brake:5, drag:0.1, roll:1.5, grip:12, maxSteer:0.6, wb:0.9, radius:0.55, camDist:6.5, camY:1.6, doorX:-0.5, mode:'scooter', rider:true, lean:true, riderY:0.17},
 };
 const GEAR_SHARE = {4:[0.15, 0.22, 0.28, 0.35], 5:[0.115, 0.155, 0.195, 0.235, 0.30]}, SHIFT_T = 0.24;
@@ -740,7 +740,7 @@ function updMountAnim(dt) {
     animChar(c, dt, k < 1 ? 2.5 : 0, k < 0.4 ? 'enter' : 'walk');
     if (k >= 1) { p.anim = null; p.vehicle = null; resolve(p.pos, 0.35); }
   }
-  c.root.position.set(p.pos.x, p.pos.y + ((a.type === 'enter' && v.rider && a.t > 0.6) ? (v.riderY || 0.05) : 0), p.pos.z); c.root.rotation.set(0, p.h, 0);
+  c.root.position.set(p.pos.x, p.pos.y + ((a.type === 'enter' && v.rider && a.t > 0.6) ? ((c.glb && v.riderYg !== undefined ? v.riderYg : v.riderY) || 0.05) : 0), p.pos.z); c.root.rotation.set(0, p.h, 0);
   placeCamera(dt);
 }
 // vehicles follow the relief (phases with P.groundAt): height from both axles, body pitched along the slope
@@ -825,7 +825,7 @@ function driveVehicle(v, mv, dt) {
   }
   p.pos.copy(v.pos); p.h = v.h; p.moving = Math.abs(vF) > 0.5; p.speed = Math.abs(vF);
   if (v.rider) {
-    p.c.root.position.set(v.pos.x + Math.sin(v.h) * (v.riderZ || 0), v.pos.y + (v.riderY || 0.05), v.pos.z + Math.cos(v.h) * (v.riderZ || 0)); p.c.root.rotation.set(0, v.h, v.bank);
+    { const g = p.c.glb && v.riderYg !== undefined, rz = (g ? v.riderZg : v.riderZ) || 0; p.c.root.position.set(v.pos.x + Math.sin(v.h) * rz, v.pos.y + ((g ? v.riderYg : v.riderY) || 0.05), v.pos.z + Math.cos(v.h) * rz); } p.c.root.rotation.set(0, v.h, v.bank);
     p.c.pedal = v.g.userData.crank ? v.g.userData.crank.rotation.x : 0;
     if (v.g.userData.crank) { const cr = v.g.userData.crank; cr.updateWorldMatrix(true, false); // pedal platforms in world space: the rider's feet are solved onto them (IK)
       p.c.pedalPts = p.c.pedalPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.pedalPts[0].set(-0.11, -0.16, 0).applyMatrix4(cr.matrixWorld); p.c.pedalPts[1].set(0.11, 0.16, 0).applyMatrix4(cr.matrixWorld);
