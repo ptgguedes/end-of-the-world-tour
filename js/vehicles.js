@@ -795,15 +795,15 @@ VXG.finish = (color, type, C, fixed) => {
   const F = {pearl:[0.12, 0.2], solid:[0.03, 0.24], metal:[0.55, 0.3], gloss:[0.25, 0.16]}[kind];
   return {col:c.getHex(), roof:roof === null ? c.getHex() : roof, metal:F[0], rough:F[1], kind};
 };
-VXG.mat = (T, k, f) => {   // one physical material per model and finish: clear-coated paint (+ roof colour) where mask 1 says paint, glossy dark glass, glowing lamps; mask 2 = roof, satin trim/rubber, bright metal
-  const key = [k, f.col, f.roof, f.kind].join('|'); if (VXG.mats[key]) return VXG.mats[key];
-  const m = new THREE.MeshPhysicalMaterial({map:T.map, vertexColors:true, metalness:0.0, roughness:0.6, clearcoat:1, clearcoatRoughness:0.035, reflectivity:0.6});
-  const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = 1.35; }
-  const U = {uPaint:{value:lin(f.col)}, uRoof:{value:lin(f.roof)}, uMask:{value:T.mask}, uMask2:{value:T.mask2 || T.mask}, uPM:{value:f.metal}, uPR:{value:f.rough}, uHas2:{value:T.mask2 ? 1 : 0}};
+VXG.mat = (T, k, f, soft) => {   // soft: the Tripo variants' bodies are not perfectly fair, so their reflections are kept softer   // one physical material per model and finish: clear-coated paint (+ roof colour) where mask 1 says paint, glossy dark glass, glowing lamps; mask 2 = roof, satin trim/rubber, bright metal
+  const key = [k, f.col, f.roof, f.kind, soft ? 1 : 0].join('|'); if (VXG.mats[key]) return VXG.mats[key];
+  const m = new THREE.MeshPhysicalMaterial({map:T.map, vertexColors:true, metalness:0.0, roughness:0.6, clearcoat:soft ? 0.55 : 1, clearcoatRoughness:soft ? 0.14 : 0.035, reflectivity:soft ? 0.45 : 0.6});
+  const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = soft ? 0.85 : 1.35; }
+  const U = {uPaint:{value:lin(f.col)}, uRoof:{value:lin(f.roof)}, uMask:{value:T.mask}, uMask2:{value:T.mask2 || T.mask}, uPM:{value:f.metal}, uPR:{value:f.rough}, uHas2:{value:T.mask2 ? 1 : 0}, uGR:{value:soft ? 0.16 : 0.07}, uPRmin:{value:soft ? 0.3 : 0.0}};
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
-    sh.fragmentShader = 'uniform vec3 uPaint;\nuniform vec3 uRoof;\nuniform sampler2D uMask;\nuniform sampler2D uMask2;\nuniform float uPM;\nuniform float uPR;\nuniform float uHas2;\nvec3 vxMk;\nvec3 vxM2;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float uGR;\nuniform float uPRmin;\nuniform vec3 uPaint;\nuniform vec3 uRoof;\nuniform sampler2D uMask;\nuniform sampler2D uMask2;\nuniform float uPM;\nuniform float uPR;\nuniform float uHas2;\nvec3 vxMk;\nvec3 vxM2;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', 'vxMk = texture2D(uMask, vUv).rgb; vxM2 = texture2D(uMask2, vUv).rgb * uHas2;\n vec3 pc = mix(uPaint, uRoof, vxM2.r);\n diffuseColor.rgb *= mix(vec3(1.0), pc, vxMk.r);\n#include <color_fragment>')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, uPR, vxMk.r); roughnessFactor = mix(roughnessFactor, 0.62, vxM2.g); roughnessFactor = mix(roughnessFactor, 0.2, vxM2.b); roughnessFactor = mix(roughnessFactor, 0.07, vxMk.g);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, max(uPR, uPRmin), vxMk.r); roughnessFactor = mix(roughnessFactor, 0.62, vxM2.g); roughnessFactor = mix(roughnessFactor, 0.2, vxM2.b); roughnessFactor = mix(roughnessFactor, uGR, vxMk.g);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, uPM, vxMk.r); metalnessFactor = mix(metalnessFactor, 0.92, vxM2.b);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vxMk.b * 0.9;')
       .replace('material.clearcoat = clearcoat;', 'material.clearcoat = clearcoat * vxMk.r;')
@@ -851,7 +851,7 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   if (TN) {   // retextured Tripo variant
     for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
     wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
-    const vmat = VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true));
+    const vmat = VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true), true);
     const bm = new THREE.Mesh(TN.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
     for (const w of TN.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
     g.userData.tripo = true; g.userData.variant = VP.k;
