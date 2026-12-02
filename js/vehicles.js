@@ -748,6 +748,31 @@ function evFinish(meshes) {
   own('trim', m => { m.roughness = Math.min(m.roughness, 0.3); m.envMapIntensity = 1.3; });
   own('mirror', m => { m.envMapIntensity = 1.5; });
 }
+// ---- Tripo3D vehicle models: one textured body + separate wheels per type, painted through a mask (white paint in the texture -> any colour)
+const VXG = {files:['sedan', 'suv', 'taxi', 'police', 'pickup', 'bus', 'truck', 'tuktuk', 'bike', 'scooter'], T:{}, ready:false, wait:[], mats:{},
+  map:{sedan:'sedan', suv:'suv', pickup:'pickup', bus:'bus', colectivo:'bus', truck:'truck', auto:'tuktuk', taxiBA:'taxi', taxiRio:'taxi', police:'police', bike:'bike', scooter:'scooter'}};
+VXG.load = (done) => {
+  if (VXG.ready) return done(); VXG.wait.push(done); if (VXG.wait.length > 1) return;
+  let left = VXG.files.length; const fin = () => { if (VXG.ready || --left > 0) return; VXG.ready = true; const w = VXG.wait; VXG.wait = []; w.forEach(f => f()); };
+  setTimeout(() => { left = 0; fin(); }, 25000);   // never hold the game up: types still missing keep their procedural model
+  for (const k of VXG.files) { try { loadGlb('models/veh/' + k + '.glb', gl => { try { VXG.prep(k, gl); } catch (e) { console.warn('veh glb', k, e); } fin(); }); } catch (e) { fin(); } }
+};
+VXG.prep = (k, gl) => {
+  let body = null; const wheels = []; gl.scene.updateMatrixWorld(true);
+  gl.scene.traverse(o => { if (!o.isMesh) return; if (/^body/.test(o.name) || /^body/.test(o.parent.name)) body = o; else { const p = new THREE.Vector3(); o.getWorldPosition(p); wheels.push({x:p.x, y:p.y, z:p.z, r:p.y, geo:o.geometry}); } });
+  if (!body) return; const m0 = body.material, map = m0.map, mask = m0.aoMap;
+  if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
+  const wm = stdMat({map, roughness:0.55, metalness:0.25}); wm.envMap = vxEnv(); wm.envMapIntensity = 0.8;
+  VXG.T[k] = {geo:body.geometry, map, mask, wheels, wmat:wm};
+};
+VXG.mat = (T, k, color) => {   // body material per model and paint colour; baked instances use the white one and carry their colour per instance
+  const key = k + '|' + color; if (VXG.mats[key]) return VXG.mats[key];
+  const m = stdMat({map:T.map, roughness:0.38, metalness:0.15}); m.envMap = vxEnv(); m.envMapIntensity = 1.0; const paint = {value:lin(color)}, pm = {value:T.mask};
+  m.onBeforeCompile = sh => { sh.uniforms.uPaint = paint; sh.uniforms.uPaintMask = pm;
+    sh.fragmentShader = 'uniform vec3 uPaint;\nuniform sampler2D uPaintMask;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      '#ifdef USE_INSTANCING_COLOR\n vec3 pc = vColor;\n#else\n vec3 pc = uPaint;\n#endif\n float pmk = texture2D(uPaintMask, vUv).r; diffuseColor.rgb *= mix(vec3(1.0), pc, pmk);'); };
+  m.customProgramCacheKey = () => 'vxg-paint'; return (VXG.mats[key] = m);
+};
 function makeVehicle(type, color = 0xb3001b, vo = {}) {
   const tpl = vxTemplate(type, vo);
   const C = {tpl, color, vo, region:vo.region || (typeof E !== 'undefined' && E.phase && E.phase.id) || '', plateV:Math.random() * 3 | 0, color2:vo.color2 !== undefined ? vo.color2 : type === 'taxiBA' ? 0xf2c400 : tpl.color2 !== undefined ? tpl.color2 : 0xf2c400};
@@ -785,6 +810,18 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
     if (tpl.lightbar && meshes.lbR) { lbT += dt; const a = Math.sin(lbT * 12) > 0; meshes.lbR.material = vxResolve(a ? 'redOn' : 'c:5a1010', C); meshes.lbB.material = vxResolve(a ? 'c:101a5a' : 'blueOn', C); }
   };
   if (tpl.lightbar) { meshes.lbR && (meshes.lbR.material = vxResolve('redOn', C)); meshes.lbB && (meshes.lbB.material = vxResolve('c:101a5a', C)); }
+  const TG = !vo.proc && VXG.T[VXG.map[type]];
+  if (TG) {   // Tripo model: drop the procedural body and wheels (the pedal crank stays for the rider's feet), keep the API
+    for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
+    wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
+    const bm = new THREE.Mesh(TG.geo, VXG.mat(TG, VXG.map[type], color)); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint';   // own colour in the material (live and baked alike: bakes batch per colour)
+    body.add(bm); meshes.paint = bm;
+    for (const w of TG.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, TG.wmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
+    if (VXG.map[type] === 'bus') {   // the model's windows are open: glaze them (sides, windscreen, rear window)
+      const gm = vxResolve('glass', C), pane = (w, h, x, y, z, ry) => { const q = new THREE.Mesh(VXG.pane || (VXG.pane = new THREE.PlaneGeometry(1, 1)), gm); q.scale.set(w, h, 1); q.position.set(x, y, z); q.rotation.y = ry; body.add(q); };
+      pane(10.9, 1.14, 1.535, 2.01, 0, Math.PI / 2); pane(10.9, 1.14, -1.535, 2.01, 0, -Math.PI / 2); pane(2.9, 1.75, 0, 1.95, 5.62, 0); pane(2.7, 1.0, 0, 2.1, -5.74, Math.PI); }
+    g.userData.tripo = true;
+  }
   if (!vo.lod) { const fine = [], cast = []; for (const k in meshes) { if (VFINE.has(k) || k.startsWith('sign:') || k.startsWith('c:')) fine.push(meshes[k]); if (meshes[k].castShadow) cast.push(meshes[k]); } wheels.forEach(w => cast.push(w)); VX.live.push({g, fine, cast, near:true, sh:true}); }
   if (VSPEC[type] && VSPEC[type].ev && !vo.lod) evFinish(meshes);
   return {g, body, wheels, front, type, brake, indicate, tick, dims:tpl.dims, exhaust:tpl.exhaust, meshes, spec:VSPEC[type] || null};
