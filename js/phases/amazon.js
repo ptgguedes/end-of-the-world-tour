@@ -116,6 +116,23 @@
   const l2w = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
   // open areas where the forest does not grow (and where fires do not start)
   const openGround = (x, z) => Math.abs(z) < 9 || (x > 24 && z > -40 && z < 49) || (x > -86 && x < -26 && z > 14 && z < 76) || (Math.abs(x + 17) < 5 && z < 0) || (x > 6 && x < 27 && z > 5 && z < 32) || Math.abs(z + 52) < 4.5 || Math.hypot(x - AX, z - AZ) < 17;
+  // stringers under both ends of a flight of 4 treads (rise 0.356) and a handrail on each side: newel posts top and bottom, a middle post, sloped top rail and mid rail.
+  // frame: origin (px, pz) turned by ry; the flight runs down along +z from the deck edge zt, first tread at z0, tread run 'run', deck top Ht, rails at cx ± half
+  function stairDress(px, pz, ry, cx, zt, z0, run, Ht, half, woodM) {
+    const sg = new THREE.Group(); sg.position.set(px, 0, pz); sg.rotation.y = ry; PGA.add(sg);
+    const rise = 0.356, y0 = Ht - rise, sl = rise / run, rail = mm('rail', () => surf('bark', 2, 1, {color:0x9a7448, roughness:0.8})), hr = 0.92;
+    const beam = (m, xx, za, ya, zb, yb, w, h) => { const L = Math.hypot(zb - za, yb - ya), b = mesh(CG.box, m, sg, xx, (ya + yb) / 2, (za + zb) / 2); b.rotation.x = Math.atan2(ya - yb, zb - za); b.scale.set(w, h, L); b.castShadow = true; return b; };
+    const zS0 = zt + 0.06, yS0 = y0 - 0.13 + (z0 - zS0) * sl, zS1 = z0 + (y0 - 0.13) / sl;
+    for (const k of [-half + 0.08, half - 0.08]) beam(woodM, cx + k, zS0, yS0, zS1, 0, 0.06, 0.2);
+    const zb = z0 + 3 * run, yb = y0 - 3 * rise;
+    for (const k of [-half, half]) { const xx = cx + k;
+      const pb = mesh(CG.box, rail, sg, xx, (yb + hr + 0.04) / 2, zb); pb.scale.set(0.09, yb + hr + 0.04, 0.09); pb.castShadow = true;   // bottom newel post, from the ground
+      const pt = mesh(CG.box, rail, sg, xx, Ht + hr / 2, zt); pt.scale.set(0.08, hr, 0.08);                                              // top post on the deck edge
+      const zm = (zb + zt) / 2, ym = y0 - (zm - z0) * sl; const pm = mesh(CG.box, rail, sg, xx, (ym + hr) / 2, zm); pm.scale.set(0.06, ym + hr, 0.06);
+      beam(rail, xx, zt, Ht + hr, zb, yb + hr, 0.07, 0.06); beam(rail, xx, zt, Ht + hr * 0.5, zb, yb + hr * 0.5, 0.045, 0.045);
+      const cap = mesh(CG.box, rail, sg, xx, yb + hr + 0.06, zb); cap.scale.set(0.12, 0.04, 0.12);
+      const [wx, wz] = l2w(px, pz, ry, xx, (zt + zb) / 2); E.obb(wx, wz, 0.1, zb - zt + 0.1, ry, 99); }
+  }
   function palafita(x, z, ry, o = {}) { // stilt house of the riverside people: plank walls, veranda with railing, steps you can climb, thatched or zinc gable roof
     const W = o.w || 6, Dp = o.d || 4.6, V = 1.6, H0 = 1.7, wh = o.wh || 2.5, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
     const col = o.col || pick([0x3a8ac8, 0xe8c040, 0x2f8a4a, 0xd85a3a, 0xf2f2ea, 0x7ab8a0, 0xe89ab0]), wallM = mm('wall' + col, () => xmat(plank2(), 2, 1, {color:col, roughness:0.8}));
@@ -142,7 +159,6 @@
     for (const sx of [-1, 1]) { B(win, sx * (W / 2 + 0.01), H0 + 1.5, -0.3, 0.05, 0.9, 1.0); B(curt, sx * (W / 2 + 0.035), H0 + 1.52, -0.08, 0.02, 0.84, 0.34); for (const [dy, dz, hh, dd] of [[0.48, 0, 0.08, 1.14], [-0.48, 0, 0.1, 1.2], [0, -0.54, 0.96, 0.07], [0, 0.54, 0.96, 0.07], [0, 0, 0.9, 0.04]]) B(trim, sx * (W / 2 + 0.05), H0 + 1.5 + dy, -0.3 + dz, 0.06, hh, dd); }
     if (o.sign) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.7, 0.6), stdMat({map:textTex(o.sign, {w:384, h:56, bg:o.signBg || '#1d6fb0', color:'#fff', size:o.sign.length > 18 ? 22 : 28})})), [sx, sz] = l2w(x, z, ry, 0, Dp / 2 + V + 0.2); sg.position.set(sx, H0 + wh - 0.1, sz); sg.rotation.y = ry; scene.add(sg); }
     if (o.cross) { B(toon(0xf2f2ea), 0, H0 + wh + 2.9, Dp / 2 + V * 0.4 + 0.3, 0.12, 1.5, 0.12); B(toon(0xf2f2ea), 0, H0 + wh + 3.2, Dp / 2 + V * 0.4 + 0.3, 0.8, 0.12, 0.12); }
-    if (Math.random() < 0.6) { const hm = mesh(CG.sph, toon(pick([0xc8203a, 0xf2f2ea, 0x1d5fb0, 0xe8a000]), {roughness:0.9}), g, -W / 2 + 1.4, 0.75, -0.2); hm.scale.set(0.5, 0.22, 1.3); } // a hammock under the house
     const sb = scene; g.traverse(m => { if (m.isMesh && m.geometry === CG.box && m.scale.y < 0.1) m.castShadow = false; });
     bake(g);
     // colliders: the house, the veranda (a platform 1.78 m up), its railing, the steps
@@ -151,21 +167,7 @@
     for (const sx of [-1, 1]) ob(sx * (W / 2 + 0.02), Dp / 2 + V / 2, 0.14, V, H0 + 1.05);
     if (!o.open) ob(-gap / 2, Dp / 2 + V + 0.02, fl, 0.14, H0 + 1.05);
     if (!o.noStairs) { const sxl = W / 2 - 0.75; for (let k = 0; k < 4; k++) { const top = H0 + 0.08 - 0.356 * (k + 1), lz = Dp / 2 + V + 0.35 + k * 0.42; const st = mesh(CG.box, deck, sb, 0, 0, 0); const [wx, wz] = l2w(x, z, ry, sxl, lz); st.position.set(wx, top - 0.04, wz); st.rotation.y = ry; st.scale.set(1.3, 0.08, 0.44); PGA.add(st); ob(sxl, lz, 1.3, 0.42, top); }
-      // stringers under both ends of the treads, and a handrail on each side: newel posts top and bottom, a middle post, sloped top rail and mid rail
-      const sg = new THREE.Group(); sg.position.set(x, 0, z); sg.rotation.y = ry; PGA.add(sg);
-      const z0 = Dp / 2 + V + 0.35, y0 = H0 + 0.08 - 0.356, sl = 0.356 / 0.42, rail = mm('rail', () => surf('bark', 2, 1, {color:0x9a7448, roughness:0.8}));
-      const beam = (m, xx, za, ya, zb, yb, w, h) => { const L = Math.hypot(zb - za, yb - ya), b = mesh(CG.box, m, sg, xx, (ya + yb) / 2, (za + zb) / 2); b.rotation.x = Math.atan2(ya - yb, zb - za); b.scale.set(w, h, L); b.castShadow = true; return b; };
-      const zS0 = Dp / 2 + V + 0.1, yS0 = y0 - 0.13 + (z0 - zS0) * sl, zS1 = z0 + (y0 - 0.13) / sl;
-      for (const k of [-0.6, 0.6]) beam(wood, sxl + k, zS0, yS0, zS1, 0, 0.06, 0.2);
-      const zb = z0 + 3 * 0.42, yb = y0 - 3 * 0.356, zt = Dp / 2 + V + 0.04, hr = 0.92, ytt = H0 + 0.08 + hr;
-      for (const k of [-0.68, 0.68]) { const xx = sxl + k;
-        const pb = mesh(CG.box, rail, sg, xx, (yb + hr + 0.04) / 2, zb); pb.scale.set(0.09, yb + hr + 0.04, 0.09); pb.castShadow = true;   // bottom newel post, from the ground
-        const pt = mesh(CG.box, rail, sg, xx, H0 + 0.08 + hr / 2, zt); pt.scale.set(0.08, hr, 0.08);                                  // top post on the veranda edge
-        const zm = (zb + zt) / 2, ym = y0 - ((zm - z0) * sl); const pm = mesh(CG.box, rail, sg, xx, (ym + hr) / 2, zm); pm.scale.set(0.06, ym + hr, 0.06);   // middle post down to the stringer line
-        beam(rail, xx, zt, ytt, zb, yb + hr, 0.07, 0.06);              // top rail
-        beam(rail, xx, zt, H0 + 0.08 + hr * 0.5, zb, yb + hr * 0.5, 0.045, 0.045);   // mid rail
-        const cap = mesh(CG.box, rail, sg, xx, yb + hr + 0.06, zb); cap.scale.set(0.12, 0.04, 0.12); }
-      for (const k of [-0.68, 0.68]) ob(sxl + k, (zt + zb) / 2, 0.1, zb - zt + 0.1, 99); }
+      stairDress(x, z, ry, sxl, Dp / 2 + V + 0.04, Dp / 2 + V + 0.35, 0.42, H0 + 0.08, 0.68, wood); }
     return {x, z, ry, W, Dp, V, H0};
   }
   let PGA; // props group (baked)
@@ -324,7 +326,8 @@
     const R1 = [-29, -19, 15, 25, 35]; R1.forEach((z, i) => palafita(50, z, Math.PI / 2, {noStairs:true, open:true, zinc:i % 2 === 1}));
     const walk = (z0, z1) => { PB(deck, 54.85, 1.7, (z0 + z1) / 2, 1.7, 0.16, z1 - z0); E.box(54, 55.7, z0, z1, 1.78); for (let z = z0 + 0.3; z <= z1; z += 2.2) for (const x of [54.15, 55.55]) mesh(CG.cyl, barkM, PGA, x, 0.85, z).scale.set(0.09, 1.7, 0.09);
       PB(wood, 55.62, 2.72, (z0 + z1) / 2, 0.07, 0.07, z1 - z0); for (let z = z0; z <= z1 + 0.01; z += 1.1) PB(wood, 55.62, 2.25, z, 0.05, 0.95, 0.05); E.box(55.56, 55.7, z0, z1, 2.8);
-      for (const [zs, dir] of [[z0, -1], [z1, 1]]) for (let k = 0; k < 4; k++) { const top = 1.78 - 0.356 * (k + 1), zz = zs + dir * (0.22 + k * 0.44); PB(deck, 54.85, top - 0.04, zz, 1.5, 0.08, 0.46); E.box(54.1, 55.6, zz - 0.22, zz + 0.22, top); } };
+      for (const [zs, dir] of [[z0, -1], [z1, 1]]) for (let k = 0; k < 4; k++) { const top = 1.78 - 0.356 * (k + 1), zz = zs + dir * (0.22 + k * 0.44); PB(deck, 54.85, top - 0.04, zz, 1.5, 0.08, 0.46); E.box(54.1, 55.6, zz - 0.22, zz + 0.22, top); }
+      for (const [zs, dir] of [[z0, -1], [z1, 1]]) stairDress(54.85, zs, dir > 0 ? 0 : Math.PI, 0, 0, 0.22, 0.44, 1.78, 0.75, wood); };
     walk(-32.6, -15.4); walk(11.4, 38.6);
     // inner row: houses with their own steps, the school, the chapel; hammocks, kitchen gardens
     palafita(33, -27, Math.PI / 2, {}); palafita(32.5, -15, Math.PI / 2, {w:9, d:5.2, wh:2.8, col:0xf2f2ea, zinc:true, sign:'ESCOLA RIBEIRINHA'}); palafita(33, 24.5, Math.PI / 2, {zinc:true}); palafita(33, 35, Math.PI / 2, {});
