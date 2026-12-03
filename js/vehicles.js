@@ -773,6 +773,7 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
   VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, mat0};
 };
 VXG.pick = (type, color) => {   // which variant carries the requested colour: the one made in the nearest paint (its shape), painted in the colour asked for; generic traffic also shows the variants' own paints now and then
+  if (type === 'ev') return {k:'sedan_silver', col:color};   // the heroine's car in Houston: the Tripo silver sedan as generated
   if (type === 'taxiRio') return {k:'taxi_yellow', col:0xf2c200}; if (type === 'taxiBA') return {k:'taxi_blackyellow', col:0x131416};
   const L = (VXG.V[VXG.map[type]] || []).filter(v => VXG.T[v.k]); if (!L.length) return null;
   if (['sedan', 'suv', 'pickup'].includes(type) && !window.VXG_FIXED && Math.random() < 0.35) { const v = L[Math.random() * L.length | 0]; return {k:v.k, col:v.p}; }
@@ -871,7 +872,7 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
     g.userData.tripo = true;
   }
   if (!vo.lod) { const fine = [], cast = []; for (const k in meshes) { if (VFINE.has(k) || k.startsWith('sign:') || k.startsWith('c:')) fine.push(meshes[k]); if (meshes[k].castShadow) cast.push(meshes[k]); } wheels.forEach(w => cast.push(w)); VX.live.push({g, fine, cast, near:true, sh:true}); }
-  if (VSPEC[type] && VSPEC[type].ev && !vo.lod) evFinish(meshes);
+  if (VSPEC[type] && VSPEC[type].ev && !vo.lod && !g.userData.tripo) evFinish(meshes);
   return {g, body, wheels, front, type, brake, indicate, tick, dims:tpl.dims, exhaust:tpl.exhaust, meshes, spec:VSPEC[type] || null};
 }
 function vxLOD(camPos, v3) { // distant vehicles: no small parts, no shadows (called a few times per second from the main loop)

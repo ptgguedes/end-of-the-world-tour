@@ -683,7 +683,8 @@ E.toggleVehicle = () => {
 // the driver's door of cars and pickups: a hinged panel (painted lower half, glass and frame above, handle) that swings out, and the dark cabin seen through the opening
 function doorRig(v, side = 1) {
   const R = v.rigs || (v.rigs = {}); if (R[side] !== undefined) return R[side]; const sp = v.spec;
-  if (!sp || (v.g && v.g.userData.tripo) || v.rider || v.mode !== 'drive' || !sp.seams || !sp.seams.doors || sp.seams.doors.length < 2) return (R[side] = null);
+  if (!sp || v.rider || v.mode !== 'drive' || !sp.seams || !sp.seams.doors || sp.seams.doors.length < 2) return (R[side] = null);
+  if (v.g && v.g.userData.tripo) return (R[side] = {hinge:new THREE.Group(), cab:new THREE.Group(), side});   // Tripo model: its doors are part of the mesh, so the walk round to the door and the timing stay, with no panel drawn
   const zf = sp.seams.doors[0][0] - 0.02, zr = sp.seams.doors[1][0] + 0.02, len = zf - zr, W = sp.W, Wc = sp.Wc || W * 0.92, y0 = sp.seams.doors[0][1], belt = sp.belt || sp.H * 0.85, roof = (sp.roof || sp.H + 0.5) - 0.06;
   const paint = v.meshes && v.meshes.paint ? v.meshes.paint.material : toon(0x888888), trim = toon(0x141516, {roughness:0.5}), chrome = toon(0xd8dcdf, {metalness:0.8, roughness:0.25});
   const glass = DOORGLASS || (DOORGLASS = stdMat({color:0x1c2a34, transparent:true, opacity:0.55, roughness:0.05, metalness:0.4}));
