@@ -830,8 +830,8 @@ function driveVehicle(v, mv, dt) {
   v.g.position.copy(v.pos); v.g.rotation.set(0, v.h, 0);
   vehTerrain(v);
   if (v.lean) { v.g.rotation.z = v.bank; } else { v.body.rotation.x = v.pitch; v.body.rotation.z = v.bank; v.body.position.y = v.heave || 0; }
-  for (const w of v.wheels) { if (hb && !v.front.includes(w.parent)) continue; w.rotation.x += vF * dt / (w.userData.r || 0.4); }
-  for (const f of v.front) f.rotation.y = -v.steer;
+  if (v.rider) { for (const w of v.wheels) w.rotation.x += Math.max(-0.5, Math.min(0.5, vF * dt / (w.userData.r || 0.4))); for (const f of v.front) f.rotation.y = -v.steer; }
+  else { const keep = hb ? v.wheels.filter(w => !v.front.includes(w.parent)).map(w => w.rotation.x) : null; vxRoll(v, vF * dt, dt, undefined, -v.steer); if (keep) v.wheels.filter(w => !v.front.includes(w.parent)).forEach((w, i) => w.rotation.x = keep[i]); }   // handbrake: the rear wheels lock
   if (v.g.userData.crank) { v.g.userData.crank.rotation.x += vF * dt * 0.9; }
   // tyres: skid marks, smoke and squeal when sliding; a puff from the exhaust when pulling away
   if (!v.rider) {
@@ -942,7 +942,7 @@ function updVehFx(dt) {
     const sp = Math.hypot(v.vel.x, v.vel.z); // a vehicle that was hit coasts to a stop (and stays out of walls)
     if (sp > 0.05 || Math.abs(v.spin || 0) > 0.02) { v.pos.x += v.vel.x * dt; v.pos.z += v.vel.z * dt; v.h += (v.spin || 0) * dt; const k = Math.exp(-(v.rider ? 2.2 : 3.2) * dt); v.vel.multiplyScalar(k); v.spin = (v.spin || 0) * k;
       if (resolve(v.pos, v.rider ? 0.4 : v.radius * 0.8)) v.vel.multiplyScalar(0.4);
-      const fwd = v.vel.x * Math.sin(v.h) + v.vel.z * Math.cos(v.h); for (const w of v.wheels) w.rotation.x += fwd * dt / (w.userData.r || 0.4);
+      const fwd = v.vel.x * Math.sin(v.h) + v.vel.z * Math.cos(v.h); vxRoll(v, fwd * dt, dt);
       v.g.position.copy(v.pos); v.g.rotation.y = v.h; vehTerrain(v); } else { v.vel.set(0, 0, 0); v.spin = 0; }
   }
 }

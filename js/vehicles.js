@@ -878,6 +878,18 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   if (VSPEC[type] && VSPEC[type].ev && !vo.lod && !g.userData.tripo) evFinish(meshes);
   return {g, body, wheels, front, type, brake, indicate, tick, dims:tpl.dims, exhaust:tpl.exhaust, meshes, spec:VSPEC[type] || null};
 }
+// wheels: roll by the distance covered — at most ~0.5 rad a frame, past which spokes and tread strobe and seem to stop or run backwards —
+// and steer the front pair by the yaw it is making (Ackermann: the inner wheel turns more), easing in and out like a real steering rack
+function vxWheelBase(v) { if (v._wb) return v._wb; const zs = (v.wheels || []).map(w => w.parent.position.z); return (v._wb = zs.length > 1 ? Math.max(0.8, Math.max(...zs) - Math.min(...zs)) : 2.6); }
+function vxRoll(v, dist, dt, dh, steer) {
+  for (const w of v.wheels) { const a = dist / (w.userData.r || 0.4); w.rotation.x += Math.max(-0.5, Math.min(0.5, a)); }
+  if (!v.front || !v.front.length || (dh === undefined && steer === undefined)) return;
+  const wb = vxWheelBase(v), sp = Math.abs(dist) / Math.max(dt, 1e-3);
+  let want = steer !== undefined ? steer : (sp > 0.4 ? Math.atan(wb * (dh / Math.max(dt, 1e-3)) / sp) * Math.sign(dist || 1) : v._st || 0);
+  want = Math.max(-0.6, Math.min(0.6, want)); v._st = (v._st || 0) + (want - (v._st || 0)) * Math.min(1, dt * 7);
+  const t = Math.tan(v._st);
+  for (const f of v.front) { const x = f.position.x; f.rotation.y = Math.abs(t) < 1e-4 ? 0 : Math.atan(wb * t / (wb - x * t)); }
+}
 function vxLOD(camPos, v3) { // distant vehicles: no small parts, no shadows (called a few times per second from the main loop)
   for (const v of VX.live) { if (!v.g.parent) continue; v.g.getWorldPosition(v3); const d = v3.distanceTo(camPos), near = d < 55, sh = d < 75;
     if (near !== v.near) { v.near = near; v.fine.forEach(m => m.visible = near); }

@@ -697,9 +697,9 @@
     if (c.waitT > 1.5 && what === 'ped' && (!c.honkT || E.time - c.honkT > 4) && Math.hypot(pp.x - c.pos.x, pp.z - c.pos.z) < 30) { c.honkT = E.time; window.S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(c.enemy ? 330 : 440, 0.22, 'square', 0.025, c.enemy ? 300 : 420); }
     const braking = target < c.cur - 0.3 || (c.cur < 0.3 && target < 0.3); if (braking !== c.braking) { c.braking = braking; c.v.brake(braking); }
     c.cur = target < c.cur ? Math.max(target, c.cur - 9 * dt) : Math.min(target, c.cur + 2.6 * dt); // brake firmly, accelerate gently — never in reverse
-    const want = Math.atan2(dx, dz); c.h = turnTo(c.h, want, dt * (1.2 + c.cur * 0.24));
+    const want = Math.atan2(dx, dz), h0 = c.h; c.h = turnTo(c.h, want, dt * (1.2 + c.cur * 0.24));
     c.pos.x += Math.sin(c.h) * c.cur * dt; c.pos.z += Math.cos(c.h) * c.cur * dt;
-    c.v.g.position.copy(c.pos); c.v.g.rotation.y = c.h; c.v.wheels.forEach(wh => wh.rotation.x += c.cur * dt / (wh.userData.r || 0.4)); c.v.tick(dt);
+    c.v.g.position.copy(c.pos); c.v.g.rotation.y = c.h; vxRoll(c.v, c.cur * dt, dt, angd(c.h, h0)); c.v.tick(dt);
     c.v.indicate(d < 16 && turn > 0.6 ? (angd(Math.atan2(nx[0] - w[0], nx[1] - w[1]), c.h) > 0 ? 'L' : 'R') : null);
     for (const f of c.v.front) f.rotation.y = clamp(angd(want, c.h) * 1.5, -0.5, 0.5);
     if (c.cd > 0) c.cd -= dt; if (c.flee > 0) c.flee -= dt;
@@ -825,7 +825,7 @@
   function techLabel(v) { const nm = esc(T('houston.types.' + v.data.type)), st = v.state;
     v.tag.innerHTML = st === 'wait' ? '<div class="tagname" style="background:#1d5fb0;color:#fff;padding:2px 8px;border-radius:9px;font-weight:700">🔧 ' + nm + '</div>' : st === 'work' ? '<div class="tagname" style="background:#1aa860;color:#fff;padding:2px 8px;border-radius:9px;font-weight:700">🛠️ ' + nm + '</div>' : st === 'done' ? '' : '<div class="tagname" style="background:#1aa860;color:#fff;padding:2px 8px;border-radius:9px">⚡ ' + nm + '</div>'; }
   const activeTech = () => techs.find(t => ['follow', 'board', 'ride', 'alight', 'walkIn', 'cycle', 'mount'].includes(t.state));
-  function ownPlace(v, dist) { const o = v.own; o.g.position.set(o.x, 0, o.z); o.g.rotation.set(0, o.h, 0); if (dist) o.wheels.forEach(w => { w.rotation.x += dist / (w.userData.r || 0.33); }); }
+  function ownPlace(v, dist) { const o = v.own; o.g.position.set(o.x, 0, o.z); o.g.rotation.set(0, o.h, 0); if (dist) vxRoll(o, dist, 1 / 60); }
   const twoWheels = (w) => w && (w.kind === 'scooter' || w.mode === 'ride' || w.mode === 'scooter');
   P.customConvert = (v) => { if (!v.data.tech) return false;   // a technician agrees to help: no vote counted, he comes along
     v.converted = true; v.noTalk = true; v.state = 'follow'; techLabel(v); const who = T('houston.types.' + v.data.type);
@@ -997,7 +997,7 @@
     if (pumps) pumps.forEach(p => { p.ph += dt * 1.5; p.beam.rotation.x = Math.sin(p.ph) * 0.28; });
     if (hwCars) hwCars.forEach(h => { // highway cars follow the loop along rounded corners, each in its own lane, always facing where they drive
       h.t = (h.t + h.sp * dt * 0.55 + 1) % 1; const o = h.sp > 0 ? -3.6 : 3.6, p = loopPos(h.t, o);
-      h.v.g.position.set(p[0], 9.6, p[1]); h.v.g.rotation.y = p[2] + (h.sp < 0 ? Math.PI : 0); h.v.wheels.forEach(wh => wh.rotation.x += Math.abs(h.sp) * 1100 * 0.55 * dt / 0.36); });
+      h.v.g.position.set(p[0], 9.6, p[1]); h.v.g.rotation.y = p[2] + (h.sp < 0 ? Math.PI : 0); vxRoll(h.v, Math.abs(h.sp) * 1100 * 0.55 * dt, dt); });
     if (walkers) walkers.forEach(w => { // pavement walkers: follow their block facing where they go, pause now and then, step around obstacles
       const t = w.route[w.wp], dx = t[0] - w.pos.x, dz = t[1] - w.pos.z, d = Math.hypot(dx, dz);
       if (d < 0.6) w.wp = (w.wp + 1) % w.route.length;

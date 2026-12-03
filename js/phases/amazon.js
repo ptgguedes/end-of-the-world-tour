@@ -717,7 +717,7 @@
       for (const o of trucks) if (o !== t) { const ds = ((o.s - t.s) % TLOOP + TLOOP) % TLOOP; if (ds < 14) want = Math.min(want, Math.max(0, (ds - 11) * 2)); }
       if (t.stop > 0) want = 0;
       t.spd = want < t.spd ? Math.max(want, t.spd - 9 * dt) : Math.min(want, t.spd + 2.2 * dt); t.s += t.spd * dt;
-      const q1 = truckPos(t.s); t.v.g.position.set(q1[0], 0, q1[1]); t.v.g.rotation.y = q1[2]; clearRoad(t, dt); t.v.wheels.forEach(w => w.rotation.x += t.spd * dt / 0.52); t.v.front.forEach(f => f.rotation.y = q1[3] ? 0.5 : 0);
+      const q1 = truckPos(t.s); t.v.g.position.set(q1[0], 0, q1[1]); t.v.g.rotation.y = q1[2]; clearRoad(t, dt); t.v.wheels.forEach(w => w.rotation.x += Math.min(0.5, t.spd * dt / 0.52)); t.v.front.forEach(f => f.rotation.y = q1[3] ? 0.5 : 0);
       const br = t.stop > 0 || want < t.spd - 0.3; if (br !== t.br) { t.br = br; t.v.brake(br); } const hz = t.stop > 0 ? 'H' : q1[3] || q1[4] < 12 ? 'L' : null; if (hz !== t.hz) { t.hz = hz; t.v.indicate(hz); } t.v.tick(dt);
       if (t.cd > 0) t.cd -= dt;
       const tp = t.v.g.position, q = p.vehicle ? p.vehicle.pos : pp, hw = p.vehicle ? 2.7 : 1.75, near = Math.abs(q.x - tp.x) < 4.7 && Math.abs(q.z - tp.z) < hw && pp.y < 2; // the truck is a long body: test along its axis

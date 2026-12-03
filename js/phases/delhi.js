@@ -864,11 +864,11 @@
       if (c.dodge > 0) { c.dodge -= dt; target = Math.max(target, 3); dx += fz * 2.8; dz -= fx * 2.8; }
       if (c.stopT > 0) c.stopT -= dt; else if (c.sign) c.sign.material.color.setHex(0xffffff);
       c.cur += (target - c.cur) * Math.min(1, dt * (target < c.cur ? 4 : 1.6)); // brake hard, accelerate gently — never in reverse
-      c.h = turnTo(c.h, Math.atan2(dx, dz), dt * (1.2 + c.cur * 0.25));
+      const h0 = c.h; c.h = turnTo(c.h, Math.atan2(dx, dz), dt * (1.2 + c.cur * 0.25));
       c.pos.x += Math.sin(c.h) * c.cur * dt; c.pos.z += Math.cos(c.h) * c.cur * dt;
       resolve(c.pos, 1.0);
       { const fx2 = Math.sin(c.h), fz2 = Math.cos(c.h), hf = H(c.pos.x + fx2 * 1.3, c.pos.z + fz2 * 1.3), hr = H(c.pos.x - fx2 * 1.3, c.pos.z - fz2 * 1.3); c.pos.y = (hf + hr) / 2; c.v.g.rotation.order = 'YXZ'; c.v.g.rotation.x = -Math.atan2(hf - hr, 2.6); }
-      c.v.g.position.copy(c.pos); c.v.g.rotation.y = c.h; c.v.wheels.forEach(wh => wh.rotation.x += c.cur * dt / (wh.userData.r || 0.4)); if (c.v.tick) c.v.tick(dt);
+      c.v.g.position.copy(c.pos); c.v.g.rotation.y = c.h; vxRoll(c.v, c.cur * dt, dt, Math.atan2(Math.sin(c.h - h0), Math.cos(c.h - h0))); if (c.v.tick) c.v.tick(dt);
       if (c.cd > 0) c.cd -= dt;
       const near = Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z);
       c.honk -= dt; if (c.honk <= 0) { c.honk = rand(3, 9); if (near < 40) S('veh_car_horn', {pos:c.pos, ref:8, vol:0.6}) || sfx(rand(380, 520), 0.12, 'square', 0.015); }
@@ -898,7 +898,7 @@
   P.always = (dt) => { if (MC.water) { MC.water.map.rotation += dt * 0.25; MC.water.map.center.set(0.5, 0.5); } // background life: metro trains stopping at the elevated station, cars on the flyover, the long-distance train on the brick viaduct
     if (!metros) return;
     for (const m of metros) { if (m.wait > 0) { m.wait -= dt; continue; } const x0 = m.g.position.x; m.g.position.x += m.dir * m.sp * dt; if ((x0 - 30) * (m.g.position.x - 30) <= 0 && Math.random() < 0.8) m.wait = 6; if (m.g.position.x * m.dir > 430) m.g.position.x = -m.dir * 430; }
-    for (const c of flyCars) { let sp = c.sp; for (const o of flyCars) if (o !== c && o.dir === c.dir) { let gap = (o.v.g.position.z - c.v.g.position.z) * c.dir; if (gap < 0) gap += 770; if (gap < 10) sp = Math.min(sp, o.sp * (gap < 6.5 ? 0.6 : 1)); } c.v.g.position.z += c.dir * sp * dt; if (c.v.g.position.z * c.dir > 385) c.v.g.position.z = -c.dir * 385; for (const w of c.v.wheels) w.rotation.x += c.sp * dt / (w.userData.r || 0.4); }
+    for (const c of flyCars) { let sp = c.sp; for (const o of flyCars) if (o !== c && o.dir === c.dir) { let gap = (o.v.g.position.z - c.v.g.position.z) * c.dir; if (gap < 0) gap += 770; if (gap < 10) sp = Math.min(sp, o.sp * (gap < 6.5 ? 0.6 : 1)); } c.v.g.position.z += c.dir * sp * dt; if (c.v.g.position.z * c.dir > 385) c.v.g.position.z = -c.dir * 385; vxRoll(c.v, c.sp * dt, dt); }
     train.position.x += 11 * dt; if (train.position.x > 760) train.position.x = -560;
   };
   P.counters = () => stage === 2 ? [['🎓 ' + T('delhi.counter'), E.count, P.need], ['🛺 ' + T('delhi.jCounter'), jCount, JN], ['👥 ' + T('delhi.tukL'), aboard ? aboard.length : 0, TCAP]] : [['🎓 ' + T('delhi.counter'), E.count, P.need], ['🚌 ' + T('delhi.aboardL'), aboard ? aboard.length : 0, CAP]];
