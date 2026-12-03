@@ -751,7 +751,7 @@ function evFinish(meshes) {
 // ---- Tripo3D vehicle models: one textured body + separate wheels per type, painted through a mask (white paint in the texture -> any colour)
 // the commonest types are Tripo models generated in their own colours, retextured texel by texel (clean paint, glass, satin trim, lamps, tyres, rims) and painted through a mask;
 // VXG.V lists each type's variants with the paint they were made in. Police, truck, tuk-tuk, bike and scooter keep a single masked model.
-const VXG = {files:['police', 'truck', 'tuktuk', 'bike', 'scooter', 'sedan_silver', 'sedan_blue', 'sedan_red', 'suv_white', 'suv_black', 'pickup_grey', 'pickup_red', 'taxi_yellow', 'taxi_blackyellow', 'bus_blue'], T:{}, ready:false, wait:[], mats:{},
+const VXG = {files:['police', 'truck', 'tuktuk', 'bike', 'scooter', 'sedan_silver', 'sedan_blue', 'sedan_red', 'suv_white', 'suv_black', 'pickup_grey', 'pickup_red', 'taxi_yellow', 'taxi_blackyellow', 'bus_blue', 'bus_white'], T:{}, ready:false, wait:[], mats:{},
   map:{sedan:'sedan', suv:'suv', pickup:'pickup', bus:'bus', colectivo:'bus', truck:'truck', auto:'tuktuk', taxiBA:'taxi', taxiRio:'taxi', police:'police', bike:'bike', scooter:'scooter'},
   V:{sedan:[{k:'sedan_silver', p:0xa9adb2}, {k:'sedan_blue', p:0x1c2b4d}, {k:'sedan_red', p:0xb3121c}], suv:[{k:'suv_white', p:0xeceeee}, {k:'suv_black', p:0x141618}],
     pickup:[{k:'pickup_grey', p:0x4d5257}, {k:'pickup_red', p:0xb5161e}], bus:[{k:'bus_blue', p:0x1d3f8f}]}};
@@ -762,15 +762,17 @@ VXG.load = (done) => {
   for (const k of VXG.files) { try { loadGlb('models/veh/' + k + '.glb', gl => { try { VXG.prep(k, gl); } catch (e) { console.warn('veh glb', k, e); } fin(); }); } catch (e) { fin(); } }
 };
 VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on its axle); texture = cleaned albedo, emissive slot = masks (R paint, G glass, B lamps); AO per vertex from VXG_AO
-  let body = null; const wheels = []; gl.scene.updateMatrixWorld(true); const AO = (window.VXG_AO || {})[k] || {};
+  let body = null; const wheels = [], doors = []; gl.scene.updateMatrixWorld(true); const AO = (window.VXG_AO || {})[k] || {};
   const addAO = (geo, key) => { const b64 = AO[key]; if (!b64) return; const bin = atob(b64), n = geo.attributes.position.count; if (bin.length !== n) return; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = bin.charCodeAt(i) / 255; a[i * 3] = a[i * 3 + 1] = a[i * 3 + 2] = v; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
-  gl.scene.traverse(o => { if (!o.isMesh) return; const nm = /^(body|wheel\d+)/.exec(o.name) ? o.name : o.parent.name; const key = (/^(body|wheel\d+)/.exec(nm) || [])[1]; if (!key) return; addAO(o.geometry, key);
+  gl.scene.traverse(o => { if (!o.isMesh) return; const dn = /^door_(\w+?)_(\d)_(-?1)/.exec(o.name) || /^door_(\w+?)_(\d)_(-?1)/.exec(o.parent.name || '');
+    if (dn) { const p = new THREE.Vector3(); o.getWorldPosition(p); doors.push({key:dn[1], dir:+dn[3], x:p.x, y:p.y, z:p.z, geo:o.geometry}); return; }
+    const nm = /^(body|wheel\d+)/.exec(o.name) ? o.name : o.parent.name; const key = (/^(body|wheel\d+)/.exec(nm) || [])[1]; if (!key) return; addAO(o.geometry, key);
     if (key === 'body') body = o; else { const p = new THREE.Vector3(); o.getWorldPosition(p); wheels.push({x:p.x, y:p.y, z:p.z, r:p.y, geo:o.geometry}); } });
   if (!body) return; const map = body.material.map, mask = body.material.emissiveMap, mask2 = body.material.metalnessMap || body.material.roughnessMap;
   if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 8; } for (const t of [mask, mask2]) if (t) { t.encoding = THREE.LinearEncoding; t.anisotropy = 4; }
   // a model without masks is a Tripo model exactly as generated: its own material, only given the scene's reflections
   let mat0 = null; if (!mask) { mat0 = body.material.clone(); const env = vxEnv(); if (env) { mat0.envMap = env; mat0.envMapIntensity = 1.0; } mat0.needsUpdate = true; }
-  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, mat0};
+  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, doors, mat0};
 };
 VXG.pick = (type, color) => {   // which variant carries the requested colour: the one made in the nearest paint (its shape), painted in the colour asked for; generic traffic also shows the variants' own paints now and then
   if (type === 'ev') return {k:'sedan_silver', col:color};   // the heroine's car in Houston: the Tripo silver sedan as generated
@@ -850,13 +852,14 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
     if (tpl.lightbar && meshes.lbR) { lbT += dt; const a = Math.sin(lbT * 12) > 0; meshes.lbR.material = vxResolve(a ? 'redOn' : 'c:5a1010', C); meshes.lbB.material = vxResolve(a ? 'c:101a5a' : 'blueOn', C); }
   };
   if (tpl.lightbar) { meshes.lbR && (meshes.lbR.material = vxResolve('redOn', C)); meshes.lbB && (meshes.lbB.material = vxResolve('c:101a5a', C)); }
-  const VP = !vo.proc && VXG.pick(type, color), TN = VP && VXG.T[VP.k];
+  const VP = !vo.proc && (vo.variant && VXG.T[vo.variant] ? {k:vo.variant} : VXG.pick(type, color)), TN = VP && VXG.T[VP.k];
   if (TN) {   // retextured Tripo variant
     for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
     wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
     const vmat = TN.mat0 || VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true), true);
     const bm = new THREE.Mesh(TN.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
     for (const w of TN.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
+    if (TN.doors && TN.doors.length) { const D = {}; for (const d of TN.doors) { const h = new THREE.Group(); h.position.set(d.x, d.y, d.z); body.add(h); const m = new THREE.Mesh(d.geo, vmat); m.castShadow = true; h.add(m); (D[d.key] = D[d.key] || []).push({h, dir:d.dir}); } g.userData.tdoors = D; }   // door leaves cut from the model, on their hinges
     g.userData.tripo = true; g.userData.variant = VP.k;
   }
   const TG = !TN && !vo.proc && VXG.T[VXG.map[type]];

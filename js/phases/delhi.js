@@ -722,7 +722,7 @@
       E.boxes.push(box); g.visible = false; barricades.push({g, box, on:false, x, z});
     });
     // the bus chartered by the students
-    bus = E.addVehicle(makeVehicle('bus', 0x2f8a3a), -3.5, 145, Math.PI, 'bus'); bus.max *= 1.1; busDoors(bus);
+    bus = E.addVehicle(makeVehicle('bus', 0x2f8a3a, {variant:'bus_white'}), -3.5, 145, Math.PI, 'bus'); bus.max *= 1.1; busDoors(bus);
     E.setHero(P.hero, -3.5, 145, Math.PI); E.player.vehicle = bus; E.player.c.root.visible = false;
     E.checkpoint.set(-3.5, 0, 145);
     setBarricades(true); msgQ = []; msgT = 0; for (let i = 0; i < 26; i++) spawnStudent();
@@ -924,6 +924,14 @@
   P.focus = DEST;
   // folding doors on the kerb side of the bus (front and middle): two glazed leaves each, hinged at the outer edges, swinging out when open
   function busDoors(v) {
+    const TD = v.g && v.g.userData.tdoors;
+    if (TD) {   // the Tripo bus: its own door leaves swing out; behind each opening a dark stairwell with a lit step, so the doorway reads as the way in
+      const par = v.body || v.g, dark = stdMat({color:0x15171a, roughness:0.9, side:THREE.BackSide}), stepM = toon(0x2e3034), edge = toon(0xf2c400);
+      for (const key in TD) { const L = TD[key], zs = L.map(d => d.h.position.z), z0 = Math.min(...zs), z1 = Math.max(...zs), X = Math.max(...L.map(d => d.h.position.x));
+        const box = mesh(CG.box, dark, par, X - 0.3, 1.45, (z0 + z1) / 2); box.scale.set(0.5, 2.1, z1 - z0 - 0.04);
+        mesh(CG.box, stepM, par, X - 0.22, 0.4, (z0 + z1) / 2).scale.set(0.42, 0.06, z1 - z0 - 0.06); mesh(CG.box, edge, par, X - 0.02, 0.432, (z0 + z1) / 2).scale.set(0.035, 0.012, z1 - z0 - 0.06); }
+      v.doors = TD; v.doorK = {front:0, mid:0}; return;
+    }
     const frame = toon(0x2f8a3a, {roughness:0.45}), glass = stdMat({color:0x1c2a30, roughness:0.08, metalness:0.5, transparent:true, opacity:0.8}), rub = toon(0x111111), steel = toon(0xb8bcc0, {metalness:0.8, roughness:0.3});
     const par = v.body || v.g, X = 1.262, D = {front:[], mid:[]};
     for (const [key, z0, z1] of [['front', 4.6, 5.55], ['mid', -0.2, 1.0]]) { const lw = (z1 - z0) / 2 - 0.01;
@@ -939,7 +947,7 @@
     const e = k * k * (3 - 2 * k); bus.doors[key].forEach(d => { d.h.rotation.y = d.dir * 1.45 * e; }); }
   // ---------------------------------------------------------------- cutscenes: the walkers below move a character from a to b with the right gait, then do something else
   let cast = [];
-  const L2W = (lx, lz) => localToWorld(bus, lx, lz), DOORF = 5.05, DOORM = 0.4, DX = 1.35;   // door side is the kerb side (+x of the bus, India drives on the left): front and middle doors
+  const L2W = (lx, lz) => localToWorld(bus, lx, lz), DOORF = 4.59, DOORM = -0.28, DX = 1.62;   // door side is the kerb side (+x of the bus, India drives on the left): front and middle doors
   function actor(c, x, z, h) { c.root.position.set(x, H(x, z), z); c.root.rotation.y = h; return {c, x, z, h, path:[], mode:'idle', hide:-1}; }
   // a path is a list of steps: [t0, t1, x0, z0, x1, z1, mode]; outside any step the actor plays a.mode on the spot
   function stepActor(a, dt, t) {
