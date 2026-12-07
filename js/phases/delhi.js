@@ -766,7 +766,7 @@
   }
   let hoLines = [], hoK = -1;
   function hoStart() {
-    rach = E.player.c; E.player.vehicle = null; rach.root.visible = true; const [dx, dz] = L2W(DX + 1.3, DOORF + 0.6); rach.root.position.set(dx, H(dx, dz), dz); rach.root.rotation.y = bus.h + Math.PI / 2;
+    rach = E.player.c; E.player.vehicle = null; rach.root.visible = true; const [dx, dz] = L2W(0.6, DOORF); rach.root.position.set(dx, H(dx, dz) + 0.3, dz); rach.root.rotation.y = bus.h + Math.PI / 2; setBusDoor('front', 0.01);   // she steps down out of the front door, which closes behind her
     try { const T2 = giveTools(rach); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) T2.phone.visible = true; } catch (e) {}
     jas = makeChar(JASPAL); jas.keepLod = true; scene.add(jas.root); const sx = tuk.pos.x + Math.cos(tuk.h) * 1.6, sz = tuk.pos.z - Math.sin(tuk.h) * 1.6; jas.root.position.set(sx, H(sx, sz), sz); jas.root.rotation.y = tuk.h + Math.PI;
     hoLines = (T('delhi.call') || []).slice(); hoK = -1;
@@ -781,12 +781,20 @@
       const A = document.getElementById('hoA'), B = document.getElementById('hoB'); if (A) A.style.outline = hoLines[k][0] === 'a' ? '2px solid #fff' : 'none'; if (B) B.style.outline = hoLines[k][0] === 'b' ? '2px solid #fff' : 'none'; }
     const ck = document.getElementById('hoT'); if (ck) ck.textContent = '📞 00:' + String(Math.floor(t)).padStart(2, '0');
     const speaking = hoLines[k] && hoLines[k][0];
-    animChar(rach, dt, 0, 'phone'); animChar(jas, dt, 0, t > 13.6 ? 'walk' : 'phone');
     const rp = rach.root.position, jp = jas.root.position;
+    if (t < 2.6) {   // the front door folds open, Rachana steps down to the pavement with the phone to her ear, the door closes
+      setBusDoor('front', t < 0.5 ? t / 0.5 : t < 1.9 ? 1 : 1 - (t - 1.9) / 0.7);
+      const u = clamp((t - 0.35) / 1.2, 0, 1), [ax, az] = L2W(0.6, DOORF), [bx, bz] = L2W(DX + 1.3, DOORF + 0.6); rp.set(ax + (bx - ax) * u, 0, az + (bz - az) * u); rp.y = H(rp.x, rp.z) + 0.3 * (1 - Math.min(1, u * 2));
+      animChar(rach, dt, u > 0 && u < 1 ? 2.2 : 0, u > 0 && u < 1 ? 'walk' : 'phone'); }
+    else animChar(rach, dt, 0, 'phone');
+    if (t > 13.6) {   // Jaspal walks round to the open side of his auto, grabs the roof bar and climbs in behind the handlebar (an auto has no doors)
+      const u = Math.min(1, (t - 13.6) / 0.95), w = clamp((t - 14.55) / 0.45, 0, 1), [sx, sz] = localToWorld(tuk, 0.95, 0.3), [ex, ez] = localToWorld(tuk, 0, 0.3);
+      if (w <= 0) { jp.x += (sx - jp.x) * Math.min(1, dt * 5); jp.z += (sz - jp.z) * Math.min(1, dt * 5); jp.y = H(jp.x, jp.z); jas.root.rotation.y = Math.atan2(sx - jp.x, sz - jp.z) || jas.root.rotation.y; animChar(jas, dt, 2.4, 'walk'); }
+      else { jp.set(sx + (ex - sx) * w, 0, sz + (ez - sz) * w); jp.y = H(jp.x, jp.z) + 0.47 * 1.12 * Math.sin(w * Math.PI / 2); jas.root.rotation.y = tuk.h - Math.PI / 2 * (1 - w); animChar(jas, dt, 0, w < 1 ? 'walk' : 'drive'); } }
+    else animChar(jas, dt, 0, 'phone');
     if (t < 13.6 && speaking === 'a') { const a = rach.root.rotation.y; camLook(dt, rp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.2, rp.y + 1.75, rp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.2, rp.x, rp.y + 1.5, rp.z, t < 0.1 ? 60 : 3); }
     else if (t < 13.6) { const a = jas.root.rotation.y; camLook(dt, jp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.3, jp.y + 1.75, jp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.3, jp.x, jp.y + 1.5, jp.z, 3); }
-    else { const u = Math.min(1, (t - 13.6) / 1.4); jp.lerpVectors(jp, new THREE.Vector3(tuk.pos.x + Math.sin(tuk.h) * 0.42, tuk.pos.y + 0.14, tuk.pos.z + Math.cos(tuk.h) * 0.42), u * 0.25); jas.root.rotation.y = tuk.h;
-      camLook(dt, tuk.pos.x - Math.sin(tuk.h) * 6.5, tuk.pos.y + 2.6, tuk.pos.z - Math.cos(tuk.h) * 6.5, tuk.pos.x, tuk.pos.y + 1.2, tuk.pos.z, 2.2); }
+    else { camLook(dt, tuk.pos.x - Math.sin(tuk.h) * 6.5, tuk.pos.y + 2.6, tuk.pos.z - Math.cos(tuk.h) * 6.5, tuk.pos.x, tuk.pos.y + 1.2, tuk.pos.z, 2.2); }
   }
   function hoEnd() {
     if (callEl) { callEl.remove(); callEl = null; } if (jas) { scene.remove(jas.root); const k = ALLCHARS.indexOf(jas); if (k >= 0) ALLCHARS.splice(k, 1); jas = null; }

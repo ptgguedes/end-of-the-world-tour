@@ -683,8 +683,19 @@ E.toggleVehicle = () => {
 // the driver's door of cars and pickups: a hinged panel (painted lower half, glass and frame above, handle) that swings out, and the dark cabin seen through the opening
 function doorRig(v, side = 1) {
   const R = v.rigs || (v.rigs = {}); if (R[side] !== undefined) return R[side]; const sp = v.spec;
+  if (v.g && v.g.userData.tripo && !v.rider && v.mode === 'drive') {   // Tripo model: its own door, cut out of the mesh, swings on its hinge; behind it a dark cabin opening
+    const TD = v.g.userData.tdoors, key = v.kind === 'bus' ? (side === 1 ? 'front' : null) : (side === 1 ? 'drv' : 'pas'), L = TD && key && TD[key];
+    if (!L) return (R[side] = sp && sp.seams && sp.seams.doors ? {hinge:new THREE.Group(), cab:new THREE.Group(), side} : null);
+    const bb = new THREE.Box3(); for (const d of L) { d.h.updateMatrix(); const b = d.h.children[0].geometry; if (!b.boundingBox) b.computeBoundingBox(); bb.union(b.boundingBox.clone().applyMatrix4(d.h.matrix)); }
+    let cab = new THREE.Group();
+    if (v.kind !== 'bus') {   // the opening: a deep sill-to-belt box, and above the belt a shallower one set back from the A pillar, so nothing pokes through the glass or the roof
+      const m = CABIN2 || (CABIN2 = stdMat({color:0x17191c, roughness:0.9, side:THREE.BackSide})), xo = side > 0 ? bb.max.x : bb.min.x, h = bb.max.y - bb.min.y, yb = bb.min.y + h * 0.64;
+      const lo = new THREE.Mesh(CG.box, m); lo.position.set(xo - side * 0.3, (bb.min.y + 0.03 + yb) / 2, (bb.min.z + bb.max.z) / 2); lo.scale.set(0.5, yb - bb.min.y - 0.03, bb.max.z - bb.min.z - 0.05);
+      const hi = new THREE.Mesh(CG.box, m), z0 = bb.min.z + 0.05, z1 = bb.max.z - 0.55, yt = bb.max.y - 0.22; hi.position.set(xo - side * 0.3, (yb + yt) / 2, (z0 + z1) / 2); hi.scale.set(0.26, yt - yb, z1 - z0);
+      cab.add(lo, hi); cab.visible = false; v.body.add(cab); }
+    const xo = side > 0 ? bb.max.x : bb.min.x, zc = v.kind === 'bus' ? (bb.min.z + bb.max.z) / 2 : (bb.min.z + bb.max.z) / 2 - 0.12;
+    return (R[side] = {leaves:L, cab, side, spot:[xo + side * 0.45, zc], ang:v.kind === 'bus' ? 1.45 : 1.15}); }
   if (!sp || v.rider || v.mode !== 'drive' || !sp.seams || !sp.seams.doors || sp.seams.doors.length < 2) return (R[side] = null);
-  if (v.g && v.g.userData.tripo) return (R[side] = {hinge:new THREE.Group(), cab:new THREE.Group(), side});   // Tripo model: its doors are part of the mesh, so the walk round to the door and the timing stay, with no panel drawn
   const zf = sp.seams.doors[0][0] - 0.02, zr = sp.seams.doors[1][0] + 0.02, len = zf - zr, W = sp.W, Wc = sp.Wc || W * 0.92, y0 = sp.seams.doors[0][1], belt = sp.belt || sp.H * 0.85, roof = (sp.roof || sp.H + 0.5) - 0.06;
   const paint = v.meshes && v.meshes.paint ? v.meshes.paint.material : toon(0x888888), trim = toon(0x141516, {roughness:0.5}), chrome = toon(0xd8dcdf, {metalness:0.8, roughness:0.25});
   const glass = DOORGLASS || (DOORGLASS = stdMat({color:0x1c2a34, transparent:true, opacity:0.55, roughness:0.05, metalness:0.4}));
@@ -697,11 +708,13 @@ function doorRig(v, side = 1) {
   cab.position.set(side * (W / 2 + 0.012), (y0 + roof) / 2, (zf + zr) / 2); cab.scale.set(0.02, roof - y0 - 0.04, len); v.body.add(cab);
   hinge.visible = cab.visible = false; return (R[side] = {hinge, cab, side});
 }
-let DOORGLASS = null, CABIN = null;
-function setDoor(v, k, side = 1) { const r = doorRig(v, side); if (!r) return; if (side === 1) v.doorK = k; const vis = k > 0.01; r.hinge.visible = r.cab.visible = vis; const e = k * k * (3 - 2 * k); r.hinge.rotation.y = -1.2 * e * side; }
+let DOORGLASS = null, CABIN = null, CABIN2 = null;
+function setDoor(v, k, side = 1) { const r = doorRig(v, side); if (!r) return; if (side === 1 && typeof v.doorK !== 'object') v.doorK = k; const vis = k > 0.01, e = k * k * (3 - 2 * k);
+  if (r.leaves) { r.cab.visible = vis; for (const d of r.leaves) d.h.rotation.y = d.dir * side * r.ang * e; if (v.doorK && typeof v.doorK === 'object') v.doorK.front = k; return; }
+  r.hinge.visible = r.cab.visible = vis; r.hinge.rotation.y = -1.2 * e * side; }
 E.carDoor = (v, side, k) => setDoor(v, k, side); E.hasDoors = (v) => !!doorRig(v, 1);
 // a walk to a car door that goes round the bonnet or the boot instead of through the car: waypoints (world) ending in front of the door on 'side' (+1 driver, -1 passenger)
-E.doorSpot = (v, side) => { const sp = v.spec || {}, W = sp.W || 1.9, dz = sp.seams && sp.seams.doors ? (sp.seams.doors[0][0] + sp.seams.doors[1][0]) / 2 - 0.12 : 0.6; return [side * (W / 2 + 0.42), dz]; };
+E.doorSpot = (v, side) => { const rg = doorRig(v, side); if (rg && rg.spot) return rg.spot; const sp = v.spec || {}, W = sp.W || 1.9, dz = sp.seams && sp.seams.doors ? (sp.seams.doors[0][0] + sp.seams.doors[1][0]) / 2 - 0.12 : 0.6; return [side * (W / 2 + 0.42), dz]; };
 E.doorPath = (v, from, side) => {
   const sp = v.spec || {}, W = sp.W || 1.9, L = sp.L || (v.wb || 2.7) + 1.6, c = Math.cos(v.h), s = Math.sin(v.h), dx = from.x - v.pos.x, dz = from.z - v.pos.z;
   const lx = c * dx - s * dz, lz = s * dx + c * dz, m = W / 2 + 0.65, e = L / 2 + 0.75, door = E.doorSpot(v, side), pts = [];

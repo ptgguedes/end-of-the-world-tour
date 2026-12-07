@@ -870,7 +870,7 @@
         if (b.t < walkT) { const q = E.pathAt(b.from, b.path, b.t * 3.4); v.pos.set(q.x, 0, q.z); v.h = turnTo(v.h, q.h, dt * 10); v.c.root.position.copy(v.pos); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 3.4, 'walk'); }
         else if (t < OPEN) { E.carDoor(w, -1, t / OPEN); v.h = turnTo(v.h, w.h + Math.PI / 2, dt * 12); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 0, 'talk'); if (!b.click) { b.click = 1; sfx(420, 0.06, 'square', 0.03, 300); } }
         else if (t < OPEN + IN) { const k = (t - OPEN) / IN; E.carDoor(w, -1, 1); v.pos.set(door.x + (sx - door.x) * k, 0, door.z + (sz - door.z) * k); v.h = turnTo(v.h, w.h, dt * 9); v.c.root.position.set(v.pos.x, w.pos.y + 0.12 * k, v.pos.z); v.c.root.rotation.set(0, v.h, 0); animChar(v.c, dt, 0, k < 0.5 ? 'enter' : 'drive'); }
-        else { const k = Math.min(1, (t - OPEN - IN) / CLOSE); E.carDoor(w, -1, 1 - k); if (k >= 1) { v.state = 'ride'; sfx(110, 0.18, 'square', 0.05, 70); } }
+        else { const k = Math.min(1, (t - OPEN - IN) / CLOSE); E.carDoor(w, -1, 1 - k); v.pos.set(sx, 0, sz); v.h = w.h; v.c.root.position.set(sx, w.pos.y + 0.12, sz); v.c.root.rotation.set(0, w.h, 0); animChar(v.c, dt, 0, 'drive'); if (k >= 1) { v.state = 'ride'; sfx(110, 0.18, 'square', 0.05, 70); } }
         continue;
       } else if (v.state === 'alight') {   // open the passenger door, step out beside the car, swing it shut; then on to the post (or back to following her)
         const w = v.veh, b = v.bd, OPEN = 0.38, OUT = 0.6, CLOSE = 0.34; b.t += dt; const [sx, sz] = localToWorld(w, -0.38, -0.15), [dx2, dz2] = localToWorld(w, ...E.doorSpot(w, -1));
