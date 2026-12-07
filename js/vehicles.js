@@ -773,7 +773,9 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
   // a model without masks is a Tripo model exactly as generated: its own material, only given the scene's reflections
   let mat0 = null; if (!mask) { mat0 = body.material.clone(); const env = vxEnv(); if (env) { mat0.envMap = env; mat0.envMapIntensity = 1.0; } mat0.needsUpdate = true; }
   const pw = (window.VXG_WH || {})[k];   // bikes and scooters: their wheels are drawn (round, with spokes), at the Tripo wheels' axles
-  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, doors, mat0, pw};
+  const wtD = (window.VXG_WT || {})[k]; let wt = null;   // cars: the Tripo wheel faces, baked into tiles, worn by drawn tyres
+  if (wtD) { wt = new THREE.TextureLoader().load(wtD.img); wt.encoding = THREE.sRGBEncoding; wt.anisotropy = 8; wt.n = wtD.n; }
+  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, doors, mat0, pw, wt};
 };
 // a drawn wheel that turns true: tyre (with a sidewall bead), rim, hub, and for a bicycle 32 laced spokes / for a scooter a five-spoke alloy
 VXG.wheelMats = () => VXG._wm || (VXG._wm = (() => { const env = vxEnv(), tyre = new THREE.MeshStandardMaterial({color:0x17181a, roughness:0.88, metalness:0}),
@@ -790,18 +792,72 @@ VXG.drawWheel = (kind, r, w) => {
     for (let i = 0; i < 32; i++) { const side = i % 2 ? 1 : -1, a0 = i / 32 * Math.PI * 2, a1 = a0 + side * 0.32;
       pts.push(side * 0.035, Math.sin(a0) * 0.03, Math.cos(a0) * 0.03, 0, Math.sin(a1) * Rr, Math.cos(a1) * Rr); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); G.add(new THREE.LineSegments(g, M.spoke));
-  } else if (kind === 'bus' || kind === 'tuktuk') {   // a tyre with a square shoulder, a pressed-steel rim with its nuts and hub cap
-    G.clear(); const bus = kind === 'bus', wt = w, ri = r * (bus ? 0.6 : 0.58), sh = r * 0.07;
+  } else if (kind === 'bus' || kind === 'tuktuk' || kind === 'truck' || kind === 'police') {   // a tyre with a square shoulder, a pressed-steel rim with its nuts and hub cap
+    G.clear(); const bus = kind === 'bus' || kind === 'truck', wt = w, ri = r * (bus ? 0.6 : kind === 'police' ? 0.64 : 0.58), sh = r * (kind === 'police' ? 0.1 : 0.07);
     const prof = [[ri, -wt / 2], [r - sh, -wt / 2], [r, -wt / 2 + sh], [r, wt / 2 - sh], [r - sh, wt / 2], [ri, wt / 2]].map(([a, b]) => new THREE.Vector2(a, b));
     const ty = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), M.tyre); ty.rotation.z = Math.PI / 2; ty.castShadow = true; G.add(ty);
     const face = (rad, depth, m, x) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, depth, 32), m); c.rotation.z = Math.PI / 2; c.position.x = x; G.add(c); return c; };
-    const rimM = bus ? M.rim : M.dark; face(ri, wt * 0.86, rimM, 0); face(ri * 0.55, wt * 0.9, M.dark, 0); face(ri * 0.3, wt * 0.98, rimM, 0);
-    for (let i = 0; i < (bus ? 10 : 4); i++) { const a = i / (bus ? 10 : 4) * Math.PI * 2, n = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.025, r * 0.025, wt, 6), M.rim); n.rotation.z = Math.PI / 2; n.position.set(0, Math.sin(a) * ri * 0.42, Math.cos(a) * ri * 0.42); G.add(n); }
+    const rimM = bus ? M.rim : M.dark, nN = bus ? 10 : kind === 'police' ? 5 : 4; face(ri, wt * 0.86, rimM, 0); face(ri * 0.55, wt * 0.9, M.dark, 0); face(ri * 0.3, wt * 0.98, kind === 'police' ? M.rim : rimM, 0);
+    for (let i = 0; i < nN; i++) { const a = i / nN * Math.PI * 2, n = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.025, r * 0.025, wt, 6), M.rim); n.rotation.z = Math.PI / 2; n.position.set(0, Math.sin(a) * ri * 0.42, Math.cos(a) * ri * 0.42); G.add(n); }
   } else {   // scooter: solid alloy wheel with five spokes
     const ri = r - t, disc = new THREE.Mesh(new THREE.CylinderGeometry(ri, ri, Math.min(w, 0.05) * 0.6, 24), M.dark); disc.rotation.z = Math.PI / 2; G.add(disc);
     for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w, 0.05) * 0.8, ri * 0.95, 0.02), M.rim); b.rotation.x = i / 5 * Math.PI * 2; b.position.set(0, Math.cos(i / 5 * Math.PI * 2) * ri * 0.48, Math.sin(i / 5 * Math.PI * 2) * ri * 0.48); G.add(b); }
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(ri * 0.25, ri * 0.25, Math.min(w, 0.05), 16), M.rim); hub.rotation.z = Math.PI / 2; G.add(hub); }
   return G;
+};
+// a car wheel that turns true: a round tyre (rounded shoulders, its rubber the colour of the Tripo tyre) whose outer face is the Tripo wheel itself, baked flat from the side
+VXG.texWheel = (T, w) => {
+  const G = new THREE.Group(), r = w.r, hw = w.w / 2, sd = w.side;
+  let M = T._twm; if (!M) { const env = vxEnv(); M = T._twm = {face:new THREE.MeshStandardMaterial({map:T.wt, roughness:0.5, metalness:0.15}), tyres:{}}; if (env) { M.face.envMap = env; M.face.envMapIntensity = 0.55; } }
+  const tc = w.tyre.join(','), tm = M.tyres[tc] || (M.tyres[tc] = (() => { const c = new THREE.Color().setRGB(...w.tyre); c.convertSRGBToLinear(); return new THREE.MeshStandardMaterial({color:c, roughness:0.9, metalness:0}); })());
+  const ri = r * 0.6, sh = r * 0.11;   // the tyre: tread and both sidewalls, shoulders rounded
+  const prof = [[ri, -hw], [r - sh, -hw], [r - sh * 0.3, -hw + sh * 0.25], [r, -hw + sh], [r, hw - sh], [r - sh * 0.3, hw - sh * 0.25], [r - sh, hw], [ri, hw]].map(([a, b]) => new THREE.Vector2(a, b));
+  const ty = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), tm); ty.rotation.z = -Math.PI / 2; ty.castShadow = true; G.add(ty);
+  const disc = (x, rad, m, uv) => {   // a flat disc across the wheel at x, facing out of the car on its side
+    const n = 48, pos = [x, 0, 0], uvs = [], idx = [], nor = [];
+    if (uv) uvs.push((w.k + 0.5) / T.wt.n, 0.5);
+    for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, y = Math.sin(a) * rad, z = Math.cos(a) * rad; pos.push(x, y, z); if (uv) uvs.push((w.k + 0.5 + z / (2 * r)) / T.wt.n, 0.5 + y / (2 * r)); }
+    for (let i = 0; i <= n + 1; i++) nor.push(Math.sign(x), 0, 0);
+    for (let i = 1; i <= n; i++) x > 0 ? idx.push(0, i + 1, i) : idx.push(0, i, i + 1);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); const q = new THREE.Mesh(g, m); G.add(q); return q; };
+  disc(sd * (hw + 0.003), r * 0.985, M.face, true);   // the Tripo wheel, as seen from outside
+  disc(-sd * (hw - 0.002), ri * 1.02, tm, false);      // the inner side: rubber
+  return G;
+};
+// rear lamps and their turn signals. Cars wear their own tail lamps (cut from the Tripo texture: a fine mesh on the lamp's surface, soft at its edges,
+// with a coordinate running from the inner end to the outer); a bus, the truck, the police car and the tuk-tuk get lamp units drawn to fit their rear
+VXG.haloTex = () => VXG._halo || (VXG._halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })());
+VXG.lampShape = (u, sd, z, overlay) => {   // a drawn lamp's outline (rounded rectangle or round), flat at z
+  const xa = Math.min(sd * u.x0, sd * u.x1), xb = Math.max(sd * u.x0, sd * u.x1), sh = new THREE.Shape();
+  if (u.sh === 'round') sh.absellipse((xa + xb) / 2, (u.y0 + u.y1) / 2, (xb - xa) / 2, (u.y1 - u.y0) / 2, 0, Math.PI * 2, false, 0);
+  else { const r = Math.min(0.018, (xb - xa) / 4, (u.y1 - u.y0) / 4); sh.moveTo(xa + r, u.y0); sh.lineTo(xb - r, u.y0); sh.quadraticCurveTo(xb, u.y0, xb, u.y0 + r); sh.lineTo(xb, u.y1 - r); sh.quadraticCurveTo(xb, u.y1, xb - r, u.y1); sh.lineTo(xa + r, u.y1); sh.quadraticCurveTo(xa, u.y1, xa, u.y1 - r); sh.lineTo(xa, u.y0 + r); sh.quadraticCurveTo(xa, u.y0, xa + r, u.y0); }
+  const g = new THREE.ShapeGeometry(sh, 10); g.translate(0, 0, z);
+  if (overlay) { const P = g.attributes.position, n = P.count, a = new Float32Array(n), t = new Float32Array(n); for (let i = 0; i < n; i++) { a[i] = 1; t[i] = (Math.abs(P.getX(i)) - u.x0) / (u.x1 - u.x0); } g.setAttribute('aA', new THREE.BufferAttribute(a, 1)); g.setAttribute('aT', new THREE.BufferAttribute(t, 1)); }
+  return g;
+};
+VXG.lampLens = (LP, body) => {   // drawn lamp units, always there: a dark housing and the lens (amber, red, clear)
+  const M = VXG._lensM || (VXG._lensM = {amber:new THREE.MeshStandardMaterial({color:0xd8820f, emissive:0x3a1c00, roughness:0.22, metalness:0.05, side:THREE.DoubleSide}),
+    red:new THREE.MeshStandardMaterial({color:0xa3121a, emissive:0x4a0207, roughness:0.22, metalness:0.05, side:THREE.DoubleSide}), white:new THREE.MeshStandardMaterial({color:0xe6e8ea, roughness:0.15, metalness:0.2, side:THREE.DoubleSide}),
+    house:new THREE.MeshStandardMaterial({color:0x16171a, roughness:0.6, metalness:0.2})});
+  for (const u of LP.units) for (const sd of [1, -1]) { const z = sd > 0 ? u.zL : u.zR; if (z == null) continue;
+    const h = new THREE.Mesh(VG.box, M.house); h.scale.set(u.x1 - u.x0 + 0.03, u.y1 - u.y0 + 0.03, 0.05); h.position.set(sd * (u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2, z + 0.017); body.add(h);
+    body.add(new THREE.Mesh(VXG.lampShape(u, sd, z - 0.01, false), M[u.col])); }
+};
+VXG.lampMat = () => new THREE.ShaderMaterial({uniforms:{uOn:{value:0}, uSw:{value:1}, uSeq:{value:0}, uCol:{value:new THREE.Color(1.0, 0.5, 0.06)}},
+  vertexShader:'attribute float aA; attribute float aT; varying float vA; varying float vT; void main() { vA = aA; vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader:'uniform float uOn; uniform float uSw; uniform float uSeq; uniform vec3 uCol; varying float vA; varying float vT; void main() { float s = uSeq > 0.5 ? smoothstep(vT - 0.1, vT + 0.02, uSw) : 1.0; float a = vA * uOn * s; if (a < 0.004) discard; gl_FragColor = vec4(uCol * (1.3 + 0.9 * vA) * a, a); }',
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4});
+VXG.lampRig = (LP, s, parent) => {   // one side's turn signal: the lit lamp and a soft glow around it
+  const sd = s === 'L' ? 1 : -1; let geo, c, e;
+  if (LP.drawn) { const u = LP.units.find(u => u.ind), z = u && (sd > 0 ? u.zL : u.zR); if (!u || z == null) return {set() {}}; geo = u['_g' + s] || (u['_g' + s] = VXG.lampShape(u, sd, z - 0.014, true)); c = [sd * (u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2, z]; e = [u.x1 - u.x0, u.y1 - u.y0]; }
+  else { const D = LP[s]; if (!D) return {set() {}};
+    geo = D._g || (D._g = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(D.a, 1)); g.setAttribute('aT', new THREE.Float32BufferAttribute(D.t, 1)); g.setIndex(D.i); return g; })()); c = D.c; e = D.e; }
+  const G = new THREE.Group(), mat = VXG.lampMat(); mat.uniforms.uSeq.value = LP.seq ? 1 : 0; const m = new THREE.Mesh(geo, mat); m.renderOrder = 3; G.add(m);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map:VXG.haloTex(), color:0xff9a18, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0}));
+  halo.position.set(c[0], c[1], c[2] - 0.06); const hs = Math.max(e[0], e[1]) * 1.1 + 0.16; halo.scale.set(hs, hs, 1); halo.renderOrder = 4; G.add(halo); G.visible = false; parent.add(G);
+  return {set(on, sw) { G.visible = on > 0.004; mat.uniforms.uOn.value = on; mat.uniforms.uSw.value = sw; halo.material.opacity = on * 0.5; }};
 };
 VXG.pick = (type, color) => {   // which variant carries the requested colour: the one made in the nearest paint (its shape), painted in the colour asked for; generic traffic also shows the variants' own paints now and then
   if (type === 'ev') return {k:'sedan_silver', col:color};   // the heroine's car in Houston: the Tripo silver sedan as generated
@@ -869,14 +925,18 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   }
   if (tpl.crank) { const cg = new THREE.Group(); cg.position.set(0, 0.3, 0.02); body.add(cg); const cb = vxCrank(); for (const k in cb) { const m = new THREE.Mesh(cb[k], vxResolve(k, C)); m.castShadow = true; cg.add(m); } g.userData.crank = cg; }
   // brake lights, blinkers, police lights: per-instance materials only when they are first used
-  let ownTail = null, ind = null, indT = 0, indOn = null, lbT = 0;
+  let ownTail = null, ind = null, indT = 0, indOn = null, lbT = 0, LP = null, lampOn = null;   // LP: a Tripo model's own rear lamps (shape and place), lampOn: their blinkers
   const brake = (on) => { const t = meshes.tail; if (!t) return; if (!ownTail) { ownTail = t.material.clone(); t.material = ownTail; } ownTail.emissiveIntensity = on ? 2.4 : 0.45; };
   const indicate = (side) => { // 'L', 'R' or null
     if (side === ind) return; ind = side; indT = 0;
+    if (LP) { if (side && !lampOn) lampOn = {L:VXG.lampRig(LP, 'L', body), R:VXG.lampRig(LP, 'R', body)}; if (lampOn) { lampOn.L.set(0, 0); lampOn.R.set(0, 0); } return; }
     if (side && !indOn && tpl.ind) { indOn = {}; for (const s of ['L', 'R']) indOn[s] = tpl.ind[s].map(p => { const m = new THREE.Mesh(VG.sph, vxResolve('amberOn', C)); m.scale.set(0.06, 0.05, 0.05); m.position.set(...p); m.visible = false; body.add(m); return m; }); }
     if (indOn) for (const s of ['L', 'R']) indOn[s].forEach(m => m.visible = false);
   };
   const tick = (dt) => {
+    if (ind && lampOn) {   // a blink every 0.74 s: an incandescent lamp glows up and fades; a modern one sweeps outwards along its lamp, holds, and goes out
+      indT += dt; const ph = indT % 0.74, S = THREE.MathUtils.smoothstep, on = LP.seq ? 1 - S(ph, 0.44, 0.54) : S(ph, 0, 0.07) * (1 - S(ph, 0.38, 0.5)), sw = Math.min(1.2, ph / 0.3);
+      for (const s of ['L', 'R']) lampOn[s].set(ind === s || ind === 'H' ? on : 0, sw); }
     if (ind && indOn) { indT += dt; const on = (indT % 0.72) < 0.4; for (const s of ['L', 'R']) indOn[s].forEach(m => m.visible = on && (ind === s || ind === 'H')); }
     if (tpl.lightbar && meshes.lbR) { lbT += dt; const a = Math.sin(lbT * 12) > 0; meshes.lbR.material = vxResolve(a ? 'redOn' : 'c:5a1010', C); meshes.lbB.material = vxResolve(a ? 'c:101a5a' : 'blueOn', C); }
   };
@@ -888,7 +948,7 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
     const vmat = TN.mat0 || VXG.mat(TN, VP.k, VXG.finish(VP.col, type, C, true), true);
     const bm = new THREE.Mesh(TN.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
     for (const w of TN.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
-    if (TN.pw) for (const w of TN.pw) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = VXG.drawWheel(VXG.map[type] || type, w.y, w.w); wm.userData.r = w.y; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
+    if (TN.pw) for (const w of TN.pw) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = TN.wt && w.tyre ? VXG.texWheel(TN, w) : VXG.drawWheel(VXG.map[type] || type, w.y, w.w); wm.userData.r = TN.wt && w.tyre ? w.r : w.y; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
     if (TN.doors && TN.doors.length) { const D = {}; for (const d of TN.doors) { const h = new THREE.Group(); h.position.set(d.x, d.y, d.z); body.add(h); const m = new THREE.Mesh(d.geo, vmat); m.castShadow = true; h.add(m); (D[d.key] = D[d.key] || []).push({h, dir:d.dir}); } g.userData.tdoors = D; }   // door leaves cut from the model, on their hinges
     g.userData.tripo = true; g.userData.variant = VP.k;
   }
@@ -899,12 +959,13 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
     const fin = VXG.finish(color, type, C), vmat = VXG.mat(TG, VXG.map[type], fin);
     const bm = new THREE.Mesh(TG.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
     for (const w of TG.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
-    if (TG.pw) for (const w of TG.pw) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = VXG.drawWheel(VXG.map[type], w.y, w.w); wm.userData.r = w.y; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
+    if (TG.pw) for (const w of TG.pw) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const tw = TG.wt && w.tyre, wm = tw ? VXG.texWheel(TG, w) : VXG.drawWheel(VXG.map[type], w.y, w.w); wm.userData.r = tw ? w.r : w.y; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
     if (VXG.map[type] === 'bus') {   // the model's windows are open: glaze them (sides, windscreen, rear window)
       const gm = vxResolve('glass', C), pane = (w, h, x, y, z, ry) => { const q = new THREE.Mesh(VXG.pane || (VXG.pane = new THREE.PlaneGeometry(1, 1)), gm); q.scale.set(w, h, 1); q.position.set(x, y, z); q.rotation.y = ry; body.add(q); };
       pane(10.9, 1.14, 1.535, 2.01, 0, Math.PI / 2); pane(10.9, 1.14, -1.535, 2.01, 0, -Math.PI / 2); pane(2.9, 1.75, 0, 1.95, 5.62, 0); pane(2.7, 1.0, 0, 2.1, -5.74, Math.PI); }
     g.userData.tripo = true;
   }
+  { const lk = TN ? VP.k : TG ? VXG.map[type] : null; LP = lk && (window.VXG_LAMP || {})[lk] || null; if (LP && LP.drawn) VXG.lampLens(LP, body); }
   if (!vo.lod) { const fine = [], cast = []; for (const k in meshes) { if (VFINE.has(k) || k.startsWith('sign:') || k.startsWith('c:')) fine.push(meshes[k]); if (meshes[k].castShadow) cast.push(meshes[k]); } wheels.forEach(w => cast.push(w)); VX.live.push({g, fine, cast, near:true, sh:true}); }
   if (VSPEC[type] && VSPEC[type].ev && !vo.lod && !g.userData.tripo) evFinish(meshes);
   return {g, body, wheels, front, type, brake, indicate, tick, dims:tpl.dims, exhaust:tpl.exhaust, meshes, spec:VSPEC[type] || null};

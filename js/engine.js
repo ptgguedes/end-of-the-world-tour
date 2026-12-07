@@ -833,7 +833,10 @@ function driveVehicle(v, mv, dt) {
     vF = clamp(v.vel.x * nfx + v.vel.z * nfz, -v.max * 0.3, lim); }
   const acc = (vF - v.vF) / Math.max(dt, 0.001); v.vF = vF;
   if (v.tailLight) { const tl = thr < -0.05 || hb || (thr > 0.05 && vF < -0.3); if (tl !== v.tl) { v.tl = tl; v.tailLight(tl); } } // brake lights
-  if (v.indicate) v.indicate(Math.abs(v.steer) > 0.2 && Math.abs(vF) > 0.8 && Math.abs(vF) < 13 ? (v.steer > 0 ? 'R' : 'L') : null);
+  if (v.indicate) {   // turn signals with the arrow keys: on as soon as she steers, and kept for one more blink after she straightens up (no flicker)
+    const want = Math.abs(v.steer) > 0.2 && Math.abs(vF) > 0.3 ? (v.steer > 0 ? 'R' : 'L') : null;
+    if (want) { v.indSide = want; v.indHold = 0.75; } else if (v.indSide && (v.indHold -= dt) <= 0) v.indSide = null;
+    v.indicate(v.indSide || null); }
   // body on its suspension: dives under braking, squats on acceleration, rolls in corners, bounces after a bump
   const sp = v.susp || 0, pitchT = clamp(-acc * 0.0045, -0.07, 0.07) * sp, rollT = v.lean ? clamp(-yaw * Math.abs(vF) * 0.06, -0.55, 0.55) : clamp(yaw * vF * 0.011 - vR * 0.012, -0.1, 0.1) * sp;
   if (v.lean) { v.pitch = 0; v.bank += (rollT - v.bank) * Math.min(1, dt * 6); }
