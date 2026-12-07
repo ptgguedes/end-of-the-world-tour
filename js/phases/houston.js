@@ -184,14 +184,13 @@
   const SHOPS = ['DONUTS', 'TACOS', 'BBQ', 'COMICS', 'GUITARS', 'HARDWARE', 'PHARMACY', 'LAUNDRY', 'SKATE SHOP', 'DINER', 'BOOTS', 'COFFEE', 'NAILS', 'PIZZA', 'GROCERY', 'PHO', 'KOLACHES', 'BOOKS'];
   const CARCOL = [0x8a1c1c, 0xeeeeee, 0x222222, 0x2b4a8a, 0x8a8a8a, 0x3a5a3a, 0xc8b8a0, 0x6a2a6a];
   function mall(cx, cz) {
-    bx(32, 6, 10, cx, 3, cz - 10, M.stucco, {cast:true, collide:true});
+    bx(32, 6, 8.2, cx, 3, cz - 10.9, M.stucco, {cast:true}); E.box(cx - 16, cx + 16, cz - 15, cz - 5, 6);   // the shops' back rooms; their fronts are set back under the fascia
+    bx(32, 2.4, 1.85, cx, 4.8, cz - 5.875, M.stucco, {cast:true});
+    for (let k = 0; k <= 5; k++) { const px = k === 0 ? cx - 15.6 : k === 5 ? cx + 15.6 : cx - 16 + k * 6.4; bx(0.8, 3.6, 1.9, px, 1.8, cz - 5.85, M.stucco, {cast:true}); bx(0.86, 0.45, 0.06, px, 0.225, cz - 4.88, fzM().tile); bx(0.86, 0.08, 0.06, px, 3.55, cz - 4.88, fzM().stone); }
     bx(33, 0.6, 11, cx, 6.3, cz - 10, toon(0x8a6a4a)); bx(33, 1.4, 0.4, cx, 6.2, cz - 4.8, toon(0xc8a878));
     for (let i = 0; i < 5; i++) {
       const x = cx - 12.8 + i * 6.4, name = SHOPS[((Math.abs(cx * 3 + cz) / 8 | 0) + i) % SHOPS.length];
-      const sign = new THREE.Mesh(SIGNG, shopSign(name));
-      sign.position.set(x, 4.9, cz - 4.55); SB.add(sign);
-      bx(6.0, 0.12, 1.8, x, 3.7, cz - 4.1, toon(pick([0xa8131f, 0x1d4f9f, 0xeeeeee, 0x1d6f3a])));
-      bx(5.6, 3.0, 0.1, x, 1.6, cz - 4.96, storeMat(name));
+      shopFront(x, cz, name, i);
     }
     pl(cx - 16, cx + 16, cz - 5, cz + 16, M.lot, 0.03);
     for (let i = 0; i < 8; i++) pl(cx - 15 + i * 4, cx - 14.8 + i * 4, cz + 2, cz + 8, MB(0xeeeeee), 0.04, false);
@@ -269,6 +268,173 @@
     }
     for (const x of [-36, -24, 24, 36]) palm(cx + x, cz + 11, 7);
   }
+  // ------------------------------------------------------------------ façades in depth (apartments, school, shop fronts)
+  // the wall is a skin over a dark core with real openings cut through it: each opening shows its reveals, a stone sill and lintel, the frame, the glass,
+  // and behind the glass blinds or curtains; balcony doors open onto a slab with a steel railing; entrance doors sit under a canopy above a step
+  const FZ = {};
+  function fzM() {
+    if (FZ.m) return FZ.m; const env = vxEnv();
+    const bt = tex('aptBrick', 512, 512, (g, w, h) => { g.drawImage(brickHQ().image, 0, 0); g.fillStyle = 'rgba(230,200,160,.3)'; g.fillRect(0, 0, w, h); });
+    const blindT = tex('blinds', 64, 128, (g, w, h) => { for (let y = 0; y < h; y += 8) { const gr = g.createLinearGradient(0, y, 0, y + 8); gr.addColorStop(0, '#fbfaf5'); gr.addColorStop(0.65, '#e9e5dc'); gr.addColorStop(1, '#aaa49a'); g.fillStyle = gr; g.fillRect(0, y, w, 7); g.fillStyle = 'rgba(45,40,34,.6)'; g.fillRect(0, y + 7, w, 1); }
+      g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(13, 0, 1, h); g.fillRect(50, 0, 1, h); });
+    const curT = tex('curtain', 128, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const s = Math.sin(x / w * Math.PI * 12), v = 214 + s * 38 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } noiseOverlay(g, w, h, 0.035, 1); });
+    const glass = stdMat({color:0xa9bccb, roughness:0.05, metalness:0.7, transparent:true, opacity:0.2, depthWrite:false}); if (env) { glass.envMap = env; glass.envMapIntensity = 0.65; }
+    const metal = (c, r = 0.35, m = 0.7) => { const q = stdMat({color:c, roughness:r, metalness:m}); if (env) { q.envMap = env; q.envMapIntensity = 0.8; } return q; };
+    return (FZ.m = {brick:stdMat({map:bt, roughness:0.88}), core:toon(0x262a30, {roughness:0.95}), frame:toon(0xf6f4ee, {roughness:0.45}), stone:toon(0xe4dccb, {roughness:0.8}),
+      glass, blindT, curT, curtain:stdMat({map:curT, roughness:0.9}), rail:metal(0x1b1c1e, 0.45, 0.6), slab:toon(0xcfcbc3, {roughness:0.85}), bronze:metal(0x3a322a, 0.4, 0.6), steel:metal(0xc9ccd0, 0.25, 0.9),
+      alu:metal(0xa4a9b0, 0.3, 0.85), lampOn:new THREE.MeshBasicMaterial({color:lin(0xfff0c8)}), tile:toon(0x8a8682, {roughness:0.6}), floorT:toon(0xd8d2c6, {roughness:0.5})});
+  }
+  const blindMat = (k, h) => { const key = 'bl' + k + '_' + h; return FZ[key] || (FZ[key] = (() => { const t = fzM().blindT.clone(); t.needsUpdate = true; t.repeat.set(1, k * h / 0.3); return stdMat({map:t, roughness:0.6}); })()); };
+  // a face of a building: origin on the wall line at ground, ry = which way it faces (0 = +z); local a runs along the wall to the right seen from outside, d outwards
+  const Face = (ox, oz, ry, uo = 0) => { const c = Math.cos(ry), s = Math.sin(ry); return {ox, oz, ry, c, s, uo, w:(a, y, d) => [ox + a * c + d * s, y, oz - a * s + d * c], n:[s, 0, c], t:[c, 0, -s]}; };
+  function Shell(mat, TU = 2.4) {   // world-mapped boxes (so the brick courses run on across pieces), one mesh
+    const P = [], N = [], U = [], I = []; const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+    const quad = (v, n, uv) => { const b = P.length / 3, e1 = sub(v[1], v[0]), e2 = sub(v[2], v[0]), cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      for (let i = 0; i < 4; i++) { P.push(...v[i]); N.push(...n); U.push(uv[i][0] / TU, uv[i][1] / TU); }
+      if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0) I.push(b, b + 1, b + 2, b, b + 2, b + 3); else I.push(b, b + 2, b + 1, b, b + 3, b + 2); };
+    return {
+      piece(F, a0, a1, y0, y1, d0, d1, S) { const w = F.w, ua = a => a + F.uo, neg = v => [-v[0], -v[1], -v[2]];
+        if (S.f) quad([w(a0, y0, d1), w(a1, y0, d1), w(a1, y1, d1), w(a0, y1, d1)], F.n, [[ua(a0), y0], [ua(a1), y0], [ua(a1), y1], [ua(a0), y1]]);
+        for (const [on, a, n] of [[S.l, a0, neg(F.t)], [S.r, a1, F.t]]) if (on) for (const [ya, yb] of on) quad([w(a, ya, d0), w(a, ya, d1), w(a, yb, d1), w(a, yb, d0)], n, [[d0, ya], [d1, ya], [d1, yb], [d0, yb]]);
+        if (S.t) quad([w(a0, y1, d0), w(a1, y1, d0), w(a1, y1, d1), w(a0, y1, d1)], [0, 1, 0], [[ua(a0), d0], [ua(a1), d0], [ua(a1), d1], [ua(a0), d1]]);
+        if (S.b) quad([w(a0, y0, d0), w(a1, y0, d0), w(a1, y0, d1), w(a0, y0, d1)], [0, -1, 0], [[ua(a0), d0], [ua(a1), d0], [ua(a1), d1], [ua(a0), d1]]); },
+      build(parent, cast = true) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; (parent || scene).add(m); return m; }};
+  }
+  // the skin of one face with its openings: vertical strips between opening edges, solid where no opening is; reveals where an opening is beside, above or below
+  function skin(SH, F, A0, A1, H, T, ops, ends) {
+    const xs = [...new Set([A0, A1, ...ops.flatMap(o => [o.a0, o.a1])])].filter(x => x >= A0 && x <= A1).sort((p, q) => p - q);
+    for (let i = 0; i < xs.length - 1; i++) { const xa = xs[i], xb = xs[i + 1]; if (xb - xa < 1e-4) continue;
+      const here = ops.filter(o => o.a0 < xb - 1e-4 && o.a1 > xa + 1e-4).sort((p, q) => p.y0 - q.y0);
+      const side = (ya, yb, edge) => ops.filter(o => Math.abs((edge === 'l' ? o.a1 : o.a0) - (edge === 'l' ? xa : xb)) < 1e-4 && o.y0 < yb && o.y1 > ya).map(o => [Math.max(ya, o.y0), Math.min(yb, o.y1)]);
+      let y = 0, prevOpen = false;
+      const put = (ya, yb, top, bot) => { if (yb - ya < 1e-4) return; const l = side(ya, yb, 'l'), r = side(ya, yb, 'r');
+        if (ends && i === 0) l.push([ya, yb]); if (ends && i === xs.length - 2) r.push([ya, yb]);
+        SH.piece(F, xa, xb, ya, yb, -T, 0, {f:1, l:l.length && l, r:r.length && r, t:top, b:bot}); };
+      for (const o of here) { put(y, o.y0, true, prevOpen); y = o.y1; prevOpen = true; }
+      put(y, H, false, prevOpen); }
+  }
+  // what fills an opening (local a0..a1, y0..y1 on face F, skin depth T): kinds W window (double-hung), w narrow window, S school ribbon window, B balcony door, D entrance
+  function fillOpening(F, o, T, look) {
+    const Mz = fzM(), w = o.a1 - o.a0, h = o.y1 - o.y0, ac = (o.a0 + o.a1) / 2, ry = F.ry, dg = -T + 0.075, ft = 0.055, fd = 0.075;
+    const put = (I, key, mat, a, y, d, sa, sy, sd, col) => { const p = F.w(a, y, d); I.add(key, CG.box, mat, p[0], p[1], p[2], sa, sy, sd, ry, col); };
+    const frame = o.k === 'D' ? Mz.bronze : Mz.frame, fk = o.k === 'D' ? 'fzBronze' : 'fzFrame';
+    put(inst, fk, frame, o.a0 + ft / 2, o.y0 + h / 2, dg, ft, h, fd); put(inst, fk, frame, o.a1 - ft / 2, o.y0 + h / 2, dg, ft, h, fd);
+    put(inst, fk, frame, ac, o.y1 - ft / 2, dg, w, ft, fd); put(inst, fk, frame, ac, o.y0 + ft / 2, dg, w, ft, fd);
+    put(flat, 'fzGlass', Mz.glass, ac, o.y0 + h / 2, dg, w - 0.03, h - 0.03, 0.006);
+    if (o.k === 'W' || o.k === 'w') put(inst, fk, frame, ac, o.y0 + h * 0.52, dg + 0.012, w, ft * 1.1, fd * 0.8);   // meeting rail of the two sashes
+    if (o.k === 'S') { for (const f of [1 / 3, 2 / 3]) put(inst, fk, frame, o.a0 + w * f, o.y0 + h / 2, dg, ft * 1.2, h, fd); put(inst, fk, frame, ac, o.y0 + h * 0.7, dg, w, ft, fd); }
+    if (o.k === 'B') { put(inst, fk, frame, ac, o.y0 + h / 2, dg + 0.01, ft * 1.6, h, fd); for (const sd of [-1, 1]) { put(inst, fk, frame, ac + sd * (w / 4), o.y0 + 0.12, dg, w / 2 - ft * 1.5, 0.2, fd * 0.9); put(inst, 'fzSteel', Mz.steel, ac + sd * 0.07, o.y0 + 1.05, dg + 0.05, 0.022, 0.16, 0.03); } }
+    if (o.k === 'D') {   // glazed entrance door with transom, kick plate and a push bar
+      const yt = o.y0 + 2.2; put(inst, fk, frame, ac, yt, dg, w, ft * 1.4, fd); put(inst, fk, frame, ac, o.y0 + 0.13, dg + 0.005, w - ft * 2, 0.22, fd * 0.9);
+      put(inst, 'fzSteel', Mz.steel, ac, o.y0 + 0.13, dg + 0.045, w - ft * 2.4, 0.18, 0.006); put(inst, 'fzSteel', Mz.steel, ac, o.y0 + 1.02, dg + 0.08, w * 0.7, 0.035, 0.035);
+      for (const sd of [-1, 1]) put(inst, 'fzSteel', Mz.steel, ac + sd * w * 0.33, o.y0 + 1.02, dg + 0.06, 0.03, 0.03, 0.05);
+      const lp = F.w(ac, o.y1 - 0.06, -T + 0.4); mesh(CG.box, Mz.lampOn, SB, lp[0], lp[1] - 0.25, lp[2]).scale.set(0.3, 0.02, 0.3); return; }
+    // behind the glass: venetian blinds let down to some height, or a pair of curtains drawn aside (the same in every window of one flat)
+    const dbk = -T + 0.035;
+    if (look.blind) { const k = look.k, bh = Math.max(0.12, (h - 0.08) * k), bm = blindMat(k, Math.round((h - 0.08) * 10) / 10);
+      put(flat, 'fzBl' + k + '_' + Math.round((h - 0.08) * 10), bm, ac, o.y1 - 0.04 - bh / 2, dbk, w - 0.1, bh, 0.008);
+      put(inst, fk, frame, ac, o.y1 - 0.04 - bh, dbk + 0.004, w - 0.1, 0.018, 0.03); }   // bottom rail
+    else { const pw = Math.min(0.48, w * 0.3); for (const sd of [-1, 1]) put(flat, 'fzCur', Mz.curtain, ac + sd * (w / 2 - 0.05 - pw / 2), o.y0 + h / 2 + 0.02, dbk, pw, h - 0.06, 0.03, look.col);
+      put(inst, 'fzSteel', Mz.steel, ac, o.y1 - 0.06, dbk, w - 0.06, 0.02, 0.02); }
+  }
+  // stone sill and lintel around a window, balcony with its railing, entrance canopy and step
+  function dressOpening(F, o, T, lvl) {
+    const Mz = fzM(), w = o.a1 - o.a0, ac = (o.a0 + o.a1) / 2, ry = F.ry;
+    const put = (key, mat, a, y, d, sa, sy, sd, I = inst) => { const p = F.w(a, y, d); I.add(key, CG.box, mat, p[0], p[1], p[2], sa, sy, sd, ry); };
+    if (o.k !== 'B' && o.k !== 'D') put('fzStone', Mz.stone, ac, o.y0 - 0.035, (-T + 0.1) / 2 + 0.02, w + 0.16, 0.07, T + 0.06);
+    put('fzStone', Mz.stone, ac, o.y1 + 0.1, 0.012, w + 0.26, 0.2, 0.05);
+    if (o.k === 'B') {   // balcony: concrete slab and a steel railing (top and bottom rails, square balusters, corner posts)
+      const bw = w + 0.5, dd = 0.8, y0 = lvl === 0 ? 0.16 : o.y0 - 0.02, R = Mz.rail;
+      put('fzSlab', Mz.slab, ac, y0 - 0.07, dd / 2, bw, 0.14, dd);
+      for (const [y, s] of [[y0 + 1.0, 0.05], [y0 + 0.12, 0.03]]) { put('fzRail', R, ac, y, dd - 0.04, bw, s, 0.05); for (const sd of [-1, 1]) put('fzRail', R, ac + sd * (bw / 2 - 0.025), y, dd / 2, 0.05, s, dd - 0.02); }
+      for (let x = -bw / 2 + 0.11; x < bw / 2 - 0.05; x += 0.11) put('fzBal', R, ac + x, y0 + 0.56, dd - 0.04, 0.018, 0.88, 0.018);
+      for (const sd of [-1, 1]) { for (let z = 0.12; z < dd - 0.08; z += 0.11) put('fzBal', R, ac + sd * (bw / 2 - 0.025), y0 + 0.56, z, 0.018, 0.88, 0.018); put('fzRail', R, ac + sd * (bw / 2 - 0.025), y0 + 0.5, dd - 0.04, 0.045, 1.0, 0.045); }
+      if (lvl === 0) { const p0 = F.w(ac - bw / 2, 0, 0), p1 = F.w(ac + bw / 2, 0, dd); E.box(Math.min(p0[0], p1[0]), Math.max(p0[0], p1[0]), Math.min(p0[2], p1[2]), Math.max(p0[2], p1[2]), 1.1); } }
+    if (o.k === 'D') {   // entrance: step, canopy on two tie rods, wall lights either side, the street number
+      put('fzSlab', Mz.slab, ac, 0.075, (1.0 - T) / 2, w + 1.0, 0.15, 1.0 + T);
+      const cw = w + 1.3; put('fzBronze', Mz.bronze, ac, 3.08, 0.62, cw, 0.08, 1.24); put('fzBronze', Mz.bronze, ac, 3.02, 1.23, cw, 0.2, 0.04);
+      for (const sd of [-1, 1]) { const a = ac + sd * (cw / 2 - 0.15), p0 = new THREE.Vector3(...F.w(a, 3.1, 1.18)), p1 = new THREE.Vector3(...F.w(a, 3.95, 0.02)), L = p0.distanceTo(p1);
+        const rod = mesh(CG.cyl, Mz.steel, SB, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2); rod.scale.set(0.012, L, 0.012); rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+        put('fzBronze', Mz.bronze, ac + sd * (w / 2 + 0.42), 2.15, 0.05, 0.13, 0.26, 0.1); put('fzLamp', Mz.lampOn, ac + sd * (w / 2 + 0.42), 2.15, 0.105, 0.08, 0.17, 0.012); }
+      const pl = new THREE.Mesh(FZ.plG || (FZ.plG = new THREE.PlaneGeometry(0.44, 0.17)), stdMat({map:textTex([o.num], {w:128, h:48, bg:'#22303e', color:'#f4efe4'}), roughness:0.5}));
+      const pp = F.w(ac + w / 2 + 0.42, 2.55, 0.008); pl.position.set(...pp); pl.rotation.y = ry; SB.add(pl); }
+  }
+  // a box building with façades on the listed faces. B = {x, z, W, D, H, fh, T, mat, faces:{'+z':[floor0 bays, upper bays] ...}, hide:[[x0, x1, z0, z1]] (other volumes)}
+  const LOOKS = [0xf3ede2, 0xe8e2d4, 0xdcd6ca, 0xd4dbd2, 0xe9dfcf, 0xdfe2e6];
+  function fzBuilding(B) {
+    const T = B.T || 0.2, SH = Shell(B.mat || fzM().brick, B.TU || 2.4), H = B.H, hw = B.W / 2, hd = B.D / 2;
+    mesh(CG.box, fzM().core, SB, B.x, H / 2, B.z).scale.set(B.W - 2 * T, H, B.D - 2 * T);
+    const FD = {'+z':[Face(B.x, B.z + hd, 0, B.x), B.W, true], '-z':[Face(B.x, B.z - hd, Math.PI, -B.x), B.W, true], '+x':[Face(B.x + hw, B.z, Math.PI / 2, -B.z), B.D - 2 * T, false], '-x':[Face(B.x - hw, B.z, -Math.PI / 2, B.z), B.D - 2 * T, false]};
+    for (const k in FD) { const [F, L, ends] = FD[k], spec = B.faces[k], ops = [];
+      if (spec) { const nf = Math.round(H / B.fh);
+        for (let f = 0; f < nf; f++) { const bays = f === 0 ? spec[0] : spec[1], bw = L / bays.length, fy = f * B.fh;
+          bays.forEach((t, i) => { if (t === '-') return; const ac = -L / 2 + (i + 0.5) * bw, p = F.w(ac, 0, 0.5);
+            if ((B.hide || []).some(([x0, x1, z0, z1]) => p[0] > x0 && p[0] < x1 && p[2] > z0 && p[2] < z1)) return;
+            const S = {W:[1.4, 0.9, 1.45], w:[0.72, 0.9, 1.45], S:[Math.min(2.3, bw - 0.7), 0.85, 1.55], B:[1.7, f === 0 ? 0.16 : 0.02, 2.2], D:[1.3, 0.15, 2.6]}[t], ow = S[0];
+            ops.push({k:t, a0:ac - ow / 2, a1:ac + ow / 2, y0:fy + S[1], y1:fy + S[1] + (t === 'B' && f === 0 ? 2.06 : S[2]), f, i, num:String(B.num || 2400) + (k === '+z' ? '' : '')}); }); } }
+      skin(SH, F, -L / 2, L / 2, H, T, ops, ends);
+      const nf = Math.round(H / B.fh);   // stone bands at the floor lines and under the roof
+      for (let f = 1; f <= nf; f++) { const y = f === nf ? H - 0.16 : f * B.fh - 0.08, p = F.w(0, y, 0.022); inst.add('fzStone', CG.box, fzM().stone, p[0], p[1], p[2], L + (ends ? 0.06 : 0.02), f === nf ? 0.32 : 0.1, 0.045, F.ry); }
+      for (const o of ops) { const look = B.look(o); fillOpening(F, o, T, look); dressOpening(F, o, T, o.f); } }
+    SH.build(SB, true);
+    E.box(B.x - hw, B.x + hw, B.z - hd, B.z + hd, H);
+  }
+  function lookFor(seed) {   // one flat (bay column x floor) keeps one window treatment
+    const r = Math.abs(Math.sin(seed * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(seed * 78.233) * 12345.678) % 1;
+    return r < 0.58 ? {blind:true, k:[0.25, 0.4, 0.6, 0.85, 1][Math.floor(r2 * 5)]} : {blind:false, col:LOOKS[Math.floor(r2 * LOOKS.length)]};
+  }
+  // shop fronts in depth: each shop sits back between stucco pilasters under the sign fascia, behind a display window (tiled bulkhead, aluminium frame, transom lights);
+  // inside, lit: tiled floor, painted back wall with shelves of goods, a display table; the glass door is set back in its own vestibule; a striped awning on its frame;
+  // the sign is a raised panel lit by gooseneck lamps
+  const GOODS = {DONUTS:[0xf4a6c0, 0xc8844a, 0xf6e0b0, 0x8a4a2a], TACOS:[0xf2c400, 0x2a8a3a, 0xc81e2a, 0xf4e6c0], BBQ:[0x7a2a18, 0xc8601a, 0x3a2a1a, 0xe8c070], COFFEE:[0x4a2e1e, 0xe8dcc8, 0x2a6a4a, 0xb8865a],
+    PIZZA:[0xc81e2a, 0xf2c400, 0x2a7a3a, 0xf4ece0], PHARMACY:[0xffffff, 0x1d6fb0, 0x2aa87a, 0xe8604a], BOOKS:[0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060, 0xe8e0d0], GROCERY:[0xe8501a, 0x4a9a2a, 0xf2c400, 0xc81e2a, 0xf4f0e6]};
+  const GOODS0 = [0xc81e2a, 0x1d5fb0, 0xf2c400, 0x2a8a4a, 0xf4f0e6, 0xe06010, 0x6a3a8a, 0x1a1a1a];
+  const SHOPWALL = [0xf4e2c8, 0xdce8ee, 0xe8f0dc, 0xf6dcd6, 0xeae2f2, 0xf2ecd8];
+  function shopFront(x, cz, name, i) {
+    const Mz = fzM(), zg = cz - 5.3, zb = cz - 6.78, zd = cz - 5.62, al = Mz.alu, col = [0xa8131f, 0x1d4f9f, 0x1d6f3a, 0x2a2a2a, 0x7a3a1a][i % 5];
+    const A = (key, mat, px, py, pz, sx, sy, sz, c, I = inst) => I.add(key, CG.box, mat, px, py, pz, sx, sy, sz, 0, c);
+    // inside: floor, back wall, ceiling lights, shelving with goods, a display table
+    const flr = FZ.shopFloor || (FZ.shopFloor = texMat(tex('shopFloor', 128, 128, (g, w, h) => { for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#e8e4dc' : '#c8c2b6'; g.fillRect(c * 32, r * 32, 32, 32); } g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k <= 128; k += 32) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); } }), 5, 2, {roughness:0.35}));
+    pl(x - 2.8, x + 2.8, zb, cz - 4.96, flr, 0.022);
+    const wc = SHOPWALL[(i + name.length) % SHOPWALL.length]; bx(5.6, 3.6, 0.04, x, 1.8, zb + 0.02, toon(wc, {emissive:wc, emissiveIntensity:0.06, roughness:0.9}));
+    for (const lx of [-1.4, 1.0]) A('sfLight', Mz.lampOn, x + lx, 3.575, cz - 6.05, 1.5, 0.025, 0.28, undefined, flat);
+    const G = GOODS[name] || GOODS0, sx0 = x - 2.6, sx1 = x + 1.2;
+    for (const y of [0.3, 0.8, 1.3, 1.8]) { A('sfShelf', toon(0xf2f2ee, {roughness:0.5}), (sx0 + sx1) / 2, y, zb + 0.24, sx1 - sx0, 0.03, 0.42);
+      for (let px = sx0 + 0.1; px < sx1 - 0.08; px += rand(0.14, 0.2)) { const hh = rand(0.12, y > 1.5 ? 0.24 : 0.32); A('sfItem', toon(0xffffff, {roughness:0.55}), px, y + 0.015 + hh / 2, zb + 0.22 + rand(-0.04, 0.04), rand(0.1, 0.15), hh, rand(0.14, 0.24), pick(G)); } }
+    for (const px of [sx0, (sx0 + sx1) / 2, sx1]) A('sfShelf', toon(0xf2f2ee, {roughness:0.5}), px, 1.05, zb + 0.24, 0.03, 2.1, 0.44);
+    A('sfTable', toon(0x8a6a4a, {roughness:0.6}), x - 0.9, 0.42, cz - 5.95, 1.3, 0.84, 0.5);
+    for (let k = 0; k < 6; k++) { const hh = rand(0.08, 0.22); A('sfItem', toon(0xffffff, {roughness:0.55}), x - 1.45 + k * 0.22, 0.85 + hh / 2, cz - 5.95 + rand(-0.12, 0.12), 0.16, hh, 0.16, pick(G)); }
+    // the display window: bulkhead, glass, aluminium frame and transom; the door's vestibule to the right
+    A('sfTile', Mz.tile, x - 0.7, 0.24, zg + 0.08, 4.2, 0.48, 0.22);
+    A('fzGlass', Mz.glass, x - 0.7, 1.6, zg, 4.14, 2.24, 0.006, undefined, flat); A('fzGlass', Mz.glass, x, 3.15, zg, 5.54, 0.74, 0.006, undefined, flat);
+    for (const [px, w] of [[x - 2.77, 0.06], [x - 0.7, 0.05], [x + 1.4, 0.07], [x + 2.77, 0.06]]) A('sfAlu', al, px, 1.79, zg, w, 3.58, 0.09);
+    for (const [py, h, cx2, w] of [[0.5, 0.05, x - 0.7, 4.2], [2.75, 0.09, x, 5.6], [3.56, 0.06, x, 5.6]]) A('sfAlu', al, cx2, py, zg, w, h, 0.09);
+    A('fzGlass', Mz.glass, x + 1.4, 1.6, (zg + zd) / 2, 0.006, 2.24, zd - zg < 0 ? zg - zd : zd - zg, undefined, flat);   // side light of the vestibule
+    A('sfTile', Mz.tile, x + 1.4, 0.24, (zg + zd) / 2, 0.1, 0.48, zg - zd);
+    A('sfAlu', al, x + 2.1, 2.735, (zg + zd) / 2, 1.4, 0.04, zg - zd);   // vestibule soffit
+    A('sfTile', Mz.tile, x + 2.1, 0.012, (zg + zd) / 2 + 0.05, 1.4, 0.024, zg - zd + 0.1);
+    // the door: stiles and rails, glass, kick plate, a pull bar; a small opening-hours decal
+    const dx = x + 2.1; A('fzGlass', Mz.glass, dx, 1.36, zd, 1.16, 2.62, 0.006, undefined, flat);
+    for (const [px, py, w, h] of [[dx - 0.6, 1.36, 0.09, 2.72], [dx + 0.6, 1.36, 0.09, 2.72], [dx, 2.67, 1.3, 0.1], [dx, 0.14, 1.3, 0.28]]) A('sfAlu', al, px, py, zd, w, h, 0.07);
+    A('fzSteel', Mz.steel, dx, 0.14, zd + 0.04, 1.1, 0.22, 0.006); A('fzSteel', Mz.steel, dx - 0.42, 1.1, zd + 0.09, 0.03, 0.75, 0.03);
+    for (const py of [0.78, 1.42]) A('fzSteel', Mz.steel, dx - 0.42, py, zd + 0.05, 0.025, 0.025, 0.08);
+    const open = new THREE.Mesh(FZ.openG || (FZ.openG = new THREE.PlaneGeometry(0.62, 0.24)), FZ.openM || (FZ.openM = new THREE.MeshBasicMaterial({map:textTex('OPEN', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false})));
+    open.position.set(x - 2.0, 2.35, zg - 0.04); SB.add(open);
+    const hrs = new THREE.Mesh(FZ.hrsG || (FZ.hrsG = new THREE.PlaneGeometry(0.3, 0.2)), FZ.hrsM || (FZ.hrsM = stdMat({map:textTex(['OPEN', '7am-9pm'], {w:96, h:64, bg:'#ffffff', color:'#222'}), transparent:true, opacity:0.85})));
+    hrs.position.set(dx + 0.2, 1.55, zd + 0.006); SB.add(hrs);
+    // awning: striped canvas on a sloping frame with a valance
+    const aw = FZ['awn' + col] || (FZ['awn' + col] = texMat(tex('awnS' + col, 128, 32, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#f4f2ea' : '#' + col.toString(16).padStart(6, '0'); g.fillRect(k * 16, 0, 16, h); } noiseOverlay(g, w, h, 0.05, 1); }), 3, 1, {roughness:0.85}));
+    const ang = Math.atan2(0.55, 1.25), L = Math.hypot(0.55, 1.25), cv = mesh(CG.box, aw, SB, x, 3.3, cz - 4.95 + 0.625); cv.scale.set(5.6, 0.025, L); cv.rotation.x = ang;
+    const vl = mesh(CG.box, aw, SB, x, 2.9, cz - 3.7); vl.scale.set(5.6, 0.24, 0.02);
+    for (const sd of [-1, 1]) { const arm = mesh(CG.box, al, SB, x + sd * 2.78, 3.3, cz - 4.95 + 0.625); arm.scale.set(0.035, 0.035, L); arm.rotation.x = ang; }
+    A('sfAlu', al, x, 3.02, cz - 3.71, 5.6, 0.035, 0.035);
+    // raised sign panel and three gooseneck lamps over it
+    A('sfSignBk', toon(0x1e2023, {roughness:0.5}), x, 4.75, cz - 4.9, 5.0, 1.0, 0.1);
+    const sg = new THREE.Mesh(FZ.sgG || (FZ.sgG = new THREE.PlaneGeometry(4.8, 0.86)), shopSign(name)); sg.position.set(x, 4.75, cz - 4.845); SB.add(sg);
+    for (const lx of [-1.7, 0, 1.7]) { A('sfLampArm', Mz.rail, x + lx, 5.62, cz - 4.72, 0.035, 0.035, 0.5); A('sfLampArm', Mz.rail, x + lx, 5.55, cz - 4.47, 0.035, 0.15, 0.035);
+      const sh = mesh(CG.cyl, Mz.rail, SB, x + lx, 5.45, cz - 4.47); sh.scale.set(0.11, 0.08, 0.11); A('sfLight', Mz.lampOn, x + lx, 5.405, cz - 4.47, 0.15, 0.01, 0.15, undefined, flat); }
+  }
   function palm(x, z, h) { const g = VEG.palm({kind:'fan', h}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; bake(g); E.circle(x, z, 0.35); } // fan palms
   // flat roof of a mid-rise: membrane with seams and drains, brick parapet with metal coping, two packaged A/C units on curbs (louvred casing, fan grilles, duct drop),
   // mushroom exhaust fans, vent stacks and an access hatch
@@ -303,8 +469,10 @@
     { const hx = x - s * 4.2, hz = z + 3.6; bx(1.0, 0.36, 1.0, hx, y + 0.125 + 0.18, hz, R.curb); bx(1.05, 0.06, 1.05, hx, y + 0.125 + 0.39, hz, R.cope); }
   }
   function apartments(cx, cz) {
-    const am = M.apt || (M.apt = texMat(aptHQ(), 1, 1, {roughness:0.85}));
-    for (const s of [-1, 1]) { bx(13, 12, 11, cx + s * 8, 6, cz - 2, am, {cast:true, collide:true}); roofKit(cx + s * 8, 12, cz - 2, 13, 11, s); }
+    for (const s of [-1, 1]) { const x = cx + s * 8, z = cz - 2, seed = cx * 0.7 + cz * 1.3 + s * 5.1, out = s > 0 ? '+x' : '-x', inn = s > 0 ? '-x' : '+x';
+      fzBuilding({x, z, W:13, D:11, H:12, fh:3, num:2400 + (Math.abs(cx + cz) % 60) * 2 + (s > 0 ? 1 : 0), look:o => lookFor(seed + o.i * 3.1 + o.f * 17.7),
+        faces:{'+z':[['W', 'B', 'D', 'B', 'W'], ['W', 'B', 'w', 'B', 'W']], '-z':[['W', 'B', 'W', 'B', 'W'], ['W', 'B', 'W', 'B', 'W']], [out]:[['W', 'B', 'B', 'W'], ['W', 'B', 'B', 'W']], [inn]:[['w', 'W', 'W', 'w'], ['w', 'W', 'W', 'w']]}});
+      roofKit(x, 12, z, 13, 11, s); pl(x - 0.75, x + 0.75, z + 6.5, cz + 16, M.walk, 0.026); }
     pl(cx - 16, cx + 16, cz - 16, cz + 16, M.lawnBig, 0.02);
     for (const [lx, lz] of [[-5.5, 7.2], [5.5, 7.2], [0, 13.6]]) { const lb = new THREE.Mesh(PROP.litter(0x2a4a3a), PROP.mat()); lb.position.set(cx + lx, 0, cz + lz); lb.castShadow = true; SB.add(lb); E.circle(cx + lx, cz + lz, 0.3); }   // just the lawn, with litter baskets
     for (const px of [-5.2, 5.2]) palm(cx + px, cz + 15, 6);
@@ -398,8 +566,10 @@
   }
   function school(cx, cz) { P._school = [cx, cz];
     pl(cx - 16, cx + 16, cz - 16, cz + 16, M.lawnBig, 0.02);
-    const bm = texMat(aptHQ(), 2, 0.5, {roughness:0.85});
-    bx(30, 6.4, 9, cx, 3.2, cz - 6, bm, {cast:true, collide:true}); bx(9, 6.4, 10, cx - 10.5, 3.2, cz + 3, bm, {cast:true, collide:true});
+    const sl = o => ({blind:true, k:[0.3, 0.45, 0.6, 0.85][(o.i * 7 + o.f * 3 + (cx | 0)) % 4]}), S3 = ['S', 'S', 'S'], S10 = Array(10).fill('S');   // classrooms: white venetian blinds at different heights
+    fzBuilding({x:cx, z:cz - 6, W:30, D:9, H:6.4, fh:3.2, look:sl, hide:[[cx - 15, cx - 6, cz - 2, cz + 8]],
+      faces:{'+z':[['S', 'S', 'S', 'S', 'S', '-', '-', 'S', 'S', 'S'], ['S', 'S', 'S', '-', '-', '-', '-', '-', 'S', 'S']], '-z':[S10, S10], '+x':[S3, S3], '-x':[S3, S3]}});
+    fzBuilding({x:cx - 10.5, z:cz + 3, W:9, D:10, H:6.4, fh:3.2, look:sl, faces:{'+z':[S3, S3], '+x':[S3, S3], '-x':[S3, S3]}});
     bx(30.6, 0.5, 9.6, cx, 6.6, cz - 6, toon(0x6a5a4a)); bx(9.6, 0.5, 10.6, cx - 10.5, 6.6, cz + 3, toon(0x6a5a4a));
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.4), stdMat({map:textTex('SPACE CITY ELEMENTARY', {w:768, h:76, bg:'#7a1c1c', color:'#fff'})})); sg.position.set(cx + 2, 5.4, cz - 1.45); scene.add(sg);
     bx(3.2, 2.6, 0.1, cx + 2, 1.3, cz - 1.48, stdMat({map:glassTex(), roughness:0.08, metalness:0.4}));
