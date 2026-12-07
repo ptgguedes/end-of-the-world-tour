@@ -804,6 +804,23 @@
         else if (t.y < 8.9 && y > 8.9 && Math.abs(x - 95) < 6) bad = true; }
       if (!bad) break; w.y = t.y + (w.y - t.y) * 0.82; }
   };
+  // power-ups lie on the streets the bus and the tuk-tuk drive: trails of clock tokens down the traffic lanes (+5 s, +5 s, +5 s, then +10 s) and the police pass (barricades lifted) mid-street
+  P.noPowers = true;
+  P.roadPowers = () => {
+    // street centre lines in the playable area, kept clear of crossings, Connaught Place's ring and the bus's start; lane: offset of the lanes from the centre line
+    const V = (x, z0, z1, lane) => ({h:false, c:x, a:z0, b:z1, lane}), Hh = (z, x0, x1, lane) => ({h:true, c:z, a:x0, b:x1, lane});
+    const segs = [V(0, -100, -16, 4), V(0, 122, 152, 4), V(95, -100, -16, 3), V(95, 16, 100, 3), V(95, 122, 152, 3), V(95, -152, -122, 3), V(-95, -100, -16, 3), V(-95, 16, 100, 3), V(-95, 122, 152, 3), V(-95, -152, -122, 3),
+      Hh(0, -85, -16, 3), Hh(0, 16, 85, 3), Hh(0, 107, 146, 3), Hh(0, -146, -107, 3), Hh(110, -85, -16, 3), Hh(110, 16, 85, 3), Hh(110, 107, 146, 3), Hh(110, -146, -107, 3), Hh(-110, -85, -16, 3), Hh(-110, 16, 85, 3), Hh(-110, 107, 146, 3), Hh(-110, -146, -107, 3)];
+    const start = {x:-3.5, z:145}, n = E.diff === 'hard' ? 6 : E.diff === 'easy' ? 10 : 8, used = [], out = [];
+    const at = (g, u, side) => g.h ? [u, g.c + side * g.lane] : [g.c + side * g.lane, u];
+    for (const g of shuffle(segs.slice())) { if (used.length >= n) break; const len = g.b - g.a; if (len < 30) continue;
+      const u0 = g.a + rand(3, len - 27), m = at(g, u0 + 12, 0); if (used.some(([x, z]) => Math.hypot(x - m[0], z - m[1]) < 55) || Math.hypot(m[0] - start.x, m[1] - start.z) < 30) continue;
+      used.push(m); const side = Math.random() < 0.5 ? 1 : -1, dir = Math.random() < 0.5;
+      for (let k = 0; k < 4; k++) { const [x, z] = at(g, u0 + (dir ? k : 3 - k) * 8, side); out.push([k === 3 ? 't10' : 't5', x, z]); } }
+    let nc = 0; for (const g of shuffle(segs.slice())) { if (nc >= 2) break; const m = at(g, (g.a + g.b) / 2, Math.random() < 0.5 ? 1 : -1);   // two police passes, away from the trails
+      if (used.some(([x, z]) => Math.hypot(x - m[0], z - m[1]) < 30)) continue; out.push(['clear', m[0], m[1]]); used.push(m); nc++; }
+    return out;
+  };
   P.onPower = (k) => { if (k === 'clear') { barricades.forEach(b => { b.on = false; b.g.visible = false; b.box.h = -20; }); bars2On(false); barT = 20; } }; // the police lift every barricade for a while
   P.action = (a) => a !== 'mega';
   P.onMegaphone = () => { const dp = stage === 2 && tuk ? tuk.pos : bus.pos; traffic.forEach(c => { if (c.fake && c.pos.distanceTo(dp) < 24) { c.cd = 5; c.stopT = 4; if (c.sign) c.sign.material.color.setHex(0x777777); } }); }; // the fake-news trucks pull over and stop
@@ -840,7 +857,8 @@
       const n = aboard.length; aboard.length = 0; if (stage === 2) jCount += n; else E.count += n;
       for (let i = 0; i < n; i++) { const o = outfit(pick(['uni', 'student', 'uni'])); o.extras = ['books']; if (Math.random() < 0.4) o.flag = 'in'; const c = makeChar(o); const a = rand(0, 6.28), r = rand(3, 11); c.root.position.set(DEST.x + Math.cos(a) * r, H(DEST.x, DEST.z), DEST.z + 4 + Math.sin(a) * r * 0.6); c.root.rotation.y = Math.PI; scene.add(c.root); crowd.push({c, flag:!!o.flag}); }
       burst(E.confetti, DEST.x, H(DEST.x, DEST.z) + 4, DEST.z, 90, 6, [new THREE.Color(0xff9933), new THREE.Color(0xffffff), new THREE.Color(0x138808)]);
-      E.checkpoint.copy(drv.pos); jingle(); toast(fmt(T(stage === 2 ? 'delhi.jDropped' : 'delhi.dropped'), {n, j:jCount, jn:JN}), 2.2); updHUD();
+      E.timeLeft += 30;   // every drop-off at the square buys half a minute
+      E.checkpoint.copy(drv.pos); jingle(); toast(fmt(T(stage === 2 ? 'delhi.jDropped' : 'delhi.dropped'), {n, j:jCount, jn:JN}) + '  ⏱️ +30 s', 2.6); updHUD();
       if (stage === 2 ? jCount >= JN : E.count >= P.need && stage === 1) E.later(() => stage === 2 ? E.complete() : startHandover(), 1400);
     }
     crowd.forEach((p, i) => animChar(p.c, dt, 0, i % 3 ? 'cheer' : 'hold'));
