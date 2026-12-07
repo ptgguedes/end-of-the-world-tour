@@ -391,6 +391,184 @@
     PIZZA:[0xc81e2a, 0xf2c400, 0x2a7a3a, 0xf4ece0], PHARMACY:[0xffffff, 0x1d6fb0, 0x2aa87a, 0xe8604a], BOOKS:[0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060, 0xe8e0d0], GROCERY:[0xe8501a, 0x4a9a2a, 0xf2c400, 0xc81e2a, 0xf4f0e6]};
   const GOODS0 = [0xc81e2a, 0x1d5fb0, 0xf2c400, 0x2a8a4a, 0xf4f0e6, 0xe06010, 0x6a3a8a, 0x1a1a1a];
   const SHOPWALL = [0xf4e2c8, 0xdce8ee, 0xe8f0dc, 0xf6dcd6, 0xeae2f2, 0xf2ecd8];
+  // ------------------------------------------------------------------ what each shop sells, modelled: the back wall, the floor in the middle, and the window display
+  const GD = {};   // shared unit geometries (already turned the way they stand)
+  const gd = (k, f) => GD[k] || (GD[k] = f());
+  const goodsMat = {w:() => toon(0xffffff, {roughness:0.55}), g:() => toon(0xffffff, {roughness:0.22}), wood:() => toon(0x8a6a4a, {roughness:0.6}), dark:() => toon(0x1c1d20, {roughness:0.5}), white:() => toon(0xf4f3ef, {roughness:0.45})};
+  const GM = k => FZ['gm' + k] || (FZ['gm' + k] = goodsMat[k]());
+  const lathe = (pts, seg = 14) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  const CYLX = () => gd('cylX', () => new THREE.CylinderGeometry(1, 1, 1, 12).rotateZ(Math.PI / 2).rotateY(Math.PI / 2));   // axis along z
+  const BOTTLE = () => gd('bottle', () => lathe([[0, 0], [0.5, 0], [0.5, 0.62], [0.42, 0.72], [0.2, 0.8], [0.18, 1], [0, 1]]));   // unit: radius 0.5 x height 1
+  const extr = (k, shape, depth) => gd(k, () => { const g = new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled:true, bevelThickness:depth * 0.25, bevelSize:depth * 0.3, bevelSegments:2, curveSegments:10}); g.translate(0, 0, -depth / 2); const bb = new THREE.Box2(); shape.getPoints(24).forEach(q => bb.expandByPoint(q)); const uv = g.attributes.uv;   // the faces' UVs span the outline, 0..1
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (uv.getY(i) - bb.min.y) / (bb.max.y - bb.min.y)); return g; });
+  const texM = (k, w, h, draw, o = {}) => FZ['tm' + k] || (FZ['tm' + k] = stdMat(Object.assign({map:tex('g_' + k, w, h, draw), roughness:0.5}, o)));
+  const comicTex = n => texM('comic' + n, 64, 96, (g, w, h) => { const C = [['#d8201c', '#f2c400'], ['#1d4fb0', '#f4f0e6'], ['#2a8a3a', '#f2c400'], ['#5a2a8a', '#f4a020'], ['#111', '#e83030'], ['#f2c400', '#1d4fb0']][n];
+    g.fillStyle = C[0]; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(w / 2, h * 0.6); g.lineTo(i * 8, h * 0.18); g.lineTo(i * 8 + 4, h * 0.18); g.fill(); }
+    g.fillStyle = C[1]; g.fillRect(0, 0, w, 18); g.fillStyle = C[0]; g.font = 'bold 13px Impact, sans-serif'; g.textAlign = 'center'; g.fillText(['POW!', 'HERO', 'COSMO', 'X-MEN', 'NOIR', 'ROBO'][n], w / 2, 14);
+    g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(w / 2, 44, 8, 0, 7); g.fill(); g.beginPath(); g.moveTo(w / 2 - 16, 90); g.lineTo(w / 2 - 9, 54); g.lineTo(w / 2 + 9, 54); g.lineTo(w / 2 + 16, 90); g.fill();
+    g.fillStyle = C[1]; g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 6 : 12; g.lineTo(50 + Math.cos(a) * r, 30 + Math.sin(a) * r); } g.fill(); g.fillStyle = '#fff'; g.fillRect(4, h - 10, 14, 7); });
+  const newsTex = () => texM('news', 96, 128, (g, w, h) => { g.fillStyle = '#efece4'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = 'bold 11px Georgia, serif'; g.textAlign = 'center'; g.fillText('HOUSTON DAILY', w / 2, 14); g.fillRect(4, 18, w - 8, 1);
+    g.font = 'bold 9px Arial'; g.fillText('STORM HITS COAST', w / 2, 30); g.fillStyle = '#6a7680'; g.fillRect(6, 36, 46, 34); g.fillStyle = 'rgba(0,0,0,.45)'; for (let y = 38; y < h - 4; y += 4) { if (y < 72) g.fillRect(56, y, 34, 1.5); else { g.fillRect(6, y, 40, 1.5); g.fillRect(50, y, 40, 1.5); } } }, {roughness:0.85});
+  const menuBoard = (x, y, z, w, h, title, lines, bg = '#1d1f22', fg = '#f4e6c0') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), stdMat({map:textTex([title, ...lines], {w:Math.round(256 * w / h), h:256, bg, color:fg}), emissive:0xffffff, emissiveIntensity:0.12, emissiveMap:textTex([title, ...lines], {w:Math.round(256 * w / h), h:256, bg:'#000', color:'#fff'})}));
+    m.position.set(x, y, z); SB.add(m); A0('mbFrame', CG.box, GM('dark'), x, y, z - 0.012, w + 0.06, h + 0.06, 0.02); };
+  let A0 = null;
+  function shopGoods(name, x, cz, zb) {
+    const Mz = fzM(), zW = zb + 0.02, A = (k, geo, mat, px, py, pz, sx, sy, sz, ry = 0, c, I = inst) => I.add('sg' + k, geo, mat, px, py, pz, sx, sy, sz, ry, c); A0 = A;
+    const X0 = x - 2.6, X1 = x + 1.25, zw = cz - 5.55, yw = 0.6, zm = cz - 5.98;   // wall span, window riser (z, top), middle line
+    const shelves = (ys, d = 0.42, col = 0xf2f2ee, x0 = X0, x1 = X1) => { for (const y of ys) A('shelf', CG.box, GM('white'), (x0 + x1) / 2, y, zW + d / 2, x1 - x0, 0.03, d, 0, col); for (const px of [x0, (x0 + x1) / 2, x1]) A('shelf', CG.box, GM('white'), px, (ys[ys.length - 1] + 0.05) / 2 + 0.02, zW + d / 2, 0.03, ys[ys.length - 1] + 0.05, d + 0.02, 0, col); };
+    const riser = (col = 0x3a3d42, x0 = X0 + 0.1, x1 = X1 - 0.15) => A('riser', CG.box, GM('w'), (x0 + x1) / 2, yw - 0.06, zw, x1 - x0, 0.12, 0.3, 0, col);
+    const table = (cx2 = x - 0.9, w = 1.3, d = 0.5, h = 0.84, col = 0x8a6a4a) => { A('table', CG.box, GM('w'), cx2, h - 0.03, zm, w, 0.06, d, 0, col); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) A('table', CG.box, GM('w'), cx2 + a * (w / 2 - 0.04), (h - 0.06) / 2, zm + b * (d / 2 - 0.04), 0.05, h - 0.06, 0.05, 0, col); return h; };
+    const counter = (x0, x1, col = 0x6a4a32, top = 0xe8e4dc) => { A('counter', CG.box, GM('w'), (x0 + x1) / 2, 0.47, zm, x1 - x0, 0.94, 0.55, 0, col); A('counterTop', CG.box, GM('g'), (x0 + x1) / 2, 0.96, zm, x1 - x0 + 0.04, 0.04, 0.6, 0, top); return 0.98; };
+    const glassCase = (x0, x1, y0, h, tiers) => { const cxx = (x0 + x1) / 2, w = x1 - x0; A('caseBase', CG.box, GM('w'), cxx, y0 / 2, zm, w, y0, 0.55, 0, 0xf2f0ea);
+      A('caseGl', CG.box, Mz.glass, cxx, y0 + h / 2, zm + 0.27, w, h, 0.006, 0, undefined, flat); A('caseGl', CG.box, Mz.glass, cxx, y0 + h, zm, w, 0.006, 0.55, 0, undefined, flat);
+      for (const sd of [-1, 1]) A('caseGl', CG.box, Mz.glass, cxx + sd * w / 2, y0 + h / 2, zm, 0.006, h, 0.55, 0, undefined, flat);
+      for (const t of tiers) A('caseTray', CG.box, Mz.steel, cxx, t, zm, w - 0.06, 0.012, 0.48); A('caseLight', CG.box, Mz.lampOn, cxx, y0 + h - 0.01, zm + 0.2, w - 0.1, 0.01, 0.03, 0, undefined, flat); };
+    const R = rand, P = pick;
+    const donut = (px, py, pz, icing) => { A('donut', gd('donut', () => new THREE.TorusGeometry(0.045, 0.02, 8, 16).rotateX(Math.PI / 2)), GM('w'), px, py + 0.02, pz, 1, 1, 1, R(0, 3), 0xc8884a);
+      if (icing) A('icing', gd('donut', () => 0), GM('g'), px, py + 0.03, pz, 1.03, 0.62, 1.03, 0, icing); };
+    const bottle = (px, py, pz, r, h, col, cap = 0x1a1a1a) => { A('bottle', BOTTLE(), GM('g'), px, py, pz, r * 2, h, r * 2, 0, col); A('cap', CG.cyl, GM('w'), px, py + h + 0.012, pz, r * 0.38, 0.024, r * 0.38, 0, cap); };
+    const box = (k, px, py, pz, w, h, d, col, ry = 0) => A(k, CG.box, GM('w'), px, py + h / 2, pz, w, h, d, ry, col);
+    const figure = (px, py, pz, s, c1, c2, ry = 0) => {   // a little action figure: legs, torso, arms, head, cape or helmet colour
+      for (const sd of [-1, 1]) { A('fig', CG.box, GM('g'), px + sd * 0.025 * s, py + 0.075 * s, pz, 0.035 * s, 0.15 * s, 0.04 * s, ry, c2); A('fig', CG.box, GM('g'), px + sd * 0.065 * s, py + 0.2 * s, pz, 0.028 * s, 0.11 * s, 0.03 * s, ry, c1); }
+      A('fig', CG.box, GM('g'), px, py + 0.2 * s, pz, 0.09 * s, 0.11 * s, 0.05 * s, ry, c1); A('figH', CG.sph, GM('g'), px, py + 0.29 * s, pz, 0.032 * s, 0.036 * s, 0.032 * s, ry, P([0xe8b890, 0xb07850, 0x6a4028, c2])); A('fig', CG.box, GM('g'), px, py + 0.003 * s, pz, 0.12 * s, 0.006 * s, 0.07 * s, ry, 0x1a1a1a); };
+    const guitar = (px, py, pz, col, s = 1, ry = 0) => {   // solid-body electric: sunburst-shaded body, maple neck, headstock, pickguard, pickups
+      const body = extr('gtrBody', (() => { const sh = new THREE.Shape(); sh.moveTo(0, -0.24); sh.bezierCurveTo(0.2, -0.24, 0.2, -0.02, 0.12, 0.02); sh.bezierCurveTo(0.16, 0.1, 0.16, 0.2, 0.07, 0.2); sh.bezierCurveTo(0.03, 0.2, 0.03, 0.12, 0, 0.12);
+        sh.bezierCurveTo(-0.03, 0.12, -0.05, 0.24, -0.1, 0.24); sh.bezierCurveTo(-0.17, 0.22, -0.16, 0.08, -0.12, 0.02); sh.bezierCurveTo(-0.2, -0.02, -0.2, -0.24, 0, -0.24); return sh; })(), 0.035);
+      const bm = FZ.gtrM || (FZ.gtrM = stdMat({map:tex('sunburst', 64, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.6, 4, w / 2, h / 2, w * 0.55); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.55, '#e8e0d0'); gr.addColorStop(1, '#3a2a1a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), roughness:0.18, metalness:0.1}));
+      A('gtrBody', body, bm, px, py, pz, s, s, s, ry, col); A('gtrNeck', CG.box, GM('w'), px, py + 0.4 * s, pz + 0.005 * s, 0.05 * s, 0.5 * s, 0.025 * s, ry, 0xd8b078);
+      A('gtrNeck', CG.box, GM('w'), px, py + 0.68 * s, pz + 0.004 * s, 0.07 * s, 0.13 * s, 0.018 * s, ry, 0x2a1a10); A('gtrPg', CG.box, GM('g'), px - 0.03 * s, py - 0.06 * s, pz + 0.024 * s, 0.13 * s, 0.16 * s, 0.004, ry, 0xf4f2ea);
+      for (const yy of [-0.02, -0.12]) A('gtrPu', CG.box, Mz.steel, px, py + yy * s, pz + 0.027 * s, 0.07 * s, 0.022 * s, 0.006, ry); };
+    const deck = (px, py, pz, col, flatK) => { const sh = new THREE.Shape(), w = 0.105, l = 0.4; sh.moveTo(-w, -l + w); sh.absarc(0, -l + w, w, Math.PI, 0, false); sh.lineTo(w, l - w); sh.absarc(0, l - w, w, 0, Math.PI, false); sh.lineTo(-w, -l + w);
+      const g = extr('deck', sh, 0.012); if (!flatK) { A('deck', g, FZ.deckM || (FZ.deckM = stdMat({map:tex('deckArt', 32, 128, (c, w2, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w2, h); c.fillStyle = 'rgba(0,0,0,.55)'; for (let i = 0; i < 5; i++) c.fillRect(0, 20 + i * 18, w2, 6); c.beginPath(); c.arc(16, 64, 9, 0, 7); c.fill(); }), roughness:0.4})), px, py, pz, 1, 1, 1, 0, col); }
+      else { const gf = gd('deckFlat', () => g.clone().rotateX(-Math.PI / 2).rotateY(Math.PI / 2)); A('deckF', gf, FZ.deckM, px, py + 0.06, pz, 1, 1, 1, 0, col); for (const sd of [-1, 1]) { A('truck', CG.box, Mz.steel, px + sd * 0.27, py + 0.04, pz, 0.04, 0.025, 0.16); for (const s2 of [-1, 1]) A('wheel', CYLX(), GM('g'), px + sd * 0.27, py + 0.027, pz + s2 * 0.09, 0.027, 0.027, 0.03, 0, 0xf4e8c0); } } };
+    const boot = (px, py, pz, col, ry = 0, s = 1) => { A('boot', CG.box, GM('g'), px, py + 0.17 * s, pz, 0.075 * s, 0.25 * s, 0.1 * s, ry, col); A('boot', CG.box, GM('g'), px, py + 0.04 * s, pz + 0.07 * s, 0.07 * s, 0.07 * s, 0.24 * s, ry, col);
+      A('bootH', CG.box, GM('w'), px, py + 0.02 * s, pz - 0.03 * s, 0.065 * s, 0.04 * s, 0.05 * s, ry, 0x2a1a10); A('bootT', CG.box, GM('w'), px, py + 0.27 * s, pz, 0.08 * s, 0.03 * s, 0.105 * s, ry, 0x6a3a1a); };
+    const hat = (px, py, pz, col) => { A('hatB', CG.cyl, GM('w'), px, py, pz, 0.17, 0.012, 0.15, 0, col); A('hatC', CG.cyl, GM('w'), px, py + 0.06, pz, 0.085, 0.11, 0.075, 0, col); A('hatBand', CG.cyl, GM('w'), px, py + 0.025, pz, 0.088, 0.025, 0.078, 0, 0x2a1a10); };
+    const bowl = (px, py, pz, s, col, broth) => { A('bowl', gd('bowl', () => lathe([[0, 0], [0.3, 0], [0.42, 0.06], [0.5, 0.45], [0.47, 0.46], [0.38, 0.1], [0, 0.08]], 18)), GM('g'), px, py, pz, s, s, s, 0, col);
+      if (broth) { A('broth', CG.cyl, GM('w'), px, py + 0.38 * s, pz, 0.45 * s, 0.01, 0.45 * s, 0, broth); for (let k = 0; k < 3; k++) A('herb', CG.sph, GM('w'), px + R(-0.2, 0.2) * s, py + 0.4 * s, pz + R(-0.2, 0.2) * s, 0.05 * s, 0.015, 0.05 * s, 0, P([0x3a8a2a, 0xe8e0c8, 0xb8483a])); } };
+    const pizza = (px, py, pz, r) => { const pm = FZ.pizzaM || (FZ.pizzaM = stdMat({map:tex('pizzaTop', 128, 128, (g, w, h) => { g.fillStyle = '#c8883a'; g.beginPath(); g.arc(64, 64, 64, 0, 7); g.fill(); g.fillStyle = '#c8381a'; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.fill();
+        g.fillStyle = '#f2d070'; for (let i = 0; i < 60; i++) { g.beginPath(); g.arc(64 + R(-44, 44), 64 + R(-44, 44), R(4, 9), 0, 7); g.fill(); } g.fillStyle = '#9a2a1a'; for (let i = 0; i < 12; i++) { const a = R(0, 6.3), d = R(8, 40); g.beginPath(); g.arc(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 6, 0, 7); g.fill(); }
+        g.fillStyle = '#3a7a2a'; for (let i = 0; i < 10; i++) g.fillRect(64 + R(-40, 40), 64 + R(-40, 40), 4, 2); }), roughness:0.7}));
+      A('pizza', gd('pizzaT', () => new THREE.CylinderGeometry(1, 1, 1, 24)), pm, px, py + 0.01, pz, r, 0.02, r); A('pizzaPan', CG.cyl, Mz.steel, px, py, pz, r + 0.015, 0.008, r + 0.015); };
+    const washer = (px, py, pz, top) => { box('washer', px, py, pz, 0.6, 0.85, 0.55, 0xf4f4f2); A('washerDoor', gd('cylZ', () => new THREE.CylinderGeometry(1, 1, 1, 20).rotateX(Math.PI / 2)), Mz.glass, px, py + 0.42, pz + 0.28, 0.2, 0.2, 0.02, 0, undefined, flat);
+      A('washerDk', gd('cylZ', () => 0), GM('w'), px, py + 0.42, pz + 0.27, 0.19, 0.19, 0.01, 0, 0x2a3038); A('washerRing', gd('ringZ', () => new THREE.TorusGeometry(1, 0.1, 6, 24)), Mz.steel, px, py + 0.42, pz + 0.285, 0.2, 0.2, 0.2);
+      A('washerPanel', CG.box, GM('w'), px, py + 0.79, pz + 0.276, 0.56, 0.08, 0.005, 0, top || 0x2a2d32); A('washerLed', CG.box, Mz.lampOn, px + 0.18, py + 0.79, pz + 0.279, 0.06, 0.02, 0.004, 0, undefined, flat); };
+    const crate = (px, py, pz, fruit, n = 10) => { box('crate', px, py, pz, 0.36, 0.14, 0.28, 0xa8804a); for (let k = 0; k < n; k++) A('fruit', CG.sph, GM('g'), px + R(-0.14, 0.14), py + 0.15 + R(0, 0.04), pz + R(-0.1, 0.1), 0.04, 0.04, 0.04, 0, fruit); };
+    const cartBox = (px, py, pz, w, h, d, col) => box('pack', px, py, pz, w, h, d, col);
+    const N = name;
+    if (N === 'COMICS' || N === 'BOOKS') {
+      if (N === 'COMICS') { for (let r = 0; r < 4; r++) { A('rack', CG.box, GM('w'), x - 1.4, 0.55 + r * 0.42, zW + 0.06, 2.3, 0.02, 0.1, 0, 0x2a2a2a);
+          for (let k = 0; k < 11; k++) { const m = comicTex((k + r * 3) % 6); A('comic' + ((k + r * 3) % 6), CG.box, m, x - 2.45 + k * 0.205, 0.7 + r * 0.42, zW + 0.07, 0.17, 0.26, 0.006); } }
+        // action figures in blister packs on pegs, right side
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const px = x + 0.1 + k * 0.28, py = 0.65 + r * 0.42, c = P([0xd8201c, 0x1d4fb0, 0x2a8a3a, 0xf2c400, 0x5a2a8a]);
+          A('card', CG.box, GM('g'), px, py, zW + 0.07, 0.2, 0.3, 0.008, 0, c); A('bubble', CG.box, Mz.glass, px, py - 0.02, zW + 0.1, 0.13, 0.22, 0.05, 0, undefined, flat); figure(px, py - 0.12, zW + 0.1, 0.65, P([0xd8201c, 0x1d4fb0, 0x2a2a2a, 0x2a8a3a]), P([0x1d4fb0, 0x2a2a2a, 0xd8201c])); }
+        // a newspaper and magazine stand on the table
+        const ty = table(); A('news', CG.box, newsTex(), x - 1.3, ty + 0.15, zm + 0.08, 0.24, 0.3, 0.01); A('news', CG.box, newsTex(), x - 1.3, ty + 0.12, zm - 0.04, 0.24, 0.3, 0.01);
+        for (let k = 0; k < 4; k++) A('mag', CG.box, GM('g'), x - 0.95 + k * 0.2, ty + 0.008 + (k % 2) * 0.01, zm, 0.18, 0.01, 0.24, R(-0.2, 0.2), P([0xe83060, 0x1d9fb0, 0xf2c400, 0xf4f0e6]));
+        for (let k = 0; k < 3; k++) A('comicS' + (k + 2), CG.box, comicTex(k + 2), x - 0.4, ty + 0.01 + k * 0.006, zm, 0.17, 0.004, 0.26, k * 0.15);
+        // window: three hero statues and a stack of comics on the riser
+        riser(0x1a1d24); for (const [k, c1, c2] of [[0, 0xd8201c, 0x1d4fb0], [1, 0x2a2a2a, 0x3a3a3a], [2, 0x2a8a3a, 0x5a2a8a]]) figure(x - 2.0 + k * 1.1, yw, zw, 1.6, c1, c2, R(-0.4, 0.4));
+        for (let k = 0; k < 2; k++) A('comic' + (k + 3), CG.box, comicTex(k + 3), x - 1.45 + k * 1.1, yw + 0.14, zw + 0.03, 0.17, 0.26, 0.006); }
+      else { shelves([0.3, 0.7, 1.1, 1.5, 1.9], 0.3, 0x6a4a32); for (const y of [0.3, 0.7, 1.1, 1.5, 1.9]) for (let px = X0 + 0.04; px < X1 - 0.05;) { const t = R(0.025, 0.05), h = R(0.2, 0.3); A('spine', CG.box, GM('w'), px + t / 2, y + 0.015 + h / 2, zW + 0.15, t, h, R(0.15, 0.2), 0, P([0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060, 0xe8e0d0, 0x3a3a3a, 0xa8502a])); px += t + 0.003; }
+        const ty = table(); for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) A('bookF', CG.box, GM('w'), x - 1.4 + k * 0.25, ty + 0.02 + j * 0.03, zm, 0.17, 0.028, 0.24, R(-0.1, 0.1), P([0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060]));
+        riser(0x4a3424); for (let k = 0; k < 6; k++) A('bookS', CG.box, GM('w'), x - 2.2 + k * 0.6, yw + 0.13, zw, 0.18, 0.26, 0.04, R(-0.3, 0.3), P([0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060, 0xe8e0d0])); } }
+    else if (N === 'GUITARS') {
+      for (let k = 0; k < 5; k++) { guitar(x - 2.3 + k * 0.62, 1.35, zW + 0.05, [0xffffff, 0xe0302a, 0x2a2a2a, 0xf2c890, 0x2a6ac8][k]); A('hook', CG.box, Mz.steel, x - 2.3 + k * 0.62, 2.15, zW + 0.03, 0.03, 0.03, 0.06); }
+      for (const [px, w, h] of [[x + 0.55, 0.6, 0.5], [x - 0.2, 0.5, 0.42]]) { box('amp', px, 0, zW + 0.2, w, h, 0.28, 0x1a1a1a); A('ampG', CG.box, texM('ampGrille', 64, 48, (g, w2, h2) => { g.fillStyle = '#2a2622'; g.fillRect(0, 0, w2, h2); g.fillStyle = 'rgba(200,190,170,.25)'; for (let i = 0; i < w2; i += 3) g.fillRect(i, 0, 1, h2); for (let j = 0; j < h2; j += 3) g.fillRect(0, j, w2, 1); g.fillStyle = '#d8c8a0'; g.fillRect(4, 4, 18, 5); }, {roughness:0.9}), px, h * 0.42, zW + 0.345, w - 0.06, h * 0.7, 0.005);
+        A('ampTop', CG.box, GM('w'), px, h - 0.03, zW + 0.345, w - 0.04, 0.05, 0.006, 0, 0xd8c8a0); }
+      const ty = table(); for (let k = 0; k < 6; k++) { const px = x - 1.42 + k * 0.2; box('pedal', px, ty, zm, 0.1, 0.05, 0.14, P([0xd8201c, 0x2a8a3a, 0xf2c400, 0x1d4fb0, 0xf4f4f0])); A('knob', CG.cyl, GM('w'), px, ty + 0.06, zm - 0.03, 0.012, 0.02, 0.012, 0, 0x1a1a1a); }
+      riser(0x2a1d18); for (const [k, c] of [[0, 0x2a6ac8], [1, 0xe0302a]]) { const px = x - 1.8 + k * 1.6; guitar(px, yw + 0.32, zw - 0.02, c); for (const sd of [-1, 1]) A('stand', CG.box, GM('w'), px + sd * 0.12, yw + 0.12, zw + 0.02, 0.02, 0.24, 0.02, 0, 0x1a1a1a); }
+      box('amp', x - 0.55, yw, zw, 0.42, 0.34, 0.24, 0x1a1a1a); }
+    else if (['DONUTS', 'KOLACHES', 'COFFEE'].includes(N)) {
+      menuBoard(x - 0.7, 2.05, zW + 0.03, 2.6, 0.7, N === 'COFFEE' ? 'COFFEE' : N, N === 'DONUTS' ? ['Glazed 1.29  Choc 1.49', 'Dozen 12.99  Coffee 1.99'] : N === 'KOLACHES' ? ['Fruit 1.49  Sausage 1.99', 'Half dozen 8.49'] : ['Espresso 2.75  Latte 4.25', 'Cold brew 3.95'], '#2a1a14', '#ffd9a0');
+      A('backBench', CG.box, GM('w'), x - 0.7, 0.45, zW + 0.3, 3.6, 0.9, 0.55, 0, 0xe8e2d8);
+      for (let k = 0; k < 2; k++) { box('pot', x - 2.2 + k * 0.3, 0.9, zW + 0.3, 0.14, 0.2, 0.14, 0x1a1a1a); A('potG', CG.cyl, Mz.glass, x - 2.2 + k * 0.3, 1.04, zW + 0.36, 0.06, 0.12, 0.06, 0, undefined, flat); }
+      for (let k = 0; k < 4; k++) box('boxPink', x + 0.4, 0.9 + k * 0.08, zW + 0.3, 0.32, 0.075, 0.3, N === 'DONUTS' ? 0xf4a6c0 : 0xf2ead8);
+      glassCase(x - 2.3, x + 0.6, 0.55, 0.5, [0.7, 0.88]);
+      const ICE = [0xf4a6c0, 0x5a3420, 0xf4f0e6, undefined, 0xf2c400, 0x7a4ab0];
+      for (const ty of [0.7, 0.88]) for (let k = 0; k < 18; k++) { const px = x - 2.2 + k * 0.155, pz = zm + (k % 2 ? -0.1 : 0.08);
+        if (N === 'DONUTS') donut(px, ty + 0.006, pz, ICE[(k + (ty > 0.8 ? 2 : 0)) % ICE.length]);
+        else { A('pastry', CG.sph, GM('w'), px, ty + 0.02, pz, 0.055, 0.025, 0.055, 0, 0xd8a050); A('jam', CG.sph, GM('g'), px, ty + 0.035, pz, 0.025, 0.012, 0.025, 0, P([0xb8202a, 0x5a2a6a, 0xf2c400, 0xf4f0e6])); } }
+      if (N === 'COFFEE') { box('espresso', x - 1.2, 0.9, zW + 0.3, 0.7, 0.42, 0.45, 0xc9ccd0); for (const sd of [-0.2, 0.2]) A('grp', CG.cyl, GM('w'), x - 1.2 + sd, 1.0, zW + 0.55, 0.04, 0.05, 0.04, 0, 0x1a1a1a); for (let k = 0; k < 5; k++) A('cup', gd('cup', () => lathe([[0, 0], [0.3, 0], [0.38, 1], [0.36, 1], [0.28, 0.08], [0, 0.08]])), GM('g'), x - 0.6 + k * 0.08, 1.32 + 0, zW + 0.3, 0.12, 0.1, 0.12, 0, 0xffffff); }
+      riser(0xf2ead8); if (N === 'DONUTS') { for (let k = 0; k < 3; k++) box('boxPink', x - 0.4, yw + k * 0.09, zw, 0.34, 0.085, 0.28, 0xf4a6c0); A('tray', CG.cyl, Mz.steel, x - 1.6, yw + 0.12, zw, 0.2, 0.01, 0.13); A('stand', CG.cyl, GM('w'), x - 1.6, yw + 0.06, zw, 0.03, 0.12, 0.03, 0, 0xc9ccd0);
+          for (let k = 0; k < 6; k++) donut(x - 1.72 + (k % 3) * 0.11, yw + 0.125, zw + (k < 3 ? -0.05 : 0.06), ICE[k % 6]); }
+      else for (let k = 0; k < 7; k++) { A('pastry', CG.sph, GM('w'), x - 2.1 + k * 0.45, yw + 0.025, zw, 0.06, 0.03, 0.06, 0, 0xd8a050); A('jam', CG.sph, GM('g'), x - 2.1 + k * 0.45, yw + 0.04, zw, 0.028, 0.014, 0.028, 0, P([0xb8202a, 0x5a2a6a, 0xf2c400])); } }
+    else if (['TACOS', 'BBQ', 'PIZZA', 'DINER', 'PHO'].includes(N)) {
+      const MENU = {TACOS:['Al pastor 2.75  Carnitas 2.75', 'Barbacoa 3.25  Burrito 8.99'], BBQ:['Brisket /lb 24  Ribs 19', 'Sausage 6  Sides 4'], PIZZA:['Slice 3.50  Pie 16', 'Pepperoni  Margherita'], DINER:['Burger 9.50  Pancakes 7', 'Pie 4.50  Shake 5.50'], PHO:['Pho tai 12  Pho ga 11', 'Spring rolls 6  Boba 5']}[N];
+      menuBoard(x - 0.7, 2.05, zW + 0.03, 2.6, 0.7, N === 'TACOS' ? 'TAQUERIA' : N === 'PHO' ? 'PHO 88' : N, MENU, N === 'TACOS' ? '#1d4a2a' : N === 'BBQ' ? '#2a1a12' : N === 'PHO' ? '#7a1418' : '#1d1f22', '#fff2c8');
+      const ct = counter(x - 2.45, x + 0.3, N === 'DINER' ? 0xc8201c : N === 'BBQ' ? 0x5a3a24 : 0x6a4a32, N === 'DINER' ? 0xe8e8e8 : 0xd8d2c6);
+      A('backBench', CG.box, GM('w'), x - 0.7, 0.45, zW + 0.3, 3.6, 0.9, 0.55, 0, 0xc9ccd0);   // stainless back line
+      if (N === 'PIZZA') { box('oven', x - 1.6, 0.9, zW + 0.3, 1.1, 0.7, 0.55, 0x8a3a2a); A('ovenMouth', CG.box, Mz.lampOn, x - 1.6, 1.18, zW + 0.58, 0.5, 0.22, 0.01, 0, undefined, flat); A('ovenFire', CG.box, toon(0xff7a20, {emissive:0xff5a10, emissiveIntensity:0.8}), x - 1.6, 1.12, zW + 0.585, 0.4, 0.08, 0.008);
+        for (let k = 0; k < 3; k++) pizza(x - 2.1 + k * 0.6, ct, zm, 0.2); for (let k = 0; k < 5; k++) box('pizzaBox', x + 0.5, 0.9 + k * 0.05, zW + 0.3, 0.42, 0.045, 0.42, 0xf4f0e6);
+        riser(0x8a3a2a); for (let k = 0; k < 2; k++) { pizza(x - 1.9 + k * 1.4, yw + 0.12, zw, 0.16); A('stand', CG.cyl, GM('w'), x - 1.9 + k * 1.4, yw + 0.06, zw, 0.02, 0.12, 0.02, 0, 0xc9ccd0); } box('pizzaBox', x - 0.5, yw, zw, 0.42, 0.045, 0.28, 0xf4f0e6); }
+      if (N === 'TACOS') { const sh = gd('taco', () => new THREE.CylinderGeometry(0.075, 0.075, 0.03, 14, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2));
+        const taco = (px, py, pz, ry = 0) => { A('tacoS', sh, GM('w'), px, py + 0.075, pz, 1, 1, 1, ry, 0xf2c860); A('tacoF', CG.box, GM('w'), px, py + 0.078, pz, 0.12, 0.012, 0.022, ry, 0x5a3018); for (let k = 0; k < 3; k++) A('tacoT', CG.box, GM('w'), px + (k - 1) * 0.035, py + 0.086, pz, 0.025, 0.01, 0.018, ry, P([0x4a9a2a, 0xe8e0c8, 0xc8281c])); };
+        for (let k = 0; k < 6; k++) { box('plate', x - 2.25 + k * 0.4, ct, zm, 0.26, 0.012, 0.2, 0xf4f4f0); for (let j = 0; j < 3; j++) taco(x - 2.33 + k * 0.4 + j * 0.08, ct + 0.01, zm, Math.PI / 2); }
+        for (let k = 0; k < 4; k++) A('salsa', CG.cyl, GM('g'), x - 0.2 + (k % 2) * 0.08, ct + 0.03, zm + (k < 2 ? -0.1 : 0.1), 0.03, 0.05, 0.03, 0, [0xc8281c, 0x4a8a2a][k % 2]);
+        for (let k = 0; k < 3; k++) box('meat', x - 1.6 + k * 0.5, 0.9, zW + 0.3, 0.4, 0.06, 0.25, [0xa8502a, 0x8a3a1a, 0x6a3a24][k]);
+        A('trompo', CG.cyl, GM('w'), x + 0.2, 1.2, zW + 0.32, 0.12, 0.42, 0.12, 0, 0xb8582a); A('pine', CG.sph, GM('w'), x + 0.2, 1.46, zW + 0.32, 0.07, 0.09, 0.07, 0, 0xf2c400);
+        riser(0x2a6a3a); for (let k = 0; k < 4; k++) { box('plate', x - 2.1 + k * 0.85, yw, zw, 0.3, 0.012, 0.22, 0xf4f4f0); for (let j = 0; j < 3; j++) taco(x - 2.19 + k * 0.85 + j * 0.09, yw + 0.01, zw, Math.PI / 2); }
+        for (let k = 0; k < 3; k++) bottle(x - 2.4 + k * 1.2, yw, zw + 0.08, 0.025, 0.14, 0xd8201c, 0xf4f4f0); }
+      if (N === 'BBQ') { box('smoker', x - 1.6, 0.9, zW + 0.3, 1.0, 0.5, 0.45, 0x1a1a1a); A('chimney', CG.cyl, GM('w'), x - 1.15, 1.7, zW + 0.25, 0.05, 0.6, 0.05, 0, 0x1a1a1a);
+        const brisket = (px, py, pz) => { box('brisket', px, py, pz, 0.32, 0.08, 0.16, 0x2a1810); for (let k = 0; k < 4; k++) box('slice', px + 0.2 + k * 0.025, py, pz, 0.018, 0.07, 0.15, k % 2 ? 0xc87a6a : 0xb86a5a); };
+        const ribs = (px, py, pz) => { box('ribs', px, py, pz, 0.36, 0.05, 0.13, 0x5a1e10); for (let k = 0; k < 6; k++) A('bone', CYLX(), GM('w'), px - 0.15 + k * 0.06, py + 0.03, pz + 0.075, 0.008, 0.008, 0.03, 0, 0xf2ead8); };
+        for (let k = 0; k < 3; k++) { box('paper', x - 2.2 + k * 0.85, ct, zm, 0.6, 0.004, 0.4, 0xd8c8a0); if (k % 2) ribs(x - 2.2 + k * 0.85, ct + 0.004, zm); else brisket(x - 2.3 + k * 0.85, ct + 0.004, zm); }
+        for (let k = 0; k < 5; k++) A('sausage', CYLX(), GM('g'), x - 0.05, ct + 0.025, zm - 0.12 + k * 0.06, 0.022, 0.022, 0.24, Math.PI / 2, 0x7a2a18);
+        for (let k = 0; k < 6; k++) bottle(x - 0.4 + k * 0.1, 0.9, zW + 0.3, 0.03, 0.17, k % 2 ? 0x8a1a10 : 0xc8601a, 0xf4f4f0);
+        riser(0x3a2418); box('paper', x - 1.2, yw, zw, 1.6, 0.004, 0.26, 0xd8c8a0); brisket(x - 1.8, yw + 0.004, zw); ribs(x - 0.8, yw + 0.004, zw); for (let k = 0; k < 4; k++) bottle(x + 0.2 + k * 0.12, yw, zw, 0.03, 0.17, 0x8a1a10, 0xf4f4f0); }
+      if (N === 'DINER') { for (let k = 0; k < 4; k++) { A('stool', CG.cyl, Mz.steel, x - 2.2 + k * 0.6, 0.35, zm + 0.42, 0.03, 0.7, 0.03); A('stoolS', CG.cyl, GM('g'), x - 2.2 + k * 0.6, 0.72, zm + 0.42, 0.17, 0.07, 0.17, 0, 0xc8201c); }
+        glassCase(x - 0.6, x + 0.25, 0.98, 0.4, [1.1, 1.24]); for (const ty of [1.1, 1.24]) for (let k = 0; k < 2; k++) { A('pie', CG.cyl, GM('w'), x - 0.45 + k * 0.4, ty + 0.025, zm, 0.13, 0.04, 0.13, 0, 0xd8a050); A('pieF', CG.cyl, GM('g'), x - 0.45 + k * 0.4, ty + 0.047, zm, 0.11, 0.006, 0.11, 0, P([0xb8202a, 0xf2e8c8, 0x5a2a6a])); }
+        for (let k = 0; k < 3; k++) { const px = x - 2.1 + k * 0.6; A('shake', gd('shake', () => lathe([[0, 0], [0.25, 0], [0.12, 0.25], [0.2, 0.6], [0.4, 1], [0, 1]])), GM('g'), px, ct, zm, 0.16, 0.22, 0.16, 0, 0xf4f0f0); A('cream', CG.sph, GM('w'), px, ct + 0.225, zm, 0.035, 0.03, 0.035, 0, 0xffffff); A('cherry', CG.sph, GM('g'), px, ct + 0.26, zm, 0.012, 0.012, 0.012, 0, 0xc8101a); }
+        for (const [k, c] of [[0, 0xc8281c], [1, 0xf2c400]]) bottle(x - 1.35 + k * 0.07, ct, zm - 0.1, 0.022, 0.15, c, c);
+        riser(0xc8201c); for (let k = 0; k < 3; k++) { A('pie', CG.cyl, GM('w'), x - 2.0 + k * 0.9, yw + 0.025, zw, 0.14, 0.045, 0.14, 0, 0xd8a050); A('pieF', CG.cyl, GM('g'), x - 2.0 + k * 0.9, yw + 0.049, zw, 0.12, 0.006, 0.12, 0, [0xb8202a, 0xf2e8c8, 0x5a2a6a][k]); }
+        A('shake', GD.shake, GM('g'), x + 0.6, yw, zw, 0.2, 0.28, 0.2, 0, 0xf4c0d0); }
+      if (N === 'PHO') { for (let k = 0; k < 4; k++) bowl(x - 2.2 + k * 0.6, ct, zm, 0.3, 0xf4f4f0, 0xc8904a); for (let k = 0; k < 4; k++) { A('chop', CG.box, GM('w'), x - 2.0 + k * 0.6, ct + 0.006, zm + 0.12, 0.22, 0.008, 0.008, 0.2, 0x2a1a10); }
+        for (let k = 0; k < 2; k++) { bottle(x - 0.3 + k * 0.08, ct, zm - 0.12, 0.025, 0.15, [0xd8201c, 0x3a1a10][k], 0x2a8a3a); }
+        for (let k = 0; k < 3; k++) { A('lantern', CG.sph, toon(0xd8201c, {emissive:0x801010, emissiveIntensity:0.4}), x - 2.0 + k * 1.0, 2.95, zm, 0.16, 0.2, 0.16); A('lanternC', CG.cyl, GM('w'), x - 2.0 + k * 1.0, 3.3, zm, 0.006, 0.5, 0.006, 0, 0x1a1a1a); }
+        for (let k = 0; k < 3; k++) A('pot', CG.cyl, Mz.steel, x - 1.8 + k * 0.6, 1.08, zW + 0.3, 0.17, 0.36, 0.17);
+        riser(0x7a1418); bowl(x - 1.4, yw, zw, 0.42, 0xf4f4f0, 0xc8904a); bowl(x - 0.3, yw, zw, 0.34, 0x2a3a6a, 0xc8904a); for (let k = 0; k < 3; k++) A('boba', CG.cyl, Mz.glass, x + 0.5 + k * 0.15, yw + 0.08, zw, 0.04, 0.16, 0.04, 0, undefined, flat); } }
+    else if (N === 'PHARMACY' || N === 'GROCERY' || N === 'HARDWARE') {
+      shelves([0.3, 0.75, 1.2, 1.65, 2.1], 0.4);
+      for (const y of [0.3, 0.75, 1.2, 1.65, 2.1]) for (let px = X0 + 0.08; px < X1 - 0.07; px += R(0.11, 0.15)) {
+        if (N === 'PHARMACY') { if (Math.random() < 0.6) cartBox(px, y + 0.015, zW + 0.2, R(0.08, 0.12), R(0.1, 0.18), 0.12, P([0xffffff, 0xffffff, 0x1d6fb0, 0x2aa87a, 0xe8604a, 0xf2c400])); else bottle(px, y + 0.015, zW + 0.2, R(0.025, 0.04), R(0.1, 0.16), P([0xffffff, 0xd88a2a, 0x2a6ab0]), 0xf4f4f0); }
+        else if (N === 'GROCERY') { if (y < 1.3) A('can', CG.cyl, GM('g'), px, y + 0.075, zW + 0.2, 0.04, 0.12, 0.04, 0, P([0xc8281c, 0x1d4fb0, 0xf2c400, 0x2a8a3a])); else cartBox(px, y + 0.015, zW + 0.2, 0.1, R(0.24, 0.3), 0.07, P([0xe8501a, 0xf2c400, 0x2a8a3a, 0xc8281c, 0x1d6fb0])); }
+        else { if (y < 0.9) { A('paint', CG.cyl, GM('w'), px, y + 0.1, zW + 0.2, 0.08, 0.19, 0.08, 0, 0xc9ccd0); A('paintL', CG.cyl, GM('g'), px, y + 0.2, zW + 0.2, 0.08, 0.008, 0.08, 0, P([0xc8281c, 0x1d4fb0, 0xf2f2ee, 0x2a8a3a, 0xf2c400])); px += 0.06; } else cartBox(px, y + 0.015, zW + 0.2, 0.12, R(0.08, 0.16), 0.2, P([0xc8281c, 0xf2c400, 0x2a2a2a, 0x1d6fb0])); } }
+      if (N === 'PHARMACY') { counter(x - 1.2, x + 0.3, 0xf2f2ee, 0xd8e4ea); const rx = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), stdMat({map:textTex('+', {w:64, h:64, bg:'#1d9a4a', color:'#fff'}), emissive:0x1d9a4a, emissiveIntensity:0.6})); rx.position.set(x - 2.3, 2.3, cz - 5.34); SB.add(rx);
+        riser(0xf4f4f0); for (let k = 0; k < 4; k++) for (let j = 0; j < 4 - k; j++) cartBox(x - 2.0 + j * 0.16 + k * 0.08, yw + k * 0.13, zw, 0.14, 0.12, 0.1, P([0xffffff, 0x1d6fb0, 0x2aa87a])); for (let k = 0; k < 5; k++) bottle(x - 0.6 + k * 0.2, yw, zw, 0.04, 0.16, P([0xffffff, 0xd88a2a, 0x2a6ab0]), 0xf4f4f0); }
+      else if (N === 'GROCERY') { box('fridge', x + 0.75, 0, zW + 0.3, 0.9, 2.1, 0.55, 0xe8e8e8); A('fridgeG', CG.box, Mz.glass, x + 0.75, 1.1, zW + 0.58, 0.82, 1.9, 0.006, 0, undefined, flat); A('fridgeL', CG.box, Mz.lampOn, x + 0.75, 1.1, zW + 0.31, 0.8, 1.88, 0.005, 0, undefined, flat);
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) bottle(x + 0.42 + k * 0.13, 0.35 + r * 0.45, zW + 0.4, 0.035, 0.2, P([0x2a8a3a, 0xc8281c, 0xf2c400, 0x1d6fb0, 0xf4f4f0]), 0xf4f4f0);
+        riser(0x6a4a2a); const FR = [0xd8201c, 0xf28a1a, 0xf2d020, 0x6aa82a, 0x8a2a6a, 0xe8c840]; for (let k = 0; k < 6; k++) crate(x - 2.25 + k * 0.6, yw, zw, FR[k], 12);
+        A('produceStand', CG.box, GM('w'), x - 0.7, 0.3, zm, 2.6, 0.6, 0.5, 0, 0x8a6a4a); for (let k = 0; k < 6; k++) crate(x - 1.8 + k * 0.44, 0.6, zm, FR[(k + 3) % 6], 8); }
+      else { for (let k = 0; k < 9; k++) { const px = x - 2.4 + k * 0.27; A('tool', CG.box, GM('w'), px, 1.0, zW + 0.06, 0.03, 0.3, 0.03, 0, 0x8a5a2a); A('toolH', CG.box, Mz.steel, px, 1.17, zW + 0.06, 0.12, 0.04, 0.04); }
+        riser(0x3a3d42); for (const sd of [-1, 1]) A('ladder', CG.box, GM('w'), x - 1.5 + sd * 0.2, yw + 0.8, zw, 0.04, 1.6, 0.06, 0, 0xc9ccd0); for (let k = 0; k < 6; k++) A('ladder', CG.box, GM('w'), x - 1.5, yw + 0.2 + k * 0.26, zw, 0.4, 0.03, 0.05, 0, 0xc9ccd0);
+        for (let k = 0; k < 2; k++) cartBox(x - 0.3 + k * 0.7, yw, zw, 0.5, 0.22, 0.24, 0xc8201c); } }
+    else if (N === 'LAUNDRY') {
+      for (let k = 0; k < 6; k++) { washer(x - 2.25 + k * 0.62, 0, zW + 0.3); washer(x - 2.25 + k * 0.62, 0.9, zW + 0.3, 0x3a3d42); }
+      const ty = table(x - 0.9, 1.6, 0.55, 0.85, 0xe8e8e2); for (let k = 0; k < 8; k++) cartBox(x - 1.55 + (k % 4) * 0.3, ty + Math.floor(k / 4) * 0.05, zm, 0.26, 0.045, 0.3, P([0x2a5aa8, 0xf4f4f0, 0xd8604a, 0x6a8a6a, 0xe8d8b0]));
+      riser(0xd8e0e8); for (let k = 0; k < 2; k++) { A('basket', CG.cyl, GM('w'), x - 1.8 + k * 1.2, yw + 0.13, zw, 0.2, 0.26, 0.15, 0, [0x2a8ac8, 0xf2f2ee][k]); for (let j = 0; j < 3; j++) A('cloth', CG.sph, GM('w'), x - 1.8 + k * 1.2 + (j - 1) * 0.1, yw + 0.26, zw, 0.08, 0.05, 0.08, 0, P([0xd8604a, 0x2a5aa8, 0xf4f4f0])); }
+      for (let k = 0; k < 3; k++) bottle(x + 0.1 + k * 0.22, yw, zw, 0.06, 0.26, [0xf28a1a, 0x2a8ac8, 0x8a2aa8][k], 0xf4f4f0); }
+    else if (N === 'SKATE SHOP') {
+      const DC = [0xd8201c, 0x1d4fb0, 0xf2c400, 0x2a8a3a, 0xf28a1a, 0x8a2aa8, 0x1a1a1a, 0xf4f4f0];
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) { deck(x - 2.45 + k * 0.29, 0.95 + r * 0.9, zW + 0.04, DC[(k + r * 3) % 8]); A('hook', CG.box, Mz.steel, x - 2.45 + k * 0.29, 1.37 + r * 0.9, zW + 0.03, 0.02, 0.02, 0.05); }
+      A('rail', CG.cyl, Mz.steel, x + 0.6, 1.6, zW + 0.3, 0.012, 1.2, 0.012); for (let k = 0; k < 5; k++) { const hz = extr('hoodie', (() => { const s = new THREE.Shape(); s.moveTo(-0.16, -0.3); s.lineTo(0.16, -0.3); s.lineTo(0.16, 0.12); s.lineTo(0.28, 0.02); s.lineTo(0.32, 0.08); s.lineTo(0.18, 0.24); s.lineTo(0.06, 0.28); s.lineTo(-0.06, 0.28); s.lineTo(-0.18, 0.24); s.lineTo(-0.32, 0.08); s.lineTo(-0.28, 0.02); s.lineTo(-0.16, 0.12); s.lineTo(-0.16, -0.3); return s; })(), 0.03);
+        A('hoodie', hz, GM('w'), x + 0.6, 1.28, zW + 0.12 + k * 0.08, 0.9, 0.9, 0.9, Math.PI / 2, P([0x1a1a1a, 0x7a8a9a, 0xd8201c, 0x2a5a3a, 0xf2e8d0])); }
+      const ty = table(); for (let k = 0; k < 4; k++) { cartBox(x - 1.4 + k * 0.33, ty, zm, 0.28, 0.1, 0.18, [0xf28a1a, 0x1a1a1a, 0xf4f4f0, 0xd8201c][k]); A('helmet', CG.hem, GM('g'), x - 1.3 + k * 0.33, ty + 0.1, zm, 0.1, 0.09, 0.12, 0, P([0x1a1a1a, 0xd8201c, 0xf4f4f0])); }
+      riser(0x1a1a1a); for (let k = 0; k < 3; k++) deck(x - 2.0 + k * 1.05, yw, zw, DC[k * 2], true);
+      for (let k = 0; k < 2; k++) { cartBox(x + 0.6 + k * 0.08, yw, zw - 0.06 + k * 0.1, 0.11, 0.1, 0.26, 0xf4f4f0); } }
+    else if (N === 'BOOTS') {
+      shelves([0.3, 0.8, 1.3, 1.8], 0.38, 0x6a4a32); const BC2 = [0x6a3a1a, 0x3a2414, 0x8a5a2a, 0x1a1210, 0xa8703a];
+      for (const y of [0.3, 0.8, 1.3]) for (let k = 0; k < 7; k++) boot(X0 + 0.25 + k * 0.53, y + 0.015, zW + 0.15, BC2[(k + Math.round(y * 3)) % 5], Math.PI / 2 * 0 + 0.3, 1);
+      for (let k = 0; k < 6; k++) hat(X0 + 0.35 + k * 0.62, 2.12, zW + 0.2, P([0xd8c8a0, 0x3a2a1a, 0xf2ead8, 0x6a4a2a]));
+      const ty = table(); for (let k = 0; k < 4; k++) cartBox(x - 1.4 + k * 0.33, ty + (k % 2) * 0.13, zm, 0.3, 0.13, 0.2, 0xc8883a);
+      riser(0x4a2e1a); for (let k = 0; k < 3; k++) { boot(x - 2.1 + k * 0.95, yw, zw, BC2[k], 0.5, 1.2); boot(x - 1.95 + k * 0.95, yw, zw, BC2[k], 0.3, 1.2); } hat(x + 0.85, yw + 0.012, zw, 0xd8c8a0); }
+    else if (N === 'NAILS') {
+      for (let r = 0; r < 7; r++) { A('rack', CG.box, GM('w'), x - 1.4, 1.0 + r * 0.17, zW + 0.04, 2.3, 0.012, 0.07, 0, 0xf4f4f0); for (let k = 0; k < 24; k++) bottle(x - 2.5 + k * 0.095, 1.006 + r * 0.17, zW + 0.04, 0.016, 0.075, new THREE.Color().setHSL(((k * 7 + r * 13) % 24) / 24, 0.75, r % 3 ? 0.5 : 0.35).getHex(), 0x1a1a1a); }
+      for (let k = 0; k < 2; k++) { const px = x - 2.0 + k * 1.4; A('mani', CG.box, GM('g'), px, 0.74, zm, 1.0, 0.04, 0.45, 0, 0xf4f4f0); A('mani', CG.box, GM('g'), px, 0.36, zm, 0.9, 0.72, 0.4, 0, 0xe8d8e8);
+        A('lampArm', CG.cyl, GM('w'), px + 0.4, 0.95, zm - 0.1, 0.01, 0.4, 0.01, 0, 0x1a1a1a); A('lampHead', CG.cone, GM('w'), px + 0.4, 1.17, zm - 0.1, 0.07, 0.08, 0.07, 0, 0xf4f4f0); for (let j = 0; j < 4; j++) bottle(px - 0.3 + j * 0.06, 0.76, zm + 0.1, 0.016, 0.075, P([0xd8205a, 0xf28aa8, 0xb8102a, 0x8a2aa8]), 0x1a1a1a); }
+      riser(0xf4d8e4); for (let k = 0; k < 12; k++) bottle(x - 2.3 + k * 0.12, yw, zw, 0.02, 0.09, new THREE.Color().setHSL(k / 12, 0.7, 0.5).getHex(), 0x1a1a1a);
+      A('vase', CG.cyl, Mz.glass, x + 0.4, yw + 0.12, zw, 0.06, 0.24, 0.06, 0, undefined, flat); for (let k = 0; k < 5; k++) A('flower', CG.sph, GM('g'), x + 0.4 + R(-0.08, 0.08), yw + 0.3 + R(0, 0.08), zw + R(-0.05, 0.05), 0.045, 0.045, 0.045, 0, P([0xf28aa8, 0xffffff, 0xd8205a])); }
+    else { shelves([0.3, 0.8, 1.3, 1.8]); for (const y of [0.3, 0.8, 1.3, 1.8]) for (let px = X0 + 0.1; px < X1 - 0.08; px += R(0.14, 0.2)) { const hh = R(0.12, 0.3); cartBox(px, y + 0.015, zW + 0.22, R(0.1, 0.15), hh, R(0.14, 0.24), P(GOODS0)); } table(); riser(); }
+  }
   function shopFront(x, cz, name, i) {
     const Mz = fzM(), zg = cz - 5.3, zb = cz - 6.78, zd = cz - 5.62, al = Mz.alu, col = [0xa8131f, 0x1d4f9f, 0x1d6f3a, 0x2a2a2a, 0x7a3a1a][i % 5];
     const A = (key, mat, px, py, pz, sx, sy, sz, c, I = inst) => I.add(key, CG.box, mat, px, py, pz, sx, sy, sz, 0, c);
@@ -399,12 +577,7 @@
     pl(x - 2.8, x + 2.8, zb, cz - 4.96, flr, 0.022);
     const wc = SHOPWALL[(i + name.length) % SHOPWALL.length]; bx(5.6, 3.6, 0.04, x, 1.8, zb + 0.02, toon(wc, {emissive:wc, emissiveIntensity:0.06, roughness:0.9}));
     for (const lx of [-1.4, 1.0]) A('sfLight', Mz.lampOn, x + lx, 3.575, cz - 6.05, 1.5, 0.025, 0.28, undefined, flat);
-    const G = GOODS[name] || GOODS0, sx0 = x - 2.6, sx1 = x + 1.2;
-    for (const y of [0.3, 0.8, 1.3, 1.8]) { A('sfShelf', toon(0xf2f2ee, {roughness:0.5}), (sx0 + sx1) / 2, y, zb + 0.24, sx1 - sx0, 0.03, 0.42);
-      for (let px = sx0 + 0.1; px < sx1 - 0.08; px += rand(0.14, 0.2)) { const hh = rand(0.12, y > 1.5 ? 0.24 : 0.32); A('sfItem', toon(0xffffff, {roughness:0.55}), px, y + 0.015 + hh / 2, zb + 0.22 + rand(-0.04, 0.04), rand(0.1, 0.15), hh, rand(0.14, 0.24), pick(G)); } }
-    for (const px of [sx0, (sx0 + sx1) / 2, sx1]) A('sfShelf', toon(0xf2f2ee, {roughness:0.5}), px, 1.05, zb + 0.24, 0.03, 2.1, 0.44);
-    A('sfTable', toon(0x8a6a4a, {roughness:0.6}), x - 0.9, 0.42, cz - 5.95, 1.3, 0.84, 0.5);
-    for (let k = 0; k < 6; k++) { const hh = rand(0.08, 0.22); A('sfItem', toon(0xffffff, {roughness:0.55}), x - 1.45 + k * 0.22, 0.85 + hh / 2, cz - 5.95 + rand(-0.12, 0.12), 0.16, hh, 0.16, pick(G)); }
+    shopGoods(name, x, cz, zb);
     // the display window: bulkhead, glass, aluminium frame and transom; the door's vestibule to the right
     A('sfTile', Mz.tile, x - 0.7, 0.24, zg + 0.08, 4.2, 0.48, 0.22);
     A('fzGlass', Mz.glass, x - 0.7, 1.6, zg, 4.14, 2.24, 0.006, undefined, flat); A('fzGlass', Mz.glass, x, 3.15, zg, 5.54, 0.74, 0.006, undefined, flat);
