@@ -543,6 +543,7 @@ E.jump = () => {
   const p = E.player; if (p.vehicle || p.anim || p.frozen || p.air) return;
   if (p.crouch) { p.crouch = false; syncTouch(); return; }
   p.vy = 5.4 + Math.min(p.speed, 7.6) * 0.06; p.air = true; p.airT = 0; p.jumpT = 0.12;
+  { const st = E.stam; st.v = Math.max(0, st.v - 0.2); if (st.v < 0.001) { st.v = 0; st.out = true; } st.shown = -1; }   // every jump costs a fifth of the stamina bar
   S('char_jump') || sfx(300, 0.08, 'triangle', 0.03, 380);
 };
 E.setHero = (opts, x, z, h) => {
@@ -554,7 +555,7 @@ E.setHero = (opts, x, z, h) => {
   camera.position.set(x - Math.sin(h) * 7, 4, z - Math.cos(h) * 7);
 };
 function localToWorld(v, lx, lz) { return [v.pos.x + Math.cos(v.h) * lx + Math.sin(v.h) * lz, v.pos.z - Math.sin(v.h) * lx + Math.cos(v.h) * lz]; }
-// stamina: the hero can sprint for 10 s on a full bar; it refills in 5 s whenever they are not sprinting. Run it dry and they must wait for it to fill up again
+// stamina: the hero can sprint for 10 s on a full bar, and each jump costs 20 % of it; it refills in 5 s whenever they are not sprinting. Run it dry and they must wait for it to fill up again
 E.stam = {v:1, out:false, shown:-1};
 E.stamStep = (want, moving, dt) => { const s = E.stam, run = want && moving && !s.out;
   if (run) { s.v -= dt / 10; if (s.v <= 0) { s.v = 0; s.out = true; } } else { s.v = Math.min(1, s.v + dt / 5); if (s.out && s.v >= 1) s.out = false; }
