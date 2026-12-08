@@ -247,11 +247,89 @@
       bxm(dark, 0.3, 0.12, 1.15, wx + sg * 0.06, 0.98, wz); }
     g.position.set(x, 0, z); g.rotation.y = rot; bake(g); E.obb(x, z, 2.4, 6.2, rot, 3);
   }
+  // ------------------------------------------------------------------ the Sunbelt Mall's entrance: a glazed atrium (curtain wall, skylight, a mezzanine with a glass balustrade,
+  // an escalator, lit shop fronts inside, hanging banners), a stone portal with a cantilevered glass canopy on tie rods, a revolving door between two sliding doors,
+  // and on top the sign: a navy panel with gold trim, the sun-and-belt logo rising over its edge, halo-lit channel letters
+  const FZA = [];   // things that move (the revolving door)
+  function mallEntrance(cx, cz) {
+    const Mz = fzM(), zf = cz + 11.2, zb = cz + 8.2, alu = Mz.alu, A = (k, mat, x, y, z, sx, sy, sz, I = inst, ry = 0, c) => I.add('me' + k, CG.box, mat, x, y, z, sx, sy, sz, ry, c);
+    const navy = stdMat({color:0x163a66, roughness:0.4, metalness:0.2}), gold = stdMat({color:0xe6bc50, roughness:0.3, metalness:0.4, emissive:0x5a400c}), stone = toon(0xe2dccf, {roughness:0.6});
+    // atrium inside: polished floor, lit shop fronts on two levels, the mezzanine with its glass balustrade, an escalator, pendant banners
+    pl(cx - 9, cx + 9, zb, zf, texMat(tex('atriumFloor', 128, 128, (g, w, h) => { g.fillStyle = '#e8e4dc'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8c0b0'; for (let k = 0; k < 4; k++) g.fillRect(0, k * 32, w, 2); for (let k = 0; k < 4; k++) g.fillRect(k * 32, 0, 2, h); g.fillStyle = 'rgba(160,130,80,.5)'; g.beginPath(); g.arc(64, 64, 22, 0, 7); g.fill(); }), 6, 1.5, {roughness:0.15, metalness:0.1}), 0.025);
+    A('back', toon(0xe8e2d6, {roughness:0.7}), cx, 7.5, zb + 0.02, 18, 15, 0.04);
+    const glow = (x, y, w, h, c) => { A('shopGlow' + c, toon(c, {emissive:c, emissiveIntensity:0.55}), x, y, zb + 0.06, w, h, 0.02, flat); A('shopFr', alu, x, y + h / 2 + 0.05, zb + 0.08, w + 0.1, 0.1, 0.06); };
+    [[-6, 0xf4e0c0], [-1.5, 0xd8e8f4], [3.5, 0xf4d0d8], [7, 0xe0f0d8]].forEach(([x, c], k) => { glow(cx + x, 1.6, 3.2, 3.0, c); glow(cx + x - 0.4, 7.2, 3.0, 2.6, [0xd8e8f4, 0xf4e0c0, 0xe0f0d8, 0xf4d0d8][k]); });
+    A('mezz', toon(0xf2f0ea, {roughness:0.5}), cx, 5.6, (zb + zb + 1.9) / 2, 18, 0.3, 1.9); A('mezzEdge', alu, cx, 5.6, zb + 1.92, 18, 0.32, 0.04);
+    A('bal', Mz.glass, cx, 6.3, zb + 1.88, 18, 1.0, 0.02, flat); A('balRail', Mz.steel, cx, 6.83, zb + 1.88, 18, 0.05, 0.06);
+    for (let x = -8; x <= 8; x += 2) A('downL', Mz.lampOn, cx + x, 5.44, zb + 1.2, 0.25, 0.01, 0.25, flat);
+    { const L = 10.4, ang = Math.atan2(5.6, 9.2), ex = mesh(CG.box, toon(0xb8bcc2, {metalness:0.6, roughness:0.35}), SB, cx - 3.9, 2.8, zb + 0.8); ex.scale.set(L, 0.5, 1.0); ex.rotation.z = ang;   // escalator truss, steps, glass sides, black handrails
+      const st = mesh(CG.box, stdMat({map:tex('escSteps', 32, 64, (g, w, h) => { for (let y = 0; y < h; y += 8) { g.fillStyle = '#3a3c40'; g.fillRect(0, y, w, 6); g.fillStyle = '#f2c400'; g.fillRect(0, y + 6, w, 2); } }), roughness:0.5}), SB, cx - 3.9 - 0.13 * Math.sin(ang), 2.8 + 0.27 * Math.cos(ang), zb + 0.8); st.scale.set(L, 0.03, 0.8); st.rotation.z = ang;
+      for (const sd of [-1, 1]) { const g2 = mesh(CG.box, Mz.glass, SB, cx - 3.9, 3.35, zb + 0.8 + sd * 0.45); g2.scale.set(L, 0.9, 0.02); g2.rotation.z = ang; const hr = mesh(CG.box, toon(0x111214), SB, cx - 3.9 - 0.45 * Math.sin(ang), 3.8 + 0.0, zb + 0.8 + sd * 0.45); hr.scale.set(L, 0.06, 0.08); hr.rotation.z = ang; } }
+    const banner = stdMat({map:tex('mallBanner', 64, 192, (g, w, h) => { g.fillStyle = '#0f2a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2b830'; g.beginPath(); g.arc(32, 52, 18, 0, 7); g.fill(); for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.fillRect(32 + Math.cos(a) * 24 - 2, 52 + Math.sin(a) * 24 - 2, 4, 4); }
+      g.strokeStyle = '#f4ead0'; g.lineWidth = 3; g.beginPath(); g.ellipse(32, 54, 28, 8, -0.3, 0, 7); g.stroke(); g.fillStyle = '#f4ead0'; g.font = 'bold 14px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('SUMMER', 32, 120); g.fillText('SALE', 32, 138); g.font = '9px Arial'; g.fillText('UP TO 50%', 32, 160); }), roughness:0.8, side:THREE.DoubleSide});
+    for (const x of [-6.5, 6.5]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 4.2), banner); b.position.set(cx + x, 11.4, zf - 0.6); SB.add(b); A('banRod', Mz.steel, cx + x, 13.55, zf - 0.6, 1.5, 0.04, 0.04); }
+    for (let k = 0; k < 3; k++) { const p = mesh(CG.cyl, Mz.lampOn, SB, cx - 4 + k * 4, 13.6, zf - 1.5); p.scale.set(0.35, 0.05, 0.35); A('pendC', Mz.steel, cx - 4 + k * 4, 14.3, zf - 1.5, 0.01, 1.4, 0.01); }
+    // curtain wall: front, sides and skylight, with the mullion grid
+    A('cw', Mz.glass, cx, 9.5, zf, 18, 11, 0.02, flat); A('cw', Mz.glass, cx - 9, 7.5, (zb + zf) / 2 + 0.9, 0.02, 15, 1.2, flat); A('cw', Mz.glass, cx + 9, 7.5, (zb + zf) / 2 + 0.9, 0.02, 15, 1.2, flat); A('cw', Mz.glass, cx, 15, (zb + zf) / 2, 18, 0.02, 3.0, flat);
+    for (let x = -9; x <= 9.01; x += 1.5) A('mull', alu, cx + x, x > -4.6 && x < 4.6 ? 9.5 : 7.5, zf + 0.04, Math.abs(x) > 8.9 ? 0.16 : 0.08, x > -4.6 && x < 4.6 ? 11 : 15, 0.16);
+    for (let y = 5.5; y <= 15.01; y += 1.5) A('mull', alu, cx, y, zf + 0.05, 18, 0.07, 0.14);
+    for (const y of [1.5, 3, 4.5]) for (const s of [-1, 1]) A('mull', alu, cx + s * 6.75, y, zf + 0.05, 4.5, 0.07, 0.14);
+    for (const [x0g, x1g, y0g, y1g] of [[-9, -4.55, 0, 4], [4.55, 9, 0, 4], [-4.55, -3.8, 0, 2.4], [3.8, 4.55, 0, 2.4], [-2.2, -1.35, 0, 2.4], [1.35, 2.2, 0, 2.4], [-4.55, 4.55, 2.9, 4.0]]) A('cw', Mz.glass, cx + (x0g + x1g) / 2, (y0g + y1g) / 2, zf, x1g - x0g, y1g - y0g, 0.02, flat);
+    for (let x = -9; x <= 9.01; x += 1.5) A('mull', alu, cx + x, 7.5, (zb + zf) / 2, 0.06, 0.06, 3.0, inst);
+    for (const s of [-1, 1]) for (let y = 1.5; y <= 15; y += 1.5) A('mull', alu, cx + s * 9, y, zf - 0.6, 0.12, 0.07, 1.2);
+    A('mull', alu, cx, 15.08, (zb + zf) / 2, 18.3, 0.16, 3.2);
+    // stone portal, cantilevered glass canopy on tie rods, lights underneath
+    for (const s of [-1, 1]) { A('portal', stone, cx + s * 5.0, 2.6, zf + 0.5, 0.9, 5.2, 1.0); A('portalB', toon(0x6a645a), cx + s * 5.0, 0.2, zf + 0.5, 0.96, 0.4, 1.06); }
+    A('portal', stone, cx, 4.85, zf + 0.5, 10.9, 0.7, 1.0); A('portalG', gold, cx, 4.55, zf + 1.01, 10.9, 0.05, 0.02);
+    A('canopy', Mz.glass, cx, 5.28, zf + 2.0, 12, 0.06, 3.0, flat); A('canopyE', navy, cx, 5.24, zf + 3.5, 12.2, 0.32, 0.12); for (const s of [-1, 1]) A('canopyE', navy, cx + s * 6.05, 5.24, zf + 2.0, 0.12, 0.32, 3.0);
+    for (let k = 0; k < 5; k++) A('canopyB', navy, cx - 4.8 + k * 2.4, 5.2, zf + 2.0, 0.1, 0.2, 3.0);
+    for (const s of [-1, 1]) for (const xo of [1.5, 4.5]) { const p0 = new THREE.Vector3(cx + s * xo, 5.35, zf + 3.4), p1 = new THREE.Vector3(cx + s * xo, 9.0, zf + 0.05), r = mesh(CG.cyl, Mz.steel, SB, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2); r.scale.set(0.03, p0.distanceTo(p1), 0.03); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize()); }
+    for (let k = 0; k < 6; k++) A('canopyL', Mz.lampOn, cx - 5 + k * 2, 5.07, zf + 2.2, 0.3, 0.01, 0.3, flat);
+    // revolving door (turns slowly) between two pairs of sliding doors with their sensors; transoms above
+    { const g = new THREE.Group(), R = 1.25, H = 2.4; g.position.set(cx, 0, zf);
+      const ring = (y, h) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.06, h, 32), alu); m.position.y = y; g.add(m); }; ring(H + 0.15, 0.3); ring(0.02, 0.04);
+      for (const s of [0, Math.PI]) { const cw = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 24, 1, true, s + Math.PI * 0.2, Math.PI * 0.6), Mz.glass); cw.position.y = H / 2; g.add(cw); }
+      const wings = new THREE.Group(); wings.position.y = H / 2; g.add(wings); mesh(CG.cyl, Mz.steel, wings, 0, 0, 0).scale.set(0.05, H, 0.05);
+      for (let k = 0; k < 4; k++) { const wg = new THREE.Group(); wg.rotation.y = k * Math.PI / 2 + Math.PI / 4; wings.add(wg); const gl = new THREE.Mesh(CG.box, Mz.glass); gl.scale.set(R - 0.08, H - 0.1, 0.012); gl.position.x = R / 2; wg.add(gl);
+        for (const [px, py, sx, sy] of [[R - 0.06, 0, 0.05, H - 0.04], [R / 2, H / 2 - 0.04, R, 0.05], [R / 2, -H / 2 + 0.06, R, 0.1], [R / 2, 0, R - 0.1, 0.03]]) { const fr = mesh(CG.box, alu, wg, px, py, 0); fr.scale.set(sx, sy, 0.04); } }
+      scene.add(g); FZA.push({o:wings, spin:0.45}); E.circle(cx, zf, 1.3); }
+    for (const s of [-1, 1]) { const dx = cx + s * 3.0;   // sliding doors: two leaves each, frames, sensor, a sticker
+      for (const sd of [-1, 1]) { A('slideG', Mz.glass, dx + sd * 0.42, 1.2, zf + 0.04, 0.8, 2.3, 0.012, flat); for (const [px, py, w, h] of [[dx + sd * 0.42 - 0.38, 1.2, 0.05, 2.3], [dx + sd * 0.42 + 0.38, 1.2, 0.05, 2.3], [dx + sd * 0.42, 0.08, 0.8, 0.12], [dx + sd * 0.42, 2.33, 0.8, 0.05]]) A('slideF', alu, px, py, zf + 0.05, w, h, 0.05); }
+      A('slideHead', alu, dx, 2.5, zf + 0.06, 1.9, 0.2, 0.18); A('sensor', toon(0x1a1a1a), dx, 2.66, zf + 0.12, 0.3, 0.08, 0.08); A('sensorL', Mz.lampOn, dx + 0.1, 2.66, zf + 0.165, 0.03, 0.03, 0.005, flat);
+      const st = new THREE.Mesh(FZ.autoG || (FZ.autoG = new THREE.PlaneGeometry(0.5, 0.12)), FZ.autoM || (FZ.autoM = stdMat({map:textTex('AUTOMATIC DOOR', {w:200, h:48, bg:'#ffffff', color:'#1a1a1a'}), transparent:true, opacity:0.9}))); st.position.set(dx, 1.45, zf + 0.055); SB.add(st);
+      for (const xo of [-1.6, 1.6]) A('mull', alu, cx + s * 3.0 + xo * (s > 0 ? 1 : 1), 2.4, zf + 0.05, 0.1, 4.8, 0.16); }
+    A('mull', alu, cx, 4.2, zf + 0.05, 9.2, 0.12, 0.16);
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 1.4).rotateX(-Math.PI / 2), stdMat({map:textTex('SUNBELT MALL', {w:512, h:84, bg:'#22262c', color:'#8a8f96'}), roughness:0.95})); mat.position.set(cx, 0.035, zf + 0.75); SB.add(mat);
+    for (const s of [-1, 1]) { bx(1.6, 0.7, 1.6, cx + s * 7.4, 0.35, zf + 1.2, stone, {cast:true, collide:true}); bx(1.4, 0.05, 1.4, cx + s * 7.4, 0.71, zf + 1.2, toon(0x3a2a1a)); palm(cx + s * 7.4, zf + 1.2, 4.2); }
+    // ---- the sign: navy panel with gold trim and uplights, the sun-and-belt logo rising over its edge, halo-lit channel letters
+    const sy0 = 15.25, SW = 22, SHH = 3.8, sz = zf - 0.15, syc = sy0 + SHH / 2;
+    A('signP', navy, cx, syc, sz, SW, SHH, 0.5); for (const [y, h] of [[sy0 + 0.04, 0.08], [sy0 + SHH - 0.04, 0.08]]) A('signT', gold, cx, y, sz + 0.26, SW + 0.1, h, 0.04); for (const s of [-1, 1]) A('signT', gold, cx + s * (SW / 2 + 0.03), syc, sz + 0.26, 0.08, SHH, 0.04);
+    for (let k = 0; k < 7; k++) { const x = cx - 9 + k * 3; A('upl', toon(0x1a1a1a), x, sy0 - 0.12, sz + 0.55, 0.16, 0.12, 0.2); A('uplL', Mz.lampOn, x, sy0 - 0.05, sz + 0.55, 0.1, 0.01, 0.12, flat); }
+    const word = (txt, font, w, h, x, y, faceC, sideC, layers, step, PW) => {   // letters cut out of a texture, stacked in layers: the front glows, the returns behind it are dark bronze; a soft halo on the panel
+      const mk = (blur) => tex('word' + txt + blur, w, h, (g) => { g.clearRect(0, 0, w, h); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; if (blur) { g.filter = 'blur(10px)'; g.fillStyle = '#ffd890'; } else g.fillStyle = '#fff'; g.fillText(txt, w / 2, h / 2 + 4); });
+      const pw = w / h * (h / 100) * 0.01 * 100, geo = new THREE.PlaneGeometry(PW, PW * h / w);
+      const face = new THREE.MeshStandardMaterial({map:mk(0), color:lin(faceC), emissive:lin(faceC), emissiveIntensity:0.55, alphaTest:0.5, transparent:false, roughness:0.35, metalness:0.3}), side = new THREE.MeshStandardMaterial({map:mk(0), color:lin(sideC), alphaTest:0.5, roughness:0.5, metalness:0.6});
+      const halo = new THREE.MeshBasicMaterial({map:mk(1), transparent:true, opacity:0.75, depthWrite:false, blending:THREE.AdditiveBlending});
+      const hm = new THREE.Mesh(geo, halo); hm.scale.setScalar(1.08); hm.position.set(x, y, sz + 0.255); scene.add(hm);
+      for (let k = 0; k < layers; k++) { const m = new THREE.Mesh(geo, k === layers - 1 ? face : side); m.position.set(x, y, sz + 0.27 + k * step); SB.add(m); } };
+    word('SUNBELT', 'bold 172px Oswald, Impact, "Arial Black", sans-serif', 1024, 200, cx + 2.6, syc + 0.42, 0xffe2a0, 0x5a4020, 14, 0.014, 15.5);
+    word('MALL  ·  HOUSTON', 'bold 70px Georgia, serif', 1024, 100, cx + 2.6, syc - 1.28, 0xf4ead0, 0x5a4020, 8, 0.01, 9.5);
+    for (const s of [-1, 1]) A('rule', gold, cx + 2.6 + s * 5.4, syc - 1.28, sz + 0.3, 2.6, 0.05, 0.04);
+    { const lx = cx - 7.6, ly = sy0 + SHH - 0.35, lz = sz + 0.45;   // logo: a gilt sun with rays, rising over the panel, girdled by a navy-and-gold belt with its buckle
+      const sunM = stdMat({map:tex('sunFace', 128, 128, (g, w, h) => { const gr = g.createRadialGradient(54, 50, 6, 64, 64, 64); gr.addColorStop(0, '#fff2c0'); gr.addColorStop(0.5, '#f6c040'); gr.addColorStop(1, '#d88a10'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), emissive:0xf0a020, emissiveIntensity:0.45, roughness:0.3, metalness:0.4});
+      const disc = mesh(gd('cylZ', () => new THREE.CylinderGeometry(1, 1, 1, 20).rotateX(Math.PI / 2)), sunM, SB, lx, ly, lz); disc.scale.set(1.25, 1.25, 0.22);
+      const ray = gd('ray', () => { const s = new THREE.Shape(); s.moveTo(-0.16, 0); s.lineTo(0.16, 0); s.lineTo(0, 0.75); s.lineTo(-0.16, 0); const g = new THREE.ExtrudeGeometry(s, {depth:0.1, bevelEnabled:false}); g.translate(0, 1.38, -0.05); return g; });
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = mesh(ray, gold, SB, lx, ly, lz - 0.05); r.rotation.z = a; r.scale.setScalar(k % 2 ? 0.75 : 1); }
+      const belt = mesh(new THREE.TorusGeometry(1.75, 0.14, 10, 48), navy, SB, lx, ly - 0.15, lz + 0.05); belt.scale.set(1, 0.32, 1); belt.rotation.z = -0.22;
+      const rim = mesh(new THREE.TorusGeometry(1.75, 0.05, 6, 48), gold, SB, lx, ly - 0.15, lz + 0.05); rim.scale.set(1.02, 0.33, 1.02); rim.rotation.z = -0.22;
+      A('buckle', gold, lx + 0.25, ly - 0.72, lz + 0.42, 0.5, 0.38, 0.08, inst, -0.22); A('buckleH', navy, lx + 0.25, ly - 0.72, lz + 0.47, 0.3, 0.2, 0.04, inst, -0.22); }
+    E.box(cx - 9, cx + 9, zb, zf + 0.1, 15);
+  }
   function shoppingCenter(cx, cz) {
     const wallM = texMat(tex('mallwall', 256, 256, (g, w, h) => { g.fillStyle = '#d8ccb8'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.08, 1); for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, 0, 2, h); } for (let y = 0; y < h; y += 64) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y, w, 2); } }), 12, 2, {roughness:0.7});
     bx(76, 12, 24.2, cx, 6, cz - 3.9, wallM, {cast:true}); E.box(cx - 38, cx + 38, cz - 16, cz + 10, 12);   // the mall's body; its front is a 1.8 m skin with the shop windows cut through it
     { const SH = Shell(stdMat({map:TX.mallwall, roughness:0.7}), 6.3), F = Face(cx, cz + 10, 0, 3.1), ops = [];
-      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const a = s * (16 + i * 8); ops.push({a0:a - 2.8, a1:a + 2.8, y0:0, y1:3.6}); }
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const a = s * (16 + i * 8); ops.push({a0:a - 2.8, a1:a + 2.8, y0:0, y1:3.6}); } ops.push({a0:-9, a1:9, y0:0, y1:12});
       skin(SH, F, -38, 38, 12, 1.8, ops, true); SH.build(SB, true); }
     bx(78, 1, 28, cx, 12.4, cz - 3, toon(0x7a6a5a));
     const roll = stdMat({map:tex('rollup', 64, 64, (g, w, h) => { g.fillStyle = '#b8bcc0'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y, w, 1); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, y + 1, w, 1); } }), roughness:0.5, metalness:0.4});
@@ -259,9 +337,7 @@
     for (const s of [-1, 1]) for (const z of [-8, 2]) { bx(1.4, 1.4, 2.4, cx + s * 39.1, 0.7, cz + z, toon(s < 0 ? 0x2a5a3a : 0x2a4a7a, {roughness:0.6}), {collide:true}); bx(1.5, 0.12, 2.5, cx + s * 39.1, 1.46, cz + z, toon(0x222222)); }
     for (const x of [-7, 7]) bx(1.0, 2.1, 0.1, cx + x, 1.05, cz - 16.04, toon(0x6a6a6a));
     for (let i = 0; i < 8; i++) bx(3, 1.4, 2.4, cx - 30 + i * 8.5, 13.6, cz - 6 + (i % 2) * 8, toon(0xc0c4c8, {metalness:0.4, roughness:0.5}));
-    bx(18, 15, 2, cx, 7.5, cz + 10.2, stdMat({map:glassTex(), roughness:0.05, metalness:0.6}), {cast:true, collide:true});
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.4), stdMat({map:textTex('SUNBELT MALL', {w:768, h:100, bg:'#0f2a4a', color:'#ffd27a'}), emissive:0xffd27a, emissiveIntensity:0.2, emissiveMap:textTex('SUNBELT MALL', {w:768, h:100, bg:'#000', color:'#fff'})}));
-    sign.position.set(cx, 13.8, cz + 11.3); SB.add(sign);
+    mallEntrance(cx, cz);
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), stdMat({map:textTex(nm, {w:256, h:52, bg:'#1a1a1a', color:'#fff'})})); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
     pl(cx - 40, cx + 40, cz + 10, cz + 16, surf('asphalt', 12, 2), 0.03);
     for (let i = 0; i < 12; i++) {
@@ -845,22 +921,138 @@
   }
 
   // ------------------------------------------------------------------ a white clapboard church with its steeple and car park (the fourth charging site)
+  // lap siding over a dark core with real pointed-arch openings (reveals, white casings, leaded stained glass set back in them), corner boards, frieze and rake trim,
+  // a stone plinth, a shingled roof with overhangs and a ridge cap; the tower: arched double doors up three granite steps, a lancet window, clock faces,
+  // a belfry with louvred openings, a cornice with dentils and corner pinnacles, an octagonal shingled spire with a gilt ball and cross; a chancel at the back
   function church(cx, cz) { P._church = [cx, cz];
     pl(cx - 17, cx + 17, cz - 17, cz + 17, M.lawnBig, 0.02);
-    const sid = texMat(tex('churchSiding', 128, 128, (g, w, h) => { g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) { const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, 'rgba(0,0,0,.16)'); gr.addColorStop(0.2, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.03)'); g.fillStyle = gr; g.fillRect(0, y, w, 16); } noiseOverlay(g, w, h, 0.04, 1); }), 3, 2, {roughness:0.7});
-    const roofM = toon(0x3a3c42, {roughness:0.8}), trimM = toon(0xf8f8f4), x0 = cx - 5, z0 = cz - 3;
-    bx(10, 6, 16, x0, 3, z0, sid, {cast:true, collide:true}); bx(10.4, 0.3, 16.4, x0, 0.15, z0, toon(0xb8b2a6));
-    for (const s of [-1, 1]) { const r = bx(6.2, 0.22, 16.8, x0 + s * 2.7, 7.55, z0, roofM, {cast:true}); r.rotation.z = -s * 0.62; }
-    const gab = new THREE.Shape(); gab.moveTo(-5, 0); gab.lineTo(5, 0); gab.lineTo(0, 3.5); const gg = new THREE.ShapeGeometry(gab); for (const s of [-1, 1]) { const m = new THREE.Mesh(gg, sid); m.position.set(x0, 6, z0 + s * 8.01); m.rotation.y = s > 0 ? 0 : Math.PI; SB.add(m); }
-    const stained = stdMat({map:tex('stainedGlass', 64, 128, (g, w, h) => { const cols = ['#c8203a', '#1d5fb0', '#f2c400', '#2f8a4a', '#7a3fa0']; for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) { g.fillStyle = cols[(x + y * 3) / 16 % 5 | 0]; g.fillRect(x, y, 16, 16); } g.strokeStyle = '#2a2a2a'; g.lineWidth = 3; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 22); g.arc(w / 2, 22, w / 2, Math.PI, 0); g.lineTo(w, h); g.fill(); }), transparent:true, emissive:0x553322, emissiveIntensity:0.25, roughness:0.2, side:THREE.DoubleSide});
-    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.4), stained); w.position.set(x0 + s * 5.02, 3.2, z0 - 5.5 + k * 3.6); w.rotation.y = s * Math.PI / 2; SB.add(w); bx(0.12, 0.12, 1.4, x0 + s * 5.05, 1.95, z0 - 5.5 + k * 3.6, trimM); }
-    // the steeple: base with the doors, belfry with louvred openings, a spire and a cross
-    const tz = z0 + 9.6; bx(4, 8.5, 3.6, x0, 4.25, tz, sid, {cast:true, collide:true}); bx(4.3, 0.3, 3.9, x0, 8.6, tz, trimM);
-    bx(3.2, 3, 3, x0, 10.25, tz, sid, {cast:true}); for (const [dx, dz, ry] of [[0, 1.52, 0], [0, -1.52, 0], [1.62, 0, Math.PI / 2], [-1.62, 0, Math.PI / 2]]) { const o = bx(1.3, 2, 0.05, x0 + dx, 10.3, tz + dz, toon(0x22252a)); o.rotation.y = ry; }
-    bx(3.5, 0.3, 3.3, x0, 11.85, tz, trimM); const sp = mesh(CG.cone, roofM, SB, x0, 14.3, tz); sp.scale.set(2.2, 4.6, 2.2); sp.rotation.y = Math.PI / 4; sp.castShadow = true;
-    bx(0.12, 1.3, 0.12, x0, 17.2, tz, toon(0xd8b040, {metalness:0.7})); bx(0.7, 0.12, 0.12, x0, 17.4, tz, toon(0xd8b040, {metalness:0.7}));
-    bx(1.9, 2.8, 0.1, x0, 1.4, tz + 1.82, toon(0x8a1a1a, {roughness:0.5})); bx(2.3, 0.25, 0.2, x0, 2.95, tz + 1.86, trimM); bx(3.2, 0.3, 1.4, x0, 0.15, tz + 2.5, M.conc, {collide:false});
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.3), stdMat({map:textTex(['COMMUNITY CHURCH', 'ALL ARE WELCOME'], {w:384, h:140, bg:'#f4f2ec', color:'#1d3f7a', size:30}), side:THREE.DoubleSide})); sign.position.set(x0 + 7, 1.4, cz + 15); SB.add(sign); bx(0.12, 1.4, 0.12, x0 + 5.3, 0.7, cz + 15, toon(0x5a4030)); bx(0.12, 1.4, 0.12, x0 + 8.7, 0.7, cz + 15, toon(0x5a4030));
+    const T = 0.15, TU = 1.2, x0 = cx - 5, z0 = cz - 3, tz = z0 + 9.6;
+    const sidT = tex('churchLap', 128, 128, (g, w, h) => { g.fillStyle = '#f6f4ee'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 16) { const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, 'rgba(60,55,45,.34)'); gr.addColorStop(0.12, 'rgba(60,55,45,.08)'); gr.addColorStop(0.3, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.05)'); g.fillStyle = gr; g.fillRect(0, y, w, 16);
+        for (let k = 0; k < 3; k++) { g.fillStyle = 'rgba(120,110,90,.05)'; g.fillRect(Math.random() * w, y + 3 + Math.random() * 11, 20 + Math.random() * 60, 1); } g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect((y * 37) % w, y + 1, 1, 15); }
+      noiseOverlay(g, w, h, 0.03, 1); });
+    const sid = stdMat({map:sidT, roughness:0.72}), trim = toon(0xfbfaf6, {roughness:0.55}), core = toon(0x1c1d22, {roughness:0.95});
+    const roofT = (() => { const t = shingleHQ().clone(); t.needsUpdate = true; t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; return t; })();
+    const roofMat = (L, S) => { const t = roofT.clone(); t.needsUpdate = true; t.repeat.set(S / 2.2, L / 2.2); return stdMat({map:t, color:0x6a6c72, roughness:0.9}); };
+    const stoneM = texMat(tex('ashlar', 256, 128, (g, w, h) => { g.fillStyle = '#9a9488'; g.fillRect(0, 0, w, h); for (let r = 0; r < 4; r++) for (let c = -1; c < 6; c++) { const x = c * 52 + (r % 2) * 26, y = r * 32;
+      g.fillStyle = `hsl(${rand(30, 45)},${rand(6, 14)}%,${rand(58, 70)}%)`; g.fillRect(x + 2, y + 2, 48, 28); g.fillStyle = 'rgba(0,0,0,.08)'; for (let k = 0; k < 12; k++) g.fillRect(x + 2 + rand(0, 46), y + 2 + rand(0, 26), 2, 2); } }), 6, 1, {roughness:0.95});
+    const stepM = toon(0xb8b4ac, {roughness:0.85});   // (its own material: one shared with tinted instances would break the shader in three r128)
+    const glassT = (k, w, h, spring) => tex(k, w, h, (g) => {   // leaded stained glass: diamond quarries in pale tints, a deep border, a gold-and-blue medallion with a cross; cut to a pointed arch
+      g.fillStyle = '#e8d8a8'; g.fillRect(0, 0, w, h); const q = 12;
+      for (let y = -q; y < h + q; y += q / 2) for (let x = ((y / (q / 2)) % 2 ? q / 2 : 0) - q; x < w + q; x += q) { g.fillStyle = ['#efe2b8', '#cfe0e8', '#f0d0c8', '#dfe8c8'][((x + y * 3) / q | 0) & 3]; g.beginPath(); g.moveTo(x, y - q / 2); g.lineTo(x + q / 2, y); g.lineTo(x, y + q / 2); g.lineTo(x - q / 2, y); g.fill();
+        g.strokeStyle = '#3a3530'; g.lineWidth = 1; g.stroke(); }
+      g.strokeStyle = '#1d3a8a'; g.lineWidth = 7; g.strokeRect(4, 4, w - 8, h - 8); g.strokeStyle = '#a8202a'; g.lineWidth = 2; g.strokeRect(8, 8, w - 16, h - 16);
+      const my = h * 0.56, r = w * 0.3; g.fillStyle = '#1d3a8a'; g.beginPath(); g.arc(w / 2, my, r, 0, 7); g.fill(); g.strokeStyle = '#e8b830'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#f2c43a'; g.fillRect(w / 2 - 2.5, my - r * 0.7, 5, r * 1.4); g.fillRect(w / 2 - r * 0.45, my - r * 0.3, r * 0.9, 5);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.fillStyle = k % 2 ? '#a8202a' : '#2a8a4a'; g.beginPath(); g.arc(w / 2 + Math.cos(a) * r * 1.25, my + Math.sin(a) * r * 1.25, 3, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'destination-in'; const s = spring, R = w; g.beginPath(); g.moveTo(0, h); g.lineTo(0, s); g.arc(w, s, R, Math.PI, Math.PI * 4 / 3); g.arc(0, s, R, -Math.PI / 3, 0); g.lineTo(w, h); g.fill(); });
+    const glassM = (k, w, h, spring) => stdMat({map:glassT(k, w, h, spring), transparent:true, alphaTest:0.5, emissive:0xffe8c0, emissiveIntensity:0.35, emissiveMap:glassT(k, w, h, spring), roughness:0.15, metalness:0.1, side:THREE.DoubleSide});
+    const lancetM = glassM('lancet', 64, 160, 55.4), smallM = glassM('lancetS', 48, 120, 41.6), transomM = glassM('transom', 64, 56, 55.4);
+    const SH = Shell(sid, TU);
+    // pointed (equilateral) arch helpers in a face's local plane (a along the wall, y up): spandrels to fill the top of a rectangular opening, and the white casing ring
+    const toFace = (geo, F, d0 = 0) => { const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(...F.t), new THREE.Vector3(0, 1, 0), new THREE.Vector3(...F.n)).setPosition(F.ox, F.y0 || 0, F.oz); geo.translate(0, 0, d0); geo.applyMatrix4(m); return geo; };
+    const extrude = (shapes, depth) => { const g = new THREE.ExtrudeGeometry(shapes, {depth, bevelEnabled:false, curveSegments:14}); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TU, uv.getY(i) / TU); return g; };
+    const spandrels = (a0, a1, ys) => { const w = a1 - a0, ac = (a0 + a1) / 2, yt = ys + w * Math.sqrt(3) / 2, L = new THREE.Shape(), Rr = new THREE.Shape();
+      L.moveTo(a0, ys); L.lineTo(a0, yt); L.lineTo(ac, yt); L.absarc(a1, ys, w, Math.PI * 2 / 3, Math.PI, false);
+      Rr.moveTo(a1, ys); Rr.lineTo(a1, yt); Rr.lineTo(ac, yt); Rr.absarc(a0, ys, w, Math.PI / 3, 0, true); return [L, Rr]; };
+    const casing = (a0, a1, ys, t) => { const w = a1 - a0, ac = (a0 + a1) / 2, R2 = w + t, yo = ys + Math.sqrt(R2 * R2 - (w / 2 + 0) ** 2 + 0) , th = Math.acos((w / 2) / R2), out = [];
+      for (const sd of [-1, 1]) { const S = new THREE.Shape(), cxA = sd < 0 ? a1 : a0;
+        if (sd < 0) { S.moveTo(a0 - t, ys); S.absarc(a1, ys, R2, Math.PI, Math.PI - th, true); S.lineTo(ac, ys + w * Math.sqrt(3) / 2); S.absarc(a1, ys, w, Math.PI * 2 / 3, Math.PI, false); }
+        else { S.moveTo(a1 + t, ys); S.absarc(a0, ys, R2, 0, th, false); S.lineTo(ac, ys + w * Math.sqrt(3) / 2); S.absarc(a0, ys, w, Math.PI / 3, 0, true); }
+        out.push(S); } return out; };
+    // one pointed opening: the rectangle goes into the skin's cut-outs; here its arch head, casing, sill and the glass set back in it
+    const lancet = (F, ac, w, y0, y1, glass, opt = {}) => { const a0 = ac - w / 2, a1 = ac + w / 2, ys = y1 - w * Math.sqrt(3) / 2;
+      SB.add(new THREE.Mesh(toFace(extrude(spandrels(a0, a1, ys), T), F, -T), sid));
+      SB.add(new THREE.Mesh(toFace(extrude(casing(a0, a1, ys, 0.1), 0.045), F, 0), trim));
+      for (const a of [a0 - 0.05, a1 + 0.05]) { const p = F.w(a, (y0 + ys) / 2, 0.022); inst.add('chCase', CG.box, trim, p[0], p[1], p[2], 0.1, ys - y0, 0.045, F.ry); }
+      if (!opt.door) { const p = F.w(ac, y0 - 0.04, 0.02); inst.add('chSill', CG.box, trim, p[0], p[1], p[2], w + 0.34, 0.08, T + 0.12, F.ry); }
+      if (glass) { const gm = new THREE.Mesh(new THREE.PlaneGeometry(w, opt.door ? y1 - ys : y1 - y0), glass), p = F.w(ac, opt.door ? (ys + y1) / 2 : (y0 + y1) / 2, -T + 0.05); gm.position.set(...p); gm.rotation.y = F.ry; SB.add(gm); }
+      return {a0, a1, y0, y1}; };
+    const Fy = (F, y0) => Object.assign(F, {y0, w:((w0) => (a, y, d) => { const p = w0(a, y, d); p[1] += y0; return p; })(F.w)});
+    // ---- the nave: core, plinth, walls with four lancets a side and two on the front, corner boards, frieze
+    mesh(CG.box, core, SB, x0, 3, z0).scale.set(10 - 2 * T, 6, 16 - 2 * T);
+    const NF = {sx:Face(x0 + 5, z0, Math.PI / 2, 0.3), nx:Face(x0 - 5, z0, -Math.PI / 2, 0.7), fz:Face(x0, z0 + 8, 0, 0.1), bz:Face(x0, z0 - 8, Math.PI, 0.5)};
+    for (const k of ['sx', 'nx']) { const F = NF[k], ops = []; for (let i = 0; i < 4; i++) { const ac = (k === 'sx' ? 1 : -1) * (-5.5 + i * 3.6) * (k === 'sx' ? -1 : 1); ops.push(lancet(F, ac, 1.2, 1.7, 4.7, lancetM)); }
+      skin(SH, F, -(8 - T), 8 - T, 6, T, ops, false); }
+    { const ops = [-3.5, 3.5].map(ac => lancet(NF.fz, ac, 1.0, 1.9, 4.6, smallM)); skin(SH, NF.fz, -5, 5, 6, T, ops, true); }
+    skin(SH, NF.bz, -5, 5, 6, T, [], true);
+    for (const [px, pz] of [[x0 - 5, z0 - 8], [x0 + 5, z0 - 8], [x0 - 5, z0 + 8], [x0 + 5, z0 + 8]]) for (const ax of [0, 1]) { const ox = ax ? 0 : Math.sign(px - x0) * 0.03, oz = ax ? Math.sign(pz - z0) * 0.03 : 0;
+      inst.add('chCorner', CG.box, trim, px + ox - (ax ? Math.sign(px - x0) * 0.09 : 0), 3.3, pz + oz - (ax ? 0 : Math.sign(pz - z0) * 0.09), ax ? 0.18 : 0.06, 5.4, ax ? 0.06 : 0.18); }
+    for (const s of [-1, 1]) { inst.add('chTrim', CG.box, trim, x0 + s * 5.03, 5.78, z0, 0.06, 0.4, 16.06); inst.add('chTrim', CG.box, trim, x0 + s * 5.06, 5.55, z0, 0.04, 0.06, 16.1); }
+    bx(10.24, 0.6, 16.24, x0, 0.3, z0, stoneM, {cast:true}); bx(10.36, 0.06, 16.36, x0, 0.62, z0, toon(0xd8d2c4));
+    // gables (lap siding, world-mapped), rake boards, a rose window in the back gable
+    const gab = new THREE.Shape(); gab.moveTo(-5, 0); gab.lineTo(5, 0); gab.lineTo(0, 3.5);
+    for (const F of [NF.fz, NF.bz]) { const g = new THREE.ShapeGeometry(gab); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + F.uo) / TU, (uv.getY(i) + 6) / TU); const m = new THREE.Mesh(toFace(g, Fy(Face(F.ox, F.oz, F.ry), 6), 0), sid); m.castShadow = true; SB.add(m);
+      for (const sd of [-1, 1]) { const p = Fy(Face(F.ox, F.oz, F.ry), 6).w(sd * 2.6, 1.82, 0.08), rb = mesh(CG.box, trim, SB, p[0], p[1], p[2]); rb.scale.set(6.6, 0.26, 0.08); rb.rotation.order = 'YXZ'; rb.rotation.set(0, F.ry, -sd * Math.atan2(3.5, 5)); } }
+    { const F = Fy(Face(x0, z0 - 8, Math.PI), 6), p = F.w(0, 1.35, 0.03); const rose = new THREE.Mesh(new THREE.CircleGeometry(0.62, 32), stdMat({map:tex('rose', 128, 128, (g, w, h) => { g.fillStyle = '#1d3a8a'; g.fillRect(0, 0, w, h);
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.fillStyle = ['#a8202a', '#f2c43a', '#2a8a4a'][k % 3]; g.beginPath(); g.ellipse(64 + Math.cos(a) * 34, 64 + Math.sin(a) * 34, 20, 9, a, 0, 7); g.fill(); g.strokeStyle = '#2a2520'; g.lineWidth = 2; g.stroke(); }
+        g.fillStyle = '#f2e8c8'; g.beginPath(); g.arc(64, 64, 14, 0, 7); g.fill(); g.stroke(); }), emissive:0xffe8c0, emissiveIntensity:0.35, roughness:0.2}));
+      rose.position.set(...p); rose.rotation.y = F.ry; SB.add(rose); const ring = mesh(new THREE.TorusGeometry(0.66, 0.07, 8, 32), trim, SB, ...p); ring.rotation.y = F.ry; }
+    // the roof: two shingled slopes with eave and rake overhangs, fascia, ridge cap
+    const A = Math.atan2(3.5, 5), Ls = Math.hypot(5, 3.5) + 0.5, rm = roofMat(16.9, Ls);
+    for (const s of [-1, 1]) { const ex = x0 + s * (5 + 0.5 * Math.cos(A)), ey = 6 - 0.5 * Math.sin(A), mx = (x0 + ex) / 2 + s * Math.sin(A) * 0.08, my = (9.5 + ey) / 2 + Math.cos(A) * 0.08;
+      const r = mesh(CG.box, rm, SB, mx, my, z0); r.scale.set(Ls, 0.14, 16.9); r.rotation.z = -s * A; r.castShadow = true;
+      const fa = mesh(CG.box, trim, SB, ex + s * 0.02, ey - 0.02, z0); fa.scale.set(0.05, 0.24, 16.9); }
+    mesh(CG.box, toon(0x45474c, {roughness:0.8}), SB, x0, 9.62, z0).scale.set(0.34, 0.12, 16.95);
+    // ---- the chancel behind
+    { const W = 6, D = 3.2, H = 4.6, zc = z0 - 8 - D / 2 + 0.1; mesh(CG.box, core, SB, x0, H / 2, zc).scale.set(W - 2 * T, H, D - 2 * T);
+      const Fb = Face(x0, zc - D / 2, Math.PI, 0.2), Fs = Face(x0 + W / 2, zc, Math.PI / 2, 0.4), Fn = Face(x0 - W / 2, zc, -Math.PI / 2, 0.6);
+      skin(SH, Fb, -W / 2, W / 2, H, T, [lancet(Fb, 0, 1.0, 1.6, 4.0, smallM)], true); skin(SH, Fs, -(D / 2 - T), D / 2 - T, H, T, [], false); skin(SH, Fn, -(D / 2 - T), D / 2 - T, H, T, [], false);
+      bx(W + 0.24, 0.6, D + 0.12, x0, 0.3, zc - 0.06, stoneM); const a2 = Math.atan2(2.0, 3), L2 = Math.hypot(3, 2) + 0.4, rm2 = roofMat(D + 0.5, L2);
+      for (const s of [-1, 1]) { const r = mesh(CG.box, rm2, SB, x0 + s * 1.6, H + 1.0 + 0.06, zc - 0.25); r.scale.set(L2, 0.12, D + 0.5); r.rotation.z = -s * a2; r.castShadow = true; }
+      const g2 = new THREE.Shape(); g2.moveTo(-3, 0); g2.lineTo(3, 0); g2.lineTo(0, 2); const gg = new THREE.ShapeGeometry(g2); const uv = gg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TU, (uv.getY(i) + H) / TU);
+      SB.add(new THREE.Mesh(toFace(gg, Fy(Face(x0, zc - D / 2, Math.PI), H), 0), sid)); mesh(CG.box, toon(0x45474c), SB, x0, H + 2.1, zc - 0.25).scale.set(0.26, 0.1, D + 0.55);
+      E.box(x0 - W / 2, x0 + W / 2, zc - D / 2, zc + D / 2, H); }
+    // ---- the tower: base with the doors, a lancet and clock faces; cornice with dentils
+    const TW = 4, TD = 3.6, TH = 8.5; mesh(CG.box, core, SB, x0, TH / 2, tz).scale.set(TW - 2 * T, TH, TD - 2 * T);
+    const TF = {f:Face(x0, tz + TD / 2, 0, 0.15), e:Face(x0 + TW / 2, tz, Math.PI / 2, 0.35), w:Face(x0 - TW / 2, tz, -Math.PI / 2, 0.55)};
+    const door = lancet(TF.f, 0, 1.7, 0.6, 4.1, transomM, {door:true}), ys = 4.1 - 1.7 * Math.sqrt(3) / 2;
+    skin(SH, TF.f, -TW / 2, TW / 2, TH, T, [door, lancet(TF.f, 0, 0.7, 5.0, 6.6, smallM)], true);
+    for (const k of ['e', 'w']) skin(SH, TF[k], -(TD / 2 - T), TD / 2 - T, TH, T, [lancet(TF[k], 0, 0.7, 5.0, 6.6, smallM)], false);
+    { const F = TF.f, red = toon(0x8a1a1a, {roughness:0.45}), redD = toon(0x6a1212, {roughness:0.5}), brass = toon(0xd8b050, {metalness:0.8, roughness:0.3});   // double doors with raised panels, brass pulls
+      for (const sd of [-1, 1]) { const ac = sd * 0.425, h = ys - 0.6; let p = F.w(ac, 0.6 + h / 2, -T + 0.04); inst.add('chDoor', CG.box, red, p[0], p[1], p[2], 0.82, h, 0.05, F.ry);
+        for (const [py, ph] of [[0.6 + h * 0.27, h * 0.38], [0.6 + h * 0.72, h * 0.38]]) { p = F.w(ac, py, -T + 0.07); inst.add('chPanel', CG.box, redD, p[0], p[1], p[2], 0.56, ph, 0.02, F.ry); }
+        p = F.w(sd * 0.1, 0.6 + h * 0.5, -T + 0.1); inst.add('chPull', CG.box, brass, p[0], p[1], p[2], 0.03, 0.32, 0.03, F.ry); }
+      let p = F.w(0, ys, -T + 0.04); inst.add('chCase', CG.box, trim, p[0], p[1], p[2], 1.7, 0.08, 0.08, F.ry);
+      for (let k = 0; k < 3; k++) bx(2.8 + (2 - k) * 0.5, 0.2, 0.36 + (2 - k) * 0.36, x0, 0.1 + k * 0.2, tz + TD / 2 + (3 - k) * 0.18 - 0.05, stepM, {cast:true});
+      const iron = toon(0x1c1c1e, {metalness:0.5, roughness:0.4});
+      for (const sd of [-1, 1]) { const hx = x0 + sd * 1.5, za = tz + TD / 2 + 0.12, zb2 = tz + TD / 2 + 1.0;   // iron handrails down the steps
+        mesh(CG.cyl, iron, SB, hx, 0.8, za).scale.set(0.025, 1.0, 0.025); mesh(CG.cyl, iron, SB, hx, 0.45, zb2).scale.set(0.025, 0.9, 0.025);
+        const p0 = new THREE.Vector3(hx, 1.3, za), p1 = new THREE.Vector3(hx, 0.9, zb2 + 0.1), rl = mesh(CG.cyl, iron, SB, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2); rl.scale.set(0.022, p0.distanceTo(p1), 0.022); rl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+        const lp = F.w(sd * 1.25, 2.7, 0.12); inst.add('chLamp', CG.box, iron, lp[0], lp[1], lp[2], 0.2, 0.36, 0.2); inst.add('chLampG', CG.box, fzM().lampOn, lp[0], lp[1], lp[2], 0.15, 0.26, 0.21, 0, undefined); } }
+    { const clockM = stdMat({map:tex('clock', 128, 128, (g, w, h) => { g.fillStyle = '#f8f6ee'; g.beginPath(); g.arc(64, 64, 63, 0, 7); g.fill(); g.strokeStyle = '#1a1a1a'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#1a1a1a'; g.font = 'bold 13px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, k) => { const a = k / 12 * Math.PI * 2 - Math.PI / 2; g.fillText(n, 64 + Math.cos(a) * 48, 64 + Math.sin(a) * 48); });
+        g.lineCap = 'round'; g.lineWidth = 5; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(-2.6) * 26, 64 + Math.sin(-2.6) * 26); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(-0.52) * 38, 64 + Math.sin(-0.52) * 38); g.stroke(); g.beginPath(); g.arc(64, 64, 4, 0, 7); g.fill(); }), roughness:0.4});
+      for (const F of [TF.f, TF.e, TF.w]) { const p = F.w(0, 7.65, 0.03), c = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), clockM); c.position.set(...p); c.rotation.y = F.ry; SB.add(c); const r = mesh(new THREE.TorusGeometry(0.57, 0.05, 6, 32), toon(0x1c1c1e, {metalness:0.5}), SB, ...p); r.rotation.y = F.ry; } }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) inst.add('chCorner', CG.box, trim, x0 + sx * (TW / 2 - 0.06), TH / 2 + 0.3, tz + sz * (TD / 2 - 0.06), 0.2, TH - 0.6, 0.2);
+    bx(TW + 0.24, 0.6, TD + 0.24, x0, 0.3, tz, stoneM, {cast:true});
+    bx(TW + 0.4, 0.3, TD + 0.4, x0, TH + 0.12, tz, trim, {cast:true}); bx(TW + 0.2, 0.12, TD + 0.2, x0, TH - 0.08, tz, trim);
+    for (let k = 0; k < 18; k++) { const a = -TW / 2 + 0.12 + k * (TW - 0.24) / 17; for (const sd of [-1, 1]) inst.add('chDentil', CG.box, trim, x0 + a, TH - 0.2, tz + sd * (TD / 2 + 0.04), 0.07, 0.1, 0.08); }
+    for (let k = 0; k < 16; k++) { const a = -TD / 2 + 0.12 + k * (TD - 0.24) / 15; for (const sd of [-1, 1]) inst.add('chDentil', CG.box, trim, x0 + sd * (TW / 2 + 0.04), TH - 0.2, tz + a, 0.08, 0.1, 0.07); }
+    // ---- the belfry: four arched openings with louvres, pilasters, a cornice, corner pinnacles; the spire with a gilt ball and cross
+    { const BW = 3.2, BD = 3.0, BH = 3.0, by = TH + 0.27; mesh(CG.box, core, SB, x0, by + BH / 2, tz).scale.set(BW - 2 * T, BH, BD - 2 * T);
+      const louv = gd('louvre', () => new THREE.BoxGeometry(1, 1, 1).rotateX(-0.75));
+      for (const [F, L, ends] of [[Fy(Face(x0, tz + BD / 2, 0, 0.2), by), BW, true], [Fy(Face(x0, tz - BD / 2, Math.PI, 0.4), by), BW, true], [Fy(Face(x0 + BW / 2, tz, Math.PI / 2, 0.6), by), BD - 2 * T, false], [Fy(Face(x0 - BW / 2, tz, -Math.PI / 2, 0.8), by), BD - 2 * T, false]]) {
+        const o = lancet(F, 0, 1.3, 0.35, 2.75, null); skin(SH, F, -L / 2, L / 2, BH, T, [o], ends); const ysb = 2.75 - 1.3 * Math.sqrt(3) / 2;
+        for (let y = 0.45; y < ysb + 0.5; y += 0.17) { const p = F.w(0, y, -T * 0.5); inst.add('chLouv', louv, toon(0xe8e6de, {roughness:0.6}), p[0], p[1], p[2], 1.26, 0.15, 0.015, F.ry); } }
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) inst.add('chCorner', CG.box, trim, x0 + sx * (BW / 2 - 0.05), by + BH / 2, tz + sz * (BD / 2 - 0.05), 0.2, BH, 0.2);
+      const ct = by + BH; bx(BW + 0.45, 0.3, BD + 0.45, x0, ct + 0.12, tz, trim, {cast:true}); bx(BW + 0.25, 0.1, BD + 0.25, x0, ct - 0.06, tz, trim);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const px = x0 + sx * (BW / 2 + 0.05), pz = tz + sz * (BD / 2 + 0.05); bx(0.3, 0.35, 0.3, px, ct + 0.45, pz, trim); const pn = mesh(gd('pinn', () => new THREE.ConeGeometry(1, 1, 4)), toon(0x45474c), SB, px, ct + 1.0, pz); pn.scale.set(0.19, 0.8, 0.19); pn.rotation.y = Math.PI / 4; pn.castShadow = true; }
+      const spM = (() => { const t = shingleHQ().clone(); t.needsUpdate = true; t.repeat.set(6, 3); return stdMat({map:t, color:0x5a5c62, roughness:0.85}); })();
+      const sp = mesh(gd('spire', () => new THREE.ConeGeometry(1, 1, 8, 1, true)), spM, SB, x0, ct + 0.27 + 2.6, tz); sp.scale.set(1.62, 5.2, 1.62); sp.rotation.y = Math.PI / 8; sp.castShadow = true;
+      const gold = toon(0xd8b040, {metalness:0.8, roughness:0.25}), top = ct + 0.27 + 5.2; mesh(CG.sph, gold, SB, x0, top + 0.05, tz).scale.setScalar(0.13);
+      bx(0.1, 1.1, 0.1, x0, top + 0.7, tz, gold); bx(0.55, 0.1, 0.1, x0, top + 0.9, tz, gold); }
+    E.box(x0 - 5, x0 + 5, z0 - 8, z0 + 8, 6); E.box(x0 - TW / 2, x0 + TW / 2, tz - TD / 2, tz + TD / 2, TH);
+    SH.build(SB, true);
+    // walk to the street, foundation shrubs, and a proper sign: brick base and piers, a white board with changeable letters, a little gable cap
+    pl(x0 - 1.1, x0 + 1.1, tz + TD / 2 + 1.0, cz + 17, M.walk, 0.026);
+    for (const s of [-1, 1]) for (let k = 0; k < 7; k++) inst.add('chShrub', CG.blob, M.leaf, x0 + s * 5.75, 0.45, z0 - 6.6 + k * 2.2, 0.62, 0.5, 0.75, 0, pick([0x4a7a3a, 0x3f6e34, 0x5a8a44]));
+    for (const s of [-1, 1]) inst.add('chShrub', CG.blob, M.leaf, x0 + s * 3.5, 0.45, z0 + 8.6, 0.8, 0.5, 0.5, 0, 0x4a7a3a);
+    { const sx = x0 + 7, sz = cz + 15, brick = texMat(brickHQ(), 1, 0.6, {roughness:0.9});
+      bx(4.2, 0.45, 0.5, sx, 0.225, sz, brick, {cast:true, collide:true}); for (const s of [-1, 1]) bx(0.5, 1.9, 0.5, sx + s * 2.1, 0.95, sz, brick, {cast:true}); for (const s of [-1, 1]) bx(0.6, 0.1, 0.6, sx + s * 2.1, 1.95, sz, toon(0xd8d2c4));
+      const bd = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.3), stdMat({map:textTex(['COMMUNITY CHURCH', 'SUNDAY 10 AM', 'ALL ARE WELCOME'], {w:384, h:140, bg:'#f8f6ee', color:'#1d3f7a', size:26}), side:THREE.DoubleSide})); bd.position.set(sx, 1.15, sz + 0.04); SB.add(bd); const bd2 = bd.clone(); bd2.position.z = sz - 0.04; bd2.rotation.y = Math.PI; SB.add(bd2);
+      bx(3.7, 1.4, 0.06, sx, 1.15, sz, toon(0x2a2a2a)); const cap = mesh(CG.box, toon(0x45474c), SB, sx, 2.05, sz); cap.scale.set(4.8, 0.12, 0.7);
+      const cr = toon(0xd8b040, {metalness:0.7}); bx(0.08, 0.5, 0.06, sx, 2.4, sz, cr); bx(0.3, 0.07, 0.06, sx, 2.5, sz, cr); }
     // its car park, on the east side
     pl(cx + 4, cx + 17, cz - 8, cz + 17, M.lot, 0.03); for (let i = 0; i < 4; i++) pl(cx + 4.5, cx + 9, cz - 6 + i * 3, cz - 5.88 + i * 3, MB(0xeeeeee), 0.04, false);
     for (const z of [cz - 4.5, cz + 1.5]) { const v = makeVehicle(pick(['sedan', 'suv']), pick(CARCOL), {lod:1}); v.g.position.set(cx + 6.8, 0, z); v.g.rotation.y = Math.PI / 2; bake(v.g); E.box(cx + 4.4, cx + 9.2, z - 1.1, z + 1.1, 1.8); }
@@ -1385,6 +1577,7 @@
     return [x, z, ry];
   }
   P.update = (dt) => {
+    for (const f of FZA) f.o.rotation.y += f.spin * dt;   // the mall's revolving door
     E.disUpdate(dt); updChargers(dt);
     const all = traffic.concat(eCars);
     traffic.forEach(c => driveAgent(c, dt, all));
