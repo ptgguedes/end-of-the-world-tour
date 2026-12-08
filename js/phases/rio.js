@@ -212,6 +212,200 @@
     const lid = mesh(LB.lid, LB.body, g, 0, 1.15, 0); lid.scale.set(1, 0.32, 1); const op = mesh(CG.box, LB.dark, g, 0, 1.06, 0.215); op.scale.set(0.22, 0.09, 0.06);
     g.position.set(x, 0, z); g.rotation.y = -Math.PI / 2; bake(g);
   }
+  // ------------------------------------------------------------------ Copacabana façades in depth (the buildings along the play zone)
+  // a painted render skin over the building with real openings: reveals, a sill and a head band, aluminium frames, glass, and behind it curtains,
+  // venetian blinds or a roller shutter (one look per flat; some rooms lit at night); balcony doors open onto slabs with white steel or glass railings;
+  // on the ground floor the shops sit back behind their display windows (lit interiors with their own goods, a recessed glass door, the sign over them),
+  // the lobby (portaria) behind marble and brass, the garage behind its roll-up door
+  let RI = null, RF = null, RZ = null, RS = null; const RPG = new THREE.PlaneGeometry(1, 1), RMC = {};
+  const rPlane = (key, mk, w, h, p, ry) => { const mat = RMC[key] || (RMC[key] = mk()), q = new THREE.Mesh(RPG, mat); q.scale.set(w, h, 1); q.position.set(...p); q.rotation.y = ry; RS.add(q); return q; };   // labels and signs: one material per text, batched
+  function rzM() {
+    if (RZ) return RZ; const env = vxEnv(), met = (c, r = 0.35, m = 0.7) => { const q = stdMat({color:c, roughness:r, metalness:m}); if (env) { q.envMap = env; q.envMapIntensity = 0.8; } return q; };
+    const glass = stdMat({color:0xa9bccb, roughness:0.05, metalness:0.7, transparent:true, opacity:0.22, depthWrite:false}); if (env) { glass.envMap = env; glass.envMapIntensity = 0.65; }
+    const plasterT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.05, 1); noiseOverlay(g, w, h, 0.03, 5);
+      for (let i = 0; i < 18; i++) { const x = rand(0, w), l = rand(30, 160), gr = g.createLinearGradient(0, 0, 0, l); gr.addColorStop(0, 'rgba(90,80,70,.12)'); gr.addColorStop(1, 'rgba(90,80,70,0)'); g.fillStyle = gr; g.fillRect(x, rand(0, h), rand(2, 6), l); } });
+    const blindT = canvasTex(64, 128, (g, w, h) => { for (let y = 0; y < h; y += 8) { const gr = g.createLinearGradient(0, y, 0, y + 8); gr.addColorStop(0, '#fbfaf5'); gr.addColorStop(0.65, '#e9e5dc'); gr.addColorStop(1, '#aaa49a'); g.fillStyle = gr; g.fillRect(0, y, w, 7); g.fillStyle = 'rgba(45,40,34,.6)'; g.fillRect(0, y + 7, w, 1); } });
+    const shutT = canvasTex(64, 128, (g, w, h) => { for (let y = 0; y < h; y += 6) { const gr = g.createLinearGradient(0, y, 0, y + 6); gr.addColorStop(0, '#f0eee8'); gr.addColorStop(0.7, '#d4d0c6'); gr.addColorStop(1, '#8a867e'); g.fillStyle = gr; g.fillRect(0, y, w, 6); } });
+    const curT = canvasTex(128, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const s = Math.sin(x / w * Math.PI * 12), v = 214 + s * 38 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } });
+    return (RZ = {plasterT, glass, alu:met(0xc8ccd2, 0.3, 0.8), bronze:met(0x3a322a, 0.4, 0.6), steel:met(0xc9ccd0, 0.25, 0.9), white:toon(0xf4f3ee, {roughness:0.45}), stone:toon(0xe8e2d6, {roughness:0.55}),
+      marble:stdMat({map:canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ece8e0'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(130,120,110,.3)'; for (let k = 0; k < 10; k++) { g.beginPath(); let x = rand(0, w), y = 0; g.moveTo(x, y); while (y < h) { x += rand(-12, 12); y += rand(6, 18); g.lineTo(x, y); } g.stroke(); } }), roughness:0.25, metalness:0.05}),
+      core:toon(0x24272c, {roughness:0.95}), slab:toon(0xdcd8d0, {roughness:0.8}), curtain:stdMat({map:curT, roughness:0.9}), shutter:stdMat({map:shutT, roughness:0.6}), dark:toon(0x1c1d20, {roughness:0.5}),
+      lit:stdMat({color:0x2a2620, emissive:0xffd8a0, emissiveIntensity:0, roughness:0.9}), lampOn:new THREE.MeshBasicMaterial({color:lin(0xfff0c8)}), blindT, w:toon(0xffffff, {roughness:0.55}), g:toon(0xffffff, {roughness:0.22}), tile:toon(0x6a6660, {roughness:0.6})});
+  }
+  const rBlind = (k) => { const key = 'bl' + k; return RZ[key] || (RZ[key] = (() => { const t = RZ.blindT.clone(); t.needsUpdate = true; t.repeat.set(1, k * 1.3 / 0.3); return stdMat({map:t, roughness:0.6}); })()); };
+  const rPlaster = {}; const plasterMat = (c) => rPlaster[c] || (rPlaster[c] = (() => { const t = rzM().plasterT.clone(); t.needsUpdate = true; return stdMat({map:t, color:c, roughness:0.85}); })());
+  const RFace = (ox, oz, ry) => { const c = Math.cos(ry), s = Math.sin(ry); return {ox, oz, ry, c, s, w:(a, y, d) => [ox + a * c + d * s, y, oz - a * s + d * c], n:[s, 0, c], t:[c, 0, -s]}; };
+  function RShell(mat, TU = 3) {
+    const P = [], N = [], U = [], I = []; const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+    const quad = (v, n, uv) => { const b = P.length / 3, e1 = sub(v[1], v[0]), e2 = sub(v[2], v[0]), cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      for (let i = 0; i < 4; i++) { P.push(...v[i]); N.push(...n); U.push(uv[i][0] / TU, uv[i][1] / TU); } if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0) I.push(b, b + 1, b + 2, b, b + 2, b + 3); else I.push(b, b + 2, b + 1, b, b + 3, b + 2); };
+    return {piece(F, a0, a1, y0, y1, d0, d1, S) { const w = F.w, neg = v => [-v[0], -v[1], -v[2]];
+        if (S.f) quad([w(a0, y0, d1), w(a1, y0, d1), w(a1, y1, d1), w(a0, y1, d1)], F.n, [[a0, y0], [a1, y0], [a1, y1], [a0, y1]]);
+        for (const [on, a, n] of [[S.l, a0, neg(F.t)], [S.r, a1, F.t]]) if (on) for (const [ya, yb] of on) quad([w(a, ya, d0), w(a, ya, d1), w(a, yb, d1), w(a, yb, d0)], n, [[d0, ya], [d1, ya], [d1, yb], [d0, yb]]);
+        if (S.t) quad([w(a0, y1, d0), w(a1, y1, d0), w(a1, y1, d1), w(a0, y1, d1)], [0, 1, 0], [[a0, d0], [a1, d0], [a1, d1], [a0, d1]]);
+        if (S.b) quad([w(a0, y0, d0), w(a1, y0, d0), w(a1, y0, d1), w(a0, y0, d1)], [0, -1, 0], [[a0, d0], [a1, d0], [a1, d1], [a0, d1]]); },
+      build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+        const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }};
+  }
+  function rSkin(SH, F, A0, A1, H, T, ops) {
+    const xs = [...new Set([A0, A1, ...ops.flatMap(o => [o.a0, o.a1])])].filter(x => x >= A0 && x <= A1).sort((p, q) => p - q);
+    for (let i = 0; i < xs.length - 1; i++) { const xa = xs[i], xb = xs[i + 1]; if (xb - xa < 1e-4) continue;
+      const here = ops.filter(o => o.a0 < xb - 1e-4 && o.a1 > xa + 1e-4).sort((p, q) => p.y0 - q.y0);
+      const side = (ya, yb, e) => ops.filter(o => Math.abs((e === 'l' ? o.a1 : o.a0) - (e === 'l' ? xa : xb)) < 1e-4 && o.y0 < yb && o.y1 > ya).map(o => [Math.max(ya, o.y0), Math.min(yb, o.y1)]);
+      let y = 0, prev = false; const put = (ya, yb, top, bot) => { if (yb - ya < 1e-4) return; const l = side(ya, yb, 'l'), r = side(ya, yb, 'r'); if (i === 0) l.push([ya, yb]); if (i === xs.length - 2) r.push([ya, yb]); SH.piece(F, xa, xb, ya, yb, -T, 0, {f:1, l:l.length && l, r:r.length && r, t:top, b:bot}); };
+      for (const o of here) { put(y, o.y0, true, prev); y = o.y1; prev = true; } put(y, H, false, prev); }
+  }
+  const lookOf = (seed) => { const r = Math.abs(Math.sin(seed * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(seed * 78.233) * 12345.678) % 1;
+    return r < 0.4 ? {t:'blind', k:[0.25, 0.45, 0.7, 1][r2 * 4 | 0]} : r < 0.72 ? {t:'cur', col:[0xf3ede2, 0xe8e2d4, 0xdcd6ca, 0xd4dbd2, 0xe9dfcf, 0xf2d8c8][r2 * 6 | 0]} : {t:'shut', k:[0.2, 0.45, 0.8, 1][r2 * 4 | 0]}; };
+  // what fills one upper-floor opening, and its sill, head band and (for balcony doors) the balcony
+  function rOpening(F, o, T, look, rail, lit) {
+    const Z = rzM(), w = o.a1 - o.a0, h = o.y1 - o.y0, ac = (o.a0 + o.a1) / 2, dg = -T + 0.08, ft = 0.05, fd = 0.07;
+    const put = (I, k, mat, a, y, d, sa, sy, sd, c) => { const p = F.w(a, y, d); I.add('r' + k, CG.box, mat, p[0], p[1], p[2], sa, sy, sd, F.ry, c); };
+    put(RF, 'fr', Z.alu, o.a0 + ft / 2, o.y0 + h / 2, dg, ft, h, fd); put(RF, 'fr', Z.alu, o.a1 - ft / 2, o.y0 + h / 2, dg, ft, h, fd); put(RF, 'fr', Z.alu, ac, o.y1 - ft / 2, dg, w, ft, fd); put(RF, 'fr', Z.alu, ac, o.y0 + ft / 2, dg, w, ft, fd);
+    put(RF, 'fr', Z.alu, ac + (o.k === 'B' ? 0 : w * 0.02), o.y0 + h / 2, dg + 0.015, ft * 1.2, h, fd * 0.6);   // the sliding sashes meet in the middle
+    put(RF, 'gl', Z.glass, ac, o.y0 + h / 2, dg, w - 0.03, h - 0.03, 0.006);
+    if (lit) put(RF, 'lit', Z.lit, ac, o.y0 + h / 2, -T + 0.004, w - 0.04, h - 0.04, 0.004);
+    const db = -T + 0.035;
+    if (look.t === 'blind') { const bh = Math.max(0.12, (h - 0.06) * look.k); const p = F.w(ac, o.y1 - 0.03 - bh / 2, db); RF.add('rbl' + look.k, CG.box, rBlind(look.k), p[0], p[1], p[2], w - 0.08, bh, 0.008, F.ry); put(RF, 'fr', Z.alu, ac, o.y1 - 0.03 - bh, db + 0.004, w - 0.08, 0.016, 0.025); }
+    else if (look.t === 'cur') { const pw = Math.min(0.5, w * 0.3); for (const sd of [-1, 1]) put(RF, 'cur', Z.curtain, ac + sd * (w / 2 - 0.04 - pw / 2), o.y0 + h / 2 + 0.02, db, pw, h - 0.06, 0.03, look.col); }
+    else { const sh = Math.max(0.1, h * look.k); put(RF, 'shut', Z.shutter, ac, o.y1 - sh / 2, dg + 0.04, w - 0.06, sh, 0.012); put(RF, 'shbox', Z.white, ac, o.y1 + 0.08, -T + 0.12, w + 0.04, 0.16, 0.2); }   // roller shutter in front of the glass, its box at the head
+    if (o.k !== 'B') put(RI, 'sill', Z.stone, ac, o.y0 - 0.03, (-T + 0.1) / 2 + 0.02, w + 0.14, 0.06, T + 0.06);
+    if (o.k === 'B') {   // balcony slab with a white steel railing, a glass one or a low parapet with a rail
+      const bw = w + 0.6, dd = 0.95, y0 = o.y0 - 0.02;
+      put(RI, 'slab', Z.slab, ac, y0 - 0.08, dd / 2, bw, 0.16, dd); put(RF, 'slabE', Z.white, ac, y0 - 0.08, dd + 0.01, bw + 0.02, 0.18, 0.02);
+      if (rail === 'parapet') { put(RI, 'par', Z.white, ac, y0 + 0.45, dd - 0.06, bw, 0.9, 0.1); for (const sd of [-1, 1]) put(RI, 'par', Z.white, ac + sd * (bw / 2 - 0.05), y0 + 0.45, dd / 2, 0.1, 0.9, dd - 0.02); put(RF, 'rail', Z.steel, ac, y0 + 0.93, dd - 0.06, bw, 0.04, 0.06); }
+      else { const R = rail === 'glass' ? Z.steel : Z.white; for (const [y, s] of [[y0 + 1.0, 0.05], [y0 + 0.1, 0.03]]) { put(RF, 'rail' + rail, R, ac, y, dd - 0.04, bw, s, 0.05); for (const sd of [-1, 1]) put(RF, 'rail' + rail, R, ac + sd * (bw / 2 - 0.025), y, dd / 2, 0.05, s, dd - 0.02); }
+        if (rail === 'glass') { put(RF, 'balG', Z.glass, ac, y0 + 0.55, dd - 0.04, bw - 0.06, 0.85, 0.012); for (const sd of [-1, 1]) put(RF, 'balG', Z.glass, ac + sd * (bw / 2 - 0.025), y0 + 0.55, dd / 2, 0.012, 0.85, dd - 0.06); }
+        else { for (let x = -bw / 2 + 0.12; x < bw / 2 - 0.05; x += 0.12) put(RF, 'bal', Z.white, ac + x, y0 + 0.55, dd - 0.04, 0.02, 0.86, 0.02); for (const sd of [-1, 1]) for (let z = 0.14; z < dd - 0.08; z += 0.12) put(RF, 'bal', Z.white, ac + sd * (bw / 2 - 0.025), y0 + 0.55, z, 0.02, 0.86, 0.02); } } }
+    else put(RI, 'head', Z.stone, ac, o.y1 + 0.07, 0.012, w + 0.22, 0.14, 0.04);
+  }
+  // ground floor: a shop front (display window, recessed door, lit interior with the goods of its trade, the sign), the lobby, the garage
+  function rShop(F, a0, a1, name, bg, fg, i) {
+    const Z = rzM(), ac = (a0 + a1) / 2, W = a1 - a0, dg = -0.32, dd = -0.62, db = -1.98, aD = a1 - 0.75, aW1 = a1 - 1.45;   // glass line, door line, back wall; door bay at the right end
+    const A = (k, geo, mat, a, y, d, sa, sy, sd, c, I = RI) => { const p = F.w(a, y, d); I.add('s' + k, geo, mat, p[0], p[1], p[2], sa, sy, sd, F.ry, c); };
+    const B = (k, mat, a, y, d, sa, sy, sd, c, I) => A(k, CG.box, mat, a, y, d, sa, sy, sd, c, I);
+    const col = new THREE.Color(bg).getHex(), wc = [0xf4e2c8, 0xdce8ee, 0xe8f0dc, 0xf6dcd6, 0xeae2f2, 0xf2ecd8][i % 6];
+    B('floor', Z.tile, ac, 0.01, (db + 0) / 2, W, 0.02, -db, 0xd8d2c6); B('wall' + wc, toon(wc, {emissive:wc, emissiveIntensity:0.08, roughness:0.9}), ac, 1.8, db + 0.02, W, 3.6, 0.04);
+    for (const a of [a0 + W * 0.3, a0 + W * 0.7]) B('light', Z.lampOn, a, 3.57, -1.2, W * 0.3, 0.02, 0.25, undefined, RF);
+    for (const a of [a0 - 0.02, a1 + 0.02]) B('part' + wc, toon(wc, {emissive:wc, emissiveIntensity:0.08, roughness:0.9}), a, 2.3, (db - 0.25) / 2, 0.04, 4.6, -db - 0.25);   // side walls of the shop
+    // display window, bulkhead, frame, transom; door vestibule with its side light; the door
+    B('bulk', Z.tile, (a0 + aW1) / 2, 0.24, dg + 0.08, aW1 - a0, 0.48, 0.22, 0x3a3a3a); B('gl', Z.glass, (a0 + aW1) / 2, 1.6, dg, aW1 - a0 - 0.05, 2.24, 0.006, undefined, RF); B('gl', Z.glass, ac, 3.15, dg, W - 0.05, 0.74, 0.006, undefined, RF);
+    for (const a of [a0 + 0.03, (a0 + aW1) / 2, aW1]) B('alu', Z.alu, a, 1.79, dg, 0.06, 3.58, 0.09); B('alu', Z.alu, a1 - 0.03, 1.79, dg, 0.06, 3.58, 0.09);
+    for (const [y, h, a, w] of [[0.5, 0.05, (a0 + aW1) / 2, aW1 - a0], [2.75, 0.09, ac, W], [3.56, 0.06, ac, W]]) B('alu', Z.alu, a, y, dg, w, h, 0.09);
+    B('gl', Z.glass, aW1, 1.6, (dg + dd) / 2, 0.006, 2.24, dg - dd, undefined, RF); B('alu', Z.alu, (aW1 + a1) / 2, 2.735, (dg + dd) / 2, a1 - aW1, 0.04, dg - dd);
+    B('gl', Z.glass, aD, 1.36, dd, 1.16, 2.62, 0.006, undefined, RF); for (const [a, y, w, h] of [[aD - 0.6, 1.36, 0.08, 2.72], [aD + 0.6, 1.36, 0.08, 2.72], [aD, 2.67, 1.3, 0.1], [aD, 0.14, 1.3, 0.28]]) B('alu', Z.alu, a, y, dd, w, h, 0.07);
+    B('steel', Z.steel, aD - 0.42, 1.1, dd + 0.09, 0.03, 0.75, 0.03); B('steel', Z.steel, aD, 0.14, dd + 0.04, 1.1, 0.22, 0.006);
+    // sign: a raised panel with the name, over the opening
+    rPlane('sign' + name, () => stdMat({map:textTex(name, {w:360, h:58, bg, color:fg}), emissive:0xffffff, emissiveIntensity:0.12, emissiveMap:textTex(name, {w:360, h:58, bg:'#000', color:'#fff'})}), W - 0.4, 0.72, F.w(ac, 4.0, 0.07), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
+    rPlane('open', () => new THREE.MeshBasicMaterial({map:textTex('ABERTO', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false}), 0.62, 0.24, F.w(a0 + 0.6, 2.35, dg - 0.04), F.ry);
+    rGoods(name, F, a0 + 0.15, aW1 - 0.1, db, A, B);
+  }
+  function rGoods(N, F, X0, X1, db, A, B) {
+    const Z = rzM(), R = rand, P = pick, zW = db + 0.02, zm = -1.25, zw = -0.55, yw = 0.6, XC = (X0 + X1) / 2, XL = X1 - X0;
+    const bottleG = () => RZ.bottleG || (RZ.bottleG = new THREE.LatheGeometry([[0, 0], [0.5, 0], [0.5, 0.62], [0.42, 0.72], [0.2, 0.8], [0.18, 1], [0, 1]].map(([r, y]) => new THREE.Vector2(r, y)), 12));
+    const cylX = () => RZ.cylX || (RZ.cylX = new THREE.CylinderGeometry(1, 1, 1, 12).rotateZ(Math.PI / 2));
+    const shelves = (ys, d = 0.4, c = 0xf2f2ee) => { for (const y of ys) B('shelf', Z.w, XC, y, zW + d / 2, XL, 0.03, d, c); for (const a of [X0, XC, X1]) B('shelf', Z.w, a, (ys[ys.length - 1] + 0.05) / 2, zW + d / 2, 0.03, ys[ys.length - 1] + 0.05, d + 0.02, c); };
+    const riser = (c = 0x3a3d42) => B('riser', Z.w, XC, yw - 0.06, zw, XL - 0.1, 0.12, 0.3, c);
+    const counter = (c = 0x6a4a32) => { B('counter', Z.w, XC + XL * 0.15, 0.47, zm, XL * 0.6, 0.94, 0.5, c); B('ctop', Z.g, XC + XL * 0.15, 0.96, zm, XL * 0.6 + 0.04, 0.04, 0.55, 0xe8e4dc); return 0.98; };
+    const bottle = (a, y, d, r, h, c, cap = 0x1a1a1a) => { A('bottle', bottleG(), Z.g, a, y, d, r * 2, h, r * 2, c); A('cap', CG.cyl, Z.w, a, y + h + 0.012, d, r * 0.38, 0.024, r * 0.38, cap); };
+    const box = (a, y, d, w, h, dp, c) => B('pack', Z.w, a, y + h / 2, d, w, h, dp, c);
+    const menu = (title, lines, bgc, fgc) => rPlane('menu' + title, () => stdMat({map:textTex([title, ...lines], {w:400, h:150, bg:bgc, color:fgc}), roughness:0.6}), XL * 0.7, 0.6, F.w(XC, 2.15, zW + 0.03), F.ry);
+    const caseG = (y0, h) => { B('caseB', Z.w, XC - XL * 0.15, y0 / 2, zm, XL * 0.6, y0, 0.5, 0xf2f0ea); B('caseG', Z.glass, XC - XL * 0.15, y0 + h / 2, zm + 0.25, XL * 0.6, h, 0.006, undefined, RF); B('caseG', Z.glass, XC - XL * 0.15, y0 + h, zm, XL * 0.6, 0.006, 0.5, undefined, RF); };
+    const crate = (a, y, d, fr, n = 10) => { box(a, y, d, 0.36, 0.14, 0.28, 0xa8804a); for (let k = 0; k < n; k++) A('fruit', CG.sph, Z.g, a + R(-0.14, 0.14), y + 0.15 + R(0, 0.04), d + R(-0.1, 0.1), 0.04, 0.04, 0.04, fr); };
+    if (N === 'PADARIA' || N === 'LANCHONETE' || N === 'SORVETERIA') {
+      menu(N, N === 'PADARIA' ? ['Pão francês 0,90  Pão de queijo 3,50', 'Cafezinho 4,00  Bolo 9,00'] : N === 'LANCHONETE' ? ['Coxinha 7  Pastel 9  Misto 12', 'Suco de laranja 8  Açaí 15'] : ['Chocolate  Morango  Coco', 'Casquinha 9  Taça 16'], N === 'SORVETERIA' ? '#e05090' : '#2a1a12', '#fff2d0');
+      B('back', Z.w, XC, 0.45, zW + 0.3, XL, 0.9, 0.5, 0xd8d4cc); caseG(0.55, 0.45);
+      const cx0 = XC - XL * 0.45, n = Math.floor(XL * 0.6 / 0.15);
+      for (const ty of [0.7, 0.86]) for (let k = 0; k < n; k++) { const a = cx0 + k * 0.15, d = zm + (k % 2 ? -0.1 : 0.08);
+        if (N === 'PADARIA') { if (ty < 0.8) A('pao', CG.sph, Z.w, a, ty + 0.03, d, 0.06, 0.035, 0.045, 0xd8984a); else A('pqueijo', CG.sph, Z.w, a, ty + 0.025, d, 0.03, 0.025, 0.03, 0xf2d080); }
+        else if (N === 'LANCHONETE') { if (k % 2) { A('coxinha', CG.cone, Z.w, a, ty + 0.05, d, 0.035, 0.07, 0.035, 0xd88a3a); A('coxB', CG.sph, Z.w, a, ty + 0.025, d, 0.04, 0.03, 0.04, 0xd88a3a); } else B('pastel', Z.w, a, ty + 0.012, d, 0.13, 0.02, 0.08, 0xf2c870); }
+        else { A('tub', CG.cyl, Z.g, a, ty + 0.03, d, 0.065, 0.06, 0.065, P([0x6a3a20, 0xf4a0b0, 0xf8f4e8, 0x8ad07a, 0xf2d040, 0xb050a0])); } }
+      if (N === 'PADARIA') { for (let k = 0; k < 6; k++) A('bag', cylX(), Z.w, XC - XL * 0.4 + k * 0.12, 1.05, zW + 0.25, 0.03, 0.5, 0.03, 0xd8984a); box(XC + XL * 0.35, 0.9, zW + 0.3, 0.45, 0.4, 0.4, 0xc9ccd0); A('cake', CG.cyl, Z.w, XC, 0.94 + 0.06, zW + 0.3, 0.13, 0.12, 0.13, 0xf4f0e6); }
+      if (N === 'LANCHONETE') { box(XC + XL * 0.3, 0.9, zW + 0.3, 0.3, 0.42, 0.3, 0xc9ccd0); for (let k = 0; k < 6; k++) A('orange', CG.sph, Z.g, XC + XL * 0.3 + R(-0.1, 0.1), 1.34 + R(0, 0.06), zW + 0.3 + R(-0.08, 0.08), 0.045, 0.045, 0.045, 0xf28a1a); for (let k = 0; k < 3; k++) { A('stool', CG.cyl, Z.steel, XC - XL * 0.3 + k * 0.5, 0.35, zm + 0.42, 0.03, 0.7, 0.03); A('stoolS', CG.cyl, Z.g, XC - XL * 0.3 + k * 0.5, 0.72, zm + 0.42, 0.16, 0.07, 0.16, 0xc8201c); } }
+      if (N === 'SORVETERIA') for (let k = 0; k < 8; k++) A('cone', CG.cone, Z.w, XC + XL * 0.25 + (k % 4) * 0.08, 1.0 + (k < 4 ? 0 : 0.03), zW + 0.3, 0.025, 0.12, 0.025, 0xd8a050);
+      riser(N === 'SORVETERIA' ? 0xf4c0d8 : 0x6a4a32); for (let k = 0; k < 4; k++) { const a = X0 + 0.4 + k * (XL - 0.8) / 3;
+        if (N === 'PADARIA') { A('basket', CG.cyl, Z.w, a, yw + 0.05, zw, 0.16, 0.1, 0.12, 0xa8804a); for (let j = 0; j < 3; j++) A('pao', CG.sph, Z.w, a + (j - 1) * 0.07, yw + 0.12, zw, 0.06, 0.035, 0.045, 0xd8984a); }
+        else if (N === 'LANCHONETE') { A('juice', CG.cyl, Z.glass, a, yw + 0.09, zw, 0.04, 0.18, 0.04, undefined, RF); A('juiceF', CG.cyl, Z.g, a, yw + 0.07, zw, 0.036, 0.13, 0.036, P([0xf28a1a, 0x7a2a6a, 0x4aa83a])); }
+        else { A('coneW', CG.cone, Z.w, a, yw + 0.1, zw, 0.04, 0.2, 0.04, 0xd8a050); A('scoop', CG.sph, Z.g, a, yw + 0.25, zw, 0.055, 0.05, 0.055, P([0x6a3a20, 0xf4a0b0, 0x8ad07a])); A('scoop', CG.sph, Z.g, a, yw + 0.33, zw, 0.05, 0.045, 0.05, P([0xf8f4e8, 0xf2d040, 0xb050a0])); } } }
+    else if (N === 'BAR DO ZÉ') {
+      for (const y of [1.2, 1.55, 1.9]) { B('barShelf', Z.g, XC, y, zW + 0.1, XL, 0.03, 0.18, 0x6a4a32); for (let a = X0 + 0.08; a < X1 - 0.06; a += 0.11) bottle(a, y + 0.015, zW + 0.1, 0.03, R(0.2, 0.26), P([0x5a3a10, 0x2a5a2a, 0xe8e0c8, 0x7a1a10, 0xc8a050])); }
+      B('back', Z.w, XC, 0.47, zW + 0.3, XL, 0.94, 0.5, 0x5a3a24); B('tv', Z.dark, XC, 2.6, zW + 0.05, 0.9, 0.52, 0.05);
+      const tv = rPlane('tv', () => new THREE.MeshBasicMaterial({map:canvasTex(96, 54, (g, w, h) => { g.fillStyle = '#2a8a3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(4, 4, w - 8, h - 8); g.beginPath(); g.moveTo(w / 2, 4); g.lineTo(w / 2, h - 4); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, 8, 0, 7); g.stroke(); g.fillStyle = '#111'; g.fillRect(4, 4, 30, 8); g.fillStyle = '#fff'; g.font = '7px Arial'; g.fillText('FLA 1x0 FLU', 5, 10); })}), 0.85, 0.47, F.w(XC, 2.6, zW + 0.08), F.ry);
+      for (let k = 0; k < 3; k++) B('crate', Z.w, X1 - 0.3, 0.13 + k * 0.26, zm, 0.4, 0.25, 0.3, 0xe8b800);
+      for (let k = 0; k < 2; k++) { const a = X0 + 0.5 + k * 1.1; A('table', CG.cyl, Z.g, a, 0.72, zm, 0.32, 0.03, 0.32, 0xd8201c); A('tableL', CG.cyl, Z.g, a, 0.36, zm, 0.03, 0.72, 0.03, 0xd8201c);
+        for (const sd of [-1, 1]) { B('chair', Z.g, a + sd * 0.42, 0.44, zm, 0.36, 0.04, 0.36, 0xd8201c); B('chair', Z.g, a + sd * 0.58, 0.68, zm, 0.04, 0.46, 0.36, 0xd8201c); }
+        bottle(a, 0.735, zm, 0.035, 0.26, 0x5a3a10, 0xc8a050); A('copo', CG.cyl, Z.glass, a + 0.1, 0.78, zm + 0.05, 0.03, 0.09, 0.03, undefined, RF); }
+      riser(0x5a3a24); for (let k = 0; k < 5; k++) bottle(X0 + 0.3 + k * (XL - 0.6) / 4, yw, zw, 0.04, 0.3, P([0x5a3a10, 0x2a5a2a, 0xc8a050]), 0xc8a050); }
+    else if (N === 'FARMÁCIA' || N === 'LIVRARIA' || N === 'PAPELARIA' || N === 'HORTIFRUTI') {
+      const ys = [0.3, 0.75, 1.2, 1.65, 2.1]; shelves(ys, 0.38, N === 'LIVRARIA' ? 0x6a4a32 : 0xf2f2ee);
+      for (const y of ys) for (let a = X0 + 0.06; a < X1 - 0.06;) {
+        if (N === 'LIVRARIA') { const t = R(0.025, 0.05), h = R(0.2, 0.3); B('spine', Z.w, a + t / 2, y + 0.015 + h / 2, zW + 0.17, t, h, R(0.15, 0.2), P([0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060, 0xe8e0d0, 0x3a3a3a])); a += t + 0.003; }
+        else if (N === 'FARMÁCIA') { if (Math.random() < 0.6) box(a, y + 0.015, zW + 0.2, 0.1, R(0.1, 0.18), 0.12, P([0xffffff, 0xffffff, 0x1d6fb0, 0x2aa87a, 0xe8604a])); else bottle(a, y + 0.015, zW + 0.2, 0.03, R(0.1, 0.16), P([0xffffff, 0xd88a2a, 0x2a6ab0]), 0xf4f4f0); a += R(0.11, 0.15); }
+        else if (N === 'PAPELARIA') { if (y < 1.0) { box(a, y + 0.015, zW + 0.2, 0.22, R(0.08, 0.2), 0.28, P([0xd8201c, 0x1d4fb0, 0xf2c400, 0x2a8a3a, 0xe05090])); a += 0.24; } else { box(a, y + 0.015, zW + 0.18, 0.03, 0.28, 0.21, P([0xd8201c, 0x1d4fb0, 0xf2c400, 0x2a8a3a, 0xf4f4f0, 0x8a2aa8])); a += 0.035; } }
+        else { if (y < 1.3) { crate(a + 0.18, y + 0.015, zW + 0.2, P([0xd8201c, 0xf28a1a, 0xf2d020, 0x6aa82a, 0x8a2a6a, 0x3a8a2a]), 6); a += 0.4; } else { bottle(a, y + 0.015, zW + 0.2, 0.04, 0.2, P([0xf2c400, 0x2a8a3a, 0xc8281c]), 0xf4f4f0); a += 0.12; } } }
+      if (N === 'FARMÁCIA') { counter(0xf2f2ee); rPlane('cross', () => stdMat({map:textTex('+', {w:64, h:64, bg:'#1d9a4a', color:'#fff'}), emissive:0x1d9a4a, emissiveIntensity:0.6}), 0.5, 0.5, F.w(X0 + 0.4, 2.35, -0.36), F.ry); }
+      riser(N === 'HORTIFRUTI' ? 0x6a4a2a : 0xf4f4f0); const n = Math.floor((XL - 0.3) / 0.5);
+      for (let k = 0; k < n; k++) { const a = X0 + 0.35 + k * 0.5;
+        if (N === 'HORTIFRUTI') crate(a, yw, zw, [0xd8201c, 0xf28a1a, 0xf2d020, 0x6aa82a, 0x8a2a6a, 0x3a8a2a][k % 6], 12);
+        else if (N === 'LIVRARIA') B('bookS', Z.w, a, yw + 0.13, zw, 0.18, 0.26, 0.04, P([0x7a1c2a, 0x1d3f7a, 0x2a5a3a, 0xd8b060]));
+        else if (N === 'PAPELARIA') { box(a, yw, zw, 0.3, 0.3, 0.12, P([0xd8201c, 0x1d4fb0, 0x8a2aa8])); A('globe', CG.sph, Z.g, a, yw + 0.45, zw, 0.12, 0.12, 0.12, k % 2 ? 0x2a6ac8 : 0x3a9a4a); }
+        else for (let j = 0; j < 3; j++) box(a + (j - 1) * 0.13, yw, zw, 0.11, 0.14, 0.09, P([0xffffff, 0x1d6fb0, 0x2aa87a])); } }
+    else if (N === 'SALÃO' || N === 'ÓTICA') {
+      if (N === 'SALÃO') { for (let k = 0; k < 2; k++) { const a = X0 + 0.6 + k * 1.3; B('mirror', Z.steel, a, 1.6, zW + 0.02, 0.8, 1.0, 0.02); A('chairB', CG.cyl, Z.steel, a, 0.25, zm, 0.2, 0.5, 0.2); B('chairS', Z.g, a, 0.55, zm, 0.55, 0.12, 0.5, 0x1a1a1a); B('chairS', Z.g, a, 0.95, zm - 0.2, 0.55, 0.7, 0.1, 0x1a1a1a);
+          A('dryer', CG.hem, Z.g, a, 1.25, zm - 0.12, 0.25, 0.22, 0.25, 0xe8e8e8); for (let j = 0; j < 4; j++) bottle(a - 0.3 + j * 0.2, 1.0, zW + 0.12, 0.03, 0.14, P([0xe05090, 0x8a2aa8, 0xf4f4f0, 0x2aa8a8]), 0x1a1a1a); }
+          B('ledge', Z.g, XC, 0.98, zW + 0.12, XL, 0.03, 0.22, 0xf4f4f0); riser(0xe8c8d8); for (let k = 0; k < 6; k++) bottle(X0 + 0.3 + k * (XL - 0.6) / 5, yw, zw, 0.04, 0.2, P([0xe05090, 0x8a2aa8, 0xf4f4f0, 0x2aa8a8]), 0x1a1a1a); }
+      else { const glasses = (a, y, d, c) => { for (const sd of [-1, 1]) A('lens', RZ.ringG || (RZ.ringG = new THREE.TorusGeometry(1, 0.18, 6, 16)), Z.g, a + sd * 0.035, y, d, 0.03, 0.025, 0.03, c); B('bridge', Z.g, a, y + 0.01, d, 0.025, 0.006, 0.006, c); };
+        for (let r = 0; r < 6; r++) { B('ledge', Z.g, XC, 0.9 + r * 0.25, zW + 0.06, XL, 0.015, 0.1, 0xf4f4f0); for (let a = X0 + 0.15; a < X1 - 0.1; a += 0.17) glasses(a, 0.95 + r * 0.25, zW + 0.08, P([0x1a1a1a, 0x6a3a1a, 0xc8a050, 0x1d3f7a, 0xd8201c])); }
+        counter(0xf4f4f0); B('mirrorS', Z.steel, XC + XL * 0.15, 1.15, zm, 0.3, 0.35, 0.02);
+        riser(0xf4f4f0); for (let k = 0; k < 5; k++) { const a = X0 + 0.35 + k * (XL - 0.7) / 4; A('stand', CG.cyl, Z.steel, a, yw + 0.08, zw, 0.01, 0.16, 0.01); glasses(a, yw + 0.17, zw, P([0x1a1a1a, 0x6a3a1a, 0xc8a050])); } } }
+    else { shelves([0.3, 0.8, 1.3, 1.8]); riser(); }
+  }
+  function rLobby(F, a0, a1, name, num) {   // marble surround, brass name, glass double doors set back, a lit lobby with a mirror and mailboxes, the intercom
+    const Z = rzM(), ac = (a0 + a1) / 2, W = a1 - a0, dg = -0.6, db = -1.98, put = (k, mat, a, y, d, sa, sy, sd, I = RI, c) => { const p = F.w(a, y, d); I.add('l' + k, CG.box, mat, p[0], p[1], p[2], sa, sy, sd, F.ry, c); };
+    put('floor', Z.marble, ac, 0.012, db / 2, W, 0.02, -db); put('back', toon(0xf2ece0, {emissive:0xffe8c0, emissiveIntensity:0.12}), ac, 1.6, db + 0.02, W, 3.2, 0.04); put('mirror', Z.steel, ac, 1.5, db + 0.05, W * 0.5, 1.6, 0.02);
+    for (const a of [a0 - 0.02, a1 + 0.02]) put('part', Z.marble, a, 2.3, (db - 0.25) / 2, 0.04, 4.6, -db - 0.25);
+    put('mail', Z.bronze, a0 + 0.35, 1.3, -1.2, 0.04, 0.7, 0.5); put('step', Z.marble, ac, 0.06, 0.3, W + 0.4, 0.12, 0.6); put('light', Z.lampOn, ac, 3.18, -1.1, 0.5, 0.02, 0.5, RF);
+    for (const sd of [-1, 1]) { const a = ac + sd * 0.45; put('door', Z.glass, a, 1.25, dg, 0.86, 2.4, 0.012, RF); for (const [da, y, w, h] of [[-0.42, 1.25, 0.06, 2.5], [0.42, 1.25, 0.06, 2.5], [0, 0.06, 0.9, 0.12], [0, 2.47, 0.9, 0.06]]) put('frame', Z.bronze, a + da, y, dg, w, h, 0.06); put('handle', Z.bronze, ac + sd * 0.1, 1.15, dg + 0.06, 0.03, 0.5, 0.03); }
+    put('transom', Z.glass, ac, 2.85, dg, 1.8, 0.7, 0.012, RF); put('frame', Z.bronze, ac, 3.2, dg, 1.9, 0.05, 0.06);
+    for (const sd of [-1, 1]) put('clad', Z.marble, ac + sd * (W / 2 + 0.3), 1.7, 0.03, 0.6, 3.4, 0.06); put('clad', Z.marble, ac, 3.55, 0.03, W + 1.2, 0.3, 0.06);
+    rPlane('lname' + name, () => stdMat({map:textTex(name, {w:308, h:36, bg:'#e8e2d6', color:'#8a6a28'}), roughness:0.4, metalness:0.3}), W + 0.8, 0.26, F.w(ac, 3.55, 0.065), F.ry);
+    put('intercom', Z.dark, a1 + 0.35, 1.35, 0.05, 0.22, 0.34, 0.04); for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) put('btn', Z.steel, a1 + 0.3 + c * 0.09, 1.25 + r * 0.06, 0.075, 0.05, 0.03, 0.01);
+    rPlane('num' + num, () => stdMat({map:textTex('Nº ' + num, {w:100, h:40, bg:'#1d2a3a', color:'#f4efe4'})}), 0.5, 0.2, F.w(a0 - 0.35, 2.4, 0.07), F.ry);
+  }
+  function rGarage(F, a0, a1) {
+    const Z = rzM(), ac = (a0 + a1) / 2, W = a1 - a0, put = (k, mat, a, y, d, sa, sy, sd) => { const p = F.w(a, y, d); RI.add('g' + k, CG.box, mat, p[0], p[1], p[2], sa, sy, sd, F.ry); };
+    const roll = RZ.roll || (RZ.roll = stdMat({map:canvasTex(64, 64, (g, w, h) => { for (let y = 0; y < h; y += 4) { g.fillStyle = '#9aa0a6'; g.fillRect(0, y, w, 3); g.fillStyle = '#6a6e74'; g.fillRect(0, y + 3, w, 1); } }), roughness:0.45, metalness:0.5}));
+    const t = roll.map.clone(); t.needsUpdate = true; t.repeat.set(1, 4); const rm = RZ['roll' + W.toFixed(1)] || (RZ['roll' + W.toFixed(1)] = stdMat({map:t, roughness:0.45, metalness:0.5}));
+    const p = F.w(ac, 1.5, -0.3); RI.add('groll' + W.toFixed(1), CG.box, rm, p[0], p[1], p[2], W, 3.0, 0.04, F.ry);
+    put('guide', Z.dark, a0 + 0.04, 1.5, -0.27, 0.08, 3.0, 0.1); put('guide', Z.dark, a1 - 0.04, 1.5, -0.27, 0.08, 3.0, 0.1); put('box', Z.dark, ac, 3.1, -0.22, W, 0.22, 0.25);
+    rPlane('stripe', () => stdMat({map:canvasTex(128, 16, (g, w, h) => { for (let x = -16; x < w; x += 16) { g.fillStyle = '#f2c400'; g.fillRect(x, 0, 8, h); g.fillStyle = '#111'; g.fillRect(x + 8, 0, 8, h); } })}), W, 0.16, F.w(ac, 3.32, 0.02), F.ry);
+    rPlane('garage', () => stdMat({map:textTex('GARAGEM', {w:140, h:32, bg:'#1d3f7a', color:'#fff'})}), 1.4, 0.32, F.w(ac, 3.7, 0.03), F.ry);
+  }
+  // one building front: ground-floor units and upper floors (style of bays and railings per building), its skin and core
+  function rBuilding(z, w, h, d, sideMat, colHex, units, gfIdx, SHOPS, NAMES) {
+    const T = 0.25, F = RFace(-28, z - w / 2, Math.PI / 2), ops = [], A0 = -w / 2, A1 = w / 2, GF = 4.6, fh = 2.9, nf = Math.max(1, Math.floor((h - GF - 0.6) / fh));
+    const core = new THREE.Mesh(new THREE.BoxGeometry(d - T, h - GF, w), sideMat); core.position.set(-36 - T / 2, GF + (h - GF) / 2, z - w / 2); core.castShadow = core.receiveShadow = true; scene.add(core);
+    const gcore = new THREE.Mesh(new THREE.BoxGeometry(d - 2.0, GF, w), sideMat); gcore.position.set(-36 - 1.0, GF / 2, z - w / 2); scene.add(gcore);
+    { const p = F.w(0, GF + (h - GF) / 2, -T + 0.002); RF.add('rcoreF', CG.box, rzM().core, p[0], p[1], p[2], w, h - GF, 0.002, F.ry); }   // the dark rooms behind the openings
+    E.box(-44, -28, z - w, z, h);
+    for (const ze of [z - 0.02, z - w + 0.02]) boxAt(1.8, GF, 0.04, -29.1, GF / 2, ze, sideMat);   // close the ground floor's recess at the building's ends
+    // ground floor (units listed from the high z end): their openings and what fills them
+    let a = A0 + 0.3 + (w - 0.6 - units.reduce((s, u) => s + u[1], 0)) / 2;
+    for (const [kind, uw] of units) { const a0 = a, a1 = a + uw; a = a1;
+      if (kind === 'shop') { const [nm, bg, fg] = SHOPS[gfIdx.i++ % SHOPS.length]; ops.push({a0:a0 + 0.25, a1:a1 - 0.25, y0:0, y1:3.6}); rShop(F, a0 + 0.25, a1 - 0.25, nm, bg, fg, gfIdx.i); }
+      else if (kind === 'lobby') { const c = (a0 + a1) / 2; ops.push({a0:c - 1.0, a1:c + 1.0, y0:0, y1:3.2}); rLobby(F, c - 1.0, c + 1.0, NAMES[gfIdx.j++ % NAMES.length], 1200 + gfIdx.j * 38);
+        for (const s2 of [-1, 1]) { const p = F.w(c + s2 * 1.45, 0, 0.45); planter(p[0], p[2]); E.circle(p[0], p[2], 0.35); } }
+      else { ops.push({a0:a0 + 0.2, a1:a1 - 0.2, y0:0, y1:3.0}); rGarage(F, a0 + 0.2, a1 - 0.2); } }
+    // upper floors
+    const nb = Math.max(3, Math.round(w / 3.1)), bw = (w - 0.4) / nb, style = pick(['balc', 'mixed', 'mixed', 'win']), rail = pick(['bars', 'glass', 'parapet']), seed = z * 0.37;
+    const bays = Array.from({length:nb}, (_, i) => style === 'balc' ? 'B' : style === 'win' ? 'W' : (i === 0 || i === nb - 1 ? 'W' : 'B'));
+    for (let f = 0; f < nf; f++) { const fy = GF + f * fh;
+      bays.forEach((t, i) => { const ac = A0 + 0.2 + (i + 0.5) * bw, ow = t === 'B' ? Math.min(1.9, bw - 0.7) : Math.min(1.6, bw - 0.8), y0 = fy + (t === 'B' ? 0.05 : 0.95), y1 = fy + (t === 'B' ? 2.25 : 2.3);
+        const o = {k:t, a0:ac - ow / 2, a1:ac + ow / 2, y0, y1}; ops.push(o); rOpening(F, o, T, lookOf(seed + i * 3.1 + f * 7.7), rail, Math.abs(Math.sin(seed + i * 1.7 + f * 2.3)) < 0.42); });
+      const p = F.w(0, fy - 0.07, 0.02); RI.add('rband', CG.box, rzM().stone, p[0], p[1], p[2], w + 0.02, 0.12, 0.04, F.ry); }
+    const SH = RShell(plasterMat(colHex), 3); rSkin(SH, F, A0, A1, h, T, ops); SH.build();
+    boxAt(1.7, 0.2, w - 0.2, -27.15, 4.47, z - w / 2, toon(0xe6e2da, {roughness:0.8}));   // the concrete marquise along the front
+  }
   function world() {
     const LEN = ZMAX - ZMIN + 60;
     plane(-1560, 40, -1200, 1300, surf('grass', 140, 200), -0.06);
@@ -316,22 +510,28 @@
       }
     });
     const winTex = BCOL.map(c => winT(c, false)), litTex = [0, 1, 2].map(() => winT('#000', true));
+    const BCOL2 = BCOL.map(c => parseInt(c.slice(1), 16)), GFI = {i:0, j:0}; RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM();
     buildingMats = [];
     for (let z = ZF; z > ZT + 10;) {
       let w = 11 + Math.random() * 8; const d = 16, h = 16 + Math.random() * 36; if (z - w < ZT + 8) { w = z - (ZT + 8); if (w < 7) break; } // the last building stops at the foot of Morro do Leme
-      const map = winTex[Math.random() * BCOL.length | 0].clone(); map.needsUpdate = true; map.repeat.set(Math.round(w / 6), Math.round(h / 6));
+      const bci = Math.random() * BCOL.length | 0, map = winTex[bci].clone(); map.needsUpdate = true; map.repeat.set(Math.round(w / 6), Math.round(h / 6));
       const em = litTex[Math.random() * 3 | 0].clone(); em.needsUpdate = true; em.repeat.copy(map.repeat);
       const m = stdMat({map, emissive:0xffffff, emissiveMap:em, emissiveIntensity:0, roughness:0.85});
       buildingMats.push(m);
-      boxAt(d, h, w, -36, h / 2, z - w / 2, m, {collide:true});
+      if (z - w < ZMAX + 70 && z > ZMIN - 40) {   // in the play zone: façade in depth
+        const units = []; let rest = w - 0.6; units.push(['lobby', 3.6]); rest -= 3.6; if (rest > 6 && Math.random() < 0.5) { units.push(['garage', 3.4]); rest -= 3.4; }
+        while (rest > 3.2) { const uw = Math.min(rest, rand(3.6, 5.2)); units.push(['shop', uw]); rest -= uw; } shuffle(units);
+        rBuilding(z, w, h, d, m, BCOL2[bci], units, GFI, SHOPS, NAMES);
+        if (Math.random() < 0.6) { const zb = z - rand(1, w - 1); litterBin(-23.1, zb); E.circle(-23.1, zb, 0.3, 1.2); } }
+      else { boxAt(d, h, w, -36, h / 2, z - w / 2, m, {collide:true}); groundFloor(z, w); }
       boxAt(d + 0.6, 0.8, w + 0.6, -36, h + 0.4, z - w / 2, toon(0x8f857c));
-      groundFloor(z, w);
       // rooftop: water tank + antenna (very typical of Copacabana roofs)
       if (Math.random() < 0.8) { boxAt(3.2, 2.4, 3.2, -38 + rand(-3, 3), h + 2, z - w / 2 + rand(-2, 2), toon(0xd8d4cc, {roughness:0.9})); }
       if (Math.random() < 0.5) mesh(CG.cyl, toon(0x666666, {metalness:0.7}), scene, -33, h + 3, z - w * 0.3).scale.set(0.05, 4, 0.05);
       z -= w + 0.8;
     }
-    E.nightHooks.push(k => { gfMats.forEach(m => m.emissiveIntensity = k * 0.35); buildingMats.forEach(m => m.emissiveIntensity = k * 1.2); lampMat.emissiveIntensity = k * 3; endLights.forEach(l => l.intensity = k * 2.5); seaU.uNight.value = k; });
+    RI.build(true); RF.build(false); bake(RS);
+    E.nightHooks.push(k => { RZ.lit.emissiveIntensity = k * 0.9; gfMats.forEach(m => m.emissiveIntensity = k * 0.35); buildingMats.forEach(m => m.emissiveIntensity = k * 1.2); lampMat.emissiveIntensity = k * 3; endLights.forEach(l => l.intensity = k * 2.5); seaU.uNight.value = k; });
     roadBlock(ZMAX + 15, 1); roadBlock(ZMIN - 7, -1); trio(-16.75, ZMAX + 30);
     mountain(-22, ZT - 72, 92, 112, {sx:1.75, sz:0.8, seed:3, irr:0.12, rock:0.8}); // Morro do Leme closing the bay; the avenue goes into it through a tunnel
     tunnel();
