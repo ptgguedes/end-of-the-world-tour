@@ -68,6 +68,244 @@
     E.box(x - 1.3, x + 1.3, z - 1.0, z + 1.0, 2.77); for (const [dz, hh] of [[-1.5, 0.9], [-2.4, 0.45]]) { const c = mesh(CG.box, toon(0xa8793f, {roughness:0.8}), G, x, hh / 2, z + dz); c.scale.set(0.9, hh, 0.9); E.box(x - 0.45, x + 0.45, z + dz - 0.45, z + dz + 0.45, hh); } }
   function lamp(x, z, G) { mesh(CG.cyl, toon(0x1c1c1c, {metalness:0.6}), G, x, 2.4, z).scale.set(0.07, 4.8, 0.07); for (const s of [-1, 1]) { mesh(CG.box, toon(0x1c1c1c), G, x + s * 0.35, 4.6, z).scale.set(0.7, 0.05, 0.05); mesh(CG.sph, stdMat({color:0xfff2c8, emissive:0xffe0a0, emissiveIntensity:0.5}), G, x + s * 0.7, 4.45, z).scale.set(0.16, 0.2, 0.16); } E.circle(x, z, 0.12); }
 
+  // ------------------------------------------------------------------ the Rambla houses in depth: a real stucco front layer with reveals over a rusticated stone ground floor;
+  // balconeras with dark rooms, curtains, glazed doors, louvred shutters or slatted roll blinds, stone balconies on corbels with wrought-iron railings, mouldings,
+  // string courses, a crowning cornice and balustrade; on the ground floor modernista shopfronts with a sales room and the goods of each trade, and the portal
+  const FT = 0.32, SD = 2.6, GFH = 4.6, FLH = 3.05, OT = 3.5; // wall thickness, depth of the shops, ground-floor height, floor height, top of the shop openings
+  let BG = null;
+  const bg = () => BG || (BG = {
+    glass:stdMat({color:0xb0c8d6, roughness:0.04, metalness:0.5, transparent:true, opacity:0.28, depthWrite:false}),
+    room:toon(0x17120e, {roughness:1}), iron:toon(0x151515, {roughness:0.45, metalness:0.5}), stone:toon(0xe6dcc6, {roughness:0.85}), stone2:toon(0xd2c6ac, {roughness:0.9}),
+    brass:toon(0xc8a040, {metalness:0.8, roughness:0.3}), marble:toon(0xece8e0, {roughness:0.25}), mirror:toon(0x9aa8b0, {metalness:0.9, roughness:0.08}), steel:toon(0xc0c4c8, {metalness:0.8, roughness:0.3}),
+    lamp:toon(0xfff2d0, {emissive:0xffe0a0, emissiveIntensity:0.8}),
+    paint:stdMat({color:0xffffff, roughness:0.6}), cloth:stdMat({color:0xffffff, roughness:0.95}), goods:stdMat({color:0xffffff, roughness:0.6}), // always tinted
+    slat:stdMat({color:0xffffff, roughness:0.75, map:canvasTex(32, 64, (g, w, h) => { for (let y = 0; y < h; y += 4) { g.fillStyle = '#ffffff'; g.fillRect(0, y, w, 3); g.fillStyle = '#7a7a7a'; g.fillRect(0, y + 3, w, 1); } })}), // always tinted
+    sph:new THREE.SphereGeometry(1, 8, 6), cyl:new THREE.CylinderGeometry(1, 1, 1, 10), cone:new THREE.ConeGeometry(1, 1, 8), arc:new THREE.TorusGeometry(1, 0.42, 5, 9, Math.PI * 1.15),
+    ring:new THREE.TorusGeometry(1, 0.2, 4, 12), pl:new THREE.PlaneGeometry(1, 1),
+    bal:new THREE.LatheGeometry([[0.5, 0], [0.5, 0.08], [0.3, 0.12], [0.42, 0.42], [0.22, 0.75], [0.32, 0.85], [0.5, 0.9], [0.5, 1]].map(p => new THREE.Vector2(p[0], p[1])), 8), // stone baluster
+  });
+  const stuccoT = () => tex('stucco', 128, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.05, 1); noiseOverlay(g, w, h, 0.04, 6); });
+  const baseT = () => tex('rustic', 128, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.07, 1); for (let y = 0; y < h; y += 32) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, y + 3, w, 1); } for (let y = 0; y < h; y += 32) { const x = (y / 32 % 2) * 64 + 20; g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x, y, 2, 32); } });
+  const WALLC = [0xe8d2a8, 0xe2b89a, 0xd8d4c4, 0xe8c880, 0xc8d4c8, 0xe4b0a0, 0xf0e2c8, 0xd8c0a8];
+  const PAINT = [0x2f5a3a, 0x5a3a24, 0x2a3a5a, 0x3a5a4a, 0x6a2a22, 0xf2efe6];
+  const bx = (par, m, px, py, pz, sx, sy, sz, tint, geo = CG.box) => { const b = new THREE.Mesh(geo, m); b.position.set(px, py, pz); b.scale.set(sx, sy, sz); b.castShadow = false; b.receiveShadow = true; if (tint !== undefined) b.userData.tint = tint; par.add(b); return b; };
+  const leaf = (par, hx, hy, hz, th, lw, lh, col) => { // a louvred shutter leaf (persiana de llibret) hinged at (hx, hz), turned th about y
+    const L = new THREE.Group(), P = bg().paint; L.position.set(hx, hy, hz); L.rotation.y = th; par.add(L);
+    bx(L, P, 0.025, 0, 0, 0.05, lh, 0.035, col); bx(L, P, lw - 0.025, 0, 0, 0.05, lh, 0.035, col); for (const y of [-lh / 2 + 0.035, lh / 2 - 0.035, -lh * 0.15]) bx(L, P, lw / 2, y, 0, lw - 0.06, 0.07, 0.036, col);
+    for (let y = -lh / 2 + 0.1; y < lh / 2 - 0.07; y += 0.075) { if (Math.abs(y + lh * 0.15) < 0.05) continue; bx(L, P, lw / 2, y, 0, lw - 0.08, 0.012, 0.062, col).rotation.x = -0.62; } return L; };
+  const casement = (par, cx, cy, ww, hh, zg, col, bars = 3) => { const P = bg().paint, y0 = cy - hh / 2, ty = cy + hh / 2 - 0.34;
+    for (const s of [-1, 1]) bx(par, P, cx + s * (ww / 2 - 0.035), cy, zg, 0.07, hh, 0.07, col); bx(par, P, cx, cy + hh / 2 - 0.035, zg, ww, 0.07, 0.07, col); bx(par, P, cx, y0 + 0.04, zg, ww, 0.08, 0.075, col);
+    bx(par, P, cx, ty, zg + 0.005, ww, 0.065, 0.08, col); bx(par, P, cx, (y0 + ty) / 2, zg + 0.008, 0.065, ty - y0, 0.075, col);
+    for (let i = 1; i <= bars; i++) bx(par, P, cx, y0 + 0.45 + (ty - y0 - 0.45) * i / (bars + 1), zg, ww - 0.1, 0.026, 0.045, col);
+    for (const s of [-1, 1]) bx(par, P, cx + s * ww / 4, y0 + 0.24, zg + 0.012, ww / 2 - 0.12, 0.34, 0.04, col); // kick panels
+    bx(par, P, cx, (ty + cy + hh / 2) / 2, zg, 0.03, 0.28, 0.045, col); bx(par, bg().glass, cx, cy, zg - 0.012, ww - 0.06, hh - 0.06, 0.008); };
+  const roomBack = (par, cx, cy, ww, hh, zb) => { const A = bg(); bx(par, A.room, cx, cy, zb, ww + 0.02, hh + 0.02, 0.02); const r = Math.random();
+    if (r < 0.6) { const c = pick([0xf4ecd8, 0xe8dcb8, 0xf2f0ea, 0xd8c8a8, 0xc8203a, 0x7a9ab8, 0xe0a040]), cw = ww * rand(0.2, 0.34); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) bx(par, A.cloth, cx + s * (ww / 2 - cw / 2) + (k - 1) * cw / 3, cy - 0.02, zb + 0.05 + (k % 2) * 0.025, cw / 3 + 0.01, hh * 0.96, 0.02, c);
+      if (Math.random() < 0.6) bx(par, A.cloth, cx, cy, zb + 0.03, ww, hh * 0.96, 0.01, 0xf6f2e8); } // a sheer behind the drawn curtains
+    else if (r < 0.85) { const k = hh * rand(0.25, 0.7); bx(par, A.cloth, cx, cy + hh / 2 - k / 2, zb + 0.07, ww, k, 0.015, pick([0xf2ead8, 0xe8d8a8, 0xd8d0c0])); } };
+  const railX = (par, x0, x1, y, z, hg) => { const I = bg().iron, cx = (x0 + x1) / 2, L = x1 - x0; bx(par, I, cx, y + hg, z, L + 0.04, 0.045, 0.06); bx(par, I, cx, y + 0.06, z, L, 0.03, 0.035); bx(par, I, cx, y + hg - 0.16, z, L, 0.025, 0.03);
+    for (let k = x0; k <= x1 + 1e-3; k += L / Math.max(1, Math.round(L / 0.11))) bx(par, I, k, y + hg / 2, z, 0.018, hg - 0.02, 0.018); for (let k = x0 + 0.2; k < x1 - 0.1; k += 0.4) bx(par, I, k, y + hg - 0.08, z, 0.055, 0.055, 0.012, undefined, bg().ring); };
+  const railZ = (par, x, z0, z1, y, hg) => { const I = bg().iron, cz = (z0 + z1) / 2, L = z1 - z0; bx(par, I, x, y + hg, cz, 0.06, 0.045, L + 0.04); bx(par, I, x, y + 0.06, cz, 0.035, 0.03, L);
+    for (let k = z0; k <= z1 + 1e-3; k += L / Math.max(1, Math.round(L / 0.11))) bx(par, I, x, y + hg / 2, k, 0.018, hg - 0.02, 0.018); };
+  const balcony = (par, cx, y, bw, bd, corbels) => { const S = bg().stone; // a stone slab with a moulded lip on corbels, and its railing
+    bx(par, S, cx, y - 0.07, bd / 2, bw, 0.14, bd); bx(par, S, cx, y - 0.17, bd / 2 - 0.02, bw - 0.08, 0.06, bd - 0.06); bx(par, S, cx, y - 0.005, bd - 0.01, bw + 0.04, 0.03, 0.04);
+    for (let i = 0; i < corbels; i++) { const x = cx - bw / 2 + 0.2 + (bw - 0.4) * i / Math.max(1, corbels - 1); bx(par, S, x, y - 0.32, 0.12, 0.14, 0.3, 0.24); bx(par, S, x, y - 0.22, Math.min(0.32, bd * 0.55), 0.14, 0.1, Math.min(0.5, bd * 0.9)); }
+    railX(par, cx - bw / 2 + 0.05, cx + bw / 2 - 0.05, y, bd - 0.05, 0.98); for (const s of [-1, 1]) railZ(par, cx + s * (bw / 2 - 0.05), 0.06, bd - 0.05, y, 0.98); };
+  const SHOPCOL = {'FARMÀCIA':0x1d6a3a, 'FORN DE PA':0x7a1c1c, 'TAPAS · BAR':0x1d4a3a, 'LLIBRERIA':0x1d3f7a, 'GELATS':0x2a8ab0, 'SOUVENIRS':0xc8203a, 'CAFÈ':0x3a2416, 'FRUITERIA':0x2f8a4a, 'XURRERIA':0xc86a10, 'FLORS':0x8a3a6a, 'PERRUQUERIA':0x2a2a2a, 'BODEGA':0x5a1c22, 'CERÀMICA':0x1d4f9f, 'ESTANC':0x8a5a1a};
+  function bcnShop(S, ka, name, notice) { // in the side group: x = a along the street, z = outward; the shop spans ka ± 1.8, the room goes back to -SD
+    const A = bg(), P = A.paint, T = A.goods, fc = SHOPCOL[name] || 0x3a3a3a, RW = 3.6, zR = -FT, zB = -SD, dep = zR - zB, zM = (zR + zB) / 2;
+    const K = (x, y, z, sx, sy, sz, c, geo, rx = 0, ry = 0, rz = 0) => { const m = bx(S, T, ka + x, y, z, sx, sy, sz, c, geo); if (rx || ry || rz) m.rotation.set(rx, ry, rz); return m; };
+    const Q = (m, x, y, z, sx, sy, sz, tint, geo) => bx(S, m, ka + x, y, z, sx, sy, sz, tint, geo);
+    const cyl = (x, y, z, r, hg, c) => K(x, y + hg / 2, z, r, hg, r, c, A.cyl), ball = (x, y, z, r, c, k = 1) => K(x, y + r * k, z, r, r * k, r, c, A.sph);
+    const bottle = (x, y, z, c, s = 1) => { cyl(x, y, z, 0.034 * s, 0.19 * s, c); K(x, y + 0.205 * s, z, 0.03 * s, 0.03 * s, 0.03 * s, c, A.sph); cyl(x, y + 0.21 * s, z, 0.012 * s, 0.08 * s, c); };
+    const pack = (x, y, z, c, c2, sx = 0.085, sy = 0.15, sz = 0.06) => { K(x, y + sy / 2, z, sx, sy, sz, c); K(x, y + sy * 0.6, z + sz / 2 + 0.002, sx + 0.002, sy * 0.25, 0.003, c2); };
+    const fill = (x0, x1, y, z, step, fn) => { for (let x = x0 + step / 2; x < x1 - step * 0.3; x += step * rand(0.95, 1.12)) fn(x, y + 0.016, z); };
+    const unit = (x0, x1, zc, dd, ys, col) => { const tp = ys[ys.length - 1] + 0.1, n = Math.max(1, Math.round((x1 - x0) / 1.2)); for (let i = 0; i <= n; i++) Q(P, x0 + (x1 - x0) * i / n, tp / 2, zc, 0.04, tp, dd, col);
+      for (const y of ys) Q(P, (x0 + x1) / 2, y, zc, x1 - x0 + 0.04, 0.03, dd, col); Q(P, (x0 + x1) / 2, tp + 0.03, zc + 0.02, x1 - x0 + 0.12, 0.06, dd + 0.06, col); };
+    const counter = (x0, x1, zc, dd, hg, col, topM = A.marble) => { Q(P, (x0 + x1) / 2, hg / 2, zc, x1 - x0, hg, dd, col); Q(P, (x0 + x1) / 2, hg / 2, zc + dd / 2 + 0.012, x1 - x0 - 0.12, hg - 0.2, 0.02, col); Q(topM, (x0 + x1) / 2, hg + 0.02, zc, x1 - x0 + 0.06, 0.04, dd + 0.06); return hg + 0.04; };
+    const vitrine = (x0, x1, zc, dd, y, hg) => { Q(A.glass, (x0 + x1) / 2, y + hg / 2, zc, x1 - x0, hg, dd); for (const s of [-1, 1]) Q(A.brass, (x0 + x1) / 2, y + hg, zc + s * dd / 2, x1 - x0, 0.015, 0.015); };
+    const crate = (x, y, z, c, kind, tilt = 0) => { const Cg = new THREE.Group(); Cg.position.set(ka + x, y, z); Cg.rotation.x = tilt; S.add(Cg);
+      for (const [px, pz, sx, sz] of [[0, -0.15, 0.46, 0.02], [0, 0.15, 0.46, 0.02], [-0.22, 0, 0.02, 0.3], [0.22, 0, 0.02, 0.3]]) bx(Cg, P, px, 0.07, pz, sx, 0.14, sz, 0xb08850); bx(Cg, P, 0, 0.01, 0, 0.44, 0.02, 0.3, 0x9a7444);
+      const r = kind === 'big' ? 0.07 : kind === 'leaf' ? 0.085 : 0.042; for (let i = -0.2 + r; i < 0.2; i += r * 1.9) for (let j = -0.14 + r; j < 0.14; j += r * 1.9) bx(Cg, T, i + rand(-0.008, 0.008), 0.1 + r * 0.8 + rand(0, 0.03), j, r, r * (kind === 'leaf' ? 0.75 : 0.95), r, c, A.sph); };
+    const books = (x0, x1, y, z, dd = 0.17) => { for (let x = x0; x < x1 - 0.03;) { const t = rand(0.025, 0.06), hb = rand(0.18, 0.3); K(x + t / 2, y + 0.015 + hb / 2, z, t, hb, dd, pick([0x8a2a2a, 0x1d3f5a, 0x2f5a3a, 0xc8a040, 0x5a3a22, 0xe8e0d0, 0x3a3a3a, 0x7a3fa0, 0xc8603a, 0x2a6a8a])); x += t + 0.003; } };
+    const PAL = [0xc8203a, 0xf2c400, 0x1d5fb0, 0x2f8a4a, 0xe86a10, 0xf2f2f2, 0x7a3fa0, 0x2aa0c8];
+    // the room
+    Q(P, 0, -0.01, zM, RW, 0.03, dep, pick([0xb8a890, 0x8a5a3a, 0xd8d0c0])); for (let x = -RW / 2 + 0.3; x < RW / 2; x += 0.6) Q(P, x, 0.006, zM, 0.012, 0.006, dep, 0x5a4a3a); // floor with joints
+    Q(A.stone, 0, OT + 0.02, zM, RW, 0.04, dep); for (const s of [-1, 1]) Q(P, s * (RW / 2 + 0.02), OT / 2, zM, 0.04, OT, dep, 0xe8dcc4);
+    Q(P, 0, OT / 2, zB + 0.01, RW, OT, 0.02, pick([0xe8dcc4, 0xf2e8d0, 0xd8c8b0])); Q(P, 0, 0.45, zB + 0.025, RW, 0.9, 0.01, fc);
+    for (const x of [-0.9, 0.9]) { Q(A.iron, x, OT - 0.15, zM, 0.012, 0.3, 0.012); Q(A.lamp, x, OT - 0.36, zM, 0.13, 0.11, 0.13, undefined, A.sph); }
+    // the modernista shopfront in the reveal: posts, transom lights, bulkhead with a panel, display glass, glazed door with kick panel and brass pull, a step
+    const zF = -0.16, ty = OT - 0.42, by = 0.55, dcx = 1.15, dw = 1.0;
+    for (const x of [-1.76, 0.62, 1.76]) Q(P, x, OT / 2, zF, 0.08, OT, 0.12, fc);
+    Q(P, 0, ty, zF, RW, 0.08, 0.13, fc); Q(P, 0, OT - 0.03, zF, RW, 0.06, 0.12, fc); Q(A.glass, 0, (ty + OT) / 2, zF, RW - 0.1, OT - ty - 0.06, 0.01);
+    for (const x of [-1.15, -0.55, 0.05]) Q(P, x, (ty + OT) / 2, zF, 0.03, OT - ty, 0.05, fc);
+    Q(P, -0.57, by / 2, zF + 0.01, 2.38, by, 0.12, fc); Q(P, -0.57, by / 2, zF + 0.075, 2.0, by * 0.55, 0.025, fc); Q(A.marble, -0.57, by + 0.015, zF + 0.02, 2.42, 0.03, 0.2); Q(A.glass, -0.57, (by + ty) / 2, zF, 2.34, ty - by - 0.04, 0.012);
+    { const zd = zF - 0.05; for (const s of [-1, 1]) Q(P, dcx + s * (dw / 2 - 0.045), ty / 2, zd, 0.09, ty, 0.06, fc); Q(P, dcx, ty - 0.06, zd, dw, 0.09, 0.06, fc);
+      Q(P, dcx, 0.24, zd, dw - 0.1, 0.46, 0.06, fc); Q(A.glass, dcx, (0.47 + ty - 0.1) / 2, zd, dw - 0.16, ty - 0.57, 0.01); Q(A.brass, dcx - dw / 2 + 0.17, 1.05, zd + 0.05, 0.03, 0.42, 0.03); }
+    Q(A.stone2, 0, 0.02, -FT / 2, RW, 0.04, FT);
+    if (notice) { const pm = TX.vaga || (TX.vaga = stdMat({map:textTex(['TANCAT', 'VAGA 11-N'], {w:128, h:112, bg:'#fffdf2', color:'#b8141e', size:34}), roughness:0.9})); Q(pm, -0.2, 1.7, zF + 0.02, 0.5, 0.44, 1, undefined, A.pl); }
+    // what each trade shows: shelves at the back, a counter, and a display stand behind the glass
+    const zS = zB + 0.22, Y = [0.1, 0.56, 1.0, 1.44, 1.88, 2.32], py = by + 0.02, pz = zF - 0.42, plat = !['TAPAS · BAR', 'CAFÈ', 'PERRUQUERIA'].includes(name);
+    if (plat) Q(P, -0.57, by - 0.005, pz, 2.34, 0.05, 0.58, fc);
+    const G2 = {
+      'FARMÀCIA'() { unit(-1.75, 1.75, zS, 0.3, Y.slice(0, 5), 0xf2efe6); for (const y of Y.slice(1, 5)) fill(-1.75, 1.75, y, zS, 0.07, (x, yy, z) => Math.random() < 0.7 ? pack(x, yy, z, 0xf6f6f2, pick([0x1ab060, 0x1d5fb0, 0xc8203a, 0xe86a10]), 0.06, rand(0.1, 0.16), 0.1) : bottle(x, yy, z, 0x8a4a10, 0.7));
+        K(0, 2.95, zB + 0.04, 0.4, 0.12, 0.03, 0x1ab060); K(0, 2.95, zB + 0.04, 0.12, 0.4, 0.031, 0x1ab060); const ct = counter(-1.7, 0.4, -1.55, 0.5, 0.95, 0xf2efe6); vitrine(-1.65, 0.35, -1.5, 0.36, ct, 0.24);
+        if (plat) { for (let r = 0; r < 3; r++) fill(-1.7 + r * 0.08, -0.4 - r * 0.08, py, pz, 0.12, (x, y) => pack(x, y + r * 0.13, pz, 0xf6f6f2, pick([0x1ab060, 0x2aa0c8, 0xf28aa0]), 0.1, 0.13, 0.08)); for (const [x, c] of [[-0.2, 0x8a4a10], [0.2, 0x1d5fb0]]) { cyl(x, py, pz, 0.09, 0.3, c); ball(x, py + 0.3, pz, 0.06, 0xc8a040); } } },
+      'FORN DE PA'() { unit(-1.75, 1.75, zS, 0.38, [0.1, 0.62, 1.12, 1.62, 2.1], 0xc89a5a); for (const y of [0.62, 1.12, 1.62]) fill(-1.75, 1.75, y, zS, 0.44, (x, yy, z) => { K(x, yy + 0.05, z, 0.4, 0.1, 0.32, 0xb08040); for (let k = -1; k <= 1; k++) K(x + k * 0.12, yy + 0.12, z, 0.07, 0.055, 0.13, pick([0xc8883a, 0xb8762a, 0xd8a050]), A.sph, 0, rand(-0.3, 0.3)); });
+        fill(-1.75, 1.75, 2.1, zS, 0.12, (x, y, z) => K(x, y + 0.14, z, 0.035, 0.3, 0.035, 0xd0a050, A.cyl, rand(-0.2, 0.2), 0, rand(-0.25, 0.25)));
+        const ct = counter(-1.7, 0.4, -1.55, 0.55, 0.85, 0xf2efe6); vitrine(-1.65, 0.35, -1.55, 0.45, ct, 0.3); for (let x = -1.55; x < 0.3; x += 0.09) for (const z of [-1.65, -1.45]) Math.random() < 0.5 ? K(x, ct + 0.03, z, 0.04, 0.04, 0.04, 0xd89a40, A.arc, -Math.PI / 2, 0, rand(0, 3)) : (ball(x, ct, z, 0.035, 0xd8a050, 0.6), ball(x, ct + 0.035, z, 0.013, pick([0xc8203a, 0xf2c400])));
+        if (plat) { for (const [x, c] of [[-1.4, 0xf2ead8], [-0.8, 0x5a2a1a]]) { cyl(x, py, pz, 0.03, 0.16, 0xf2f2f2); cyl(x, py + 0.16, pz, 0.17, 0.012, 0xf2f2f2); cyl(x, py + 0.17, pz, 0.14, 0.12, c); for (let a = 0; a < 6.2; a += 0.9) ball(x + Math.cos(a) * 0.1, py + 0.29, pz + Math.sin(a) * 0.1, 0.016, 0xc8203a); }
+          K(-0.1, py + 0.02, pz, 0.7, 0.02, 0.42, 0xd8c090); for (let x = -0.4; x < 0.22; x += 0.12) K(x, py + 0.06, pz + rand(-0.1, 0.1), 0.05, 0.035, 0.22, 0xd8a050, A.sph); } }, // coca and croissants
+      'TAPAS · BAR'() { bx(S, A.mirror, ka, 1.75, zB + 0.04, 3.0, 1.0, 0.02); unit(-1.6, 1.6, zS, 0.28, [1.15, 1.55, 1.95, 2.35], 0x3a2214); for (const y of [1.15, 1.55, 1.95]) fill(-1.6, 1.6, y, zS, 0.085, (x, yy, z) => bottle(x, yy, z, pick([0x2a3a1a, 0x3a0a14, 0xc8a040, 0xe8e0d0, 0xc84010])));
+        const ct = counter(-1.75, 0.5, -1.4, 0.55, 1.05, 0x3a2214); for (let x = -1.6; x < 0.4; x += 0.32) { cyl(x, ct, -1.4, 0.09, 0.015, 0xf4f0e6); for (let k = 0; k < 4; k++) ball(x + rand(-0.04, 0.04), ct + 0.015, -1.4 + rand(-0.04, 0.04), 0.025, pick([0xc8601a, 0xe8c040, 0x5a8a2a, 0x8a2a1a, 0xf2e8c0]), 0.6); }
+        Q(A.iron, -0.6, OT - 0.25, -0.75, 2.2, 0.03, 0.03); for (let x = -1.5; x < 0.4; x += 0.38) { K(x, OT - 0.75, -0.75, 0.11, 0.38, 0.09, 0x6a1a14, A.sph); K(x, OT - 0.44, -0.75, 0.02, 0.1, 0.02, 0x3a2a1a, A.cyl); } // jamones
+        for (const x of [-1.2, -0.2]) { cyl(x, 0, -0.75, 0.24, 0.85, 0x6a3a1a); for (const y of [0.12, 0.72]) cyl(x, y, -0.75, 0.245, 0.03, 0x3a3a3a); cyl(x, 0.85, -0.75, 0.3, 0.04, 0x5a3218); } },
+      'LLIBRERIA'() { unit(-1.75, 1.75, zS, 0.3, Y, 0x4a2a1a); for (const y of Y.slice(0, 5)) books(-1.73, 1.73, y, zS); Q(P, -0.6, 0.4, -1.3, 1.1, 0.04, 0.55, 0x5a3a22); for (const s of [-1, 1]) Q(P, -0.6 + s * 0.5, 0.19, -1.3, 0.05, 0.38, 0.5, 0x5a3a22);
+        for (let x = -1.05; x < -0.15; x += 0.22) { let y = 0.42; for (let k = 0, n = 2 + (Math.random() * 4 | 0); k < n; k++) { const hb = rand(0.025, 0.045); K(x, y + hb / 2, -1.3, 0.17, hb, 0.24, pick([0x8a2a2a, 0x1d3f5a, 0x2f5a3a, 0xc8a040, 0xe8e0d0]), undefined, 0, rand(-0.15, 0.15)); y += hb; } }
+        if (plat) for (let x = -1.6; x < 0.5; x += 0.3) { K(x, py + 0.13, pz - 0.08, 0.21, 0.29, 0.03, pick([0x8a2a2a, 0x1d3f5a, 0x2f5a3a, 0xc8a040, 0xc8603a, 0x2a6a8a]), undefined, -0.25); K(x, py + 0.04, pz, 0.04, 0.08, 0.04, 0x4a2a1a); } },
+      'GELATS'() { const ct = counter(-1.75, 0.45, -1.35, 0.75, 0.9, 0xf2f2f0); Q(A.glass, -0.65, ct + 0.15, -1.55, 2.2, 0.3, 0.35); Q(A.glass, -0.65, ct + 0.12, -1.18, 2.2, 0.26, 0.02).rotation.x = -0.4;
+        for (let x = -1.6; x < 0.35; x += 0.24) for (const z of [-1.5, -1.25]) { const c = pick([0xf6e8c8, 0x6a3a1a, 0xf2a8c0, 0x9ad070, 0xf2d040, 0xc8203a, 0xf4f4f0, 0x8a5a2a]); K(x, ct - 0.02, z, 0.21, 0.06, 0.2, 0xc0c4c8); K(x, ct + 0.03, z, 0.1, 0.05, 0.09, c, A.sph); }
+        unit(-1.75, 1.75, zS, 0.3, [1.2, 1.6, 2.0], 0x2a8ab0); fill(-1.75, 1.75, 1.2, zS, 0.1, (x, y, z) => K(x, y + 0.12, z, 0.035, 0.24, 0.035, 0xd8a050, A.cone, Math.PI));
+        if (plat) { for (let x = -1.6; x < 0.4; x += 0.35) { K(x, py + 0.12, pz, 0.05, 0.24, 0.05, 0xd8a050, A.cone, Math.PI); ball(x, py + 0.24, pz, 0.07, pick([0xf2a8c0, 0x9ad070, 0x6a3a1a, 0xf6e8c8])); ball(x, py + 0.33, pz, 0.06, pick([0xf2d040, 0xc8203a, 0xf4f4f0])); } } },
+      'SOUVENIRS'() { for (const z of [-1.0, -1.8]) { Q(A.steel, -0.5, 1.6, z, 2.4, 0.02, 0.02); for (let x = -1.6; x < 0.6; x += 0.2) K(x, 1.2, z, 0.18, 0.62, 0.04, pick([0xc8203a, 0x1d3f7a, 0xf2c400, 0xf4f4f0, 0x1a1a1a, 0x2a6aa8])); }
+        unit(-1.75, 1.75, zS, 0.28, [0.6, 1.1, 1.6, 2.1], 0xf2efe6); for (const y of [0.6, 1.1]) fill(-1.75, 1.75, y, zS, 0.12, (x, yy, z) => { cyl(x, yy, z, 0.04, 0.1, pick([0xf4f4f0, 0xc8203a, 0x1d3f7a])); });
+        for (const y of [1.6, 2.1]) fill(-1.75, 1.75, y, zS, 0.16, (x, yy, z) => { for (let k = 0; k < 7; k++) K(x, yy + 0.04 + k * 0.05, z + 0.12, 0.13, 0.025, 0.01, k % 2 ? 0x1d3f7a : 0xa81c30); }); // blaugrana scarves
+        if (plat) { for (let x = -1.6; x < 0.5; x += 0.28) { K(x, py + 0.12, pz, 0.1, 0.24, 0.1, pick([0xd8c09a, 0xc8a070]), A.cone); K(x, py + 0.3, pz, 0.02, 0.12, 0.02, 0xd8c09a, A.cyl); } for (let k = 0; k < 4; k++) K(-1.0 + k * 0.4, py + 0.4, pz + 0.18, 0.16, 0.16, 0.16, pick([0xc8203a, 0xf2c400, 0x1d5fb0]), A.arc, 0, 0, Math.PI / 2); } },
+      'CAFÈ'() { const ct = counter(-1.75, 0.3, -1.85, 0.5, 1.0, 0x3a2416); K(-0.4, ct + 0.2, -1.95, 0.5, 0.38, 0.3, 0xc0c4c8); K(-0.4, ct + 0.44, -1.95, 0.14, 0.12, 0.14, 0xc8a040, A.sph); for (let k = 0; k < 4; k++) cyl(-1.5 + k * 0.14, ct, -1.72, 0.035, 0.05, 0xf2f2f2);
+        unit(-1.75, 1.75, zS, 0.26, [1.3, 1.7, 2.1], 0x3a2416); for (const y of [1.3, 1.7]) fill(-1.75, 1.75, y, zS, 0.1, (x, yy, z) => Math.random() < 0.5 ? pack(x, yy, z, pick([0x5a3a1a, 0xc8203a, 0xf2e8c8]), 0xf2c400) : cyl(x, yy, z, 0.04, 0.09, 0xf2f2f2));
+        const table = (x, z) => { cyl(x, 0, z, 0.12, 0.03, 0x1a1a1a); cyl(x, 0.03, z, 0.025, 0.7, 0x1a1a1a); cyl(x, 0.73, z, 0.3, 0.03, 0xece8e0); cyl(x + 0.1, 0.76, z, 0.04, 0.05, 0xf2f2f2);
+          for (const a of [0.4, 3.0]) { const sx = x + Math.cos(a) * 0.48, sz = z + Math.sin(a) * 0.48; cyl(sx, 0.45, sz, 0.18, 0.03, 0x3a2214); for (let k = 0; k < 4; k++) K(sx + Math.cos(k * 1.57 + 0.78) * 0.12, 0.23, sz + Math.sin(k * 1.57 + 0.78) * 0.12, 0.012, 0.46, 0.012, 0x2a1a10, A.cyl); K(sx + Math.cos(a) * 0.16, 0.72, sz + Math.sin(a) * 0.16, 0.16, 0.2, 0.16, 0x2a1a10, A.ring, 0, -a + Math.PI / 2); } };
+        table(-1.1, -0.85); table(0.2, -0.95); },
+      'FRUITERIA'() { const PR = [[0xf28a10, 0], [0xc8201a, 0], [0x8ac83a, 0], [0xe8d020, 0], [0x8a6a3a, 0], [0x3a8a2a, 'leaf'], [0x6a2a5a, 0], [0xe88a20, 'big']];
+        for (let t = 0; t < 3; t++) { const y = 0.45 + t * 0.42; K(0, y - 0.05, zB + 0.4, 3.5, 0.04, 0.6, 0x8a6a42, undefined, 0.3); for (let x = -1.5; x < 1.6; x += 0.48) { const [c, k] = pick(PR); crate(x, y, zB + 0.4, c, k, 0.3); } }
+        Q(A.iron, -0.8, OT - 0.2, -1.1, 1.2, 0.02, 0.02); for (let x = -1.3; x < -0.3; x += 0.25) for (let k = 0; k < 5; k++) K(x + (k - 2) * 0.03, OT - 0.5, -1.1, 0.08, 0.08, 0.08, 0xe8d020, A.arc, 0, 0, Math.PI / 2 + (k - 2) * 0.2);
+        const ct = counter(0.5, 1.7, -1.6, 0.5, 0.9, 0x2f8a4a); K(1.1, ct + 0.06, -1.6, 0.25, 0.12, 0.2, 0xf2f2f2); if (plat) for (let x = -1.6; x < 0.5; x += 0.48) { const [c, k] = pick(PR); crate(x, py, pz, c, k, 0.2); } },
+      'XURRERIA'() { const ct = counter(-1.75, 0.5, -1.45, 0.6, 0.95, 0xf2efe6); K(-1.1, ct + 0.12, -1.5, 0.8, 0.24, 0.45, 0xc0c4c8); K(-1.1, ct + 0.245, -1.5, 0.72, 0.01, 0.38, 0x8a5a14); // the fryer
+        for (let k = 0; k < 22; k++) K(-0.3 + rand(-0.3, 0.3), ct + 0.03 + rand(0, 0.06), -1.5 + rand(-0.12, 0.12), 0.02, 0.26, 0.02, 0xd89a40, A.cyl, Math.PI / 2, rand(-1.5, 1.5)); // churros
+        for (let k = 0; k < 5; k++) { cyl(0.3, ct + k * 0.002, -1.35 + k * 0.0, 0.05, 0.08, 0x5a2a14); } unit(-1.75, 1.75, zS, 0.3, [1.2, 1.7, 2.2], 0xc86a10); for (const y of [1.2, 1.7]) fill(-1.75, 1.75, y, zS, 0.16, (x, yy, z) => cyl(x, yy, z, 0.05, 0.08, pick([0xf2f2f2, 0x5a2a14])));
+        if (plat) { for (let x = -1.6; x < 0.4; x += 0.35) { K(x, py + 0.12, pz, 0.08, 0.24, 0.08, 0xf2f2f0, A.cone, Math.PI); for (let k = 0; k < 4; k++) K(x + (k - 1.5) * 0.025, py + 0.3, pz, 0.016, 0.2, 0.016, 0xd89a40, A.cyl, 0, 0, (k - 1.5) * 0.15); } } },
+      'FLORS'() { const bucket = (x, y, z) => { cyl(x, y, z, 0.12, 0.24, pick([0x6a6e72, 0x2a5a3a, 0xc0c4c8])); const c = pick([0xc8203a, 0xf2c400, 0xf28aa0, 0xf4f4f0, 0x7a3fa0, 0xe86a10]); for (let k = 0; k < 9; k++) { const a = k * 0.7, r = k ? 0.07 : 0; K(x + Math.cos(a) * r, y + 0.4, z + Math.sin(a) * r, 0.008, 0.36, 0.008, 0x3a7a2a, A.cyl); ball(x + Math.cos(a) * r * 1.4, y + 0.56, z + Math.sin(a) * r * 1.4, 0.045, c); } };
+        for (let t = 0; t < 3; t++) { K(0, 0.25 + t * 0.4, zB + 0.35 + t * 0.0, 3.5, 0.04, 0.45, 0x5a3a22); for (let x = -1.5; x < 1.6; x += 0.34) bucket(x, 0.27 + t * 0.4, zB + 0.35); }
+        for (const x of [-1.2, 0.1]) { cyl(x, 0, -1.2, 0.18, 0.3, 0xb8603a); K(x, 0.62, -1.2, 0.32, 0.4, 0.32, 0x3a7a2a, A.sph); } if (plat) for (let x = -1.55; x < 0.5; x += 0.34) bucket(x, py, pz); },
+      'PERRUQUERIA'() { bx(S, A.mirror, ka, 1.5, zB + 0.04, 3.2, 1.0, 0.02); Q(P, 0, 0.85, zB + 0.2, 3.3, 0.06, 0.32, 0x2a2a2a); fill(-1.6, 1.6, 0.88, zB + 0.2, 0.12, (x, y, z) => bottle(x, y, z, pick([0xf2f2f2, 0x1d5fb0, 0xc8203a, 0x2a2a2a]), 0.8));
+        for (const x of [-1.0, 0.4]) { cyl(x, 0, -1.6, 0.25, 0.06, 0xc0c4c8); cyl(x, 0.06, -1.6, 0.05, 0.4, 0xc0c4c8); K(x, 0.52, -1.6, 0.5, 0.14, 0.5, 0x1a1a1a); K(x, 0.95, -1.85, 0.5, 0.7, 0.1, 0x1a1a1a); for (const s of [-1, 1]) K(x + s * 0.27, 0.7, -1.6, 0.06, 0.06, 0.45, 0xc0c4c8); }
+        cyl(1.4, 0, -0.7, 0.05, 1.6, 0xf2f2f2); for (let k = 0; k < 6; k++) K(1.4, 0.2 + k * 0.24, -0.7, 0.052, 0.08, 0.052, k % 2 ? 0xc8203a : 0x1d5fb0, A.cyl, 0, 0, 0.6); },
+      'BODEGA'() { for (let r = 0; r < 6; r++) for (let x = -1.65; x < 1.7; x += 0.11) { const y = 0.25 + r * 0.34; K(x, y, zB + 0.22, 0.034, 0.3, 0.034, pick([0x2a3a1a, 0x3a0a14, 0x1a2a14]), A.cyl, Math.PI / 2); }
+        for (let r = 0; r <= 6; r++) Q(P, 0, 0.07 + r * 0.34, zB + 0.25, 3.5, 0.03, 0.36, 0x5a3218);
+        for (const [x, y] of [[-1.25, 0], [-0.55, 0], [-0.9, 0.6]]) { K(x, y + 0.3, -1.2, 0.3, 0.6, 0.3, 0x7a4a22, A.cyl, Math.PI / 2); for (const zz of [-1.38, -1.02]) K(x, y + 0.3, zz, 0.31, 0.03, 0.31, 0x3a3a3a, A.cyl, Math.PI / 2); }
+        const ct = counter(0.2, 1.7, -1.5, 0.5, 0.95, 0x5a1c22); for (let x = 0.35; x < 1.6; x += 0.2) bottle(x, ct, -1.5, pick([0x3a0a14, 0x2a3a1a]));
+        if (plat) { for (let x = -1.6; x < 0.5; x += 0.12) bottle(x, py, pz - 0.1, pick([0x3a0a14, 0x2a3a1a, 0xc8a040])); for (let k = 0; k < 2; k++) K(-0.6 + k * 0.5, py + 0.12, pz + 0.15, 0.4, 0.24, 0.26, 0xb08850); } },
+      'CERÀMICA'() { for (let r = 0; r < 4; r++) for (let x = -1.5; x < 1.6; x += 0.38) { const c = pick([0x1d4f9f, 0xf2c400, 0x2f8a4a, 0xc8203a, 0xe86a10]); K(x, 1.05 + r * 0.45, zB + 0.05, 0.16, 0.02, 0.16, 0xf4efe2, A.cyl, Math.PI / 2); K(x, 1.05 + r * 0.45, zB + 0.065, 0.1, 0.01, 0.1, c, A.cyl, Math.PI / 2); }
+        unit(-1.75, 1.75, zS + 0.05, 0.36, [0.1, 0.55], 0x8a5a3a); fill(-1.75, 1.75, 0.55, zS + 0.05, 0.3, (x, y, z) => { const c = pick([0x1d4f9f, 0xc8603a, 0x2f8a4a, 0xf2c400]); K(x, y + 0.12, z, 0.1, 0.12, 0.1, c, A.sph); cyl(x, y + 0.2, z, 0.04, 0.1, c); });
+        fill(-1.75, 1.75, 0.1, zS + 0.05, 0.36, (x, y, z) => { K(x, y + 0.18, z, 0.15, 0.18, 0.15, pick([0xb8603a, 0xe8d8b8, 0x1d4f9f]), A.sph); });
+        if (plat) { for (let x = -1.55; x < 0.5; x += 0.3) { const c = pick([0x1d4f9f, 0xf2c400, 0x2f8a4a, 0xc8203a]); K(x, py + 0.14, pz, 0.12, 0.14, 0.12, c, A.sph); cyl(x, py + 0.24, pz, 0.05, 0.12, c); K(x, py + 0.35, pz + 0.22, 0.12, 0.012, 0.12, 0xf4efe2, A.cyl, Math.PI / 2 - 0.3); } } },
+      'ESTANC'() { unit(-1.75, 1.75, zS, 0.26, Y.slice(0, 5), 0x8a5a1a); for (const y of Y.slice(1, 5)) fill(-1.75, 1.75, y, zS, 0.06, (x, yy, z) => pack(x, yy, z, pick([0xf2f2f2, 0xc8203a, 0x1a1a1a, 0xc8a040, 0x1d3f7a]), 0xf2f2f2, 0.05, 0.09, 0.025));
+        const ct = counter(-1.75, 0.45, -1.5, 0.55, 0.95, 0x8a5a1a); vitrine(-1.7, 0.4, -1.45, 0.4, ct, 0.22); for (let x = -1.6; x < 0.3; x += 0.12) K(x, ct + 0.03, -1.45, 0.1, 0.02, 0.14, pick([0xf2c400, 0x2a6aa8, 0xf2f2f2]));
+        K(1.3, 1.2, -1.0, 0.5, 0.8, 0.04, 0x2a6aa8, undefined, -0.2); for (let k = 0; k < 4; k++) K(1.3, 0.95 + k * 0.17, -0.97, 0.4, 0.12, 0.01, 0xf2f2f2, undefined, -0.2); // postcards
+        if (plat) for (let k = 0; k < 6; k++) K(-1.5 + k * 0.33, py + 0.15, pz, 0.24, 0.3, 0.02, pick([0xc8203a, 0x1d5fb0, 0xf2c400, 0xf2f2f2]), undefined, -0.2); },
+    };
+    (G2[name] || G2['FARMÀCIA'])();
+  }
+  function portal(S, ka) { // the house entrance: a stone surround with a keystone, tall panelled double doors under a glazed iron fanlight, a dark vestibule
+    const A = bg(), P = A.paint, W = 2.0, H2 = 3.3, zd = -FT + 0.08, col = pick([0x3a2416, 0x2a3a2a, 0x4a2a1a]);
+    bx(S, A.room, ka, H2 / 2, -FT + 0.012, W, H2, 0.02); const dh = H2 - 0.75;
+    for (const s of [-1, 1]) { bx(S, P, ka + s * W / 4, dh / 2, zd, W / 2 - 0.02, dh, 0.07, col); for (const [py, ph] of [[0.25, 0.32], [0.66, 0.4]]) bx(S, P, ka + s * W / 4, dh * py, zd + 0.045, W / 2 - 0.28, dh * ph, 0.03, col); bx(S, A.brass, ka + s * 0.12, 1.1, zd + 0.06, 0.04, 0.04, 0.04, undefined, A.sph); }
+    bx(S, P, ka, dh + 0.04, zd, W, 0.08, 0.1, col); bx(S, A.glass, ka, dh + 0.38, zd, W - 0.1, 0.6, 0.008); for (let k = -3; k <= 3; k++) { const r = bx(S, A.iron, ka + k * 0.12, dh + 0.3, zd + 0.02, 0.016, 0.5, 0.016); r.rotation.z = -k * 0.28; }
+    bx(S, A.iron, ka, dh + 0.2, zd + 0.02, 0.3, 0.3, 0.2, undefined, A.ring);
+    for (const s of [-1, 1]) { bx(S, A.stone, ka + s * (W / 2 + 0.12), H2 / 2, 0.03, 0.24, H2, 0.06); bx(S, A.stone, ka + s * (W / 2 + 0.12), 0.2, 0.05, 0.3, 0.4, 0.1); }
+    bx(S, A.stone, ka, H2 + 0.12, 0.04, W + 0.6, 0.24, 0.08); bx(S, A.stone2, ka, H2 + 0.1, 0.09, 0.26, 0.36, 0.06); bx(S, A.stone, ka, H2 + 0.28, 0.1, W + 0.8, 0.08, 0.2);
+    bx(S, A.stone2, ka, 0.06, -FT / 2 + 0.05, W + 0.2, 0.12, FT + 0.1);
+    const pm = TX.num || (TX.num = stdMat({map:textTex('Nº', {w:64, h:40, bg:'#1d3f7a', color:'#f4efe4', size:26})})); bx(S, pm, ka + W / 2 + 0.45, 2.5, 0.075, 0.26, 0.16, 1, undefined, A.pl);
+  }
+  function ramblaHouse(s, z, z1, h, pal, G) { // one house along the Rambla; returns the balconies of its principal floor
+    const A = bg(), S = new THREE.Group(); S.rotation.y = -s * Math.PI / 2; S.position.set(s * 15.2, 0, 0); G.add(S); S.updateMatrix();
+    const aL = Math.min(s * z, s * z1), aR = Math.max(s * z, s * z1), w = aR - aL, wc = WALLC[pal % WALLC.length], jc = pick(PAINT), sh = pick([0x2f5a3a, 0x3a5a4a, 0x5a3a24, 0x6a5a3a, 0x2a4a5a]);
+    const nb = Math.max(0, Math.floor((w - 0.4) / 4.2)), bw = nb ? (w - 0.4) / nb : 4.4, a0 = aL + 0.2, bays = Array.from({length:nb}, (_, j) => a0 + bw * (j + 0.5));
+    const nf = Math.max(2, Math.floor((h - GFH - 1.0) / FLH)), top = GFH + nf * FLH + 0.35; h = top + 0.9;
+    // walls: merged pieces of the front layer (stone base, stucco above), the core behind
+    const WK = 'st' + pal, piece = (key, x0, x1, y0, y1, d0, d1) => { if (x1 - x0 < 0.005 || y1 - y0 < 0.005) return; const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, d1 - d0), uv = g.attributes.uv, k = 3;
+      for (let i = 0; i < uv.count; i++) { const f = i >> 2, su = f < 2 ? d1 - d0 : x1 - x0, sv = f === 2 || f === 3 ? d1 - d0 : y1 - y0; uv.setXY(i, uv.getX(i) * su / k + (f < 2 ? 0 : x0 / k), uv.getY(i) * sv / k + (f === 2 || f === 3 ? 0 : y0 / k)); }
+      BHB.push({geo:g, mat:key, m:S.matrix.clone().multiply(new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (y0 + y1) / 2, (d0 + d1) / 2))}); BMAT[key] = key === 'base' ? null : wc; };
+    const band = (key, y0, y1, holes) => { const xs = [aL, aR]; holes.forEach(q => xs.push(q[0], q[1])); xs.sort((a, b) => a - b);
+      for (let i = 0; i < xs.length - 1; i++) { const a = xs[i], b = xs[i + 1]; if (b - a < 0.005) continue; const m = (a + b) / 2, q = holes.find(q => m > q[0] && m < q[1]);
+        if (!q) piece(key, a, b, y0, y1, -FT, 0); else { piece(key, a, b, y0, q[2], -FT, 0); piece(key, a, b, q[3], y1, -FT, 0); } } };
+    const portalJ = nb >= 3 ? 1 + (Math.random() * (nb - 2) | 0) : -1, gH = bays.map((k, j) => j === portalJ ? [k - 1.0, k + 1.0, -1, 3.3] : [k - 1.8, k + 1.8, -1, OT]);
+    band('base', -1, GFH, gH); piece('base', aL, aL + 0.12, -1, GFH, -SD, -FT); piece('base', aR - 0.12, aR, -1, GFH, -SD, -FT);
+    for (let f = 0; f < nf; f++) { const fy = GFH + f * FLH, hh = f === 0 ? 2.75 : 2.5; band(WK, fy, fy + FLH, bays.map(k => [k - 0.62, k + 0.62, fy + 0.04, fy + 0.04 + hh])); }
+    band(WK, GFH + nf * FLH, h, []);
+    { const core = new THREE.Mesh(new THREE.BoxGeometry(12 - FT, h - GFH, w), BCORE(wc)); core.position.set(s * (15.2 + FT + (12 - FT) / 2), GFH + (h - GFH) / 2, (z + z1) / 2); core.userData.shear = true; core.castShadow = true; scene.add(core);
+      const gc = new THREE.Mesh(new THREE.BoxGeometry(12 - SD, GFH + 1, w), BCORE(0xd8ceb8)); gc.position.set(s * (15.2 + SD + (12 - SD) / 2), (GFH - 1) / 2, (z + z1) / 2); gc.userData.shear = true; scene.add(gc);
+      E.box(s > 0 ? 15.2 : -27.2, s > 0 ? 27.2 : -15.2, z, z1, h); }
+    // mouldings: plinth, the ground floor's entablature, string courses, the crowning cornice with its balustrade
+    const St = A.stone, St2 = A.stone2, mid = (aL + aR) / 2;
+    bx(S, St2, mid, 0.25, 0.04, w, 0.5, 0.08); bx(S, St, mid, GFH - 0.18, 0.05, w, 0.2, 0.1); bx(S, St, mid, GFH - 0.04, 0.12, w, 0.1, 0.24);
+    for (let f = 1; f < nf; f++) bx(S, St, mid, GFH + f * FLH - 0.02, 0.05, w, 0.12, 0.1);
+    for (let j = 0; j <= nb; j++) { const a = Math.min(aR - 0.3, Math.max(aL + 0.3, a0 + j * bw)); if (nb) { bx(S, St, a, (GFH + top) / 2, 0.025, 0.5, top - GFH, 0.05); bx(S, St2, a, top - 0.45, 0.05, 0.6, 0.3, 0.06); } } // pilasters between the bays
+    bx(S, St, mid, top - 0.12, 0.05, w, 0.24, 0.1); for (let a = aL + 0.4; a < aR - 0.2; a += 0.55) bx(S, St2, a, top - 0.3, 0.1, 0.12, 0.12, 0.18); bx(S, St, mid, top + 0.03, 0.22, w + 0.1, 0.1, 0.44); bx(S, St, mid, top + 0.12, 0.3, w + 0.14, 0.08, 0.6);
+    bx(S, St, mid, top + 0.22, 0.18, w, 0.1, 0.3); for (let a = aL + 0.2; a < aR - 0.1; a += 0.24) bx(S, St, a, top + 0.27, 0.18, 0.1, 0.52, 0.1, undefined, A.bal); bx(S, St, mid, top + 0.84, 0.18, w + 0.06, 0.09, 0.34);
+    for (const a of [aL + 0.15, aR - 0.15]) bx(S, St, a, top + 0.5, 0.18, 0.3, 0.75, 0.32);
+    // ground floor: shops and the portal; above each opening of a shop its sign board
+    bays.forEach((k, j) => { const sz = s * k;
+      if (j === portalJ) { portal(S, k); return; }
+      const nm = SHOPN[(TX.sn = (TX.sn || 0) + 1) % SHOPN.length]; bcnShop(S, k, nm, nm.length % 3 === 0);
+      bx(S, A.paint, k, 3.95, 0.04, 3.7, 0.7, 0.08, SHOPCOL[nm] || 0x3a3a3a); bx(S, A.brass, k, 3.95, 0.083, 3.74, 0.74, 0.004);
+      const sm = TX['sg' + nm] || (TX['sg' + nm] = Object.assign(stdMat({map:textTex(nm, {w:400, h:72, bg:'#' + new THREE.Color(SHOPCOL[nm] || 0x3a3a3a).getHexString(), color:'#f4e2b0', size:44, font:'Georgia, serif'}), roughness:0.5}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+      bx(S, sm, k, 3.95, 0.092, 3.5, 0.6, 1, undefined, A.pl); });
+    // upper floors: balconeras with their balconies
+    const out = [];
+    for (let f = 0; f < nf; f++) { const fy = GFH + f * FLH, hh = f === 0 ? 2.75 : 2.5;
+      bays.forEach((k, j) => { const cy = fy + 0.04 + hh / 2, ww = 1.24, lw = ww / 2 + 0.02, lh = hh + 0.03;
+        roomBack(S, k, cy, ww, hh, -FT + 0.012); casement(S, k, cy, ww, hh, -0.15, jc);
+        for (const s2 of [-1, 1]) bx(S, St, k + s2 * (ww / 2 + 0.07), cy + 0.04, 0.025, 0.14, hh + 0.08, 0.05); bx(S, St, k, cy + hh / 2 + 0.1, 0.035, ww + 0.4, 0.14, 0.07); bx(S, St, k, cy + hh / 2 + 0.2, 0.06, ww + 0.5, 0.06, 0.12);
+        if (f === 0) { bx(S, St2, k, cy + hh / 2 + 0.34, 0.05, 0.9, 0.22, 0.08); bx(S, St, k, cy + hh / 2 + 0.47, 0.08, 1.1, 0.06, 0.14); } // the principal floor: a pediment over each door
+        bx(S, St2, k, cy + hh / 2 + 0.1, 0.075, 0.18, 0.2, 0.04); // keystone
+        const r = Math.random();
+        if (r < 0.42) { leaf(S, k - ww / 2 - 0.15, cy, 0.04, Math.PI, lw, lh, sh); leaf(S, k + ww / 2 + 0.15, cy, 0.04, 0, lw, lh, sh); }
+        else if (r < 0.72) { const kk = rand(0.15, 0.75), ph = hh * kk, R = new THREE.Group(); R.position.set(k, cy + hh / 2 - 0.1, 0.1); R.rotation.x = -rand(0.05, 0.3); S.add(R); // slatted roll blind let down outside and pushed out at the bottom
+          bx(R, A.slat, 0, -ph / 2, 0, ww + 0.1, ph, 0.02, sh); bx(R, A.paint, 0, -ph, 0.01, ww + 0.12, 0.04, 0.04, sh); bx(S, A.paint, k, cy + hh / 2 - 0.04, 0.12, 0.06, ww + 0.14, 0.06, sh, A.cyl).rotation.z = Math.PI / 2;
+          for (const s2 of [-1, 1]) bx(S, A.iron, k + s2 * 0.4, cy + hh / 2 - 0.1 - ph / 2, 0.1, 0.006, ph, 0.006); }
+        else { const a = rand(1.0, 1.45); leaf(S, k - ww / 2 + 0.01, cy, -0.03, -a, lw, lh, sh); leaf(S, k + ww / 2 - 0.01, cy, -0.03, Math.PI + rand(1.0, 1.45), lw, lh, sh); }
+        if (f === 0) { balcony(S, k, fy + 0.03, 3.0, 1.4, 0); out.push([s * 14.45, s * k, s]); }
+        else balcony(S, k, fy + 0.03, 1.9, 0.6, 2);
+        if (Math.random() < 0.16) { const bm = TX.viv || (TX.viv = stdMat({map:textTex('VIVIENDA DIGNA', {w:256, h:64, bg:'#fffdf2', color:'#b8141e', size:30}), roughness:0.95, side:THREE.DoubleSide})); const bd = f === 0 ? 1.4 : 0.6;
+          bx(S, bm, k, fy + 0.55, bd + 0.02, f === 0 ? 2.2 : 1.5, 0.55, 1, undefined, A.pl); }
+        if (f > 0 && Math.random() < 0.25) for (let q = 0; q < 2; q++) { const px = k + (q ? 0.55 : -0.6); bx(S, A.paint, px, fy + 0.15, 0.35, 0.13, 0.22, 0.13, 0xb8603a, A.cyl); bx(S, A.goods, px, fy + 0.36, 0.35, 0.16, 0.13, 0.16, pick([0x3a7a2a, 0x4a8a3a]), A.sph); if (Math.random() < 0.5) bx(S, A.goods, px, fy + 0.45, 0.4, 0.04, 0.04, 0.04, pick([0xc8203a, 0xf28aa0, 0xf2c400]), A.sph); } // geraniums
+      }); }
+    return out;
+  }
+  let BHB = [], BMAT = {}; const BCM = {}, BCORE = (c) => BCM[c] || (BCM[c] = stdMat({color:c, roughness:0.9}));
+  function stage() { // the assembly stage: a plank deck on a pleated black skirt, steps with handrails, an aluminium truss with lamps, the strike banner, speaker stacks, monitors, a lectern and microphones
+    const PT = [], MT = {}, eu = new THREE.Euler(), qq = new THREE.Quaternion(), y0 = Hgt(86), add = (geo, key, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => PT.push({geo, mat:key, m:new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), qq.setFromEuler(eu.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz))});
+    const B = (key, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => add(CG.box, key, x, y, z, sx, sy, sz, rx, ry, rz), C = (key, x, y, z, r, h, rx = 0, ry = 0, rz = 0) => add(CG.cyl, key, x, y, z, r, h, r, rx, ry, rz);
+    const planks = tex('stplank', 128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = `hsl(${rand(26, 34)},${rand(30, 42)}%,${rand(34, 44)}%)`; g.fillRect(0, y, w, 15); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, y + 15, w, 1); const x = rand(10, 110); g.fillRect(x, y, 1, 15); } noiseOverlay(g, w, h, 0.06, 1); });
+    const pm = planks.clone(); pm.needsUpdate = true; pm.repeat.set(3, 2); MT.deck = stdMat({map:pm, roughness:0.7}); MT.black = toon(0x161616, {roughness:0.9}); MT.skirt = toon(0x1e1e22, {roughness:1}); MT.alu = toon(0xc4c8cc, {metalness:0.85, roughness:0.3});
+    MT.lens = toon(0xfff0c0, {emissive:0xffe0a0, emissiveIntensity:0.9}); MT.grill = toon(0x2a2a2e, {roughness:0.6, metalness:0.3}); MT.red = toon(0xb8141e, {roughness:0.6}); MT.steel = toon(0x9a9ea2, {metalness:0.8, roughness:0.35});
+    MT.banner = stdMat({map:textTex(["L'HABITATGE ÉS UN DRET", 'VAGA GENERAL · 11-N'], {w:1024, h:300, bg:'#b8141e', color:'#fffdf2', size:92}), roughness:0.9, side:THREE.DoubleSide});
+    MT.sign = stdMat({map:textTex(['ASSEMBLEA', 'DE BARRI'], {w:256, h:160, bg:'#fffdf2', color:'#b8141e', size:52}), roughness:0.8});
+    // deck and skirt
+    B('deck', 0, 0.97, 88, 7, 0.06, 4); B('black', 0, 0.94, 86.02, 7.04, 0.1, 0.06); B('black', 0, 0.94, 89.98, 7.04, 0.1, 0.06); for (const s of [-1, 1]) B('black', s * 3.5, 0.94, 88, 0.06, 0.1, 4.04);
+    for (let x = -3.45; x <= 3.46; x += 0.15) B('skirt', x, 0.45, 85.99 + (Math.round(x / 0.15) % 2 ? 0.02 : 0), 0.15, 0.9, 0.03); for (const s of [-1, 1]) for (let z = 86.1; z < 90; z += 0.15) B('skirt', s * (3.49 + (Math.round(z / 0.15) % 2 ? 0.02 : 0)), 0.45, z, 0.03, 0.9, 0.15);
+    // steps with tread nosings and handrails
+    for (let k = 0; k < 2; k++) { const h = 0.33 * (k + 1) - (Hgt(86) - Hgt(84.8 + k * 0.6)); B('deck', 0, h / 2, 85.1 + k * 0.6, 2.4, h, 0.6); B('alu', 0, h - 0.01, 84.81 + k * 0.6, 2.42, 0.03, 0.04); B('skirt', 0, h / 2, 84.79 + k * 0.6, 2.4, h - 0.03, 0.02); }
+    for (const s of [-1, 1]) { for (const z of [84.9, 85.95]) C('alu', s * 1.25, (z < 85 ? 0 : 1.0) + 0.45, z, 0.025, 0.9); C('alu', s * 1.25, 1.4, 85.43, 0.022, Math.hypot(1.05, 1.0), Math.atan2(1.05, 1.0)); C('alu', s * 1.25, 0.9, 85.43, 0.015, Math.hypot(1.05, 1.0), Math.atan2(1.05, 1.0)); }
+    // the truss: four posts and a ring of beams, a lamp bar at the front, the banner at the back
+    const truss = (x0, y0t, z0, x1, y1t, z1) => { const dx = x1 - x0, dy = y1t - y0t, dz = z1 - z0, L = Math.hypot(dx, dy, dz), n = Math.max(1, Math.round(L / 0.5)), v = new THREE.Vector3(dx, dy, dz).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v), e2 = new THREE.Euler().setFromQuaternion(q);
+      const side = Math.abs(v.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), u = new THREE.Vector3().crossVectors(v, side).normalize(), w2 = new THREE.Vector3().crossVectors(v, u).normalize();
+      for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const o = u.clone().multiplyScalar(a * 0.14).add(w2.clone().multiplyScalar(b * 0.14)); add(CG.cyl, 'alu', (x0 + x1) / 2 + o.x, (y0t + y1t) / 2 + o.y, (z0 + z1) / 2 + o.z, 0.022, L, 0.022, e2.x, e2.y, e2.z); }
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, p = new THREE.Vector3(x0 + dx * t, y0t + dy * t, z0 + dz * t); for (const [a, b] of [[1, 0], [0, 1]]) { const o = u.clone().multiplyScalar(a * 0.14).add(w2.clone().multiplyScalar(b * 0.14)); add(CG.cyl, 'alu', p.x + o.x, p.y + o.y, p.z + o.z, 0.012, 0.3, 0.012, e2.x + (i % 2 ? 0.6 : -0.6) * a, e2.y, e2.z + (i % 2 ? 0.6 : -0.6) * b); } } };
+    const TY = 5.4; for (const [x, z] of [[-3.3, 86.25], [3.3, 86.25], [-3.3, 89.75], [3.3, 89.75]]) { truss(x, 1.0, z, x, TY, z); B('steel', x, 1.03, z, 0.5, 0.04, 0.5); }
+    truss(-3.3, TY, 86.25, 3.3, TY, 86.25); truss(-3.3, TY, 89.75, 3.3, TY, 89.75); for (const s of [-1, 1]) truss(s * 3.3, TY, 86.25, s * 3.3, TY, 89.75);
+    for (let x = -2.7; x <= 2.71; x += 0.9) { B('black', x, TY - 0.3, 86.25, 0.04, 0.22, 0.04); C('black', x, TY - 0.5, 86.15, 0.12, 0.3, -0.6); add(CG.cyl, 'lens', x, TY - 0.6, 85.99, 0.1, 0.02, 0.1, -0.6 - Math.PI / 2 + Math.PI / 2 - 0.97); }
+    add(CG.box, 'banner', 0, 3.3, 89.8, 6.2, 2.6, 0.02); for (const x of [-3.0, -1.5, 0, 1.5, 3.0]) { B('steel', x, 4.65, 89.8, 0.03, 0.1, 0.03); B('steel', x, 1.95, 89.8, 0.03, 0.1, 0.03); }
+    // sound: speaker stacks beside the stage, monitor wedges on its edge; a lectern with the assembly sign and two microphones
+    for (const s of [-1, 1]) { for (let k = 0; k < 2; k++) { const y = 0.45 + k * 0.92; B('black', s * 4.4, y, 87.4, 0.9, 0.9, 0.8); B('grill', s * 4.4, y, 86.99, 0.82, 0.82, 0.02); C('black', s * 4.4, y + 0.12, 86.97, 0.26, 0.03, Math.PI / 2); C('black', s * 4.4, y - 0.28, 86.97, 0.1, 0.03, Math.PI / 2); }
+      B('black', s * 4.4, 2.1, 87.4, 0.7, 0.5, 0.6); B('grill', s * 4.4, 2.1, 87.09, 0.64, 0.44, 0.02); B('black', s * 1.9, 1.15, 86.45, 0.6, 0.3, 0.5, -0.5); B('grill', s * 1.9, 1.2, 86.28, 0.54, 0.24, 0.02, -0.5); }
+    B('black', 0.9, 1.55, 87.0, 0.7, 1.1, 0.5); B('black', 0.9, 2.12, 86.95, 0.8, 0.06, 0.62, 0.25); add(CG.box, 'sign', 0.9, 1.55, 86.74, 0.62, 0.42, 0.01); C('steel', 0.9, 2.35, 86.8, 0.008, 0.4, 0.6); C('black', 0.9, 2.5, 86.72, 0.02, 0.07, 0.6);
+    C('steel', -0.6, 1.04, 86.5, 0.15, 0.03); C('steel', -0.6, 1.8, 86.5, 0.012, 1.5); C('steel', -0.6, 2.5, 86.4, 0.008, 0.3, 0.9); C('black', -0.6, 2.58, 86.28, 0.025, 0.1, 0.9);
+    for (let k = 0; k < 6; k++) B('black', -3.4 + k * 0.08, 1.02, 88.5 - k * 0.3, 0.015, 0.015, 0.6, 0, 0.3); // cables
+    for (const s of [-1, 1]) { C('steel', s * 3.7, 4.0, 86.1, 0.025, 6); B('red', s * 3.7 + s * 0.4, 6.4, 86.1, 0.8, 1.1, 0.01); B('red', s * 3.7 + s * 0.4, 6.4 + 0.18, 86.1, 0.8, 0.12, 0.012); } // little flags on the corners
+    const geos = vxMerge(PT), g = new THREE.Group(); for (const k in geos) { const m = new THREE.Mesh(geos[k], MT[k]); m.castShadow = true; m.receiveShadow = true; g.add(m); } g.position.y = y0; g.userData.flat = true; scene.add(g);
+  }
   function world() {
     const first = scene.children.length, b0 = E.boxes.length, c0 = E.colliders.length;
     TX = {}; const G = new THREE.Group(), I = {};
@@ -85,16 +323,13 @@
     [[-3.3, 62, 1], [3.3, 44, 0], [-3.3, 22, 1], [3.3, 2, 1], [-3.3, -38, 0], [3.3, -56, 1], [-3.3, -74, 1]].forEach(([x, z, f]) => kiosk(x, z, G, f));
     for (let z = ZS + 12; z < ZN; z += 21) for (const s of [-1, 1]) { const bx = s * 4.4; mesh(CG.box, toon(0xa8793f, {roughness:0.8}), G, bx, 0.45, z).scale.set(0.5, 0.08, 1.8); mesh(CG.box, toon(0x2a2a2a), G, bx, 0.22, z).scale.set(0.4, 0.44, 0.1); E.box(bx - 0.25, bx + 0.25, z - 0.9, z + 0.9, 0.5); }
     // the two walls of the Rambla: houses of different heights; openings for the market (west) and the palm-tree square (east)
-    balc = [];
+    balc = []; BHB = []; BMAT = {};
     for (const s of [-1, 1]) { let z = ZS; let n = s > 0 ? 3 : 0;
       while (z < ZN) { const w = rand(11, 17), z1 = Math.min(ZN, z + w), gap = s < 0 ? (z < 14 && z1 > -4) : (z < -30 && z1 > -58);
-        if (gap) { z = s < 0 ? 14 : -30; continue; }
-        const h = rand(15, 21), fm = texMat(facade(n), Math.max(1, Math.round((z1 - z) / 9)), 1, {roughness:0.85}), cx = s * 21.2, cz = (z + z1) / 2;
-        boxAt(12, h, z1 - z, cx, h / 2, cz, fm, {cast:true, collide:true}); boxAt(12.6, 0.5, z1 - z + 0.3, cx, h + 0.25, cz, toon(0x9a8a7a));
-        for (let k = z + 2.2; k < z1 - 1.5; k += 4.4) { const nm = SHOPN[(TX.sn = (TX.sn || 0) + 1) % SHOPN.length]; const sh = new THREE.Mesh(TX.pg || (TX.pg = new THREE.PlaneGeometry(4, 3.4)), TX['sm' + nm] || (TX['sm' + nm] = stdMat({map:shopTex(nm), roughness:0.3}))); sh.position.set(s * 15.17, 1.7, k); sh.rotation.y = -s * Math.PI / 2; G.add(sh); }
-        for (let k = z + 2.6; k < z1 - 2; k += 4.6) { inst('slab', CG.box, toon(0xd8d2c4), s * 14.5, 4.55, k, 1.4, 0.16, 3.0); inst('rail', CG.box, stdMat({map:tex('rail', 64, 32, (g, w2, h2) => { g.clearRect(0, 0, w2, h2); g.fillStyle = '#161616'; g.fillRect(0, 0, w2, 3); g.fillRect(0, h2 - 3, w2, 3); for (let x = 0; x < w2; x += 6) g.fillRect(x, 0, 2, h2); }), transparent:true, alphaTest:0.4, side:THREE.DoubleSide}), s * 13.83, 5.15, k, 0.04, 1.0, 3.0);
-          E.box(s > 0 ? 13.8 : -15.2, s > 0 ? 15.2 : -13.8, k - 1.5, k + 1.5, 4.63); balc.push([s * 14.45, k, s]); }
+        if (gap) { z = s < 0 ? 14 : -29.94; continue; }
+        ramblaHouse(s, z, z1, rand(15, 21), n, G).forEach(([x, k, s2]) => { E.box(s > 0 ? 13.8 : -15.2, s > 0 ? 15.2 : -13.8, k - 1.5, k + 1.5, 4.63); balc.push([x, k, s2]); });
         z = z1 + 0.02; n++; } }
+    { const geos = vxMerge(BHB); for (const k in geos) { const m = new THREE.Mesh(geos[k], k === 'base' ? stdMat({map:baseT(), color:0xdccfb6, roughness:0.9}) : stdMat({map:stuccoT(), color:BMAT[k], roughness:0.88})); m.castShadow = m.receiveShadow = true; m.userData.shear = true; scene.add(m); } BHB = []; }
     // west opening: the iron-and-glass market gate
     { const iron = toon(0x2a3a34, {metalness:0.5, roughness:0.5}); plane(-40, -15.2, -4, 14, texMat(tileT(), 12, 9, {roughness:0.9}), 0.04);
       for (const z of [-3, 13]) boxAt(1, 8, 1, -22, 4, z, iron, {cast:true, collide:true});
@@ -120,7 +355,7 @@
       mesh(CG.cyl, toon(0x2a2a2a), G, x, 1.6, z + 2.4).scale.set(0.05, 3.2, 0.05); E.circle(x, z + 2.4, 0.12); const d = mesh(CG.box, red, G, x, 3.3, z + 2.4); d.scale.set(0.7, 0.7, 0.06); d.rotation.z = Math.PI / 4; }
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('GRAN TEATRE', {w:512, h:74, bg:'#3a2a1a', color:'#f2d27a', size:48}), roughness:0.6})); sg.position.set(-15.12, 5.6, -22); sg.rotation.y = Math.PI / 2; G.add(sg); }
     // a small stage for the assembly (steps you can climb) and banners across the street
-    { boxAt(7, 1.0, 4, 0, 0.5, 88, toon(0xa8793f, {roughness:0.8}), {collide:true}); for (let k = 0; k < 2; k++) boxAt(2.4, 0.33 * (k + 1), 0.6, 0, 0.165 * (k + 1), 85.4 + k * 0.6 - 0.3, toon(0xa8793f, {roughness:0.8}), {collide:true});
+    { stage(); E.box(-3.5, 3.5, 86, 90, 1.0); for (let k = 0; k < 2; k++) E.box(-1.2, 1.2, 84.8 + k * 0.6, 85.4 + k * 0.6, 0.33 * (k + 1));
       for (const [z, t] of [[58, 'LA VIVIENDA ES UN DERECHO'], [10, "L'HABITATGE ÉS UN DRET · VAGA GENERAL"], [-46, 'BAJEMOS LOS ALQUILERES']]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(22, 1.5), stdMat({map:textTex(t, {w:1024, h:70, bg:'#fffdf2', color:'#b8141e', size:44}), side:THREE.DoubleSide, roughness:0.9})); b.position.set(0, 8.2, z); G.add(b); for (const s of [-1, 1]) mesh(CG.cyl, toon(0x2a2a2a), G, s * 13.2, 8.6, z).scale.set(0.01, 0.01, 0.01); } }
     // south end: the port monument (column with a statue), then the harbour, the beach and the sail-shaped hotel
     { const gr = surf('granite', 3, 1), bz0 = toon(0x3e4a44, {metalness:0.55, roughness:0.45}), MG = new THREE.Group();
@@ -170,15 +405,82 @@
         lists.forEach((L, k) => { if (!L.length) return; const im = new THREE.InstancedMesh(CG.box, [fm5[k], fm5[k], roofM, roofM, fm5[k], fm5[k]], L.length); L.forEach((it, i) => { m4.compose(v3.set(it[0], it[1], it[2]), q.identity(), sc.set(it[3], it[4], it[5])); im.setMatrixAt(i, m4); }); im.frustumCulled = false; scene.add(im); });
         { const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), surf('leaves', 2, 2, {color:0x8eb070}), trees.length); trees.forEach((it, i) => { m4.compose(v3.set(it[0], it[1], it[2]), q.identity(), sc.set(it[3], it[4], it[5])); im.setMatrixAt(i, m4); }); im.frustumCulled = false; scene.add(im); } }
       const st = surf('stone', 2, 6, {color:0xd8c09a, roughness:0.9}), spire = (x, z, h, r) => { lathe([[r, 0], [r * 0.92, h * 0.45], [r * 0.6, h * 0.8], [r * 0.22, h * 0.95], [0, h]], 0, x, z, 1, 1, 0, st); mesh(CG.sph, toon(0xf2c400), scene, x, h + 0.6, z).scale.set(r * 0.3, r * 0.3, r * 0.3); };
-      const bx = 0, bz = 232; { const gw = (rep, portal) => texMat(tex('bas' + portal, 256, 256, (g, w, h) => { g.fillStyle = '#cdb48c'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.14, 2); for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(90,70,40,.18)'; g.fillRect(rand(0, w), rand(0, h), rand(2, 5), rand(10, 40)); }
-        const arch = (x, y, ww, hh, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(x - ww / 2, y); g.lineTo(x - ww / 2, y - hh * 0.6); g.quadraticCurveTo(x - ww / 2, y - hh * 0.92, x, y - hh); g.quadraticCurveTo(x + ww / 2, y - hh * 0.92, x + ww / 2, y - hh * 0.6); g.lineTo(x + ww / 2, y); g.fill(); };
-        if (portal) { for (const [x, ww, hh] of [[64, 44, 110], [128, 60, 150], [192, 44, 110]]) { arch(x, 256, ww + 14, hh + 12, '#a88c62'); arch(x, 256, ww, hh, '#2a2018'); arch(x, 256 - hh * 0.55, ww * 0.8, hh * 0.4, '#5a7ab0'); } g.fillStyle = '#e8d8b0'; g.beginPath(); g.arc(128, 66, 26, 0, 7); g.fill(); for (let k = 0; k < 12; k++) { g.fillStyle = pick(['#c8203a', '#2a7ad0', '#f2c400', '#2a9a5a']); g.beginPath(); g.moveTo(128, 66); g.arc(128, 66, 22, k / 12 * 6.283, (k + 1) / 12 * 6.283); g.fill(); } }
-        else for (const x of [64, 192]) { arch(x, 236, 60, 190, '#a88c62'); arch(x, 232, 46, 176, '#2a2a3a'); for (let k = 0; k < 14; k++) { g.fillStyle = pick(['rgba(200,32,58,.7)', 'rgba(42,122,208,.7)', 'rgba(242,196,0,.7)', 'rgba(42,154,90,.7)', 'rgba(240,120,30,.7)']); g.fillRect(x - 20 + (k % 2) * 21, 70 + (k / 2 | 0) * 22, 19, 20); } } }), rep, 1, {roughness:0.9});
-      const sideM = gw(4, 0), frontM = gw(1, 1), bb2 = new THREE.Mesh(new THREE.BoxGeometry(46, 40, 80), [sideM, sideM, st, st, frontM, frontM]); bb2.position.set(bx, 20, bz); scene.add(bb2); }
+      const bx = 0, bz = 232; { // the basilica of the Sagrada Família: the Nativity front with its three deep portals, the cypress and four perforated bell towers crowned in mosaic,
+        // the nave with stained glass, buttress pinnacles crowned with fruit, the apse, the tower of Jesus with its cross, the towers of Mary and the four evangelists, the Passion towers behind, two tower cranes
+        const PT = [], MT = {}, eu = new THREE.Euler(), qq = new THREE.Quaternion(), LS = new THREE.SphereGeometry(1, 7, 5), LC = new THREE.CylinderGeometry(1, 1, 1, 10), LK = new THREE.ConeGeometry(1, 1, 10);
+        const add = (geo, key, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => PT.push({geo, mat:key, m:new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), qq.setFromEuler(eu.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz))});
+        const B = (key, x, y, z, sx, sy, sz, ry = 0) => add(CG.box, key, x, y, z, sx, sy, sz, 0, ry);
+        const sand = tex('sfsand', 128, 128, (g, w, h) => { g.fillStyle = '#cdb48c'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.12, 2); for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(90,70,40,.14)'; g.fillRect(rand(0, w), rand(0, h), rand(1, 3), rand(10, 50)); } });
+        const towT = tex('sftower', 128, 256, (g, w, h) => { g.fillStyle = '#d2ba92'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.1, 2); for (let x = 0; x < w; x += 16) { g.fillStyle = 'rgba(80,60,30,.22)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(x + 3, 0, 2, h); }
+          for (let y = 6; y < h; y += 14) for (let x = 0; x < w; x += 16) { const o = (y * 0.6) % 16; g.fillStyle = '#2a2016'; g.beginPath(); g.moveTo(x + o + 5, y); g.lineTo(x + o + 12, y + 3); g.lineTo(x + o + 12, y + 10); g.lineTo(x + o + 5, y + 7); g.fill(); } });
+        const glassT = tex('sfglass', 64, 128, (g, w, h) => { for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { g.fillStyle = pick(['#c8203a', '#2a6ad0', '#f2c400', '#2a9a5a', '#e8701a', '#6a3ab0', '#3ab0c8']); g.fillRect(x, y, 8, 8); } g.fillStyle = 'rgba(20,16,12,.8)'; for (let x = 0; x <= w; x += 16) g.fillRect(x - 1, 0, 2, h); for (let y = 0; y <= h; y += 16) g.fillRect(0, y - 1, w, 2); });
+        const sm = (t, rx, ry, extra) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); return stdMat(Object.assign({map:c, roughness:0.9}, extra || {})); };
+        MT.stone = sm(sand, 1, 1); MT.old = sm(sand, 1, 1, {color:0xc8b8a0}); MT.tower = sm(towT, 3, 10); MT.glass = sm(glassT, 1, 1, {emissive:0xffffff, emissiveMap:glassT, emissiveIntensity:0.35, roughness:0.3});
+        const col = (c, o) => { const k = 'c' + c.toString(16); if (!MT[k]) MT[k] = toon(c, Object.assign({roughness:0.5}, o || {})); return k; };
+        const DARK = col(0x1a140e), RED = col(0xc8202a, {roughness:0.35}), GOLD = col(0xe8b020, {roughness:0.3, metalness:0.3}), WHITE = col(0xf4f0e6, {roughness:0.3}), GREEN = col(0x3a7a3a, {roughness:0.6}), BRONZE = col(0x3a4a34, {metalness:0.5, roughness:0.45});
+        const lathe = (pts, key, x, y, z, seg = 14) => add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg), key, x, y, z);
+        const portalAt = (x, z, w, h, layers) => { // receding parabolic archivolts, bronze doors, stained glass above, dripping stone on the arches
+          for (let i = 0; i < layers; i++) { const ow = w + (layers - i) * 1.6, oh = h + (layers - i) * 1.8, iw = w + (layers - i - 1) * 1.6, ih = h + (layers - i - 1) * 1.8, sh = new THREE.Shape(); sh.moveTo(-ow / 2, 0);
+            for (let k = 0; k <= 18; k++) { const t = k / 18; sh.lineTo(-ow / 2 + ow * t, oh * (1 - Math.pow(Math.abs(2 * t - 1), 2.4))); } sh.lineTo(ow / 2, 0); sh.lineTo(iw / 2, 0);
+            for (let k = 18; k >= 0; k--) { const t = k / 18; sh.lineTo(-iw / 2 + iw * t, ih * (1 - Math.pow(Math.abs(2 * t - 1), 2.4))); } sh.lineTo(-ow / 2, 0);
+            add(new THREE.ExtrudeGeometry(sh, {depth:1.0, bevelEnabled:false, curveSegments:4}), i % 2 ? 'old' : 'stone', x, 0, z - (layers - i) * 1.0);
+            for (let k = 1; k < 18; k += 2) { const t = k / 18; add(LK, 'old', x - iw / 2 + iw * t, ih * (1 - Math.pow(Math.abs(2 * t - 1), 2.4)) - 0.6, z - (layers - i) * 1.0 + 0.5, 0.28, 1.2, 0.28, Math.PI); } }
+          const ds = new THREE.Shape(); ds.moveTo(-w / 2, 0); for (let k = 0; k <= 18; k++) { const t = k / 18; ds.lineTo(-w / 2 + w * t, h * (1 - Math.pow(Math.abs(2 * t - 1), 2.4))); } ds.lineTo(w / 2, 0);
+          add(new THREE.ShapeGeometry(ds), DARK, x, 0, z + 0.2, 1, 1, 1, 0, Math.PI); add(new THREE.ShapeGeometry(ds), 'glass', x, h * 0.42, z + 0.15, 0.8, 0.5, 1, 0, Math.PI); add(CG.box, 'glass', x, h * 0.62, z - 0.05, w * 0.55, h * 0.3, 0.05);
+          B(BRONZE, x, h * 0.22, z - 0.1, w * 0.62, h * 0.44, 0.2); for (let k = -2; k <= 2; k++) B(BRONZE, x + k * w * 0.11, h * 0.22, z - 0.22, 0.08, h * 0.42, 0.06); B(col(0xa88a4a, {metalness:0.6, roughness:0.4}), x, h * 0.46, z - 0.2, w * 0.66, 0.25, 0.1);
+          B('stone', x, h * 0.45, z - 0.3, 0.5, h * 0.9, 0.5); // the trumeau
+        };
+        const blobs = (x0, x1, y0, y1, z, n, key = 'old') => { for (let i = 0; i < n; i++) { const r = rand(0.18, 0.55), x = rand(x0, x1), y = rand(y0, y1); add(LS, key, x, y, z + rand(-0.6, 0.4), r, r * rand(0.9, 2.2), r * 0.8); if (Math.random() < 0.3) add(LK, key, x, y - r - 0.5, z + rand(-0.3, 0.3), r * 0.5, 1.2, r * 0.5, Math.PI); } }; // sculpture: carved figures, foliage and dripping stone // sculpture: clouds of carved figures and foliage
+        const crown = (x, y, z, R) => { // the mosaic pinnacle of a bell tower: stem, mitre, gold rings, a cross of arms with white balls
+          add(LC, GOLD, x, y + 1.5, z, R * 0.42, 3, R * 0.42); lathe([[0, 0], [R * 0.62, 0.4], [R * 0.7, 2.5], [R * 0.5, 5.5], [R * 0.2, 7.5], [0, 8]], RED, x, y + 3, z, 8);
+          for (const yy of [4.2, 6.4]) add(CG.box, WHITE, x, y + yy, z, R * 1.0, 0.25, 0.25, 0, Math.PI / 4), add(CG.box, WHITE, x, y + yy, z, R * 1.0, 0.25, 0.25, 0, -Math.PI / 4);
+          add(new THREE.TorusGeometry(1, 0.12, 5, 16), GOLD, x, y + 3.4, z, R * 0.66, R * 0.66, R * 0.66, Math.PI / 2);
+          for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; add(CG.box, GOLD, x + Math.cos(a) * R * 0.55, y + 9.5, z + Math.sin(a) * R * 0.55, R * 1.1, 0.5, 0.5, 0, -a); add(LS, WHITE, x + Math.cos(a) * R * 1.1, y + 9.5, z + Math.sin(a) * R * 1.1, R * 0.28, R * 0.28, R * 0.28);
+            for (const dy of [-0.8, 0.8]) add(LS, WHITE, x + Math.cos(a) * R * 0.75, y + 9.5 + dy, z + Math.sin(a) * R * 0.75, R * 0.16, R * 0.16, R * 0.16); }
+          add(LC, GOLD, x, y + 9.5, z, R * 0.3, 3.2, R * 0.3); add(LS, WHITE, x, y + 11.6, z, R * 0.42, R * 0.42, R * 0.42); add(CG.box, GOLD, x, y + 12.8, z, 0.25, 1.4, 0.25); add(CG.box, GOLD, x, y + 13.0, z, 0.9, 0.25, 0.25); };
+        const belltower = (x, z, H, R, y0) => { // perforated parabolic shaft rising from a square base, a sculpted niche ring, the mosaic crown
+          B('stone', x, y0 / 2, z, 4.2, y0, 4.2); for (const s of [-1, 1]) B(DARK, x + s * 0.9, y0 * 0.7, z - 2.12, 0.5, y0 * 0.36, 0.1);
+          const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push([R * Math.pow(1 - t * 0.93, 0.62), (H - y0 - 13) * t]); } lathe(pts, 'tower', x, y0, z, 16);
+          add(new THREE.TorusGeometry(1, 0.1, 4, 18), 'stone', x, y0 + 0.4, z, R * 1.05, R * 1.05, R * 1.05, Math.PI / 2);
+          const yn = y0 + (H - y0) * 0.22; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4, rr = R * Math.pow(1 - 0.22 * 0.93, 0.62); add(CG.box, DARK, x + Math.cos(a) * rr, yn, z + Math.sin(a) * rr, 0.9, 2.6, 0.9, 0, -a); add(LS, 'old', x + Math.cos(a) * (rr + 0.3), yn - 0.3, z + Math.sin(a) * (rr + 0.3), 0.32, 1.0, 0.32); add(LS, 'old', x + Math.cos(a) * (rr + 0.3), yn + 0.95, z + Math.sin(a) * (rr + 0.3), 0.26, 0.26, 0.26); } // apostles in niches
+          crown(x, H - 13, z, R * 0.55); };
+        // the nave, the aisles and the apse
+        const ZF = -40, ZA = 30;
+        B('stone', 0, 22.5, (ZF + ZA) / 2, 26, 45, ZA - ZF); for (const s of [-1, 1]) B('stone', s * 17.5, 15, (ZF + ZA) / 2, 9, 30, ZA - ZF);
+        lathe([[13, 0], [13, 38], [11, 44], [7, 48], [0, 50]], 'stone', 0, 0, ZA, 18);
+        for (let k = 0; k < 9; k++) { const a = Math.PI * (k / 8), x = Math.cos(a) * 15.5, z = ZA + Math.sin(a) * 15.5; lathe([[1.6, 0], [1.4, 30], [0.9, 40], [0, 52]], 'tower', x, 0, z, 10); for (let q = 0; q < 5; q++) add(LS, pick([RED, GOLD, col(0x2a9a5a), col(0x2a6ad0)]), x + rand(-0.6, 0.6), 52 + rand(-0.4, 0.6), z + rand(-0.6, 0.6), 0.6, 0.6, 0.6); } // apse chapels' pinnacles with mosaic fruit
+        for (let z = ZF + 8; z < ZA - 2; z += 7.5) for (const s of [-1, 1]) {
+          B(DARK, s * 22.05, 13, z, 0.2, 18, 3.2); B('glass', s * 22.12, 13, z, 0.05, 17, 2.8); B('stone', s * 22.2, 13, z, 0.1, 17.2, 0.25); add(LK, 'stone', s * 22.2, 23.8, z, 1.9, 3.6, 0.6); // aisle windows
+          B(DARK, s * 13.05, 37, z, 0.2, 12, 2.6); B('glass', s * 13.12, 37, z, 0.05, 11.4, 2.2); // clerestory
+          const pz = z + 3.75; if (pz < ZA - 1) { B('stone', s * 22.6, 14, pz, 1.4, 28, 1.4); lathe([[0.9, 0], [0.8, 6], [0.3, 11], [0, 12]], 'stone', s * 22.6, 28, pz, 8); for (let q = 0; q < 6; q++) add(LS, pick([RED, GOLD, col(0xe8701a), col(0x6a3ab0), col(0x2a9a5a)]), s * 22.6 + rand(-0.7, 0.7), 40 + rand(-0.3, 0.8), pz + rand(-0.7, 0.7), 0.55, 0.55, 0.55);
+            B('stone', s * 13.4, 40, pz, 0.8, 10, 0.8); lathe([[0.6, 0], [0.4, 5], [0, 7]], 'stone', s * 13.4, 45, pz, 8); for (let q = 0; q < 4; q++) add(LS, pick([RED, GOLD, WHITE]), s * 13.4 + rand(-0.4, 0.4), 52 + rand(0, 0.5), pz + rand(-0.4, 0.4), 0.4, 0.4, 0.4); } } // buttresses, pinnacles crowned with fruit
+        for (let z = ZF + 6; z < ZA; z += 6) { lathe([[1.2, 0], [0.9, 3], [0, 5]], 'stone', 0, 45, z, 8); } // lanterns on the ridge
+        // the Nativity front: a wall of carved stone with three portals, sculpture, the cypress with doves
+        B('old', 0, 19, ZF - 0.5, 44, 38, 1); portalAt(0, ZF - 1.3, 6, 20, 4); for (const s of [-1, 1]) portalAt(s * 14.5, ZF - 1.3, 3.6, 14, 3);
+        blobs(-7, 7, 27, 37, ZF - 3, 220); for (const s of [-1, 1]) blobs(s * 10.5, s * 18.5, 20, 30, ZF - 2.5, 110);
+        for (let i = 0; i < 9; i++) { const hw = 8.5 * (1 - i / 9.5); B('old', 0, 37 + i * 2, ZF - 1.5, hw * 2, 2, 2.4 - i * 0.15); blobs(-hw, hw, 36.5 + i * 2, 38.5 + i * 2, ZF - 2.8, 26 - i * 2); } // the sculpted gable under the cypress
+        for (let x = -20; x <= 20; x += 2.5) { if (Math.abs(x) < 9) continue; lathe([[0.45, 0], [0.3, 1.6], [0, 2.6]], 'old', x, 38, ZF - 0.6, 6); add(LS, pick([WHITE, GOLD]), x, 40.8, ZF - 0.6, 0.3, 0.3, 0.3); } // a crest of little pinnacles
+        for (const s of [-1, 1]) for (const x of [s * 7.0, s * 9.5]) { lathe([[0.7, 0], [0.5, 1], [0.55, 14], [1.4, 16.5], [0.4, 17]], 'stone', x, 0, ZF - 1.9, 10); add(LS, col(0x6a6a5a), x, 0.5, ZF - 1.9, 1.3, 0.6, 1.6); } // palm-trunk columns standing on turtles
+        add(LK, GREEN, 0, 58, ZF - 1.5, 3.2, 14, 3.2); for (let k = 0; k < 12; k++) { const a = rand(0, 6.28), t = rand(0, 1); add(LS, WHITE, Math.cos(a) * 3.2 * (1 - t) * 1.05, 51 + t * 14, ZF - 1.5 + Math.sin(a) * 3.2 * (1 - t) * 1.05, 0.45, 0.32, 0.6); } // cypress of life with its doves
+        add(CG.box, RED, 0, 66.5, ZF - 1.5, 0.4, 3, 0.4); add(CG.box, RED, 0, 67.2, ZF - 1.5, 1.8, 0.4, 0.4);
+        for (const [x, H] of [[-21, 100], [-8.25, 112], [8.25, 112], [21, 100]]) belltower(x, ZF + 1, H, 3.8, 38); // the four bell towers of the Nativity
+        for (const [x, H] of [[-19, 92], [-8, 104], [8, 104], [19, 92]]) belltower(x, 22, H, 3.8, 36); // the Passion towers behind
+        // the central towers: Jesus with the cross, Mary with the star, the four evangelists
+        { const t = (x, z, H, R, y0, n = 16) => { const pts = []; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([R * Math.pow(1 - u * 0.95, 0.55) * (1 + 0.04 * Math.sin(u * 40)), (H - y0) * u]); } lathe(pts, 'tower', x, y0, z, 18); };
+          t(0, -6, 158, 9, 45); add(CG.box, WHITE, 0, 163, -6, 1.2, 10, 1.2); for (const [a, b] of [[1, 0], [0, 1]]) add(CG.box, WHITE, 0, 165, -6, 0.6 + a * 6.4, 1.2, 0.6 + b * 6.4); add(LS, col(0xbfe0ff, {emissive:0xa0d0ff, emissiveIntensity:0.6}), 0, 165, -6, 1.3, 1.3, 1.3);
+          for (const [dx, dz] of [[-10, -14], [10, -14], [-10, 4], [10, 4]]) { t(dx, dz, 128, 5, 45, 12); add(LS, pick([GOLD, WHITE]), dx, 130, dz, 1.6, 1.6, 1.6); add(new THREE.TorusGeometry(1, 0.15, 4, 14), GOLD, dx, 129, dz, 2.2, 2.2, 2.2, Math.PI / 2); }
+          t(0, 18, 138, 6.5, 45); const st = col(0xf4f8ff, {emissive:0xcfe4ff, emissiveIntensity:0.7}); add(LS, st, 0, 141, 18, 1.4, 1.4, 1.4); for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; add(LK, st, Math.cos(a) * 1.8, 141 + Math.sin(a) * 1.8, 18, 0.4, 1.6, 0.4, 0, 0, a - Math.PI / 2); } }
+        // two tower cranes still at work
+        for (const k of [0, 1]) { const cx = 30 + k * 12, cz = -22 + k * 34, Hc = 175, Y = col(0xf2c400); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B(Y, cx + a, Hc / 2, cz + b, 0.25, Hc, 0.25);
+          for (let y = 3; y < Hc; y += 3) { B(Y, cx, y, cz - 1, 2, 0.15, 0.15); B(Y, cx, y, cz + 1, 2, 0.15, 0.15); B(Y, cx - 1, y, cz, 0.15, 0.15, 2); B(Y, cx + 1, y, cz, 0.15, 0.15, 2); add(CG.box, Y, cx, y + 1.5, cz - 1, 0.12, 3.6, 0.12, 0, 0, 0.59); add(CG.box, Y, cx + 1, y + 1.5, cz, 0.12, 3.6, 0.12, 0.59); }
+          const dir = k ? -1 : 1, L = 50; for (let x = 0; x < L; x += 2.5) { B(Y, cx + dir * (x + 1.25), Hc + 0.2, cz - 0.6, 2.5, 0.15, 0.15); B(Y, cx + dir * (x + 1.25), Hc + 0.2, cz + 0.6, 2.5, 0.15, 0.15); B(Y, cx + dir * (x + 1.25), Hc + 1.6, cz, 2.5, 0.15, 0.15); add(CG.box, Y, cx + dir * (x + 0.6), Hc + 0.9, cz, 0.1, 1.7, 0.1, 0, 0, dir * 0.8); }
+          for (let x = 0; x < 18; x += 2.5) { B(Y, cx - dir * (x + 1.25), Hc + 0.2, cz - 0.6, 2.5, 0.15, 0.15); B(Y, cx - dir * (x + 1.25), Hc + 0.2, cz + 0.6, 2.5, 0.15, 0.15); } B(col(0x8a8a86), cx - dir * 15, Hc - 1.2, cz, 3, 2.4, 1.6);
+          B(Y, cx, Hc + 5, cz, 0.6, 10, 0.6); add(CG.box, Y, cx + dir * 12, Hc + 5.2, cz, 0.08, 26, 0.08, 0, 0, dir * 1.18); add(CG.box, Y, cx - dir * 8, Hc + 5, cz, 0.08, 18, 0.08, 0, 0, -dir * 1.0); B(col(0x2a6ad0), cx + dir * 1.8, Hc - 1.5, cz, 2, 2.2, 1.8);
+          const hx = cx + dir * (18 + k * 14); B(col(0x2a2a2a), hx, Hc - 30, cz, 0.05, 60, 0.05); B(Y, hx, Hc - 60.5, cz, 0.8, 1, 0.5); }
+        const geos = vxMerge(PT), SF = new THREE.Group(); SF.position.set(bx, 0, bz); for (const k in geos) { const m = new THREE.Mesh(geos[k], MT[k]); m.castShadow = true; m.receiveShadow = true; SF.add(m); } scene.add(SF); }
       plane(-70, 70, ZN + 3, 190, surf('grass', 14, 9), 0.0); plane(-5, 5, ZN + 3, 190, texMat(tileT(), 5, 45, {roughness:0.9}), 0.03); // the square in front of the basilica: lawn, pond, trees
       { const pond = new THREE.Mesh(new THREE.CircleGeometry(16, 40), stdMat({color:0x3a8ab0, roughness:0.08, metalness:0.3})); pond.rotation.x = -Math.PI / 2; pond.position.set(-30, 0.05, 150); pond.scale.set(1.5, 1, 1); scene.add(pond);
-        for (let i = 0; i < 26; i++) { const x = (i % 2 ? 1 : -1) * rand(9, 64), z = rand(ZN + 8, 186); if (Math.hypot((x + 30) / 1.5, z - 150) < 18) continue; const tg = VEG.tree({h:rand(7.5, 9.5), r:rand(2.8, 3.4), kind:i % 3 ? 'round' : 'wide', color:0xa8cc90}); tg.position.set(x, 0, z); tg.rotation.y = Math.random() * 6; bake(tg); } } spire(bx, bz, 150, 9); for (const [dx, dz] of [[-9, -9], [9, -9], [-9, 9], [9, 9]]) spire(bx + dx, bz + dz, 118, 5.5); spire(bx, bz - 22, 126, 6.5);
-      for (const zz of [-36, 36]) for (const dx of [-15, -5, 5, 15]) spire(bx + dx, bz + zz, dx * dx > 100 ? 92 : 104, 4);
+        for (let i = 0; i < 26; i++) { const x = (i % 2 ? 1 : -1) * rand(9, 64), z = rand(ZN + 8, 186); if (Math.hypot((x + 30) / 1.5, z - 150) < 18) continue; const tg = VEG.tree({h:rand(7.5, 9.5), r:rand(2.8, 3.4), kind:i % 3 ? 'round' : 'wide', color:0xa8cc90}); tg.position.set(x, 0, z); tg.rotation.y = Math.random() * 6; bake(tg); } }
       { // life in the square: gravel paths, a fountain with flower beds, the pond's stone rim and reeds, benches, lamps, hedges, a kiosk, parked tour coaches, visitors, cranes over the basilica
         const Q = new THREE.Group(), gravel = surf('sand', 3, 14, {color:0xd8c8a8}), stone = surf('granite', 2, 1), iron = toon(0x1c1c1c, {metalness:0.6}), wd = toon(0x8a5a2a, {roughness:0.8});
         plane(-64, 64, 138, 142, surf('sand', 30, 1, {color:0xd8c8a8}), 0.02); for (const sx of [-1, 1]) { const pth = plane(sx * 30 - 2, sx * 30 + 2, ZN + 6, 186, gravel, 0.02); }
@@ -201,7 +503,6 @@
         for (let i = 0; i < 6; i++) { const c = makeChar(TOUR()), a2 = i / 4 * 6.283, x = i < 4 ? Math.cos(a2) * 7.5 : rand(-4, 4), z = i < 4 ? 140 + Math.sin(a2) * 7.5 : rand(104, 132); c.root.position.set(x, 0, z); c.root.rotation.y = i < 4 ? Math.atan2(-x, 140 - z) : rand(0, 6); scene.add(c.root); animChar(c, 0.05, 0, i % 3 ? 'idle' : 'phone'); }
         const cr = toon(0xf2c400, {roughness:0.6}); for (const [x, z, h, arm] of [[-32, 214, 150, 46], [30, 250, 172, 52]]) { const m1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, h, 2.2), cr); m1.position.set(x, h / 2, z); scene.add(m1); const jib = new THREE.Mesh(new THREE.BoxGeometry(arm + 14, 1.6, 1.6), cr); jib.position.set(x + (x < 0 ? 1 : -1) * (arm / 2 - 7), h - 4, z); scene.add(jib); const cw = new THREE.Mesh(new THREE.BoxGeometry(5, 4, 3), toon(0x6a6a66)); cw.position.set(x - (x < 0 ? 1 : -1) * 11, h - 6, z); scene.add(cw); const cab = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 3), toon(0xe8e8e8)); cab.position.set(x, h - 7, z + 1.6); scene.add(cab); }
       }
-      for (const k of [0, 1]) { const cr = mesh(CG.box, toon(0xf2c400), scene, bx + 24 + k * 14, 150, bz - 20 + k * 30); cr.scale.set(0.8, 60, 0.8); const jb = mesh(CG.box, toon(0xf2c400), scene, bx + 24 + k * 14, 178, bz - 8 + k * 30); jb.scale.set(0.6, 0.6, 44); } // construction cranes
       { const tw = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 3, 150, 8), toon(0xe8e8e8)); tw.position.set(-140, 250, 640); tw.userData.flat = true; scene.add(tw); const ch = boxAt(26, 22, 18, -40, 196, 640, toon(0xd8c8a8)); ch.userData.flat = true; const sp = mesh(CG.cone, toon(0xd8c8a8), scene, -40, 222, 640); sp.scale.set(5, 30, 5); sp.userData.flat = true; }
       [[-420, 520, 160, 260], [-60, 640, 190, 300], [320, 600, 140, 240], [-520, -60, 120, 210], [-300, -300, 110, 170]].forEach(([x, z, h, r]) => lathe([[r, 0], [r * 0.8, h * 0.4], [r * 0.4, h * 0.85], [0, h]], 0, x, z, 1, 0.8, -1, surf('forest', 5, 2)));
       const tw = mesh(CG.cyl, toon(0xd8d8d8), scene, -70, 215, 640); tw.scale.set(1.2, 50, 1.2); }
