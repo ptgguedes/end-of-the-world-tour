@@ -249,7 +249,10 @@
   }
   function shoppingCenter(cx, cz) {
     const wallM = texMat(tex('mallwall', 256, 256, (g, w, h) => { g.fillStyle = '#d8ccb8'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.08, 1); for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, 0, 2, h); } for (let y = 0; y < h; y += 64) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y, w, 2); } }), 12, 2, {roughness:0.7});
-    bx(76, 12, 26, cx, 6, cz - 3, wallM, {cast:true, collide:true});
+    bx(76, 12, 24.2, cx, 6, cz - 3.9, wallM, {cast:true}); E.box(cx - 38, cx + 38, cz - 16, cz + 10, 12);   // the mall's body; its front is a 1.8 m skin with the shop windows cut through it
+    { const SH = Shell(stdMat({map:TX.mallwall, roughness:0.7}), 6.3), F = Face(cx, cz + 10, 0, 3.1), ops = [];
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const a = s * (16 + i * 8); ops.push({a0:a - 2.8, a1:a + 2.8, y0:0, y1:3.6}); }
+      skin(SH, F, -38, 38, 12, 1.8, ops, true); SH.build(SB, true); }
     bx(78, 1, 28, cx, 12.4, cz - 3, toon(0x7a6a5a));
     const roll = stdMat({map:tex('rollup', 64, 64, (g, w, h) => { g.fillStyle = '#b8bcc0'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y, w, 1); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, y + 1, w, 1); } }), roughness:0.5, metalness:0.4});
     for (const x of [-26, -14, 14, 26]) { bx(4, 4, 0.1, cx + x, 2, cz - 16.04, roll); bx(4.6, 0.25, 0.5, cx + x, 4.2, cz - 16.3, toon(0x5a5a5a)); }
@@ -259,14 +262,14 @@
     bx(18, 15, 2, cx, 7.5, cz + 10.2, stdMat({map:glassTex(), roughness:0.05, metalness:0.6}), {cast:true, collide:true});
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.4), stdMat({map:textTex('SUNBELT MALL', {w:768, h:100, bg:'#0f2a4a', color:'#ffd27a'}), emissive:0xffd27a, emissiveIntensity:0.2, emissiveMap:textTex('SUNBELT MALL', {w:768, h:100, bg:'#000', color:'#fff'})}));
     sign.position.set(cx, 13.8, cz + 11.3); SB.add(sign);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), stdMat({map:textTex(nm, {w:256, h:52, bg:'#1a1a1a', color:'#fff'})})); b.position.set(x, 9, cz + 10.05); scene.add(b); bx(6, 3, 0.1, x, 1.8, cz + 10.03, storeMat(nm)); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), stdMat({map:textTex(nm, {w:256, h:52, bg:'#1a1a1a', color:'#fff'})})); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
     pl(cx - 40, cx + 40, cz + 10, cz + 16, surf('asphalt', 12, 2), 0.03);
     for (let i = 0; i < 12; i++) {
       const x = cx - 33 + i * 6, z = cz + 13.5; if (Math.random() < 0.3 || Math.abs(x - cx) < 8 || Math.abs(x + 30) < 5) continue;
       const v = makeVehicle(pick(['sedan', 'suv', 'pickup', 'sedan']), pick(CARCOL), {lod:1}); v.g.position.set(x, 0, z); v.g.rotation.y = Math.random() < 0.5 ? 0 : Math.PI; bake(v.g);
       E.box(x - 1.1, x + 1.1, z - 2.3, z + 2.3, 1.8);
     }
-    for (const x of [-36, -24, 24, 36]) palm(cx + x, cz + 11, 7);
+    for (const x of [-36, -20, 20, 36]) palm(cx + x, cz + 11.6, 7);   // between the shop awnings
   }
   // ------------------------------------------------------------------ façades in depth (apartments, school, shop fronts)
   // the wall is a skin over a dark core with real openings cut through it: each opening shows its reveals, a stone sill and lintel, the frame, the glass,
@@ -567,9 +570,66 @@
         A('lampArm', CG.cyl, GM('w'), px + 0.4, 0.95, zm - 0.1, 0.01, 0.4, 0.01, 0, 0x1a1a1a); A('lampHead', CG.cone, GM('w'), px + 0.4, 1.17, zm - 0.1, 0.07, 0.08, 0.07, 0, 0xf4f4f0); for (let j = 0; j < 4; j++) bottle(px - 0.3 + j * 0.06, 0.76, zm + 0.1, 0.016, 0.075, P([0xd8205a, 0xf28aa8, 0xb8102a, 0x8a2aa8]), 0x1a1a1a); }
       riser(0xf4d8e4); for (let k = 0; k < 12; k++) bottle(x - 2.3 + k * 0.12, yw, zw, 0.02, 0.09, new THREE.Color().setHSL(k / 12, 0.7, 0.5).getHex(), 0x1a1a1a);
       A('vase', CG.cyl, Mz.glass, x + 0.4, yw + 0.12, zw, 0.06, 0.24, 0.06, 0, undefined, flat); for (let k = 0; k < 5; k++) A('flower', CG.sph, GM('g'), x + 0.4 + R(-0.08, 0.08), yw + 0.3 + R(0, 0.08), zw + R(-0.05, 0.05), 0.045, 0.045, 0.045, 0, P([0xf28aa8, 0xffffff, 0xd8205a])); }
+    else if (N === 'SHOES' || N === 'SPORTS') {
+      const shoe = (px, py, pz, col, ry = 0, s = 1) => { A('sole', CG.box, GM('w'), px, py + 0.012 * s, pz, 0.09 * s, 0.025 * s, 0.26 * s, ry, 0xf4f4f0); A('upper', CG.sph, GM('g'), px, py + 0.04 * s, pz - 0.015 * s, 0.045 * s, 0.045 * s, 0.12 * s, ry, col);
+        A('collar', CG.box, GM('g'), px, py + 0.07 * s, pz - 0.07 * s, 0.08 * s, 0.05 * s, 0.07 * s, ry, col); A('swoosh', CG.box, GM('w'), px + 0.046 * s, py + 0.045 * s, pz - 0.01 * s, 0.002, 0.012 * s, 0.1 * s, ry, 0xf4f4f0); };
+      const SC = [0xd8201c, 0x1a1a1a, 0xf4f4f0, 0x1d4fb0, 0xf28a1a, 0x2a8a3a, 0x8a8a8a];
+      if (N === 'SHOES') { for (let r = 0; r < 5; r++) { A('ledge', CG.box, GM('g'), x - 1.4, 0.4 + r * 0.38, zW + 0.12, 2.4, 0.02, 0.24, 0, 0xf4f4f0); for (let k = 0; k < 7; k++) shoe(x - 2.42 + k * 0.34, 0.41 + r * 0.38, zW + 0.12, SC[(k + r * 2) % 7], 0.5, 0.8); }
+        for (let k = 0; k < 9; k++) box('shoeBox', x + 0.3 + (k % 3) * 0.32, Math.floor(k / 3) * 0.13, zW + 0.25, 0.3, 0.12, 0.2, [0xf28a1a, 0x1a1a1a, 0xf4f4f0][k % 3]);
+        const ty = table(x - 0.9, 1.4, 0.5, 0.5, 0xf4f4f0); for (let k = 0; k < 5; k++) shoe(x - 1.45 + k * 0.27, ty, zm, SC[k], 0.6 - k * 0.3);
+        riser(0xf4f4f0); for (let k = 0; k < 4; k++) { const px = x - 2.1 + k * 0.95; A('plinth', CG.cyl, GM('g'), px, yw + 0.09, zw, 0.13, 0.18, 0.13, 0, 0x1a1a1a); shoe(px, yw + 0.18, zw, SC[k * 2 % 7], 0.5, 1.4); } }
+      else { const ball = (px, py, pz, k, s = 1) => { const c = [0xe8701a, 0xf4f4f0, 0x8a4a2a, 0xf2e040][k]; A('ball', CG.sph, GM('g'), px, py + 0.11 * s * (k === 2 ? 0.7 : 1), pz, 0.11 * s, 0.11 * s * (k === 2 ? 0.65 : 1), 0.11 * s * (k === 2 ? 1 : 1), k === 2 ? 0 : R(0, 3), c);
+          if (k === 0) A('seam', CG.box, GM('w'), px, py + 0.11 * s, pz, 0.222 * s, 0.006, 0.006, R(0, 3), 0x1a1a1a); if (k === 1) for (let j = 0; j < 3; j++) A('patch', CG.sph, GM('w'), px + R(-0.06, 0.06) * s, py + 0.11 * s + R(-0.06, 0.06) * s, pz + 0.095 * s, 0.035 * s, 0.035 * s, 0.02 * s, 0, 0x1a1a1a); };
+        const jersey = extr('jersey', (() => { const s = new THREE.Shape(); s.moveTo(-0.2, -0.32); s.lineTo(0.2, -0.32); s.lineTo(0.2, 0.12); s.lineTo(0.3, 0.06); s.lineTo(0.34, 0.16); s.lineTo(0.2, 0.3); s.lineTo(0.07, 0.3); s.lineTo(0, 0.24); s.lineTo(-0.07, 0.3); s.lineTo(-0.2, 0.3); s.lineTo(-0.34, 0.16); s.lineTo(-0.3, 0.06); s.lineTo(-0.2, 0.12); s.lineTo(-0.2, -0.32); return s; })(), 0.02);
+        for (let k = 0; k < 5; k++) { const px = x - 2.3 + k * 0.62, c = [0x1d3f7a, 0xc8201c, 0x1a1a1a, 0xf4f4f0, 0x2a8a3a][k]; A('jersey', jersey, GM('w'), px, 1.75, zW + 0.04, 1, 1, 1, 0, c); A('jerseyN', CG.box, GM('w'), px, 1.72, zW + 0.06, 0.12, 0.14, 0.004, 0, c === 0xf4f4f0 ? 0x1d3f7a : 0xf4f4f0); }
+        for (let r = 0; r < 2; r++) { A('ledge', CG.box, GM('g'), x - 1.4, 0.35 + r * 0.45, zW + 0.15, 2.4, 0.03, 0.3, 0, 0x3a3d42); for (let k = 0; k < 9; k++) ball(x - 2.45 + k * 0.26, 0.365 + r * 0.45, zW + 0.15, (k + r) % 4, 0.9); }
+        for (let k = 0; k < 3; k++) { A('dumb', CG.cyl, Mz.steel, x + 0.6, 0.1 + k * 0.25, zW + 0.25, 0.015, 0.3, 0.015); for (const sd of [-1, 1]) A('dumbW', CYLX(), GM('w'), x + 0.6 + sd * 0.12, 0.1 + k * 0.25, zW + 0.25, 0.06, 0.06, 0.05, Math.PI / 2, 0x1a1a1a); }
+        const ty = table(); for (let k = 0; k < 4; k++) shoe(x - 1.4 + k * 0.3, ty, zm, SC[k + 1], 0.4);
+        riser(0x1d3f7a); for (let k = 0; k < 4; k++) { const px = x - 2.1 + k * 0.95; A('plinth', CG.cyl, GM('g'), px, yw + 0.06, zw, 0.1, 0.12, 0.1, 0, 0xf4f4f0); ball(px, yw + 0.12, zw, k, 1.1); } } }
+    else if (N === 'CINEMA') {
+      const posters = [['STAR DRIFT', '#0a1a3a', '#7ad8ff'], ['THE LAST TIDE', '#3a1a0a', '#ffb060'], ['NIGHT CITY', '#1a0a2a', '#ff5ad8'], ['WILD SUN', '#2a2a0a', '#ffe060']];
+      posters.forEach(([t, bg, fg], k) => { const pm = FZ['poster' + k] || (FZ['poster' + k] = stdMat({map:tex('poster' + k, 128, 192, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+          g.fillStyle = fg; g.globalAlpha = 0.85; g.beginPath(); g.arc(w / 2, h * 0.42, 34, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#000'; g.beginPath(); g.moveTo(w / 2 - 22, h * 0.75); g.lineTo(w / 2 - 6, h * 0.4); g.lineTo(w / 2 + 6, h * 0.4); g.lineTo(w / 2 + 22, h * 0.75); g.fill(); g.beginPath(); g.arc(w / 2, h * 0.36, 8, 0, 7); g.fill();
+          g.fillStyle = fg; g.font = 'bold 15px Impact, sans-serif'; g.textAlign = 'center'; g.fillText(t, w / 2, h * 0.86); g.font = '8px Arial'; g.fillStyle = '#ccc'; g.fillText('NOW SHOWING', w / 2, h * 0.94); }), emissive:0xffffff, emissiveIntensity:0.25, emissiveMap:tex('poster' + k, 1, 1, () => 0)}));
+        const p = new THREE.Mesh(FZ.posterG || (FZ.posterG = new THREE.PlaneGeometry(0.62, 0.93)), pm); p.position.set(x - 2.25 + k * 0.78, 1.95, zW + 0.03); SB.add(p); A('posterFr', CG.box, Mz.alu, x - 2.25 + k * 0.78, 1.95, zW + 0.02, 0.68, 0.99, 0.02);
+        for (let j = 0; j < 10; j++) A('bulb', CG.sph, Mz.lampOn, x - 2.25 + k * 0.78 + (j < 5 ? -0.34 : 0.34), 1.55 + (j % 5) * 0.2, zW + 0.05, 0.012, 0.012, 0.012, 0, undefined, flat); });
+      counter(x - 2.4, x + 0.1, 0x7a1418, 0x1a1a1a);
+      { const px = x - 1.9, py = 0.98; box('popBase', px, py, zm, 0.5, 0.12, 0.4, 0xc8201c); A('popGl', CG.box, Mz.glass, px, py + 0.33, zm, 0.48, 0.42, 0.38, 0, undefined, flat); box('popTop', px, py + 0.54, zm, 0.52, 0.1, 0.42, 0xc8201c);
+        for (let k = 0; k < 40; k++) A('popcorn', CG.sph, GM('w'), px + R(-0.21, 0.21), py + 0.14 + R(0, 0.16), zm + R(-0.17, 0.17), 0.022, 0.02, 0.022, 0, P([0xfff2b8, 0xf8e8a0, 0xffffff])); A('popLight', CG.box, Mz.lampOn, px, py + 0.53, zm, 0.4, 0.01, 0.3, 0, undefined, flat); }
+      const tub = (px, py, pz, s = 1) => { A('tub', gd('tub', () => lathe([[0, 0], [0.38, 0], [0.5, 1], [0, 1]], 16)), FZ.tubM || (FZ.tubM = stdMat({map:tex('tubStripes', 64, 16, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#f4f4f0' : '#c8201c'; g.fillRect(k * 8, 0, 8, h); } }), roughness:0.6})), px, py, pz, 0.12 * s, 0.18 * s, 0.12 * s);
+        for (let k = 0; k < 6; k++) A('popcorn', CG.sph, GM('w'), px + R(-0.04, 0.04) * s, py + 0.18 * s + R(0, 0.03) * s, pz + R(-0.04, 0.04) * s, 0.022 * s, 0.02 * s, 0.022 * s, 0, 0xfff2b8); };
+      for (let k = 0; k < 4; k++) tub(x - 1.3 + k * 0.2, 0.98, zm);
+      for (let k = 0; k < 4; k++) { A('cupD', gd('cup', () => lathe([[0, 0], [0.3, 0], [0.38, 1], [0.36, 1], [0.28, 0.08], [0, 0.08]])), GM('g'), x - 0.45 + k * 0.13, 0.98, zm + 0.1, 0.1, 0.2, 0.1, 0, [0xc8201c, 0x1d4fb0][k % 2]); A('lid', CG.cyl, GM('w'), x - 0.45 + k * 0.13, 1.19, zm + 0.1, 0.04, 0.01, 0.04, 0, 0xf4f4f0); }
+      riser(0x4a0a10); for (let k = 0; k < 3; k++) tub(x - 2.0 + k * 0.35, yw, zw, 1.4);
+      for (const px of [x - 0.3, x + 0.5]) { A('reel', gd('cylZ', () => new THREE.CylinderGeometry(1, 1, 1, 20).rotateX(Math.PI / 2)), Mz.steel, px, yw + 0.24, zw, 0.22, 0.22, 0.02); for (let k = 0; k < 5; k++) A('reelH', gd('cylZ', () => 0), GM('w'), px + Math.cos(k * 1.256) * 0.12, yw + 0.24 + Math.sin(k * 1.256) * 0.12, zw + 0.012, 0.04, 0.04, 0.01, 0, 0x1a1a1a); }
+      box('ticket', x + 0.95, yw, zw, 0.08, 0.004, 0.18, 0xf2c400); }
+    else if (N === 'FOOD COURT') {
+      menuBoard(x - 0.7, 2.05, zW + 0.03, 2.6, 0.7, 'BURGERS & FRIES', ['Burger 6.99  Fries 2.99', 'Combo 9.49  Soda 1.99'], '#c8201c', '#fff4d0');
+      const ct = counter(x - 2.45, x + 0.3, 0xf2c400, 0xe8e4dc);
+      A('backBench', CG.box, GM('w'), x - 0.7, 0.45, zW + 0.3, 3.6, 0.9, 0.55, 0, 0xc9ccd0);
+      for (let k = 0; k < 2; k++) { box('fryer', x - 2.1 + k * 0.5, 0.9, zW + 0.3, 0.42, 0.3, 0.45, 0xc9ccd0); A('oil', CG.box, GM('g'), x - 2.1 + k * 0.5, 1.21, zW + 0.3, 0.34, 0.01, 0.34, 0, 0xc8902a); }
+      for (let k = 0; k < 4; k++) A('soda', CG.box, GM('g'), x + 0.2 + (k % 2) * 0.3, 1.15 + Math.floor(k / 2) * 0.01, zW + 0.3, 0.26, 0.5, 0.35, 0, [0x1a1a1a, 0xc8201c][k % 2]);
+      const burger = (px, py, pz, s = 1) => { for (const [h, r, c, y] of [[0.022, 0.07, 0xd8a050, 0.011], [0.02, 0.072, 0x5a2a18, 0.033], [0.008, 0.075, 0xf2c400, 0.047], [0.008, 0.074, 0x4a9a2a, 0.054], [0.008, 0.07, 0xc8281c, 0.061]]) A('bgr', CG.cyl, GM('w'), px, py + y * s, pz, r * s, h * s, r * s, 0, c);
+        A('bun', CG.hem, GM('g'), px, py + 0.066 * s, pz, 0.072 * s, 0.045 * s, 0.072 * s, 0, 0xd8a050); };
+      const fries = (px, py, pz, s = 1) => { box('friesBox', px, py, pz, 0.08 * s, 0.1 * s, 0.05 * s, 0xc8201c); for (let k = 0; k < 9; k++) A('fry', CG.box, GM('w'), px + R(-0.03, 0.03) * s, py + (0.12 + R(0, 0.03)) * s, pz + R(-0.015, 0.015) * s, 0.008 * s, 0.07 * s, 0.008 * s, R(0, 1), 0xf2c84a); };
+      for (let k = 0; k < 3; k++) { const px = x - 2.0 + k * 0.75; box('trayR', px, ct, zm, 0.45, 0.015, 0.32, 0xc8201c); burger(px - 0.1, ct + 0.015, zm); fries(px + 0.1, ct + 0.015, zm - 0.05); A('cupD', GD.cup || gd('cup', () => lathe([[0, 0], [0.3, 0], [0.38, 1], [0.36, 1], [0.28, 0.08], [0, 0.08]])), GM('g'), px + 0.12, ct + 0.015, zm + 0.08, 0.08, 0.16, 0.08, 0, 0xf4f4f0); }
+      riser(0xf2c400); burger(x - 1.8, yw, zw, 2.4); fries(x - 0.9, yw, zw, 2.2); A('cupD', GD.cup, GM('g'), x - 0.2, yw, zw, 0.16, 0.34, 0.16, 0, 0xc8201c); A('straw', CG.cyl, GM('w'), x - 0.18, yw + 0.4, zw, 0.008, 0.16, 0.008, 0, 0xf4f4f0); }
+    else if (N === 'TECH') {
+      const scr = FZ.scrM || (FZ.scrM = new THREE.MeshBasicMaterial({map:tex('screen', 64, 96, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#3a6ad8'); gr.addColorStop(1, '#a83ad8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { g.fillStyle = `hsl(${(r * 4 + c) * 37 % 360},70%,60%)`; g.fillRect(6 + c * 14, 18 + r * 15, 10, 10); } g.fillStyle = 'rgba(255,255,255,.8)'; g.font = 'bold 11px Arial'; g.textAlign = 'center'; g.fillText('9:41', w / 2, 12); })}));
+      const tv = FZ.tvM || (FZ.tvM = new THREE.MeshBasicMaterial({map:tex('tvScreen', 160, 90, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a8ad8'); gr.addColorStop(0.6, '#f2a060'); gr.addColorStop(1, '#3a2a4a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#1a2a3a'; g.beginPath(); g.moveTo(0, h); g.lineTo(40, 50); g.lineTo(70, 62); g.lineTo(110, 40); g.lineTo(w, 66); g.lineTo(w, h); g.fill(); g.fillStyle = '#ffe8a0'; g.beginPath(); g.arc(120, 30, 10, 0, 7); g.fill(); })}));
+      for (let k = 0; k < 3; k++) { const px = x - 2.1 + k * 0.95, w = [0.85, 1.0, 0.85][k], h = w * 0.56; A('tvBody', CG.box, GM('g'), px, 1.85, zW + 0.04, w, h, 0.04, 0, 0x111214); A('tvScr', CG.box, tv, px, 1.85, zW + 0.062, w - 0.03, h - 0.03, 0.002, 0, undefined, flat); }
+      for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) { const px = x - 2.35 + k * 0.4, py = 0.75 + r * 0.42; A('phStand', CG.box, GM('w'), px, py - 0.12, zW + 0.15, 0.08, 0.02, 0.08, 0, 0xf4f4f0); A('phone', CG.box, GM('g'), px, py, zW + 0.15, 0.075, 0.155, 0.009, 0, [0x1a1a1a, 0xd8d8dc, 0x2a4a7a][k % 3]); A('phScr', CG.box, scr, px, py, zW + 0.155, 0.067, 0.142, 0.002, 0, undefined, flat); }
+      A('ledgeT', CG.box, GM('g'), x - 1.3, 0.6, zW + 0.15, 2.4, 0.03, 0.3, 0, 0xf4f4f0); A('ledgeT', CG.box, GM('g'), x - 1.3, 1.02, zW + 0.15, 2.4, 0.03, 0.3, 0, 0xf4f4f0);
+      const ty = table(x - 0.9, 1.6, 0.6, 0.84, 0xf4f4f0);
+      const lapS = gd('lapScr', () => new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0).rotateX(-0.25));
+      for (let k = 0; k < 3; k++) { const px = x - 1.4 + k * 0.5; A('lapBase', CG.box, Mz.alu, px, ty + 0.008, zm + 0.05, 0.34, 0.016, 0.23); A('lapLid', lapS, Mz.alu, px, ty + 0.016, zm - 0.065, 0.34, 0.22, 0.008); A('lapScr', lapS, tv, px, ty + 0.017, zm - 0.06, 0.32, 0.2, 0.003, 0, undefined, flat); }
+      riser(0xf4f4f0); for (let k = 0; k < 5; k++) { const px = x - 2.2 + k * 0.55; A('phStand', CG.box, GM('w'), px, yw + 0.01, zw, 0.1, 0.02, 0.1, 0, 0x1a1a1a); A('phone', CG.box, GM('g'), px, yw + 0.12, zw, 0.08, 0.17, 0.01, 0.0, [0x1a1a1a, 0xd8d8dc, 0x2a4a7a][k % 3]); A('phScr', CG.box, scr, px, yw + 0.12, zw + 0.006, 0.072, 0.155, 0.002, 0, undefined, flat); }
+      for (let k = 0; k < 2; k++) { A('headB', CG.torus, GM('g'), x + 0.65 + k * 0.35, yw + 0.17, zw, 0.08, 0.08, 0.08, 0, 0x1a1a1a); for (const sd of [-1, 1]) A('headC', CG.sph, GM('g'), x + 0.65 + k * 0.35 + sd * 0.08, yw + 0.12, zw, 0.03, 0.045, 0.03, 0, [0x1a1a1a, 0xd8201c][k]); } }
     else { shelves([0.3, 0.8, 1.3, 1.8]); for (const y of [0.3, 0.8, 1.3, 1.8]) for (let px = X0 + 0.1; px < X1 - 0.08; px += R(0.14, 0.2)) { const hh = R(0.12, 0.3); cartBox(px, y + 0.015, zW + 0.22, R(0.1, 0.15), hh, R(0.14, 0.24), P(GOODS0)); } table(); riser(); }
   }
-  function shopFront(x, cz, name, i) {
+  function shopFront(x, cz, name, i, opt = {}) {
     const Mz = fzM(), zg = cz - 5.3, zb = cz - 6.78, zd = cz - 5.62, al = Mz.alu, col = [0xa8131f, 0x1d4f9f, 0x1d6f3a, 0x2a2a2a, 0x7a3a1a][i % 5];
     const A = (key, mat, px, py, pz, sx, sy, sz, c, I = inst) => I.add(key, CG.box, mat, px, py, pz, sx, sy, sz, 0, c);
     // inside: floor, back wall, ceiling lights, shelving with goods, a display table
@@ -603,6 +663,7 @@
     for (const sd of [-1, 1]) { const arm = mesh(CG.box, al, SB, x + sd * 2.78, 3.3, cz - 4.95 + 0.625); arm.scale.set(0.035, 0.035, L); arm.rotation.x = ang; }
     A('sfAlu', al, x, 3.02, cz - 3.71, 5.6, 0.035, 0.035);
     // raised sign panel and three gooseneck lamps over it
+    if (opt.noSign) return;
     A('sfSignBk', toon(0x1e2023, {roughness:0.5}), x, 4.75, cz - 4.9, 5.0, 1.0, 0.1);
     const sg = new THREE.Mesh(FZ.sgG || (FZ.sgG = new THREE.PlaneGeometry(4.8, 0.86)), shopSign(name)); sg.position.set(x, 4.75, cz - 4.845); SB.add(sg);
     for (const lx of [-1.7, 0, 1.7]) { A('sfLampArm', Mz.rail, x + lx, 5.62, cz - 4.72, 0.035, 0.035, 0.5); A('sfLampArm', Mz.rail, x + lx, 5.55, cz - 4.47, 0.035, 0.15, 0.035);
