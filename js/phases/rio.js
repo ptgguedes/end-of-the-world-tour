@@ -218,7 +218,7 @@
   // on the ground floor the shops sit back behind their display windows (lit interiors with their own goods, a recessed glass door, the sign over them),
   // the lobby (portaria) behind marble and brass, the garage behind its roll-up door
   let RI = null, RF = null, RZ = null, RS = null; const RPG = new THREE.PlaneGeometry(1, 1), RMC = {};
-  const rPlane = (key, mk, w, h, p, ry) => { const mat = RMC[key] || (RMC[key] = mk()), q = new THREE.Mesh(RPG, mat); q.scale.set(w, h, 1); q.position.set(...p); q.rotation.y = ry; RS.add(q); return q; };   // labels and signs: one material per text, batched
+  const rPlane = (key, mk, w, h, p, ry) => { const mat = RMC[key] || (RMC[key] = Object.assign(mk(), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4})), q = new THREE.Mesh(RPG, mat); q.scale.set(w, h, 1); q.position.set(...p); q.rotation.y = ry; RS.add(q); return q; };   // labels and signs: one material per text, batched
   function rzM() {
     if (RZ) return RZ; const env = vxEnv(), met = (c, r = 0.35, m = 0.7) => { const q = stdMat({color:c, roughness:r, metalness:m}); if (env) { q.envMap = env; q.envMapIntensity = 0.8; } return q; };
     const glass = stdMat({color:0xa9bccb, roughness:0.05, metalness:0.7, transparent:true, opacity:0.22, depthWrite:false}); if (env) { glass.envMap = env; glass.envMapIntensity = 0.65; }
@@ -264,7 +264,7 @@
     put(RF, 'fr', Z.alu, o.a0 + ft / 2, o.y0 + h / 2, dg, ft, h, fd); put(RF, 'fr', Z.alu, o.a1 - ft / 2, o.y0 + h / 2, dg, ft, h, fd); put(RF, 'fr', Z.alu, ac, o.y1 - ft / 2, dg, w, ft, fd); put(RF, 'fr', Z.alu, ac, o.y0 + ft / 2, dg, w, ft, fd);
     put(RF, 'fr', Z.alu, ac + (o.k === 'B' ? 0 : w * 0.02), o.y0 + h / 2, dg + 0.015, ft * 1.2, h, fd * 0.6);   // the sliding sashes meet in the middle
     put(RF, 'gl', Z.glass, ac, o.y0 + h / 2, dg, w - 0.03, h - 0.03, 0.006);
-    if (lit) put(RF, 'lit', Z.lit, ac, o.y0 + h / 2, -T + 0.004, w - 0.04, h - 0.04, 0.004);
+    if (lit) put(RF, 'lit', Z.lit, ac, o.y0 + h / 2, -T + 0.018, w - 0.04, h - 0.04, 0.004);
     const db = -T + 0.035;
     if (look.t === 'blind') { const bh = Math.max(0.12, (h - 0.06) * look.k); const p = F.w(ac, o.y1 - 0.03 - bh / 2, db); RF.add('rbl' + look.k, CG.box, rBlind(look.k), p[0], p[1], p[2], w - 0.08, bh, 0.008, F.ry); put(RF, 'fr', Z.alu, ac, o.y1 - 0.03 - bh, db + 0.004, w - 0.08, 0.016, 0.025); }
     else if (look.t === 'cur') { const pw = Math.min(0.5, w * 0.3); for (const sd of [-1, 1]) put(RF, 'cur', Z.curtain, ac + sd * (w / 2 - 0.04 - pw / 2), o.y0 + h / 2 + 0.02, db, pw, h - 0.06, 0.03, look.col); }
@@ -296,7 +296,7 @@
     B('gl', Z.glass, aD, 1.36, dd, 1.16, 2.62, 0.006, undefined, RF); for (const [a, y, w, h] of [[aD - 0.6, 1.36, 0.08, 2.72], [aD + 0.6, 1.36, 0.08, 2.72], [aD, 2.67, 1.3, 0.1], [aD, 0.14, 1.3, 0.28]]) B('alu', Z.alu, a, y, dd, w, h, 0.07);
     B('steel', Z.steel, aD - 0.42, 1.1, dd + 0.09, 0.03, 0.75, 0.03); B('steel', Z.steel, aD, 0.14, dd + 0.04, 1.1, 0.22, 0.006);
     // sign: a raised panel with the name, over the opening
-    rPlane('sign' + name, () => stdMat({map:textTex(name, {w:360, h:58, bg, color:fg}), emissive:0xffffff, emissiveIntensity:0.12, emissiveMap:textTex(name, {w:360, h:58, bg:'#000', color:'#fff'})}), W - 0.4, 0.72, F.w(ac, 4.0, 0.07), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
+    rPlane('sign' + name, () => stdMat({map:textTex(name, {w:360, h:58, bg, color:fg}), emissive:0xffffff, emissiveIntensity:0.12, emissiveMap:textTex(name, {w:360, h:58, bg:'#000', color:'#fff'})}), W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
     rPlane('open', () => new THREE.MeshBasicMaterial({map:textTex('ABERTO', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false}), 0.62, 0.24, F.w(a0 + 0.6, 2.35, dg - 0.04), F.ry);
     rGoods(name, F, a0 + 0.15, aW1 - 0.1, db, A, B);
   }
@@ -343,7 +343,7 @@
         else if (N === 'FARMÁCIA') { if (Math.random() < 0.6) box(a, y + 0.015, zW + 0.2, 0.1, R(0.1, 0.18), 0.12, P([0xffffff, 0xffffff, 0x1d6fb0, 0x2aa87a, 0xe8604a])); else bottle(a, y + 0.015, zW + 0.2, 0.03, R(0.1, 0.16), P([0xffffff, 0xd88a2a, 0x2a6ab0]), 0xf4f4f0); a += R(0.11, 0.15); }
         else if (N === 'PAPELARIA') { if (y < 1.0) { box(a, y + 0.015, zW + 0.2, 0.22, R(0.08, 0.2), 0.28, P([0xd8201c, 0x1d4fb0, 0xf2c400, 0x2a8a3a, 0xe05090])); a += 0.24; } else { box(a, y + 0.015, zW + 0.18, 0.03, 0.28, 0.21, P([0xd8201c, 0x1d4fb0, 0xf2c400, 0x2a8a3a, 0xf4f4f0, 0x8a2aa8])); a += 0.035; } }
         else { if (y < 1.3) { crate(a + 0.18, y + 0.015, zW + 0.2, P([0xd8201c, 0xf28a1a, 0xf2d020, 0x6aa82a, 0x8a2a6a, 0x3a8a2a]), 6); a += 0.4; } else { bottle(a, y + 0.015, zW + 0.2, 0.04, 0.2, P([0xf2c400, 0x2a8a3a, 0xc8281c]), 0xf4f4f0); a += 0.12; } } }
-      if (N === 'FARMÁCIA') { counter(0xf2f2ee); rPlane('cross', () => stdMat({map:textTex('+', {w:64, h:64, bg:'#1d9a4a', color:'#fff'}), emissive:0x1d9a4a, emissiveIntensity:0.6}), 0.5, 0.5, F.w(X0 + 0.4, 2.35, -0.36), F.ry); }
+      if (N === 'FARMÁCIA') { counter(0xf2f2ee); rPlane('cross', () => stdMat({map:textTex('+', {w:64, h:64, bg:'#1d9a4a', color:'#fff'}), emissive:0x1d9a4a, emissiveIntensity:0.6}), 0.5, 0.5, F.w(X1 - 0.4, 2.35, -0.36), F.ry); }
       riser(N === 'HORTIFRUTI' ? 0x6a4a2a : 0xf4f4f0); const n = Math.floor((XL - 0.3) / 0.5);
       for (let k = 0; k < n; k++) { const a = X0 + 0.35 + k * 0.5;
         if (N === 'HORTIFRUTI') crate(a, yw, zw, [0xd8201c, 0xf28a1a, 0xf2d020, 0x6aa82a, 0x8a2a6a, 0x3a8a2a][k % 6], 12);
@@ -384,11 +384,14 @@
   // one building front: ground-floor units and upper floors (style of bays and railings per building), its skin and core
   function rBuilding(z, w, h, d, sideMat, colHex, units, gfIdx, SHOPS, NAMES) {
     const T = 0.25, F = RFace(-28, z - w / 2, Math.PI / 2), ops = [], A0 = -w / 2, A1 = w / 2, GF = 4.6, fh = 2.9, nf = Math.max(1, Math.floor((h - GF - 0.6) / fh));
-    const core = new THREE.Mesh(new THREE.BoxGeometry(d - T, h - GF, w), sideMat); core.position.set(-36 - T / 2, GF + (h - GF) / 2, z - w / 2); core.castShadow = core.receiveShadow = true; scene.add(core);
-    const gcore = new THREE.Mesh(new THREE.BoxGeometry(d - 2.0, GF, w), sideMat); gcore.position.set(-36 - 1.0, GF / 2, z - w / 2); scene.add(gcore);
+    // the core: blank rendered gable walls (empenas) where the buildings stand apart, its front kept clear behind the dark rooms; the ground floor's core in the same render
+    const pm = plasterMat(colHex), uvBox = (sx, sy, sz, k = 3) => { const g = new THREE.BoxGeometry(sx, sy, sz), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const f = i >> 2; uv.setXY(i, uv.getX(i) * (f < 2 ? sz : sx) / k, uv.getY(i) * (f === 2 || f === 3 ? sz : sy) / k); } return g; };
+    const core = new THREE.Mesh(uvBox(d - T - 0.03, h - GF, w), pm); core.position.set(-36 - (T + 0.03) / 2, GF + (h - GF) / 2, z - w / 2); core.castShadow = core.receiveShadow = true; scene.add(core);
+    const gcore = new THREE.Mesh(uvBox(d - 2.0, GF, w), pm); gcore.position.set(-36 - 1.0, GF / 2, z - w / 2); gcore.receiveShadow = true; scene.add(gcore);
+    for (const s of [-1, 1]) RI.add('plinth', CG.box, toon(0xd8d2c6, {roughness:0.86}), -36 - 0.2, 0.07, z - w / 2 + s * (w / 2 + 0.03), d - 0.4, 0.14, 0.06);   // a plinth along each gable
     { const p = F.w(0, GF + (h - GF) / 2, -T + 0.002); RF.add('rcoreF', CG.box, rzM().core, p[0], p[1], p[2], w, h - GF, 0.002, F.ry); }   // the dark rooms behind the openings
     E.box(-44, -28, z - w, z, h);
-    for (const ze of [z - 0.02, z - w + 0.02]) boxAt(1.8, GF, 0.04, -29.1, GF / 2, ze, sideMat);   // close the ground floor's recess at the building's ends
+    for (const ze of [z - 0.02, z - w + 0.02]) boxAt(1.8, GF, 0.04, -29.1, GF / 2, ze, pm);   // close the ground floor's recess at the building's ends
     // ground floor (units listed from the high z end): their openings and what fills them
     let a = A0 + 0.3 + (w - 0.6 - units.reduce((s, u) => s + u[1], 0)) / 2;
     for (const [kind, uw] of units) { const a0 = a, a1 = a + uw; a = a1;
@@ -523,7 +526,8 @@
         while (rest > 3.2) { const uw = Math.min(rest, rand(3.6, 5.2)); units.push(['shop', uw]); rest -= uw; } shuffle(units);
         rBuilding(z, w, h, d, m, BCOL2[bci], units, GFI, SHOPS, NAMES);
         if (Math.random() < 0.6) { const zb = z - rand(1, w - 1); litterBin(-23.1, zb); E.circle(-23.1, zb, 0.3, 1.2); } }
-      else { boxAt(d, h, w, -36, h / 2, z - w / 2, m, {collide:true}); groundFloor(z, w); }
+      else { const g = new THREE.BoxGeometry(d, h, w), uv = g.attributes.uv; for (let i = 16; i < 24; i++) uv.setX(i, uv.getX(i) * d / w);   // gable faces: windows at the same size as on the front
+        const b = new THREE.Mesh(g, m); b.position.set(-36, h / 2, z - w / 2); b.receiveShadow = true; scene.add(b); E.box(-36 - d / 2, -36 + d / 2, z - w, z, h); groundFloor(z, w); }
       boxAt(d + 0.6, 0.8, w + 0.6, -36, h + 0.4, z - w / 2, toon(0x8f857c));
       // rooftop: water tank + antenna (very typical of Copacabana roofs)
       if (Math.random() < 0.8) { boxAt(3.2, 2.4, 3.2, -38 + rand(-3, 3), h + 2, z - w / 2 + rand(-2, 2), toon(0xd8d4cc, {roughness:0.9})); }

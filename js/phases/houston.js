@@ -914,7 +914,7 @@
   }
   function school(cx, cz) { P._school = [cx, cz];
     pl(cx - 16, cx + 16, cz - 16, cz + 16, M.lawnBig, 0.02);
-    const sl = o => ({blind:true, k:[0.3, 0.45, 0.6, 0.85][(o.i * 7 + o.f * 3 + (cx | 0)) % 4]}), S3 = ['S', 'S', 'S'], S10 = Array(10).fill('S');   // classrooms: white venetian blinds at different heights
+    const sl = o => ({blind:true, k:[0.3, 0.45, 0.6, 0.85][(((o.i * 7 + o.f * 3 + (cx | 0)) % 4) + 4) % 4]}), S3 = ['S', 'S', 'S'], S10 = Array(10).fill('S');   // classrooms: white venetian blinds at different heights
     fzBuilding({x:cx, z:cz - 6, W:30, D:9, H:6.4, fh:3.2, look:sl, hide:[[cx - 15, cx - 6, cz - 2, cz + 8]],
       faces:{'+z':[['S', 'S', 'S', 'S', 'S', '-', '-', 'S', 'S', 'S'], ['S', 'S', 'S', '-', '-', '-', '-', '-', 'S', 'S']], '-z':[S10, S10], '+x':[S3, S3], '-x':[S3, S3]}});
     fzBuilding({x:cx - 10.5, z:cz + 3, W:9, D:10, H:6.4, fh:3.2, look:sl, faces:{'+z':[S3, S3], '+x':[S3, S3], '-x':[S3, S3]}});
