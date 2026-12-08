@@ -6,7 +6,7 @@
   const ZMIN = -335, ZMAX = 28, MZ = -305, ZT = ZMIN - 62, ZF = ZMAX + 560; // ZT: the tunnel through Morro do Leme at the end of the avenue; ZF: how far the avenue goes on beyond the start
   const P = {
     npcRegion:'rio', // NPC models: this map's own cast first (npc_rio_<kind>_<f|m>), then the shared cast
-    id:'rio', flag:'br', music:'sambaEnredo', callMode:'video', need:20, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'bike'}, touchLabels:{use:'bike'},
+    id:'rio', flag:'br', music:'sambaEnredo', callMode:'video', need:15, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'bike'}, touchLabels:{use:'bike'},
     sky:{top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16},
     hero:{glb:'models/thiago.glb', cel:true, skin:0xde8a66, eye:0x3a1e12, hair:0x0a0606, hairImg:'textures/thiago_hair.png', style:'curly', top:{img:'textures/thiago_shirt.png'}, sleeve:{img:'textures/thiago_sleeve.png'}, collar:0x2f8a3c, cuff:0x2f8a3c, legs:{img:'textures/thiago_jeans.png'}, shoes:0xf4f4f2, extras:['backpack', 'megaphone'], female:false},
   };
@@ -702,12 +702,12 @@
     militants = []; crowd = []; posts = []; endLights = [];
     world();
     E.bounds = [-27.4, 39, ZMIN + 8, ZMAX];
-    const base = ['retiree', 'bather', 'uni', 'shopkeeper', 'business', 'bather', 'grandma', 'student', 'mason', 'bather', 'lawyer', 'artist', 'grandpa', 'worker', 'engineer', 'bather'];
-    const nV = E.voterN(28);
+    const base = ['retiree', 'bather', 'uni', 'shopkeeper', 'bather', 'business', 'bather', 'grandma', 'student', 'bather', 'mason', 'bather', 'lawyer', 'artist', 'bather', 'grandpa', 'worker', 'engineer'];
+    const nV = E.voterN(42);   // a busy Sunday: bathers all over the sand, walkers on the calçadão, the building side and the closed avenue
     for (let i = 0; i < nV; i++) {
       const t = base[i % base.length];
       const z = 10 - (i + 0.5) * (300 / nV) + rand(-3, 3);
-      const x = t === 'bather' ? rand(12, 34) : pick([rand(-8, 0), rand(5, 26), rand(-26.5, -23.5)]);
+      const x = t === 'bather' ? rand(5, 36) : pick([rand(-8, 0), rand(-8, 0), rand(-26.5, -23.5), rand(-20, -13)]);
       const v = E.addVoter(makeChar(outfit(t)), x, z, {type:t}); v.wander = true; v.home = new THREE.Vector3(x, 0, z);
     }
     const camo = {tex:'camo', a:'#4b5a35', b:'#2f3a22', c:'#6b6b45'};
@@ -736,6 +736,7 @@
     E.addVehicle(makeVehicle('bike', 0x1d5fa8), 2.2, 16.5, Math.PI, 'bike');
     E.setHero(P.hero, 0, 18, Math.PI);
   };
+  P.vehSurf = (v) => v.kind === 'bike' && v.pos.x > 1.5 ? 0.75 : 1;   // the bike loses a quarter of its speed on the sand
   P.qKey = 'rio.q';
   P.question = (v) => { const q = T('rio.q')[v.data.qi]; return {who:T('rio.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
   P.counters = () => [['🗳️ ' + T('rio.counter'), E.count, P.need], ['📢 ' + T('ui.disCounter'), dissuaded, ND]];   // no cap: every voter and every dissuasion beyond the goal is worth points

@@ -838,14 +838,14 @@ function driveVehicle(v, mv, dt) {
   const thr = mv.iz, st = mv.ix;
   if (v.hbT > 0) v.hbT -= dt;
   const hb = !v.rider && (keys.Space || v.hbT > 0) && Math.abs(vF) > 0.6; // handbrake: the rear wheels lock and the tail slides out
-  if (v.max0 === undefined) v.max0 = v.max; v.max = v.max0 * (E.fx.boost > 0 ? 1.4 : 1);   // electric boost power-up: higher top speed
+  if (v.max0 === undefined) v.max0 = v.max; v.surf = E.phase.vehSurf ? E.phase.vehSurf(v) : 1; v.max = v.max0 * (E.fx.boost > 0 ? 1.4 : 1) * v.surf;   // electric boost power-up: higher top speed; a map can slow a vehicle on soft ground (sand)
   const sFrac = clamp(Math.abs(v.steer) / (v.maxSteer * 0.42), 0, 1), lim0 = v.max * (1 - 0.13 * sFrac); // the very top speed needs a straight line
   let kick = 1;
   if (v.kind === 'scooter') { // kick scooter: speed comes from the rider's kicks — strong pull while the foot pushes on the road, almost none in between
     const want = thr > 0.05 && vF > -0.3 && vF < lim0 * 0.97 ? 1 : 0; v.kickW = (v.kickW || 0) + (want - (v.kickW || 0)) * Math.min(1, dt * 5); v.kickPh = v.kickPh || 0;
     const fr = v.kickPh % 1; if (want || (fr > 0.02 && fr < 0.98)) v.kickPh += dt * (1.05 + 0.45 * clamp(vF / v.max, 0, 1)); else v.kickPh = Math.round(v.kickPh);
     const f2 = v.kickPh % 1; kick = f2 > 0.14 && f2 < 0.58 ? 2.25 : 0.12; }
-  if (thr > 0.05) { if (vF < -0.5) vF += v.brake * thr * dt; else if (vF < lim0) vF = Math.min(lim0, vF + driveAccel(v, vF, thr, dt) * kick * (E.fx.boost > 0 ? 1.8 : 1) * dt); else vF -= Math.min(vF - lim0, 1.6 * dt); }
+  if (thr > 0.05) { if (vF < -0.5) vF += v.brake * thr * dt; else if (vF < lim0) vF = Math.min(lim0, vF + driveAccel(v, vF, thr, dt) * kick * (E.fx.boost > 0 ? 1.8 : 1) * dt); else vF -= Math.min(vF - lim0, (v.surf < 1 ? 4 : 1.6) * dt); }
   else { driveAccel(v, vF, 0, dt);
     if (thr < -0.05) { if (vF > 0.5) vF -= v.brake * (-thr) * dt; else vF -= (v.max / (v.tTop * 0.5)) * (-thr) * (1 - Math.max(0, -vF) / (v.max * 0.3)) * dt; }
     vF -= vF * v.drag * dt; if (Math.abs(thr) < 0.05) vF -= Math.sign(vF) * Math.min(Math.abs(vF), v.roll * dt); }
