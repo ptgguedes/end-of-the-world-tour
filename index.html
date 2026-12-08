@@ -214,6 +214,13 @@ button{font-family:inherit;cursor:pointer}
 .bubble.mega{background:#ffd400;border-color:#111;font-weight:800;font-size:14px}
 .megaInd{font-family:Oswald;font-size:13px;background:#ffd400;color:#111;padding:1px 6px;border-radius:3px}
 .megaInd.cd{background:#555;color:#bbb}
+.stam{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.stam .bar{display:block;width:78px;height:9px;border-radius:5px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.55);overflow:hidden}
+.stam .bar i{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,#2fd06a,#a8f070);transition:background .2s}
+.stam.low .bar i{background:linear-gradient(90deg,#f2a020,#ffd400)}
+.stam.out .bar i{background:linear-gradient(90deg,#d6001c,#ff5a3a)}
+.stam.out{animation:stamBlink .5s steps(2) infinite}
+@keyframes stamBlink{50%{opacity:.45}}
 .pausebd{display:flex;flex-direction:column;gap:10px}
 .btn.wide{width:100%}
 .cmds h4{font-family:Oswald;letter-spacing:1px;margin:6px 0}
@@ -287,6 +294,8 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
  .hearts{font-size:12px;letter-spacing:0}
  .lives{font-size:11px}
  .megaInd{font-size:11px}
+ .stam .bar{width:52px;height:7px}
+ .stam{font-size:11px}
  .topc{top:6px;width:20vw;left:56%}
  .timer{font-size:22px}
  .det{font-size:8.5px;letter-spacing:.5px}
@@ -448,7 +457,7 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
       <span class="live"><i></i><span data-t="ui.live"></span></span>
       <span class="phase" id="phaseTxt"></span>
     </div>
-    <div class="vitals"><span class="hearts" id="hearts"></span><span class="lives" id="lives"></span><span class="megaInd" id="megaInd">📢 Q</span></div>
+    <div class="vitals"><span class="hearts" id="hearts"></span><span class="lives" id="lives"></span><span class="megaInd" id="megaInd">📢 Q</span><span class="stam" id="stam" title="Stamina"><b>🏃</b><span class="bar"><i></i></span></span></div>
   </div>
   <div class="topc">
     <div class="timer" id="timer">5:00</div>

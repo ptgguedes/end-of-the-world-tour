@@ -546,6 +546,7 @@ E.jump = () => {
   S('char_jump') || sfx(300, 0.08, 'triangle', 0.03, 380);
 };
 E.setHero = (opts, x, z, h) => {
+  E.stam.v = 1; E.stam.out = false; E.stam.shown = -1;
   const p = E.player; E.riderScale = 0; p.c = makeChar(opts); scene.add(p.c.root);
   p.pos.set(x, 0, z); p.vel.set(0, 0, 0); p.vy = 0; p.air = false; p.land = 0; p.h = h; p.crouch = false; p.vehicle = null; p.anim = null; p.frozen = false; p.c.root.visible = true; p.mode = opts.mode || 'walk';
   giveTools(p.c); p.tool = null; p.toolWant = null; p.toolSw = 0; p.toolHold = 0; p.megaT = 0;
@@ -553,15 +554,22 @@ E.setHero = (opts, x, z, h) => {
   camera.position.set(x - Math.sin(h) * 7, 4, z - Math.cos(h) * 7);
 };
 function localToWorld(v, lx, lz) { return [v.pos.x + Math.cos(v.h) * lx + Math.sin(v.h) * lz, v.pos.z - Math.sin(v.h) * lx + Math.cos(v.h) * lz]; }
+// stamina: the hero can sprint for 15 s on a full bar; it refills in 5 s whenever they are not sprinting. Run it dry and they must wait for it to fill up again
+E.stam = {v:1, out:false, shown:-1};
+E.stamStep = (want, moving, dt) => { const s = E.stam, run = want && moving && !s.out;
+  if (run) { s.v -= dt / 15; if (s.v <= 0) { s.v = 0; s.out = true; } } else { s.v = Math.min(1, s.v + dt / 5); if (s.out && s.v >= 1) s.out = false; }
+  const k = Math.round(s.v * 200) + (s.out ? 1000 : 0); if (k !== s.shown) { s.shown = k; const el = document.getElementById('stam'); if (el) { el.firstElementChild.nextElementSibling.firstElementChild.style.width = (s.v * 100).toFixed(1) + '%'; el.classList.toggle('out', s.out); el.classList.toggle('low', !s.out && s.v < 0.3); } }
+  return run; };
 function updPlayer(dt) {
   const p = E.player; if (p.frozen) return;
+  if (p.anim || p.vehicle) E.stamStep(false, false, dt);   // resting in a car, on a bike or during a climb
   if (p.megaT > 0) p.megaT -= dt;
   updTool(dt);
   if (p.anim) { updMountAnim(dt); return; }
   if (E.phase.drivePlayer && E.phase.drivePlayer(dt)) return;
   const mv = readMove();
   if (p.vehicle) { driveVehicle(p.vehicle, mv, dt); return; }
-  p.sprint = !!(keys.ShiftLeft || keys.ShiftRight || touchSprint || gpSprint);
+  p.sprint = E.stamStep(!!(keys.ShiftLeft || keys.ShiftRight || touchSprint || gpSprint), mv.l > 0.08, dt);
   if (p.sprint && p.crouch) { p.crouch = false; syncTouch(); }
   const sp = (p.crouch ? 2.2 : p.sprint ? 7.6 : 4.4) * (E.fx.crowd > 0 ? 1.25 : 1) * (E.phase.speedMul || 1) * (p.land > 0 ? 0.7 : 1);
   let dx = 0, dz = 0;

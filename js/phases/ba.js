@@ -893,7 +893,7 @@
     e.h = turnTo(e.h, face, dt * 9);
   }
   function human(e, dt) { // the controlled player follows the stick; Shift / RB sprints
-    const st = stick(), run = keys.ShiftLeft || keys.ShiftRight || GP.connected && (navigator.getGamepads()[0] || {buttons:[]}).buttons[5] && navigator.getGamepads()[0].buttons[5].pressed, sp = (run ? 6.6 : 4.9) * (owner === e ? 0.9 : 1) * (charge ? 0.45 : 1) * (E.fx.crowd > 0 ? 1.2 : 1);
+    const st = stick(), run = E.stamStep(!!(keys.ShiftLeft || keys.ShiftRight || GP.connected && (navigator.getGamepads()[0] || {buttons:[]}).buttons[5] && navigator.getGamepads()[0].buttons[5].pressed), st.l > 0.08, dt), sp = (run ? 6.6 : 4.9) * (owner === e ? 0.9 : 1) * (charge ? 0.45 : 1) * (E.fx.crowd > 0 ? 1.2 : 1);
     const vx = st.x * sp, vz = st.z * sp, k = Math.min(1, dt * 9); e.vel.x += (vx - e.vel.x) * k; e.vel.z += (vz - e.vel.z) * k; e.pos.x += e.vel.x * dt; e.pos.z += e.vel.z * dt; e.speed = Math.hypot(e.vel.x, e.vel.z);
     if (st.l > 0.2) e.h = turnTo(e.h, Math.atan2(st.x, st.z), dt * 12);
     e.pos.x = clamp(e.pos.x, FC.x - FW + 0.4, FC.x + FW - 0.4); e.pos.z = clamp(e.pos.z, FC.z - FD + 0.4, FC.z + FD - 0.4);
