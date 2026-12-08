@@ -64,6 +64,97 @@
       for (let x = 8; x < w; x += 16) { g.beginPath(); g.moveTo(x, 6); g.lineTo(x, h - 6); g.stroke(); }
       for (let x = 0; x < w; x += 32) { g.beginPath(); g.arc(x + 16, h / 2, 9, 0, 7); g.stroke(); g.beginPath(); g.arc(x + 16, h / 2 - 22, 5, 0, Math.PI); g.stroke(); g.beginPath(); g.arc(x + 16, h / 2 + 22, 5, Math.PI, 0); g.stroke(); }
       g.fillRect(0, 14, w, 2); g.fillRect(0, h - 16, w, 2); }), transparent:true, alphaTest:0.4, side:THREE.DoubleSide, roughness:0.5, metalness:0.4}); m.map.wrapS = THREE.RepeatWrapping; m.map.repeat.set(rep, 1); return m; }
+  // ------------------------------------------------------------------ the shops in depth: a real opening in the rusticated base, a painted wooden devanture (panelled stallriser, two display windows,
+  // the glazed door between them, transom lights, gilt lettering on the fascia), a lit sales room behind with the goods of each trade on shelves, counters and display stands
+  const PFT = 0.35, PSD = 2.7, POT = 3.35; // wall thickness, depth of the shops, top of the shop openings
+  let PB = null;
+  const pB = () => PB || (PB = {
+    glass:stdMat({color:0xc0d4e0, roughness:0.04, metalness:0.25, transparent:true, opacity:0.17, depthWrite:false}),
+    iron:toon(0x151515, {roughness:0.45, metalness:0.5}), stone:toon(0xe4d8be, {roughness:0.85}), brass:toon(0xc8a040, {metalness:0.8, roughness:0.3}), gold:toon(0xd8b040, {metalness:0.7, roughness:0.3}),
+    marble:toon(0xece8e0, {roughness:0.25}), mirror:toon(0x9aa8b0, {metalness:0.9, roughness:0.08}), steel:toon(0xc0c4c8, {metalness:0.8, roughness:0.3}), zinc:toon(0x9aa0a6, {metalness:0.7, roughness:0.35}),
+    lamp:toon(0xfff2d0, {emissive:0xffe0a0, emissiveIntensity:0.8}), paint:stdMat({color:0xffffff, roughness:0.55}), goods:stdMat({color:0xffffff, roughness:0.6}), // these two always tinted
+    sph:new THREE.SphereGeometry(1, 7, 5), cyl:new THREE.CylinderGeometry(1, 1, 1, 10), cone:new THREE.ConeGeometry(1, 1, 8), arc:new THREE.TorusGeometry(1, 0.42, 5, 9, Math.PI * 1.15), ring:new THREE.TorusGeometry(1, 0.2, 4, 12), pl:new THREE.PlaneGeometry(1, 1),
+  });
+  const pbx = (par, m, px, py, pz, sx, sy, sz, tint, geo = CG.box) => { const b = new THREE.Mesh(geo, m); b.position.set(px, py, pz); b.scale.set(sx, sy, sz); b.castShadow = false; b.receiveShadow = true; if (tint !== undefined) b.userData.tint = tint; par.add(b); return b; };
+  function parisShop(S, name, fc) { // S: origin at the middle of the opening on the wall's face, x along the street, z outward
+    const A = pB(), P = A.paint, T = A.goods, RW = 4.9, zR = -PFT, zB = -PSD, dep = zR - zB, zM = (zR + zB) / 2;
+    const K = (x, y, z, sx, sy, sz, c, geo, rx = 0, ry = 0, rz = 0) => { const m = pbx(S, T, x, y, z, sx, sy, sz, c, geo); if (rx || ry || rz) m.rotation.set(rx, ry, rz); return m; };
+    const Q = (m, x, y, z, sx, sy, sz, tint, geo) => pbx(S, m, x, y, z, sx, sy, sz, tint, geo);
+    const cyl = (x, y, z, r, hg, c) => K(x, y + hg / 2, z, r, hg, r, c, A.cyl), ball = (x, y, z, r, c, k = 1) => K(x, y + r * k, z, r, r * k, r, c, A.sph);
+    const bottle = (x, y, z, c, s = 1) => { cyl(x, y, z, 0.034 * s, 0.19 * s, c); K(x, y + 0.205 * s, z, 0.03 * s, 0.03 * s, 0.03 * s, c, A.sph); cyl(x, y + 0.21 * s, z, 0.012 * s, 0.08 * s, c); };
+    const pack = (x, y, z, c, c2, sx = 0.085, sy = 0.15, sz = 0.06) => { K(x, y + sy / 2, z, sx, sy, sz, c); K(x, y + sy * 0.6, z + sz / 2 + 0.002, sx + 0.002, sy * 0.25, 0.003, c2); };
+    const fill = (x0, x1, y, z, step, fn) => { for (let x = x0 + step / 2; x < x1 - step * 0.3; x += step * rand(0.97, 1.1)) fn(x, y + 0.016, z); };
+    const unit = (x0, x1, zc, dd, ys, col) => { const tp = ys[ys.length - 1] + 0.1, n = Math.max(1, Math.round((x1 - x0) / 1.2)); for (let i = 0; i <= n; i++) Q(P, x0 + (x1 - x0) * i / n, tp / 2, zc, 0.04, tp, dd, col);
+      for (const y of ys) Q(P, (x0 + x1) / 2, y, zc, x1 - x0 + 0.04, 0.03, dd, col); Q(P, (x0 + x1) / 2, tp + 0.03, zc + 0.02, x1 - x0 + 0.12, 0.06, dd + 0.06, col); };
+    const counter = (x0, x1, zc, dd, hg, col, topM = A.marble) => { Q(P, (x0 + x1) / 2, hg / 2, zc, x1 - x0, hg, dd, col); Q(P, (x0 + x1) / 2, hg / 2, zc + dd / 2 + 0.012, x1 - x0 - 0.12, hg - 0.2, 0.02, col); Q(topM, (x0 + x1) / 2, hg + 0.02, zc, x1 - x0 + 0.06, 0.04, dd + 0.06); return hg + 0.04; };
+    const vitrine = (x0, x1, zc, dd, y, hg) => { Q(A.glass, (x0 + x1) / 2, y + hg / 2, zc, x1 - x0, hg, dd); for (const s of [-1, 1]) Q(A.brass, (x0 + x1) / 2, y + hg, zc + s * dd / 2, x1 - x0, 0.015, 0.015); };
+    const books = (x0, x1, y, z, dd = 0.17) => { for (let x = x0; x < x1 - 0.03;) { const t = rand(0.03, 0.06), hb = rand(0.18, 0.3); K(x + t / 2, y + 0.015 + hb / 2, z, t, hb, dd, pick([0x8a2a2a, 0x1d3f5a, 0x2f5a3a, 0xc8a040, 0x5a3a22, 0xe8e0d0, 0x3a3a3a, 0x7a3fa0, 0xc8603a, 0x2a6a8a])); x += t + 0.003; } };
+    const table = (x, z, cloth) => { cyl(x, 0, z, 0.12, 0.03, 0x1a1a1a); cyl(x, 0.03, z, 0.025, 0.7, 0x1a1a1a); cyl(x, 0.73, z, 0.3, 0.03, cloth || 0xece8e0); if (cloth) K(x, 0.745, z, 0.42, 0.004, 0.42, cloth, undefined, 0, 0.78); cyl(x + 0.1, 0.76, z, 0.04, 0.05, 0xf2f2f2);
+      for (const a of [0.4, 3.0]) { const sx = x + Math.cos(a) * 0.48, sz = z + Math.sin(a) * 0.48; cyl(sx, 0.45, sz, 0.18, 0.03, 0xc8a060); for (let k = 0; k < 4; k++) K(sx + Math.cos(k * 1.57 + 0.78) * 0.12, 0.23, sz + Math.sin(k * 1.57 + 0.78) * 0.12, 0.012, 0.46, 0.012, 0x3a2416, A.cyl); K(sx + Math.cos(a) * 0.16, 0.72, sz + Math.sin(a) * 0.16, 0.16, 0.2, 0.16, 0x3a2416, A.ring, 0, -a + Math.PI / 2); } };
+    const PAL = [0xc8203a, 0xf2c400, 0x1d5fb0, 0x2f8a4a, 0xe86a10, 0xf2f2f2, 0x7a3fa0, 0x2aa0c8];
+    // the room: floor of cement tiles or parquet, painted walls with a dado, a plaster ceiling with a cornice and pendant lamps
+    Q(P, 0, -0.01, zM, RW, 0.03, dep, pick([0xb8a890, 0x8a5a3a, 0xd8d0c0, 0x9a7a5a])); for (let x = -RW / 2 + 0.3; x < RW / 2; x += 0.6) Q(P, x, 0.006, zM, 0.012, 0.006, dep, 0x5a4a3a);
+    Q(A.stone, 0, POT + 0.02, zM, RW, 0.04, dep); const wc = pick([0xe8dcc4, 0xf2e8d0, 0xd8c8b0, 0xe0e4d8]); for (const s of [-1, 1]) { Q(P, s * (RW / 2 + 0.02), POT / 2, zM, 0.04, POT, dep, wc); Q(P, s * (RW / 2), 0.45, zM, 0.012, 0.9, dep, fc); }
+    Q(P, 0, POT / 2, zB + 0.01, RW, POT, 0.02, wc); Q(P, 0, 0.45, zB + 0.025, RW, 0.9, 0.01, fc); Q(A.stone, 0, POT - 0.05, zB + 0.05, RW, 0.08, 0.08);
+    for (const x of [-1.2, 1.2]) { Q(A.gold, x, POT - 0.12, zM, 0.01, 0.24, 0.01); Q(A.lamp, x, POT - 0.32, zM, 0.12, 0.1, 0.12, undefined, A.sph); }
+    // the devanture: posts, stallriser panels, two display windows, the door in the middle, transom lights, a brass kick rail
+    const zF = -0.16, ty = POT - 0.46, by = 0.62, dw = 1.1;
+    for (const x of [-2.41, -dw / 2 - 0.04, dw / 2 + 0.04, 2.41]) Q(P, x, POT / 2, zF, 0.09, POT, 0.13, fc);
+    Q(P, 0, ty, zF, RW, 0.09, 0.14, fc); Q(P, 0, POT - 0.03, zF, RW, 0.06, 0.13, fc); Q(A.glass, 0, (ty + POT) / 2, zF, RW - 0.1, POT - ty - 0.06, 0.01);
+    for (const x of [-1.6, -0.9, 0, 0.9, 1.6]) Q(P, x, (ty + POT) / 2, zF, 0.03, POT - ty, 0.05, fc);
+    for (const s of [-1, 1]) { const cx = s * (dw / 2 + 0.04 + (2.41 - dw / 2 - 0.04) / 2), ww = 2.41 - dw / 2 - 0.08;
+      Q(P, cx, by / 2, zF + 0.01, ww, by, 0.13, fc); for (const k of [-1, 1]) Q(P, cx + k * ww / 4, by / 2, zF + 0.08, ww / 2 - 0.14, by * 0.6, 0.025, fc);
+      Q(A.marble, cx, by + 0.015, zF + 0.02, ww + 0.04, 0.03, 0.22); Q(A.glass, cx, (by + ty) / 2, zF, ww - 0.02, ty - by - 0.04, 0.012); Q(P, cx, (by + ty) / 2, zF, 0.03, ty - by, 0.045, fc);
+      Q(A.gold, cx, by + 0.06, zF + 0.07, ww - 0.1, 0.012, 0.006); }
+    { const zd = zF - 0.08; for (const s of [-1, 1]) Q(P, s * (dw / 2 - 0.045), ty / 2, zd, 0.09, ty, 0.06, fc); Q(P, 0, ty - 0.06, zd, dw, 0.09, 0.06, fc); Q(P, 0, 0.25, zd, dw - 0.1, 0.48, 0.06, fc);
+      Q(A.glass, 0, (0.49 + ty - 0.1) / 2, zd, dw - 0.16, ty - 0.59, 0.01); Q(A.brass, 0.38, 1.05, zd + 0.05, 0.03, 0.4, 0.03); Q(A.brass, 0, 0.52, zd + 0.04, dw - 0.14, 0.04, 0.01); }
+    Q(A.stone, 0, 0.02, -PFT / 2, RW, 0.04, PFT);
+    // the goods: shelves at the back, a counter, and two display stands behind the windows
+    const zS = zB + 0.22, Y = [0.1, 0.56, 1.0, 1.44, 1.88, 2.32], py = by + 0.02, pz = zF - 0.42, L = [-2.35, -0.65], R = [0.65, 2.35], plat = !['CAFÉ', 'BISTROT'].includes(name);
+    if (plat) for (const [a, b] of [L, R]) Q(P, (a + b) / 2, by - 0.005, pz, b - a, 0.05, 0.56, fc);
+    const both = (fn) => { fn(L[0], L[1]); fn(R[0], R[1]); };
+    const G = {
+      'BOULANGERIE'() { unit(-2.3, 2.3, zS, 0.38, [0.1, 0.62, 1.12, 1.62, 2.12], 0xc89a5a); for (const y of [0.62, 1.12]) fill(-2.3, 2.3, y, zS, 0.46, (x, yy, z) => { K(x, yy + 0.05, z, 0.42, 0.1, 0.32, 0xb08040); for (let k = -1; k <= 1; k++) K(x + k * 0.12, yy + 0.12, z, 0.08, 0.06, 0.08, pick([0xc8883a, 0xb8762a]), A.sph); });
+        for (const y of [1.62, 2.12]) fill(-2.3, 2.3, y, zS, 0.09, (x, yy, z) => K(x, yy + 0.2, z, 0.03, 0.4, 0.03, 0xd0a050, A.cyl, rand(-0.15, 0.15), 0, rand(-0.12, 0.12))); // baguettes standing in the racks
+        const ct = counter(-1.9, 1.0, -1.55, 0.55, 0.9, 0xf2efe6); vitrine(-1.85, 0.95, -1.55, 0.45, ct, 0.3); for (let x = -1.75; x < 0.85; x += 0.1) for (const z of [-1.65, -1.45]) K(x, ct + 0.03, z, 0.045, 0.045, 0.045, 0xd89a40, A.arc, -Math.PI / 2, 0, rand(0, 3));
+        if (plat) both((a, b) => { K((a + b) / 2, py + 0.12, pz, 0.5, 0.24, 0.3, 0xa87838); for (let k = 0; k < 6; k++) K(a + 0.35 + k * 0.05, py + 0.4, pz, 0.03, 0.55, 0.03, 0xd0a050, A.cyl, 0.2, 0, -0.35 + k * 0.14); for (let x = a + 0.15; x < a + 0.6; x += 0.15) ball(x, py, pz + 0.18, 0.07, 0xb8762a, 0.6); for (let x = b - 0.6; x < b - 0.1; x += 0.11) K(x, py + 0.03, pz + 0.15, 0.045, 0.045, 0.045, 0xd89a40, A.arc, -Math.PI / 2, 0, rand(0, 3)); }); },
+      'PHARMACIE'() { unit(-2.3, 2.3, zS, 0.3, Y.slice(0, 5), 0xf2efe6); for (const y of Y.slice(1, 5)) fill(-2.3, 2.3, y, zS, 0.08, (x, yy, z) => Math.random() < 0.7 ? pack(x, yy, z, 0xf6f6f2, pick([0x1ab060, 0x1d5fb0, 0xc8203a, 0xe86a10]), 0.065, rand(0.1, 0.16), 0.1) : bottle(x, yy, z, 0x8a4a10, 0.7));
+        K(0, 2.95, zB + 0.04, 0.44, 0.13, 0.03, 0x1ab060); K(0, 2.95, zB + 0.04, 0.13, 0.44, 0.031, 0x1ab060); const ct = counter(-1.9, 0.9, -1.55, 0.5, 0.95, 0xf2efe6); vitrine(-1.85, 0.85, -1.5, 0.36, ct, 0.24);
+        if (plat) both((a, b) => { for (let r = 0; r < 3; r++) fill(a + r * 0.08, b - r * 0.08, py + r * 0.13, pz, 0.12, (x, y) => pack(x, y, pz, 0xf6f6f2, pick([0x1ab060, 0x2aa0c8, 0xf28aa0]), 0.1, 0.13, 0.08)); }); },
+      'CAFÉ'() { bx2('mirror'); const ct = counter(-2.3, 0.4, -1.7, 0.6, 1.05, 0x3a2416, A.zinc); K(-0.3, ct + 0.2, -1.8, 0.5, 0.38, 0.3, 0xc0c4c8); K(-0.3, ct + 0.44, -1.8, 0.14, 0.12, 0.14, 0xc8a040, A.sph); for (let k = 0; k < 5; k++) cyl(-2.1 + k * 0.16, ct, -1.55, 0.035, 0.05, 0xf2f2f2);
+        unit(-2.3, 2.3, zS, 0.24, [1.25, 1.65, 2.05], 0x3a2416); for (const y of [1.25, 1.65, 2.05]) fill(-2.3, 2.3, y, zS, 0.085, (x, yy, z) => bottle(x, yy, z, pick([0x2a3a1a, 0x3a0a14, 0xc8a040, 0xe8e0d0, 0xc84010])));
+        table(1.2, -1.2); table(-1.5, -0.75); table(1.4, -0.65); },
+      'LIBRAIRIE'() { unit(-2.3, 2.3, zS, 0.3, Y, 0x4a2a1a); for (const y of Y.slice(0, 5)) books(-2.28, 2.28, y, zS); Q(P, -0.6, 0.4, -1.35, 1.3, 0.04, 0.6, 0x5a3a22); for (const s of [-1, 1]) Q(P, -0.6 + s * 0.6, 0.19, -1.35, 0.05, 0.38, 0.55, 0x5a3a22);
+        for (let x = -1.15; x < -0.05; x += 0.22) { let y = 0.42; for (let k = 0, n = 2 + (Math.random() * 4 | 0); k < n; k++) { const hb = rand(0.025, 0.045); K(x, y + hb / 2, -1.35, 0.17, hb, 0.24, pick([0x8a2a2a, 0x1d3f5a, 0x2f5a3a, 0xc8a040, 0xe8e0d0]), undefined, 0, rand(-0.15, 0.15)); y += hb; } }
+        if (plat) both((a, b) => { for (let x = a + 0.15; x < b - 0.1; x += 0.28) { K(x, py + 0.13, pz - 0.08, 0.2, 0.28, 0.03, pick([0x8a2a2a, 0x1d3f5a, 0x2f5a3a, 0xc8a040, 0xc8603a, 0x2a6a8a]), undefined, -0.25); K(x, py + 0.04, pz, 0.04, 0.08, 0.04, 0x4a2a1a); } }); },
+      'FROMAGERIE'() { unit(-2.3, 2.3, zS, 0.38, [0.1, 0.6, 1.1, 1.6, 2.1], 0x8a6a42); for (const y of [0.6, 1.1, 1.6]) fill(-2.3, 2.3, y, zS, 0.34, (x, yy, z) => { const c = pick([0xf2d880, 0xe8c050, 0xf4ecd0, 0xd89a40]); cyl(x, yy, z, 0.15, 0.1, c); if (Math.random() < 0.5) cyl(x, yy + 0.1, z, 0.13, 0.08, pick([0xf2d880, 0xf4f0e0])); });
+        fill(-2.3, 2.3, 2.1, zS, 0.22, (x, yy, z) => K(x, yy + 0.08, z, 0.1, 0.16, 0.1, pick([0xf4f0e0, 0xe8d8a0]), undefined, 0, 0.3));
+        const ct = counter(-1.9, 1.0, -1.55, 0.6, 0.9, 0xf2efe6); vitrine(-1.85, 0.95, -1.55, 0.5, ct, 0.3); for (let x = -1.7; x < 0.85; x += 0.25) { K(x, ct + 0.04, -1.55, 0.18, 0.08, 0.12, pick([0xf2d880, 0xf4ecd0, 0xe8c050, 0xd8e0c0]), undefined, 0, rand(-0.3, 0.3)); }
+        if (plat) both((a, b) => { K((a + b) / 2, py + 0.01, pz, b - a - 0.1, 0.02, 0.45, 0xd8c08a); for (let x = a + 0.22; x < b - 0.1; x += 0.4) { cyl(x, py + 0.02, pz, 0.17, 0.12, pick([0xf2d880, 0xe8c050])); K(x + 0.05, py + 0.14, pz + 0.05, 0.12, 0.03, 0.08, 0xc8203a); } }); },
+      'FLEURISTE'() { const bucket = (x, y, z) => { cyl(x, y, z, 0.12, 0.24, pick([0x6a6e72, 0x2a5a3a, 0xc0c4c8])); const c = pick([0xc8203a, 0xf2c400, 0xf28aa0, 0xf4f4f0, 0x7a3fa0, 0xe86a10]); for (let k = 0; k < 8; k++) { const a = k * 0.8, r = k ? 0.07 : 0; K(x + Math.cos(a) * r, y + 0.4, z + Math.sin(a) * r, 0.008, 0.36, 0.008, 0x3a7a2a, A.cyl); ball(x + Math.cos(a) * r * 1.4, y + 0.56, z + Math.sin(a) * r * 1.4, 0.05, c); } };
+        for (let t = 0; t < 3; t++) { K(0, 0.25 + t * 0.4, zB + 0.35, 4.6, 0.04, 0.45, 0x5a3a22); for (let x = -2.1; x < 2.2; x += 0.36) bucket(x, 0.27 + t * 0.4, zB + 0.35); }
+        for (const x of [-1.5, 0.2, 1.6]) { cyl(x, 0, -1.25, 0.18, 0.3, 0xb8603a); K(x, 0.62, -1.25, 0.32, 0.4, 0.32, 0x3a7a2a, A.sph); } if (plat) both((a, b) => { for (let x = a + 0.2; x < b - 0.1; x += 0.36) bucket(x, py, pz); }); },
+      'BISTROT'() { bx2('mirror'); const ct = counter(-2.3, -0.6, -1.7, 0.6, 1.05, 0x5a1c1c, A.zinc); for (let x = -2.1; x < -0.7; x += 0.2) bottle(x, ct, -1.8, pick([0x3a0a14, 0x2a3a1a]));
+        K(0.9, 1.9, zB + 0.03, 1.4, 0.8, 0.02, 0x1a2a1a); for (let k = 0; k < 6; k++) K(0.75 + (k % 2) * 0.05, 2.15 - k * 0.1, zB + 0.045, 0.9 - (k % 3) * 0.2, 0.025, 0.004, 0xf2f2f2);
+        unit(-2.3, -0.6, zS, 0.24, [1.25, 1.65, 2.05], 0x5a1c1c); for (const y of [1.25, 1.65, 2.05]) fill(-2.3, -0.6, y, zS, 0.085, (x, yy, z) => bottle(x, yy, z, pick([0x2a3a1a, 0x3a0a14, 0xc8a040])));
+        table(0.3, -1.4, 0xc8203a); table(1.6, -1.1, 0xc8203a); table(-1.2, -0.75, 0xf2f2f2); table(1.2, -0.62, 0xf2f2f2); },
+      'TABAC · PRESSE'() { unit(-2.3, 2.3, zS, 0.26, Y.slice(0, 5), 0x6a3a1a); for (const y of Y.slice(2, 5)) fill(-2.3, 2.3, y, zS, 0.06, (x, yy, z) => pack(x, yy, z, pick([0xf2f2f2, 0xc8203a, 0x1a1a1a, 0xc8a040, 0x1d3f7a]), 0xf2f2f2, 0.05, 0.09, 0.025));
+        for (const y of [0.1, 0.56]) fill(-2.3, 2.3, y, zS + 0.06, 0.22, (x, yy, z) => K(x, yy + 0.17, z, 0.2, 0.3, 0.02, pick([0xc8203a, 0x1d5fb0, 0xf2c400, 0xf2f2f2, 0x2f8a4a]), undefined, -0.25)); // magazines
+        const ct = counter(-1.9, 0.9, -1.5, 0.55, 0.95, 0x6a3a1a); vitrine(-1.85, 0.85, -1.45, 0.4, ct, 0.22); for (let x = -1.7; x < 0.8; x += 0.13) K(x, ct + 0.03, -1.45, 0.1, 0.02, 0.14, pick([0xf2c400, 0x2a6aa8, 0xf2f2f2]));
+        if (plat) both((a, b) => { for (let x = a + 0.15; x < b - 0.1; x += 0.3) for (let k = 0; k < 3; k++) K(x, py + 0.02 + k * 0.012, pz + 0.05 - k * 0.12, 0.26, 0.01, 0.34, pick([0xe8e4d8, 0xf2f2f2]), undefined, 0, rand(-0.1, 0.1)); }); },
+      'PÂTISSERIE'() { const mac = (x, y, z) => { const c = pick([0xf2a8c0, 0xa8d880, 0xf2e080, 0xb8a8e0, 0x8a5a3a, 0xf2c8a0, 0x9ad0e8]); K(x, y + 0.012, z, 0.028, 0.012, 0.028, c, A.sph); K(x, y + 0.03, z, 0.026, 0.006, 0.026, 0xf6f0e8, A.cyl); K(x, y + 0.045, z, 0.028, 0.012, 0.028, c, A.sph); };
+        unit(-2.3, 2.3, zS, 0.34, [0.1, 0.7, 1.3, 1.9], 0xf2e8d8); for (const y of [0.7, 1.3, 1.9]) fill(-2.3, 2.3, y, zS, 0.44, (x, yy, z) => { cyl(x, yy, z, 0.03, 0.08, 0xf2f2f2); cyl(x, yy + 0.08, z, 0.16, 0.01, 0xf2f2f2); cyl(x, yy + 0.09, z, 0.13, 0.12, pick([0xf2ead8, 0x5a2a1a, 0xf2c4c8, 0xe8d060])); for (let a = 0; a < 6.2; a += 1.2) ball(x + Math.cos(a) * 0.09, yy + 0.21, z + Math.sin(a) * 0.09, 0.015, 0xc8203a); });
+        const ct = counter(-1.9, 1.0, -1.55, 0.6, 0.9, 0xf2e8d8); vitrine(-1.85, 0.95, -1.55, 0.5, ct, 0.3); for (let x = -1.75; x < 0.85; x += 0.08) for (const z of [-1.68, -1.58, -1.48]) mac(x, ct, z);
+        if (plat) both((a, b) => { for (let r = 0; r < 4; r++) for (let x = a + 0.15 + r * 0.06; x < b - 0.1 - r * 0.06; x += 0.065) mac(x, py + r * 0.05, pz + 0.1 - r * 0.02); for (let x = a + 0.2; x < b - 0.1; x += 0.3) K(x, py + 0.03, pz - 0.15, 0.1, 0.03, 0.025, 0x5a2a1a, A.sph); }); },
+      'QUINCAILLERIE'() { const zp = zB + 0.06; for (let i = 0; i < 28; i++) { const x = -2.1 + (i % 14) * 0.32, y = 1.4 + Math.floor(i / 14) * 0.5, k = i % 4;
+          if (k === 0) { K(x, y, zp, 0.03, 0.28, 0.03, 0x8a5a2a); K(x, y + 0.13, zp, 0.13, 0.04, 0.04, 0x5a5e62); } else if (k === 1) K(x, y, zp, 0.035, 0.24, 0.012, 0xa0a4a8); else if (k === 2) K(x, y, zp + 0.02, 0.13, 0.13, 0.13, pick([0x2f8a4a, 0xe86a10]), A.ring); else { K(x, y, zp, 0.26, 0.09, 0.006, 0xb8bcc0); K(x + 0.13, y, zp, 0.06, 0.09, 0.02, 0x8a2a1a); } }
+        unit(-2.3, 2.3, zS + 0.03, 0.4, [0.1, 0.55], 0x5a5048); fill(-2.3, 2.3, 0.1, zS + 0.03, 0.2, (x, y, z) => { cyl(x, y, z, 0.085, 0.13, 0xe8e8e4); cyl(x, y + 0.13, z, 0.086, 0.012, pick(PAL)); }); fill(-2.3, 2.3, 0.55, zS + 0.03, 0.26, (x, y, z) => cyl(x, y, z, 0.11, 0.2, pick([0x2a6a8a, 0xc8203a, 0x3a3a3a, 0xf2c400])));
+        const ct = counter(-1.4, 0.6, -1.6, 0.55, 0.95, 0x5a5048); K(-0.4, ct + 0.12, -1.6, 0.3, 0.22, 0.25, 0x5a6a7a);
+        if (plat) both((a, b) => { for (let x = a + 0.15; x < b - 0.1; x += 0.19) { cyl(x, py, pz, 0.085, 0.14, 0xe8e8e4); cyl(x, py + 0.14, pz, 0.087, 0.01, pick(PAL)); } K((a + b) / 2, py + 0.08, pz + 0.2, 0.35, 0.16, 0.12, 0xc8203a); }); },
+    };
+    function bx2(kind) { if (kind === 'mirror') Q(A.mirror, 0, 1.7, zB + 0.035, RW - 0.4, 1.0, 0.02); }
+    (G[name] || G['BOULANGERIE'])();
+  }
   // block(): built in a local frame (façade along local x, facing local ±z) and placed with a rotation, so the same Haussmann front lines the square on all four sides
   let BK = {cx:0, cz:0, c:1, s:0, rot:0};
   const tr = (lx, lz) => [BK.cx + lx * BK.c + lz * BK.s, BK.cz - lx * BK.s + lz * BK.c];
@@ -112,21 +203,30 @@
   function block(X, Z, w, d, face, rot = 0) {
     BK = {cx:X, cz:Z, c:Math.cos(rot), s:Math.sin(rot), rot}; const x = 0, z = 0;
     const h = 20 + rand(-1, 2), F = z + face * d / 2, o = face, ry = face > 0 ? 0 : Math.PI;
-    BOX(w, h, d, x, h / 2, z, texMat(stoneTex(), Math.max(1, Math.round(w / 5)), 5, {roughness:0.88, color:pick([0xffffff, 0xf4ecdc, 0xece0c8, 0xfaf2e2, 0xe6dac2])}), {cast:true, collide:true});   // every building a slightly different limestone
+    const stM = texMat(stoneTex(), Math.max(1, Math.round(w / 5)), 5 * (h - 4.5) / h, {roughness:0.88, color:pick([0xffffff, 0xf4ecdc, 0xece0c8, 0xfaf2e2, 0xe6dac2])});   // every building a slightly different limestone
+    BOX(w, h - 4.5, d, x, 4.5 + (h - 4.5) / 2, z, stM, {cast:true, collide:true}); BOX(w, 4.5, d - PSD, x, 2.25, z - o * PSD / 2, stM, {cast:true});   // the ground floor's core stands back behind the shops
     BOX(w + 0.6, 0.55, d + 0.6, x, h + 0.28, z, toon(0xd8ccb0)); BOX(w + 0.9, 0.22, d + 0.9, x, h - 0.05, z, toon(0xcfc2a4));   // main cornice in two steps
     mansard(w, d, h, face);
     // ground floor: rusticated base, pilasters and recessed shopfronts with fascia and awning
-    IA('base', CG.box, FM.rust || (FM.rust = texMat(canvasTex(128, 64, (g, w2, h2) => { g.fillStyle = '#ddd1b6'; g.fillRect(0, 0, w2, h2); g.fillStyle = 'rgba(100,85,60,.45)'; for (let y = 0; y < h2; y += 16) g.fillRect(0, y, w2, 3); noiseOverlay(g, w2, h2, 0.06, 2); }), 1, 3, {roughness:0.9})), x, 2.25, F - o * 0.04, w, 4.5, 0.16, ry);   // rusticated base sits behind the shop windows, showing between the shops
+    const rustT = FM.rustT || (FM.rustT = canvasTex(128, 64, (g, w2, h2) => { g.fillStyle = '#ddd1b6'; g.fillRect(0, 0, w2, h2); g.fillStyle = 'rgba(100,85,60,.45)'; for (let y = 0; y < h2; y += 16) g.fillRect(0, y, w2, 3); noiseOverlay(g, w2, h2, 0.06, 2); }));
+    const rust = FM.rust || (FM.rust = texMat(rustT, 1, 3, {roughness:0.9})), rustL = FM.rustL || (FM.rustL = texMat(rustT, 1, 3 * 1.15 / 4.5, {roughness:0.9}));   // the rusticated base: a real wall layer with the shop openings cut through it
     IA('belt', CG.box, toon(0xd8ccb0), x, 4.6, F + o * 0.2, w, 0.3, 0.4, ry);
     const shopCols = [0x7a1020, 0x1d4a3a, 0x1d2a5a, 0x2a2a2a, 0x8a5a20, 0x3a1a3a];
-    for (let i = -w / 2 + 0.6; i < w / 2 - 5.4; i += 6) { const c = pick(shopCols), sx = x + i + 2.9;
-      const sp = BOX(5.0, 3.3, 0.1, sx, 1.75, F + o * 0.02, shopMat(c), {}); sp.rotation.y += ry;   // shop window and door, set back behind the pilasters
+    const SGp = new THREE.Group(); SGp.position.set(BK.cx, 0, BK.cz); SGp.rotation.y = BK.rot + (face < 0 ? Math.PI : 0); scene.add(SGp); const holes = [];
+    for (let i = -w / 2 + 0.6; i < w / 2 - 5.4; i += 6) { const c = pick(shopCols), sx = x + i + 2.9, nm = SHOPN[shopK++ % SHOPN.length]; holes.push([sx - 2.45, sx + 2.45]);
+      const sub = new THREE.Group(); sub.position.set(face * sx, 0, d / 2); SGp.add(sub); parisShop(sub, nm, c);   // the shop: a devanture and its sales room in the opening
+      const nmM = SHOPT['n' + nm + c] || (SHOPT['n' + nm + c] = Object.assign(stdMat({map:textTex(nm, {w:440, h:44, bg:'#' + new THREE.Color(c).getHexString(), color:'#e8cc78', size:30, font:'Georgia, serif', weight:700}), roughness:0.45}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+      pbx(sub, nmM, 0, 3.62, 0.356, 4.7, 0.42, 1, undefined, pB().pl);
       IA('pil', CG.box, toon(0xe2d6bc), sx - 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry); IA('pil', CG.box, toon(0xe2d6bc), sx + 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry);
       IA('fascia', CG.box, toon(0xffffff, {roughness:0.5}), sx, 3.62, F + o * 0.24, 5.1, 0.5, 0.22, ry, c);
-      IA('frame', CG.box, toon(0xffffff, {roughness:0.5}), sx, 0.15, F + o * 0.14, 5.1, 0.3, 0.16, ry, c);
       const aw = BOX(5.2, 0.08, 1.7, sx, 3.9, F + o * 1.05, toon(c, {roughness:0.85})); aw.rotation.x = o * 0.32;
       for (let k = -2.4; k <= 2.4; k += 0.4) IA('scallop', CG.cyl, toon(0xffffff, {roughness:0.85}), sx + k, 3.6, F + o * 1.85, 0.2, 0.04, 0.2, 0, c);
       IA('lantern', CG.box, toon(0x1a1a1a, {metalness:0.5}), sx - 2.75, 3.1, F + o * 0.55, 0.12, 0.3, 0.12); }
+    { const xs = [-w / 2, w / 2]; holes.forEach(q => xs.push(q[0], q[1])); xs.sort((a, b) => a - b);   // the wall layer of the base, piers and lintels, and its returns at the ends of the block
+      for (let k = 0; k < xs.length - 1; k++) { const a = xs[k], b = xs[k + 1], m = (a + b) / 2; if (b - a < 0.005) continue; const q = holes.find(q => m > q[0] && m < q[1]);
+        if (!q) IA('base', CG.box, rust, m, 2.25, F - o * PFT / 2, b - a, 4.5, PFT, ry); else IA('baseL', CG.box, rustL, m, POT + (4.5 - POT) / 2, F - o * PFT / 2, b - a, 4.5 - POT, PFT, ry); }
+      for (const sgn of [-1, 1]) IA('base', CG.box, rust, sgn * (w / 2 - 0.06), 2.25, F - o * (PSD + PFT) / 2, 0.12, 4.5, PSD - PFT, ry); }
+    bake(SGp);
     // the blue enamel street plaque at the corner, and the building number over the door
     { const pm = FM.plaque || (FM.plaque = stdMat({map:textTex(['PLACE DE LA', 'RÉPUBLIQUE'], {w:256, h:110, bg:'#1d3f8a', color:'#ffffff', size:30}), roughness:0.3, metalness:0.1}));
       const pq = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.5), pm); pq.position.set(x - w / 2 + 1.0, 5.0, F + o * 0.17); pq.rotation.y = ry; ADD(pq);
