@@ -639,8 +639,10 @@ function updPlayer(dt) {
   if (resolve(p.pos, 0.35)) { p.vel.multiplyScalar(0.6); }
   // vertical: gravity, step-up on stairs/blocks, landing
   const g = E.groundAt(p.pos.x, p.pos.z, p.pos.y);
+  if (!p.air && p.pos.y > g && p.pos.y - g <= 0.02 + p.speed * dt * 0.5) p.pos.y = g;   // walking down a slope (Barcelona's streets): stay on the ground instead of hopping off it every few steps
   if (p.air || p.pos.y > g + 0.01) {
-    p.air = true; p.airT += dt; p.vy -= 17 * dt; p.pos.y += p.vy * dt;
+    if (!p.air) { p.air = true; p.airT = 0; }   // stepped off an edge: the fall is timed from here, so a short drop is not a hard landing
+    p.airT += dt; p.vy -= 17 * dt; p.pos.y += p.vy * dt;
     if (p.pos.y <= g) { p.pos.y = g; if (p.airT > 0.12) { p.land = Math.min(0.22, 0.06 + Math.max(0, -p.vy) * 0.02); if (p.vy < -5) sfx(110, 0.07, 'sine', 0.05); } p.vy = 0; p.air = false; }
   } else if (g > p.pos.y) p.pos.y += Math.min(g - p.pos.y, dt * 5.5); // climb a step smoothly
   if (p.land > 0) p.land -= dt;
