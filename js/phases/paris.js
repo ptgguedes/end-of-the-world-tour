@@ -246,7 +246,7 @@
         if (kind === 'noble') { IA('pedi', CG.box, cream, wx, y0 + wh + 0.42, F + o * 0.16, 1.95, 0.14, 0.32, ry); IA('keystone', CG.box, shade, wx, y0 + wh + 0.18, F + o * 0.17, 0.26, 0.34, 0.24, ry); }
         else if (!kind) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.7), ironMat()); bn.position.set(wx, y0 + 0.36, F + o * 0.2); bn.rotation.y = ry; ADD(bn); } } }
   }
-  const br = () => toon(0x4f5a48, {metalness:0.55, roughness:0.45});
+  const br = () => toon(0x7d775c, {metalness:0.35, roughness:0.42});
   function bronzeChar(o, s) { const c = makeChar(o); const m = br(); c.root.traverse(x => { if (x.isMesh) x.material = m; }); c.root.scale.setScalar(s); return c; }
   function monument() { // Monument à la République: granite steps, a stone pedestal with a bronze relief frieze and the dedication, a fluted column with a capital, Marianne on top
     const st = surf('stone', 2, 2, {roughness:0.75}), gran = toon(0x7a7670, {roughness:0.6}), granD = toon(0x5e5a55, {roughness:0.5}), bronze = toon(0x4a5a3a, {metalness:0.55, roughness:0.45}), gold = toon(0xc8a040, {metalness:0.8, roughness:0.3});
@@ -273,19 +273,93 @@
     for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, x = Math.cos(a) * 9.6, z = Math.sin(a) * 9.6; mesh(CG.cyl, bronze, scene, x, 0.4, z).scale.set(0.12, 0.8, 0.12); mesh(CG.sph, bronze, scene, x, 0.82, z).scale.setScalar(0.14);
       const a2 = (k + 0.5) / 16 * Math.PI * 2, c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, 0.72, z), new THREE.Vector3(Math.cos(a2) * 9.55, 0.45, Math.sin(a2) * 9.55), new THREE.Vector3(Math.cos(a + Math.PI / 8) * 9.6, 0.72, Math.sin(a + Math.PI / 8) * 9.6)), 8, 0.025, 4), bronze); scene.add(c); }
     E.circle(0, 0, 4.4);
+    // ---- the bronzes. Figures are posed characters cast in bronze; their drapery, attributes and the lion are sculpted as distance fields (sdfMesh) with patina in the hollows
+    const bz = stdMat({color:0xffffff, vertexColors:true, metalness:0.35, roughness:0.42}), gild = toon(0xc8a040, {metalness:0.85, roughness:0.28});
+    const cast = (key, f, mn, mx, step, parent, x = 0, y = 0, z = 0, ry = 0) => { const m = new THREE.Mesh(sdfCached('paris.' + key, f, mn, mx, step, bronzeTone), bz); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+    const { sph, ell, cap, box, u, sub } = SDF;
+    const fold = (x, y, z, a, f2) => a * Math.sin(x * f2 + Math.sin(y * 3.1 + z * 2) * 1.4);   // hanging folds: mostly vertical ridges, wandering a little
+    const sculpt = (c, P) => { c.pose = P; for (let i = 0; i < 40; i++) animChar(c, 0.05, 0, 'pose'); };
+    // Marianne, 2.6x: standing, the olive branch raised in her right hand, the tablet of the Rights of Man against her left hip, a long peplos to her feet
     statue = bronzeChar({female:true, style:'bun', bottom:'dress', longDress:true, top:0, legs:0, hair:0}, 2.6);
     statue.root.position.set(0, 16.1, 0); scene.add(statue.root);
-    for (let i = 0; i < 20; i++) animChar(statue, 0.05, 0, 'statue');
-    const branch = mesh(CG.sph, toon(0x3f5a2a), statue.wrists[1], 0, -0.25, 0); branch.scale.set(0.05, 0.18, 0.03);
-    [[3.4, 0, Math.PI / 2], [-3.4, 0, -Math.PI / 2], [0, -3.4, Math.PI]].forEach(([x, z, r]) => {
-      const c = bronzeChar({female:true, style:'long', bottom:'dress', longDress:true, top:0, legs:0, hair:0}, 1.55);
-      c.root.position.set(x, 3.0, z); c.root.rotation.y = r; scene.add(c.root); for (let i = 0; i < 20; i++) animChar(c, 0.05, 0, 'drive');
-    });
-    const lion = new THREE.Group(); mesh(CG.box, st, lion, 0, 0.7, 0).scale.set(2.4, 1.4, 3.6);
-    const m = br(); mesh(CG.sph, m, lion, 0, 2.0, -0.2).scale.set(0.85, 0.65, 1.5); mesh(CG.sph, m, lion, 0, 2.5, 1.1).scale.set(0.75, 0.75, 0.7); mesh(CG.sph, m, lion, 0, 2.4, 1.6).scale.set(0.4, 0.4, 0.4);
-    for (const s of [-1, 1]) mesh(CG.cyl, m, lion, s * 0.5, 1.6, 1.0).scale.set(0.18, 0.5, 0.18);
-    mesh(CG.cyl, m, lion, 0, 1.75, -1.4).scale.set(0.55, 0.7, 0.55);
-    lion.position.set(0, 0, 7.4); scene.add(lion); E.circle(0, 7.4, 1.9);
+    sculpt(statue, {sh:[-0.12, -2.85], el:[-0.3, -0.12], shz:[0.14, -0.08], headX:-0.12, headY:0.15});
+    { const g = new THREE.Group(); g.position.set(0, 16.35, 0); scene.add(g);   // her robe: from the waist to the capital, flaring, deep vertical folds, a hem on the stone
+      cast('robe', p => { const y = p[1], t = Math.max(0, Math.min(1, 1 - y / 2.25)), rx = 0.34 + 0.2 * t, rz = 0.27 + 0.16 * t, a = Math.atan2(p[2], p[0]);
+        let d = Math.hypot(p[0] / rx, p[2] / rz) - 1; d *= Math.min(rx, rz); d = Math.max(d, y - 2.3, -y);
+        d += (0.012 + 0.03 * t) * Math.sin(a * 11 + Math.sin(y * 2.2) * 0.8) + 0.01 * Math.sin(a * 23 + y * 4); return u(d, ell(p, [0, 2.2, 0.02], [0.36, 0.22, 0.29]), 0.12); },
+        [-0.8, -0.05, -0.7], [0.8, 2.5, 0.75], 0.04, g);
+      const tab = new THREE.Mesh(sdfCached('paris.tablet', p => { let g2 = 9; for (const yy of [0.1, 0.04, -0.02, -0.08, -0.14]) g2 = Math.min(g2, box(p, [-0.04, yy, 0], [0.01, 0.005, 0.11])); return sub(box(p, [0, 0, 0], [0.035, 0.22, 0.16], 0.022), g2, 0.004); }, [-0.08, -0.27, -0.21], [0.08, 0.27, 0.21], 0.012, bronzeTone), bz);
+      tab.position.set(0.02, -0.2, 0.03); statue.wrists[0].add(tab); }   // held at its top edge, flat against her side
+    { const br2 = new THREE.Group(); br2.position.set(0, -0.12, 0); statue.wrists[1].add(br2);   // the olive branch: a forked stem and pairs of narrow leaves
+      const lm = toon(0x3e4a30, {metalness:0.55, roughness:0.4}); mesh(CG.cyl, lm, br2, 0, -0.32, 0).scale.set(0.012, 0.7, 0.012);
+      for (let k = 0; k < 9; k++) { const y = -0.1 - k * 0.075, sd = k % 2 ? 1 : -1, lf = mesh(CG.sph, lm, br2, sd * 0.05, y, 0.01); lf.scale.set(0.022, 0.075, 0.008); lf.rotation.z = sd * 0.75; } }
+    // the three seated allegories at the foot of the pedestal: Liberty with her torch and a broken chain, Equality with the level, Fraternity with a sheaf of wheat
+    const seatM = surf('stone', 1, 1, {roughness:0.7}), drape = (p) => {   // the robe: over the thighs, then falling from the knees to the stone in a flared, folded curtain with an uneven hem
+      const y = p[1], t = Math.max(0, Math.min(1, 1 - y / 0.8)), w = 0.27 + 0.17 * t, zc = 0.72 + 0.1 * t, th = 0.11 + 0.07 * t;
+      let fall = Math.hypot(p[0] / w, (p[2] - zc) / th) - 1; fall = Math.max(fall * Math.min(w, th), y - 0.84, 0.015 + 0.025 * (0.5 + 0.5 * Math.sin(p[0] * 19 + 1.3)) - y); fall += fold(p[0], y, p[2], 0.01 + 0.024 * t, 18);
+      const lap = u(cap(p, [-0.11, 0.8, -0.08], [-0.09, 0.79, 0.72], 0.15, 0.14), cap(p, [0.11, 0.8, -0.08], [0.09, 0.79, 0.72], 0.15, 0.14), 0.12) + fold(p[0] * 0.7 + p[2] * 0.7, p[2], y, 0.008, 16);
+      const hip = ell(p, [0, 0.96, -0.04], [0.32, 0.22, 0.27]), spill = box(p, [0, 0.62, -0.02], [0.44, 0.05, 0.3], 0.05) + fold(p[0], p[2], y, 0.01, 13);   // where the robe spreads on the seat
+      return u(u(u(fall, lap, 0.16), hip, 0.12), spill, 0.08); };
+    const DRB = [[-0.75, -0.05, -0.5], [0.75, 1.25, 1.05]];
+    const ALG = [
+      {x:3.4, z:0, r:Math.PI / 2, P:{seat:true, by:-0.4, hip:[-1.5, -1.45], knee:[1.5, 1.6], hipz:[0.06, -0.08], sh:[-0.3, -2.7], el:[-1.05, -0.2], shz:[0.08, -0.12], headX:-0.12, headY:-0.1}, k:'lib'},
+      {x:-3.4, z:0, r:-Math.PI / 2, P:{seat:true, by:-0.4, hip:[-1.5, -1.5], knee:[1.55, 1.5], hipz:[0.08, -0.06], sh:[-0.7, -1.35], el:[-0.7, -0.75], shz:[0.12, -0.22], headX:0.05, headY:0.12}, k:'ega'},
+      {x:0, z:-3.4, r:Math.PI, P:{seat:true, by:-0.4, hip:[-1.45, -1.5], knee:[1.55, 1.55], hipz:[0.08, -0.08], sh:[-0.85, -0.85], el:[-0.5, -0.5], shz:[0.42, -0.42], headX:0.22}, k:'fra'}];
+    for (const A of ALG) {
+      const g = new THREE.Group(); g.position.set(A.x, 3.08, A.z); g.rotation.y = A.r; scene.add(g);
+      mesh(CG.box, seatM, g, 0, 0.27, -0.12).scale.set(1.05, 0.54, 0.86); mesh(CG.box, seatM, g, 0, 0.56, -0.12).scale.set(1.12, 0.06, 0.92);   // the stone seat with a moulded top
+      const c = bronzeChar({female:true, style:'long', bottom:'dress', longDress:true, top:0, legs:0, hair:0}, 1.55); c.root.position.set(0, -0.08, 0); g.add(c.root); sculpt(c, A.P);
+      { const m = new THREE.Mesh(sdfCached('paris.drape', drape, DRB[0], DRB[1], 0.033, bronzeTone), bz); m.castShadow = m.receiveShadow = true; g.add(m); }   // one casting serves all three
+      if (A.k === 'lib') {   // torch: a fluted grip, a cup, a gilded flame; a broken chain on the step
+        const tc = new THREE.Group(); tc.position.set(0, -0.08, 0); c.wrists[1].add(tc); mesh(CG.cyl, toon(0x4a4636, {metalness:0.6, roughness:0.4}), tc, 0, -0.18, 0).scale.set(0.028, 0.42, 0.028);
+        mesh(new THREE.CylinderGeometry(1, 0.45, 1, 12), toon(0x4a4636, {metalness:0.6, roughness:0.4}), tc, 0, -0.42, 0).scale.set(0.08, 0.1, 0.08);
+        const fl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.07, 0.02], [0.08, 0.08], [0.05, 0.16], [0.025, 0.24], [0, 0.3]].map(([a, b]) => new THREE.Vector2(a, b)), 10), gild); fl.position.set(0, -0.47, 0); fl.rotation.x = Math.PI; tc.add(fl);
+        for (let k = 0; k < 4; k++) { const l = mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), toon(0x3e4434, {metalness:0.55, roughness:0.45}), g, -0.25 + k * 0.11, 0.03 + (k % 2) * 0.01, 1.0 + (k % 2) * 0.04); l.rotation.set(k % 2 ? 0 : Math.PI / 2, k * 0.4, 0.3); l.scale.set(1, 1.4, 1); }
+      } else if (A.k === 'ega') {   // the level: a triangle of flat bars with a plumb line and bob; a tablet against her left knee
+        cast('level', p => { const T = [[0, 0.3, 0], [-0.26, -0.15, 0], [0.26, -0.15, 0]]; let d = 9; for (let k = 0; k < 3; k++) d = Math.min(d, cap(p, T[k], T[(k + 1) % 3], 0.022)); d = Math.min(d, cap(p, [0, 0.3, 0], [0, -0.05, 0], 0.006), sph(p, [0, -0.08, 0], 0.035)); return d; }, [-0.32, -0.2, -0.05], [0.32, 0.36, 0.05], 0.012, c.wrists[1], 0, -0.1, 0.04).scale.setScalar(0.55);
+        cast('law', p => { let g2 = 9; for (const yy of [0.11, 0.04, -0.03, -0.1]) g2 = Math.min(g2, box(p, [0, yy, 0.035], [0.1, 0.007, 0.01])); return sub(box(p, [0, 0, 0], [0.15, 0.21, 0.03], 0.02), g2, 0.004); }, [-0.2, -0.26, -0.05], [0.2, 0.26, 0.07], 0.012, g, -0.42, 0.24, 0.95, 0.35).rotation.x = -0.25;   // the tablet of the law, leaning on the step
+      } else {   // a sheaf of wheat across her lap, bound in the middle
+        cast('sheaf', p => { let d = 9; for (let k = 0; k < 9; k++) { const a = k * 2.4, o = 0.035 * Math.sqrt(k), sx = Math.cos(a) * o, sy = Math.sin(a) * o, sp = 0.05 * (k % 3 - 1);
+            d = Math.min(d, cap(p, [-0.38, sy - sp, sx], [0.3, sy + sp * 0.4, sx], 0.008)); d = Math.min(d, ell(p, [0.36 + 0.03 * (k % 2), sy + sp * 0.6, sx], [0.08, 0.022, 0.022])); }
+          return u(d, ell(p, [-0.02, 0, 0], [0.03, 0.075, 0.075]), 0.01); }, [-0.45, -0.18, -0.18], [0.5, 0.18, 0.18], 0.015, g, 0.05, 0.98, 0.42, 0.25);
+      }
+    }
+    // the lion of universal suffrage: couchant on a granite plinth, head raised, a paw beside the ballot urn
+    const lion = new THREE.Group(); lion.position.set(0, 0, 7.4); scene.add(lion); E.circle(0, 7.4, 1.9);
+    mesh(CG.box, granD, lion, 0, 0.14, 0).scale.set(2.7, 0.28, 3.95); mesh(CG.box, st, lion, 0, 0.78, 0).scale.set(2.4, 1.0, 3.7); mesh(CG.box, st, lion, 0, 1.36, 0).scale.set(2.6, 0.16, 3.9); mesh(CG.box, gran, lion, 0, 1.3, 0).scale.set(2.5, 0.05, 3.8);
+    { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.5), stdMat({map:textTex(['SUFFRAGE', 'UNIVERSEL'], {w:300, h:100, bg:'#3a4630', color:'#c8a040', size:30}), metalness:0.5, roughness:0.4})); pl.position.set(0, 0.8, 1.852); lion.add(pl); }
+    const L = new THREE.Group(); L.position.set(0, 1.44, -0.1); lion.add(L);
+    const mane = (p) => { const q = [p[0], p[1] - 1.3, p[2] - 1.12], a = Math.atan2(q[1], q[0]), rr = Math.hypot(q[0], q[1]);   // locks fan out round the face
+      let d = ell(p, [0, 1.22, 0.98], [0.56, 0.62, 0.5]) - 0.045 * Math.sin(a * 13 + rr * 6) * Math.min(1, rr * 2) + 0.018 * Math.sin(a * 29 + q[2] * 12);
+      return Math.max(d, p[2] - 1.36 - 0.18 * (p[1] - 1.3)); };   // the face stays clear of the mane
+    const lionF = (p) => { const X = Math.abs(p[0]), s = [X, p[1], p[2]];   // parts are gated by region, so each sample only weighs what is near it
+      let d = cap(p, [0, 0.6, -0.95], [0, 0.76, 0.5], 0.45, 0.5);                           // body
+      d = u(d, ell(p, [0, 0.88, 0.72], [0.46, 0.55, 0.46]), 0.2);                             // chest, upright
+      if (p[2] < 0.35) { d = u(d, ell(s, [0.35, 0.5, -0.82], [0.28, 0.4, 0.5]), 0.16);       // haunches
+        if (p[1] < 0.45) { d = u(d, cap(s, [0.42, 0.15, -0.6], [0.43, 0.12, -0.08], 0.14, 0.11), 0.12); d = u(d, ell(s, [0.44, 0.09, 0.0], [0.14, 0.09, 0.19]), 0.06); }   // hind legs and paws
+        if (p[1] < 0.4 && p[0] > 0.1) { d = u(d, cap(p, [0.3, 0.22, -1.32], [0.62, 0.14, -0.85], 0.07, 0.06), 0.08); d = u(d, cap(p, [0.62, 0.14, -0.85], [0.66, 0.1, -0.35], 0.06, 0.05), 0.04);   // tail round the haunch...
+          d = u(d, ell(p, [0.66, 0.11, -0.28], [0.09, 0.08, 0.12]) + 0.012 * Math.sin(p[2] * 60 + p[0] * 40), 0.04); } }   // ...and its tuft
+      if (p[2] > 0.35 && p[1] < 1.15) { d = u(d, cap(s, [0.29, 0.72, 0.86], [0.3, 0.2, 0.78], 0.2, 0.15), 0.14);   // upper forelegs
+        d = u(d, cap(s, [0.3, 0.17, 0.78], [0.3, 0.12, 1.52], 0.14, 0.115), 0.08); d = u(d, ell(s, [0.3, 0.1, 1.64], [0.15, 0.1, 0.18]), 0.06);   // forearms on the stone, paws
+        if (p[2] > 1.6) for (const tz of [-0.09, -0.03, 0.03, 0.09]) d = sub(d, cap(s, [0.3 + tz, 0.16, 1.7], [0.3 + tz, 0.05, 1.83], 0.011), 0.01); }   // toes
+      if (p[1] > 0.35 && p[2] > 0.2) { d = u(d, mane(p), 0.14);
+        if (p[2] > 0.85 && p[1] > 0.95) { d = u(d, ell(p, [0, 1.43, 1.27], [0.25, 0.24, 0.27]), 0.08);   // skull
+          d = u(d, ell(s, [0.19, 1.3, 1.36], [0.1, 0.15, 0.12]) + 0.012 * Math.sin(p[1] * 50 + p[2] * 20), 0.06);   // cheek ruff
+          d = u(d, cap(p, [0, 1.56, 1.36], [0, 1.43, 1.62], 0.07, 0.065), 0.08);                  // the long bridge of the nose
+          d = u(d, box(p, [0, 1.3, 1.53], [0.13, 0.1, 0.12], 0.07), 0.07);                          // muzzle
+          d = u(d, ell(p, [0, 1.39, 1.68], [0.075, 0.05, 0.045]), 0.03);                          // nose
+          d = u(d, ell(s, [0.075, 1.27, 1.62], [0.085, 0.075, 0.075]), 0.04);                     // whisker pads
+          d = u(d, ell(p, [0, 1.15, 1.5], [0.1, 0.06, 0.1]), 0.05);                               // chin
+          d = u(d, cap(s, [0.03, 1.57, 1.47], [0.17, 1.54, 1.42], 0.055), 0.05);                  // heavy brow
+          d = sub(d, sph(s, [0.125, 1.475, 1.535], 0.055), 0.02); d = u(d, sph(s, [0.12, 1.47, 1.5], 0.04), 0.01);   // deep-set eyes
+          d = sub(d, cap(p, [-0.11, 1.22, 1.6], [0.11, 1.22, 1.6], 0.01), 0.015);                // mouth
+          d = u(d, ell(s, [0.21, 1.66, 1.2], [0.08, 0.08, 0.04]), 0.05); } }                      // ears in the mane
+      return Math.max(d, -p[1]); };
+    cast('lion', lionF, [-0.85, -0.05, -1.55], [0.85, 1.95, 1.95], 0.024, L);
+    cast('urn', p => { const r = Math.hypot(p[0], p[2]), y = p[1], prof = y < 0.14 ? 0.17 - 0.07 * Math.min(1, Math.max(0, (y - 0.04) / 0.1)) : 0.1 + 0.19 * Math.sin(Math.min(1, (y - 0.14) / 0.62) * Math.PI) - 0.05 * Math.min(1, Math.max(0, (y - 0.7) / 0.04));   // the urn: a footed vase with a lid and two loop handles
+        let d = Math.max(r - prof, y - 0.86, -y); d = u(d, sph(p, [0, 0.9, 0], 0.07), 0.03);
+        for (const sx of [-1, 1]) d = Math.min(d, Math.hypot(Math.hypot(p[0] - sx * 0.3, p[1] - 0.55) - 0.1, p[2]) - 0.025); return d; },
+      [-0.48, -0.02, -0.32], [0.48, 1.0, 0.32], 0.02, L, 0.92, 0, 1.15);
   }
   function planeTree(x, z) {
     const g = new THREE.Group();

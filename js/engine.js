@@ -63,6 +63,48 @@ function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
 function noiseOverlay(g, w, h, a = 0.08, s = 2) {
   for (let i = 0; i < w * h / (6 * s); i++) { g.fillStyle = Math.random() < 0.5 ? `rgba(0,0,0,${a * Math.random()})` : `rgba(255,255,255,${a * Math.random()})`; g.fillRect(Math.random() * w, Math.random() * h, s, s); }
 }
+// ---------------------------------------------------------------- sculpture: signed distance fields meshed by surface nets
+// SDF.* are distance primitives and blends; sdfMesh(f, min, max, step, colour) samples f on a grid, places one vertex per surface cell,
+// joins them with quads, takes normals from the field's gradient and (optionally) a vertex colour from colour(p, n, f) — used for cavity patina
+const SDF = {
+  sph: (p, c, r) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) - r,
+  ell: (p, c, r) => { const x = (p[0] - c[0]) / r[0], y = (p[1] - c[1]) / r[1], z = (p[2] - c[2]) / r[2], k0 = Math.hypot(x, y, z), k1 = Math.hypot(x / r[0], y / r[1], z / r[2]); return k1 ? k0 * (k0 - 1) / k1 : -Math.min(r[0], r[1], r[2]); },
+  cap: (p, a, b, ra, rb = ra) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], px = p[0] - a[0], py = p[1] - a[1], pz = p[2] - a[2], L2 = bx * bx + by * by + bz * bz;
+    const h = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (L2 || 1))); return Math.hypot(px - bx * h, py - by * h, pz - bz * h) - (ra + (rb - ra) * h); },
+  box: (p, c, h, r = 0) => { const qx = Math.abs(p[0] - c[0]) - h[0] + r, qy = Math.abs(p[1] - c[1]) - h[1] + r, qz = Math.abs(p[2] - c[2]) - h[2] + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; },
+  u: (a, b, k) => { if (!k) return Math.min(a, b); const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b - a) / k)); return b + (a - b) * h - k * h * (1 - h); },   // smooth union
+  sub: (a, b, k) => -SDF.u(-a, b, k),   // smooth subtraction: a minus b
+  i: (a, b, k) => -SDF.u(-a, -b, k),    // smooth intersection
+};
+function sdfMesh(f, min, max, step, colour) {
+  const nx = Math.ceil((max[0] - min[0]) / step) + 1, ny = Math.ceil((max[1] - min[1]) / step) + 1, nz = Math.ceil((max[2] - min[2]) / step) + 1, N = nx * ny * nz;
+  const V = new Float32Array(N), id = (i, j, k) => i + nx * (j + ny * k), p = [0, 0, 0];
+  if (N < 150000) { for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { p[0] = min[0] + i * step; p[1] = min[1] + j * step; p[2] = min[2] + k * step; V[id(i, j, k)] = f(p); } }
+  else {   // big grids: a coarse pass first; fine samples are only computed where the coarse field says the surface may be near, elsewhere they take the coarse value (only signs matter there)
+    const S = 4, cx = Math.ceil((nx - 1) / S) + 1, cy = Math.ceil((ny - 1) / S) + 1, cz = Math.ceil((nz - 1) / S) + 1, Cv = new Float32Array(cx * cy * cz), lim = step * S * 1.3;
+    for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) { p[0] = min[0] + i * S * step; p[1] = min[1] + j * S * step; p[2] = min[2] + k * S * step; Cv[i + cx * (j + cy * k)] = f(p); }
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = Cv[Math.round(i / S) + cx * (Math.round(j / S) + cy * Math.round(k / S))];
+      if (Math.abs(c) > lim) { V[id(i, j, k)] = c; continue; } p[0] = min[0] + i * step; p[1] = min[1] + j * step; p[2] = min[2] + k * step; V[id(i, j, k)] = f(p); } }
+  const cell = new Int32Array(N).fill(-1), pos = [], C8 = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], E12 = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v8 = new Float32Array(8);
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    let neg = 0; for (let c = 0; c < 8; c++) { v8[c] = V[id(i + C8[c][0], j + C8[c][1], k + C8[c][2])]; if (v8[c] < 0) neg++; } if (!neg || neg === 8) continue;
+    let sx = 0, sy = 0, sz = 0, n = 0; for (const [a, b] of E12) { const va = v8[a], vb = v8[b]; if ((va < 0) === (vb < 0)) continue; const t = va / (va - vb); sx += C8[a][0] + (C8[b][0] - C8[a][0]) * t; sy += C8[a][1] + (C8[b][1] - C8[a][1]) * t; sz += C8[a][2] + (C8[b][2] - C8[a][2]) * t; n++; }
+    cell[id(i, j, k)] = pos.length / 3; pos.push(min[0] + (i + sx / n) * step, min[1] + (j + sy / n) * step, min[2] + (k + sz / n) * step); }
+  const idx = [], quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (flip) idx.push(a, b, c, a, c, d); else idx.push(a, c, b, a, d, c); };
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const v0 = V[id(i, j, k)], s0 = v0 < 0;
+    if (s0 !== (V[id(i + 1, j, k)] < 0)) quad(cell[id(i, j - 1, k - 1)], cell[id(i, j, k - 1)], cell[id(i, j, k)], cell[id(i, j - 1, k)], s0);
+    if (s0 !== (V[id(i, j + 1, k)] < 0)) quad(cell[id(i - 1, j, k - 1)], cell[id(i - 1, j, k)], cell[id(i, j, k)], cell[id(i, j, k - 1)], s0);
+    if (s0 !== (V[id(i, j, k + 1)] < 0)) quad(cell[id(i - 1, j - 1, k)], cell[id(i, j - 1, k)], cell[id(i, j, k)], cell[id(i - 1, j, k)], s0); }
+  const nv = pos.length / 3, nor = new Float32Array(nv * 3), col = colour ? new Float32Array(nv * 3) : null, e = step * 0.5, q = [0, 0, 0], g = (o, d) => { q[0] = p[0]; q[1] = p[1]; q[2] = p[2]; q[o] += d; return f(q); };
+  for (let v = 0; v < nv; v++) { p[0] = pos[v * 3]; p[1] = pos[v * 3 + 1]; p[2] = pos[v * 3 + 2]; let gx = g(0, e) - g(0, -e), gy = g(1, e) - g(1, -e), gz = g(2, e) - g(2, -e); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l;
+    nor[v * 3] = gx; nor[v * 3 + 1] = gy; nor[v * 3 + 2] = gz; if (col) { const c = colour(p, [gx, gy, gz], f); col[v * 3] = c[0]; col[v * 3 + 1] = c[1]; col[v * 3 + 2] = c[2]; } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (col) geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(idx); geo.computeBoundingSphere(); return geo;
+}
+const SDF_CACHE = {}, sdfCached = (key, ...a) => SDF_CACHE[key] || (SDF_CACHE[key] = sdfMesh(...a));   // a sculpture is meshed once per session, then reused when its map is played again
+// cast bronze: a warm metal that the weather has turned green-brown, with verdigris and grime settled in the hollows (the field is probed a little way out along the normal)
+const bronzeTone = (p, n, f) => { const o = [p[0] + n[0] * 0.07, p[1] + n[1] * 0.07, p[2] + n[2] * 0.07], cav = Math.max(0, Math.min(1, f(o) / 0.07)), c = Math.pow(cav, 1.5), v = (1 - cav) * Math.max(0, n[1]) * 0.7;   // linear RGB
+  const r = 0.04 + 0.11 * c, g = 0.048 + 0.09 * c, b = 0.035 + 0.05 * c; return [r + (0.06 - r) * v, g + (0.13 - g) * v, b + (0.1 - b) * v]; };
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;

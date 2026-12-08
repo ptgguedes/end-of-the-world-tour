@@ -279,8 +279,8 @@ function syncGlb(c, snap) {
     T('toe_' + t, _qa.setFromEuler(_e.set(-push, 0, 0)), 30); }
   // hips height: model legs are shorter than the procedural ones, so contact is solved again with the model's own leg lengths
   const by = c.body.position.y, L = G.Lt + G.Ls; let dy;
-  if (['drive', 'ride', 'scooter'].includes(mode)) dy = by + (0.93 - G.hipH);
-  else if (['enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup', 'statue'].includes(mode)) dy = by * L / 0.915;
+  if (['drive', 'ride', 'scooter'].includes(mode) || (mode === 'pose' && c.pose && c.pose.seat)) dy = by + (0.93 - G.hipH);
+  else if (['enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup', 'statue', 'pose'].includes(mode)) dy = by * L / 0.915;
   else { let rm = 0, rp = 0; for (let i = 0; i < 2; i++) { const a = c.legs[i].rotation.x, b = a + c.knees[i].rotation.x; rm = Math.max(rm, G.Lt * Math.cos(a) + G.Ls * Math.cos(b)); rp = Math.max(rp, 0.44 * Math.cos(a) + 0.475 * Math.cos(b)); }
     dy = rm - L + (by - (rp - 0.905)); }
   const sx = loco ? -sn * 0.018 * Math.min(1, w) : 0;
@@ -751,7 +751,7 @@ function makeChar(o) {
 }
 
 // ---------- natural animation (targets + smoothing)
-const NOGAIT = new Set(['gkGetupBall', 'poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue']);
+const NOGAIT = new Set(['gkGetupBall', 'poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue', 'pose']);
 function animChar(c, dt, speed, mode = 'walk') {
   // some phase scripts move a character without telling how fast: measure how far the root really went, so it walks instead of sliding
   const rp = c.root.position;
@@ -898,6 +898,8 @@ function animChar(c, dt, speed, mode = 'walk') {
       sh = [-0.85 + (-3.55 + 0.85) * wu + (3.55 - 1.5) * rl + 0.9 * fo, -0.85 - 0.6 * wu + 0.9 * rl]; el = [-0.9 * wu * (1 - rl) - 0.1, -0.5]; shz = [0.35 * (1 - rl), -0.25];
       hip = [-0.55 * wu + 0.25 * rl, 0.3 * wu - 0.2 * rl]; knee = [0.35 * wu, 0.25 + 0.3 * rl]; lean = -0.18 * wu + 0.42 * rl - 0.15 * fo; twist = -0.45 * wu + 0.75 * rl - 0.2 * fo; headX = 0.1; sway = 0; break; }
     case 'statue': sh = [0, -2.95]; el = [-0.1, 0]; hip = [0, 0]; knee = [0, 0]; lean = 0; twist = 0; by = 0; sway = 0; break;
+    case 'pose': { const P = c.pose || {}; hip = (P.hip || [0, 0]).slice(); knee = (P.knee || [0, 0]).slice(); hipz = (P.hipz || [0, 0]).slice(); sh = (P.sh || [0, 0]).slice(); el = (P.el || [0, 0]).slice(); shz = (P.shz || [0.1, -0.1]).slice();   // a held pose for sculptures: c.pose gives every joint; seat:true seats the hips like driving
+      lean = P.lean || 0; twist = P.twist || 0; by = P.by || 0; sway = P.sway || 0; headX = P.headX || 0; headY = P.headY || 0; break; }
   }
   // carrying a placard: the right arm stays raised, fist around the pole (not while cheering / pointing a tool)
   if (c.signArm && ['idle', 'walk', 'phone', 'talk', 'hold', 'run'].includes(mode)) { sh[1] = -2.55 + Math.sin(c.t * 2.2) * 0.05; el[1] = -0.2; shz[1] = -0.12; }
@@ -911,7 +913,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   L(c.upper, 'x', lean); L(c.upper, 'y', twist); L(c.body, 'z', sway);
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
   // feet: keep soles parallel to the ground on the support leg, toe down on the swing leg
-  const contact = !['drive', 'ride', 'scooter', 'statue', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
+  const contact = !['drive', 'ride', 'scooter', 'statue', 'pose', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
   if (c.ankles) for (let i = 0; i < 2; i++) {
     const legA = c.legs[i].rotation.x + c.knees[i].rotation.x;
     const swing = moving && contact ? Math.max(0, Math.sin(c.phase + 1.9 + i * Math.PI)) : 0;
