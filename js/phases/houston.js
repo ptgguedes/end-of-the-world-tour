@@ -325,6 +325,42 @@
       A('buckle', gold, lx + 0.25, ly - 0.72, lz + 0.42, 0.5, 0.38, 0.08, inst, -0.22); A('buckleH', navy, lx + 0.25, ly - 0.72, lz + 0.47, 0.3, 0.2, 0.04, inst, -0.22); }
     E.box(cx - 9, cx + 9, zb, zf + 0.1, 15);
   }
+  // ------------------------------------------------------------------ front-load dumpsters behind the mall's sides: a sloped steel body (painted, scuffed, rusty at the seams,
+  // grimy at the bottom), channel ribs, a rolled top rim, fork pockets, two black plastic lids on hinges (one ajar, bags showing), casters, the hauler's label
+  function dumpster(x, z, ry, col, recycle) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
+    const body = gd('dumpBody', () => { const s = new THREE.Shape(); s.moveTo(0, 0.18); s.lineTo(1.04, 0.18); s.lineTo(1.36, 0.62); s.lineTo(1.36, 1.32); s.lineTo(0, 1.32); s.lineTo(0, 0.18);
+      const ge = new THREE.ExtrudeGeometry(s, {depth:2.2, bevelEnabled:true, bevelThickness:0.015, bevelSize:0.015, bevelSegments:1}); ge.translate(0, 0, -1.1); ge.rotateY(-Math.PI / 2);
+      const uv = ge.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.6, uv.getY(i) / 1.6); return ge; });
+    const tx = tex('dumpPaint', 256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); noiseOverlay(c, w, h, 0.06, 2);
+      const gr = c.createLinearGradient(0, h, 0, h * 0.55); gr.addColorStop(0, 'rgba(60,48,32,.55)'); gr.addColorStop(1, 'rgba(60,48,32,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(${rand(110, 150)},${rand(55, 75)},${rand(20, 35)},${rand(0.25, 0.6)})`; const xx = rand(0, w), yy = rand(0, h * 0.4); c.fillRect(xx, yy, rand(1, 3), rand(10, 60)); }   // rust streaks
+      for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(230,230,225,${rand(0.2, 0.5)})`; c.lineWidth = 1; c.beginPath(); const xx = rand(0, w), yy = rand(0, h); c.moveTo(xx, yy); c.lineTo(xx + rand(-20, 20), yy + rand(-4, 4)); c.stroke(); }   // scratches
+      for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(rand(0, w), rand(0, h), rand(8, 22), rand(5, 12), rand(0, 3), 0, 7); c.fill(); } });   // dents
+    const paint = FZ['dump' + col] || (FZ['dump' + col] = stdMat({map:tx, color:col, roughness:0.55, metalness:0.35})), steel = FZ.dumpSteel || (FZ.dumpSteel = toon(0x3a3c40, {metalness:0.6, roughness:0.5}));
+    const plastic = FZ.dumpLid || (FZ.dumpLid = toon(0x1c1d20, {roughness:0.65})), rub = toon(0x151515, {roughness:0.9});
+    const add = (geo, m, px, py, pz, sx, sy, sz, rx = 0, parent = g) => { const o = mesh(geo, m, parent, px, py, pz); o.scale.set(sx, sy, sz); o.rotation.x = rx; return o; };
+    add(body, paint, 0, 0, 0, 1, 1, 1);
+    for (const a of [-0.82, -0.28, 0.28, 0.82]) { add(CG.box, paint, a, 0.98, 1.395, 0.07, 0.7, 0.05); add(CG.box, paint, a, 0.41, 1.215, 0.07, 0.56, 0.05, Math.atan2(0.32, 0.44)); }   // channel ribs, upright and on the slope
+    add(CG.box, paint, 0, 1.31, 1.39, 2.26, 0.07, 0.09); add(CG.box, paint, 0, 1.31, 0.0, 2.26, 0.07, 0.07);   // rolled rim
+    for (const s of [-1, 1]) { add(CG.box, paint, s * 1.12, 0.98, 0.7, 0.06, 0.07, 1.36); add(CG.box, paint, s * 1.12, 0.55, 0.6, 0.06, 0.07, 1.1);   // end stiffeners
+      add(CG.box, steel, s * 1.15, 0.9, 0.7, 0.1, 0.22, 1.05); add(CG.box, rub, s * 1.201, 0.9, 0.7, 0.004, 0.15, 0.98); }   // fork pockets
+    for (const [sa, open] of [[-0.56, false], [0.56, true]]) {   // lids on hinge pins at the back; one ajar
+      const hp = new THREE.Group(); hp.position.set(sa, 1.36, 0.0); hp.rotation.x = open ? -0.32 : 0; g.add(hp);
+      add(CG.box, plastic, 0, 0.03, 0.72, 1.08, 0.06, 1.46, 0, hp); add(CG.box, plastic, 0, 0.07, 0.72, 0.9, 0.04, 1.2, 0, hp); for (const r of [-0.3, 0.3]) add(CG.box, plastic, r, 0.1, 0.72, 0.06, 0.03, 1.1, 0, hp);
+      add(CG.box, plastic, 0, 0.0, 1.47, 0.5, 0.05, 0.05, 0, hp);   // grab handle on the front lip
+      for (const e of [-0.4, 0.4]) add(CG.cyl, steel, sa + e, 1.36, -0.02, 0.03, 0.12, 0.03).rotation.z = Math.PI / 2;
+      if (open) { add(CG.box, toon(0x111214, {roughness:0.9}), sa, 1.336, 0.7, 1.06, 0.01, 1.3); for (const [bx2, bz2, c] of [[sa - 0.2, 0.55, 0x161616], [sa + 0.22, 0.85, 0x1e2a1e]]) { add(CG.sph, toon(c, {roughness:0.35}), bx2, 1.36, bz2, 0.3, 0.16, 0.28); add(CG.cone, toon(c, {roughness:0.35}), bx2 + 0.05, 1.5, bz2, 0.06, 0.12, 0.06); } } }
+    for (const a of [-0.95, 0.95]) for (const d of [0.12, 0.98]) { add(CG.box, steel, a, 0.15, d, 0.12, 0.06, 0.12); const wh = add(CG.cyl, rub, a, 0.08, d, 0.07, 0.06, 0.07); wh.rotation.z = Math.PI / 2; }   // casters
+    const lab = new THREE.Mesh(FZ.dumpLabG || (FZ.dumpLabG = new THREE.PlaneGeometry(0.48, 0.42)), stdMat({map:textTex(recycle ? ['RECYCLE', 'CARDBOARD', 'ONLY'] : ['SPACE CITY', 'WASTE', 'TRASH ONLY'], {w:144, h:126, bg:recycle ? '#f4f4ee' : '#f2c400', color:recycle ? '#1d6a3a' : '#1a1a1a', size:22}), roughness:0.6}));
+    lab.position.set(0, 1.0, 1.425); g.add(lab);
+    const ph = new THREE.Mesh(FZ.dumpPhG || (FZ.dumpPhG = new THREE.PlaneGeometry(0.46, 0.09)), FZ.dumpPhM || (FZ.dumpPhM = stdMat({map:textTex('713-555-0142', {w:160, h:32, bg:'#ffffff', color:'#1a1a1a'}), roughness:0.6}))); ph.position.set(-0.55, 1.18, 1.425); g.add(ph);
+    bake(g);
+    const st = new THREE.Mesh(FZ.stainG || (FZ.stainG = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), FZ.stainM || (FZ.stainM = new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.22, depthWrite:false})));
+    st.position.set(x + Math.sin(ry) * 0.9, 0.035, z + Math.cos(ry) * 0.9); st.scale.set(1.3, 1, 0.8); st.rotation.y = ry; scene.add(st);
+    const c0 = Math.cos(ry), s0 = Math.sin(ry), pts = [[-1.15, -0.02], [1.15, -0.02], [-1.15, 1.42], [1.15, 1.42]].map(([a, d]) => [x + a * c0 + d * s0, z - a * s0 + d * c0]);
+    E.box(Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1])), 1.5);
+  }
   function shoppingCenter(cx, cz) {
     const wallM = texMat(tex('mallwall', 256, 256, (g, w, h) => { g.fillStyle = '#d8ccb8'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.08, 1); for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, 0, 2, h); } for (let y = 0; y < h; y += 64) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y, w, 2); } }), 12, 2, {roughness:0.7});
     bx(76, 12, 24.2, cx, 6, cz - 3.9, wallM, {cast:true}); E.box(cx - 38, cx + 38, cz - 16, cz + 10, 12);   // the mall's body; its front is a 1.8 m skin with the shop windows cut through it
@@ -334,7 +370,9 @@
     bx(78, 1, 28, cx, 12.4, cz - 3, toon(0x7a6a5a));
     const roll = stdMat({map:tex('rollup', 64, 64, (g, w, h) => { g.fillStyle = '#b8bcc0'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y, w, 1); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, y + 1, w, 1); } }), roughness:0.5, metalness:0.4});
     for (const x of [-26, -14, 14, 26]) { bx(4, 4, 0.1, cx + x, 2, cz - 16.04, roll); bx(4.6, 0.25, 0.5, cx + x, 4.2, cz - 16.3, toon(0x5a5a5a)); }
-    for (const s of [-1, 1]) for (const z of [-8, 2]) { bx(1.4, 1.4, 2.4, cx + s * 39.1, 0.7, cz + z, toon(s < 0 ? 0x2a5a3a : 0x2a4a7a, {roughness:0.6}), {collide:true}); bx(1.5, 0.12, 2.5, cx + s * 39.1, 1.46, cz + z, toon(0x222222)); }
+    for (const s of [-1, 1]) for (const z of [-8, 2]) dumpster(cx + s * 38.35, cz + z, s * Math.PI / 2, s < 0 ? 0x2f6a44 : 0x2a4f86, s < 0);
+    { const cb = toon(0xb8925a, {roughness:0.9}); for (let k = 0; k < 3; k++) { const m = mesh(CG.box, cb, SB, cx + 38.08 + k * 0.05, 0.55, cz - 5.6 + k * 0.35); m.scale.set(0.03, 1.1 - k * 0.15, 0.8); m.rotation.z = -0.12 - k * 0.04; }   // flattened boxes against the wall, a bag on the ground
+      const bag = mesh(CG.sph, toon(0x151515, {roughness:0.3}), SB, cx - 39.6, 0.27, cz - 5.2); bag.scale.set(0.3, 0.3, 0.27); const knot = mesh(CG.cone, toon(0x151515, {roughness:0.3}), SB, cx - 39.6, 0.62, cz - 5.2); knot.scale.set(0.07, 0.14, 0.07); for (const sd of [-1, 1]) { const ear = mesh(CG.sph, toon(0x151515, {roughness:0.3}), SB, cx - 39.6 + sd * 0.06, 0.7, cz - 5.2); ear.scale.set(0.05, 0.03, 0.03); } }
     for (const x of [-7, 7]) bx(1.0, 2.1, 0.1, cx + x, 1.05, cz - 16.04, toon(0x6a6a6a));
     for (let i = 0; i < 8; i++) bx(3, 1.4, 2.4, cx - 30 + i * 8.5, 13.6, cz - 6 + (i % 2) * 8, toon(0xc0c4c8, {metalness:0.4, roughness:0.5}));
     mallEntrance(cx, cz);
