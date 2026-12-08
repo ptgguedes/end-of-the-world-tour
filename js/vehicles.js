@@ -761,6 +761,26 @@ VXG.load = (done) => {
   setTimeout(() => { left = 0; fin(); }, 25000);   // never hold the game up: types still missing keep their procedural model
   for (const k of VXG.files) { try { loadGlb('models/veh/' + k + '.glb', gl => { try { VXG.prep(k, gl); } catch (e) { console.warn('veh glb', k, e); } fin(); }); } catch (e) { fin(); } }
 };
+// the sedans' rear windows came out of Tripo a flat light grey (they read as white paint in the sun): their texels are darkened to a smoked glass,
+// found as the low-saturation texels of the upward-facing triangles between the roof and the boot lid; the texture keeps a trace of its own shading
+VXG.REARGLASS = {sedan_silver:{z:[-1.96, -1.2], lum:[112, 186]}, sedan_blue:{z:[-2.02, -1.18], lum:[112, 196]}, sedan_red:{z:[-2.12, -1.16], lum:[120, 200]}};
+VXG.darkGlass = (map, geo, o) => {
+  const im = map.image, W = im.width, H = im.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+  const mk = document.createElement('canvas'); mk.width = W; mk.height = H; const m = mk.getContext('2d'); m.fillStyle = m.strokeStyle = '#fff'; m.lineWidth = 3; m.lineJoin = 'round';
+  const P = geo.attributes.position, U = geo.attributes.uv, I = geo.index, n = (I ? I.count : P.count) / 3, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let t = 0; t < n; t++) { const ia = I ? I.getX(t * 3) : t * 3, ib = I ? I.getX(t * 3 + 1) : t * 3 + 1, ic = I ? I.getX(t * 3 + 2) : t * 3 + 2;
+    a.fromBufferAttribute(P, ia); b.fromBufferAttribute(P, ib); c.fromBufferAttribute(P, ic); const cz = (a.z + b.z + c.z) / 3, cy = (a.y + b.y + c.y) / 3;
+    if (cz < o.z[0] || cz > o.z[1] || cy < 0.95) continue; b.sub(a); c.sub(a); const nr = b.cross(c).normalize(); if (nr.y < 0.8) continue;
+    m.beginPath(); [ia, ib, ic].forEach((i, j) => { const u = U.getX(i) * W, v = U.getY(i) * H; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); j ? m.lineTo(u, v) : m.moveTo(u, v); }); m.closePath(); m.fill(); m.stroke(); }
+  if (x1 <= x0) return;
+  const bx = Math.max(0, Math.floor(x0) - 4), by = Math.max(0, Math.floor(y0) - 4), bw = Math.min(W, Math.ceil(x1) + 4) - bx, bh = Math.min(H, Math.ceil(y1) + 4) - by;
+  const D = x.getImageData(bx, by, bw, bh), d = D.data, M = m.getImageData(bx, by, bw, bh).data, ramp = (v, e0, e1) => Math.max(0, Math.min(1, (v - e0) / (e1 - e0))), TO = [50, 55, 60];
+  for (let i = 0; i < d.length; i += 4) { if (!M[i]) continue; const r = d[i], g = d[i + 1], bl = d[i + 2], mx = Math.max(r, g, bl), l = (r + g + bl) / 3, s = mx ? (mx - Math.min(r, g, bl)) / mx : 0;
+    const w = M[i] / 255 * ramp(s, 0.16, 0.08) * ramp(l, o.lum[0], o.lum[0] + 14) * ramp(l, o.lum[1], o.lum[1] - 14); if (w <= 0) continue;
+    for (let k = 0; k < 3; k++) d[i + k] = d[i + k] + (TO[k] + (d[i + k] - l) * 0.3 + (l - 155) * 0.25 - d[i + k]) * w; }
+  x.putImageData(D, bx, by); map.image = cv; map.needsUpdate = true;
+};
 VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on its axle); texture = cleaned albedo, emissive slot = masks (R paint, G glass, B lamps); AO per vertex from VXG_AO
   let body = null; const wheels = [], doors = []; gl.scene.updateMatrixWorld(true); const AO = (window.VXG_AO || {})[k] || {};
   const addAO = (geo, key) => { const b64 = AO[key]; if (!b64) return; const bin = atob(b64), n = geo.attributes.position.count; if (bin.length !== n) return; const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = bin.charCodeAt(i) / 255; a[i * 3] = a[i * 3 + 1] = a[i * 3 + 2] = v; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
@@ -770,6 +790,7 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
     if (key === 'body') body = o; else { const p = new THREE.Vector3(); o.getWorldPosition(p); wheels.push({x:p.x, y:p.y, z:p.z, r:p.y, geo:o.geometry}); } });
   if (!body) return; const map = body.material.map, mask = body.material.emissiveMap, mask2 = body.material.metalnessMap || body.material.roughnessMap;
   if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 8; } for (const t of [mask, mask2]) if (t) { t.encoding = THREE.LinearEncoding; t.anisotropy = 4; }
+  if (map && map.image && VXG.REARGLASS[k]) try { VXG.darkGlass(map, body.geometry, VXG.REARGLASS[k]); } catch (e) { console.warn('rear glass', k, e); }
   // a model without masks is a Tripo model exactly as generated: its own material, only given the scene's reflections
   let mat0 = null; if (!mask) { mat0 = body.material.clone(); const env = vxEnv(); if (env) { mat0.envMap = env; mat0.envMapIntensity = 1.0; } mat0.needsUpdate = true; }
   const pw = (window.VXG_WH || {})[k];   // bikes and scooters: their wheels are drawn (round, with spokes), at the Tripo wheels' axles

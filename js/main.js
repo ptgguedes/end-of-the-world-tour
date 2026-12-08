@@ -287,7 +287,10 @@ function update(dt) {
     if (E.state === 'outro' && E.outroT > (P.outroDur || 7) && !E.newsShown) { E.newsShown = true; E.showNews(P.news(), afterNews); }
   }
   const f = ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
-  if (E.sky) { E.sky.sun.position.set(f.x + 40, 80, f.z - 50); E.sky.sun.target.position.set(f.x, 0, f.z); }
+  if (E.sky) {   // the shadow camera follows the player in whole shadow-map texels (84 m / 2048 px), so the shadows of the still world don't swim as she moves
+    const L = E._sunL || (E._sunL = (() => { const m = new THREE.Matrix4().lookAt(new THREE.Vector3(40, 80, -50), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)); return {X:new THREE.Vector3().setFromMatrixColumn(m, 0), Y:new THREE.Vector3().setFromMatrixColumn(m, 1), p:new THREE.Vector3()}; })());
+    const tx = 84 / 2048, p = L.p.set(f.x, 0, f.z), a = p.dot(L.X), b = p.dot(L.Y); p.addScaledVector(L.X, Math.round(a / tx) * tx - a).addScaledVector(L.Y, Math.round(b / tx) * tx - b);
+    E.sky.sun.position.set(p.x + 40, p.y + 80, p.z - 50); E.sky.sun.target.position.copy(p); }
   if (E.cam.shake > 0) { E.cam.shake -= dt; camera.position.x += (Math.random() - 0.5) * E.cam.shake; camera.position.y += (Math.random() - 0.5) * E.cam.shake; }
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
   if (factTimer > 0) { factTimer -= dt; if (factTimer <= 0) $('fact').classList.remove('show'); }
@@ -310,7 +313,8 @@ function loop() {
       if (c !== E.player.c) { c.body.visible = d < 125; if (c.glbScene) c.glbScene.visible = c.body.visible; } }
     vxLOD(camera.position, tmpV);
   }
-  if ((shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true; // shadows refresh every other frame
+  { const pv = E.player && E.player.vehicle, fast = pv && Math.abs(pv.vF || 0) > 0.4;   // shadows refresh every other frame; every frame while she drives, or the car's own shadow lags a frame behind it and shudders
+    if ((shadowTick++ & 1) === 0 || fast) renderer.shadowMap.needsUpdate = true; }
   if (!(window.CINE && CINE.fullscreen && CINE.fullscreen())) renderer.render(scene, camera);
   if (window.CINE && CINE.active()) CINE.render();
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
