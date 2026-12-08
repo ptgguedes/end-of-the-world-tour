@@ -849,10 +849,11 @@ VXG.lampMat = () => new THREE.ShaderMaterial({uniforms:{uOn:{value:0}, uSw:{valu
   vertexShader:'attribute float aA; attribute float aT; varying float vA; varying float vT; void main() { vA = aA; vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader:'uniform float uOn; uniform float uSw; uniform float uSeq; uniform vec3 uCol; varying float vA; varying float vT; void main() { float s = uSeq > 0.5 ? smoothstep(vT - 0.1, vT + 0.02, uSw) : 1.0; float a = vA * uOn * s; if (a < 0.004) discard; gl_FragColor = vec4(uCol * (1.3 + 0.9 * vA) * a, a); }',
   transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4});
+VXG.lampMirror = (D) => { const p = D.p.slice(), i = D.i.slice(); for (let k = 0; k < p.length; k += 3) p[k] = -p[k]; for (let k = 0; k < i.length; k += 3) { const t = i[k + 1]; i[k + 1] = i[k + 2]; i[k + 2] = t; } return {p, a:D.a, t:D.t, i, c:[-D.c[0], D.c[1], D.c[2]], e:D.e}; };
 VXG.lampRig = (LP, s, parent) => {   // one side's turn signal: the lit lamp and a soft glow around it
   const sd = s === 'L' ? 1 : -1; let geo, c, e;
   if (LP.drawn) { const u = LP.units.find(u => u.ind), z = u && (sd > 0 ? u.zL : u.zR); if (!u || z == null) return {set() {}}; geo = u['_g' + s] || (u['_g' + s] = VXG.lampShape(u, sd, z - 0.014, true)); c = [sd * (u.x0 + u.x1) / 2, (u.y0 + u.y1) / 2, z]; e = [u.x1 - u.x0, u.y1 - u.y0]; }
-  else { const D = LP[s]; if (!D) return {set() {}};
+  else { const D = s === 'R' && LP.L ? (LP._RM || (LP._RM = VXG.lampMirror(LP.L))) : LP[s]; if (!D) return {set() {}};   // the right lamp is the left one mirrored: both sides alike, whatever the texture detection found
     geo = D._g || (D._g = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(D.a, 1)); g.setAttribute('aT', new THREE.Float32BufferAttribute(D.t, 1)); g.setIndex(D.i); return g; })()); c = D.c; e = D.e; }
   const G = new THREE.Group(), mat = VXG.lampMat(); mat.uniforms.uSeq.value = LP.seq ? 1 : 0; const m = new THREE.Mesh(geo, mat); m.renderOrder = 3; G.add(m);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({map:VXG.haloTex(), color:0xff9a18, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0}));
