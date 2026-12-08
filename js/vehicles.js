@@ -796,7 +796,7 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
   const pw = (window.VXG_WH || {})[k];   // bikes and scooters: their wheels are drawn (round, with spokes), at the Tripo wheels' axles
   const wtD = (window.VXG_WT || {})[k]; let wt = null;   // cars: the Tripo wheel faces, baked into tiles, worn by drawn tyres
   if (wtD) { wt = new THREE.TextureLoader().load(wtD.img); wt.encoding = THREE.sRGBEncoding; wt.anisotropy = 8; wt.n = wtD.n; }
-  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, doors, mat0, pw, wt};
+  VXG.T[k] = {geo:body.geometry, map, mask, mask2, wheels, doors, mat0, pw, wt, bb:k === 'bike' ? [0.285, -0.07] : null};   // bb: the bike's bottom bracket (height, z), where its pedals turn
 };
 // a drawn wheel that turns true: tyre (with a sidewall bead), rim, hub, and for a bicycle 32 laced spokes / for a scooter a five-spoke alloy
 VXG.wheelMats = () => VXG._wm || (VXG._wm = (() => { const env = vxEnv(), tyre = new THREE.MeshStandardMaterial({color:0x17181a, roughness:0.88, metalness:0}),
@@ -978,6 +978,12 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
   if (TG) {   // Tripo model: drop the procedural body and wheels (the pedal crank stays for the rider's feet), keep the API
     for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; }
     wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
+    if (g.userData.crank && TG.bb) {   // the model's own crank arms and pedals are moulded in and cannot turn: they are cut out once, and the turning crank is set on the model's bottom bracket
+      if (!TG.crankCut) { TG.crankCut = true; const P = TG.geo.attributes.position, I = TG.geo.index, keep = [], [by, bz] = TG.bb;
+        for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b2 = I.getX(t + 1), c = I.getX(t + 2), x = (P.getX(a) + P.getX(b2) + P.getX(c)) / 3, y = (P.getY(a) + P.getY(b2) + P.getY(c)) / 3, z = (P.getZ(a) + P.getZ(b2) + P.getZ(c)) / 3;
+          if (Math.abs(x) > 0.07 && Math.hypot(y - by, z - bz) < 0.21) continue; keep.push(a, b2, c); }
+        TG.geo.setIndex(keep); }
+      g.userData.crank.position.set(0, TG.bb[0], TG.bb[1]); }
     const fin = VXG.finish(color, type, C), vmat = VXG.mat(TG, VXG.map[type], fin);
     const bm = new THREE.Mesh(TG.geo, vmat); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm;
     for (const w of TG.wheels) { const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot); const wm = new THREE.Mesh(w.geo, vmat); wm.castShadow = true; wm.userData.r = w.r; pivot.add(wm); wheels.push(wm); if (w.z > 0) front.push(pivot); }
