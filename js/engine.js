@@ -554,10 +554,10 @@ E.setHero = (opts, x, z, h) => {
   camera.position.set(x - Math.sin(h) * 7, 4, z - Math.cos(h) * 7);
 };
 function localToWorld(v, lx, lz) { return [v.pos.x + Math.cos(v.h) * lx + Math.sin(v.h) * lz, v.pos.z - Math.sin(v.h) * lx + Math.cos(v.h) * lz]; }
-// stamina: the hero can sprint for 15 s on a full bar; it refills in 5 s whenever they are not sprinting. Run it dry and they must wait for it to fill up again
+// stamina: the hero can sprint for 10 s on a full bar; it refills in 5 s whenever they are not sprinting. Run it dry and they must wait for it to fill up again
 E.stam = {v:1, out:false, shown:-1};
 E.stamStep = (want, moving, dt) => { const s = E.stam, run = want && moving && !s.out;
-  if (run) { s.v -= dt / 15; if (s.v <= 0) { s.v = 0; s.out = true; } } else { s.v = Math.min(1, s.v + dt / 5); if (s.out && s.v >= 1) s.out = false; }
+  if (run) { s.v -= dt / 10; if (s.v <= 0) { s.v = 0; s.out = true; } } else { s.v = Math.min(1, s.v + dt / 5); if (s.out && s.v >= 1) s.out = false; }
   const k = Math.round(s.v * 200) + (s.out ? 1000 : 0); if (k !== s.shown) { s.shown = k; const el = document.getElementById('stam'); if (el) { el.firstElementChild.nextElementSibling.firstElementChild.style.width = (s.v * 100).toFixed(1) + '%'; el.classList.toggle('out', s.out); el.classList.toggle('low', !s.out && s.v < 0.3); } }
   return run; };
 function updPlayer(dt) {
