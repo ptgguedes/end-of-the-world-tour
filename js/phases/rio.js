@@ -626,12 +626,27 @@
     for (let z = ZF - 6; z > ZT + 6; z -= 11) palm(-0.6, z + Math.random() * 2);
     for (let z = ZF - 11; z > ZT + 10; z -= 22) palm(-24.8, z);
     lampMat = stdMat({color:0xfff4c8, emissive:0xffd27a, emissiveIntensity:0});
+    // the promenade lamps: a turned cast-iron column (stepped foot, a ribbed base drum with a service door, a slim tapering shaft with collars, a finial),
+    // a swan-neck arm held by a scrolled bracket, and a lantern hung from it: a domed cap with a rim, an opal globe that lights at dusk, a drop finial
+    const LG = (() => { const V2 = (r, y) => new THREE.Vector2(r, y), V3 = (x, y) => new THREE.Vector3(x, y, 0);
+      const col = new THREE.LatheGeometry([V2(0, 0), V2(0.25, 0), V2(0.25, 0.07), V2(0.22, 0.09), V2(0.2, 0.13), V2(0.2, 0.5), V2(0.22, 0.53), V2(0.22, 0.58), V2(0.165, 0.63), V2(0.15, 0.92), V2(0.175, 0.95),
+        V2(0.175, 0.99), V2(0.115, 1.04), V2(0.1, 1.12), V2(0.07, 5.5), V2(0.088, 5.53), V2(0.088, 5.6), V2(0.07, 5.63), V2(0.068, 5.95), V2(0.092, 5.98), V2(0.06, 6.05), V2(0.028, 6.15), V2(0.042, 6.22), V2(0, 6.3)], 16);
+      const arm = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.04, 5.72), V3(0.24, 6.06), V3(0.6, 6.24), V3(1.0, 6.2), V3(1.2, 6.04)]), 28, 0.036, 8);
+      const scroll = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0.05, 5.22), V3(0.26, 5.34), V3(0.42, 5.62), V3(0.42, 5.9), V3(0.3, 6.02), V3(0.2, 5.94), V3(0.24, 5.84)]), 32, 0.02, 6);
+      const curl = new THREE.TorusGeometry(0.06, 0.014, 6, 16), cap = new THREE.LatheGeometry([V2(0, 0.2), V2(0.04, 0.2), V2(0.06, 0.16), V2(0.17, 0.08), V2(0.26, 0.02), V2(0.28, 0), V2(0.28, -0.03), V2(0.2, -0.03), V2(0, -0.03)], 16);
+      return {col, arm, scroll, curl, cap, globe:new THREE.SphereGeometry(0.2, 18, 12), drop:new THREE.SphereGeometry(0.045, 10, 8)}; })();
+    const LM = {iron:toon(0x2a3038, {metalness:0.6, roughness:0.38}), rib:toon(0x343c46, {metalness:0.6, roughness:0.35}), door:toon(0x222830, {metalness:0.5, roughness:0.5})};
     for (let z = ZF - 4; z > ZT + 4; z -= 18) {
       const g = new THREE.Group();
-      mesh(CG.cyl, toon(0x2c3340, {metalness:0.6, roughness:0.4}), g, 0, 3, 0).scale.set(0.09, 6, 0.09);
-      mesh(CG.box, toon(0x2c3340, {metalness:0.6, roughness:0.4}), g, 0.5, 6, 0).scale.set(1.2, 0.07, 0.07);
-      mesh(CG.sph, lampMat, g, 1.05, 5.85, 0).scale.setScalar(0.25);
-      g.position.set(-9.6, 0, z); bake(g); E.circle(-9.6, z, 0.18);
+      mesh(LG.col, LM.iron, g, 0, 0, 0);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; mesh(CG.box, LM.rib, g, Math.cos(a) * 0.205, 0.315, Math.sin(a) * 0.205).scale.set(0.028, 0.34, 0.028); }
+      mesh(CG.box, LM.door, g, -0.2, 0.31, 0).scale.set(0.03, 0.26, 0.12);
+      mesh(LG.arm, LM.iron, g, 0, 0, 0); mesh(LG.scroll, LM.iron, g, 0, 0, 0); mesh(LG.curl, LM.iron, g, 0.27, 5.9, 0);
+      mesh(CG.cyl, LM.iron, g, 1.2, 5.99, 0).scale.set(0.03, 0.1, 0.03);
+      mesh(LG.cap, LM.iron, g, 1.2, 5.78, 0);
+      mesh(LG.globe, lampMat, g, 1.2, 5.55, 0).scale.set(1, 1.12, 1);
+      mesh(LG.drop, LM.iron, g, 1.2, 5.31, 0);
+      g.position.set(-9.6, 0, z); bake(g); E.circle(-9.6, z, 0.26);
     }
     const KT = {};
     const kiosk = (x, z, roof) => {
