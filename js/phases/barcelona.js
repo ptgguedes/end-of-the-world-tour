@@ -274,6 +274,76 @@
     return out;
   }
   let BHB = [], BMAT = {}; const BCM = {}, BCORE = (c) => BCM[c] || (BCM[c] = stdMat({color:c, roughness:0.9}));
+  const MHOLE = [12.48, 14.32, -10.08, -5.92];
+  function holedPlane(X0, X1, Z0, Z1, mk, rx, ry, y, H) { // a ground plane in four pieces around a hole, its texture running on unbroken
+    for (const [a, b, c, d] of [[X0, X1, Z0, H[2]], [X0, X1, H[3], Z1], [X0, H[0], H[2], H[3]], [H[1], X1, H[2], H[3]]]) {
+      const m = mk(rx * (b - a) / (X1 - X0), ry * (d - c) / (Z1 - Z0)); if (m.map) m.map.offset.set(rx * (a - X0) / (X1 - X0), ry * (Z1 - d) / (Z1 - Z0)); const p = plane(a, b, c, d, m, y); p.userData.shear = true; } }
+  function metro(G, x, z) { // a metro entrance closed for the strike: a stairwell going down between tiled walls, a low parapet with a railing, the folding gate drawn across, the red diamond on its pole with the station's name
+    const A = bg(), S = new THREE.Group(); S.position.set(x, 0, z); G.add(S); const W = 0.92, L = 2.08, n = 16, rise = 0.17, run = (2 * L - 0.3) / n;
+    const tile = TX.mtile || (TX.mtile = (() => { const t = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#f2f0ea'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k <= 64; k += 16) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); } g.fillStyle = '#c8202a'; g.fillRect(0, 40, w, 6); }); t.repeat.set(10, 4); return stdMat({map:t, roughness:0.35}); })());
+    for (const s of [-1, 1]) bx(S, tile, s * (W + 0.02), -1.5, 0, 0.04, 3.0, 2 * L); bx(S, tile, 0, -1.5, -L - 0.02, 2 * W, 3.0, 0.04);
+    for (let i = 0; i < n; i++) { const zt = L - 0.15 - i * run, yt = -rise * (i + 1); bx(S, A.stone2, 0, (yt - 3.2) / 2, zt - run / 2, 2 * W, yt + 3.2, run); bx(S, A.steel, 0, yt - 0.005, zt - 0.02, 2 * W, 0.012, 0.04); }
+    bx(S, A.stone2, 0, -0.08, L - 0.08, 2 * W, 0.16, 0.16); bx(S, A.room, 0, -2.9, -L + 0.02, 2 * W - 0.04, 0.6, 0.01); bx(S, A.lamp, 0, -2.2, -L + 0.03, 1.2, 0.08, 0.02);
+    for (const s of [-1, 1]) { const zc = 0, yc = -rise * ((L - 0.15 - zc) / run + 1) + 0.9; bx(S, A.steel, s * (W - 0.06), yc, zc, 0.04, 0.04, (2 * L - 0.3) / Math.cos(Math.atan2(rise, run))).rotation.x = -Math.atan2(rise, run); for (let i = 1; i < n; i += 4) { const zt = L - 0.15 - i * run; bx(S, A.steel, s * (W - 0.06), -rise * (i + 1) + 0.45, zt, 0.02, 0.9, 0.02); } }
+    // parapet with a railing on three sides
+    for (const s of [-1, 1]) { bx(S, A.stone, s * (W + 0.1), 0.2, 0, 0.2, 0.4, 2 * L + 0.2); bx(S, A.stone2, s * (W + 0.1), 0.42, 0, 0.26, 0.05, 2 * L + 0.26); railZ(S, s * (W + 0.1), -L - 0.05, L + 0.05, 0.44, 0.6); }
+    bx(S, A.stone, 0, 0.2, -L - 0.1, 2 * W + 0.4, 0.4, 0.2); bx(S, A.stone2, 0, 0.42, -L - 0.1, 2 * W + 0.46, 0.05, 0.26); railX(S, -W - 0.1, W + 0.1, 0.44, -L - 0.1, 0.6);
+    // the folding scissor gate, closed, with the strike notice
+    for (const s of [-1, 1]) bx(S, A.iron, s * (W + 0.02), 0.6, L + 0.02, 0.05, 1.2, 0.05); bx(S, A.iron, 0, 1.18, L + 0.02, 2 * W, 0.04, 0.04); bx(S, A.iron, 0, 0.03, L + 0.02, 2 * W, 0.03, 0.04);
+    for (let k = -W + 0.12; k < W; k += 0.24) for (const d of [-1, 1]) { const b = bx(S, A.iron, k, 0.6, L + 0.02 + d * 0.006, 0.014, 1.33, 0.012); b.rotation.z = d * 0.19; }
+    const nm = TX.mclosed || (TX.mclosed = stdMat({map:textTex(['METRO TANCAT', 'VAGA GENERAL 11-N'], {w:256, h:120, bg:'#fffdf2', color:'#b8141e', size:34}), roughness:0.9})); bx(S, nm, 0, 0.72, L + 0.05, 0.7, 0.33, 1, undefined, A.pl);
+    // the sign: a red diamond with the white M on a black pole, the station's name and the line
+    const pz = L + 0.32; bx(S, A.iron, 0, 1.75, pz, 0.05, 3.5, 0.05, undefined, A.cyl); bx(S, A.iron, 0, 0.04, pz, 0.14, 0.08, 0.14, undefined, A.cyl);
+    const dm = TX.mdia || (TX.mdia = stdMat({map:canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#d6001c'; g.fillRect(0, 0, w, h); g.save(); g.translate(64, 64); g.rotate(-Math.PI / 4); g.fillStyle = '#ffffff'; g.font = 'bold 74px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 0, 4); g.restore(); }), roughness:0.4, emissive:0x400000, emissiveIntensity:0.3}));
+    for (const sd of [-1, 1]) { const d = bx(S, dm, 0, 3.55, pz + sd * 0.035, 0.66, 0.66, 1, undefined, A.pl); d.rotation.set(0, sd > 0 ? 0 : Math.PI, Math.PI / 4); } const dd = bx(S, A.iron, 0, 3.55, pz, 0.7, 0.7, 0.06); dd.rotation.z = Math.PI / 4;
+    const lic = TX.mname || (TX.mname = stdMat({map:textTex('LICEU', {w:192, h:56, bg:'#1a1a1a', color:'#ffffff', size:38}), roughness:0.5}));
+    for (const sd of [-1, 1]) { const p = bx(S, lic, 0, 2.85, pz + sd * 0.03, 0.7, 0.2, 1, undefined, A.pl); p.rotation.y = sd > 0 ? 0 : Math.PI; } bx(S, A.iron, 0, 2.85, pz, 0.72, 0.22, 0.05);
+    const l3 = TX.ml3 || (TX.ml3 = stdMat({map:canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f9a3a'; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('L3', 32, 34); }), roughness:0.5}));
+    for (const sd of [-1, 1]) { const p = bx(S, l3, 0, 2.55, pz + sd * 0.03, 0.26, 0.26, 1, undefined, A.pl); p.rotation.y = sd > 0 ? 0 : Math.PI; } bx(S, A.iron, 0, 2.55, pz, 0.28, 0.28, 0.05);
+  }
+  function boqStall(G, x, z, kind, col) { // a Boqueria island stall: painted counter, stepped trays heaped with produce in rows, price tags, a striped gable canopy on steel poles with a valance, lamps, the name board, strings of garlic and chillies
+    const A = bg(), P = A.paint, T = A.goods, S = new THREE.Group(); S.position.set(x, 0, z); G.add(S);
+    const K = (px, py, pz, sx, sy, sz, c, geo, rx = 0, ry = 0, rz = 0) => { const m = bx(S, T, px, py, pz, sx, sy, sz, c, geo); if (rx || ry || rz) m.rotation.set(rx, ry, rz); return m; };
+    // counter: panelled sides, steel edge, kick plinth
+    bx(S, P, 0, 0.33, 0, 2.2, 0.62, 1.4, col); bx(S, P, 0, 0.04, 0, 2.14, 0.08, 1.34, 0x2a2a2a); bx(S, A.steel, 0, 0.645, 0, 2.24, 0.03, 1.44);
+    for (const sz of [-1, 1]) for (let k = -2; k <= 2; k++) bx(S, P, k * 0.42, 0.36, sz * 0.705, 0.36, 0.42, 0.02, new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.18).getHex());
+    for (const sx of [-1, 1]) for (let k = -1; k <= 1; k++) bx(S, P, sx * 1.105, 0.36, k * 0.42, 0.02, 0.42, 0.36, new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.18).getHex());
+    // stepped trays (green felt) and what lies on them
+    const tiers = [[2.16, 1.36, 0.66], [1.8, 0.92, 0.79], [1.44, 0.46, 0.92]]; tiers.forEach(([w, d, y]) => bx(S, P, 0, y + 0.0, 0, w, 0.12, d, 0x2f5a32));
+    const F = {
+      orange:(px, py, pz) => K(px, py + 0.04, pz, 0.042, 0.04, 0.042, 0xf28a10, A.sph), apple:(px, py, pz) => K(px, py + 0.038, pz, 0.04, 0.038, 0.04, pick([0xc81a1a, 0xd8301a, 0x9ac83a]), A.sph),
+      lemon:(px, py, pz) => K(px, py + 0.032, pz, 0.045, 0.032, 0.032, 0xf2d830, A.sph), tomato:(px, py, pz) => K(px, py + 0.035, pz, 0.04, 0.034, 0.04, 0xd8201a, A.sph),
+      grape:(px, py, pz) => { const c = pick([0x6a2a5a, 0x9ac85a]); for (let k = 0; k < 7; k++) K(px + rand(-0.03, 0.03), py + 0.02 + (k % 3) * 0.02, pz + rand(-0.03, 0.03), 0.018, 0.018, 0.018, c, A.sph); },
+      banana:(px, py, pz) => { for (let k = 0; k < 4; k++) K(px + (k - 1.5) * 0.018, py + 0.03, pz, 0.07, 0.07, 0.07, 0xe8d020, A.arc, Math.PI / 2, 0, Math.PI / 2 + (k - 1.5) * 0.15); },
+      melon:(px, py, pz) => K(px, py + 0.07, pz, 0.1, 0.07, 0.075, pick([0x7aa03a, 0xd8c860]), A.sph), pepper:(px, py, pz) => K(px, py + 0.03, pz, 0.03, 0.03, 0.06, pick([0xc8101a, 0x2a8a2a, 0xf2c400]), A.sph),
+      aubergine:(px, py, pz) => K(px, py + 0.03, pz, 0.03, 0.03, 0.08, 0x3a1a4a, A.sph), lettuce:(px, py, pz) => K(px, py + 0.05, pz, 0.07, 0.05, 0.07, pick([0x5aa83a, 0x8ac85a]), A.sph),
+      carrot:(px, py, pz) => K(px, py + 0.025, pz, 0.02, 0.14, 0.02, 0xe8701a, A.cone, Math.PI / 2, rand(-0.3, 0.3)), potato:(px, py, pz) => K(px, py + 0.03, pz, 0.04, 0.03, 0.032, 0xb8905a, A.sph),
+      cup:(px, py, pz) => { const c = pick([0xf28aa0, 0xf2a020, 0x8ac83a, 0xf2d830, 0xc8203a, 0x8a3aa0, 0xf26a5a]); K(px, py + 0.06, pz, 0.032, 0.12, 0.032, c, A.cyl); K(px, py + 0.125, pz, 0.034, 0.01, 0.034, 0xf2f2f2, A.cyl); K(px + 0.01, py + 0.17, pz, 0.004, 0.09, 0.004, pick([0xf2f2f2, 0x1d5fb0, 0xc8203a]), A.cyl, 0, 0, -0.2); },
+      coconut:(px, py, pz) => { K(px, py + 0.04, pz, 0.06, 0.04, 0.06, 0x5a3a1a, A.sph); K(px, py + 0.075, pz, 0.05, 0.005, 0.05, 0xf4f0e6, A.cyl); },
+      spice:(px, py, pz) => { const c = pick([0xd8501a, 0xc8201a, 0xe8b020, 0x8a5a2a, 0x5a7a2a, 0xa8301a]); K(px, py + 0.02, pz, 0.12, 0.04, 0.09, 0x8a6a42); K(px, py + 0.06, pz, 0.055, 0.07, 0.045, c, A.cone); },
+      nut:(px, py, pz) => { K(px, py + 0.02, pz, 0.12, 0.04, 0.09, 0x8a6a42); for (let k = 0; k < 6; k++) K(px + rand(-0.04, 0.04), py + 0.05, pz + rand(-0.03, 0.03), 0.018, 0.012, 0.014, pick([0xb8803a, 0x8a5a2a, 0xd8b070, 0x4a2a1a]), A.sph); },
+      candy:(px, py, pz) => { K(px, py + 0.02, pz, 0.12, 0.04, 0.09, 0xf2f2f2); for (let k = 0; k < 6; k++) K(px + rand(-0.04, 0.04), py + 0.05, pz + rand(-0.03, 0.03), 0.016, 0.016, 0.016, pick([0xc8203a, 0xf2c400, 0x2a9a5a, 0xf28aa0, 0x1d5fb0]), A.sph); },
+    };
+    const SETS = {FRUITES:[['orange', 'apple', 'lemon', 'grape'], ['banana', 'apple', 'orange'], ['melon', 'grape']], VERDURES:[['tomato', 'pepper', 'aubergine', 'carrot'], ['lettuce', 'potato', 'pepper'], ['lettuce', 'tomato']],
+      SUCS:[['cup', 'cup', 'coconut', 'cup'], ['cup', 'cup', 'cup'], ['orange', 'melon']], 'FRUITS SECS':[['spice', 'nut', 'candy', 'spice'], ['nut', 'candy', 'spice'], ['candy', 'nut']]}[kind];
+    tiers.forEach(([w, d, y], t) => { const top = y + 0.06, inner = tiers[t + 1], set = SETS[t], seg = w / set.length, step = set[0] === 'spice' || set[0] === 'nut' || set[0] === 'candy' ? 0.13 : 0.085;
+      set.forEach((kd, i) => { const x0 = -w / 2 + seg * i, fn = F[kd], st = ['spice', 'nut', 'candy'].includes(kd) ? 0.13 : kd === 'melon' || kd === 'lettuce' ? 0.17 : kd === 'banana' ? 0.11 : step;
+        for (let px = x0 + st / 2; px < x0 + seg - st * 0.4; px += st) for (let pz = -d / 2 + st / 2; pz < d / 2 - st * 0.4; pz += st) { if (inner && Math.abs(pz) < inner[1] / 2 + 0.02 && Math.abs(px) < inner[0] / 2 + 0.02) continue; fn(px + rand(-0.006, 0.006), top, pz + rand(-0.006, 0.006)); }
+        for (const sz of [-1, 1]) { const tz = sz * (d / 2 - 0.03), tg = bx(S, A.paint, x0 + seg / 2, top + 0.13, tz, 0.11, 0.07, 0.006, 0xfffdf2); bx(S, A.paint, x0 + seg / 2, top + 0.13, tz + sz * 0.004, 0.08, 0.018, 0.002, 0xc8203a); bx(S, A.iron, x0 + seg / 2, top + 0.05, tz, 0.006, 0.12, 0.006); } }); });
+    // canopy: four poles, a striped gable awning, a scalloped valance, the name boards at both ends, lamps, things hanging from the ridge
+    const aw = TX['aw' + col] || (TX['aw' + col] = stdMat({map:canvasTex(64, 16, (g, w, h) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#f4f0e6' : '#' + new THREE.Color(col).getHexString(); g.fillRect(k * 8, 0, 8, h); } }), roughness:0.85, side:THREE.DoubleSide}));
+    for (const [px, pz] of [[-1.08, -0.68], [1.08, -0.68], [-1.08, 0.68], [1.08, 0.68]]) { bx(S, A.steel, px, 1.3, pz, 0.025, 2.6, 0.025, undefined, A.cyl); }
+    bx(S, A.steel, 0, 2.66, 0, 2.3, 0.04, 0.04); for (const sz of [-1, 1]) { const r = bx(S, aw, 0, 2.52, sz * 0.48, 2.36, 0.02, 1.02); r.rotation.x = sz * 0.3; bx(S, A.steel, 0, 2.35, sz * 0.96, 2.36, 0.03, 0.03);
+      for (let px = -1.12; px < 1.15; px += 0.16) bx(S, P, px, 2.26, sz * 0.97, 0.14, 0.12, 0.01, Math.round((px + 1.12) / 0.16) % 2 ? 0xf4f0e6 : col); }
+    const nm = TX['bn' + kind] || (TX['bn' + kind] = stdMat({map:textTex(kind, {w:256, h:64, bg:'#' + new THREE.Color(col).getHexString(), color:'#fff4d8', size:34, font:'Georgia, serif'}), roughness:0.6, side:THREE.DoubleSide}));
+    for (const sx of [-1, 1]) { const b = bx(S, nm, sx * 1.132, 2.22, 0, 0.9, 0.26, 1, undefined, A.pl); b.rotation.y = sx * Math.PI / 2; bx(S, A.paint, sx * 1.115, 2.22, 0, 0.012, 0.3, 0.96, 0x1a1a1a); }
+    for (const px of [-0.55, 0.55]) { bx(S, A.iron, px, 2.5, 0, 0.006, 0.28, 0.006); bx(S, A.lamp, px, 2.33, 0, 0.05, 0.065, 0.05, undefined, A.sph); }
+    for (const px of [-0.85, -0.6, 0.6, 0.85]) { const garlic = px < 0; bx(S, A.iron, px, 2.36, -0.9, 0.004, 0.3, 0.004); for (let k = 0; k < 6; k++) K(px + (k % 2 ? 0.02 : -0.02), 2.18 - k * 0.07, -0.9, garlic ? 0.035 : 0.014, garlic ? 0.032 : 0.04, garlic ? 0.035 : 0.014, garlic ? 0xf2ead8 : 0xc8101a, A.sph); }
+    // the stallholder's scale and paper bags on the corner, crates under the back
+    bx(S, A.steel, 0.8, 0.7, 0.45, 0.22, 0.08, 0.16); bx(S, A.steel, 0.8, 0.76, 0.45, 0.18, 0.012, 0.14, undefined, A.cyl); bx(S, P, 0.8, 0.72, 0.535, 0.1, 0.05, 0.002, 0x2a2a2a);
+    for (let k = 0; k < 3; k++) bx(S, P, -0.85 + k * 0.03, 0.72 + k * 0.008, 0.48, 0.14, 0.008, 0.2, 0xc8a070);
+    for (let k = 0; k < 2; k++) { bx(S, P, -0.6 + k * 0.6, 0.12, -0.92, 0.5, 0.24, 0.32, 0xb08850); for (let j = 0; j < 5; j++) K(-0.75 + k * 0.6 + j * 0.075, 0.27, -0.92, 0.035, 0.035, 0.035, kind === 'VERDURES' ? 0xd8201a : 0xf28a10, A.sph); }
+  }
   function stage() { // the assembly stage: a plank deck on a pleated black skirt, steps with handrails, an aluminium truss with lamps, the strike banner, speaker stacks, monitors, a lectern and microphones
     const PT = [], MT = {}, eu = new THREE.Euler(), qq = new THREE.Quaternion(), y0 = Hgt(86), add = (geo, key, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => PT.push({geo, mat:key, m:new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), qq.setFromEuler(eu.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz))});
     const B = (key, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => add(CG.box, key, x, y, z, sx, sy, sz, rx, ry, rz), C = (key, x, y, z, r, h, rx = 0, ry = 0, rz = 0) => add(CG.cyl, key, x, y, z, r, h, r, rx, ry, rz);
@@ -310,9 +380,9 @@
     const first = scene.children.length, b0 = E.boxes.length, c0 = E.colliders.length;
     TX = {}; const G = new THREE.Group(), I = {};
     const inst = (k, geo, mat, x, y, z, sx, sy, sz, ry = 0) => (I[k] = I[k] || {geo, mat, a:[]}).a.push([x, y, z, sx, sy, sz, ry]);
-    plane(-900, 900, -124, ZS, surf('concrete', 220, 4, {color:0xa8a49a}), -0.05); { const gp = plane(-900, 900, ZS, 900, surf('paving', 300, 166, {color:0x9a968c}), -0.05); gp.userData.shear = true; } // the city floor climbs with the street; the port stays level
+    plane(-900, 900, -124, ZS, surf('concrete', 220, 4, {color:0xa8a49a}), -0.05); holedPlane(-900, 900, ZS, 900, (rx, ry) => surf('paving', rx, ry, {color:0x9a968c}), 300, 166, -0.05, MHOLE); // (the stairwell of the metro is cut out) // the city floor climbs with the street; the port stays level
     plane(-7, 7, ZS - 4, ZN + 4, texMat(paveT(), 2, 28, {roughness:0.85}), 0.02);                       // the promenade with its wave pavement
-    for (const s of [-1, 1]) { plane(s > 0 ? 7 : -12, s > 0 ? 12 : -7, ZS - 4, ZN + 4, surf('asphalt', 1, 30), 0.01); plane(s > 0 ? 12 : -15.2, s > 0 ? 15.2 : -12, ZS - 4, ZN + 4, texMat(tileT(), 2, 100, {roughness:0.9}), 0.04);
+    for (const s of [-1, 1]) { plane(s > 0 ? 7 : -12, s > 0 ? 12 : -7, ZS - 4, ZN + 4, surf('asphalt', 1, 30), 0.01); if (s > 0) holedPlane(12, 15.2, ZS - 4, ZN + 4, (rx, ry) => texMat(tileT(), rx, ry, {roughness:0.9}), 2, 100, 0.04, MHOLE); else plane(-15.2, -12, ZS - 4, ZN + 4, texMat(tileT(), 2, 100, {roughness:0.9}), 0.04);
       boxAt(0.25, 0.14, ZN - ZS, s * 7.1, 0.07, 0, toon(0xb8b4aa)); boxAt(0.25, 0.14, ZN - ZS, s * 12, 0.07, 0, toon(0xb8b4aa)); }
     // Miró-style mosaic circle in the pavement and the Canaletes fountain
     { const m = new THREE.Mesh(new THREE.CircleGeometry(3.4, 40), stdMat({map:tex('mosaic', 256, 256, (g, w, h) => { g.fillStyle = '#f4efe2'; g.fillRect(0, 0, w, h); const c = ['#d6001c', '#f2c400', '#1d4f9f', '#141414']; for (let i = 0; i < 9; i++) { g.fillStyle = c[i % 4]; g.beginPath(); g.arc(rand(40, 216), rand(40, 216), rand(14, 44), rand(0, 6), rand(0, 6) + rand(2, 5)); g.fill(); } g.strokeStyle = '#141414'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.stroke(); for (let x = 0; x < w; x += 10) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x, 0, 1, h); g.fillRect(0, x, w, 1); } }), roughness:0.6})); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.035, -18); scene.add(m); }
@@ -336,7 +406,7 @@
       const arch = new THREE.Mesh(new THREE.TorusGeometry(8, 0.4, 8, 24, Math.PI), iron); arch.position.set(-22, 8, 5); arch.rotation.y = Math.PI / 2; G.add(arch);
       const gl = new THREE.Mesh(new THREE.CircleGeometry(7.6, 24, 0, Math.PI), stdMat({map:tex('vitral', 256, 128, (g, w, h) => { for (let i = 0; i < 60; i++) { g.fillStyle = pick(['#d6304a', '#f2c400', '#2a7ad0', '#2a9a5a', '#f4f0e6']); g.fillRect((i % 12) * 22, (i / 12 | 0) * 26, 20, 24); } g.fillStyle = '#141414'; g.font = 'bold 26px Georgia'; g.textAlign = 'center'; g.fillText('MERCAT', w / 2, 118); }), transparent:true, opacity:0.85, side:THREE.DoubleSide})); gl.position.set(-22, 8, 5); gl.rotation.y = Math.PI / 2; G.add(gl);
       boxAt(16, 9, 24, -34, 4.5, 5, texMat(facade(1), 2, 1, {roughness:0.85}), {cast:true, collide:true});
-      for (let i = 0; i < 4; i++) { const z = -1 + i * 4; mesh(CG.box, toon(0xa8793f, {roughness:0.8}), G, -18.5, 0.5, z).scale.set(2.2, 1.0, 1.4); for (let k = 0; k < 6; k++) mesh(CG.sph, toon(pick([0xff8a10, 0xd6001c, 0xf2c400, 0x4a8a2a])), G, -19.2 + (k % 3) * 0.7, 1.12, z - 0.3 + (k / 3 | 0) * 0.6).scale.set(0.2, 0.18, 0.2); E.box(-19.6, -17.4, z - 0.7, z + 0.7, 1.0); } }
+      [['FRUITES', 0x2f6a3a], ['VERDURES', 0x7a1c1c], ['SUCS', 0xd8501a], ['FRUITS SECS', 0x6a3a1a]].forEach(([nm, c], i) => { const z = -1 + i * 4; boqStall(G, -18.5, z, nm, c); E.box(-19.6, -17.4, z - 0.7, z + 0.7, 1.0); }); }
     // east opening: arcaded square with palms, fountain and orange trees
     { plane(15.2, 46, -58, -30, texMat(tileT(), 14, 13, {roughness:0.9}), 0.04); const arc = texMat(facade(3), 3, 1, {roughness:0.85});
       boxAt(4, 16, 30, 48, 8, -44, arc, {cast:true, collide:true}); boxAt(30, 16, 4, 31, 8, -60, arc, {cast:true, collide:true}); boxAt(30, 16, 4, 31, 8, -28, arc, {cast:true, collide:true}); E.box(15.2, 16, -30, -26, 16);
@@ -351,8 +421,7 @@
     for (const [x, z] of [[-1.9, 34], [1.9, -4], [-1.9, -60]]) { mesh(CG.box, toon(0x8a8a86), G, x, 0.25, z).scale.set(0.9, 0.5, 0.9); E.box(x - 0.45, x + 0.45, z - 0.45, z + 0.45, 0.5); } // plinths of the living statues
     for (let k = 0; k < 6; k++) { const b = makeVehicle('bike', 0xd6001c, {share:true, lod:true}); b.g.position.set(-11.3, 0, 46 + k * 0.8); b.g.rotation.y = Math.PI / 2 - 0.3; G.add(b.g); } mesh(CG.box, toon(0x3a3a3a), G, -11.75, 0.45, 48).scale.set(0.12, 0.9, 5.4); E.box(-12, -10.4, 45.4, 50.6, 1.0);
     for (const [x, z, ry] of [[10.7, 24, 0], [10.7, 18.4, 0], [-10.7, -44, Math.PI], [10.7, -76, 0]]) { const t = makeVehicle('taxiBA', 0x141414, {lod:true, region:'paris'}); t.g.position.set(x, 0, z); t.g.rotation.y = ry; G.add(t.g); E.box(x - 1, x + 1, z - 2.3, z + 2.3, 1.5); }
-    { const x = 13.4, z = -8, red = toon(0xd6001c); for (const s of [-1, 1]) { mesh(CG.box, toon(0x2a2a2a), G, x + s * 0.9, 0.5, z).scale.set(0.08, 1.0, 4.2); } mesh(CG.box, toon(0x2a2a2a), G, x, 0.5, z - 2.1).scale.set(1.8, 1.0, 0.08); E.box(x - 0.95, x + 0.95, z - 2.15, z + 2.15, 1.0);
-      mesh(CG.cyl, toon(0x2a2a2a), G, x, 1.6, z + 2.4).scale.set(0.05, 3.2, 0.05); E.circle(x, z + 2.4, 0.12); const d = mesh(CG.box, red, G, x, 3.3, z + 2.4); d.scale.set(0.7, 0.7, 0.06); d.rotation.z = Math.PI / 4; }
+    { metro(G, 13.4, -8); E.box(13.4 - 0.95, 13.4 + 0.95, -8 - 2.15, -8 + 2.15, 1.0); E.circle(13.4, -8 + 2.4, 0.12); }
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('GRAN TEATRE', {w:512, h:74, bg:'#3a2a1a', color:'#f2d27a', size:48}), roughness:0.6})); sg.position.set(-15.12, 5.6, -22); sg.rotation.y = Math.PI / 2; G.add(sg); }
     // a small stage for the assembly (steps you can climb) and banners across the street
     { stage(); E.box(-3.5, 3.5, 86, 90, 1.0); for (let k = 0; k < 2; k++) E.box(-1.2, 1.2, 84.8 + k * 0.6, 85.4 + k * 0.6, 0.33 * (k + 1));
