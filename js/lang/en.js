@@ -449,7 +449,7 @@ I18N.en = {
   "hero": "Thiago",
   "heroDesc": "student and democracy volunteer",
   "intro": [
-   "Talk to voters and convince 20 of them with facts. Careful: the wrong answers look right!",
+   "Talk to voters and convince 15 of them with facts. Careful: the wrong answers look right!",
    "Avoid the uniformed militiamen and the fundamentalist preachers spreading fake news. Crouch (C) in bushes or use the megaphone (Q) to push them back.",
    "Use the bicycle (F) to go twice as fast. At the end, meet the activists in Leme.",
    "Second mission: talk 5 enemies out of it using the megaphone (Q) or the phone (T): they give up and walk away."
@@ -1904,9 +1904,9 @@ I18N.en = {
   "cineLead": "Paris, Place de la République: a huge rally for democracy and the climate, with a razor-thin runoff ahead. {hero} plays his violin to bring the crowd together in a street band.",
   "intro": [
    "A huge rally for democracy and the climate fills the Place de la République. The run-off is neck and neck.",
-   "Win over 12 activists. Talking (E), they come round and walk to the monument. Playing the violin (R) near them, you answer a question about French music, art and museums; get it right and they take out an instrument and join the band. Each one is worth 1 point. The band needs 8 musicians.",
-   "Win over 5 police officers by playing the violin (R) next to them and answering with polite words: they start protecting the demonstration.",
-   "Isolate 5 black blocs from the demonstration with the megaphone (Q). Then go to the centre of the square and climb the monument with the French flag."
+   "Win over 10 activists. Talking (E), they come round and walk to the monument. Playing the violin (R) near them, you answer a question about French music, art and museums; get it right and they take out an instrument and join the band. Each one is worth 1 point. The band needs 8 musicians.",
+   "Win over 4 police officers by playing the violin (R) next to them and answering with polite words: they start protecting the demonstration.",
+   "Isolate 4 black blocs from the demonstration with the megaphone (Q). Then go to the centre of the square and climb the monument with the French flag."
   ],
   "goal": "Activists: {n}/{need} · Band: {b}/{nb} · Police: {m}/{need2} · Black blocs: {d}/{nd}",
   "goalDone": "Go to the centre of the square and join the demonstration at the monument 🇫🇷",

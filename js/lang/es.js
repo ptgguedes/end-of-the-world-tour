@@ -449,7 +449,7 @@ I18N.es = {
   "hero": "Thiago",
   "heroDesc": "estudiante y voluntario por la democracia",
   "intro": [
-   "Habla con los votantes y convence a 20 de ellos con datos. Cuidado: ¡las respuestas erróneas parecen correctas!",
+   "Habla con los votantes y convence a 15 de ellos con datos. Cuidado: ¡las respuestas erróneas parecen correctas!",
    "Huye de los milicianos uniformados y de los predicadores fundamentalistas que difunden noticias falsas. Agáchate (C) en los arbustos o usa el megáfono (Q) para alejarlos.",
    "Usa la bicicleta (F) para ir el doble de rápido. Al final, reúnete con los militantes en Leme.",
    "Segunda misión: disuade a 5 enemigos con el megáfono (Q) o el móvil (T): desisten y se van."
@@ -1904,9 +1904,9 @@ I18N.es = {
   "cineLead": "París, Place de la République: una gran manifestación por la democracia y el clima, con una segunda vuelta muy reñida. {hero} toca su violín para unir a la multitud en una fanfarria.",
   "intro": [
    "Una gran manifestación por la democracia y el clima llena la Place de la République. La segunda vuelta está reñidísima.",
-   "Convence a 12 activistas. Hablando (E), se suman y caminan hasta el monumento. Tocando el violín (R) cerca, respondes una pregunta sobre música, arte y museos de Francia; si aciertas, saca un instrumento y entra en la charanga. Cada conversión vale 1 punto. La charanga necesita 8 músicos.",
-   "Convence a 5 policías tocando el violín (R) cerca de ellos y respondiendo con palabras educadas: pasan a proteger la manifestación.",
-   "Aísla a 5 black blocs de la manifestación con el megáfono (Q). Luego ve al centro de la plaza y sube al monumento con la bandera de Francia."
+   "Convence a 10 activistas. Hablando (E), se suman y caminan hasta el monumento. Tocando el violín (R) cerca, respondes una pregunta sobre música, arte y museos de Francia; si aciertas, saca un instrumento y entra en la charanga. Cada conversión vale 1 punto. La charanga necesita 8 músicos.",
+   "Convence a 4 policías tocando el violín (R) cerca de ellos y respondiendo con palabras educadas: pasan a proteger la manifestación.",
+   "Aísla a 4 black blocs de la manifestación con el megáfono (Q). Luego ve al centro de la plaza y sube al monumento con la bandera de Francia."
   ],
   "goal": "Militantes: {n}/{need} · Charanga: {b}/{nb} · Policías: {m}/{need2} · Black blocs: {d}/{nd}",
   "goalDone": "Ve al centro de la plaza y únete a la manifestación en el monumento 🇫🇷",

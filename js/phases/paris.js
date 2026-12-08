@@ -6,12 +6,12 @@
    afastados. No fim, Jacques sobe no monumento com a bandeira.
    ===================================================================== */
 (window.PHASES = window.PHASES || []).push((() => {
-  const X0 = -84, X1 = 84, Z0 = -42, Z1 = 42, NEED2 = 5, NEED_BAND = 8, NEED_BLOC = 5;   // 12 activists (1 point each), 8 musicians in the band, 5 police, 5 black blocs
+  const X0 = -84, X1 = 84, Z0 = -42, Z1 = 42, NEED2 = 4, NEED_BAND = 8, NEED_BLOC = 4;   // 10 activists (1 point each), 8 musicians in the band, 4 police, 4 black blocs
   const INSTR = ['trumpet', 'trombone', 'tuba', 'drum', 'sax', 'clarinet', 'bassdrum', 'cymbals'];
   const BAND_SND = {trumpet:'band_trumpet_loop', trombone:'band_trombone_loop', tuba:'band_tuba_loop', drum:'band_drum_loop', sax:'band_sax_loop', clarinet:'band_clarinet_loop', bassdrum:'band_drum_loop', cymbals:'band_drum_loop'};
   const P = {
     npcRegion:'par', // NPC models: this map's own cast first (npc_par_<kind>_<f|m>), then the shared cast
-    id:'paris', cine:true, flag:'fr', music:'violon', callMode:'dm', need:12, touch:['talk', 'crouch', 'sprint', 'mega', 'fire'], touchIcons:{fire:'violin'}, touchLabels:{fire:'violin'},
+    id:'paris', cine:true, flag:'fr', music:'violon', callMode:'dm', need:10, touch:['talk', 'crouch', 'sprint', 'mega', 'fire'], touchIcons:{fire:'violin'}, touchLabels:{fire:'violin'},
     sky:{top:0x4f8ac8, bot:0xe8e6e0, fog:0xe2e0d8, sunPos:[260, 240, -900], clouds:16, hemi:0.56, sun:2.15},
     hero:{glb:'models/hero_paris.glb', skin:0xeec4a8, eye:0x3a2a1a, hair:0x0c0a09, style:'short', top:0xf7f7f3, longSleeve:true, legs:{tex:'denim', a:'#33507f'}, shoes:0x3a2414, extras:['scarf', 'megaphone'], megaHide:true, scarfColor:0xc8102e},
   };

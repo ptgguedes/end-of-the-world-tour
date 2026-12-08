@@ -449,7 +449,7 @@ I18N.fr = {
   "hero": "Thiago",
   "heroDesc": "étudiant et bénévole pour la démocratie",
   "intro": [
-   "Parle aux électeurs et convaincs-en 20 avec des faits. Attention : les mauvaises réponses ont l'air justes !",
+   "Parle aux électeurs et convaincs-en 15 avec des faits. Attention : les mauvaises réponses ont l'air justes !",
    "Échappe aux miliciens en uniforme et aux prédicateurs fondamentalistes qui répandent des fake news. Accroupis-toi (C) dans les buissons ou utilise le mégaphone (Q) pour les repousser.",
    "Prends le vélo (F) pour aller deux fois plus vite. À la fin, rejoins les militants à Leme.",
    "Deuxième mission : dissuade 5 ennemis avec le mégaphone (Q) ou le téléphone (T) : ils renoncent et s'en vont."
@@ -1904,9 +1904,9 @@ I18N.fr = {
   "cineLead": "Paris, place de la République : un grand rassemblement pour la démocratie et le climat, avec un second tour très serré. {hero} joue du violon pour souder la foule en fanfare.",
   "intro": [
    "Une grande manifestation pour la démocratie et le climat remplit la place de la République. Le second tour est très serré.",
-   "Convainquez 12 militants. En discutant (E), ils vous rejoignent et marchent jusqu'au monument. En jouant du violon (R) près d'eux, vous répondez à une question sur la musique, l'art et les musées français ; bonne réponse, et ils sortent un instrument et entrent dans la fanfare. Chaque conversion vaut 1 point. La fanfare a besoin de 8 musiciens.",
-   "Convainquez 5 policiers en jouant du violon (R) près d'eux et en répondant avec des mots polis : ils protègent alors la manifestation.",
-   "Isolez 5 black blocs de la manifestation au mégaphone (Q). Puis allez au centre de la place et montez sur le monument avec le drapeau français."
+   "Convainquez 10 militants. En discutant (E), ils vous rejoignent et marchent jusqu'au monument. En jouant du violon (R) près d'eux, vous répondez à une question sur la musique, l'art et les musées français ; bonne réponse, et ils sortent un instrument et entrent dans la fanfare. Chaque conversion vaut 1 point. La fanfare a besoin de 8 musiciens.",
+   "Convainquez 4 policiers en jouant du violon (R) près d'eux et en répondant avec des mots polis : ils protègent alors la manifestation.",
+   "Isolez 4 black blocs de la manifestation au mégaphone (Q). Puis allez au centre de la place et montez sur le monument avec le drapeau français."
   ],
   "goal": "Militants : {n}/{need} · Fanfare : {b}/{nb} · Policiers : {m}/{need2} · Black blocs : {d}/{nd}",
   "goalDone": "Allez au centre de la place et rejoignez la manifestation au monument 🇫🇷",

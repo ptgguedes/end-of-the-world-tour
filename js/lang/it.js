@@ -449,7 +449,7 @@ I18N.it = {
   "hero": "Thiago",
   "heroDesc": "studente e volontario per la democrazia",
   "intro": [
-   "Parla con gli elettori e convincine 20 con i fatti. Attenzione: le risposte sbagliate sembrano giuste!",
+   "Parla con gli elettori e convincine 15 con i fatti. Attenzione: le risposte sbagliate sembrano giuste!",
    "Sfuggi ai miliziani in uniforme e ai predicatori fondamentalisti che diffondono fake news. Accovacciati (C) nei cespugli o usa il megafono (Q) per allontanarli.",
    "Usa la bicicletta (F) per andare due volte più veloce. Alla fine, raggiungi gli attivisti a Leme.",
    "Seconda missione: dissuadi 5 nemici con il megafono (Q) o il telefono (T): rinunciano e se ne vanno."
@@ -1904,9 +1904,9 @@ I18N.it = {
   "cineLead": "Parigi, Place de la République: una grande manifestazione per la democrazia e il clima, con un ballottaggio serratissimo. {hero} suona il violino per unire la folla in una fanfara.",
   "intro": [
    "Una grande manifestazione per la democrazia e il clima riempie Place de la République. Il ballottaggio è testa a testa.",
-   "Convinci 12 attivisti. Parlando (E), si uniscono e vanno verso il monumento. Suonando il violino (R) vicino a loro, rispondi a una domanda su musica, arte e musei francesi; se indovini, tirano fuori uno strumento ed entrano nella fanfara. Ogni conversione vale 1 punto. La fanfara ha bisogno di 8 musicisti.",
-   "Convinci 5 poliziotti suonando il violino (R) vicino a loro e rispondendo con parole gentili: inizieranno a proteggere la manifestazione.",
-   "Isola 5 black bloc dalla manifestazione con il megafono (Q). Poi vai al centro della piazza e sali sul monumento con la bandiera francese."
+   "Convinci 10 attivisti. Parlando (E), si uniscono e vanno verso il monumento. Suonando il violino (R) vicino a loro, rispondi a una domanda su musica, arte e musei francesi; se indovini, tirano fuori uno strumento ed entrano nella fanfara. Ogni conversione vale 1 punto. La fanfara ha bisogno di 8 musicisti.",
+   "Convinci 4 poliziotti suonando il violino (R) vicino a loro e rispondendo con parole gentili: inizieranno a proteggere la manifestazione.",
+   "Isola 4 black bloc dalla manifestazione con il megafono (Q). Poi vai al centro della piazza e sali sul monumento con la bandiera francese."
   ],
   "goal": "Militanti: {n}/{need} · Banda: {b}/{nb} · Poliziotti: {m}/{need2} · Black bloc: {d}/{nd}",
   "goalDone": "Vai al centro della piazza e unisciti alla manifestazione al monumento 🇫🇷",

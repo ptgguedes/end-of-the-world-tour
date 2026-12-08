@@ -449,7 +449,7 @@ I18N.pt = {
   "hero": "Thiago",
   "heroDesc": "estudante e voluntário pela democracia",
   "intro": [
-   "Converse com eleitores e convença 20 deles com fatos. Cuidado: as respostas erradas parecem certas!",
+   "Converse com eleitores e convença 15 deles com fatos. Cuidado: as respostas erradas parecem certas!",
    "Fuja dos milicianos fardados e dos pregadores fundamentalistas que espalham fake news. Agache-se (C) nos arbustos ou use o megafone (Q) para afastá-los.",
    "Use a bicicleta (F) para ir duas vezes mais rápido. No fim, encontre os militantes no Leme.",
    "Segunda missão: dissuada 5 inimigos usando o megafone (Q) ou o celular (T): eles desistem e vão embora."
@@ -1904,9 +1904,9 @@ I18N.pt = {
   "cineLead": "Paris, Place de la République: uma grande manifestação pela democracia e pelo clima, com um 2º turno apertadíssimo. {hero} toca seu violino para unir a multidão numa fanfarra.",
   "intro": [
    "Uma grande manifestação pela democracia e pelo clima toma a Place de la République. O 2º turno está apertadíssimo.",
-   "Convença 12 militantes. Na conversa (E) ele passa a apoiar e vai para perto do monumento. Tocando violino (R) perto dele, você responde a uma pergunta sobre música, arte e museus da França; se acertar, ele saca um instrumento e entra na fanfarra. Cada conversão vale 1 ponto. A fanfarra precisa de 8 músicos.",
-   "Convença 5 policiais tocando o violino (R) perto deles e respondendo com palavras educadas: eles passam a proteger a manifestação.",
-   "Isole 5 black blocs da manifestação com o megafone (Q). Depois vá ao centro da praça e suba no monumento com a bandeira da França."
+   "Convença 10 militantes. Na conversa (E) ele passa a apoiar e vai para perto do monumento. Tocando violino (R) perto dele, você responde a uma pergunta sobre música, arte e museus da França; se acertar, ele saca um instrumento e entra na fanfarra. Cada conversão vale 1 ponto. A fanfarra precisa de 8 músicos.",
+   "Convença 4 policiais tocando o violino (R) perto deles e respondendo com palavras educadas: eles passam a proteger a manifestação.",
+   "Isole 4 black blocs da manifestação com o megafone (Q). Depois vá ao centro da praça e suba no monumento com a bandeira da França."
   ],
   "goal": "Militantes: {n}/{need} · Fanfarra: {b}/{nb} · Policiais: {m}/{need2} · Black blocs: {d}/{nd}",
   "goalDone": "Vá ao centro da praça e una-se à manifestação no monumento 🇫🇷",
