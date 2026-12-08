@@ -405,7 +405,8 @@ function scootIK(c, G, B) {
   W(rx, ry, rz, _ikT); _scv.copy(_ikT); legIK(G, B, 0, _scv, _ikP, ph > 0.58 && w > 0.3 ? _qa.copy(_scq).multiply(_qb.setFromEuler(_e.set(0.45 * w, 0, 0))) : _scq);
   const ha = smooth01(m / 0.32);   // hands to the grips first
   c.root.getWorldQuaternion(I.qr);
-  for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1; W(sg * 0.215, 1.05, 0.3, _ikT); _ikP.set(sg * 0.8, -0.7, -0.3).applyQuaternion(_scq).normalize(); armIK(G, B, i, _ikT, _ikP, ha);
+  for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1; W(sg * 0.19, 1.27, 0.2, _ikT);   // the wrists just behind and above the grips (model's bar: x ±0.2, y 1.245, z 0.255)
+    _ikP.set(sg * 0.8, -0.7, -0.3).applyQuaternion(_scq).normalize(); armIK(G, B, i, _ikT, _ikP, ha);
     if (ha > 0.01 && G.handDir) { const hb = B['hand_' + (i ? 'p' : 'n')];   // palm down on the grip, fingers wrapping forward round the bar
       const d0 = I.v.copy(G.handDir[i]).applyQuaternion(I.qr), want = I.d.set(sg * 0.25, -0.55, 1).applyQuaternion(_scq).normalize();
       const qw = I.qp.setFromUnitVectors(d0, want).multiply(I.qr); hb.parent.getWorldQuaternion(_qa); const ql = _qa.invert().multiply(qw); hb.quaternion.slerp(ql, ha); hb.updateMatrixWorld(true); G.cur[hb.name] && G.cur[hb.name].copy(hb.quaternion); } }
