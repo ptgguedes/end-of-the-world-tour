@@ -166,7 +166,7 @@
     for (const s of [-1, 1]) I.add('fenceS', CG.box, M.fenceS, cx, 0.9, cz + s * 2.05, 0.1, 1.8, 4.1, 0);
     if (collide) { E.box(cx - 15.8, cx + 15.8, cz - 0.1, cz + 0.1, 1.8); E.box(cx - 0.1, cx + 0.1, cz - 4.1, cz + 4.1, 1.8); }
     for (const [ox, oz] of [[-8, -2], [8, -2], [-8, 2], [8, 2]]) { const r = Math.random(), x = cx + ox + rand(-3, 3), z = cz + oz;
-      if (r < 0.3) { I.add('tramp', CG.cyl, toon(0x1a1a1a), x, 0.8, z, 1.5, 0.06, 1.5); I.add('trampR', CG.cyl, toon(0x1d5fb0), x, 0.78, z, 1.6, 0.1, 1.6); for (const [a, b] of [[1.2, 1.2], [-1.2, 1.2], [1.2, -1.2], [-1.2, -1.2]]) I.add('trampL', CG.cyl, toon(0x3a3a3a, {metalness:0.5}), x + a, 0.4, z + b * 0.6, 0.04, 0.8, 0.04); if (collide) E.circle(x, z, 1.6, 0.85); }
+      if (r < 0.3) { I.add('tramp', CG.cyl, toon(0x1a1a1a), x, 0.835, z, 1.5, 0.05, 1.5); I.add('trampR', CG.cyl, toon(0x1d5fb0), x, 0.78, z, 1.6, 0.1, 1.6); for (const [a, b] of [[1.2, 1.2], [-1.2, 1.2], [1.2, -1.2], [-1.2, -1.2]]) I.add('trampL', CG.cyl, toon(0x3a3a3a, {metalness:0.5}), x + a, 0.4, z + b * 0.6, 0.04, 0.8, 0.04); if (collide) E.circle(x, z, 1.6, 0.85); }
       else if (r < 0.55) { const uc = pick([0x1d5fb0, 0xc81e2a, 0x2a7a4a, 0xe8dcc0]); I.add('grill', PROP.grill(), PROP.mat(), x, 0, z, 1, 1, 1, rand(-0.4, 0.4) + (oz < 0 ? Math.PI : 0)); I.add('patio' + uc, PROP.patio(uc), PROP.mat(), x + 2.2, 0, z, 1, 1, 1, rand(0, 1.5)); if (collide) { E.circle(x, z, 0.45, 1); E.circle(x + 2.2, z, 1.15, 0.75); } }
       else if (r < 0.7) { I.add('shed', CG.box, M.siding, x, 1.1, z, 2.2, 2.2, 1.8, 0, pick([0xd8d0b8, 0xa8b8a0, 0xc8b0a0])); I.add('shedR', GABLE, M.roof, x, 2.2, z, 2.4, 0.8, 2.2, 0, 0x6a5a4a); if (collide) E.box(x - 1.1, x + 1.1, z - 0.9, z + 0.9, 2.2); }
     }
@@ -805,16 +805,16 @@
         brick:M.brickPar || (M.brickPar = texMat(brickHQ(), 4, 0.25, {roughness:0.9}))};
     })());
     const yt = y + 0.02, hw = W / 2, hd = D / 2;
-    bx(W, 0.12, D, x, y + 0.06, z, R.curb); pl(x - hw + 0.25, x + hw - 0.25, z - hd + 0.25, z + hd - 0.25, R.mem, y + 0.125);
+    bx(W, 0.12, D, x, y + 0.06, z, R.curb); pl(x - hw + 0.25, x + hw - 0.25, z - hd + 0.25, z + hd - 0.25, R.mem, y + 0.15);
     for (const [px, pz, w, d] of [[x, z - hd + 0.125, W, 0.25], [x, z + hd - 0.125, W, 0.25], [x - hw + 0.125, z, 0.25, D - 0.5], [x + hw - 0.125, z, 0.25, D - 0.5]]) { bx(w, 0.75, d, px, yt + 0.375, pz, R.brick, {cast:true}); bx(w + 0.08, 0.06, d + 0.08, px, yt + 0.78, pz, R.cope); }
-    for (const [ux, uz] of [[x + s * 2.6, z - 1.8], [x - s * 1.6, z + 2.0]]) { const yb = y + 0.125;
+    for (const [ux, uz] of [[x + s * 2.6, z - 1.8], [x - s * 1.6, z + 2.0]]) { const yb = y + 0.15;
       bx(2.5, 0.2, 1.6, ux, yb + 0.1, uz, R.curb); bx(2.3, 1.15, 1.4, ux, yb + 0.2 + 0.575, uz, R.casing, {cast:true});
       const top = pl(ux - 1.15, ux + 1.15, uz - 0.7, uz + 0.7, R.fan, yb + 1.355); top.castShadow = false;
       bx(0.7, 0.5, 0.5, ux - 1.5, yb + 0.25 + 0.2, uz, R.duct); bx(0.12, 0.12, 0.9, ux + 1.0, yb + 0.15, uz + 1.1, R.pipe); }
-    for (const [fx, fz] of [[x - s * 4.6, z - 3.6], [x + s * 4.8, z + 3.4]]) { const yb = y + 0.125; mesh(CG.cyl, R.curb, SB, fx, yb + 0.12, fz).scale.set(0.42, 0.24, 0.42); mesh(CG.cyl, R.alu, SB, fx, yb + 0.42, fz).scale.set(0.2, 0.4, 0.2);
+    for (const [fx, fz] of [[x - s * 4.6, z - 3.6], [x + s * 4.8, z + 3.4]]) { const yb = y + 0.15; mesh(CG.cyl, R.curb, SB, fx, yb + 0.12, fz).scale.set(0.42, 0.24, 0.42); mesh(CG.cyl, R.alu, SB, fx, yb + 0.42, fz).scale.set(0.2, 0.4, 0.2);
       const cap = mesh(CG.sph, R.alu, SB, fx, yb + 0.66, fz); cap.scale.set(0.5, 0.22, 0.5); cap.castShadow = true; }
-    for (const [vx, vz] of [[x + s * 0.8, z + 4.4], [x - s * 3.8, z - 0.4], [x + s * 4.4, z + 0.6]]) mesh(CG.cyl, R.pipe, SB, vx, y + 0.125 + 0.3, vz).scale.set(0.06, 0.6, 0.06);
-    { const hx = x - s * 4.2, hz = z + 3.6; bx(1.0, 0.36, 1.0, hx, y + 0.125 + 0.18, hz, R.curb); bx(1.05, 0.06, 1.05, hx, y + 0.125 + 0.39, hz, R.cope); }
+    for (const [vx, vz] of [[x + s * 0.8, z + 4.4], [x - s * 3.8, z - 0.4], [x + s * 4.4, z + 0.6]]) mesh(CG.cyl, R.pipe, SB, vx, y + 0.15 + 0.3, vz).scale.set(0.06, 0.6, 0.06);
+    { const hx = x - s * 4.2, hz = z + 3.6; bx(1.0, 0.36, 1.0, hx, y + 0.15 + 0.18, hz, R.curb); bx(1.05, 0.06, 1.05, hx, y + 0.15 + 0.39, hz, R.cope); }
   }
   function apartments(cx, cz) {
     for (const s of [-1, 1]) { const x = cx + s * 8, z = cz - 2, seed = cx * 0.7 + cz * 1.3 + s * 5.1, out = s > 0 ? '+x' : '-x', inn = s > 0 ? '-x' : '+x';
