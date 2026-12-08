@@ -10,25 +10,73 @@
     sky:{top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16},
     hero:{glb:'models/thiago.glb', cel:true, skin:0xde8a66, eye:0x3a1e12, hair:0x0a0606, hairImg:'textures/thiago_hair.png', style:'curly', top:{img:'textures/thiago_shirt.png'}, sleeve:{img:'textures/thiago_sleeve.png'}, collar:0x2f8a3c, cuff:0x2f8a3c, legs:{img:'textures/thiago_jeans.png'}, shoes:0xf4f4f2, extras:['backpack', 'megaphone'], female:false},
   };
-  let seaU, militants, crowd, posts, buildingMats, lampMat, endLights, dissuaded = 0; const ND = 5;   // second mission: talk 5 enemies out of it with the megaphone or the phone
+  let seaU, swU, militants, crowd, posts, buildingMats, lampMat, endLights, dissuaded = 0; const ND = 5;   // second mission: talk 5 enemies out of it with the megaphone or the phone
   const rioDone = () => E.count >= P.need && dissuaded >= ND;
 
+  // the swash: a thin sheet of water that runs up the wet sand fast, with a ragged line of foam at its front, then slides back slowly,
+  // leaving the sand dark and glossy for a moment; every wave reaches a different height, and the front is never straight
+  const WAVE_P = 9.0, SHORE_X = 44.6;
+  function makeSwash() {
+    swU = {uTime:seaU.uTime, uNight:seaU.uNight, uShallow:{value:lin(0x3ab4c0)}, uFoam:seaU.uFoam, fogColor:seaU.fogColor, fogNear:seaU.fogNear, fogFar:seaU.fogFar, fogDensity:seaU.fogDensity};
+    const m = new THREE.ShaderMaterial({uniforms:swU, fog:true, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4,
+      vertexShader:`varying vec3 vW;
+        #include <fog_pars_vertex>
+        void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader:`uniform float uTime; uniform float uNight; uniform vec3 uShallow; uniform vec3 uFoam; varying vec3 vW;
+        #include <common>
+        #include <fog_pars_fragment>
+        float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
+        void main(){
+          float zo = sin(vW.z*0.035)*1.2 + sin(vW.z*0.011+1.3)*2.0, tt = (uTime + zo) / ${WAVE_P.toFixed(1)}, n = floor(tt), u = fract(tt);
+          float big = 0.55 + 0.6 * hsh(vec2(n, 3.7));                                   // this wave's strength
+          float up = 0.26;                                                                 // run-up takes a quarter of the cycle, the backwash the rest
+          float r = u < up ? 1.0 - pow(1.0 - u / up, 2.2) : pow(1.0 - (u - up) / (1.0 - up), 1.5);
+          float rag = (nz(vec2(vW.z*0.45, n*7.3)) - 0.5) * 1.6 + sin(vW.z*1.3 + n*2.1) * 0.18;   // a ragged front
+          float R = 6.8 * big, xf = ${SHORE_X.toFixed(1)} - (R + rag) * r;
+          float cover = smoothstep(xf - 0.04, xf + 0.3, vW.x), depth = clamp((vW.x - xf) / 3.5, 0., 1.);
+          float adv = u < up ? 1.0 : 1.0 - smoothstep(0.3, 0.8, u);
+          float edge = exp(-pow((vW.x - xf - 0.3) / (0.28 + 0.25 * adv), 2.0)) * (0.45 + 0.55 * adv) * (0.55 + 0.6 * nz(vW.xz*vec2(2.5, 1.4) + vec2(0., n*5.)));
+          float lace = smoothstep(0.5, 0.72, nz(vW.xz*vec2(1.3, 0.7) + vec2(uTime*0.25*sign(up - u), n*9.))) * smoothstep(0.0, 0.25, vW.x - xf) * (1.0 - depth) * 0.75 * (0.35 + 0.65 * adv);
+          float foam = clamp(edge + lace, 0., 1.) * cover;
+          vec3 col = mix(uShallow * 1.25 + vec3(0.06), uShallow, depth);
+          float a = cover * mix(0.28, 0.92, pow(depth, 0.7)) * (1.0 - 0.15 * (1.0 - adv));
+          col = mix(col, uFoam, foam); a = max(a, foam * 0.95);
+          float reach = ${SHORE_X.toFixed(1)} - R - rag;                                   // where this wave got to: the sand stays wet and shiny behind the backwash
+          float wet = (1.0 - cover) * smoothstep(reach - 0.2, reach + 0.6, vW.x) * (u < up ? u / up : 1.0 - smoothstep(up, 0.95, u)) * 0.42;
+          vec3 film = vec3(0.30, 0.24, 0.15);
+          float A = max(a, wet); col = (col * a + film * wet * (1.0 - a)) / max(A, 1e-3);
+          col = mix(col, col * vec3(0.12, 0.16, 0.3), uNight);
+          gl_FragColor = vec4(col, A);
+          #include <fog_fragment>
+          #include <tonemapping_fragment>
+          #include <encodings_fragment>
+        }`});
+    const sw = new THREE.Mesh(new THREE.PlaneGeometry(10, ZF - ZT + 60, 1, 1), m); sw.rotation.x = -Math.PI / 2; sw.position.set(SHORE_X - 9 + 5, 0.03, (ZT - 60 + ZF) / 2); sw.renderOrder = 2; scene.add(sw);
+  }
   function makeSea() {
     seaU = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
       uTime:{value:0}, uDeep:{value:lin(0x0a3f6e)}, uShallow:{value:lin(0x2a9fb0)}, uFoam:{value:lin(0xf4f8fa)}, uSky:{value:lin(0xa9cdea)},
       uSun:{value:new THREE.Vector3(0.26, 0.32, -1).normalize()}, uShore:{value:40.5}, uNight:{value:0}
     }]);
     const mat = new THREE.ShaderMaterial({uniforms:seaU, fog:true,
-      vertexShader:`uniform float uTime; varying vec3 vW; varying float vH;
+      vertexShader:`uniform float uTime; varying vec3 vW; varying float vH; varying float vCrest;
         #include <fog_pars_vertex>
         void main(){ vec4 w = modelMatrix * vec4(position,1.0);
           float k = smoothstep(40.0, 60.0, w.x) * 0.8 + 0.2;
           float h = (sin(w.x*0.06+uTime*1.1)*0.32 + sin(w.z*0.09+w.x*0.02+uTime*0.85)*0.22 + sin((w.x*0.7+w.z)*0.17+uTime*1.6)*0.08) * k;
+          // the swell: crests roll in towards the beach every few seconds, rise in the shallows and break into foam, in step with the wash on the sand
+          float zo = sin(w.z*0.035)*1.2 + sin(w.z*0.011+1.3)*2.0, u = fract((uTime + zo) / ${WAVE_P.toFixed(1)});
+          float g = fract(u + (w.x - ${SHORE_X.toFixed(1)}) / 15.0), cw = min(g, 1.0 - g), cr = exp(-cw*cw*70.0) * (0.75 + 0.25*sin(w.z*0.07 + floor(uTime/9.0)));
+          h += cr * 0.5 * smoothstep(105.0, 62.0, w.x) * smoothstep(44.0, 51.0, w.x);
+          vCrest = cr * smoothstep(60.0, 49.0, w.x) * smoothstep(44.5, 47.5, w.x);
           w.y += h; vW = w.xyz; vH = h; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
       fragmentShader:`uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uFoam; uniform vec3 uSky; uniform vec3 uSun; uniform float uShore; uniform float uNight;
-        varying vec3 vW; varying float vH;
+        varying vec3 vW; varying float vH; varying float vCrest;
         #include <common>
         #include <fog_pars_fragment>
         float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -53,6 +101,7 @@
           float sh = vW.x - uShore - sin(vW.z*0.11 + uTime*0.6)*1.1 - (sin(uTime*0.5)*0.5+0.5)*2.4;
           float foam = (1.0 - smoothstep(0.0, 1.8, sh)) + (1.0 - smoothstep(0.0, 0.9, abs(sh - 5.0)))*0.45*nz(vW.xz*0.8+uTime*0.4);
           foam += smoothstep(0.62, 0.8, n0) * 0.25 * (1.0 - d*0.7);
+          foam += vCrest * (0.55 + 0.6 * nz(vW.xz*vec2(0.9, 0.5) + vec2(uTime*0.6, 0.))) + vCrest * smoothstep(0.5, 0.9, nz(vW.xz*2.2 - uTime*0.5)) * 0.4;   // white water on the breaking crests
           col = mix(col, uFoam, clamp(foam, 0., 1.));
           col = mix(col, col * vec3(0.12, 0.16, 0.3), uNight);
           gl_FragColor = vec4(col, 1.);
@@ -60,8 +109,11 @@
           #include <tonemapping_fragment>
           #include <encodings_fragment>
         }`});
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 2100, 150, 200), mat);
-    sea.rotation.x = -Math.PI / 2; sea.position.set(40 + 750, -0.25, -250); scene.add(sea);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1420.5, 2100, 142, 200), mat);
+    sea.rotation.x = -Math.PI / 2; sea.position.set(119.5 + 710.25, -0.25, -250); scene.add(sea);
+    const near = new THREE.Mesh(new THREE.PlaneGeometry(80, 2100, 200, 525), mat);   // the shallows, finely meshed so the crests can be seen to rise and roll in
+    near.rotation.x = -Math.PI / 2; near.position.set(80, -0.25, -250); scene.add(near);
+    makeSwash();
   }
   // ------------------------------------------------------------------ mountains: a polar terrain mesh per hill — irregular outline, ridges and gullies from fractal noise, Atlantic-forest canopy on the gentle slopes and bare granite where the rock is steep (as on Pão de Açúcar, Corcovado and Dois Irmãos)
   let MT = null;
@@ -433,7 +485,7 @@
       for (let i = 0; i < 500; i++) { g.fillStyle = pick(['rgba(255,255,255,.5)', 'rgba(110,85,50,.4)', 'rgba(210,150,120,.45)']); g.fillRect(rand(0, w), rand(0, h), 1.4, 1.4); } });
     plane(1.5, 37.6, ZT - 60, ZF, texMat(dryT, 4.5, (ZF - ZT + 60) / 8, {roughness:1}), 0.01);
     const wetT = canvasTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#dcc592'); gr.addColorStop(0.3, '#b99a68'); gr.addColorStop(1, '#8f7850'); g.fillStyle = gr; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.1, 1);
-      for (let k = 0; k < 5; k++) { g.strokeStyle = `rgba(255,255,255,${0.12 + k * 0.07})`; g.lineWidth = 1.5 + k * 0.6; g.beginPath(); for (let y = 0; y <= h; y += 8) g.lineTo(70 + k * 38 + Math.sin(y * 0.05 + k * 1.7) * 12 + Math.sin(y * 0.013 + k) * 9, y); g.stroke(); }
+      for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(120,95,60,${0.1 + k * 0.04})`; g.lineWidth = 1; g.beginPath(); for (let y = 0; y <= h; y += 8) g.lineTo(60 + k * 60 + Math.sin(y * 0.05 + k * 1.7) * 10 + Math.sin(y * 0.013 + k) * 8, y); g.stroke(); }   // faint lines of fine debris left by earlier waves (the foam itself is the live swash now)
       for (let i = 0; i < 70; i++) { g.fillStyle = pick(['rgba(255,255,255,.75)', 'rgba(240,200,180,.7)', 'rgba(70,55,40,.45)']); g.beginPath(); g.ellipse(rand(40, w), rand(0, h), rand(1, 2.6), rand(0.8, 1.8), rand(0, 3), 0, 7); g.fill(); } });
     plane(36.8, 44.5, ZT - 60, ZF, texMat(wetT, 1, (ZF - ZT + 60) / 12, {roughness:0.22, metalness:0.08}), 0.012);
     makeSea();
