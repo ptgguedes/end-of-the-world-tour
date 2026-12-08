@@ -1478,7 +1478,7 @@ function updHUD() {
   if (!E.phase) return;
   $('hearts').textContent = '❤️'.repeat(Math.max(0, E.hearts)) + '🖤'.repeat(Math.max(0, 3 - E.hearts)); if (E.fxEl && E.state !== 'play' && E.fxEl._h) { E.fxEl._h = ''; E.fxEl.innerHTML = ''; }
   $('lives').textContent = T('ui.lives') + ' ×' + Math.max(0, E.lives);
-  $('phaseTxt').textContent = fmt(T('ui.phase'), {n:E.phaseIdx + 1}) + ' · ' + T(E.phase.id + '.city') + ' · ' + T(E.phase.id + '.date') + ' · ' + T('ui.' + E.diff);
+  $('phaseTxt').textContent = fmt(T('ui.phase'), {n:E.phaseIdx + 1}) + ' · ' + T(E.phase.id + '.city') + ' · ' + T('ui.' + E.diff);
   { const sk = E.phase.scoreSkip || []; $('counters').innerHTML = E.phase.counters().map(([l, v, m], i) => `<div class="count${v > m && !sk.includes(i) ? ' over' : ''}">${esc(l)}<b>${v}/${m}${v > m && !sk.includes(i) ? ' ★' : ''}</b></div>`).join(''); }   // beyond the goal: gold, every extra is worth points
   { const tr = document.querySelector('.tr'), mi = $('mini'); if (tr && mi && mi.parentNode === tr.parentNode) mi.style.top = Math.max(118, tr.offsetTop + tr.offsetHeight + 8) + 'px'; }   // the minimap always sits below the objectives, however many there are
   $('goal').textContent = E.phase.goal();

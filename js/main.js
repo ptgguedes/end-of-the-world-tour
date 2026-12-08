@@ -63,7 +63,7 @@ $('mDiff').onclick = () => {
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
 $('mChap').onclick = () => {
-  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b>${esc(T(P.id + '.date'))}</button>`; }).join('') + '</div>', 620);
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>', 620);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
   setMenuFocus(menuButtons(), selected);
 };
@@ -143,7 +143,7 @@ function showIntroCard(P) {
   const img = portrait(P.id, P.hero);
   ovl(`<div class="card"><div class="hd"><span>${esc(fmt(T('ui.phase'), {n:E.phaseIdx + 1}))} · ${esc(T('ui.mission'))} · ${esc(T('ui.' + E.diff))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><div class="intro"><img src="${img}" alt=""><div>
-      <h2>${esc(T(P.id + '.city'))}</h2><div class="dt">${esc(T(P.id + '.date'))}</div>
+      <h2>${esc(T(P.id + '.city'))}</h2>
       <div class="hn">${esc(T('ui.hero'))}: <b>${esc(T(P.id + '.hero'))}</b> — ${esc(T(P.id + '.heroDesc'))}</div>
       <ul>${T(P.id + '.intro').map(s => '<li>' + esc(s) + '</li>').join('')}</ul>
       <div class="ctl">⏱ ${Math.floor((P.time || 300) / 60)}:${String((P.time || 300) % 60).padStart(2, '0')} · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×${E.lives} · ⏸ Enter / Start</div><div class="ctl">🏆 ${esc(T('ui.score.hint'))}${SCORE.best(P.id) ? ' · ' + esc(T('ui.score.best')) + ': <b>' + SCORE.num(SCORE.best(P.id)) + '</b>' : ''}</div><div class="ctls">${controlsLine(P)}</div>

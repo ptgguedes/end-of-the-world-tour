@@ -161,18 +161,17 @@ const CINE = (() => {
     // the shot list: authored b-roll, then the hero; durations share the running time
     const shots = (SHOTS[P.id] || []).map(o => ({p:o.p.map(V3), a:o.a.map(V3), f:o.f, w:o.w, air:o.air})); const hs = heroShot(base, ry); hs.w = 1.15; shots.push(hs);
     { const W = shots.reduce((a, o) => a + o.w, 0); let t0 = 0; shots.forEach(o => { o.t0 = t0; o.d = total * o.w / W; t0 += o.d; }); }
-    const city = esc(T(P.id + '.city')), date = esc(T(P.id + '.date'));
+    const city = esc(T(P.id + '.city'));   // the maps carry no date
     const ui = mountUI(`<div id="cnLbT" style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div><div id="cnLbB" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div>
       <div id="cnFade" style="position:absolute;inset:0;background:#000;opacity:1"></div>
       <div id="cnTitle" style="position:absolute;left:0;right:0;top:30%;text-align:center;opacity:0;transition:opacity .9s,transform 6s linear;transform:scale(1.04);text-shadow:0 2px 18px rgba(0,0,0,.65)">
         <div style="font:700 clamp(30px,6.4vw,76px)/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.14em">${city}</div>
-        <div style="width:min(38vw,360px);height:3px;margin:14px auto 10px;background:linear-gradient(90deg,transparent,#d6001c,transparent)"></div>
-        <div style="font:600 clamp(13px,1.7vw,19px) Inter,sans-serif;letter-spacing:.3em;opacity:.92">${date}</div></div>
+        <div style="width:min(38vw,360px);height:3px;margin:14px auto 10px;background:linear-gradient(90deg,transparent,#d6001c,transparent)"></div></div>
       <div id="cnHero" style="position:absolute;left:18px;top:30%;opacity:0;transform:translateX(-24px);transition:opacity .6s,transform .6s"><div style="font:600 12px Inter,sans-serif;letter-spacing:.24em;opacity:.85;margin-bottom:4px">★ ${esc(T('ui.heroTag') !== 'ui.heroTag' ? T('ui.heroTag') : '')}</div>
         <div style="display:inline-block;background:#00a651;padding:5px 14px 6px;font:700 clamp(17px,2.4vw,26px) Oswald,sans-serif;letter-spacing:.06em;box-shadow:0 4px 16px rgba(0,0,0,.35)">${esc(heroName)}</div></div>
       <div id="cnTop" style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:#d6001c;padding:4px 10px;border-radius:4px;font:800 14px Oswald,sans-serif;letter-spacing:.06em">● ${esc(T('ui.live'))}</b><b style="font:700 18px Oswald,sans-serif;text-shadow:0 1px 4px #000">WORLD NEWS</b></div>
       <div id="cnWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:6px"></div>
-      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div style="display:inline-block;background:#1d63c8;padding:5px 14px;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${city} · ${date}</div>
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div style="display:inline-block;background:#1d63c8;padding:5px 14px;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${city}</div>
       <div id="cnLine" style="background:rgba(10,14,24,.88);max-width:min(66vw,760px);padding:12px 18px;font:600 clamp(14px,2.1vw,20px)/1.35 Inter,sans-serif;min-height:2.7em;border-left:6px solid #d6001c"></div></div>${skipHint()}`);
     const rect = () => { const r = frameRect(), w = $('cnWin'); if (w) { w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
     rect(); setTimeout(() => { ['cnLbT', 'cnLbB'].forEach(id => { const e = $(id); if (e) e.style.height = '7vh'; }); }, 40);
