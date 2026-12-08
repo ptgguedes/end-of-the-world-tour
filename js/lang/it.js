@@ -1287,7 +1287,7 @@ I18N.it = {
   "cineLead": "Barcellona, 11 novembre: sciopero generale per una casa dignitosa. Sulla Rambla, {hero} affronta infiltrati estremisti e parla con i turisti per conquistare sostegno.",
   "intro": [
    "11 novembre 2026: sciopero generale in Spagna per una casa dignitosa. Sulla Rambla i residenti chiedono affitti giusti, più case popolari, limiti agli affitti turistici e salari che permettano di pagare l'affitto.",
-   "Infiltrati estremisti alzano cartelli contro la casa, gli immigrati e i diritti umani, in strada e sui balconi. Mira e abbatti 20 cartelli con la pistola ad acqua (clic, R o RT). Non avvicinarti troppo: reagiscono.",
+   "Infiltrati estremisti alzano cartelli contro la casa, gli immigrati e i diritti umani, in strada e sui balconi. Mira e abbatti 15 cartelli con la pistola ad acqua (clic, R o RT). Non avvicinarti troppo: reagiscono.",
    "I turisti con cappello e camicia a fiori sono neutrali: avvicinati e parlaci (tasto E o pulsante Parla). Rispondi bene ai loro dubbi sulla casa dignitosa e si uniscono alla manifestazione. Convincine 5. Sali sulle bancarelle e sulle casse per mirare meglio ai balconi."
   ],
   "goal": "Cartelli abbattuti: {n}/{need} · Turisti convinti: {m}/{need2}",
@@ -1615,6 +1615,24 @@ I18N.it = {
    ]
   ],
   "signDown": "Cartello abbattuto! {n}/{need}",
+  "housingTag": "Casa",
+  "housing": [
+   "La Costituzione spagnola (art. 47) garantisce il diritto a un'abitazione dignitosa e adeguata e impone ai poteri pubblici di impedire la speculazione.",
+   "Nell'UE, tra il 2010 e la fine del 2024, i prezzi delle case sono saliti del 55,4% e gli affitti del 26,7% (Eurostat).",
+   "Nel 2024 i giovani dell'UE sono usciti di casa in media a 26,2 anni. In Spagna, solo a 30 (Eurostat).",
+   "Il censimento del 2021 ha contato 3,8 milioni di case vuote in Spagna (14,4% del totale), quasi metà in comuni sotto i 10.000 abitanti.",
+   "L'edilizia sociale è meno del 3% del patrimonio abitativo in Spagna, contro circa il 9% della media europea e il 30% dei Paesi Bassi.",
+   "A Vienna circa metà degli abitanti vive in alloggi pubblici o sovvenzionati: 220.000 appartamenti comunali e 200.000 di cooperative.",
+   "La legge spagnola del 2023 sul diritto all'abitazione permette di porre un tetto agli affitti nelle zone sotto pressione. La Catalogna l'ha applicata per prima, a marzo 2024, in 140 comuni.",
+   "Barcellona ha annunciato che non rinnoverà le circa 10.100 licenze di appartamenti turistici alla scadenza, a novembre 2028.",
+   "Secondo il Comune di Barcellona, gli affitti in città sono saliti di circa il 68% in dieci anni.",
+   "Dal 3 aprile 2025 la Spagna non concede più il 'visto d'oro' di residenza a chi compra immobili da 500.000 euro in su.",
+   "Nel 2024 quasi il 10% delle famiglie nelle città dell'UE spendeva per la casa più del 40% del reddito disponibile (Eurostat).",
+   "Almeno 895.000 persone dormono per strada o nei dormitori in una notte qualsiasi in Europa, secondo FEANTSA: la popolazione di una città come Marsiglia.",
+   "Nel 2024 l'UE ha avuto il suo primo commissario responsabile per la casa. A dicembre 2025 la Commissione ha presentato il primo Piano europeo per alloggi a prezzi accessibili.",
+   "Nel 2021 il 59% dei voti validi a Berlino ha sostenuto, in un referendum non vincolante, l'esproprio degli appartamenti delle grandi società immobiliari.",
+   "Nel 2023 il 26% dei giovani tra 15 e 29 anni dell'UE viveva in abitazioni sovraffollate, 9 punti in più della popolazione complessiva (Eurostat)."
+  ],
   "soaked": "Il mio cartello!…",
   "tourist": [
    "Ah, adesso capisco! Le case servono per viverci.",

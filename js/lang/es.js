@@ -1287,7 +1287,7 @@ I18N.es = {
   "cineLead": "Barcelona, 11 de noviembre: huelga general por una vivienda digna. En la Rambla, {hero} se enfrenta a infiltrados extremistas y habla con turistas para ganar apoyo a la causa.",
   "intro": [
    "11 de noviembre de 2026: huelga general en España por una vivienda digna. En la Rambla, los vecinos piden alquileres justos, más vivienda pública, límites a los pisos turísticos y salarios que permitan pagar el alquiler.",
-   "Infiltrados extremistas levantan pancartas contra la vivienda, los inmigrantes y los derechos humanos, en la calle y en los balcones. Apunta y derriba 20 pancartas con la pistola de agua (clic, R o RT). No te acerques demasiado: reaccionan.",
+   "Infiltrados extremistas levantan pancartas contra la vivienda, los inmigrantes y los derechos humanos, en la calle y en los balcones. Apunta y derriba 15 pancartas con la pistola de agua (clic, R o RT). No te acerques demasiado: reaccionan.",
    "Los turistas con sombrero y camisa floreada son neutrales: acércate y habla con ellos (tecla E o botón Hablar). Responde bien a sus dudas sobre la vivienda digna y se suman a la manifestación. Convence a 5. Sube a los puestos y cajones para apuntar mejor a los balcones."
   ],
   "goal": "Pancartas derribadas: {n}/{need} · Turistas convencidos: {m}/{need2}",
@@ -1615,6 +1615,24 @@ I18N.es = {
    ]
   ],
   "signDown": "¡Pancarta derribada! {n}/{need}",
+  "housingTag": "Vivienda",
+  "housing": [
+   "La Constitución española (art. 47) garantiza el derecho a una vivienda digna y adecuada y obliga a los poderes públicos a impedir la especulación.",
+   "En la UE, entre 2010 y finales de 2024, los precios de la vivienda subieron un 55,4 % y los alquileres un 26,7 % (Eurostat).",
+   "En 2024, los jóvenes de la UE se emanciparon de media a los 26,2 años. En España, no hasta los 30 (Eurostat).",
+   "El censo de 2021 contó 3,8 millones de viviendas vacías en España (el 14,4 % del total), casi la mitad en municipios de menos de 10.000 habitantes.",
+   "La vivienda social es menos del 3 % del parque en España, frente a cerca del 9 % de media en Europa y el 30 % en los Países Bajos.",
+   "En Viena, cerca de la mitad de los vecinos vive en vivienda pública o protegida: 220.000 pisos municipales y 200.000 de cooperativas.",
+   "La Ley 12/2023 por el derecho a la vivienda permite topar el alquiler en zonas tensionadas. Cataluña fue la primera en aplicarla, en marzo de 2024, en 140 municipios.",
+   "Barcelona anunció que no renovará sus cerca de 10.100 licencias de pisos turísticos cuando caduquen, en noviembre de 2028.",
+   "Según el Ayuntamiento de Barcelona, el alquiler en la ciudad subió cerca de un 68 % en diez años.",
+   "Desde el 3 de abril de 2025, España ya no concede la 'golden visa' de residencia a quien compra inmuebles de 500.000 euros o más.",
+   "En 2024, casi el 10 % de los hogares de las ciudades de la UE dedicaba más del 40 % de su renta disponible a la vivienda (Eurostat).",
+   "Al menos 895.000 personas duermen en la calle o en albergues cualquier noche en Europa, según FEANTSA: la población de una ciudad como Marsella.",
+   "En 2024 la UE tuvo su primer comisario responsable de vivienda. En diciembre de 2025, la Comisión presentó el primer Plan Europeo de Vivienda Asequible.",
+   "En 2021, el 59 % de los votos válidos en Berlín apoyó, en un referéndum no vinculante, expropiar los pisos de las grandes inmobiliarias.",
+   "En 2023, el 26 % de los jóvenes de 15 a 29 años de la UE vivía en viviendas hacinadas, 9 puntos más que el conjunto de la población (Eurostat)."
+  ],
   "soaked": "¡Mi pancarta!…",
   "tourist": [
    "¡Ah, ahora lo entiendo! Las casas son para vivir.",

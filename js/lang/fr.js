@@ -1287,7 +1287,7 @@ I18N.fr = {
   "cineLead": "Barcelone, 11 novembre : grève générale pour un logement digne. Sur la Rambla, {hero} affronte des infiltrés extrémistes et parle aux touristes pour rallier du soutien.",
   "intro": [
    "11 novembre 2026 : grève générale en Espagne pour un logement digne. Sur la Rambla, les habitants demandent des loyers justes, plus de logements publics, des limites aux locations touristiques et des salaires qui permettent de payer le loyer.",
-   "Des infiltrés extrémistes brandissent des pancartes contre le logement, les immigrés et les droits humains, dans la rue et sur les balcons. Vise et fais tomber 20 pancartes avec le pistolet à eau (clic, R ou RT). Ne t'approche pas trop : ils réagissent.",
+   "Des infiltrés extrémistes brandissent des pancartes contre le logement, les immigrés et les droits humains, dans la rue et sur les balcons. Vise et fais tomber 15 pancartes avec le pistolet à eau (clic, R ou RT). Ne t'approche pas trop : ils réagissent.",
    "Les touristes en chapeau et chemise fleurie sont neutres : approche-toi et parle-leur (touche E ou bouton Parler). Réponds bien à leurs questions sur le logement digne et ils rejoignent la manifestation. Convaincs-en 5. Monte sur les étals et les caisses pour mieux viser les balcons."
   ],
   "goal": "Pancartes tombées : {n}/{need} · Touristes convaincus : {m}/{need2}",
@@ -1615,6 +1615,24 @@ I18N.fr = {
    ]
   ],
   "signDown": "Pancarte tombée ! {n}/{need}",
+  "housingTag": "Logement",
+  "housing": [
+   "La Constitution espagnole (art. 47) garantit le droit à un logement digne et adéquat et charge les pouvoirs publics d'empêcher la spéculation.",
+   "Dans l'UE, entre 2010 et fin 2024, les prix des logements ont augmenté de 55,4 % et les loyers de 26,7 % (Eurostat).",
+   "En 2024, les jeunes de l'UE ont quitté le foyer parental à 26,2 ans en moyenne. En Espagne, seulement à 30 ans (Eurostat).",
+   "Le recensement de 2021 a compté 3,8 millions de logements vides en Espagne (14,4 % du total), près de la moitié dans des communes de moins de 10 000 habitants.",
+   "Le logement social représente moins de 3 % du parc en Espagne, contre environ 9 % en moyenne en Europe et 30 % aux Pays-Bas.",
+   "À Vienne, environ la moitié des habitants vit dans un logement public ou aidé : 220 000 appartements municipaux et 200 000 coopératifs.",
+   "La loi espagnole de 2023 sur le droit au logement permet de plafonner les loyers dans les zones tendues. La Catalogne l'a appliquée la première, en mars 2024, dans 140 communes.",
+   "Barcelone a annoncé qu'elle ne renouvellera pas ses quelque 10 100 licences de logements touristiques à leur expiration, en novembre 2028.",
+   "Selon la mairie de Barcelone, les loyers de la ville ont augmenté d'environ 68 % en dix ans.",
+   "Depuis le 3 avril 2025, l'Espagne n'accorde plus de « visa doré » de résidence à qui achète un bien de 500 000 euros ou plus.",
+   "En 2024, près de 10 % des ménages des villes de l'UE consacraient plus de 40 % de leur revenu disponible au logement (Eurostat).",
+   "Au moins 895 000 personnes dorment dehors ou en centre d'hébergement chaque nuit en Europe, selon la FEANTSA : la population d'une ville comme Marseille.",
+   "En 2024, l'UE a eu son premier commissaire chargé du logement. En décembre 2025, la Commission a présenté le premier Plan européen pour le logement abordable.",
+   "En 2021, 59 % des suffrages exprimés à Berlin ont soutenu, lors d'un référendum non contraignant, l'expropriation des logements des grandes sociétés immobilières.",
+   "En 2023, 26 % des jeunes de 15 à 29 ans de l'UE vivaient dans un logement surpeuplé, 9 points de plus que l'ensemble de la population (Eurostat)."
+  ],
   "soaked": "Ma pancarte !…",
   "tourist": [
    "Ah, je comprends maintenant ! Les logements sont faits pour y vivre.",

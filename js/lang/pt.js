@@ -1287,7 +1287,7 @@ I18N.pt = {
   "cineLead": "Barcelona, 11 de novembro: greve geral por moradia digna. Na Rambla, {hero} enfrenta infiltrados extremistas e conversa com turistas para ganhar apoio à causa.",
   "intro": [
    "11 de novembro de 2026: greve geral na Espanha por moradia digna. Na Rambla, moradores pedem aluguel justo, mais moradia pública, limites aos apartamentos turísticos e salários que paguem o aluguel.",
-   "Infiltrados extremistas levantam cartazes contra a moradia, os imigrantes e os direitos humanos — na rua e nas sacadas. Mire e derrube 20 cartazes com a pistola d'água (clique, R ou RT). Não chegue perto demais: eles reagem.",
+   "Infiltrados extremistas levantam cartazes contra a moradia, os imigrantes e os direitos humanos — na rua e nas sacadas. Mire e derrube 15 cartazes com a pistola d'água (clique, R ou RT). Não chegue perto demais: eles reagem.",
    "Os turistas de chapéu e camisa florida são neutros: chegue perto e converse com eles (tecla E ou botão Conversar). Responda bem às dúvidas sobre moradia digna e eles se juntam à manifestação. Convença 5. Suba nas bancas e caixotes para mirar melhor nas sacadas."
   ],
   "goal": "Cartazes derrubados: {n}/{need} · Turistas convencidos: {m}/{need2}",
@@ -1615,6 +1615,24 @@ I18N.pt = {
    ]
   ],
   "signDown": "Cartaz derrubado! {n}/{need}",
+  "housingTag": "Moradia",
+  "housing": [
+   "A Constituição espanhola (art. 47) garante o direito a uma moradia digna e adequada e manda os poderes públicos impedir a especulação.",
+   "Na UE, entre 2010 e o fim de 2024, os preços das casas subiram 55,4% e os aluguéis 26,7% (Eurostat).",
+   "Em 2024, os jovens da UE saíram da casa dos pais, em média, aos 26,2 anos. Na Espanha, só aos 30 (Eurostat).",
+   "O censo de 2021 contou 3,8 milhões de moradias vazias na Espanha (14,4% do total), quase metade em cidades com menos de 10 mil habitantes.",
+   "A moradia social é menos de 3% do parque na Espanha, contra cerca de 9% na média europeia e 30% nos Países Baixos.",
+   "Em Viena, cerca de metade dos moradores vive em moradia pública ou subsidiada: 220 mil apartamentos da prefeitura e 200 mil de cooperativas.",
+   "A Lei 12/2023 pelo Direito à Moradia permite pôr teto ao aluguel em zonas tensionadas. A Catalunha foi a primeira a aplicá-la, em março de 2024, em 140 municípios.",
+   "Barcelona anunciou que não renovará as cerca de 10.100 licenças de apartamentos turísticos quando vencerem, em novembro de 2028.",
+   "Segundo a prefeitura de Barcelona, o aluguel na cidade subiu cerca de 68% em dez anos.",
+   "Desde 3 de abril de 2025, a Espanha não dá mais o 'visto dourado' de residência a quem compra imóveis de 500 mil euros ou mais.",
+   "Em 2024, quase 10% dos lares nas cidades da UE gastavam mais de 40% da renda disponível com moradia (Eurostat).",
+   "Pelo menos 895 mil pessoas dormem na rua ou em abrigos numa noite qualquer na Europa, segundo a FEANTSA: a população de uma cidade como Marselha.",
+   "Em 2024 a UE ganhou o primeiro comissário europeu responsável pela moradia. Em dezembro de 2025, a Comissão apresentou o primeiro Plano Europeu de Moradia Acessível.",
+   "Em 2021, 59% dos votos válidos em Berlim apoiaram, num referendo não vinculante, expropriar os apartamentos das grandes empresas imobiliárias.",
+   "Em 2023, 26% dos jovens de 15 a 29 anos da UE viviam em moradias superlotadas, 9 pontos acima da população total (Eurostat)."
+  ],
   "soaked": "Meu cartaz!…",
   "tourist": [
    "Ah, agora entendi! Moradia é para morar.",

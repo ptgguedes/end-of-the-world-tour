@@ -9,7 +9,7 @@
    (no chão e nas sacadas) e convencer 5 turistas, conversando, a aderir à marcha pela moradia digna.
    ===================================================================== */
 (window.PHASES = window.PHASES || []).push((() => {
-  const ZN = 96, ZS = -96, NEED = 20, NEED2 = 5;
+  const ZN = 96, ZS = -96, NEED = 15, NEED2 = 5;
   const P = {
     npcRegion:'bcn', // NPC models: this map's own cast first (npc_bcn_<kind>_<f|m>), then the shared cast
     id:'barcelona', cine:true, flag:'es', music:'sevillanas', callMode:'chat', need:NEED, touch:['talk', 'fire', 'sprint', 'mega', 'jump'], touchIcons:{fire:'squirt'}, touchLabels:{fire:'squirt'}, crosshair:true,
@@ -619,6 +619,7 @@
     if (!t.alive) return; const o = t.owner;
     burst(E.confetti, t.pos.x, t.pos.y, t.pos.z, 40, 4, [new THREE.Color(0x6ac8ff), new THREE.Color(0xffffff), new THREE.Color(0x9ae0ff)]); S('tool_water_hit', {pos:t.pos, dur:1.6}) || sfx(900, 0.12, 'sine', 0.05, 300);
     if (t.kind === 'sign') { t.alive = false; t.fall = 0; t.vy = 0; t.landed = false; if (t.g.parent !== scene) { t.home = t.g.parent; t.p0 = t.g.position.clone(); t.q0 = t.g.quaternion.clone(); scene.attach(t.g); } o.c.signArm = false; hits++; toast('💦 ' + fmt(T('barcelona.signDown'), {n:Math.min(hits, NEED), need:NEED}), 1.4); jingle();
+      { const HF = T('barcelona.housing'); if (Array.isArray(HF) && HF.length) factCard(null, '', HF[(hits - 1) % HF.length], '🏠 ' + T('barcelona.housingTag'), 7); }   // every placard knocked down: a fact about access to housing in Spain and Europe
       if (!o.balcony) { o.stun = 7; o.state = 'patrol'; o.bubbleShow = 2.4; o.el.innerHTML = '<div class="bubble">😟 ' + esc(T('barcelona.soaked')) + '</div>'; o.reT = 26; } else o.hideT = 1.2;
       crowd.forEach(c => { if (!c.foe && c.c.root.position.distanceTo(t.pos) < 16) c.hop = 1.4; }); }
     updHUD(); finish();

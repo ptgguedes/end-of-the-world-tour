@@ -1287,7 +1287,7 @@ I18N.en = {
   "cineLead": "Barcelona, November 11: a general strike for decent housing. On La Rambla, {hero} faces extremist infiltrators and talks with tourists to win support for the cause.",
   "intro": [
    "11 November 2026: general strike in Spain for decent housing. On La Rambla, residents ask for fair rents, more public housing, limits on tourist flats and wages that can pay the rent.",
-   "Extremist infiltrators hold up placards against housing, immigrants and human rights — in the street and on the balconies. Aim and knock down 20 placards with the water pistol (click, R or RT). Don't get too close: they react.",
+   "Extremist infiltrators hold up placards against housing, immigrants and human rights — in the street and on the balconies. Aim and knock down 15 placards with the water pistol (click, R or RT). Don't get too close: they react.",
    "The tourists in hats and flowery shirts are neutral: get close and talk to them (E key or the Talk button). Answer their questions about decent housing well and they join the march. Win over 5. Climb the stalls and crates for a better aim at the balconies."
   ],
   "goal": "Placards down: {n}/{need} · Tourists won over: {m}/{need2}",
@@ -1615,6 +1615,24 @@ I18N.en = {
    ]
   ],
   "signDown": "Placard down! {n}/{need}",
+  "housingTag": "Housing",
+  "housing": [
+   "Spain's Constitution (art. 47) guarantees the right to decent, adequate housing and tells public authorities to prevent speculation.",
+   "In the EU, between 2010 and the end of 2024, house prices rose 55.4% and rents 26.7% (Eurostat).",
+   "In 2024, young people in the EU left their parents' home at 26.2 on average. In Spain, not until 30 (Eurostat).",
+   "The 2021 census counted 3.8 million empty homes in Spain (14.4% of the total), almost half of them in towns under 10,000 people.",
+   "Social housing is under 3% of the housing stock in Spain, against about 9% on average in Europe and 30% in the Netherlands.",
+   "In Vienna, about half of residents live in public or subsidised housing: 220,000 city-owned flats and 200,000 cooperative ones.",
+   "Spain's 2023 Right to Housing Act lets regions cap rents in stressed areas. Catalonia was the first to apply it, in March 2024, in 140 towns.",
+   "Barcelona has announced it will not renew its roughly 10,100 tourist-flat licences when they expire in November 2028.",
+   "According to Barcelona city hall, rents in the city rose about 68% in ten years.",
+   "Since 3 April 2025, Spain no longer grants 'golden visa' residence to people who buy property worth €500,000 or more.",
+   "In 2024, almost 10% of households in EU cities spent more than 40% of their disposable income on housing (Eurostat).",
+   "At least 895,000 people sleep rough or in shelters on any given night in Europe, says FEANTSA: the population of a city like Marseille.",
+   "In 2024 the EU got its first commissioner in charge of housing. In December 2025 the Commission presented the first European Affordable Housing Plan.",
+   "In 2021, 59% of valid votes in Berlin backed, in a non-binding referendum, expropriating the flats of large property companies.",
+   "In 2023, 26% of young people aged 15-29 in the EU lived in overcrowded homes, 9 points more than the population as a whole (Eurostat)."
+  ],
   "soaked": "My placard!…",
   "tourist": [
    "Oh, now I get it! Homes are for living in.",
