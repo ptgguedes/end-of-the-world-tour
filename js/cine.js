@@ -219,10 +219,10 @@ const CINE = (() => {
   function call(i, onDone) {
     const P = PHASES[i], N = PHASES[i + 1]; if (!P || !N) { onDone && onDone(); return; }
     const lines = T('calls.' + P.id); if (!lines || !lines.length) { onDone && onDone(); return; }
-    const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, base = pl.pos.clone(), ry0 = pl.c ? pl.c.root.rotation.y : 0;
+    const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, own = P.callChar && P.callChar(), hc = own || pl.c, base = own ? own.root.position.clone() : pl.pos.clone(), ry0 = hc ? hc.root.rotation.y : 0;   // the map's hero makes the call (a phase can name another character than the one being played)
     pip = buildBackdropScene(N.id);
     const hb = addActor(pip, N.hero, 0, 0.15, 0, 1);
-    pl.vehicle = null; if (pl.c) { pl.c.root.visible = true; try { const T2 = giveTools(pl.c); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); T2.phone.position.set(SELFIE.phone[3], SELFIE.phone[4], SELFIE.phone[5]); } } catch (err) {} }
+    pl.vehicle = null; if (hc) { hc.root.visible = true; try { const T2 = giveTools(hc); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); T2.phone.position.set(SELFIE.phone[3], SELFIE.phone[4], SELFIE.phone[5]); } } catch (err) {} }
     const ui = mountUI(`<div id="ccWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:10px;overflow:hidden"><span style="position:absolute;left:8px;top:6px;background:#d6001c;font:800 12px Oswald,sans-serif;padding:2px 7px;border-radius:3px">● ${esc(T('ui.video'))}</span><span id="ccWho" style="position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.6);font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:3px">${esc(B.name)}</span></div>
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 24px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><div id="ccName" style="background:#1d63c8;padding:4px 12px;font:700 15px Oswald,sans-serif;letter-spacing:.04em"></div>
       <div id="ccLine" style="background:rgba(10,14,24,.88);max-width:min(72vw,820px);padding:12px 18px;font:600 clamp(14px,2.1vw,20px)/1.4 Inter,sans-serif;min-height:2.8em;border-left:6px solid #00a651"></div>
@@ -232,10 +232,10 @@ const CINE = (() => {
     const showLine = (n) => { const [who, txt] = lines[n]; $('ccName').style.display = ''; $('ccName').textContent = who === 'a' ? A.name : B.name; $('ccLine').style.borderLeftColor = who === 'a' ? '#00a651' : '#1d63c8'; $('ccLine').textContent = ''; sfx(who === 'a' ? 880 : 660, 0.08, 'sine', 0.05); };
     const finish = () => { finished = true; const b = $('ccNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } $('ccName').style.display = 'none'; };
     rectW();
-    begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; }, cleanup() { restoreHud(was); cam0.fov = f0; cam0.updateProjectionMatrix(); if (pl.c) { pl.c.root.rotation.y = ry0; pl.c.root.position.copy(base); if (pl.c.tools && pl.c.tools.phone) { pl.c.tools.phone.visible = false; pl.c.tools.phone.rotation.set(0, 0, 0); pl.c.tools.phone.position.set(0, 0, 0); } } E.cam.snap = true; },
+    begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; }, cleanup() { restoreHud(was); cam0.fov = f0; cam0.updateProjectionMatrix(); if (hc) { hc.root.rotation.y = ry0; hc.root.position.copy(base); if (hc.tools && hc.tools.phone) { hc.tools.phone.visible = false; hc.tools.phone.rotation.set(0, 0, 0); hc.tools.phone.position.set(0, 0, 0); } } E.cam.snap = true; },
       done() { onDone && onDone(); },
       update(dt) {
-        run.t += dt; updVoters(dt); const ph = pl.c; if (!ph) return;
+        run.t += dt; updVoters(dt); const ph = hc; if (!ph) return;
         if (!finished) {
           tt += dt; if (k < 0 || tt > durs[k]) { if (k + 1 >= lines.length) return finish(); k++; tt = 0; showLine(k); }
         }
