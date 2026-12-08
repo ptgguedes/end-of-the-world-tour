@@ -17,14 +17,14 @@
   // leaving the sand dark and glossy for a moment; every wave reaches a different height, and the front is never straight
   const WAVE_P = 9.0, SHORE_X = 44.6;
   function makeSwash() {
-    swU = {uTime:seaU.uTime, uNight:seaU.uNight, uShallow:{value:lin(0x3ab4c0)}, uFoam:seaU.uFoam, fogColor:seaU.fogColor, fogNear:seaU.fogNear, fogFar:seaU.fogFar, fogDensity:seaU.fogDensity};
+    swU = {uTime:seaU.uTime, uNight:seaU.uNight, uShallow:seaU.uShallow, uSky:seaU.uSky, uFoam:seaU.uFoam, fogColor:seaU.fogColor, fogNear:seaU.fogNear, fogFar:seaU.fogFar, fogDensity:seaU.fogDensity};
     const m = new THREE.ShaderMaterial({uniforms:swU, fog:true, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4,
       vertexShader:`varying vec3 vW;
         #include <fog_pars_vertex>
         void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
-      fragmentShader:`uniform float uTime; uniform float uNight; uniform vec3 uShallow; uniform vec3 uFoam; varying vec3 vW;
+      fragmentShader:`uniform float uTime; uniform float uNight; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uFoam; varying vec3 vW;
         #include <common>
         #include <fog_pars_fragment>
         float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -41,7 +41,7 @@
           float edge = exp(-pow((vW.x - xf - 0.3) / (0.28 + 0.25 * adv), 2.0)) * (0.45 + 0.55 * adv) * (0.55 + 0.6 * nz(vW.xz*vec2(2.5, 1.4) + vec2(0., n*5.)));
           float lace = smoothstep(0.5, 0.72, nz(vW.xz*vec2(1.3, 0.7) + vec2(uTime*0.25*sign(up - u), n*9.))) * smoothstep(0.0, 0.25, vW.x - xf) * (1.0 - depth) * 0.75 * (0.35 + 0.65 * adv);
           float foam = clamp(edge + lace, 0., 1.) * cover;
-          vec3 col = mix(uShallow * 1.25 + vec3(0.06), uShallow, depth);
+          vec3 col = mix(mix(uShallow, uSky, 0.35) + vec3(0.05, 0.06, 0.04), mix(uShallow, uSky, 0.22), depth);   // the thin edge lighter and sandier, the deeper wash the colour of the shallows
           float a = cover * mix(0.28, 0.92, pow(depth, 0.7)) * (1.0 - 0.15 * (1.0 - adv));
           col = mix(col, uFoam, foam); a = max(a, foam * 0.95);
           float reach = ${SHORE_X.toFixed(1)} - R - rag;                                   // where this wave got to: the sand stays wet and shiny behind the backwash
@@ -61,47 +61,54 @@
       uTime:{value:0}, uDeep:{value:lin(0x0a3f6e)}, uShallow:{value:lin(0x2a9fb0)}, uFoam:{value:lin(0xf4f8fa)}, uSky:{value:lin(0xa9cdea)},
       uSun:{value:new THREE.Vector3(0.26, 0.32, -1).normalize()}, uShore:{value:40.5}, uNight:{value:0}
     }]);
+    // one sea, one rhythm: the swell comes in every WAVE_P seconds from the open sea, its crests drawing closer and steeper as the water shoals,
+    // breaking a few metres out and running on as white water; a lighter chop rides on it, also heading for the shore; the swash on the sand starts as each crest lands
+    const WAVES = `uniform float uTime;
+        float zOff(float z){ return sin(z*0.035)*1.2 + sin(z*0.011+1.3)*2.0; }
+        float shoal(float x){ return smoothstep(140.0, 50.0, x); }
+        float gOf(vec2 p){ float c = 1.6 + 0.05*max(p.x - ${SHORE_X.toFixed(1)}, 0.0); return fract((uTime + zOff(p.y)) / ${WAVE_P.toFixed(1)} + log(c/1.6) / (0.05*${WAVE_P.toFixed(1)})); }
+        float swell(vec2 p){ float sh = shoal(p.x), g = gOf(p), g2 = g + 0.11*sh*sin(6.2831853*g);   // the front of each crest steepens near the beach
+          float cr = pow(0.5 + 0.5*cos(6.2831853*g2), 1.0 + 5.0*sh);
+          return (cr - 0.3) * mix(0.32, 0.58, sh) * smoothstep(44.2, 50.0, p.x) * (0.85 + 0.15*sin(p.y*0.05 + floor((uTime + zOff(p.y)) / ${WAVE_P.toFixed(1)})*1.7)); }
+        float chop(vec2 p){ float k = 0.35 + 0.65*(1.0 - shoal(p.x)) ; return k*smoothstep(44.0, 52.0, p.x)*(0.07*sin(0.21*(p.x*0.96 + p.y*0.28) + 6.2831853*uTime/4.5) + 0.045*sin(0.42*(p.x*0.82 - p.y*0.57) + 6.2831853*uTime/3.0) + 0.025*sin(0.9*(p.x*0.7 + p.y*0.71) + 6.2831853*uTime/2.1)); }
+        float seaH(vec2 p){ return swell(p) + chop(p); }`;
     const mat = new THREE.ShaderMaterial({uniforms:seaU, fog:true,
-      vertexShader:`uniform float uTime; varying vec3 vW; varying float vH; varying float vCrest;
+      vertexShader:`varying vec3 vW; varying vec3 vN; varying float vCrest; varying float vBore;
+        ${WAVES}
         #include <fog_pars_vertex>
-        void main(){ vec4 w = modelMatrix * vec4(position,1.0);
-          float k = smoothstep(40.0, 60.0, w.x) * 0.8 + 0.2;
-          float h = (sin(w.x*0.06+uTime*1.1)*0.32 + sin(w.z*0.09+w.x*0.02+uTime*0.85)*0.22 + sin((w.x*0.7+w.z)*0.17+uTime*1.6)*0.08) * k;
-          // the swell: crests roll in towards the beach every few seconds, rise in the shallows and break into foam, in step with the wash on the sand
-          float zo = sin(w.z*0.035)*1.2 + sin(w.z*0.011+1.3)*2.0, u = fract((uTime + zo) / ${WAVE_P.toFixed(1)});
-          float g = fract(u + (w.x - ${SHORE_X.toFixed(1)}) / 15.0), cw = min(g, 1.0 - g), cr = exp(-cw*cw*70.0) * (0.75 + 0.25*sin(w.z*0.07 + floor(uTime/9.0)));
-          h += cr * 0.5 * smoothstep(105.0, 62.0, w.x) * smoothstep(44.0, 51.0, w.x);
-          vCrest = cr * smoothstep(60.0, 49.0, w.x) * smoothstep(44.5, 47.5, w.x);
-          w.y += h; vW = w.xyz; vH = h; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+        void main(){ vec4 w = modelMatrix * vec4(position,1.0); vec2 p = w.xz;
+          float h = seaH(p), e = 0.35;
+          vN = normalize(vec3(-(seaH(p + vec2(e, 0.)) - seaH(p - vec2(e, 0.))) / (2.0*e), 1.0, -(seaH(p + vec2(0., e)) - seaH(p - vec2(0., e))) / (2.0*e)));
+          float g = gOf(p), sh = shoal(p.x), brk = smoothstep(58.0, 50.0, p.x) * smoothstep(44.4, 46.0, p.x);
+          vCrest = pow(0.5 + 0.5*cos(6.2831853*g), 8.0) * brk;                               // the lip of a breaking crest
+          vBore = (1.0 - smoothstep(0.0, 0.3, g)) * smoothstep(55.0, 50.0, p.x) * smoothstep(44.4, 45.5, p.x);   // the white water it leaves behind, rolling on to the sand
+          w.y += h; vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
       fragmentShader:`uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uFoam; uniform vec3 uSky; uniform vec3 uSun; uniform float uShore; uniform float uNight;
-        varying vec3 vW; varying float vH; varying float vCrest;
+        varying vec3 vW; varying vec3 vN; varying float vCrest; varying float vBore;
         #include <common>
         #include <fog_pars_fragment>
         float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
         float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
         float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*nz(p);p*=2.03;a*=.5;}return v;}
         void main(){
-          vec2 q = vW.xz*0.35;
-          float e = 0.6;
-          float n0 = fbm(q + vec2(uTime*0.25, uTime*0.12)) + fbm(q*1.7 - vec2(uTime*0.18, -uTime*0.2))*0.5;
-          float nx = fbm(q + vec2(e,0.) + vec2(uTime*0.25, uTime*0.12)) - fbm(q - vec2(e,0.) + vec2(uTime*0.25, uTime*0.12));
-          float nzz = fbm(q + vec2(0.,e) + vec2(uTime*0.25, uTime*0.12)) - fbm(q - vec2(0.,e) + vec2(uTime*0.25, uTime*0.12));
-          float dx = cos(vW.x*0.06+uTime*1.1)*0.019 + cos((vW.x*0.7+vW.z)*0.17+uTime*1.6)*0.01;
-          float dz = cos(vW.z*0.09+vW.x*0.02+uTime*0.85)*0.02;
-          vec3 n = normalize(vec3(-dx*3. - nx*0.35, 1., -dz*3. - nzz*0.35));
+          vec2 fl = vec2(uTime*0.55, uTime*0.04);                                             // ripples drift shorewards with the swell
+          vec2 q = vW.xz*0.35 + fl; float e = 0.6;
+          float n0 = fbm(q) + fbm(q*1.9 + vec2(uTime*0.2, -uTime*0.07))*0.5;
+          float nx = fbm(q + vec2(e,0.)) - fbm(q - vec2(e,0.)), nzz = fbm(q + vec2(0.,e)) - fbm(q - vec2(0.,e));
+          vec3 n = normalize(vN + vec3(nx*0.3, 0., nzz*0.3));
           vec3 v = normalize(cameraPosition - vW);
-          float d = clamp((vW.x - uShore)/80., 0., 1.);
-          vec3 water = mix(uShallow, uDeep, pow(d, 0.5));
+          float d = clamp((vW.x - 44.0)/90., 0., 1.);
+          vec3 water = mix(uShallow, uDeep, pow(d, 0.55));
           float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
           vec3 col = mix(water, uSky, fres*0.75);
+          col = mix(col, uShallow*1.25, clamp((vN.x*-1.0)*2.5, 0., 0.35) * (1.0 - d));          // light through the steep front of a crest
           vec3 r = reflect(-normalize(uSun), n);
           col += vec3(1.0,0.95,0.85) * pow(max(dot(r, v), 0.), 180.) * 3.0 * (1.0-uNight);
-          float sh = vW.x - uShore - sin(vW.z*0.11 + uTime*0.6)*1.1 - (sin(uTime*0.5)*0.5+0.5)*2.4;
-          float foam = (1.0 - smoothstep(0.0, 1.8, sh)) + (1.0 - smoothstep(0.0, 0.9, abs(sh - 5.0)))*0.45*nz(vW.xz*0.8+uTime*0.4);
-          foam += smoothstep(0.62, 0.8, n0) * 0.25 * (1.0 - d*0.7);
-          foam += vCrest * (0.55 + 0.6 * nz(vW.xz*vec2(0.9, 0.5) + vec2(uTime*0.6, 0.))) + vCrest * smoothstep(0.5, 0.9, nz(vW.xz*2.2 - uTime*0.5)) * 0.4;   // white water on the breaking crests
+          float lace = nz(vW.xz*vec2(0.8, 0.45) + vec2(uTime*0.9, 0.)), lace2 = nz(vW.xz*2.4 + vec2(uTime*1.2, uTime*0.1));
+          float foam = vCrest * (0.6 + 0.6*lace) + vBore * smoothstep(0.35, 0.75, lace*0.6 + lace2*0.6) * 1.1;
+          foam += smoothstep(0.66, 0.84, n0) * 0.2 * (1.0 - d*0.7);
           col = mix(col, uFoam, clamp(foam, 0., 1.));
           col = mix(col, col * vec3(0.12, 0.16, 0.3), uNight);
           gl_FragColor = vec4(col, 1.);
@@ -483,7 +490,7 @@
       for (let y = 0; y < h; y += 9) { g.strokeStyle = `rgba(160,130,80,${rand(0.05, 0.13)})`; g.lineWidth = rand(1, 2.2); g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * 0.045 + y * 0.3) * 3.2); g.stroke(); g.strokeStyle = 'rgba(255,250,225,.16)'; g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + 2 + Math.sin(x * 0.045 + y * 0.3) * 3.2); g.stroke(); }
       for (let i = 0; i < 60; i++) { const x = rand(0, w), y = rand(0, h), a = rand(0, 6.3); for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(120,95,55,.22)'; g.beginPath(); g.ellipse(x + Math.cos(a) * k * 15 + (k % 2 ? 5 : -5) * Math.sin(a), y + Math.sin(a) * k * 15 - (k % 2 ? 5 : -5) * Math.cos(a), 5.5, 2.6, a, 0, 7); g.fill(); } }
       for (let i = 0; i < 500; i++) { g.fillStyle = pick(['rgba(255,255,255,.5)', 'rgba(110,85,50,.4)', 'rgba(210,150,120,.45)']); g.fillRect(rand(0, w), rand(0, h), 1.4, 1.4); } });
-    plane(1.5, 37.6, ZT - 60, ZF, texMat(dryT, 4.5, (ZF - ZT + 60) / 8, {roughness:1}), 0.01);
+    plane(1.5, 36.8, ZT - 60, ZF, texMat(dryT, 4.5, (ZF - ZT + 60) / 8, {roughness:1}), 0.01);
     const wetT = canvasTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#dcc592'); gr.addColorStop(0.3, '#b99a68'); gr.addColorStop(1, '#8f7850'); g.fillStyle = gr; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.1, 1);
       for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(120,95,60,${0.1 + k * 0.04})`; g.lineWidth = 1; g.beginPath(); for (let y = 0; y <= h; y += 8) g.lineTo(60 + k * 60 + Math.sin(y * 0.05 + k * 1.7) * 10 + Math.sin(y * 0.013 + k) * 8, y); g.stroke(); }   // faint lines of fine debris left by earlier waves (the foam itself is the live swash now)
       for (let i = 0; i < 70; i++) { g.fillStyle = pick(['rgba(255,255,255,.75)', 'rgba(240,200,180,.7)', 'rgba(70,55,40,.45)']); g.beginPath(); g.ellipse(rand(40, w), rand(0, h), rand(1, 2.6), rand(0.8, 1.8), rand(0, 3), 0, 7); g.fill(); } });
