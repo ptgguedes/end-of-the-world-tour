@@ -2729,6 +2729,7 @@ I18N.pt = {
   "goalStreet": "Convença vizinhos e comerciantes: {n}/{need}",
   "goalMatch": "Partida: {n}/{need} gols válidos",
   "toClub": "Vá até a quadra do clube ⚽",
+  "retryMatch": "⚽ Recomeçar a partida",
   "enterPitch": "Entrar na quadra",
   "kickoff": "Começa a partida!",
   "otTime": "Empate! Prorrogação de 1 minuto",

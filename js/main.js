@@ -230,10 +230,12 @@ E.gameOver = (reason) => {
   otBar(false);
   E.state = 'over'; closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
   S('ui_game_over', {duck:0.7, must:true}) || sfx(300, 0.6, 'sawtooth', 0.06, 80);
+  const P = E.phase, ck = P && P.retryCheckpoint && P.retryCheckpoint();   // a map can offer to start again from a checkpoint
   ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><h2 class="osw" style="font-size:30px">${esc(T('ui.overTitle'))}</h2><p style="margin-top:6px">${esc(T(reason === 'time' ? 'ui.overTime' : 'ui.overLives'))}</p></div>
-    <div class="ft"><button class="btn alt" id="oMenu">${esc(T('ui.menu'))}</button><button class="btn" id="oRetry">${esc(T('ui.retry'))}</button></div></div>`);
+    <div class="ft"><button class="btn alt" id="oMenu">${esc(T('ui.menu'))}</button>${ck ? `<button class="btn alt" id="oRetry">${esc(T('ui.restart'))}</button><button class="btn" id="oCk">${esc(ck)}</button>` : `<button class="btn" id="oRetry">${esc(T('ui.retry'))}</button>`}</div></div>`);
   $('oRetry').onclick = () => startPhase(E.phaseIdx);
+  if (ck) $('oCk').onclick = () => { P._fromCheckpoint = true; E.quickStart = true; startPhase(E.phaseIdx); };   // the map starts over already at its checkpoint (e.g. the football match), no intro
   $('oMenu').onclick = () => location.reload();
 };
 

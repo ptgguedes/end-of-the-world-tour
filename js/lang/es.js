@@ -2729,6 +2729,7 @@ I18N.es = {
   "goalStreet": "Convence a vecinos y comerciantes: {n}/{need}",
   "goalMatch": "Partido: {n}/{need} goles válidos",
   "toClub": "Ve a la cancha del club ⚽",
+  "retryMatch": "⚽ Repetir el partido",
   "enterPitch": "Entrar a la cancha",
   "kickoff": "¡Empieza el partido!",
   "otTime": "¡Empate! Prórroga de 1 minuto",

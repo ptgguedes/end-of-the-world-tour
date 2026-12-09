@@ -1159,8 +1159,13 @@
     tgtCur.visible = false; if (owner && owner === ctl && !ctl.pend && (ctl.role !== 'gk' || (ctl.k && ctl.k.t > 0.3 && !ctl.k.give))) { const m = pickMate(ctl); if (m) { tgtCur.visible = true; tgtCur.position.set(m.pos.x, 0, m.pos.z); tgtCur.children[0].position.y = 2.1 + Math.sin(E.time * 7) * 0.07; } }   // who the pass will go to
     cursor.position.set(ctl.pos.x, 0, ctl.pos.z); cursor.children[0].position.y = 2.25 + Math.sin(E.time * 6) * 0.08;
   }
+  // retry from the match: after a lost match the game-over card offers to replay it, without doing the street part again
+  P.retryCheckpoint = () => (match ? T('ba.retryMatch') : null);
   P.update = (dt) => {
     const pp = E.player.pos;
+    if (P._fromCheckpoint) { P._fromCheckpoint = false;   // fresh map: the neighbours already won over, their shops open, then straight to kick-off
+      for (const v of E.voters) { if (E.count >= P.need) break; if (v.converted || v.noTalk || v.custom) continue; v.converted = true; E.count++; if (v.el) v.el.style.display = 'none'; openShop(v.data.shop || shops.find(s => !s.opening) || shops[0]); }
+      pp.set(0, pp.y, FC.z + FD + 1); E.checkpoint.copy(pp); E.timeLeft = 180; startMatch(); updHUD(); return; }
     shops.forEach(s => { if (s.opening && s.open < 1) { s.open = Math.min(1, s.open + dt * 0.8); s.shutter.position.y = 1.5 + s.open * 2.6; s.shutter.scale.y = 1 - s.open * 0.9; s.inside.material.emissiveIntensity = s.open * 0.55; } });
     if (!match) {
       if (E.count >= P.need) { E.place(clubEl, 0, 6, FC.z + FD + 1); if (Math.abs(pp.x) < 3 && Math.abs(pp.z - (FC.z + FD + 1)) < 2.5) startMatch(); }

@@ -2729,6 +2729,7 @@ I18N.en = {
   "goalStreet": "Convince neighbours and shopkeepers: {n}/{need}",
   "goalMatch": "Match: {n}/{need} valid goals",
   "toClub": "Go to the club's pitch ⚽",
+  "retryMatch": "⚽ Replay the match",
   "enterPitch": "Enter the pitch",
   "kickoff": "Kick-off!",
   "otTime": "Draw! One minute of extra time",

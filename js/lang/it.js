@@ -2729,6 +2729,7 @@ I18N.it = {
   "goalStreet": "Convinci vicini e commercianti: {n}/{need}",
   "goalMatch": "Partita: {n}/{need} gol validi",
   "toClub": "Vai al campo del club ⚽",
+  "retryMatch": "⚽ Rigioca la partita",
   "enterPitch": "Entra in campo",
   "kickoff": "Calcio d'inizio!",
   "otTime": "Pareggio! Supplementari di 1 minuto",

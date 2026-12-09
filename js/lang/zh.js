@@ -2729,6 +2729,7 @@ I18N.zh = {
   "goalStreet": "说服邻居和店主：{n}/{need}",
   "goalMatch": "比赛：有效进球 {n}/{need}",
   "toClub": "前往俱乐部球场 ⚽",
+  "retryMatch": "⚽ 重新开始比赛",
   "enterPitch": "进入球场",
   "kickoff": "比赛开始！",
   "otTime": "平局！加时赛1分钟",
