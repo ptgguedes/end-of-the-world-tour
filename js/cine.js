@@ -184,7 +184,7 @@ const CINE = (() => {
         if (k >= dur.length) { if (t > total) return end(); k = dur.length - 1; }
         if (k !== idx) { idx = k; tt = 0; $('cnLine') && ($('cnLine').textContent = ''); sfx(660, 0.07, 'sine', 0.04); }
         tt += dt; const ln = lines[idx], shown = Math.min(ln.length, Math.floor(tt * 42)); const el = $('cnLine'); if (el && el.textContent.length !== shown) el.textContent = ln.slice(0, shown);
-        animChar(anchor, dt, 0, tt * 42 < ln.length ? 'anchorTalk' : 'anchor'); anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
+        animChar(anchor, dt, 0, tt < dur[idx] - 0.5 ? 'anchorTalk' : 'anchor');   // she reads the whole line, not only while it types anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
         // b-roll: the current shot, a slow eased glide with a touch of hand-held drift
         let si = shots.length - 1; while (si > 0 && t < shots[si].t0) si--; const S = shots[si], u = clampc((t - S.t0) / S.d, 0, 1), e = u * u * (3 - 2 * u) * 0.7 + u * 0.3;
         if (si !== shotIdx) { shotIdx = si; if (si > 0) sfx(220, 0.05, 'sine', 0.02); }
@@ -205,7 +205,7 @@ const CINE = (() => {
         const hn = $('cnHero'); if (hn) { const on = S.hero && u > 0.35 && total - t > 0.8; if (hn.dataset.on !== String(on)) { hn.dataset.on = String(on); hn.style.opacity = on ? 1 : 0; hn.style.transform = on ? 'none' : 'translateX(-24px)'; } }
         rect();
       },
-      render() { if (!studio) return; const r = rect(); studio.cam.position.set(-0.1, 1.5, 2.35); studio.cam.lookAt(-0.1, 1.38, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
+      render() { if (!studio) return; const r = rect(); const pz = 1.35 - Math.min(1, run.t / 14) * 0.15; studio.cam.position.set(-0.34, 1.57, pz); studio.cam.lookAt(-0.43, 1.47, 0);   /* a medium close-up of the anchor, slowly closing in: her lips are readable */ studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
   }
   function lerpAngleC(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
   function drawWindow(r, st) {
@@ -240,7 +240,7 @@ const CINE = (() => {
         }
         const who = finished ? 'b' : lines[k][0], txt = finished ? '' : lines[k][1];
         if (!finished) { const el = $('ccLine'), sh = Math.min(txt.length, Math.floor(tt * 40)); if (el && el.textContent.length !== sh) el.textContent = txt.slice(0, sh); }
-        const talking = !finished && tt * 40 < txt.length;
+        const talking = !finished && tt < durs[k] - 0.45;   // the speaker talks as long as the line is up
         animChar(ph, dt, 0, who === 'a' && talking ? 'selfieTalk' : 'selfie'); if (who === 'b' && talking) hb.talkT = 0.1; animChar(hb, dt, 0, who === 'b' && talking ? 'talk' : 'idle');
         const who2 = $('ccWho'); if (who2) who2.style.outline = who === 'b' ? '2px solid #fff' : 'none';
         // selfie framing: the camera is the phone. The hero faces it, right arm stretched out with the phone, the local scenery behind
@@ -307,7 +307,7 @@ const CINE = (() => {
         const ck = $('fnClock'); if (ck) { const sct = Math.floor(t); ck.textContent = String(Math.floor(sct / 60)).padStart(2, '0') + ':' + String(sct % 60).padStart(2, '0'); }
         if (t > 1.2 && !finished) { tt += dt; if (k < 0 || tt > durs[k]) { if (k + 1 >= lines.length) finish(); else { k++; tt = 0; show(k); } } }
         const L = k >= 0 ? lines[k] : null; if (L && !finished) { const sh = Math.min(L.text.length, Math.floor(tt * 40)), el = $('fnLine'); if (el && el.textContent.length !== sh) el.textContent = (L.k >= 0 ? T(ids[L.k] + '.hero') : T('finale.all')) + ': ' + L.text.slice(0, sh); }
-        const talking = L && !finished && tt * 40 < L.text.length + 8;
+        const talking = L && !finished && tt < durs[k] - 0.45;
         fin.tiles.forEach((o, j) => { const me = L && (L.k === j || L.k < 0), tk = me && talking;
           animChar(o.c, dt, 0, tk ? 'confTalk' : 'confIdle');
           o.c.root.rotation.y = Math.sin(t * 0.4 + o.sway) * 0.05;

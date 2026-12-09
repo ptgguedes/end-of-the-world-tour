@@ -188,7 +188,8 @@ function glbMouth(sk) {
   const sk2 = (c, r) => { for (let d = 4; d <= 14; d += 2) if ((c - d >= 0 && skinAt(c - d, r)) || (c + d < N && skinAt(c + d, r))) return true; return false; };
   const eyeAt = (c, r) => pal(c, r) && dk(c, r) && sk2(c, r), hist = new Float32Array(N);
   const qL = Math.round(cL + (cR - cL) * 0.25), qR = Math.round(cR - (cR - cL) * 0.25);
-  for (let r = 0; r < N; r++) { let sk = 0; for (let c = qL; c <= qR; c++) if (skinAt(c, r)) sk++; if (sk < (qR - qL) * 0.3) continue;   // an eye line crosses the face: skin on most of the row (not a hat's brim)
+  for (let r = 0; r < N; r++) { if (wy(r) < y0 + Hh * 0.2) continue;   // eyes are well above the chin: not a white collar on a dark jacket
+    let sk = 0; for (let c = qL; c <= qR; c++) if (skinAt(c, r)) sk++; if (sk < (qR - qL) * 0.3) continue;   // an eye line crosses the face: skin on most of the row (not a hat's brim)
     for (let c = Math.max(6, cL + 4); c < Math.min(N - 6, cR - 4); c++) if (eyeAt(c, r)) hist[r]++; }
   { let bestR = -1, bestV = 0; for (let r = 3; r < N - 3; r++) { let v = 0; for (let k = -3; k <= 3; k++) v += hist[r + k]; if (v > bestV) { bestV = v; bestR = r; } } if (bestV >= 6) { es = 1; ey = bestR; } }   // the eye line: the densest band of eye whites
   const pxW = 2 * half / N; let s = Hh / 0.26;
@@ -201,6 +202,7 @@ function glbMouth(sk) {
   if ((eR - eL) * pxW < 0.08 * s) { const m = Math.round((cx - (cx - half)) / pxW); eL = Math.min(eL, m - Math.round(0.05 * s / pxW)); eR = Math.max(eR, m + Math.round(0.05 * s / pxW)); }   // only one eye seen: search round the middle
   // the nose: the most forward skin between the eyes and a little below them; its column is the middle of the face
   let nz = -1e9, nc = (eL + eR) >> 1, nr = er; for (let r = er; r > er - Math.round(0.09 * s / pxW) && r > 0; r--) for (let c = eL; c <= eR; c++) { const z = zAt(c, r); if (z !== null && z > nz && skinAt(c, r)) { nz = z; nc = c; nr = r; } }
+  if (eR > eL && (eR - eL) * pxW > 0.05 && (eR - eL) * pxW < 0.2) nc = (eL + eR) >> 1;   // both eyes seen: the middle of the face is between them
   const span = Math.max(3, Math.round((x1 - x0) * 0.12 / pxW));
   const rTop = Math.min(er - Math.round(0.045 * s / pxW), nr - Math.round(0.025 * s / pxW)),   /* the shading painted just under the nose is not the mouth */ rBot = Math.max(1, er - Math.round(0.17 * s / pxW));
   // where the chin ends (the neck is well behind the face), then the mouth: the longest, darkest stroke, preferring the usual place (a third of the way from the nose to the chin)
@@ -237,7 +239,7 @@ function glbMouthMat(c) {
   m.customProgramCacheKey = () => 'glbMouth1';
   return m;
 }
-const TALK_MODES = new Set(['selfieTalk', 'confTalk']);
+const TALK_MODES = new Set(['selfieTalk', 'confTalk', 'anchorTalk']);
 function mouthStep(c, dt, mode) {
   if (c.talkT > 0) c.talkT -= dt;
   const talking = c.talkT > 0 || TALK_MODES.has(mode);
