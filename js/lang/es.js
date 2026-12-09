@@ -223,11 +223,110 @@ I18N.es = {
   ],
   "cmdHint": "Cada ciudad tiene su propia lista: pausa durante la misión (Enter / Start) y abre la lista de controles."
  },
+ "opening": {
+  "place": "Ciudad del Cabo",
+  "placeSub": "SUDÁFRICA",
+  "cap1": "Nueve viajeros, de nueve rincones del mundo, se conocieron por casualidad en este hostal frente al mar.",
+  "cap2": "Es la última noche antes de que cada uno vuelva a casa.",
+  "lead": "Mañana cada uno toma un avión distinto. Antes, ¿qué tal si cada uno cuenta de dónde viene y lo que lleva en el corazón?",
+  "rio": [
+   "¡Empiezo yo! Soy Thiago, de Río de Janeiro. Estudio y soy voluntario por la democracia.",
+   "Río tiene playa, samba y gente que nunca se rinde. Quiero ayudar a Brasil a elegir con información, no con mentiras."
+  ],
+  "amazon": [
+   "Soy Iara, hija de ribereños del Amazonas. Soy brigadista forestal.",
+   "La selva es la casa de mucha gente y ayuda a respirar a todo el planeta. Sueño con un Amazonas sin incendios."
+  ],
+  "houston": [
+   "Amanda, de Houston, en Texas. Estudio enfermería y adoro mi barrio.",
+   "Allí aprendí que la democracia da trabajo: hay que votar en todas las elecciones, no solo en la grande."
+  ],
+  "barcelona": [
+   "Soy Ahmele, de Barcelona, hija de inmigrantes marroquíes. Soy educadora social.",
+   "Barcelona está hecha de gente de todas partes. Quiero que todo el mundo tenga una vivienda digna."
+  ],
+  "paris": [
+   "Jacques, de París. Toco el violín en las calles y en las plazas.",
+   "París me enseñó que la música une a quien piensa distinto. Una plaza llena de gente cantando es la democracia más bonita."
+  ],
+  "ba": [
+   "¡Valentina, de La Boca, en Buenos Aires! Juego en el equipo femenino del club del barrio.",
+   "En mi barrio, el club es de todos. Cuando la comunidad se une, nadie se queda atrás."
+  ],
+  "delhi": [
+   "Soy Rachana, de Nueva Delhi. Estudio ingeniería y, en mis ratos libres, conduzco un autobús de estudiantes.",
+   "La India es joven y llena de energía. Quiero que cada estudiante tenga una oportunidad justa de construir el futuro."
+  ],
+  "china": [
+   "Lin Mei, de Tangshan, en China. Soy ingeniera ambiental, y mi ciudad es la ciudad del acero.",
+   "Quiero demostrar que se puede tener industria y cielo azul al mismo tiempo."
+  ],
+  "geneva": [
+   "Y yo soy Léa, de Ginebra. Soy suiza de origen ghanés, intérprete y negociadora.",
+   "Mi trabajo es ayudar a los países a entenderse. Esta semana demostró que, hablando, siempre encontramos un camino."
+  ],
+  "values": "Venimos de países, culturas y sistemas tan distintos... y en el fondo queremos lo mismo: un planeta vivo, gente libre y respeto por todos.",
+  "promise": "Entonces hagamos una promesa: cada uno, en su ciudad, va a hacer lo mejor que pueda por un mundo mejor.",
+  "toastAll": "¡Por la amistad! ¡Y por un mundo mejor!",
+  "all": "Todos",
+  "selfie": "¡Esperen! Una selfie, para no olvidar nunca esta noche. ¡Todos juntos!",
+  "photoCap": "Ciudad del Cabo ♥ amigos para siempre",
+  "airport": "A la mañana siguiente, en el aeropuerto internacional de Ciudad del Cabo...",
+  "departures": "SALIDAS",
+  "cpt": "CIUDAD DEL CABO",
+  "boarding": "EMBARQUE",
+  "onTime": "EN HORA",
+  "bye": [
+   [
+    "houston",
+    "¡Mi vuelo es el primero! Prométanme que hablaremos por video."
+   ],
+   [
+    "paris",
+    "Promesa hecha. Y cada uno cumple su parte, allá en su ciudad."
+   ],
+   [
+    "ba",
+    "Si necesitan refuerzos, llámenme. ¡En La Boca nadie juega solo!"
+   ],
+   [
+    "china",
+    "¡Manden noticias! Yo mandaré fotos del cielo azul de Tangshan."
+   ],
+   [
+    "amazon",
+    "Y yo mandaré noticias de la selva. ¡Cuídense!"
+   ],
+   [
+    "rio",
+    "Río de Janeiro, allá voy. ¡Hasta pronto, amigos!"
+   ]
+  ],
+  "end": "Nueve ciudades. Nueve misiones. Un solo planeta.",
+  "to_rio": "Río de Janeiro",
+  "to_amazon": "Manaos",
+  "to_houston": "Houston",
+  "to_barcelona": "Barcelona",
+  "to_paris": "París",
+  "to_ba": "Buenos Aires",
+  "to_delhi": "Nueva Delhi",
+  "to_china": "Tangshan",
+  "to_geneva": "Ginebra",
+  "from_rio": "Río de Janeiro, Brasil",
+  "from_amazon": "Amazonas, Brasil",
+  "from_houston": "Houston, EE. UU.",
+  "from_barcelona": "Barcelona, España",
+  "from_paris": "París, Francia",
+  "from_ba": "Buenos Aires, Argentina",
+  "from_delhi": "Nueva Delhi, India",
+  "from_china": "Tangshan, China",
+  "from_geneva": "Ginebra, Suiza"
+ },
  "finale": {
   "open": "¡Hola a todos! Qué bueno verlos a cada uno desde su rincón del mundo. Cuéntennos cómo fue su misión.",
   "title": "Videoconferencia: misión cumplida",
   "all": "Todos",
-  "end": "Cada uno hizo su parte. ¡Y juntos hicimos un planeta mejor!",
+  "end": "Como prometimos en Ciudad del Cabo: cada uno hizo su parte. ¡Y juntos hicimos un planeta mejor!",
   "rio": "En Río, hablamos con cada votante usando hechos. La democracia ganó porque nadie se rindió.",
   "amazon": "En la Amazonía, apagamos el fuego y mostramos que la selva es de todos. Cada árbol salvado cuenta.",
   "houston": "En Houston, vecino a vecino, defendimos los contrapesos. La libertad se protege votando.",

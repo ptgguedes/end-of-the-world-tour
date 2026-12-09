@@ -88,7 +88,10 @@ function tickClock() { try { $('clock').textContent = 'RIO ' + new Date().toLoca
 tickClock(); setInterval(tickClock, 15000);
 
 // ------------------------------------------------ phases
-function begin(i) { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇'; startPhase(i); }
+function begin(i, fresh) { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
+  if (fresh && i === 0 && window.OPENING) {   // New Game: the Cape Town opening first, then Rio
+    try { $('title').classList.add('hidden'); closeOvl(); OPENING.play(() => startPhase(0)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
+  startPhase(i); }
 function startPhase(i) {
   if (typeof VXG !== 'undefined' && !VXG.ready) {   // the vehicle models first (once), with a small spinner over the title
     let sp = document.getElementById('vxLoad'); if (!sp) { sp = document.createElement('div'); sp.id = 'vxLoad'; sp.style.cssText = 'position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 15px system-ui,sans-serif'; sp.textContent = '⏳ 🚗 🚌 🛺 🚲 …'; document.body.appendChild(sp); }
@@ -328,7 +331,7 @@ function loop() {
   E.phase = PHASES[0]; E.phaseIdx = 0;
   newScene(PHASES[0].sky); PHASES[0].build(); flushBake(); E.state = 'title';
   applyLang();
-  $('startBtn').onclick = () => begin(selected);
+  $('startBtn').onclick = () => begin(selected, true);
   // opening theme: loaded at once, started straight away when the browser allows it, otherwise at the first click, tap or key press
   M.preload('news');
   const unlock = () => { M.init(); if (!M.ctx) return; const go = () => { if (E.state === 'title') M.play('news', 0.4); if (M.ctx.state === 'running' && (M.playing() || E.state !== 'title')) ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.removeEventListener(ev, unlock, true)); };

@@ -256,7 +256,7 @@ const CINE = (() => {
   let fin = null;
   const DEVICE = {rio:'phone', amazon:'phone', houston:'laptop', barcelona:'laptop', paris:'phone', ba:'phone', delhi:'laptop', china:'laptop', geneva:'laptop'};
   function finale(onDone) {
-    const ids = PHASES.map(P => P.id), n = ids.length, host = n - 1, was = hideHud();
+    const ids = PHASES.map(P => P.id), n = ids.length, host = n - 1, was = hideHud(), photo = (() => { const v = window.OPENING && OPENING.photo(); return typeof v === 'string' && v.startsWith('data:image/') ? v : null; })();   // the group selfie from the Cape Town opening, if it was taken
     const say = (key) => { const v = T('finale.' + key); return typeof v === 'string' && v && v !== 'finale.' + key ? v : ''; };
     const lines = []; if (say('open')) lines.push({k:host, text:say('open')});
     ids.forEach((id, k) => { if (say(id)) lines.push({k, text:say(id)}); });
@@ -275,7 +275,9 @@ const CINE = (() => {
       ${tilesHtml}
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:6px">
         <div id="fnLine" style="background:rgba(0,0,0,.78);max-width:min(86vw,900px);padding:9px 16px;border-radius:6px;font:600 clamp(13px,1.9vw,18px)/1.4 Inter,sans-serif;min-height:2.6em;text-align:center;display:none"></div>
-        <button id="fnNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
+        <button id="fnNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}
+      ${photo ? `<div id="fnPhoto" style="position:absolute;left:50%;top:46%;width:min(40vw,480px);padding:10px 10px 40px;background:#fbfaf6;box-shadow:0 18px 50px rgba(0,0,0,.6);transform:translate(-50%,-50%) rotate(3deg) scale(.6);opacity:0;transition:opacity .6s,transform .8s cubic-bezier(.2,.9,.25,1.2);color:#222;z-index:2">
+        <img src="${photo}" style="width:100%;display:block;aspect-ratio:16/9;object-fit:cover"><div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font:600 20px 'Segoe Print','Comic Sans MS',cursive">${esc(T('opening.photoCap'))}</div></div>` : ''}`);
     const grid = () => { const W = innerWidth, H = innerHeight, top = 54, bot = 118, gap = 8, cols = W < H ? 2 : Math.ceil(n / 2), rows = Math.ceil(n / cols);   // landscape: 5 above, 4 below
       let tw = (W - 32 - gap * (cols - 1)) / cols, th = tw * 9 / 16; const maxH = (H - top - bot - gap * (rows - 1)) / rows; if (th > maxH) { th = maxH; tw = th * 16 / 9; }
       const gw = tw * cols + gap * (cols - 1), x0 = (W - gw) / 2, gh = th * rows + gap * (rows - 1), y0 = top + Math.max(0, (H - top - bot - gh) / 2);
@@ -315,6 +317,7 @@ const CINE = (() => {
           const el = $('fnT' + j); if (el) el.style.boxShadow = me && talking ? 'inset 0 0 0 3px #35d07f' : 'inset 0 0 0 2px rgba(255,255,255,.08)';
           const m = $('fnM' + j); if (m) m.style.opacity = me && talking ? 1 : 0.45; });
         rects = layout(L && !finished && L.k >= 0 ? L.k : -1, dt);
+        { const ph = $('fnPhoto'); if (ph && L && L.k < 0 && ph.dataset.on !== '1') { ph.dataset.on = '1'; ph.style.opacity = 1; ph.style.transform = 'translate(-50%,-50%) rotate(3deg) scale(1)'; } }   // the last line, said by all: the Cape Town photo comes back
       },
       render() { if (!fin) return; const cc = renderer.getClearColor(tmpC0), ca = renderer.getClearAlpha(); renderer.setClearColor(0x15171c, 1); renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.clear();
         fin.tiles.forEach((o, j) => { const r = rects[j]; if (!r) return; const sw = 0; o.st.cam.fov = 40; o.st.cam.position.set(sw, 1.46, o.z); o.st.cam.lookAt(sw * 0.5, 1.33, 0); o.st.cam.aspect = r.w / r.h; o.st.cam.updateProjectionMatrix(); drawWindow(r, o.st); });
@@ -324,7 +327,8 @@ const CINE = (() => {
   function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
 
   return {
-    news, call, finale, SELFIE, fullscreen: () => !!fin,
+    news, call, finale, SELFIE, fullscreen: () => !!fin || !!(window.OPENING && OPENING.active()),
+    _k: {begin, end, mountUI, skipHint, hideHud, restoreHud},   // shared with the opening film (js/opening.js)
     active: () => !!run,
     update: (dt) => { if (run) run.update(dt); },
     render: () => { if (run && run.render) run.render(); },
