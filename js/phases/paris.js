@@ -657,8 +657,11 @@
   }
   P.outroStart = () => { if (P._doneCard) { P._doneCard.remove(); P._doneCard = null; }
     beacon.style.display = 'none';
+    P._hiT = 0; P._look = null;   // the outro camera starts again from the chase shot
     const old = E.player.c; scene.remove(old.root);
     heroFlag = makeChar(Object.assign({}, P.hero, {instrument:null, flag:'fr', extras:['scarf']})); scene.add(heroFlag.root);
+    { // the flag rides in his right hand: its pole and cloth are listed as tools so the 3D model keeps them visible (otherwise they hide with the stand-in body)
+      heroFlag.tools = Object.assign({}, heroFlag.tools); heroFlag.wrists[1].children.filter(o => o.userData.wave || (o.isMesh && o.geometry === CG.stick)).forEach((o, i) => { heroFlag.tools['flag' + i] = o; o.traverse(m => { if (m.isMesh) m.visible = true; }); }); }
     buildStairs();
     // the climbers: the hero leads, then the musicians and a few activists; each starts on an arc in front of the stair and has a place on the ledge
     const slots = [[-2.2, 2.35], [-1.5, 2.35], [1.5, 2.35], [2.2, 2.35], [2.35, 1.2], [2.35, 0.4], [2.35, -0.4], [2.35, -1.2], [-2.35, 1.2], [-2.35, 0.4], [-2.35, -0.4], [-2.35, -1.2], [-1.2, -2.35], [0, -2.35], [1.2, -2.35]];
@@ -693,8 +696,16 @@
     E.enemies.forEach(e => { if (e.c.root.visible) { e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(-e.pos.x, -e.pos.z); animChar(e.c, dt, 0, 'cheer'); } });
     if (crowd) crowd.forEach(p => p.mode = 'cheer');
     const hero = actors[0], high = hero && hero.done, a = 0.3 * Math.sin(t * 0.25);
-    const tgt = high ? tmpV.set(Math.sin(a) * 14, 7.2, 16 + Math.cos(a) * 2) : tmpV.set(7 + Math.sin(t * 0.3) * 1.5, 2.5 + heroY * 0.55, 19 - heroY * 0.25);
-    camera.position.lerp(tgt, 1 - Math.exp(-dt * 1.5)); camera.lookAt(0, high ? 10 : 1.5 + heroY * 0.8, high ? 2 : 4);
+    // the camera stays on Jacques: a three-quarter chase while he crosses the square and climbs, then, once he is up with the flag, it settles in front of him on a close shot of his face
+    if (hero) {
+      if (!P._hiT && high) P._hiT = t;
+      const hy = hero.y + 1.47, look = P._look || (P._look = new THREE.Vector3(hero.x, hy, hero.z));
+      let tgt;
+      if (high) { const k = Math.min(1, (t - P._hiT) / 3.5), d = 3.2 - 2.0 * k * k * (3 - 2 * k), s = 0.32 * Math.sin((t - P._hiT) * 0.35);   // slow push-in from a medium shot to the face, with a gentle sway
+        tgt = tmpV.set(hero.x + Math.sin(s) * d, hy + 0.06, hero.z + Math.cos(s) * d); look.lerp(tmpV2.set(hero.x, hy + 0.02, hero.z), 1 - Math.exp(-dt * 4)); }
+      else { tgt = tmpV.set(hero.x + 2.5, hero.y + 1.75, hero.z + 4.1); look.lerp(tmpV2.set(hero.x, hy - 0.1, hero.z), 1 - Math.exp(-dt * 6)); }
+      camera.position.lerp(tgt, 1 - Math.exp(-dt * (high ? 2.2 : 3))); camera.lookAt(look);
+    }
     if (arrived >= actors.length && t > 1 && !shotDone) { if (!P._arrT) P._arrT = t; if (t - P._arrT > 1.6) { shotDone = true; P._arrT = 0; E.wantShot = true; const w = $('white'); w.style.transition = 'none'; w.style.opacity = 0.95; setTimeout(() => { w.style.transition = 'opacity .6s'; w.style.opacity = 0; }, 60); sfx(2000, 0.05, 'square', 0.08); sfx(600, 0.12, 'triangle', 0.05); } }
     if (t > 11.5 && !shotDone) { shotDone = true; E.wantShot = true; }
     if (high && Math.random() < dt * 3) burst(E.confetti, rand(-8, 8), rand(9, 15), rand(-3, 10), 40, 4, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
