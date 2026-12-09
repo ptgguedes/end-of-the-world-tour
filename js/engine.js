@@ -1073,7 +1073,7 @@ function updMegaFx(dt) {
   const mi = $('megaInd'); if (mi) { mi.classList.toggle('cd', E.megaCD > 0); }
   if (E.waveT < 0.8) { E.waveT += dt; const k = E.waveT / 0.8; E.wave.scale.setScalar(0.5 + k * (MEGA_R - 0.5)); E.wave.material.opacity = 0.7 * (1 - k); } else E.wave.material.opacity = 0;
   if (E.coneT < 0.9) { E.coneT += dt; const k = E.coneT / 0.9; E.cone.scale.setScalar(0.6 + k * (PHONE_R - 0.6)); E.cone.material.opacity = 0.75 * (1 - k); } else E.cone.material.opacity = 0;
-  if (E.pBubbleT > 0) { E.pBubbleT -= dt; const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, v && !v.rider ? 3.2 : 2.3, p.pos.z); } else E.pBubble.style.display = 'none';
+  if (E.pBubbleT > 0) { E.pBubbleT -= dt; if (E.pBubbleT > 0.7 && E.player.c) E.player.c.talkT = Math.max(E.player.c.talkT || 0, 0.1); const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, v && !v.rider ? 3.2 : 2.3, p.pos.z); } else E.pBubble.style.display = 'none';
 }
 
 // ------------------------------------------------ green & yellow hearts
@@ -1259,7 +1259,7 @@ function updEnemies(dt) {
       } else e.h = turnTo(e.h, Math.atan2(pp.x - e.pos.x, pp.z - e.pos.z), dt * 2);
       if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h;
       animChar(e.c, dt, spd, spd > 0.3 ? 'walk' : (e.calmMode || 'idle'));
-      if (e.bubbleShow > 0) { e.bubbleShow -= dt; E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
+      if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) e.c.talkT = Math.max(e.c.talkT || 0, 0.1); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
       continue;
     }
     const range = baseRange * e.rangeMul;
@@ -1274,7 +1274,7 @@ function updEnemies(dt) {
       if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h; animChar(e.c, dt, spd, spd > 0.3 ? 'walk' : 'idle');
       e.holder.visible = false;
       if (e.calmT > 0 && e.bubbleShow <= 0) { const n = Math.ceil(e.calmT); if (n !== e.calmShown) { e.calmShown = n; e.el.innerHTML = '<div class="bubble">📵 ' + n + 's</div>'; } E.place(e.el, e.pos.x, 2.35, e.pos.z); }
-      else if (e.bubbleShow > 0) { e.bubbleShow -= dt; E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
+      else if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) e.c.talkT = Math.max(e.c.talkT || 0, 0.1); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
       continue;
     }
     let sees = false;
@@ -1309,7 +1309,7 @@ function updEnemies(dt) {
     e.coneMat.color.setHex(e.state === 'chase' ? 0xff2030 : 0xffd400); e.coneMat.opacity = e.state === 'chase' ? 0.28 : 0.15;
     e.bubbleT -= dt;
     if (e.bubbleT <= 0 && e.state === 'patrol' && e.lines) { e.bubbleT = 6 + Math.random() * 6; if (d < 40) { e.bubbleShow = 3; e.el.innerHTML = '<div class="bubble bad">' + esc(pick(T(e.lines))) + '</div>'; } }
-    if (e.bubbleShow > 0) { e.bubbleShow -= dt; E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
+    if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) e.c.talkT = Math.max(e.c.talkT || 0, 0.1); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
   }
   if (E.state === 'play' && E.enemies.some(e => e.state === 'chase' && !e.converted)) SFX.loop('chase', 'enemy_chase_loop', {fade:0.4});   // tension under a chase
   if (seeing) E.det = Math.min(1, E.det + dt * (0.5 + (1 - closest) * 1.1));
@@ -1432,6 +1432,8 @@ E.quiz = (q) => {
   let order = shuffle(q.options.map((_, i) => i));
   if (E.fx.check && q.options.length > 2 && q.correct !== undefined) { E.fx.check = 0; const drop = order.find(i => i !== q.correct); order = order.filter(i => i !== drop); }
   dlg = Object.assign({}, q, {order});
+  { let spk = q.speaker || null, bd = 7; if (!spk) for (const o of E.voters.concat(E.enemies)) { if (!o.c || !o.pos) continue; const dd = o.pos.distanceTo(E.player.pos); if (dd < bd) { bd = dd; spk = o.c; } }   // who asks: given, or the nearest character
+    dlg.spk = spk; if (spk) E.say(spk, q.say || 2); }
   $('dlgWho').textContent = q.who || '';
   $('dlgSay').textContent = q.say ? '“' + q.say + '”' : '';
   $('dlgAsk').textContent = q.ask || T('ui.dlgTitle');
@@ -1466,6 +1468,8 @@ function dlgAnswer(k) {
   if (!dlg || dlgLock > 0) return; const d = dlg; const oi = d.order[k]; if (oi === undefined) return;
   closeDialog(true);
   if (d.correct !== undefined) S(oi === d.correct ? 'ui_quiz_right' : 'ui_quiz_wrong', {must:true});   // answer chime (the callers' own success sounds are merged into it)
+  const said = String(d.options[oi] || ''); if (E.player.c) E.say(E.player.c, said);   // the hero says the chosen answer, the other replies
+  if (d.spk && d.correct !== undefined && oi !== d.correct) { const spk = d.spk; E.later(() => E.say(spk, 1.3), Math.min(5500, Math.max(1200, said.length * 50)) + 200); }
   d.onResult && d.onResult(oi === d.correct, oi);
 }
 function closeDialog(silent) {

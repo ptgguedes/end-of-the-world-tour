@@ -241,7 +241,7 @@ const CINE = (() => {
         const who = finished ? 'b' : lines[k][0], txt = finished ? '' : lines[k][1];
         if (!finished) { const el = $('ccLine'), sh = Math.min(txt.length, Math.floor(tt * 40)); if (el && el.textContent.length !== sh) el.textContent = txt.slice(0, sh); }
         const talking = !finished && tt * 40 < txt.length;
-        animChar(ph, dt, 0, who === 'a' && talking ? 'selfieTalk' : 'selfie'); animChar(hb, dt, 0, who === 'b' && talking ? 'talk' : 'idle');
+        animChar(ph, dt, 0, who === 'a' && talking ? 'selfieTalk' : 'selfie'); if (who === 'b' && talking) hb.talkT = 0.1; animChar(hb, dt, 0, who === 'b' && talking ? 'talk' : 'idle');
         const who2 = $('ccWho'); if (who2) who2.style.outline = who === 'b' ? '2px solid #fff' : 'none';
         // selfie framing: the camera is the phone. The hero faces it, right arm stretched out with the phone, the local scenery behind
         const ang = ry0 + SELFIE.turn + Math.sin(run.t * 0.35) * 0.22, D = SELFIE.D + Math.sin(run.t * 0.5) * 0.12;

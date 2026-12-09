@@ -153,6 +153,107 @@ function fitPack(c, sk, B, wp) {
       const st = new THREE.Mesh(tg, sm); st.castShadow = true; B.chest.add(st); (c.packStraps = c.packStraps || []).push(st); }
   });
 }
+// ------------------------------------------------ speech: the mouth moves while a character talks (c.talkT seconds left, or a talking mode)
+// Scanned heads have their mouth painted in the texture. Once per model the head is rendered straight from the front, offscreen, with its texture
+// and its depth: the painted mouth is the darkest long horizontal stroke below the nose. While the character speaks, its own copy of the material
+// opens a dark mouth there (lips parting, a hint of teeth and tongue) in model space, so it follows the head wherever the skeleton takes it.
+function glbMouth(sk) {
+  const geo = sk.geometry, P = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = sk.skeleton.bones, hb = bones.findIndex(b => b.name === 'head');
+  if (hb < 0 || !si || !sw || !sk.material.map || typeof renderer === 'undefined') return null;
+  const GC = (a, k, j) => j === 0 ? a.getX(k) : j === 1 ? a.getY(k) : j === 2 ? a.getZ(k) : a.getW(k);
+  let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
+  for (let k = 0; k < P.count; k++) { let w = 0; for (let j = 0; j < 4; j++) if (GC(si, k, j) === hb) w += GC(sw, k, j); if (w < 0.5) continue; n++;
+    const x = P.getX(k), y = P.getY(k), z = P.getZ(k); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  if (n < 150) return null;
+  const Hh = y1 - y0, cx = (x0 + x1) / 2, N = 320, half = Hh * 0.9, cy = y0 + Hh * 0.15, zA = z1 + 0.2, zB = z0 - 0.4;   // frame: the head-weighted part ends about at the mouth: the frame reaches well below it
+  const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, zA - zB); cam.position.set(cx, cy, zA); cam.lookAt(cx, cy, zB);
+  const rt = new THREE.WebGLRenderTarget(N, N), sc = new THREE.Scene();
+  const mC = new THREE.MeshBasicMaterial({map:sk.material.map, side:THREE.DoubleSide}), mZ = new THREE.ShaderMaterial({side:THREE.DoubleSide, uniforms:{a:{value:zB}, b:{value:zA}},
+    vertexShader:'varying float vz; void main(){ vz = position.z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:'uniform float a, b; varying float vz; void main(){ float t = clamp((vz - a) / (b - a), 0.0, 1.0); gl_FragColor = vec4(floor(t * 255.0) / 255.0, fract(t * 255.0), 0.0, 1.0); }'});
+  const m = new THREE.Mesh(geo, mC); m.frustumCulled = false; sc.add(m); sc.background = new THREE.Color(0x0000ff);
+  const prevRT = renderer.getRenderTarget(), C = new Uint8Array(N * N * 4), Z = new Uint8Array(N * N * 4);
+  renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, N, N, C);
+  m.material = mZ; sc.background = new THREE.Color(0x000000); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, N, N, Z); renderer.setRenderTarget(prevRT);
+  rt.dispose(); mC.dispose(); mZ.dispose();
+  const px = (x, y) => (y * N + x) * 4, wy = (r) => cy - half + (r + 0.5) / N * 2 * half, wx = (c) => cx - half + (c + 0.5) / N * 2 * half;   // row 0 is the bottom of the frame
+  const zAt = (c, r) => { const i = px(c, r); if (C[i] === 0 && C[i + 1] === 0 && C[i + 2] === 255) return null; return zB + (Z[i] / 255 + Z[i + 1] / 255 / 255) * (zA - zB); };
+  const lum = (c, r) => { const i = px(c, r); return C[i] * 0.3 + C[i + 1] * 0.55 + C[i + 2] * 0.15; };
+  const skinAt = (c, r) => { const i = px(c, r), R = C[i], G = C[i + 1], B2 = C[i + 2]; return R > 24 && R > G * 1.05 && G > B2 * 0.95 && R - B2 > 9; };   // a nose is skin: not hair, not a cap's brim
+  // eyes: the whites (bright, colourless, with skin beside them) give the eye line and the middle of the face; the mouth is looked for below them
+  const pal = (c, r) => { const i = px(c, r), R = C[i], G = C[i + 1], B2 = C[i + 2]; return R + G + B2 > 400 && Math.max(R, G, B2) - Math.min(R, G, B2) < 45 && !(R === 0 && G === 0 && B2 === 255); };
+  const c0 = Math.round(N / 2), span0 = Math.max(3, Math.round((x1 - x0) * 0.12 / (2 * half / N)));
+  let es = 0, ey = 0, eL = N, eR = 0; const cL = Math.round((x0 - (cx - half)) / (2 * half) * N), cR = Math.round((x1 - (cx - half)) / (2 * half) * N), rLo = Math.round((y0 - (cy - half)) / (2 * half) * N);
+  const dk = (c, r) => { for (let d = 2; d <= 9; d++) { if (c - d >= 0 && lum(c - d, r) < 70) return true; if (c + d < N && lum(c + d, r) < 70) return true; } return false; };   // an eye white has the iris beside it
+  const sk2 = (c, r) => { for (let d = 4; d <= 14; d += 2) if ((c - d >= 0 && skinAt(c - d, r)) || (c + d < N && skinAt(c + d, r))) return true; return false; };
+  const eyeAt = (c, r) => pal(c, r) && dk(c, r) && sk2(c, r), hist = new Float32Array(N);
+  const qL = Math.round(cL + (cR - cL) * 0.25), qR = Math.round(cR - (cR - cL) * 0.25);
+  for (let r = 0; r < N; r++) { let sk = 0; for (let c = qL; c <= qR; c++) if (skinAt(c, r)) sk++; if (sk < (qR - qL) * 0.3) continue;   // an eye line crosses the face: skin on most of the row (not a hat's brim)
+    for (let c = Math.max(6, cL + 4); c < Math.min(N - 6, cR - 4); c++) if (eyeAt(c, r)) hist[r]++; }
+  { let bestR = -1, bestV = 0; for (let r = 3; r < N - 3; r++) { let v = 0; for (let k = -3; k <= 3; k++) v += hist[r + k]; if (v > bestV) { bestV = v; bestR = r; } } if (bestV >= 6) { es = 1; ey = bestR; } }   // the eye line: the densest band of eye whites
+  const pxW = 2 * half / N; let s = Hh / 0.26;
+  if (!es) {   // no whites seen (glasses, squinting): the nose, then the eye line a little above it
+    let z0n = -1e9, rr = -1; for (let r = 0; r < N; r++) { const y = wy(r); if (y < y0 + Hh * 0.12 || y > y0 + Hh * 0.5) continue; for (let c = c0 - span0; c <= c0 + span0; c++) { const z = zAt(c, r); if (z !== null && z > z0n && skinAt(c, r)) { z0n = z; rr = r; } } }
+    if (rr < 0) return null; es = 1; ey = rr + Math.round(0.035 / pxW); }
+  const er = Math.round(ey), band = Math.round(0.02 * s / pxW);
+  for (let r = er - band; r <= er + band; r++) for (let c = Math.max(6, cL + 4); c < Math.min(N - 6, cR - 4); c++) if (eyeAt(c, r)) { eL = Math.min(eL, c); eR = Math.max(eR, c); }
+  if (eR > eL && (eR - eL) * pxW > 0.05 && (eR - eL) * pxW < 0.2) s = Math.max(0.7, Math.min(s, 1.15));   // long hair and hats make the head look bigger than the face
+  if ((eR - eL) * pxW < 0.08 * s) { const m = Math.round((cx - (cx - half)) / pxW); eL = Math.min(eL, m - Math.round(0.05 * s / pxW)); eR = Math.max(eR, m + Math.round(0.05 * s / pxW)); }   // only one eye seen: search round the middle
+  // the nose: the most forward skin between the eyes and a little below them; its column is the middle of the face
+  let nz = -1e9, nc = (eL + eR) >> 1, nr = er; for (let r = er; r > er - Math.round(0.09 * s / pxW) && r > 0; r--) for (let c = eL; c <= eR; c++) { const z = zAt(c, r); if (z !== null && z > nz && skinAt(c, r)) { nz = z; nc = c; nr = r; } }
+  const span = Math.max(3, Math.round((x1 - x0) * 0.12 / pxW));
+  const rTop = Math.min(er - Math.round(0.045 * s / pxW), nr - Math.round(0.025 * s / pxW)),   /* the shading painted just under the nose is not the mouth */ rBot = Math.max(1, er - Math.round(0.17 * s / pxW));
+  // where the chin ends (the neck is well behind the face), then the mouth: the longest, darkest stroke, preferring the usual place (a third of the way from the nose to the chin)
+  let rChin = rBot; for (let r = nr; r >= rBot; r--) { let zs = 0, k = 0; for (let c = nc - span; c <= nc + span; c++) { const z = zAt(c, r); if (z !== null) { zs += z; k++; } } if (k < span || zs / k < nz - 0.065) { rChin = r; break; } }
+  const rPred = nr - 0.38 * (nr - rChin), sig = Math.max(3, 0.22 * (nr - rChin));
+  let best = null;
+  for (let r = Math.min(rTop, nr - 2); r > rChin; r--) {
+    let zs = 0, k = 0; for (let c = nc - span; c <= nc + span; c++) { const z = zAt(c, r); if (z !== null) { zs += z; k++; } } if (k < span) continue; const zr = zs / k;
+    const L = []; for (let c = nc - span * 3; c <= nc + span * 3; c++) { const z = zAt(c, r); L.push(z !== null && z > zr - 0.03 * s ? Math.min(lum(c, r), lum(c, r + 1), lum(c, r - 1)) : null); }   // three rows: a smiling line curves
+    const skin = L.filter(v => v !== null).sort((a, b) => a - b); if (skin.length < span * 2) continue; const med = skin[skin.length >> 1];
+    let run = 0, i0 = 0, bestRun = 0; L.forEach((v, i) => { if (v !== null && v < med * 0.86 - 4) { if (!run) i0 = i; run++; const mid = (i0 + i) / 2; if (run > bestRun && Math.abs(mid - span * 3) <= run / 2 + 1) bestRun = run; } else run = 0; });
+    const score = bestRun * bestRun * (med - skin[0]) * Math.exp(-Math.pow((r - rPred) / sig, 2)); if (bestRun >= span * 0.35 && (!best || score > best.score)) best = {r, score, run:bestRun, z:zr};
+  }
+  if (!best) { const r = Math.round(rPred); let z = null; for (let c = nc - 2; c <= nc + 2; c++) { const q = zAt(c, r); if (q !== null && (z === null || q > z)) z = q; }   // no painted stroke found: where a mouth usually is, under the eyes
+    if (z === null) return null; best = {r, run:Math.round(0.035 * s / pxW), z}; }
+  return {c:new THREE.Vector3(wx(nc), wy(best.r), best.z), hw:Math.min(0.034 * s, Math.max(0.015 * s, best.run * pxW * 0.5)), s};
+}
+// the talking copy of a model's material: its own uniforms, so each speaker opens its own mouth
+function glbMouthMat(c) {
+  const T = c.glbT, M = T.mouth, m = c.glbMat.clone(), mu = {value:0}; m.userData.mu = mu;
+  m.onBeforeCompile = sh => { T.ink(sh); sh.uniforms.uMouth = mu; sh.uniforms.uMC = {value:M.c}; sh.uniforms.uMS = {value:new THREE.Vector2(M.hw, M.s)};
+    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = transformed;');
+    sh.fragmentShader = 'uniform float uMouth; uniform vec3 uMC; uniform vec2 uMS; varying vec3 vObj;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
+      if (uMouth > 0.01) {   // the open mouth, in model space on the face: lips part downwards from the painted line
+        float hh = uMS.y * (0.0025 + 0.012 * uMouth), w = uMS.x * (0.95 - 0.2 * uMouth);
+        vec2 d = vec2((vObj.x - uMC.x) / w, (vObj.y - (uMC.y - hh * 0.55)) / hh); d.x *= 1.0 + 0.25 * d.y * d.y;
+        float r = length(d), inM = (1.0 - smoothstep(0.78, 1.0, r)) * smoothstep(uMC.z - 0.06, uMC.z - 0.045, vObj.z) * smoothstep(-0.3, 0.6, uMouth);
+        vec3 cav = mix(vec3(0.20, 0.035, 0.04), vec3(0.55, 0.16, 0.17), smoothstep(0.1, -0.9, d.y));
+        cav = mix(cav, vec3(0.93, 0.91, 0.86), smoothstep(0.35, 0.6, d.y) * smoothstep(0.35, 0.7, uMouth));
+        float lip = smoothstep(0.62, 0.86, r) * (1.0 - smoothstep(0.86, 1.08, r));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, cav, inM); gl_FragColor.rgb *= 1.0 - 0.25 * lip * smoothstep(0.1, 0.5, uMouth);
+      }
+      #include <dithering_fragment>`); };
+  m.customProgramCacheKey = () => 'glbMouth1';
+  return m;
+}
+const TALK_MODES = new Set(['selfieTalk', 'confTalk']);
+function mouthStep(c, dt, mode) {
+  if (c.talkT > 0) c.talkT -= dt;
+  const talking = c.talkT > 0 || TALK_MODES.has(mode);
+  let tgt = 0;
+  if (talking) { const t = (c.mt = (c.mt || Math.random() * 9) + dt); const syl = Math.max(0, Math.sin(t * 12.6)) * (0.55 + 0.45 * Math.sin(t * 4.7 + 1.3)), pause = Math.sin(t * 1.7 + 2.0) > 0.86 ? 0.1 : 1;   // syllables, louder and softer words, short breaths
+    tgt = Math.min(1, (0.18 + 0.82 * syl) * pause); }
+  const m = c.mouth = (c.mouth || 0) + (tgt - (c.mouth || 0)) * Math.min(1, dt * 24);
+  if (c.glbSk && c.glbT && c.glbT.mouth === undefined && m > 0.02) { try { c.glbT.mouth = glbMouth(c.glbSk); } catch (e) { c.glbT.mouth = null; } }
+  if (c.glbSk && c.glbT && c.glbT.mouth) {
+    const sk = c.glbSk;
+    if (m > 0.02) { if (!c.glbMMat) c.glbMMat = glbMouthMat(c); c.glbMMat.userData.mu.value = m; if (sk.material !== c.glbMMat) sk.material = c.glbMMat; }
+    else if (sk.material === c.glbMMat) sk.material = c.glbMat;
+  } else if (c.lipLo) { c.lipLo.position.y = c.lipY - m * 0.014; c.mouthLn.scale.y = c.mlS * (1 + m * 5.5); c.mouthLn.position.y = -0.1285 - m * 0.007; }
+}
+// a character speaks for a while: a duration in seconds, or a line of text (its reading time)
+E.say = (c, what) => { if (!c) return; const d = typeof what === 'number' ? what : Math.max(1.2, Math.min(5.5, String(what || '').length * 0.05)); c.talkT = Math.max(c.talkT || 0, d); };
 const QI = new THREE.Quaternion(), _e = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // each model file is parsed once; every character using it gets its own skeleton (SkeletonUtils.clone) over the shared geometry, texture and material
 const _glbT = {};
@@ -165,6 +266,7 @@ function glbTemplate(url, done) {
     const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
     T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; return m; });   // three shades so a crowd of the same model does not look stamped
     sk.geometry.computeBoundingSphere(); sk.geometry.boundingSphere.radius *= 1.35;   // room for raised arms and strides when the crowd is frustum-culled
+    T.ink = ink;   // T.mouth is found the first time someone with this model speaks
     T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
 }
 // a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
@@ -185,7 +287,7 @@ function attachGlb(c, url, npc) {
     if (npc && !THREE.SkeletonUtils) return;
     const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
     let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; });
-    sk.material = T.mats[npc ? c.tint || 0 : 0]; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
+    sk.material = T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
     const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
@@ -657,8 +759,9 @@ function makeChar(o) {
   else { add(CG.sph, noseM, 0, -0.008, 0.221, 0.022, 0.06, 0.03); add(CG.sph, noseM, 0, -0.056, 0.234, F ? 0.028 : 0.034, 0.028, 0.032);
   for (const s of [-1, 1]) add(CG.sph, noseM, 0.026 * s, -0.066, 0.218, 0.018, 0.016, 0.02); }
   const lipC = F ? (EA ? 0xc4606a : 0xb5525a) : new THREE.Color(o.skin).multiplyScalar(0.74).getHex(), lipM = toon(lipC, {roughness:0.42});
-  add(CG.lips, lipM, 0, -0.121, 0.176, EA ? 0.044 : 0.05, o.angry ? 0.008 : EA ? 0.013 : 0.012, 0.022); add(CG.lips, lipM, 0, -0.137, 0.171, EA ? 0.037 : 0.041, o.angry ? 0.009 : EA ? 0.017 : 0.015, 0.022);
-  { const ml = add(CG.box, MB(new THREE.Color(lipC).multiplyScalar(0.45).getHex()), 0, -0.1285, 0.191, 0.078, 0.004, 0.012); if (!o.angry) for (const s of [-1, 1]) { const cr = add(CG.box, MB(new THREE.Color(lipC).multiplyScalar(0.45).getHex()), 0.042 * s, -0.1255, 0.186, 0.016, 0.004, 0.01); cr.rotation.z = 0.5 * s; } }
+  add(CG.lips, lipM, 0, -0.121, 0.176, EA ? 0.044 : 0.05, o.angry ? 0.008 : EA ? 0.013 : 0.012, 0.022); const lipLo = add(CG.lips, lipM, 0, -0.137, 0.171, EA ? 0.037 : 0.041, o.angry ? 0.009 : EA ? 0.017 : 0.015, 0.022);
+  const mouthLn = add(CG.box, MB(new THREE.Color(lipC).multiplyScalar(0.3).getHex()), 0, -0.1285, 0.191, 0.078, 0.004, 0.012);   // the mouth line: it opens when the character speaks
+  { if (!o.angry) for (const s of [-1, 1]) { const cr = add(CG.box, MB(new THREE.Color(lipC).multiplyScalar(0.45).getHex()), 0.042 * s, -0.1255, 0.186, 0.016, 0.004, 0.01); cr.rotation.z = 0.5 * s; } }
   // hair
   const hairM = o.hairImg ? (matCache['hi' + o.hairImg] || (matCache['hi' + o.hairImg] = stdMat({map:imgTex(o.hairImg), roughness:0.8}))) : hairMat(o.hair), st = o.style;
   if (!['bald', 'none'].includes(st)) { const c = mesh(CG.cap, hairM, head, 0, 0.025, -0.02); c.rotation.x = -0.28; if (st === 'buzz') { c.scale.setScalar(0.96); c.material = toon(o.hair, {roughness:0.9}); } }
@@ -739,7 +842,7 @@ function makeChar(o) {
     else { if (sz < 0.1 && !mega) mid.push(m); if (m.castShadow) casters.push(m); } });
   if (o.flag) giveFlag({wrists}, o.flag, true);
   if (o.cel) celify(root);
-  const c = {handR, handL, megaMesh, detail, mid, casters, lodNear:true, lodMid:true, lodShadow:true, root, body, upper, legs, knees, ankles, arms, elbows, wrists, head, headAnchor, phase:Math.random() * 6, t:Math.random() * 6, opts:o, mode:'idle'};
+  const c = {lipLo, mouthLn, lipY:lipLo.position.y, mlS:mouthLn.scale.y, handR, handL, megaMesh, detail, mid, casters, lodNear:true, lodMid:true, lodShadow:true, root, body, upper, legs, knees, ankles, arms, elbows, wrists, head, headAnchor, phase:Math.random() * 6, t:Math.random() * 6, opts:o, mode:'idle'};
   ALLCHARS.push(c);
   if (o.instrument) makeInstrument(o.instrument, c);
   if (o.guitar) makeInstrument('guitar', c);
@@ -758,6 +861,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.mPrev && dt > 0 && !NOGAIT.has(mode)) { const md = Math.hypot(rp.x - c.mPrev.x, rp.z - c.mPrev.z) / dt; c.mSpd = (c.mSpd || 0) * 0.75 + (md < 12 ? md : 0) * 0.25; if (speed < 0.15 && c.mSpd > 0.45) speed = Math.min(c.mSpd, 6); }
   (c.mPrev || (c.mPrev = new THREE.Vector3())).copy(rp);
   c.t += dt; c.dt = dt; c.spd = speed;
+  mouthStep(c, dt, mode);
   const moving = speed > 0.15;
   const ext = c.ext || 0;
   // stride length grows with speed (walk ~1.5 m per cycle, sprint ~3.2 m), so the cadence stays natural instead of the legs spinning faster and faster
