@@ -226,83 +226,12 @@ I18N.es = {
  "opening": {
   "place": "Ciudad del Cabo",
   "placeSub": "SUDÁFRICA",
-  "cap1": "Nueve viajeros, de nueve rincones del mundo, se conocieron por casualidad en este hostal frente al mar.",
-  "cap2": "Es la última noche antes de que cada uno vuelva a casa.",
-  "lead": "Mañana cada uno toma un avión distinto. Antes, ¿qué tal si cada uno cuenta de dónde viene y lo que lleva en el corazón?",
-  "rio": [
-   "¡Empiezo yo! Soy Thiago, de Río de Janeiro. Estudio y soy voluntario por la democracia.",
-   "Río tiene playa, samba y gente que nunca se rinde. Quiero ayudar a Brasil a elegir con información, no con mentiras."
-  ],
-  "amazon": [
-   "Soy Iara, hija de ribereños del Amazonas. Soy brigadista forestal.",
-   "La selva es la casa de mucha gente y ayuda a respirar a todo el planeta. Sueño con un Amazonas sin incendios."
-  ],
-  "houston": [
-   "Amanda, de Houston, en Texas. Estudio enfermería y adoro mi barrio.",
-   "Allí aprendí que la democracia da trabajo: hay que votar en todas las elecciones, no solo en la grande."
-  ],
-  "barcelona": [
-   "Soy Ahmele, de Barcelona, hija de inmigrantes marroquíes. Soy educadora social.",
-   "Barcelona está hecha de gente de todas partes. Quiero que todo el mundo tenga una vivienda digna."
-  ],
-  "paris": [
-   "Jacques, de París. Toco el violín en las calles y en las plazas.",
-   "París me enseñó que la música une a quien piensa distinto. Una plaza llena de gente cantando es la democracia más bonita."
-  ],
-  "ba": [
-   "¡Valentina, de La Boca, en Buenos Aires! Juego en el equipo femenino del club del barrio.",
-   "En mi barrio, el club es de todos. Cuando la comunidad se une, nadie se queda atrás."
-  ],
-  "delhi": [
-   "Soy Rachana, de Nueva Delhi. Estudio ingeniería y, en mis ratos libres, conduzco un autobús de estudiantes.",
-   "La India es joven y llena de energía. Quiero que cada estudiante tenga una oportunidad justa de construir el futuro."
-  ],
-  "china": [
-   "Lin Mei, de Tangshan, en China. Soy ingeniera ambiental, y mi ciudad es la ciudad del acero.",
-   "Quiero demostrar que se puede tener industria y cielo azul al mismo tiempo."
-  ],
-  "geneva": [
-   "Y yo soy Léa, de Ginebra. Soy suiza de origen ghanés, intérprete y negociadora.",
-   "Mi trabajo es ayudar a los países a entenderse. Esta semana demostró que, hablando, siempre encontramos un camino."
-  ],
-  "values": "Venimos de países, culturas y sistemas tan distintos... y en el fondo queremos lo mismo: un planeta vivo, gente libre y respeto por todos.",
-  "promise": "Entonces hagamos una promesa: cada uno, en su ciudad, va a hacer lo mejor que pueda por un mundo mejor.",
-  "toastAll": "¡Por la amistad! ¡Y por un mundo mejor!",
   "all": "Todos",
-  "selfie": "¡Esperen! Una selfie, para no olvidar nunca esta noche. ¡Todos juntos!",
   "photoCap": "Ciudad del Cabo ♥ amigos para siempre",
-  "airport": "A la mañana siguiente, en el aeropuerto internacional de Ciudad del Cabo...",
   "departures": "SALIDAS",
   "cpt": "CIUDAD DEL CABO",
   "boarding": "EMBARQUE",
   "onTime": "EN HORA",
-  "bye": [
-   [
-    "houston",
-    "¡Mi vuelo es el primero! Prométanme que hablaremos por video."
-   ],
-   [
-    "paris",
-    "Promesa hecha. Y cada uno cumple su parte, allá en su ciudad."
-   ],
-   [
-    "ba",
-    "Si necesitan refuerzos, llámenme. ¡En La Boca nadie juega solo!"
-   ],
-   [
-    "china",
-    "¡Manden noticias! Yo mandaré fotos del cielo azul de Tangshan."
-   ],
-   [
-    "amazon",
-    "Y yo mandaré noticias de la selva. ¡Cuídense!"
-   ],
-   [
-    "rio",
-    "Río de Janeiro, allá voy. ¡Hasta pronto, amigos!"
-   ]
-  ],
-  "end": "Nueve ciudades. Nueve misiones. Un solo planeta.",
   "to_rio": "Río de Janeiro",
   "to_amazon": "Manaos",
   "to_houston": "Houston",
@@ -320,7 +249,224 @@ I18N.es = {
   "from_ba": "Buenos Aires, Argentina",
   "from_delhi": "Nueva Delhi, India",
   "from_china": "Tangshan, China",
-  "from_geneva": "Ginebra, Suiza"
+  "from_geneva": "Ginebra, Suiza",
+  "script": [
+   [
+    "-",
+    "Nueve mochileros de nueve países acabaron, por pura casualidad, en el mismo hostal frente al mar."
+   ],
+   [
+    "-",
+    "Última noche. Mañana temprano, cada uno toma un avión distinto."
+   ],
+   [
+    "ba",
+    "Antes de que todos se vayan, alguien tiene que decirlo en voz alta: Argentina juega mejor al fútbol que Brasil."
+   ],
+   [
+    "rio",
+    "Valentina, te dejé ganar en el fútbol de playa por educación. Hospitalidad brasileña.",
+    "laugh"
+   ],
+   [
+    "ba",
+    "Fue siete a dos, Thiago. Siete.",
+    "laugh"
+   ],
+   [
+    "geneva",
+    "Antes de que esto sea un incidente diplomático: cada uno cuenta de dónde viene y qué hará al volver."
+   ],
+   [
+    "paris",
+    "¿Una ronda de verdades al atardecer? J’adore."
+   ],
+   [
+    "rio",
+    "Empiezo yo. Río de Janeiro. Allí la elección está que arde, y la mentira corre más que un autobús por la Avenida Brasil."
+   ],
+   [
+    "rio",
+    "Voy a hablar con cada votante, uno por uno. Hechos contra bulos, paciencia contra gritos."
+   ],
+   [
+    "amazon",
+    "Hablando de fuego... Iara, sur del Amazonas, brigadista forestal. Y no, no me voy a quitar el casco.",
+    "laugh"
+   ],
+   [
+    "barcelona",
+    "¿Ni para dormir?"
+   ],
+   [
+    "amazon",
+    "Hay gente que quema la selva a propósito, para robar tierras. Y esa selva es la casa de mi familia."
+   ],
+   [
+    "houston",
+    "Amanda, Houston, Texas. Enfermería. Esta semana curé tres de sus quemaduras de sol. De nada, Jacques.",
+    "laugh"
+   ],
+   [
+    "paris",
+    "Era un bronceado artístico."
+   ],
+   [
+    "houston",
+    "Allí mucha gente solo vota para presidente. Pero la escuela y el centro de salud se deciden en las elecciones que nadie mira."
+   ],
+   [
+    "barcelona",
+    "Ahmele, Barcelona. Mis padres llegaron de Marruecos con dos maletas y mucho coraje. Hoy soy educadora social."
+   ],
+   [
+    "barcelona",
+    "Y el alquiler está echando de la ciudad justo a quien la hace funcionar: maestras, enfermeras, camareros."
+   ],
+   [
+    "paris",
+    "Jacques, París. Violinista callejero: convierto una plaza llena de gente enfadada en un público."
+   ],
+   [
+    "delhi",
+    "¿Y paga bien?"
+   ],
+   [
+    "paris",
+    "Tan bien como estable es la política francesa.",
+    "laugh"
+   ],
+   [
+    "ba",
+    "Valentina, La Boca, Buenos Aires. Mediocampista y entrenadora del equipo femenino del club del barrio."
+   ],
+   [
+    "ba",
+    "Un fondo quiere comprar el club y convertir la cancha en un estacionamiento. Van a tener que pasar por todo el equipo. Y por las abuelas de la tribuna.",
+    "laugh"
+   ],
+   [
+    "delhi",
+    "Rachana, Nueva Delhi. Ingeniería por la mañana, conductora de un autobús de universitarios ruidosos por la tarde."
+   ],
+   [
+    "china",
+    "¿Ruidosos cuánto?"
+   ],
+   [
+    "delhi",
+    "Casi tanto como Thiago contando su gol de chilena por quinta vez.",
+    "laugh"
+   ],
+   [
+    "rio",
+    "¡Fue un golazo, y lo saben!"
+   ],
+   [
+    "delhi",
+    "Allí millones de jóvenes estudian años para un único examen. Cuando se filtra, no se pierde una nota. Se pierde un futuro."
+   ],
+   [
+    "china",
+    "Lin Mei, Tangshan. Ingeniera ambiental, en una ciudad que produce más acero que muchos países enteros."
+   ],
+   [
+    "china",
+    "Tengo un dron y una terquedad enorme. Quiero que los niños de allí dibujen el cielo azul porque lo vieron, no porque lo imaginaron."
+   ],
+   [
+    "geneva",
+    "Y yo soy Léa. Ginebra, con raíces en Ghana. Intérprete: me paso el día traduciendo a gente que no quiere entenderse."
+   ],
+   [
+    "geneva",
+    "Y esta semana, nueve personas de países, creencias y sistemas tan distintos se rieron juntas sin necesitar intérprete."
+   ],
+   [
+    "rio",
+    "Entonces queda acordado: nadie se rinde a la primera mentira, al primer incendio ni al primer alquiler absurdo."
+   ],
+   [
+    "amazon",
+    "Ni al primer siete a dos.",
+    "laugh"
+   ],
+   [
+    "geneva",
+    "¡Un brindis, entonces! Cada uno en su idioma, así descanso un poquito."
+   ],
+   [
+    "@toast"
+   ],
+   [
+    "all",
+    "¡Por la amistad! ¡Y por un mundo que todavía vale la pena salvar!"
+   ],
+   [
+    "rio",
+    "¡Selfie! Todos juntos... Jacques, sin morritos.",
+    "laugh"
+   ],
+   [
+    "@selfie"
+   ],
+   [
+    "ba",
+    "Puso morritos igual.",
+    "laugh"
+   ],
+   [
+    "@airport"
+   ],
+   [
+    "-",
+    "A la mañana siguiente, en el Aeropuerto Internacional de Ciudad del Cabo."
+   ],
+   [
+    "houston",
+    "Houston, embarque inmediato. Prométanmelo: hablamos por video. Todos."
+   ],
+   [
+    "paris",
+    "Prometido. Hasta tocaré el violín en la llamada."
+   ],
+   [
+    "china",
+    "¿Eso es una promesa o una amenaza?",
+    "laugh"
+   ],
+   [
+    "ba",
+    "Thiago, si las mentiras aprietan en Río, llámame. Solo para eso, ¿eh?"
+   ],
+   [
+    "rio",
+    "Y si el fondo aprieta en La Boca, me llamas tú. También solo para eso."
+   ],
+   [
+    "amazon",
+    "Ustedes dos pelean igualito que hermanos.",
+    "laugh"
+   ],
+   [
+    "geneva",
+    "Nueve ciudades, nueve problemas enormes. Pero desde ahora, nadie está solo."
+   ],
+   [
+    "@leave"
+   ],
+   [
+    "rio",
+    "Río de Janeiro... allá voy."
+   ],
+   [
+    "@plane"
+   ],
+   [
+    "-",
+    "Nueve ciudades. Nueve misiones. Un solo planeta."
+   ]
+  ]
  },
  "finale": {
   "open": "¡Hola a todos! Qué bueno verlos a cada uno desde su rincón del mundo. Cuéntennos cómo fue su misión.",

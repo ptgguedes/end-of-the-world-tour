@@ -142,6 +142,7 @@ SFX.phaseStart = (id) => { if (!SFX.init()) return; const d = SFX_PHASE[id]; if 
 SFX.update = (dt) => {
   if (!SFX.out) { if (M.ctx) SFX.init(); return; }
   for (const k in SFX.loops) { const L = SFX.loops[k]; if (!L.hit) SFX.stopLoop(k); else L.hit = false; }
+  if (SFX.ambOverride) return SFX.ambient(SFX.ambOverride.name, SFX.ambOverride.v);   // a cut-scene with its own place (the opening film) sets its ambience
   const P = E.phase, d = P && SFX_PHASE[P.id], st = E.state;
   const live = d && (st === 'play' || st === 'dialog' || st === 'pause' || st === 'outro');
   SFX.ambient(live ? d.amb : null, live ? d.v * (st === 'pause' ? 0.45 : 1) : 0);
