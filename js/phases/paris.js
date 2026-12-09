@@ -655,13 +655,15 @@
       for (let k = 0; k <= 8; k++) { const f = k / 8, z = ST.z0 - f * (ST.z0 - ST.z1), y = stairY(z); const post = mesh(CG.cyl, steel, g, sx * (ST.hw + 0.04), y / 2 + 0.3, z); post.scale.set(0.07, y + 0.6, 0.07); const bal = mesh(CG.cyl, steel, g, sx * (ST.hw + 0.04), y + 0.3, z); bal.scale.set(0.04, 0.6, 0.04); } }   // legs down to the ground, balusters
     scene.add(g); return g;
   }
+  P.callChar = () => (heroFlag && heroFlag.root.parent ? heroFlag : null);
+  P.callRy = Math.PI + 0.6;   // the phone is held out in front of him and a little to the side, so it does not end up inside the column behind him   // the video call is made by Jacques up on the monument (the played character was swapped for him in the outro)
   P.outroStart = () => { if (P._doneCard) { P._doneCard.remove(); P._doneCard = null; }
     beacon.style.display = 'none';
     P._hiT = 0; P._look = null;   // the outro camera starts again from the chase shot
     const old = E.player.c; scene.remove(old.root);
     heroFlag = makeChar(Object.assign({}, P.hero, {instrument:null, flag:'fr', extras:['scarf']})); scene.add(heroFlag.root);
     { // the flag rides in his right hand: its pole and cloth are listed as tools so the 3D model keeps them visible (otherwise they hide with the stand-in body)
-      heroFlag.tools = Object.assign({}, heroFlag.tools); heroFlag.wrists[1].children.filter(o => o.userData.wave || (o.isMesh && o.geometry === CG.stick)).forEach((o, i) => { heroFlag.tools['flag' + i] = o; o.traverse(m => { if (m.isMesh) m.visible = true; }); }); }
+      const TL = giveTools(heroFlag); heroFlag.wrists[1].children.filter(o => o.userData.wave || (o.isMesh && o.geometry === CG.stick)).forEach((o, i) => { TL['flag' + i] = o; o.traverse(m => { if (m.isMesh) m.visible = true; }); }); if (heroFlag.glb) glbAdoptTools(heroFlag); }
     buildStairs();
     // the climbers: the hero leads, then the musicians and a few activists; each starts on an arc in front of the stair and has a place on the ledge
     const slots = [[-2.2, 2.35], [-1.5, 2.35], [1.5, 2.35], [2.2, 2.35], [2.35, 1.2], [2.35, 0.4], [2.35, -0.4], [2.35, -1.2], [-2.35, 1.2], [-2.35, 0.4], [-2.35, -0.4], [-2.35, -1.2], [-1.2, -2.35], [0, -2.35], [1.2, -2.35]];

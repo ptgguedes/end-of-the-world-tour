@@ -218,7 +218,7 @@ const CINE = (() => {
   function call(i, onDone) {
     const P = PHASES[i], N = PHASES[i + 1]; if (!P || !N) { onDone && onDone(); return; }
     const lines = T('calls.' + P.id); if (!lines || !lines.length) { onDone && onDone(); return; }
-    const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, own = P.callChar && P.callChar(), hc = own || pl.c, base = own ? own.root.position.clone() : pl.pos.clone(), ry0 = hc ? hc.root.rotation.y : 0;   // the map's hero makes the call (a phase can name another character than the one being played)
+    const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, own = P.callChar && P.callChar(), hc = own || pl.c, base = own ? own.root.position.clone() : pl.pos.clone(), ry0 = hc ? (own && P.callRy != null ? P.callRy : hc.root.rotation.y) : 0;   // the map's hero makes the call (a phase can name another character than the one being played)
     pip = buildBackdropScene(N.id);
     const hb = addActor(pip, N.hero, 0, 0.15, 0, 1);
     pl.vehicle = null; if (hc) { hc.root.visible = true; try { const T2 = giveTools(hc); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); T2.phone.position.set(SELFIE.phone[3], SELFIE.phone[4], SELFIE.phone[5]); } } catch (err) {} }
