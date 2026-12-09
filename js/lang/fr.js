@@ -265,7 +265,7 @@ I18N.fr = {
   "houston": [
    [
     "a",
-    "Ahmele, la démocratie américaine est vivante ! On a gagné au Texas et dans tout le pays. Le Congrès freine à nouveau le président orange."
+    "Ahmele, la démocratie américaine est vivante ! On a gagné au Texas et dans tout le pays, avec une participation record. Le Congrès redevient un vrai contre-pouvoir."
    ],
    [
     "a",
@@ -405,7 +405,7 @@ I18N.fr = {
    ],
    [
     "b",
-    "Ici, les contre-pouvoirs sont en danger avec le président orange. Mais je vais faire du porte-à-porte !"
+    "Ici, les contre-pouvoirs se jouent aux élections de mi-mandat. Je vais faire du porte-à-porte pour rappeler que chaque élection compte !"
    ],
    [
     "a",
@@ -859,7 +859,7 @@ I18N.fr = {
   "needTech": "Pour l'installer, amenez un technicien 🔧 (ingénieur ou geek) qui accepte d'aider",
   "techBusy": "Vous avez déjà un technicien avec vous : emmenez-le d'abord à une place ⚡",
   "siteNeeds": "il faut un technicien",
-  "evq": [["Salut ! Tu veux que j'installe une borne ? Dis-moi d'abord : qu'est-ce qui sort du pot d'échappement d'une voiture électrique ?", "Rien : elle n'a pas de pot d'échappement", "De la vapeur d'eau et du CO₂", "Juste un peu de fumée noire"], ["Pourquoi remplacer les voitures à essence par des électriques assainit-il l'air du quartier ?", "On ne brûle pas de carburant dans la rue : ni fumée ni suie", "Parce que les électriques roulent moins vite", "Parce qu'elles usent plus de pneus"], ["Quelle énergie rend une voiture électrique encore plus propre ?", "La recharger à l'énergie solaire ou éolienne", "La recharger seulement la nuit", "La recharger avec un groupe diesel"], ["Qu'est-ce que le freinage régénératif ?", "Le moteur devient générateur et recharge la batterie au freinage", "Un frein qui ne s'use jamais", "Un système qui allume la climatisation"], ["Où une borne est-elle la plus utile dans le quartier ?", "Là où l'on s'arrête un moment : école, centre commercial, église, travail", "Au milieu de l'autoroute, sans arrêt", "Seulement dans des garages fermés"], ["Quelles maladies la fumée du trafic aggrave-t-elle ?", "L'asthme et les maladies du cœur et des poumons", "Seulement le rhume", "Aucune, elle se dissipe"], ["Une batterie de voiture électrique en fin de vie…", "Peut stocker de l'énergie puis être recyclée", "Doit aller à la poubelle ordinaire", "Ne peut pas être réutilisée"], ["Outre la voiture électrique, qu'est-ce qui réduit aussi la pollution ?", "Le bus, le vélo, la trottinette et la marche", "Prendre la voiture pour les petits trajets", "Laisser tourner le moteur à l'arrêt"]],
+  "evq": [["Salut ! Tu veux que j'installe une borne ? Dis-moi d'abord : qu'est-ce qui sort du pot d'échappement d'une voiture électrique ?", "Rien : elle n'a pas de pot d'échappement", "De la vapeur d'eau et du CO₂", "Juste un peu de fumée noire"], ["Pourquoi remplacer les voitures à essence par des électriques assainit-il l'air du quartier ?", "On ne brûle pas de carburant dans la rue : ni fumée ni suie", "Parce que les électriques roulent moins vite", "Parce qu'elles usent plus de pneus"], ["Quelle énergie rend une voiture électrique encore plus propre ?", "La recharger à l'énergie solaire ou éolienne", "La recharger seulement la nuit", "La recharger avec un groupe diesel"], ["Qu'est-ce que le freinage régénératif ?", "Le moteur devient générateur et recharge la batterie au freinage", "Un frein qui ne s'use jamais", "Un système qui allume la climatisation"], ["Où une borne est-elle la plus utile dans le quartier ?", "Là où l'on s'arrête un moment : école, centre commercial, église, travail", "Au milieu de l'autoroute, sans arrêt", "Seulement dans des garages fermés"], ["Quelles maladies la fumée du trafic aggrave-t-elle ?", "L'asthme et les maladies du cœur et des poumons", "Seulement le rhume", "Aucune, elle se dissipe"], ["Une batterie de voiture électrique en fin de vie…", "Peut stocker de l'énergie puis être recyclée", "Doit aller à la poubelle ordinaire", "Ne peut pas être réutilisée"], ["Outre la voiture électrique, qu'est-ce qui réduit aussi la pollution ?", "Le bus, le vélo, la trottinette et la marche", "Prendre la voiture pour les petits trajets", "Laisser tourner le moteur à l'arrêt"], ["Pourquoi utiliser moins de pétrole dans les voitures aide le climat ?", "Brûler de l'essence et du diesel libère du CO₂, qui réchauffe la planète", "Parce que le pétrole alourdit la voiture", "Ça n'aide pas : le climat ne change pas"]],
   "ticker": [
    "Élections de mi-mandat : le Texas vote le 3 novembre",
    "La course au Sénat au Texas, l'une des plus serrées depuis des décennies",
@@ -872,9 +872,9 @@ I18N.fr = {
   "date": "Novembre 2026",
   "hero": "Amanda",
   "heroDesc": "étudiante infirmière et voisine engagée",
-  "cineLead": "Houston, Texas : le « président orange », élu démocratiquement, gouverne en dictateur. {hero} parcourt le quartier pour convaincre les électeurs de préserver les contre-pouvoirs.",
+  "cineLead": "Houston, Texas : aux élections de mi-mandat, l'équilibre des pouvoirs est en jeu et chaque voix compte. {hero} parcourt le quartier pour rappeler aux voisins de voter à chaque élection, pas seulement à la présidentielle.",
   "intro": [
-   "Le « président orange », élu démocratiquement, gouverne comme un dictateur. Convainquez 12 électeurs de voter pour garder les contre-pouvoirs.",
+   "Aux élections de mi-mandat, le peuple choisit le Congrès qui contrôle le président. Convainquez 12 électeurs de voter pour garder les contre-pouvoirs : chaque élection compte, pas seulement la présidentielle.",
    "Prenez votre voiture électrique ou la trottinette (F). Pour parler, descendez du véhicule. Le mégaphone (Q) marche à pied ou en voiture et éloigne les agitateurs.",
    "Attention aux agitateurs à casquette rouge, à pied et en pick-up. À la fin, rentrez chez vous (🏠 sur la carte).",
    "Deuxième mission : dissuadez 5 agitateurs avec le mégaphone (Q) ou le téléphone (T) : ils abandonnent et s'en vont.",
@@ -907,21 +907,21 @@ I18N.fr = {
    "Les vaccins sont dangereux, crois-moi !",
    "L'élection est volée !",
    "Un bon juge, c'est un juge qui obéit !",
-   "Le président orange sait ce qu'il fait !",
+   "Le Congrès ne sert à rien ! Laissez le chef décider !",
    "La presse est l'ennemie du peuple !",
    "Un homme fort règle tout !"
   ],
   "carFake": [
    "Ne votez pas ! Tout est déjà décidé !",
    "L'élection a été déplacée à mercredi !",
-   "Le président orange commande, les autres obéissent !",
+   "La voiture électrique, c'est une mode, le pétrole c'est pour toujours !",
    "Voter par courrier est un crime !",
    "Les vaccins contiennent une puce !"
   ],
   "news": {
    "kicker": "WORLD NEWS · ÉLECTIONS DE MI-MANDAT",
    "title": "LES CONTRE-POUVOIRS PRÉSERVÉS",
-   "line": "Les démocrates gagnent au Texas et dans tout le pays. Le Congrès freine de nouveau le « président orange », et l'économie respire.",
+   "line": "Les démocrates gagnent au Texas et dans tout le pays, avec une participation record. Le Congrès joue de nouveau son rôle de contre-pouvoir, et Houston accélère le passage du pétrole à l'énergie propre.",
    "a": "Démocrates (Chambre)",
    "b": "Républicains (Chambre)",
    "won": "MAJORITÉ"
@@ -952,46 +952,16 @@ I18N.fr = {
     "Oui, tant que les mandats ne sont pas consécutifs, comme l'a fait Franklin Roosevelt."
    ],
    [
-    "Les droits de douane sont payés par les autres pays, non ?",
-    "Non. C'est l'entreprise américaine qui importe qui paie, et le coût se retrouve souvent dans le prix en magasin.",
-    "Si. Le gouvernement du pays exportateur verse le montant des droits au Trésor américain.",
-    "La moitié est payée par l'exportateur étranger et l'autre par l'État américain, jamais par le consommateur."
-   ],
-   [
-    "J'ai vu une vidéo disant que le vaccin contre la rougeole ne marche pas.",
-    "Deux doses du vaccin ROR protègent environ 97 % des personnes contre la rougeole.",
-    "Le vaccin ne protège que 40 % des gens, donc l'immunité naturelle est préférable.",
-    "Le vaccin fonctionne, mais il n'est nécessaire que pour les adultes de plus de 60 ans."
-   ],
-   [
     "Faut-il faire taire les journalistes qui critiquent le gouvernement ?",
     "Non. Le Premier amendement protège la liberté de la presse et d'expression contre la censure de l'État.",
     "Si, le Premier amendement ne protège que la presse titulaire d'une licence fédérale.",
     "Si, en période électorale, l'agence fédérale peut couper l'antenne à ceux qui critiquent le président."
    ],
    [
-    "À quoi bon une agence fédérale des catastrophes ? Chacun se débrouille.",
-    "Après l'ouragan Harvey en 2017, l'aide fédérale a été essentielle pour reconstruire les maisons à Houston.",
-    "Après Harvey, la reconstruction n'a été payée que par les assureurs privés, sans aide fédérale.",
-    "L'agence ne s'occupe que des feux de forêt ; les ouragans relèvent de chaque ville."
-   ],
-   [
     "L'énergie propre va-t-elle tuer les emplois au Texas ?",
     "Le Texas produit plus d'énergie éolienne que tout autre État américain, et pétrole et renouvelables emploient côte à côte.",
     "Le Texas a interdit l'éolien en 2015 pour protéger les emplois du pétrole.",
     "Oui, car chaque éolienne supprime environ mille emplois dans le pétrole."
-   ],
-   [
-    "La Sécurité sociale américaine est-elle un programme récent et fragile ?",
-    "Non. Elle existe depuis 1935 et est financée par les cotisations des travailleurs.",
-    "Elle a été créée en 1995 et n'est financée que par les impôts des entreprises étrangères.",
-    "C'est un fonds privé des banques, qui peut être fermé à tout moment."
-   ],
-   [
-    "Les immigrés ne font-ils que prendre les emplois des Américains ?",
-    "Les immigrés créent aussi des entreprises, paient des impôts et travaillent dans le bâtiment, la santé et l'agriculture.",
-    "Les immigrés sans papiers ne paient aucun impôt, ni sur leurs achats ni sur leur salaire.",
-    "Les immigrés touchent la Sécurité sociale avant les citoyens nés dans le pays."
    ],
    [
     "On dit que l'élection de 2020 a été volée.",
@@ -1018,34 +988,16 @@ I18N.fr = {
     "La NASA montre que la planète s'est refroidie depuis 1980, malgré des canicules locales."
    ],
    [
-    "Une assurance santé abordable, c'est un truc de communiste ?",
-    "Non. Des millions de Texans dépendent de plans subventionnés et de Medicaid pour voir un médecin.",
-    "Oui, c'est pourquoi le Texas interdit par la loi toute assurance santé subventionnée.",
-    "Medicaid ne couvre que les militaires retraités ; les autres paient tout de leur poche."
-   ],
-   [
     "Ça vaut la peine que je vote, moi qui suis jeune ?",
     "Oui ! Depuis 1971, avec le 26ᵉ amendement, on vote à 18 ans, et beaucoup d'élections se jouent à quelques voix.",
     "Ce n'est qu'à partir de 21 ans que le vote compte pour le Congrès ; avant, il est symbolique.",
     "Oui, mais au Texas les votes des moins de 25 ans ne sont acceptés que par courrier."
    ],
    [
-    "Les lois contre les discriminations sont-elles encore nécessaires ?",
-    "Oui. Le Civil Rights Act de 1964 interdit la discrimination fondée sur la race, la couleur, la religion, le sexe ou l'origine.",
-    "Le Civil Rights Act a été abrogé en 2013, donc chaque État décide.",
-    "Elles ne s'appliquent qu'aux administrations ; les entreprises privées choisissent librement."
-   ],
-   [
     "Le président devrait-il fixer les taux de la banque centrale ?",
     "La Fed a été conçue pour être indépendante, afin que les taux suivent l'économie et non l'élection.",
     "Oui : la Constitution dit que le président fixe les taux chaque trimestre.",
     "La Fed obéit au Sénat, qui vote les taux en même temps que le budget."
-   ],
-   [
-    "Une guerre commerciale, c'est bon pour mon magasin ?",
-    "Les droits de douane élevés renchérissent les pièces importées, et les autres pays ripostent souvent contre les produits américains.",
-    "C'est bon : les droits de douane font toujours baisser les prix, car les importations deviennent moins chères.",
-    "Ça ne touche pas les petits commerces, seulement les grandes entreprises ayant des usines à l'étranger."
    ],
    [
     "Le président est-il élu au suffrage populaire national ?",
@@ -1120,12 +1072,6 @@ I18N.fr = {
     "Non, la Cour suprême vote pour savoir si le veto tient."
    ],
    [
-    "Le pasteur a dit que les États-Unis ont une religion officielle.",
-    "Non. Le premier amendement interdit au Congrès d'établir une religion officielle et garantit la liberté de culte pour tous.",
-    "Si : le christianisme a été déclaré religion officielle dans la Constitution de 1787.",
-    "Chaque État choisit une religion officielle, et celle du Texas est protestante."
-   ],
-   [
     "À quoi sert le recensement tous les dix ans ?",
     "À compter la population et à répartir à nouveau les 435 sièges de la Chambre entre les États.",
     "Seulement aux statistiques ; il ne change rien en politique.",
@@ -1144,24 +1090,6 @@ I18N.fr = {
     "Elle a été causée par une attaque de pirates étrangers contre le réseau."
    ],
    [
-    "Quel est le salaire minimum au Texas ?",
-    "7,25 dollars de l'heure, le minimum fédéral, inchangé depuis 2009.",
-    "15 dollars de l'heure, fixé par une loi de l'État en 2020.",
-    "Il n'y a pas de salaire minimum au Texas."
-   ],
-   [
-    "À qui s'adresse Medicare ?",
-    "C'est l'assurance santé fédérale créée en 1965 pour les 65 ans et plus et certaines personnes handicapées.",
-    "À tout chômeur, quel que soit son âge.",
-    "Seulement aux anciens combattants."
-   ],
-   [
-    "Qui peut être président des États-Unis ?",
-    "Un citoyen de naissance âgé d'au moins 35 ans et résidant dans le pays depuis 14 ans.",
-    "Tout citoyen de plus de 25 ans, né ou naturalisé.",
-    "Seulement quelqu'un qui a été gouverneur ou sénateur."
-   ],
-   [
     "Manifester devant la mairie, c'est permis ?",
     "Oui. Le premier amendement protège le droit de réunion pacifique et celui de demander au gouvernement de réparer une injustice.",
     "Seulement avec l'autorisation écrite du maire, qui peut refuser sans motif.",
@@ -1174,58 +1102,100 @@ I18N.fr = {
     "S'il apparaît en tête de la recherche, le moteur a déjà confirmé que c'est vrai."
    ],
    [
-    "J'ai vu un post disant que les vaccins causent l'autisme.",
-    "C'est faux : l'article de 1998 à l'origine de l'idée a été retiré pour fraude, et des études sur plus d'un million d'enfants n'ont trouvé aucun lien.",
-    "C'est vrai : les CDC ont confirmé le lien en 2010 mais ont maintenu la vaccination par précaution.",
-    "Seul le vaccin contre la grippe a ce lien, selon la FDA."
+    "Seule l'élection présidentielle compte, non ?",
+    "Non. Beaucoup de postes qui comptent au quotidien se jouent lors d'autres élections. Congrès, gouverneur, maire, juges et conseil scolaire dépendent aussi de votre vote.",
+    "Oui. Gouverneurs, maires et juges sont tous nommés par le président après son investiture.",
+    "Oui. Les autres élections ne sont que des consultations symboliques, sans aucun effet réel."
    ],
    [
-    "Pourquoi croire davantage une étude universitaire qu'une vidéo d'influenceur ?",
-    "La recherche universitaire décrit sa méthode, est évaluée par d'autres experts et peut être reproduite et contestée.",
-    "Parce qu'une loi fédérale oblige les universités à être d'accord avec le gouvernement.",
-    "Parce que chaque étude universitaire doit être approuvée par le Congrès avant de paraître."
+    "Une seule voix peut-elle vraiment changer quelque chose ?",
+    "Oui. En 2017 une élection à la Chambre des délégués de Virginie s'est terminée à égalité parfaite. Chaque camp avait 11 608 voix, et le gagnant a été tiré au sort.",
+    "Non. Aucune élection aux États-Unis ne s'est jamais terminée à égalité ni jouée à quelques voix.",
+    "Seulement dans de minuscules villages de moins de cent électeurs ; jamais dans une élection d'État."
    ],
    [
-    "Qu'est-ce que l'évaluation par les pairs ?",
-    "Avant publication, d'autres scientifiques du domaine examinent la méthode et les résultats et peuvent demander des corrections ou refuser le travail.",
-    "C'est quand deux auteurs signent le même article pour partager la responsabilité.",
-    "C'est un vote où les lecteurs choisissent quelles études sont vraies."
+    "Pourquoi voter aux primaires ?",
+    "C'est là que chaque parti choisit qui se présentera à l'élection de novembre. Dans beaucoup de circonscriptions la vraie bataille se joue là.",
+    "Elles servent juste à entraîner les assesseurs avant la vraie élection, et les votes sont jetés.",
+    "Ce sont des sondages organisés par les journaux, sans effet sur les noms qui figurent sur le bulletin."
    ],
    [
-    "Les universités ont-elles aidé à créer des choses que j'utilise tous les jours ?",
-    "Oui : la recherche universitaire, souvent financée par l'État fédéral, a aidé à créer Internet, l'IRM et de nombreux vaccins.",
-    "Non : presque toutes les innovations viennent d'entreprises, sans recherche publique.",
-    "Seulement dans le domaine militaire ; rien n'est arrivé dans la vie civile."
+    "Les élections du maire et du conseil municipal changent-elles quelque chose ?",
+    "Oui. C'est le gouvernement local qui gère votre quartier au quotidien. Il décide de la police, des rues, des bus, des parcs et des permis.",
+    "Non. La mairie n'a aucun pouvoir propre et ne fait qu'obéir aux ordres de la Maison-Blanche.",
+    "Non. Maire et conseillers ont des postes purement honorifiques, sans budget ni décision."
    ],
    [
-    "Couper les crédits de recherche des universités affecte-t-il ma vie ?",
-    "Oui : les Instituts nationaux de la santé (NIH) financent dans tout le pays des recherches universitaires qui mènent à de nouveaux traitements.",
-    "Non : la recherche médicale est payée uniquement par les frais d'inscription des étudiants.",
-    "Non : le gouvernement fédéral ne finance aucune recherche universitaire."
+    "J'ai changé de comté. Mon inscription électorale est-elle toujours valable ?",
+    "Non. Au Texas il faut se réinscrire dans le nouveau comté. La demande doit arriver 30 jours avant l'élection.",
+    "Oui. L'inscription vous suit automatiquement dans n'importe quel comté du pays.",
+    "Oui, mais après le déménagement elle ne vaut plus que pour la présidentielle."
    ],
    [
-    "Qu'est-ce que le SNAP, les anciens bons alimentaires ?",
-    "Un programme fédéral qui aide des dizaines de millions d'Américains modestes à acheter de quoi manger.",
-    "Un programme d'État qui sert des repas seulement dans les écoles privées.",
-    "Un prêt que la famille doit rembourser avec intérêts en cinq ans."
+    "Que dois-je apporter pour voter en personne au Texas ?",
+    "L'une des sept pièces d'identité avec photo acceptées par la loi du Texas. Par exemple le permis de conduire du Texas, le passeport ou le certificat d'identification électorale.",
+    "Rien. Au Texas, il suffit de dire son nom complet au bureau de vote, sans montrer de document.",
+    "La carte d'étudiant de la fac, seule pièce d'identité avec photo acceptée dans l'État."
    ],
    [
-    "Qu'est-ce que l'EITC, le crédit d'impôt sur les revenus du travail ?",
-    "Une aide fédérale qui reverse de l'argent aux travailleurs modestes et moyens, surtout aux familles avec enfants.",
-    "Un impôt supplémentaire pour ceux qui travaillent plus de 40 heures par semaine.",
-    "Un crédit accordé seulement aux entreprises qui embauchent des immigrés."
+    "Le président peut-il déclarer la guerre seul ?",
+    "Non. C'est le Congrès qui a le pouvoir de déclarer la guerre selon la Constitution.",
+    "Oui. Un décret présidentiel suffit, sans consulter le Congrès ni personne.",
+    "Non. C'est la Cour suprême qui déclare la guerre, après avoir jugé si le conflit est légal."
    ],
    [
-    "La cantine scolaire gratuite existe-t-elle aux États-Unis ?",
-    "Oui : le Programme national de déjeuner scolaire, créé en 1946, offre des repas gratuits ou moins chers aux élèves modestes.",
-    "Elle a été créée en 2020 et a disparu avec la pandémie.",
-    "Seulement dans les écoles privées, et ce sont les parents qui paient."
+    "Qui approuve les traités que le président signe avec d'autres pays ?",
+    "Le Sénat, à la majorité des deux tiers des sénateurs présents.",
+    "Personne : la signature du président suffit pour que le traité s'applique.",
+    "La Chambre des représentants, à la majorité simple, en un seul vote."
    ],
    [
-    "Qui le programme CHIP aide-t-il ?",
-    "Les enfants de familles qui gagnent trop pour Medicaid mais pas assez pour une assurance privée.",
-    "Seulement les personnes de plus de 80 ans.",
-    "Seulement les enfants des fonctionnaires fédéraux."
+    "Le Congrès peut-il enquêter sur le gouvernement ?",
+    "Oui. Contrôler l'exécutif est l'une des missions les plus importantes du Congrès. Ses commissions tiennent des auditions, exigent des documents et convoquent des témoins.",
+    "Non. Selon la Constitution, seul le président peut enquêter sur son propre gouvernement.",
+    "Seulement si la Maison-Blanche donne son accord écrit pour chaque audition ou demande de documents."
+   ],
+   [
+    "Les États ont-ils leurs propres pouvoirs ou obéissent-ils à Washington ?",
+    "Ils ont leurs propres pouvoirs et n'obéissent pas seulement à Washington. Ce sont les États qui organisent les élections et les écoles publiques.",
+    "Ils obéissent : les gouverneurs sont nommés par le président, qui peut les renvoyer.",
+    "Ils obéissent : les lois des États ont été abolies après la guerre de Sécession, en 1865."
+   ],
+   [
+    "Quelle part de l'énergie des transports américains vient du pétrole ?",
+    "Environ 90 % : presque tout est de l'essence, du diesel ou du kérosène.",
+    "Environ 10 % : l'essentiel du parc américain roule déjà à l'électricité.",
+    "À peu près la moitié : l'autre moitié vient déjà du vent et du soleil."
+   ],
+   [
+    "En comptant la fabrication de la batterie, la voiture électrique ne pollue-t-elle pas plus ?",
+    "Non. Elle émet environ 60 à 70 % de gaz à effet de serre en moins aux États-Unis, fabrication comprise.",
+    "Si. La seule fabrication de la batterie pollue plus que vingt ans de conduite à l'essence.",
+    "Elle pollue exactement autant qu'une voiture à essence : la pollution passe juste du pot d'échappement à l'usine."
+   ],
+   [
+    "Le réseau électrique du Texas utilise-t-il déjà de l'énergie propre ?",
+    "Oui. Le vent et le soleil couvrent déjà plus d'un tiers de la demande du principal réseau texan. C'était 36 % sur les neuf premiers mois de 2025.",
+    "Non. Le Texas n'a aucune centrale éolienne ou solaire sur le réseau, seulement du gaz et du charbon.",
+    "À peine : seulement 1 % de l'électricité du Texas vient du vent et du soleil, le reste c'est du charbon."
+   ],
+   [
+    "Quel secteur émet le plus de gaz à effet de serre aux États-Unis ?",
+    "Les transports sont le premier émetteur et roulent presque entièrement au pétrole. Ils pèsent environ 28 % du total du pays.",
+    "L'agriculture, qui représente à elle seule plus de la moitié des émissions.",
+    "Les hôpitaux et les écoles, qui émettent ensemble plus que voitures, camions et avions."
+   ],
+   [
+    "Un moteur électrique est-il plus efficace qu'un moteur à essence ?",
+    "Oui. Il transforme en mouvement l'essentiel de l'énergie de la batterie. Un moteur à essence en perd la plus grande partie en chaleur.",
+    "Non. Le moteur électrique gaspille presque toute l'énergie de la batterie en chaleur et en bruit.",
+    "Ils sont identiques : les deux brûlent du carburant et ont exactement le même rendement."
+   ],
+   [
+    "Voter à un référendum local change-t-il les transports de la ville ?",
+    "Oui. En 2019 les électeurs de la région de Houston ont approuvé une grande extension de METRO. Soit trois milliards et demi de dollars d'emprunt pour les bus et les trains.",
+    "Non. Les transports publics des villes américaines se décident uniquement à Washington, au niveau fédéral.",
+    "Non. Les référendums locaux sont interdits au Texas, et seul le parlement de l'État décide des transports."
    ]
   ],
   "cmds": [

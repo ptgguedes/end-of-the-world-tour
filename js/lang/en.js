@@ -265,7 +265,7 @@ I18N.en = {
   "houston": [
    [
     "a",
-    "Ahmele, American democracy is alive! We won in Texas and across the country. Congress is checking the orange president again."
+    "Ahmele, American democracy is alive! We won in Texas and across the country, with record turnout. Congress is a real check and balance again."
    ],
    [
     "a",
@@ -405,7 +405,7 @@ I18N.en = {
    ],
    [
     "b",
-    "Here checks and balances are in danger with the orange president. But I'll go door to door!"
+    "Here checks and balances are on the line in the midterms. I'll go door to door reminding everyone that every election counts!"
    ],
    [
     "a",
@@ -859,7 +859,7 @@ I18N.en = {
   "needTech": "To install it, bring a technician 🔧 (engineer or geek) who agrees to help",
   "techBusy": "You already have a technician with you: take them to a ⚡ bay first",
   "siteNeeds": "needs a technician",
-  "evq": [["Hi! Want me to install a charger? First tell me: what comes out of an electric car's exhaust?", "Nothing: it has no exhaust", "Water vapour and CO₂", "Just a little black smoke"], ["Why does swapping petrol cars for electric ones clean the neighbourhood air?", "No fuel is burnt in the street: no fumes, no soot", "Because electric cars drive slower", "Because they wear out more tyres"], ["What power makes an electric car even cleaner?", "Charging with solar or wind power", "Charging only at night", "Charging from a diesel generator"], ["What is regenerative braking?", "The motor becomes a generator and recharges the battery when braking", "A brake that never wears out", "A system that turns on the air conditioning"], ["Where is a charger most useful in the neighbourhood?", "Where people stop for a while: school, mall, church, work", "In the middle of the highway, with no stop", "Only inside closed garages"], ["Which illnesses does traffic smoke make worse?", "Asthma, heart and lung disease", "Only colds", "None, it blows away"], ["An electric car battery at the end of its life…", "Can store energy for the grid and then be recycled", "Has to go in the household bin", "Can't be reused"], ["Besides electric cars, what else cuts pollution?", "Buses, bikes, scooters and walking", "Driving for short trips", "Leaving the engine idling"]],
+  "evq": [["Hi! Want me to install a charger? First tell me: what comes out of an electric car's exhaust?", "Nothing: it has no exhaust", "Water vapour and CO₂", "Just a little black smoke"], ["Why does swapping petrol cars for electric ones clean the neighbourhood air?", "No fuel is burnt in the street: no fumes, no soot", "Because electric cars drive slower", "Because they wear out more tyres"], ["What power makes an electric car even cleaner?", "Charging with solar or wind power", "Charging only at night", "Charging from a diesel generator"], ["What is regenerative braking?", "The motor becomes a generator and recharges the battery when braking", "A brake that never wears out", "A system that turns on the air conditioning"], ["Where is a charger most useful in the neighbourhood?", "Where people stop for a while: school, mall, church, work", "In the middle of the highway, with no stop", "Only inside closed garages"], ["Which illnesses does traffic smoke make worse?", "Asthma, heart and lung disease", "Only colds", "None, it blows away"], ["An electric car battery at the end of its life…", "Can store energy for the grid and then be recycled", "Has to go in the household bin", "Can't be reused"], ["Besides electric cars, what else cuts pollution?", "Buses, bikes, scooters and walking", "Driving for short trips", "Leaving the engine idling"], ["Why does using less oil in cars help the climate?", "Burning gasoline and diesel releases CO₂, which warms the planet", "Because oil makes the car heavier", "It doesn't: the climate isn't changing"]],
   "ticker": [
    "Midterm elections: Texas votes on 3 November",
    "Texas Senate race is one of the closest in decades",
@@ -872,9 +872,9 @@ I18N.en = {
   "date": "November 2026",
   "hero": "Amanda",
   "heroDesc": "nursing student and engaged neighbor",
-  "cineLead": "Houston, Texas: the \"orange president\", democratically elected, governs like a dictator. {hero} heads out through the neighborhood to convince voters to keep the checks and balances.",
+  "cineLead": "Houston, Texas: in the midterm elections, the balance of power is at stake and every vote counts. {hero} heads out through the neighborhood to remind neighbors to vote in every election, not just the presidential one.",
   "intro": [
-   "The \"orange president\", democratically elected, rules like a dictator. Convince 12 voters to vote to keep checks and balances.",
+   "In the midterms, the people choose the Congress that oversees the president. Convince 12 voters to vote to keep checks and balances: every election counts, not just the presidential one.",
    "Use your electric car or the scooter (F). Step out of the vehicle to talk. The megaphone (Q) works on foot or in the car and drives the agitators away.",
    "Watch out for the red-cap agitators, on foot and in pickups. At the end, go back home (🏠 on the map).",
    "Second mission: dissuade 5 agitators with the megaphone (Q) or the phone (T): they give up and leave.",
@@ -907,21 +907,21 @@ I18N.en = {
    "Vaccines are bad, trust me!",
    "The election is stolen!",
    "A good judge is one who obeys!",
-   "The orange president knows best!",
+   "Congress just gets in the way! Let the boss rule!",
    "The press is the enemy of the people!",
    "A strongman fixes everything!"
   ],
   "carFake": [
    "Don't vote! It's already decided!",
    "Election day moved to Wednesday!",
-   "The orange president rules, everyone else obeys!",
+   "Electric cars are a fad, oil is forever!",
    "Voting by mail is a crime!",
    "Vaccines have chips!"
   ],
   "news": {
    "kicker": "WORLD NEWS · MIDTERM ELECTIONS",
    "title": "CHECKS AND BALANCES SECURED",
-   "line": "Democrats win in Texas and across the country. Congress checks the \"orange president\" again, and the economy breathes.",
+   "line": "Democrats win in Texas and across the country, with record turnout. Congress is back to checking the executive, and Houston speeds up the switch from oil to clean energy.",
    "a": "Democrats (House)",
    "b": "Republicans (House)",
    "won": "MAJORITY"
@@ -952,46 +952,16 @@ I18N.en = {
     "He can, as long as the terms aren't consecutive, as Franklin Roosevelt did."
    ],
    [
-    "Import tariffs are paid by other countries, right?",
-    "No. The American company that imports pays, and the cost usually reaches the store price.",
-    "Yes. The exporting country's government transfers the tariff amount to the US Treasury.",
-    "Half is paid by the foreign exporter and half by the US government, never by the consumer."
-   ],
-   [
-    "I saw a video saying the measles vaccine doesn't work.",
-    "Two doses of the MMR vaccine protect about 97% of people against measles.",
-    "The vaccine protects only 40% of people, so natural immunity is better.",
-    "The vaccine works, but it is only needed for adults over 60."
-   ],
-   [
     "Should journalists who criticize the government be silenced?",
     "No. The First Amendment protects freedom of the press and speech from government censorship.",
     "Yes, the First Amendment only protects press outlets licensed by the federal government.",
     "Yes, during elections the federal agency can take critics of the president off the air."
    ],
    [
-    "Why a federal disaster agency? Everyone should fend for themselves.",
-    "After Hurricane Harvey in 2017, federal aid was essential to rebuild homes in Houston.",
-    "After Harvey, rebuilding was paid only by private insurers, with no federal aid.",
-    "The agency only handles wildfires; hurricanes are up to each city."
-   ],
-   [
     "Will clean energy kill jobs in Texas?",
     "Texas generates more wind power than any other US state, and oil and renewables employ people side by side.",
     "Texas banned wind power in 2015 to protect oil jobs.",
     "It will, because each wind turbine eliminates about a thousand oil jobs."
-   ],
-   [
-    "Is Social Security a new, unstable program?",
-    "No. It has existed since 1935 and is funded by workers' contributions.",
-    "It was created in 1995 and is paid only by taxes on foreign companies.",
-    "It is a private bank fund that can be shut down at any time."
-   ],
-   [
-    "Do immigrants just take Americans' jobs?",
-    "Immigrants also start businesses, pay taxes and work in construction, health care and farming.",
-    "Undocumented immigrants pay no taxes at all, neither on purchases nor on wages.",
-    "Immigrants receive Social Security before native-born citizens."
    ],
    [
     "They say the 2020 election was stolen.",
@@ -1018,34 +988,16 @@ I18N.en = {
     "NASA shows the planet has cooled since 1980, despite local heat waves."
    ],
    [
-    "Is affordable health insurance a communist thing?",
-    "No. Millions of Texans rely on subsidized plans and Medicaid to see a doctor.",
-    "It is, which is why Texas bans any subsidized health plan by law.",
-    "Medicaid only covers retired military; everyone else pays out of pocket."
-   ],
-   [
     "Is it worth it for me, a young person, to vote?",
     "Yes! Since 1971, under the 26th Amendment, 18-year-olds can vote, and many races are decided by a few votes.",
     "Only from age 21 do votes count for Congress; before that they are symbolic.",
     "It is, but in Texas votes from people under 25 are only accepted by mail."
    ],
    [
-    "Are anti-discrimination laws still needed?",
-    "Yes. The Civil Rights Act of 1964 forbids discrimination based on race, color, religion, sex or national origin.",
-    "The Civil Rights Act was repealed in 2013, so each state decides.",
-    "They apply only to public agencies; private companies choose freely."
-   ],
-   [
     "Should the president control the Federal Reserve's interest rates?",
     "The Fed was designed to be independent so that rates follow the economy, not the election.",
     "He should: the Constitution says the president sets rates every quarter.",
     "The Fed answers to the Senate, which votes on rates along with the budget."
-   ],
-   [
-    "Is a trade war good for my store?",
-    "High tariffs make imported parts more expensive, and other countries usually retaliate against American goods.",
-    "It's good: tariffs always lower prices, because imports get cheaper.",
-    "It doesn't affect small stores, only big companies with factories abroad."
    ],
    [
     "Is the president elected by the nationwide popular vote?",
@@ -1120,12 +1072,6 @@ I18N.en = {
     "No, the Supreme Court votes on whether the veto stands."
    ],
    [
-    "The preacher said the United States has an official religion.",
-    "It doesn't. The First Amendment forbids Congress from establishing an official religion and guarantees freedom of worship for all.",
-    "It does: Christianity was declared the official religion in the 1787 Constitution.",
-    "Each state chooses an official religion, and Texas's is Protestant."
-   ],
-   [
     "What is the census every ten years for?",
     "To count the population and reapportion the House's 435 seats among the states.",
     "Just statistics; it changes nothing in politics.",
@@ -1144,24 +1090,6 @@ I18N.en = {
     "It was caused by a foreign hacker attack on the grid."
    ],
    [
-    "What's the minimum wage in Texas?",
-    "US$7.25 an hour, the federal minimum, which hasn't risen since 2009.",
-    "US$15 an hour, set by state law in 2020.",
-    "Texas has no minimum wage."
-   ],
-   [
-    "Who is Medicare for?",
-    "It's the federal health insurance created in 1965 for people 65 and older and some people with disabilities.",
-    "For any unemployed person, of any age.",
-    "Only for military veterans."
-   ],
-   [
-    "Who can be President of the United States?",
-    "A natural-born citizen at least 35 years old with 14 years of residence in the country.",
-    "Any citizen over 25, born or naturalised.",
-    "Only someone who has been a governor or a senator."
-   ],
-   [
     "Is protesting in front of city hall allowed?",
     "Yes. The First Amendment protects peaceful assembly and the right to petition the government to fix wrongs.",
     "Only with the mayor's written permission, which he can refuse without explanation.",
@@ -1174,58 +1102,100 @@ I18N.en = {
     "If it shows up at the top of the search, the search engine has already confirmed it's true."
    ],
    [
-    "I saw a post saying vaccines cause autism.",
-    "They don't: the 1998 paper that raised the idea was retracted for fraud, and studies of more than a million children found no link.",
-    "They do: the CDC confirmed the link in 2010 but kept vaccinating as a precaution.",
-    "Only the flu vaccine has that link, according to the FDA."
+    "Only the presidential election matters, right?",
+    "No. Many offices that shape your daily life are filled in other elections. Congress, governor, mayor, judges and school board all depend on your vote.",
+    "Yes. Governors, mayors and judges are all appointed by the president after he takes office.",
+    "Yes. The other elections are just symbolic polls, and their results have no real effect at all."
    ],
    [
-    "Why trust a university study more than an influencer's video?",
-    "Academic research describes its methods, is reviewed by other experts and can be repeated and challenged.",
-    "Because federal law requires universities to agree with the government.",
-    "Because every university study must be approved by Congress before it's released."
+    "Can one vote really change anything?",
+    "It can. In 2017 a Virginia House of Delegates race ended in an exact tie. Each side had 11,608 votes, and the winner was drawn from a bowl.",
+    "No. No election in the United States has ever ended in a tie or been decided by a handful of votes.",
+    "Only in tiny towns with fewer than a hundred voters; it never happens in state elections."
    ],
    [
-    "What is peer review?",
-    "Before publication, other scientists in the field assess the methods and results and can ask for corrections or reject the work.",
-    "It's when two authors sign the same paper to share responsibility.",
-    "It's a vote in which readers choose which studies are true."
+    "Why vote in the primaries?",
+    "That's where each party picks who will run in the November election. In many districts the real race is decided there.",
+    "They're just practice for poll workers before the real election, and the votes are thrown away.",
+    "They're opinion polls run by newspapers, with no effect on who ends up on the ballot."
    ],
    [
-    "Did universities help create things I use every day?",
-    "Yes: university research, much of it federally funded, helped create the internet, MRI scans and many vaccines.",
-    "No: almost all innovations came from companies, without any public research.",
-    "Only in the military; none of it reached civilian use."
+    "Do elections for mayor and city council make a difference?",
+    "They do. Local government is what runs your neighborhood day to day. It decides on police, streets, buses, parks and permits.",
+    "No. City hall has no power of its own and just follows orders from the White House.",
+    "No. Mayor and council seats are purely honorary, with no budget and no real decisions."
    ],
    [
-    "Do cuts to university research funding affect my life?",
-    "They do: the National Institutes of Health (NIH) fund research at universities across the country that leads to new treatments.",
-    "No: medical research is paid for only by students' tuition.",
-    "No: the federal government doesn't fund any university research."
+    "I moved to another county. Is my voter registration still valid?",
+    "No. In Texas you have to register again in your new county. The application is due 30 days before the election.",
+    "Yes. Your registration follows you automatically to any county in the country.",
+    "Yes, but after the move it only counts for presidential elections."
    ],
    [
-    "What is SNAP, formerly food stamps?",
-    "A federal program that helps tens of millions of low-income Americans buy food.",
-    "A state program that serves meals only in private schools.",
-    "A loan the family has to pay back with interest within five years."
+    "What do I need to bring to vote in person in Texas?",
+    "One of the seven photo IDs accepted under Texas state law. For example a Texas driver license, a passport or an Election Identification Certificate.",
+    "Nothing. In Texas you just say your full name at the polls without showing any document.",
+    "Your college student ID, which is the only photo ID accepted in the state."
    ],
    [
-    "What is the EITC, the Earned Income Tax Credit?",
-    "A federal benefit that gives money back to low- and moderate-income workers, especially families with children.",
-    "An extra tax on people who work more than 40 hours a week.",
-    "A credit given only to companies that hire immigrants."
+    "Can the president declare war alone?",
+    "No. The Constitution gives Congress, not the president, the power to declare war.",
+    "Yes. A presidential decree is enough, without consulting Congress or anyone else.",
+    "No. War is declared by the Supreme Court, after ruling on whether the conflict is legal."
    ],
    [
-    "Do free school meals exist in the United States?",
-    "Yes: the National School Lunch Program, created in 1946, offers free or reduced-price meals to low-income students.",
-    "They were created in 2020 and ended with the pandemic.",
-    "Only in private schools, and parents pay for them."
+    "Who approves the treaties the president signs with other countries?",
+    "The Senate, which needs the approval of two thirds of the senators present.",
+    "Nobody: the president's signature is enough for the treaty to take effect.",
+    "The House of Representatives, by simple majority in a single vote."
    ],
    [
-    "Who does the CHIP program help?",
-    "Children in families that earn too much for Medicaid but not enough to afford private insurance.",
-    "Only seniors over 80.",
-    "Only the children of federal employees."
+    "Can Congress investigate the government?",
+    "It can. Overseeing the executive branch is one of Congress's most important jobs. Its committees hold hearings, request documents and call witnesses.",
+    "No. Under the Constitution, only the president has the power to investigate his own government.",
+    "Only if the White House gives written permission for each hearing or document request."
+   ],
+   [
+    "Do the states have their own powers, or do they just obey Washington?",
+    "They have their own powers under the Constitution and don't just obey Washington. The states run elections and public schools.",
+    "They just obey: governors are appointed by the president and can be fired by him.",
+    "They just obey: state laws were abolished after the Civil War, in 1865."
+   ],
+   [
+    "How much of the energy used in U.S. transportation comes from oil?",
+    "About 90%: almost all of it is gasoline, diesel and jet fuel.",
+    "About 10%: most of the American fleet already runs on electricity.",
+    "Roughly half: the other half already comes from wind and sun."
+   ],
+   [
+    "Counting battery manufacturing, doesn't an electric car pollute more?",
+    "No. It emits about 60% to 70% less greenhouse gas in the United States, even counting manufacturing.",
+    "Yes. Building the battery alone pollutes more than twenty years of driving a gasoline car.",
+    "It pollutes exactly as much as a gasoline car: the pollution just moves from the tailpipe to the factory."
+   ],
+   [
+    "Does the Texas power grid already use clean energy?",
+    "Yes. Wind and solar already meet more than a third of demand on the main Texas grid. It was 36% in the first nine months of 2025.",
+    "No. Texas has no wind or solar plants on the grid, only gas and coal power plants.",
+    "Barely: only 1% of Texas electricity comes from wind and sun, and the rest is all coal."
+   ],
+   [
+    "Which sector emits the most greenhouse gases in the U.S.?",
+    "Transportation is the top emitter and runs almost entirely on oil. It makes up about 28% of the country's total.",
+    "Agriculture, which alone accounts for more than half of all emissions.",
+    "Hospitals and schools, which together emit more than cars, trucks and planes."
+   ],
+   [
+    "Is an electric motor more efficient than a gasoline engine?",
+    "Yes. It turns most of the battery's energy into motion. A gasoline engine loses most of its energy as heat.",
+    "No. An electric motor wastes almost all of the battery's energy as heat and noise.",
+    "They're identical: both burn fuel and have exactly the same efficiency."
+   ],
+   [
+    "Does voting in a local ballot measure change the city's transit?",
+    "It does. In 2019 Houston-area voters approved a major expansion of METRO. It was three and a half billion dollars in bonds for buses and rail.",
+    "No. Public transit in American cities is only decided in Washington, by the federal government.",
+    "No. Local ballot measures are banned in Texas, and only the state legislature can decide on transit."
    ]
   ],
   "cmds": [

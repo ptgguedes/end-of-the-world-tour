@@ -265,7 +265,7 @@ I18N.es = {
   "houston": [
    [
     "a",
-    "Ahmele, ¡la democracia estadounidense está viva! Ganamos en Texas y en todo el país. El Congreso vuelve a frenar al presidente naranja."
+    "Ahmele, ¡la democracia estadounidense está viva! Ganamos en Texas y en todo el país, con participación récord. El Congreso vuelve a ser un contrapeso de verdad."
    ],
    [
     "a",
@@ -405,7 +405,7 @@ I18N.es = {
    ],
    [
     "b",
-    "Aquí los pesos y contrapesos están en peligro con el presidente naranja. ¡Pero iré puerta a puerta!"
+    "Aquí los pesos y contrapesos se juegan en las elecciones de medio mandato. ¡Iré puerta a puerta a recordar que cada elección cuenta!"
    ],
    [
     "a",
@@ -859,7 +859,7 @@ I18N.es = {
   "needTech": "Para instalarlo, trae a un técnico 🔧 (ingeniero o geek) que acepte ayudar",
   "techBusy": "Ya vas con un técnico: llévalo primero a una plaza ⚡",
   "siteNeeds": "necesita técnico",
-  "evq": [["¡Hola! ¿Quieres que instale un cargador? Antes dime: ¿qué sale del tubo de escape de un coche eléctrico?", "Nada: no tiene tubo de escape", "Vapor de agua y CO₂", "Solo un poco de humo negro"], ["¿Por qué cambiar coches de gasolina por eléctricos mejora el aire del barrio?", "No se quema combustible en la calle: sin humo ni hollín", "Porque los eléctricos van más despacio", "Porque gastan más neumáticos"], ["¿Qué energía hace un coche eléctrico aún más limpio?", "Cargarlo con energía solar o eólica", "Cargarlo solo de noche", "Cargarlo con un generador diésel"], ["¿Qué es el frenado regenerativo?", "El motor actúa como generador y recarga la batería al frenar", "Un freno que nunca se gasta", "Un sistema que enciende el aire acondicionado"], ["¿Dónde es más útil un cargador en el barrio?", "Donde la gente se detiene un rato: escuela, centro comercial, iglesia, trabajo", "En medio de la autopista, sin parada", "Solo dentro de garajes cerrados"], ["¿Qué enfermedades empeora el humo del tráfico?", "El asma y las enfermedades del corazón y del pulmón", "Solo el resfriado", "Ninguna, se dispersa"], ["Una batería de coche eléctrico al final de su vida…", "Puede almacenar energía y luego reciclarse", "Tiene que ir a la basura común", "No se puede reutilizar"], ["Además del coche eléctrico, ¿qué más reduce la contaminación?", "El autobús, la bici, el patinete y caminar", "Usar el coche para trayectos cortos", "Dejar el motor encendido parado"]],
+  "evq": [["¡Hola! ¿Quieres que instale un cargador? Antes dime: ¿qué sale del tubo de escape de un coche eléctrico?", "Nada: no tiene tubo de escape", "Vapor de agua y CO₂", "Solo un poco de humo negro"], ["¿Por qué cambiar coches de gasolina por eléctricos mejora el aire del barrio?", "No se quema combustible en la calle: sin humo ni hollín", "Porque los eléctricos van más despacio", "Porque gastan más neumáticos"], ["¿Qué energía hace un coche eléctrico aún más limpio?", "Cargarlo con energía solar o eólica", "Cargarlo solo de noche", "Cargarlo con un generador diésel"], ["¿Qué es el frenado regenerativo?", "El motor actúa como generador y recarga la batería al frenar", "Un freno que nunca se gasta", "Un sistema que enciende el aire acondicionado"], ["¿Dónde es más útil un cargador en el barrio?", "Donde la gente se detiene un rato: escuela, centro comercial, iglesia, trabajo", "En medio de la autopista, sin parada", "Solo dentro de garajes cerrados"], ["¿Qué enfermedades empeora el humo del tráfico?", "El asma y las enfermedades del corazón y del pulmón", "Solo el resfriado", "Ninguna, se dispersa"], ["Una batería de coche eléctrico al final de su vida…", "Puede almacenar energía y luego reciclarse", "Tiene que ir a la basura común", "No se puede reutilizar"], ["Además del coche eléctrico, ¿qué más reduce la contaminación?", "El autobús, la bici, el patinete y caminar", "Usar el coche para trayectos cortos", "Dejar el motor encendido parado"], ["¿Por qué usar menos petróleo en los coches ayuda al clima?", "Quemar gasolina y diésel libera CO₂, que calienta el planeta", "Porque el petróleo hace el coche más pesado", "No ayuda: el clima no cambia"]],
   "ticker": [
    "Elecciones de medio mandato: Texas vota el 3 de noviembre",
    "La carrera por el Senado en Texas, una de las más reñidas en décadas",
@@ -872,9 +872,9 @@ I18N.es = {
   "date": "Noviembre de 2026",
   "hero": "Amanda",
   "heroDesc": "estudiante de enfermería y vecina comprometida",
-  "cineLead": "Houston, Texas: el «presidente naranja», elegido democráticamente, gobierna como un dictador. {hero} recorre el barrio para convencer a los votantes de mantener los contrapesos.",
+  "cineLead": "Houston, Texas: en las elecciones de medio mandato está en juego el equilibrio de poderes, y cada voto cuenta. {hero} recorre el barrio para recordar a los vecinos que voten en todas las elecciones, no solo en las presidenciales.",
   "intro": [
-   "El \"presidente naranja\", elegido democráticamente, gobierna como un dictador. Convence a 12 votantes de votar para mantener los contrapesos.",
+   "En las elecciones de medio mandato, el pueblo elige al Congreso que fiscaliza al presidente. Convence a 12 votantes de votar para mantener los contrapesos: cada elección cuenta, no solo la presidencial.",
    "Usa tu coche eléctrico o el patinete (F). Para conversar, bájate del vehículo. El megáfono (Q) funciona a pie o en el coche y aleja a los agitadores.",
    "Cuidado con los agitadores de gorra roja, a pie y en camioneta. Al final, vuelve a tu casa (🏠 en el mapa).",
    "Segunda misión: disuade a 5 agitadores con el megáfono (Q) o el móvil (T): se rinden y se van.",
@@ -907,21 +907,21 @@ I18N.es = {
    "¡Las vacunas hacen daño, créeme!",
    "¡Nos roban la elección!",
    "¡Buen juez es el que obedece!",
-   "¡El presidente naranja sabe lo que hace!",
+   "¡El Congreso solo estorba! ¡Que mande el jefe!",
    "¡La prensa es enemiga del pueblo!",
    "¡Un hombre fuerte lo arregla todo!"
   ],
   "carFake": [
    "¡No votes! ¡Ya está todo decidido!",
    "¡La elección se pasó al miércoles!",
-   "¡El presidente naranja manda, los demás obedecen!",
+   "¡El coche eléctrico es una moda, el petróleo es para siempre!",
    "¡Votar por correo es delito!",
    "¡Las vacunas tienen chip!"
   ],
   "news": {
    "kicker": "WORLD NEWS · ELECCIONES DE MEDIO MANDATO",
    "title": "PESOS Y CONTRAPESOS GARANTIZADOS",
-   "line": "Los demócratas ganan en Texas y en todo el país. El Congreso vuelve a frenar al \"presidente naranja\" y la economía respira.",
+   "line": "Los demócratas ganan en Texas y en todo el país, con participación récord. El Congreso vuelve a ejercer de contrapeso del Ejecutivo y Houston acelera el paso del petróleo a la energía limpia.",
    "a": "Demócratas (Cámara)",
    "b": "Republicanos (Cámara)",
    "won": "MAYORÍA"
@@ -952,46 +952,16 @@ I18N.es = {
     "Puede, siempre que los mandatos no sean seguidos, como hizo Franklin Roosevelt."
    ],
    [
-    "Los aranceles los pagan los otros países, ¿verdad?",
-    "No. Los paga la empresa estadounidense que importa, y el costo suele llegar al precio en la tienda.",
-    "Sí. El gobierno del país exportador transfiere el valor del arancel al Tesoro estadounidense.",
-    "La mitad la paga el exportador extranjero y la otra el gobierno de EE. UU., nunca el consumidor."
-   ],
-   [
-    "Vi un video que dice que la vacuna del sarampión no funciona.",
-    "Dos dosis de la triple viral protegen a cerca del 97 % de las personas contra el sarampión.",
-    "La vacuna protege solo al 40 % de las personas, por eso es mejor la inmunidad natural.",
-    "La vacuna funciona, pero solo es necesaria para adultos mayores de 60 años."
-   ],
-   [
     "¿Habría que callar a los periodistas que critican al gobierno?",
     "No. La Primera Enmienda protege la libertad de prensa y de expresión frente a la censura del gobierno.",
     "Sí, la Primera Enmienda solo protege a la prensa con licencia del gobierno federal.",
     "Sí, en período electoral la agencia federal puede sacar del aire a quien critique al presidente."
    ],
    [
-    "¿Para qué una agencia federal de desastres? Que cada uno se las arregle.",
-    "Tras el huracán Harvey, en 2017, la ayuda federal fue esencial para reconstruir casas en Houston.",
-    "Tras el Harvey, la reconstrucción la pagaron solo aseguradoras privadas, sin ayuda federal.",
-    "La agencia solo actúa en incendios forestales; los huracanes quedan a cargo de cada ciudad."
-   ],
-   [
     "¿La energía limpia acabará con los empleos en Texas?",
     "Texas es el estado que más energía eólica genera en EE. UU., y petróleo y renovables dan empleo juntos.",
     "Texas prohibió la energía eólica en 2015 para proteger los empleos del petróleo.",
     "Sí, porque cada turbina eólica elimina unos mil empleos en el petróleo."
-   ],
-   [
-    "¿La Seguridad Social es un programa nuevo e inestable?",
-    "No. Existe desde 1935 y se financia con las aportaciones de los trabajadores.",
-    "Se creó en 1995 y se paga solo con impuestos a empresas extranjeras.",
-    "Es un fondo privado de los bancos, que puede cerrarse en cualquier momento."
-   ],
-   [
-    "¿Los inmigrantes solo quitan empleos a los estadounidenses?",
-    "Los inmigrantes también abren empresas, pagan impuestos y trabajan en construcción, salud y agricultura.",
-    "Los inmigrantes indocumentados no pagan ningún impuesto, ni por compras ni por salario.",
-    "Los inmigrantes cobran la Seguridad Social antes que los ciudadanos nacidos en el país."
    ],
    [
     "Dicen que la elección de 2020 fue robada.",
@@ -1018,34 +988,16 @@ I18N.es = {
     "La NASA muestra que el planeta se enfrió desde 1980, pese a las olas de calor locales."
    ],
    [
-    "¿Un seguro médico asequible es cosa de comunistas?",
-    "No. Millones de texanos dependen de planes subsidiados y de Medicaid para ir al médico.",
-    "Lo es, por eso Texas prohíbe por ley cualquier plan de salud subsidiado.",
-    "Medicaid solo atiende a militares retirados; los demás pagan todo de su bolsillo."
-   ],
-   [
     "¿Vale la pena que yo, siendo joven, vote?",
     "¡Sí! Desde 1971, con la 26ª Enmienda, quien tiene 18 años vota, y muchas elecciones se deciden por pocos votos.",
     "Solo a partir de los 21 años el voto cuenta para el Congreso; antes es simbólico.",
     "Sí, pero en Texas el voto de los menores de 25 años solo se acepta por correo."
    ],
    [
-    "¿Las leyes contra la discriminación siguen siendo necesarias?",
-    "Sí. La Ley de Derechos Civiles de 1964 prohíbe discriminar por raza, color, religión, sexo u origen.",
-    "La Ley de Derechos Civiles fue derogada en 2013, por eso cada estado decide.",
-    "Solo valen para organismos públicos; las empresas privadas eligen libremente."
-   ],
-   [
     "¿El presidente debería mandar en los tipos de interés del banco central?",
     "La Fed se creó para ser independiente, para que los tipos sigan a la economía y no a la elección.",
     "Debería: la Constitución dice que el presidente fija los tipos cada trimestre.",
     "La Fed obedece al Senado, que vota los tipos junto con el presupuesto."
-   ],
-   [
-    "¿Una guerra comercial es buena para mi tienda?",
-    "Los aranceles altos encarecen las piezas importadas, y otros países suelen tomar represalias contra productos estadounidenses.",
-    "Es buena: los aranceles siempre bajan los precios, porque los importados se abaratan.",
-    "No afecta a las tiendas pequeñas, solo a grandes empresas con fábricas en el exterior."
    ],
    [
     "¿El presidente se elige por el voto popular de todo el país?",
@@ -1120,12 +1072,6 @@ I18N.es = {
     "No, la Corte Suprema vota si el veto vale o no."
    ],
    [
-    "El pastor dijo que Estados Unidos tiene una religión oficial.",
-    "No la tiene. La Primera Enmienda prohíbe al Congreso establecer una religión oficial y garantiza la libertad de culto para todos.",
-    "Sí: el cristianismo fue declarado religión oficial en la Constitución de 1787.",
-    "Cada estado elige una religión oficial, y la de Texas es protestante."
-   ],
-   [
     "¿Para qué sirve el censo cada diez años?",
     "Para contar la población y redistribuir los 435 escaños de la Cámara entre los estados.",
     "Solo para estadísticas; no cambia nada en la política.",
@@ -1144,24 +1090,6 @@ I18N.es = {
     "Lo causó un ataque de hackers extranjeros a la red eléctrica."
    ],
    [
-    "¿Cuál es el salario mínimo en Texas?",
-    "7,25 dólares por hora, el mínimo federal, que no sube desde 2009.",
-    "15 dólares por hora, fijado por ley estatal en 2020.",
-    "En Texas no existe salario mínimo."
-   ],
-   [
-    "¿Para quién es Medicare?",
-    "Es el seguro médico federal creado en 1965 para mayores de 65 años y algunas personas con discapacidad.",
-    "Para cualquier desempleado, de cualquier edad.",
-    "Solo para veteranos de las fuerzas armadas."
-   ],
-   [
-    "¿Quién puede ser presidente de Estados Unidos?",
-    "Un ciudadano de nacimiento con al menos 35 años y 14 años de residencia en el país.",
-    "Cualquier ciudadano mayor de 25 años, nacido o naturalizado.",
-    "Solo quien haya sido gobernador o senador."
-   ],
-   [
     "¿Se puede protestar frente al ayuntamiento?",
     "Sí. La Primera Enmienda protege la reunión pacífica y el derecho a pedir al gobierno que corrija injusticias.",
     "Solo con permiso escrito del alcalde, que puede negarlo sin explicar.",
@@ -1174,58 +1102,100 @@ I18N.es = {
     "Si aparece el primero en la búsqueda, el buscador ya confirmó que es verdad."
    ],
    [
-    "Vi una publicación que dice que las vacunas causan autismo.",
-    "No lo causan: el artículo de 1998 que lanzó la idea se retiró por fraude, y estudios con más de un millón de niños no hallaron relación.",
-    "Sí: los CDC confirmaron la relación en 2010, pero mantuvieron la vacunación por precaución.",
-    "Solo la vacuna de la gripe tiene esa relación, según la FDA."
+    "Solo importa la elección presidencial, ¿no?",
+    "No. Muchos cargos que deciden tu día a día salen de otras elecciones. Congreso, gobernador, alcalde, jueces y consejo escolar también dependen de tu voto.",
+    "Sí. Gobernadores, alcaldes y jueces los nombra el presidente después de asumir el cargo.",
+    "Sí. Las demás elecciones son solo consultas simbólicas, sin ningún efecto real."
    ],
    [
-    "¿Por qué fiarme más de un estudio universitario que de un vídeo de un influencer?",
-    "La investigación académica describe su método, la evalúan otros expertos y puede repetirse y rebatirse.",
-    "Porque una ley federal obliga a las universidades a estar de acuerdo con el gobierno.",
-    "Porque todo estudio universitario debe aprobarlo el Congreso antes de publicarse."
+    "¿De verdad un voto puede cambiar algo?",
+    "Sí. En 2017 una elección a la Cámara de Delegados de Virginia terminó en empate exacto. Cada lado tuvo 11.608 votos, y el ganador salió por sorteo.",
+    "No. En Estados Unidos ninguna elección ha terminado nunca en empate ni se ha decidido por pocos votos.",
+    "Solo en pueblos diminutos de menos de cien votantes; en elecciones estatales nunca pasa."
    ],
    [
-    "¿Qué es la revisión por pares?",
-    "Antes de publicar, otros científicos del área evalúan el método y los resultados y pueden pedir correcciones o rechazar el trabajo.",
-    "Es cuando dos autores firman el mismo artículo para repartirse la responsabilidad.",
-    "Es una votación en la que los lectores eligen qué estudios son verdaderos."
+    "¿Para qué votar en las primarias?",
+    "En ellas cada partido elige quién se presentará a la elección de noviembre. En muchos distritos la verdadera contienda se decide ahí.",
+    "Solo sirven para entrenar a los funcionarios de casilla antes de la elección real, y los votos se tiran.",
+    "Son encuestas organizadas por los periódicos, sin efecto sobre quién aparece en la boleta."
    ],
    [
-    "¿Las universidades ayudaron a crear cosas que uso a diario?",
-    "Sí: la investigación universitaria, gran parte con fondos federales, ayudó a crear internet, la resonancia magnética y muchas vacunas.",
-    "No: casi todas las innovaciones vinieron de empresas, sin investigación pública.",
-    "Solo en el ámbito militar; nada llegó al uso civil."
+    "¿Las elecciones de alcalde y concejo municipal cambian algo?",
+    "Sí. El gobierno local es el que gestiona tu barrio en el día a día. Decide sobre policía, calles, autobuses, parques y permisos.",
+    "No. El ayuntamiento no tiene poder propio y solo cumple las órdenes de la Casa Blanca.",
+    "No. Alcalde y concejales tienen cargos honoríficos, sin presupuesto ni decisiones reales."
    ],
    [
-    "¿Recortar los fondos de investigación de las universidades afecta mi vida?",
-    "Sí: los Institutos Nacionales de Salud (NIH) financian investigaciones en universidades de todo el país que llevan a nuevos tratamientos.",
-    "No: la investigación médica la pagan solo las matrículas de los estudiantes.",
-    "No: el gobierno federal no financia ninguna investigación universitaria."
+    "Me mudé de condado. ¿Mi registro de votante sigue valiendo?",
+    "No. En Texas hay que registrarse de nuevo en el nuevo condado. La solicitud debe llegar 30 días antes de la elección.",
+    "Sí. El registro te sigue automáticamente a cualquier condado del país.",
+    "Sí, pero tras la mudanza solo vale para las elecciones presidenciales."
    ],
    [
-    "¿Qué es el SNAP, los antiguos cupones de alimentos?",
-    "Un programa federal que ayuda a decenas de millones de estadounidenses de bajos ingresos a comprar comida.",
-    "Un programa estatal que sirve comidas solo en escuelas privadas.",
-    "Un préstamo que la familia debe devolver con intereses en cinco años."
+    "¿Qué tengo que llevar para votar en persona en Texas?",
+    "Uno de los siete documentos con foto que acepta la ley de Texas. Por ejemplo la licencia de conducir de Texas, el pasaporte o el certificado de identificación electoral.",
+    "Nada. En Texas basta con decir tu nombre completo en la casilla, sin mostrar ningún documento.",
+    "El carnet de estudiante de la universidad, el único documento con foto aceptado en el estado."
    ],
    [
-    "¿Qué es el EITC, el crédito fiscal por ingresos del trabajo?",
-    "Una ayuda federal que devuelve dinero a trabajadores de ingresos bajos y medios, sobre todo familias con hijos.",
-    "Un impuesto extra para quien trabaja más de 40 horas por semana.",
-    "Un crédito que solo reciben las empresas que contratan inmigrantes."
+    "¿Puede el presidente declarar la guerra él solo?",
+    "No. La Constitución da al Congreso, y no al presidente, el poder de declarar la guerra.",
+    "Sí. Basta un decreto presidencial, sin consultar al Congreso ni a nadie.",
+    "No. La guerra la declara la Corte Suprema, después de juzgar si el conflicto es legal."
    ],
    [
-    "¿Existen los comedores escolares gratuitos en Estados Unidos?",
-    "Sí: el Programa Nacional de Almuerzos Escolares, de 1946, ofrece comidas gratis o más baratas a alumnos de bajos ingresos.",
-    "Se crearon en 2020 y terminaron con la pandemia.",
-    "Solo en las escuelas privadas, y los pagan los padres."
+    "¿Quién aprueba los tratados que el presidente firma con otros países?",
+    "El Senado, con dos tercios de los senadores presentes.",
+    "Nadie: la firma del presidente basta para que el tratado entre en vigor.",
+    "La Cámara de Representantes, por mayoría simple y en una sola votación."
    ],
    [
-    "¿A quién ayuda el programa CHIP?",
-    "A niños de familias que ganan demasiado para Medicaid, pero no lo suficiente para pagar un seguro privado.",
-    "Solo a mayores de 80 años.",
-    "Solo a hijos de empleados públicos federales."
+    "¿Puede el Congreso investigar al gobierno?",
+    "Sí. Fiscalizar al Ejecutivo es una de las funciones más importantes del Congreso. Sus comisiones celebran audiencias, piden documentos y citan a testigos.",
+    "No. Según la Constitución, solo el presidente puede investigar a su propio gobierno.",
+    "Solo si la Casa Blanca da permiso por escrito para cada audiencia o petición de documentos."
+   ],
+   [
+    "¿Los estados tienen poderes propios o solo obedecen a Washington?",
+    "Tienen poderes propios y no se limitan a obedecer a Washington. Son los estados los que organizan las elecciones y las escuelas públicas.",
+    "Solo obedecen: a los gobernadores los nombra el presidente, que puede destituirlos.",
+    "Solo obedecen: las leyes estatales se abolieron después de la Guerra Civil, en 1865."
+   ],
+   [
+    "¿Cuánta de la energía del transporte en Estados Unidos viene del petróleo?",
+    "Cerca del 90 %: casi todo es gasolina, diésel y queroseno de aviación.",
+    "Cerca del 10 %: la mayor parte de la flota estadounidense ya es eléctrica.",
+    "Más o menos la mitad: la otra mitad ya viene del viento y el sol."
+   ],
+   [
+    "Contando la fabricación de la batería, ¿el coche eléctrico no contamina más?",
+    "No. En Estados Unidos emite entre un 60 % y un 70 % menos de gases de efecto invernadero. Y eso contando también la fabricación.",
+    "Sí. Solo fabricar la batería contamina más que veinte años conduciendo un coche de gasolina.",
+    "Contamina exactamente lo mismo que uno de gasolina: la contaminación solo pasa del tubo de escape a la fábrica."
+   ],
+   [
+    "¿La red eléctrica de Texas ya usa energía limpia?",
+    "Sí. El viento y el sol ya cubren más de un tercio de la demanda de la red principal de Texas. Fue el 36 % en los nueve primeros meses de 2025.",
+    "No. Texas no tiene ninguna planta eólica ni solar en la red, solo centrales de gas y carbón.",
+    "Casi nada: solo el 1 % de la electricidad de Texas viene del viento y el sol, y el resto es carbón."
+   ],
+   [
+    "¿Qué sector emite más gases de efecto invernadero en Estados Unidos?",
+    "El transporte es el mayor emisor y funciona casi por completo con petróleo. Supone cerca del 28 % del total del país.",
+    "La agricultura, que por sí sola supone más de la mitad de todas las emisiones.",
+    "Hospitales y escuelas, que juntos emiten más que coches, camiones y aviones."
+   ],
+   [
+    "¿Es el motor eléctrico más eficiente que el de gasolina?",
+    "Sí. Convierte en movimiento la mayor parte de la energía de la batería. El de gasolina pierde la mayor parte en calor.",
+    "No. El motor eléctrico desperdicia casi toda la energía de la batería en calor y ruido.",
+    "Son idénticos: los dos queman combustible y tienen exactamente la misma eficiencia."
+   ],
+   [
+    "¿Votar en una consulta local cambia el transporte de la ciudad?",
+    "Sí. En 2019 los votantes del área de Houston aprobaron una gran ampliación de METRO. Fueron tres mil quinientos millones de dólares en bonos para autobuses y trenes.",
+    "No. El transporte público de las ciudades estadounidenses solo se decide en Washington, a nivel federal.",
+    "No. Las consultas locales están prohibidas en Texas, y solo el congreso estatal decide sobre transporte."
    ]
   ],
   "cmds": [
