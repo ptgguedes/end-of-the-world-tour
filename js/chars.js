@@ -397,10 +397,50 @@ E.say = (c, what, dur) => { if (!c) return; const d = typeof what === 'number' ?
 const QI = new THREE.Quaternion(), _e = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // each model file is parsed once; every character using it gets its own skeleton (SkeletonUtils.clone) over the shared geometry, texture and material
 const _glbT = {};
+// sleeves and armpits follow the arm. The models come skinned by distance to the bones: the inside of a sleeve (it lies against the ribs in the rest pose)
+// and the side of the shirt under the arm are shared between the chest and the upper arm, so a raised arm left a sheet of shirt hanging from it.
+// Fixed once per model, on its own shape:
+//  · the inside of the sleeve (below the shoulder joint, facing the body, close to the arm) goes with the arm
+//  · whatever sticks out of the body's outline below the joint (the arm and the rest of its sleeve) goes with the arm too
+//  · the side of the body under the armpit (facing out, within the outline) stays with the chest
+function armWeights(sk) {
+  const g = sk.geometry, P = g.attributes.position, NA = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, bones = sk.skeleton.bones;
+  if (!SI || !SW || !NA || g.userData.armFixed) return; g.userData.armFixed = true;
+  const bi = n => bones.findIndex(b => b.name === n), bpos = i => new THREE.Vector3().setFromMatrixPosition(sk.skeleton.boneInverses[i].clone().invert());
+  const TOR0 = ['hips', 'spine', 'chest'].map(bi).filter(i => i >= 0); if (!TOR0.length) return;
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const wOf = (k, b) => { let w = 0; for (let j = 0; j < 4; j++) if (SI.getComponent ? SI.getComponent(k, j) === b : SI.array[k * 4 + j] === b) w += SW.array[k * 4 + j]; return w; };
+  for (const t of ['n', 'p']) {
+    const ua = bi('upperarm_' + t), fa = bi('forearm_' + t); if (ua < 0 || fa < 0) continue;
+    const S = bpos(ua), E = bpos(fa), sg = Math.sign(S.x) || 1, ax = E.clone().sub(S), L = ax.length(); ax.normalize(); const TOR = new Set(TOR0), top = 0.02;
+    // the body's own half width, measured below the armpit where the arm hangs clear of it (a wide shirt or tunic counts as body), and kept up to the shoulder
+    const y0 = S.y - 0.3, y1 = S.y + 0.04, q = new THREE.Vector3(), xs = [];
+    for (let k = 0; k < P.count; k++) { const x = P.getX(k) * sg, y = P.getY(k); if (x <= 0 || y < S.y - 0.21 || y > S.y - 0.12) continue; let wt = 0; TOR.forEach(b => { wt += wOf(k, b); }); if (wt < 0.6) continue;
+      q.set(P.getX(k), y, P.getZ(k)).sub(S); const tt = q.dot(ax), r = q.addScaledVector(ax, -tt).length(); if (r < 0.075) continue; xs.push(x); }
+    if (xs.length < 20) continue; xs.sort((p, r) => p - r); const Wb = xs[Math.floor(xs.length * 0.96)];
+    for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k); if (x * sg <= 0.02 || y < y0 || y >= y1) continue;
+      const wua = wOf(k, ua); if (wOf(k, fa) > 0.3) continue;
+      q.set(x, y, P.getZ(k)).sub(S); const out = Math.abs(x) - Wb, tt = q.dot(ax) / L, r = q.addScaledVector(ax, -tt * L).length();
+      let wn = wua;
+      const nx = NA.getX(k) * sg;   // which way the surface faces: the inside of a sleeve faces the body, the side of the body faces out
+      if (y < S.y - 0.005 && y > S.y - 0.24 && nx < -0.15 && tt > -0.02 && r < 0.1 && Math.abs(x) > Wb - 0.06) wn = Math.max(wua, ss(-0.02, 0.1, tt) * ss(-0.15, -0.4, nx));
+      else if (y < S.y + top && out > 0.005 && tt > 0.03) wn = Math.max(wua, ss(0.03, 0.16, tt) * ss(0.005, 0.022, out) * ss(S.y + top, S.y + top - 0.03, y));   // below the joint and out of the body: the arm and its sleeve
+      else if (out <= 0.004 && y < S.y - 0.03 && nx > 0.1) wn = wua * (1 - ss(S.y - 0.03, S.y - 0.1, y));
+      if (Math.abs(wn - wua) < 0.01) continue;
+      // write it back: the upper arm takes wn, the other bones share the rest in their old proportions
+      let slot = -1; for (let j = 0; j < 4; j++) if (SI.array[k * 4 + j] === ua) slot = j;
+      if (slot < 0) { let m = 1e9; for (let j = 0; j < 4; j++) if (SW.array[k * 4 + j] < m) { m = SW.array[k * 4 + j]; slot = j; } SI.array[k * 4 + slot] = ua; SW.array[k * 4 + slot] = 0; }
+      let rest = 0; for (let j = 0; j < 4; j++) if (j !== slot) rest += SW.array[k * 4 + j];
+      for (let j = 0; j < 4; j++) SW.array[k * 4 + j] = j === slot ? wn : rest > 1e-6 ? SW.array[k * 4 + j] * (1 - wn) / rest : 0;
+      if (rest <= 1e-6 && wn < 1) { const o = (slot + 1) % 4, cb = bi('chest'); SI.array[k * 4 + o] = cb; SW.array[k * 4 + o] = 1 - wn; } }
+  }
+  SI.needsUpdate = true; SW.needsUpdate = true;
+}
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
+    armWeights(sk);
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
     const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
@@ -1021,6 +1061,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   let knee = [kf(c.phase + 1.9), kf(c.phase + 1.9 + Math.PI)];
   const aamp = 0.45 * wl + 0.28 * run;   // arms swing against the legs, elbows bend more as she runs
   let sh = [-s * aamp - 0.04 * run, s * aamp - 0.04 * run], shz = [0.08 + 0.16 * run, -0.08 - 0.16 * run];   // elbows out a little when running so the hands pass beside the ribs, not across the chest
+  const shy = [0, 0];   // the upper arm turning on its own axis (a wave swings the forearm side to side with it)
   let el = [-(0.2 + run * 0.95 + Math.max(0, -s) * (0.3 * wl + 0.3 * run)), -(0.2 + run * 0.95 + Math.max(0, s) * (0.3 * wl + 0.3 * run))];
   let hipz = [0, 0];   // leg abduction (side steps); 0 for every other pose
   let lean = wl * 0.05 + run * 0.17, twist = s * (0.08 * wl + 0.05 * run), by = moving ? Math.abs(co) * (0.03 * wl + 0.035 * run) - 0.012 * wl : Math.sin(c.t * 1.4) * 0.004, sway = s * 0.024 * wl * (1 - run * 0.5) - c.turn * 0.035 * wl, headX = moving ? -(wl * 0.05 + run * 0.17) * 0.5 : 0, headY = moving ? c.turn * 0.06 : 0, lift = moving ? run * Math.max(0, co) * 0.06 : 0;
@@ -1053,7 +1094,7 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
     case 'play': sh = [-0.85, -0.85]; el = [-1.45, -1.45]; shz = [0.3, -0.3]; break;
     case 'laptop': sh = [-0.6, -0.6]; el = [-1.2, -1.2]; shz = [0.2, -0.2]; headX = 0.3; break;
-    case 'greet': { const k = Math.sin(c.t * 7); sh[1] = -2.62; shz[1] = 0.2 + k * 0.1; el[1] = -0.45 + k * 0.28; sh[0] = 0.05; headX = -0.04; break; } // a wave to the camera: the hand up and a little out from the shoulder, swinging from the elbow (with the arm raised, a positive z swings the right arm outwards)
+    case 'greet': { const k = Math.sin(c.t * 7); sh[1] = -1.8; shz[1] = 0.8 + k * 0.13; el[1] = -1.3 + k * 0.22; sh[0] = 0.05; headX = -0.04; break; } // a wave: the upper arm out to the side about level with the shoulder, the forearm up, the hand swinging side to side. Higher than that, the shirt under the arm has to stretch too far (with the arm raised, a positive z swings the right arm outwards)
     case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.3, AU = (window.ARM_TEST || {}).up ?? 2.45; /* arms open in a wide V with the elbows a little bent: fully vertical, locked arms crush the shoulders of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [(window.ARM_TEST || {}).cel ?? -0.35, (window.ARM_TEST || {}).cel ?? -0.35]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
     case 'flag': { const j = Math.abs(Math.sin(c.t * 3.2)); by = j * 0.12; lift = by; sh[1] = -2.9 + Math.sin(c.t * 2) * 0.12; el[1] = -0.05; shz[1] = 0.08; sh[0] = -2.3 - j * 0.3; shz[0] = -0.2; el[0] = -0.3; hip = [-(1 - j) * 0.15, -(1 - j) * 0.15]; knee = [(1 - j) * 0.3, (1 - j) * 0.3]; break; }
     case 'drive': hip = [-1.45, -1.45]; knee = [1.4, 1.4]; sh = [-0.95, -0.95]; el = [-0.55, -0.55]; shz = [0.15, -0.15]; lean = -0.12; by = -0.4; twist = 0; sway = 0; break;
@@ -1153,7 +1194,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.land > 0 && mode !== 'jump') { const q = Math.min(1, c.land / 0.15); hip = hip.map(v => v - 0.55 * q); knee = knee.map(v => v + 1.0 * q); lean += 0.18 * q; sh = sh.map(v => v - 0.3 * q); }
   const k = 1 - Math.exp(-dt * (mode === 'jump' ? 18 : mode === 'kick' || mode === 'pass' || mode === 'dive' || mode === 'slide' ? 26 : mode === 'gkReady' ? 60 : 13));   // keeper footwork targets are already continuous: follow them closely so the planted foot stays put
   const L = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
-  for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.elbows[i], 'x', el[i]); }
+  for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.arms[i], 'y', shy[i]); L(c.elbows[i], 'x', el[i]); }
   L(c.upper, 'x', lean); L(c.upper, 'y', twist); L(c.body, 'z', sway);
   if (c.nodX) headX += c.nodX;   // speech: a small dip of the head with the stressed syllables
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
