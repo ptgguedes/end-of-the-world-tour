@@ -157,12 +157,13 @@ function fitPack(c, sk, B, wp) {
 // Scanned heads have their mouth painted in the texture. Once per model the head is rendered straight from the front, offscreen, with its texture
 // and its depth: the painted mouth is the darkest long horizontal stroke below the nose. While the character speaks, its own copy of the material
 // opens a dark mouth there (lips parting, a hint of teeth and tongue) in model space, so it follows the head wherever the skeleton takes it.
-// where each model's mouth is (bind space: y, z of the lips' meeting line, half width, face scale), measured once on its texture and checked by eye: 0 = no mouth to move (masks, a face turned away).
-// A model not listed is measured when it first speaks (glbMouth below)
-const MOUTH_AT = {enemy_amz_grileiro_1:0, enemy_amz_grileiro_2:[1.5626,0.0907,0.0202,0.80], enemy_ba_lobbyist:[1.5677,0.1258,0.0197,0.80], enemy_bcn_extremist_1:[1.5672,0.1081,0.0209,0.80], enemy_chn_lobbyist:[1.5322,0.1345,0.0201,0.80], enemy_gva_lobbyist:[1.5520,0.1342,0.0239,0.90], enemy_hou_maga_f:[1.4474,0.1079,0.0197,0.80], enemy_hou_maga_m:[1.5336,0.1199,0.0222,0.84], enemy_par_riot:[1.5378,0.1100,0.0215,0.82], enemy_rio_preacher:[1.5336,0.1133,0.0190,0.80], hero_amazon:[1.4190,0.1301,0.0253,0.96], hero_ba:[1.4336,0.1555,0.0270,1.02], hero_barcelona:[1.4148,0.1525,0.0212,0.80], hero_china:[1.4275,0.0941,0.0244,0.92], hero_delhi:[1.4151,0.1296,0.0243,0.92], hero_geneva:[1.3842,0.1386,0.0290,1.10], hero_houston:[1.4356,0.1166,0.0241,0.91], hero_jaspal:[1.4295,0.1375,0.0300,1.10], hero_paris:[1.5615,0.1165,0.0246,0.93], npc_amz_indigenous_f_1:[1.3191,0.1822,0.0254,0.96], npc_amz_indigenous_f_2:[1.3211,0.1153,0.0241,0.91], npc_amz_indigenous_m_1:[1.3320,0.1397,0.0180,0.80], npc_amz_indigenous_m_2:[1.3421,0.1171,0.0185,0.80], npc_artist_f:[1.4395,0.1286,0.0209,0.80], npc_artist_m:[1.4892,0.1401,0.0234,0.89], npc_ba_crowd_m:[1.5231,0.1193,0.0256,0.97], npc_ba_fgk_f:[1.4296,0.1149,0.0182,0.80], npc_ba_fgk_m:[1.5833,0.0892,0.0199,0.80], npc_ba_fout_f_1:[1.5165,0.1311,0.0206,0.80], npc_ba_fout_f_2:[1.4924,0.1461,0.0277,1.05], npc_ba_fout_m_1:[1.5518,0.1002,0.0267,1.01], npc_ba_fout_m_2:[1.5841,0.1262,0.0183,0.80], npc_ba_gkesp:[1.5013,0.1172,0.0194,0.80], npc_ba_gkser:[1.5233,0.1168,0.0231,0.87], npc_ba_pesp1:[1.4195,0.1521,0.0244,0.93], npc_ba_pesp2:[1.4342,0.1440,0.0209,0.80], npc_ba_pesp3:[1.4267,0.1265,0.0216,0.82], npc_ba_pser:[1.5207,0.1176,0.0231,0.87], npc_ba_pser2:[1.4402,0.1319,0.0201,0.80], npc_bather_f_1:[1.4508,0.1058,0.0236,0.89], npc_bather_f_2:[1.4335,0.0956,0.0196,0.80], npc_bather_f_3:[1.4335,0.0956,0.0196,0.80], npc_bather_m_1:[1.5679,0.0707,0.0195,0.80], npc_bather_m_2:[1.5449,0.0905,0.0214,0.81], npc_bcn_crowd_m:[1.5180,0.1077,0.0219,0.83], npc_bcn_tourist_f:[1.4411,0.0744,0.0209,0.80], npc_bcn_tourist_m:[1.4869,0.0943,0.0282,1.07], npc_business_f:[1.4571,0.1279,0.0183,0.80], npc_business_m:[1.5491,0.0890,0.0223,0.84], npc_chn_business_f:[1.4774,0.1029,0.0206,0.80], npc_chn_business_m:[1.5367,0.1115,0.0197,0.80], npc_chn_crowd_f:[1.4835,0.1148,0.0194,0.80], npc_chn_crowd_m:[1.5534,0.1105,0.0200,0.80], npc_chn_engineer_m:[1.5149,0.0894,0.0239,0.91], npc_chn_grandparent_f:[1.4547,0.1055,0.0258,0.98], npc_chn_grandparent_m:[1.5123,0.1505,0.0257,0.97], npc_chn_student_f:[1.4548,0.1483,0.0237,0.90], npc_chn_student_m:[1.5144,0.1768,0.0251,0.95], npc_chn_uni_f:[1.4850,0.1027,0.0212,0.80], npc_chn_uni_m:[1.5399,0.1630,0.0194,0.80], npc_cowboy_f:[1.4242,0.0979,0.0197,0.80], npc_cowboy_m:[1.4981,0.1046,0.0216,0.82], npc_crowd_f:[1.4856,0.1085,0.0248,0.94], npc_crowd_m:[1.5240,0.1467,0.0230,0.87], npc_del_crowd_f:[1.4783,0.1222,0.0253,0.96], npc_del_crowd_m:[1.5164,0.1425,0.0261,0.99], npc_del_student_f:[1.4712,0.2119,0.0235,0.89], npc_del_student_m:[1.5286,0.1659,0.0241,0.91], npc_del_uni_f:[1.4821,0.1558,0.0257,0.97], npc_del_uni_m:[1.5405,0.1784,0.0235,0.89], npc_del_worker_f:[1.4339,0.1295,0.0180,0.80], npc_del_worker_m:[1.5246,0.1025,0.0228,0.86], npc_engineer_f:[1.4391,0.1008,0.0191,0.80], npc_engineer_m:[1.5202,0.1097,0.0220,0.83], npc_geek_f:[1.4437,0.1281,0.0197,0.80], npc_geek_m:[1.5214,0.1094,0.0233,0.88], npc_grandparent_f:[1.4206,0.1484,0.0201,0.80], npc_grandparent_m:[1.5155,0.1631,0.0191,0.80], npc_hou_crowd_m:[1.5054,0.1114,0.0233,0.88], npc_journalist_f:[1.4740,0.1253,0.0216,0.82], npc_lawyer_f:[1.4932,0.1209,0.0210,0.80], npc_lawyer_m:[1.5542,0.0785,0.0201,0.80], npc_mason_m:[1.5636,0.1098,0.0225,0.85], npc_retiree_f:[1.4557,0.1209,0.0235,0.89], npc_retiree_m:[1.5470,0.0909,0.0216,0.82], npc_rocker_f:[1.4965,0.1218,0.0231,0.87], npc_rocker_m:[1.5751,0.1150,0.0212,0.80], npc_shopkeeper_f:[1.4621,0.1365,0.0208,0.80], npc_shopkeeper_m:[1.5394,0.0862,0.0270,1.02], npc_skater_f:[1.4888,0.1034,0.0216,0.82], npc_skater_m:[1.5410,0.0832,0.0222,0.84], npc_student_f:[1.4450,0.1896,0.0198,0.80], npc_student_m:[1.4960,0.1360,0.0231,0.88], npc_teacher_f:[1.4571,0.1535,0.0217,0.82], npc_teacher_m:[1.5470,0.0830,0.0218,0.82], npc_uni_f:[1.4592,0.1807,0.0203,0.80], npc_uni_m:[1.5145,0.1870,0.0228,0.86], npc_worker_f:[1.4659,0.1202,0.0191,0.80], npc_worker_m:[1.5522,0.0962,0.0201,0.80], thiago:[1.5060,0.1309,0.0284,1.08], enemy_bcn_extremist_2:0, enemy_par_blackbloc:0, enemy_rio_militia:0};
+// where each model's mouth is, measured once on its own texture (front view) and checked by eye: 0 = no mouth to move (masks, a face turned away).
+// [y and z of the lips' meeting line in the middle (bind space), face scale, left and right corners (x), the line's bend and tilt (y = y0 + k·x² + a·x),
+//  upper and lower lip thickness, 1 when the face has its teeth painted in a grin]. A model not listed is measured when it first speaks (glbMouth below)
+const MOUTH_AT = {enemy_amz_grileiro_1:0, enemy_amz_grileiro_2:[1.5611,0.0907,0.80,-0.0440,0.0290,0.00,0.000,0.0090,0.0050,1], enemy_ba_lobbyist:[1.5678,0.1258,0.80,-0.0364,0.0310,1.26,0.008,0.0028,0.0035,0], enemy_bcn_extremist_1:[1.5674,0.1081,0.80,-0.0280,0.0280,0.00,0.000,0.0025,0.0035,0], enemy_bcn_extremist_2:0, enemy_chn_lobbyist:[1.5290,0.1345,0.80,-0.0320,0.0300,2.76,0.067,0.0025,0.0035,0], enemy_gva_lobbyist:[1.5542,0.1342,0.90,-0.0452,0.0401,-0.64,0.018,0.0025,0.0035,0], enemy_hou_maga_f:[1.4507,0.1079,0.80,-0.0185,0.0300,-1.99,0.002,0.0025,0.0035,0], enemy_hou_maga_m:[1.5287,0.1199,0.84,-0.0452,0.0330,1.24,0.021,0.0025,0.0035,0], enemy_par_blackbloc:0, enemy_par_riot:[1.5377,0.1100,0.82,-0.0260,0.0200,0.00,0.000,0.0025,0.0035,0], enemy_rio_militia:0, enemy_rio_preacher:[1.5355,0.1133,0.80,-0.0350,0.0300,0.00,0.086,0.0030,0.0040,0], hero_amazon:[1.4172,0.1301,0.96,-0.0310,0.0310,-3.75,-0.029,0.0025,0.0071,0], hero_ba:[1.4329,0.1555,1.02,-0.0317,0.0327,1.66,0.021,0.0027,0.0035,0], hero_barcelona:[1.4161,0.1525,0.80,-0.0323,0.0293,2.11,-0.010,0.0098,0.0105,0], hero_china:[1.4301,0.0941,0.92,-0.0222,0.0252,1.71,-0.001,0.0035,0.0068,0], hero_delhi:[1.4165,0.1296,0.92,-0.0279,0.0256,1.02,-0.004,0.0050,0.0062,0], hero_geneva:[1.3834,0.1386,1.10,-0.0394,0.0371,1.30,0.015,0.0065,0.0035,0], hero_houston:[1.4352,0.1166,0.91,-0.0337,0.0394,2.82,0.003,0.0052,0.0035,0], hero_jaspal:[1.4270,0.1375,1.10,-0.0452,0.0452,2.00,0.009,0.0025,0.0035,0], hero_paris:[1.5624,0.1165,0.93,-0.0408,0.0394,2.45,0.017,0.0025,0.0035,0], npc_amz_indigenous_f_1:[1.2956,0.1822,0.96,-0.0330,0.0300,0.00,0.000,0.0027,0.0048,0], npc_amz_indigenous_f_2:[1.3141,0.1153,0.91,-0.0452,0.0154,2.41,0.027,0.0028,0.0035,0], npc_amz_indigenous_m_1:[1.3275,0.1397,0.80,-0.0360,0.0110,0.00,0.000,0.0041,0.0038,0], npc_amz_indigenous_m_2:[1.3437,0.1171,0.80,-0.0245,0.0394,2.03,-0.014,0.0039,0.0035,0], npc_artist_f:[1.4362,0.1286,0.80,-0.0127,0.0452,0.51,0.061,0.0034,0.0035,0], npc_artist_m:[1.4891,0.1401,0.89,-0.0452,0.0374,1.49,0.065,0.0025,0.0035,0], npc_ba_crowd_m:[1.5235,0.1193,0.97,-0.0452,0.0083,1.39,-0.037,0.0025,0.0035,0], npc_ba_fgk_f:[1.4286,0.1149,0.80,-0.0260,0.0200,0.00,0.000,0.0025,0.0035,0], npc_ba_fgk_m:[1.5860,0.0892,0.80,-0.0452,0.0215,-3.16,-0.043,0.0025,0.0035,0], npc_ba_fout_f_1:[1.5257,0.1311,0.80,-0.0140,0.0180,0.00,0.000,0.0025,0.0035,0], npc_ba_fout_f_2:[1.4904,0.1461,1.05,-0.0390,0.0320,0.00,0.000,0.0070,0.0050,1], npc_ba_fout_m_1:[1.5518,0.1002,1.01,-0.0273,0.0273,-4.25,-0.003,0.0025,0.0035,0], npc_ba_fout_m_2:[1.5868,0.1262,0.80,-0.0300,0.0220,0.00,0.000,0.0043,0.0035,0], npc_ba_gkesp:[1.4980,0.1172,0.80,-0.0220,0.0440,2.04,0.012,0.0032,0.0049,0], npc_ba_gkser:[1.5238,0.1168,0.87,-0.0452,0.0052,-0.96,0.046,0.0025,0.0035,0], npc_ba_pesp1:[1.4200,0.1521,0.93,-0.0170,0.0440,3.49,-0.051,0.0031,0.0035,0], npc_ba_pesp2:[1.4322,0.1440,0.80,-0.0270,0.0440,0.00,0.000,0.0090,0.0050,1], npc_ba_pesp3:[1.4321,0.1265,0.82,-0.0452,0.0090,2.42,0.010,0.0035,0.0037,0], npc_ba_pser:[1.5206,0.1176,0.87,-0.0452,0.0229,-2.87,-0.030,0.0025,0.0057,0], npc_ba_pser2:[1.4402,0.1319,0.80,-0.0320,0.0320,-2.29,-0.067,0.0036,0.0035,0], npc_bather_f_1:[1.4543,0.1058,0.89,-0.0220,0.0240,0.00,0.000,0.0025,0.0035,0], npc_bather_f_2:[1.4393,0.0956,0.80,-0.0181,0.0347,4.22,-0.102,0.0060,0.0035,0], npc_bather_f_3:[1.4393,0.0956,0.80,-0.0181,0.0347,4.22,-0.102,0.0060,0.0035,0], npc_bather_m_1:[1.5709,0.0707,0.80,-0.0270,0.0270,0.00,0.000,0.0030,0.0040,0], npc_bather_m_2:[1.5439,0.0905,0.81,-0.0440,0.0370,0.00,0.000,0.0080,0.0050,1], npc_bcn_crowd_m:[1.5163,0.1077,0.83,-0.0452,0.0144,2.05,-0.007,0.0025,0.0035,0], npc_bcn_tourist_f:[1.4421,0.0744,0.80,-0.0452,0.0137,-3.89,-0.076,0.0026,0.0036,0], npc_bcn_tourist_m:[1.4859,0.0943,1.07,-0.0460,0.0460,0.00,0.000,0.0070,0.0050,1], npc_business_f:[1.4571,0.1279,0.80,-0.0215,0.0090,6.31,-0.074,0.0064,0.0035,0], npc_business_m:[1.5535,0.0890,0.84,-0.0452,0.0171,1.35,0.096,0.0025,0.0035,0], npc_chn_business_f:[1.4781,0.1029,0.80,-0.0273,0.0269,2.28,0.023,0.0025,0.0035,0], npc_chn_business_m:[1.5384,0.1115,0.80,-0.0452,0.0052,1.70,0.023,0.0025,0.0035,0], npc_chn_crowd_f:[1.4840,0.1148,0.80,-0.0170,0.0120,0.00,0.000,0.0047,0.0035,0], npc_chn_crowd_m:[1.5534,0.1105,0.80,-0.0252,0.0151,2.44,0.014,0.0025,0.0035,0], npc_chn_engineer_m:[1.5129,0.0894,0.91,-0.0270,0.0260,0.00,0.000,0.0060,0.0040,1], npc_chn_grandparent_f:[1.4550,0.1055,0.98,-0.0181,0.0350,2.37,0.017,0.0025,0.0035,0], npc_chn_grandparent_m:[1.5124,0.1505,0.97,-0.0452,0.0452,1.64,0.016,0.0025,0.0035,0], npc_chn_student_f:[1.4564,0.1483,0.90,-0.0452,0.0178,2.53,0.015,0.0036,0.0035,0], npc_chn_student_m:[1.5151,0.1768,0.95,-0.0317,0.0171,1.73,0.018,0.0025,0.0035,0], npc_chn_uni_f:[1.4848,0.1027,0.80,-0.0201,0.0049,5.40,-0.115,0.0025,0.0035,0], npc_chn_uni_m:[1.5398,0.1630,0.80,-0.0350,0.0063,2.90,-0.005,0.0025,0.0035,0], npc_cowboy_f:[1.4253,0.0979,0.80,-0.0086,0.0452,-1.49,0.153,0.0025,0.0035,0], npc_cowboy_m:[1.5004,0.1046,0.82,-0.0110,0.0452,0.30,-0.006,0.0025,0.0035,0], npc_crowd_f:[1.4845,0.1085,0.94,-0.0059,0.0273,-0.80,-0.042,0.0047,0.0035,0], npc_crowd_m:[1.5224,0.1467,0.87,-0.0452,0.0117,2.86,0.030,0.0025,0.0035,0], npc_del_crowd_f:[1.4743,0.1222,0.96,-0.0220,0.0220,0.00,0.000,0.0030,0.0040,0], npc_del_crowd_m:[1.5139,0.1425,0.99,-0.0452,0.0235,-1.73,0.021,0.0073,0.0035,0], npc_del_student_f:[1.4698,0.2119,0.89,-0.0452,0.0093,-1.45,-0.165,0.0037,0.0035,0], npc_del_student_m:[1.5249,0.1659,0.91,-0.0452,0.0154,3.64,0.065,0.0033,0.0035,0], npc_del_uni_f:[1.4801,0.1558,0.97,-0.0220,0.0360,0.00,0.000,0.0030,0.0040,0], npc_del_uni_m:[1.5395,0.1784,0.89,-0.0300,0.0300,0.00,0.000,0.0090,0.0050,1], npc_del_worker_f:[1.4370,0.1295,0.80,-0.0452,0.0113,3.49,0.058,0.0030,0.0035,0], npc_del_worker_m:[1.5199,0.1025,0.86,-0.0452,0.0337,1.00,-0.006,0.0027,0.0048,0], npc_engineer_f:[1.4430,0.1008,0.80,-0.0107,0.0452,-5.93,0.226,0.0025,0.0035,0], npc_engineer_m:[1.5235,0.1097,0.83,-0.0290,0.0300,1.04,-0.030,0.0037,0.0035,0], npc_geek_f:[1.4394,0.1281,0.80,-0.0280,0.0280,0.00,0.000,0.0035,0.0035,0], npc_geek_m:[1.5208,0.1094,0.88,-0.0452,0.0069,-0.76,-0.114,0.0070,0.0035,0], npc_grandparent_f:[1.4223,0.1484,0.80,-0.0452,0.0185,2.85,0.029,0.0028,0.0035,0], npc_grandparent_m:[1.5151,0.1631,0.80,-0.0340,0.0340,3.24,0.022,0.0025,0.0035,0], npc_hou_crowd_m:[1.5056,0.1114,0.88,-0.0452,0.0438,2.23,0.005,0.0025,0.0035,0], npc_journalist_f:[1.4740,0.1253,0.82,-0.0273,0.0174,6.90,0.023,0.0045,0.0035,0], npc_lawyer_f:[1.4945,0.1209,0.80,-0.0273,0.0164,1.52,-0.013,0.0042,0.0035,0], npc_lawyer_m:[1.5546,0.0785,0.80,-0.0452,0.0036,2.55,0.015,0.0029,0.0035,0], npc_mason_m:[1.5563,0.1098,0.85,-0.0452,0.0056,1.47,-0.033,0.0025,0.0035,0], npc_retiree_f:[1.4522,0.1209,0.89,-0.0151,0.0415,3.20,-0.089,0.0030,0.0035,0], npc_retiree_m:[1.5452,0.0909,0.82,-0.0452,0.0093,1.47,-0.033,0.0025,0.0035,0], npc_rocker_f:[1.4876,0.1218,0.87,-0.0330,0.0171,2.74,-0.025,0.0028,0.0035,0], npc_rocker_m:[1.5716,0.1150,0.80,-0.0452,0.0185,3.21,0.046,0.0033,0.0035,0], npc_shopkeeper_f:[1.4638,0.1365,0.80,-0.0160,0.0180,0.00,0.000,0.0025,0.0035,0], npc_shopkeeper_m:[1.5325,0.0862,1.02,-0.0452,0.0452,2.20,-0.000,0.0060,0.0035,1], npc_skater_f:[1.4828,0.1034,0.82,-0.0160,0.0440,2.29,-0.090,0.0046,0.0035,0], npc_skater_m:[1.5421,0.0832,0.84,-0.0452,0.0022,3.19,0.045,0.0025,0.0035,0], npc_student_f:[1.4460,0.1896,0.80,-0.0452,0.0195,2.11,-0.004,0.0025,0.0035,0], npc_student_m:[1.4978,0.1360,0.88,-0.0350,0.0350,0.00,0.000,0.0036,0.0035,0], npc_teacher_f:[1.4646,0.1535,0.82,-0.0220,0.0340,0.00,0.000,0.0030,0.0040,0], npc_teacher_m:[1.5440,0.0830,0.82,-0.0340,0.0340,0.00,0.000,0.0070,0.0050,1], npc_uni_f:[1.4548,0.1807,0.80,-0.0170,0.0240,0.00,0.000,0.0025,0.0035,0], npc_uni_m:[1.5210,0.1870,0.86,-0.0452,0.0367,-1.87,0.015,0.0025,0.0035,0], npc_worker_f:[1.4656,0.1202,0.80,-0.0320,0.0300,2.83,-0.049,0.0025,0.0035,0], npc_worker_m:[1.5556,0.0962,0.80,-0.0340,0.0440,0.74,-0.031,0.0025,0.0035,0], thiago:[1.5058,0.1309,1.08,-0.0452,0.0421,1.98,0.023,0.0025,0.0035,0]};
 function glbMouth(sk, url) {
   const id = url && url.split('/').pop().replace(/\.glb$/, '');
-  if (id && id in MOUTH_AT) { const v = MOUTH_AT[id]; return v ? {c:new THREE.Vector3(0, v[0], v[1]), hw:v[2], s:v[3]} : null; }
+  if (id && id in MOUTH_AT) { const v = MOUTH_AT[id]; return v ? {c:new THREE.Vector3(0, v[0], v[1]), s:v[2], xl:v[3], xr:v[4], hw:(v[4] - v[3]) / 2, k:v[5], a:v[6], tu:v[7], tl:v[8], teeth:v[9]} : null; }
   const geo = sk.geometry, P = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = sk.skeleton.bones, hb = bones.findIndex(b => b.name === 'head');
   if (hb < 0 || !si || !sw || !sk.material.map || typeof renderer === 'undefined') return null;
   const GC = (a, k, j) => j === 0 ? a.getX(k) : j === 1 ? a.getY(k) : j === 2 ? a.getZ(k) : a.getW(k);
@@ -224,45 +225,110 @@ function glbMouth(sk, url) {
   }
   if (!best) { const r = Math.round(rPred); let z = null; for (let c = nc - 2; c <= nc + 2; c++) { const q = zAt(c, r); if (q !== null && (z === null || q > z)) z = q; }   // no painted stroke found: where a mouth usually is, under the eyes
     if (z === null) return null; best = {r, run:Math.round(0.035 * s / pxW), z}; }
-  return {c:new THREE.Vector3(wx(nc), wy(best.r), best.z), hw:Math.min(0.034 * s, Math.max(0.015 * s, best.run * pxW * 0.5)), s};
+  const hw = Math.min(0.034 * s, Math.max(0.015 * s, best.run * pxW * 0.5)), mx = wx(nc);
+  return {c:new THREE.Vector3(0, wy(best.r), best.z), s, xl:mx - hw, xr:mx + hw, hw, k:0, a:0, tu:0.003, tl:0.004, teeth:0};
+}
+// a front view of the mouth and around it, rendered once per model from its own texture (straight on, in the model's own coordinates):
+// the talking shader reads the lips, the skin and the chin from here, moved apart as the mouth opens, so every face keeps its own lips, colours and shape
+const MPATCH = {w:0.065, lo:0.075, hi:0.045, n:384};
+function glbMouthPatch(T, sk) {
+  if (T.patch !== undefined) return T.patch;
+  const M = T.mouth; T.patch = null;
+  if (!M || !sk.material.map || typeof renderer === 'undefined') return null;
+  const x0 = M.c.x - MPATCH.w, x1 = M.c.x + MPATCH.w, y0 = M.c.y - MPATCH.lo, y1 = M.c.y + MPATCH.hi, zA = M.c.z + 0.3;
+  const cam = new THREE.OrthographicCamera(x0, x1, y1, y0, 0.01, 0.6); cam.position.set(0, 0, zA);
+  const rt = new THREE.WebGLRenderTarget(MPATCH.n, MPATCH.n, {minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter}); rt.texture.generateMipmaps = false;
+  const sc = new THREE.Scene(), mt = new THREE.MeshBasicMaterial({map:sk.material.map, side:THREE.DoubleSide, toneMapped:false}), m = new THREE.Mesh(sk.geometry, mt); m.frustumCulled = false; sc.add(m);
+  const prevRT = renderer.getRenderTarget(), prevC = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(prevRT); renderer.setClearColor(prevC, prevA); mt.dispose();
+  return (T.patch = {rt, box:new THREE.Vector4(x0, y0, x1 - x0, y1 - y0), cam});
 }
 // the talking copy of a model's material: its own uniforms, so each speaker opens its own mouth.
-// Vertex side: the jaw drops (the lower lip and the chin go down and slightly back, as one piece), the upper lip lifts a hair, the corners spread (e, i) or pucker (o, u).
-// The lips painted on the texture move apart with it; between them, drawn in the model's own coordinates (so it stretches with the jaw): the dark of the mouth,
-// the upper teeth and the tongue, lit like the skin around them, with a soft shadow where the lips fold in
+// Everything is drawn from the model's own face: the front view above (glbMouthPatch) is read back with the lips moved apart, so each face keeps its own lips,
+// their colour and thickness, the line where they meet (straight, smiling, crooked) and where its corners are.
+//  · the upper lip lifts a little and the lower lip drops, each as one piece; the skin above and the chin below follow and fade out
+//  · the opening follows the lip line and closes to the painted corners; e and i stretch the corners out, o and u gather them in
+//  · inside: the wet inner side of each lip (its own colour, darker), the upper teeth (painted teeth, when the face has them, stay with the upper lip),
+//    the dark of the mouth, the tongue on a wide vowel, the lower teeth on e and i, a shadow in each corner. All lit like the rest of the face.
+//  · the chin itself also drops a little with the jaw, so its outline moves too
+const MOUTH_GLSL = `uniform float uMouth; uniform float uMW; uniform vec3 uMC; uniform vec4 uMX; uniform vec4 uML; uniform sampler2D uPatch; uniform vec4 uPB;
+  float mShape(float u, float spr, float rnd) { float q = clamp(1.0 - u * u, 0.0, 1.0); return pow(q, mix(mix(0.5, 0.36, spr), 0.62, rnd)); }
+  float mOpen(float xs, out float U, out float D) {   // how far the lips part at this point of the line
+    float spr = max(uMW, 0.0), rnd = max(-uMW, 0.0), mc = 0.5 * (uMX.x + uMX.y), hw = 0.5 * (uMX.y - uMX.x);
+    float u = (xs - mc) / (hw * mix(0.93, 0.62, rnd)), H = uMouth * hw * (0.54 - 0.2 * spr + 0.2 * rnd) * mShape(u, spr, rnd);
+    U = H * (0.22 + 0.2 * rnd); D = H - U; return H; }   // a round vowel lifts the upper lip more: the opening becomes an O, not a bowl
+`;
 function glbMouthMat(c) {
-  const T = c.glbT, M = T.mouth, m = c.glbMat.clone(), mu = {value:0}, mw = {value:0}; m.userData.mu = mu; m.userData.mw = mw;
-  m.onBeforeCompile = sh => { T.ink(sh); sh.uniforms.uMouth = mu; sh.uniforms.uMW = mw; sh.uniforms.uMC = {value:M.c}; sh.uniforms.uMS = {value:new THREE.Vector2(M.hw, M.s)};
-    sh.vertexShader = 'uniform float uMouth; uniform float uMW; uniform vec3 uMC; uniform vec2 uMS; varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  const T = c.glbT, M = T.mouth, P = glbMouthPatch(T, c.glbSk), m = c.glbMat.clone(), mu = {value:0}, mw = {value:0}; m.userData.mu = mu; m.userData.mw = mw;
+  m.onBeforeCompile = sh => { T.ink(sh);
+    Object.assign(sh.uniforms, {uMouth:mu, uMW:mw, uMC:{value:M.c}, uMX:{value:new THREE.Vector4(M.xl, M.xr, M.k, M.a)}, uML:{value:new THREE.Vector4(M.tu, M.tl, M.s, M.teeth)},
+      uPatch:{value:P.rt.texture}, uPB:{value:P.box}});
+    sh.vertexShader = MOUTH_GLSL + 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vObj = transformed;
-      { float s = uMS.y, dx = (transformed.x - uMC.x) / (0.062 * s), dy = (uMC.y - transformed.y) / (0.11 * s);
-        float fz = smoothstep(uMC.z - 0.1 * s, uMC.z - 0.035 * s, transformed.z);
-        float wj = (1.0 - smoothstep(0.45, 1.15, abs(dx))) * smoothstep(0.0, 0.1, dy) * (1.0 - smoothstep(0.9, 1.6, dy)) * fz;
-        float wu = (1.0 - smoothstep(0.35, 0.85, abs(dx))) * (1.0 - smoothstep(0.0, 0.25, -dy)) * step(dy, 0.0) * fz;
-        transformed.y -= wj * uMouth * 0.012 * s; transformed.z -= wj * uMouth * 0.0035 * s; transformed.y += wu * uMouth * 0.0009 * s;
-        float wc = (1.0 - smoothstep(0.0, 0.45, abs(dy))) * (1.0 - smoothstep(0.55, 1.25, abs(dx))) * fz;
-        transformed.x += (transformed.x - uMC.x) * wc * uMW * 0.1 * (0.4 + 0.6 * uMouth); }`);
-    sh.fragmentShader = 'uniform float uMouth; uniform float uMW; uniform vec3 uMC; uniform vec2 uMS; varying vec3 vObj;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
-      if (uMouth > 0.01) {
-        float s = uMS.y, rnd = max(-uMW, 0.0), spr = max(uMW, 0.0), op = uMouth;
-        float w = uMS.x * (1.05 + 0.18 * spr - 0.38 * rnd - 0.06 * op);
-        float hh = s * (0.0012 + 0.0042 * op) * (1.0 - 0.2 * spr + 0.4 * rnd);
-        vec2 d = vec2((vObj.x - uMC.x) / w, (vObj.y - (uMC.y - hh * 0.6)) / hh);   // the top just over the painted line, where the lips meet
-        d.x *= 1.0 + (0.45 - 0.35 * rnd) * d.y * d.y;          // the corners close to a point; a round vowel keeps an O
-        d.y *= d.y > 0.0 ? 1.25 : 0.95;                         // the upper lip edge is flatter than the lower one
-        float r = length(d), front = smoothstep(uMC.z - 0.06 * s, uMC.z - 0.045 * s, vObj.z);
-        float lit = clamp(dot(gl_FragColor.rgb, vec3(0.3, 0.55, 0.15)) / 0.62, 0.3, 1.15);
-        float inM = (1.0 - smoothstep(0.78, 1.0, r)) * front * smoothstep(0.0, 0.06, op);
-        vec3 cav = mix(vec3(0.09, 0.02, 0.025), vec3(0.3, 0.07, 0.08), smoothstep(0.5, -0.9, d.y));          // dark under the upper lip, warmer deeper down
-        cav = mix(cav, vec3(0.58, 0.2, 0.21), smoothstep(-0.35, -0.85, d.y) * smoothstep(0.3, 0.75, op) * (1.0 - 0.5 * rnd));   // the tongue
-        float teeth = smoothstep(0.3, 0.52, d.y) * (1.0 - smoothstep(0.86, 0.97, r)) * smoothstep(0.15, 0.4, op) * (1.0 - 0.75 * rnd) * (0.8 + 0.2 * spr);
-        cav = mix(cav, vec3(0.88, 0.85, 0.8) * (0.8 + 0.2 * smoothstep(1.0, 0.0, abs(d.x))), teeth);   // the upper teeth, a little shaded at the sides
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, cav * lit, inM);
-        float fold = smoothstep(0.85, 1.0, r) * (1.0 - smoothstep(1.0, 1.4, r)) * front * smoothstep(0.04, 0.3, op);
-        gl_FragColor.rgb *= 1.0 - 0.22 * fold;                 // where the lips roll in
-      }
-      #include <dithering_fragment>`); };
-  m.customProgramCacheKey = () => 'glbMouth3';
+      { float s = uML.z, mc = 0.5 * (uMX.x + uMX.y), hw = 0.5 * (uMX.y - uMX.x), U, D; mOpen(mc, U, D);
+        float dx = abs(transformed.x - mc), dy = uMC.y - transformed.y;
+        float fz = smoothstep(uMC.z - 0.1 * s, uMC.z - 0.04 * s, transformed.z);
+        float w = (1.0 - smoothstep(hw * 1.3, hw * 2.4, dx)) * smoothstep(uML.y + 0.01, uML.y + 0.03, dy) * (1.0 - smoothstep(0.085 * s, 0.15 * s, dy)) * fz;
+        transformed.y -= w * D * 0.4; transformed.z -= w * D * 0.12; }`);
+    sh.fragmentShader = MOUTH_GLSL + 'varying vec3 vObj;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      if (uMouth > 0.004) {
+        float s = uML.z, spr = max(uMW, 0.0), rnd = max(-uMW, 0.0), mc = 0.5 * (uMX.x + uMX.y), hw = 0.5 * (uMX.y - uMX.x);
+        float front = smoothstep(uMC.z - 0.075 * s, uMC.z - 0.05 * s, vObj.z);
+        float x = vObj.x - uMC.x;
+        float yl0 = uMC.y + uMX.z * x * x + uMX.w * x, dy0 = vObj.y - yl0;
+        // the corners: stretched out on e and i, gathered in on o and u (the whole mouth area, fading out on the cheeks and towards nose and chin)
+        float sig = (0.1 * spr - 0.28 * rnd) * smoothstep(0.0, 0.35, uMouth);
+        float wx = 1.0 - smoothstep(hw * 1.05, hw * 2.0, abs(x - mc)), wv = 1.0 - smoothstep(0.007, 0.018, abs(dy0));
+        float xs = mc + (x - mc) / (1.0 + sig * wx * wv);
+        float yl = uMC.y + uMX.z * xs * xs + uMX.w * xs, dy = vObj.y - yl, U, D; float H = mOpen(xs, U, D);
+        float Ru = uML.x, Rl = uML.y, sy = dy;
+        vec4 inner = vec4(0.0);
+        if (dy >= U) sy = dy - U * (1.0 - smoothstep(Ru, Ru + 0.012, dy - U));            // upper lip, then the skin up to the nose
+        else if (dy <= -D) sy = dy + D * (1.0 - smoothstep(Rl, Rl + 0.026, -dy - D));      // lower lip, then the chin
+        else {                                                                                   // between the lips
+          float Hn = max(U + D, 1e-5), t = U - dy;                                             // depth below the upper lip edge
+          // the lips' own colours, a few samples side by side (a seam or a speck in the texture must not run down the mouth as a stripe)
+          float yu = (yl + max(Ru * 0.45, 0.0011) - uPB.y) / uPB.w, yd = (yl - max(Rl * 0.45, 0.0014) - uPB.y) / uPB.w, bx = (xs - uPB.x) / uPB.z, ox = 0.0032 / uPB.z;
+          vec3 lipU = (texture2D(uPatch, vec2(bx - ox, yu)).rgb + texture2D(uPatch, vec2(bx, yu)).rgb * 2.0 + texture2D(uPatch, vec2(bx + ox, yu)).rgb) * 0.25;
+          vec3 lipL = (texture2D(uPatch, vec2(bx - ox, yd)).rgb + texture2D(uPatch, vec2(bx, yd)).rgb * 2.0 + texture2D(uPatch, vec2(bx + ox, yd)).rgb) * 0.25;
+          float u = (xs - mc) / hw, au = abs(u), side = 1.0 - smoothstep(0.3, 1.0, au), fr = (Hn - t) / Hn;   // fr: 0 at the lower lip, 1 at the upper one
+          // the dark of the mouth: deepest just under the teeth and at the back, a little warmer low in the middle
+          vec3 col = mix(vec3(0.003, 0.0008, 0.001), vec3(0.026, 0.005, 0.006), side * smoothstep(0.75, 0.15, fr));
+          float ilU = min(0.0010 * s, 0.26 * Hn), ilL = min(0.0013 * s, 0.3 * Hn);
+          // upper teeth: each tooth its own width, the front two the widest; the biting edge a little rounded on each; the ones further back shorter and in shadow
+          float th = uML.w > 0.5 ? 0.0 : min(0.0036 * s, max(0.0, Hn - ilU - ilL - 0.0005)) * smoothstep(0.0011, 0.0028, Hn) * (1.0 - 0.65 * rnd);
+          float tq = au < 0.2 ? au / 0.2 : au < 0.38 ? (au - 0.2) / 0.18 : au < 0.54 ? (au - 0.38) / 0.16 : (au - 0.54) / 0.16;
+          float tooth = au < 0.2 ? 1.0 : au < 0.38 ? 0.93 : au < 0.54 ? 0.82 : 0.68;
+          float edge = ilU + th * tooth * (0.86 + 0.14 * (1.0 - pow(2.0 * fract(tq) - 1.0, 2.0)));
+          float gapT = smoothstep(0.0, 0.07, fract(tq)) * smoothstep(1.0, 0.93, fract(tq));
+          float teeth = step(0.00005, th) * smoothstep(ilU - 0.0002, ilU + 0.0001, t) * (1.0 - smoothstep(edge - 0.00022, edge + 0.00008, t));
+          vec3 tc = vec3(0.44, 0.4, 0.34) * (0.4 + 0.6 * side) * mix(0.8, 1.0, gapT) * mix(0.55, 1.0, smoothstep(ilU, ilU + 0.0012, t)) * mix(1.06, 0.86, smoothstep(edge - 0.0012, edge, t));
+          col = mix(col, tc, teeth);
+          // lower teeth, only on e and i, half hidden by the lower lip
+          float tb = min(0.0015 * s, max(0.0, Hn * 0.26)) * smoothstep(0.3, 0.65, spr) * step(0.0016, Hn);
+          float lt = step(0.00005, tb) * smoothstep(Hn - ilL - tb - 0.0001, Hn - ilL - tb + 0.0002, t) * step(t, Hn - ilL);
+          col = mix(col, vec3(0.3, 0.27, 0.23) * (0.4 + 0.6 * side) * mix(0.82, 1.0, gapT), lt);
+          // the tongue on the wider vowels: a soft hump in the middle, lit along its top
+          float tg = smoothstep(0.35, 0.75, uMouth) * (1.0 - rnd * 0.6), ttop = Hn - ilL - Hn * 0.26 * (1.0 - 0.8 * u * u);
+          float tongue = tg * smoothstep(ttop - 0.0003, ttop + 0.0004, t) * (1.0 - lt) * step(t, Hn - ilL * 0.5);
+          vec3 tcol = mix(lipL * vec3(0.5, 0.26, 0.26), vec3(0.13, 0.028, 0.032), 0.7) * (0.5 + 0.5 * side) * (0.75 + 0.6 * (1.0 - smoothstep(ttop, ttop + 0.0012, t)));
+          col = mix(col, tcol, tongue);
+          // the wet inner side of each lip: its own colour, darker, turning into the mouth
+          col = mix(col, lipU * vec3(0.46, 0.33, 0.33) * (0.7 + 0.3 * side), 1.0 - smoothstep(ilU * 0.55, ilU, t));
+          col = mix(col, lipL * vec3(0.52, 0.38, 0.38) * (0.75 + 0.25 * side), smoothstep(Hn - ilL * 0.8, Hn - ilL * 0.3, t));
+          col *= mix(1.0, 0.4, smoothstep(0.6, 1.0, au));                                                                 // the corners in shadow
+          inner = vec4(col, 1.0) * front;
+        }
+        float moved = abs(sy - dy0) + abs(xs - x);
+        vec4 pc = texture2D(uPatch, vec2((xs - uPB.x) / uPB.z, (yl + sy - uPB.y) / uPB.w));
+        float use = front * step(1e-6, moved) * step(0.5, pc.a) * (1.0 - inner.a);
+        diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * diffuse, use);
+        diffuseColor.rgb = mix(diffuseColor.rgb, inner.rgb * diffuse, inner.a);
+        // where the lips press and roll in: a soft shadow along the line, deeper as they open
+        float fold = (1.0 - smoothstep(0.0, 0.0016, abs(dy - (U - D) * 0.5) - 0.5 * (U + D))) * (1.0 - smoothstep(0.85, 1.15, abs(xs - mc) / hw)) * front * smoothstep(0.02, 0.25, uMouth) * (1.0 - inner.a);
+        diffuseColor.rgb *= 1.0 - 0.18 * fold;
+      }`); };
+  m.customProgramCacheKey = () => 'glbMouth4';
   return m;
 }
 // visemes: a line becomes mouth keys [open, wide, seconds], one jaw cycle per syllable (wide > 0: lips spread, e/i; wide < 0: rounded, o/u).
@@ -320,7 +386,7 @@ function mouthStep(c, dt, mode) {
   c.mEnv = (c.mEnv || 0) + ((talking ? m : 0) - (c.mEnv || 0)) * Math.min(1, dt * 2.5);   // how much the line is being stressed, slowly: the head follows that, not each syllable
   c.nodX = (c.nodX || 0) + ((talking ? (m - c.mEnv) * 0.035 + c.mEnv * 0.02 : 0) - (c.nodX || 0)) * Math.min(1, dt * 5);
   if (c.glbSk && c.glbT && c.glbT.mouth === undefined && m > 0.02) { try { c.glbT.mouth = glbMouth(c.glbSk, c.glbT.url); } catch (e) { c.glbT.mouth = null; } }
-  if (c.glbSk && c.glbT && c.glbT.mouth) {
+  if (c.glbSk && c.glbT && c.glbT.mouth && glbMouthPatch(c.glbT, c.glbSk)) {
     const sk = c.glbSk;
     if (m > 0.012 || talking) { if (!c.glbMMat) c.glbMMat = glbMouthMat(c); c.glbMMat.userData.mu.value = m; c.glbMMat.userData.mw.value = mw; if (sk.material !== c.glbMMat) sk.material = c.glbMMat; }
     else if (sk.material === c.glbMMat) sk.material = c.glbMat;
