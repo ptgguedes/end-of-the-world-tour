@@ -967,7 +967,7 @@ function animChar(c, dt, speed, mode = 'walk') {
       c.gA = Math.min(1, (c.gA || 0) + dt * 1.6); const e = Math.sin(Math.min(1, c.gA) * Math.PI / 2) * (c.gT > 1 ? 1 : c.gT);
       if (c.g === 'shift') { sway = 0.035 * e; hip = [0.02, -0.12 * e]; knee = [0.04, 0.22 * e]; }
       else if (c.g === 'look') headY = Math.sin(c.t * 0.7) * 0.7 * e;
-      else if (c.g === 'stretch') { sh = [-2.9 * e, -2.9 * e]; shz = [0.25 * e, -0.25 * e]; el = [-0.25, -0.25]; lean = -0.12 * e; headX = -0.25 * e; }
+      else if (c.g === 'stretch') { sh = [-2.9 * e, -2.9 * e]; shz = [-0.22 * e, 0.22 * e]; el = [-0.25, -0.25]; lean = -0.12 * e; headX = -0.25 * e; }
       else if (c.g === 'watch') { sh[0] = -0.75 * e; el[0] = -1.55 * e; shz[0] = 0.35 * e; headX = 0.35 * e; headY = 0.25 * e; }
     }
   }
@@ -987,9 +987,9 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
     case 'play': sh = [-0.85, -0.85]; el = [-1.45, -1.45]; shz = [0.3, -0.3]; break;
     case 'laptop': sh = [-0.6, -0.6]; el = [-1.2, -1.2]; shz = [0.2, -0.2]; headX = 0.3; break;
-    case 'greet': { const k = Math.sin(c.t * 7); sh[1] = -2.55; shz[1] = -0.5 + k * 0.22; el[1] = -0.6 + k * 0.12; sh[0] = 0.05; headX = -0.04; break; } // a wave to the camera
+    case 'greet': { const k = Math.sin(c.t * 7); sh[1] = -2.62; shz[1] = 0.2 + k * 0.1; el[1] = -0.45 + k * 0.28; sh[0] = 0.05; headX = -0.04; break; } // a wave to the camera: the hand up and a little out from the shoulder, swinging from the elbow (with the arm raised, a positive z swings the right arm outwards)
     case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.3, AU = (window.ARM_TEST || {}).up ?? 2.45; /* arms open in a wide V with the elbows a little bent: fully vertical, locked arms crush the shoulders of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [(window.ARM_TEST || {}).cel ?? -0.35, (window.ARM_TEST || {}).cel ?? -0.35]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }
-    case 'flag': { const j = Math.abs(Math.sin(c.t * 3.2)); by = j * 0.12; lift = by; sh[1] = -2.9 + Math.sin(c.t * 2) * 0.12; el[1] = -0.05; shz[1] = -0.1; sh[0] = -2.3 - j * 0.3; shz[0] = 0.3; el[0] = -0.3; hip = [-(1 - j) * 0.15, -(1 - j) * 0.15]; knee = [(1 - j) * 0.3, (1 - j) * 0.3]; break; }
+    case 'flag': { const j = Math.abs(Math.sin(c.t * 3.2)); by = j * 0.12; lift = by; sh[1] = -2.9 + Math.sin(c.t * 2) * 0.12; el[1] = -0.05; shz[1] = 0.08; sh[0] = -2.3 - j * 0.3; shz[0] = -0.2; el[0] = -0.3; hip = [-(1 - j) * 0.15, -(1 - j) * 0.15]; knee = [(1 - j) * 0.3, (1 - j) * 0.3]; break; }
     case 'drive': hip = [-1.45, -1.45]; knee = [1.4, 1.4]; sh = [-0.95, -0.95]; el = [-0.55, -0.55]; shz = [0.15, -0.15]; lean = -0.12; by = -0.4; twist = 0; sway = 0; break;
     case 'ride': { const p = c.pedal || 0; hip = [-1.05 + Math.sin(p) * 0.42, -1.05 - Math.sin(p) * 0.42]; knee = [1.35 + Math.cos(p) * 0.45, 1.35 - Math.cos(p) * 0.45]; sh = [-1.0, -1.0]; el = [-0.25, -0.25]; shz = [0.12, -0.12]; lean = 0.38; by = -0.08; twist = 0; sway = 0; headX = -0.25; break; }
     case 'scooter': hip = [-0.08, 0.25]; knee = [0.12, 0.2]; sh = [-0.85, -0.85]; el = [-0.3, -0.3]; lean = 0.1; by = 0; twist = 0; sway = 0; break;
@@ -1080,7 +1080,7 @@ function animChar(c, dt, speed, mode = 'walk') {
       lean = P.lean || 0; twist = P.twist || 0; by = P.by || 0; sway = P.sway || 0; headX = P.headX || 0; headY = P.headY || 0; break; }
   }
   // carrying a placard: the right arm stays raised, fist around the pole (not while cheering / pointing a tool)
-  if (c.signArm && ['idle', 'walk', 'phone', 'talk', 'hold', 'run'].includes(mode)) { sh[1] = -2.55 + Math.sin(c.t * 2.2) * 0.05; el[1] = -0.2; shz[1] = -0.12; }
+  if (c.signArm && ['idle', 'walk', 'phone', 'talk', 'hold', 'run'].includes(mode)) { sh[1] = -2.55 + Math.sin(c.t * 2.2) * 0.05; el[1] = -0.2; shz[1] = 0.16; }
   // reaching over the shoulder into the backpack (taking a tool out / putting it back): c.reach 0..1
   if (c.reach > 0) { const r = c.reach * c.reach * (3 - 2 * c.reach); sh[1] += (-2.85 - sh[1]) * r; el[1] += (-2.25 - el[1]) * r; shz[1] += (0.42 - shz[1]) * r; twist += 0.38 * r; headY += 0.45 * r; headX += 0.12 * r; lean -= 0.06 * r; sh[0] += (0.25 - sh[0]) * r * 0.6; }
   // landing squash (absorbs impact through the knees)
