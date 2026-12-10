@@ -401,6 +401,66 @@ const _glbT = {};
 // and the side of the shirt under the arm are shared between the chest and the upper arm, and the shares jump from one vertex to the next,
 // so a raised or swung arm left a sheet of shirt hanging from it, spikes at the shoulder, or the arm coming out of its sleeve. Fixed once per model,
 // on its own surface (see below)
+// the shoulder pivot where a shoulder turns: auto-rigged models put the upper-arm joint on the skin at the top of the shoulder, so a raised arm
+// swings round the surface — the top of the shoulder is crushed flat and the armpit gapes. The joint goes to the middle of the shoulder ball
+// (one arm radius under the top, one in from the outside), measured on each model; the mesh does not move at rest
+function shoulderPivot(sk) {
+  if (sk.geometry.userData.pivotFixed || (window.ARM_TEST || {}).pivot === false) return; sk.geometry.userData.pivotFixed = true;
+  { let rt = sk; while (rt.parent) rt = rt.parent; rt.updateMatrixWorld(true); }
+  const g = sk.geometry, P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, bones = sk.skeleton.bones, inv = sk.skeleton.boneInverses; if (!SI || !SW) return;
+  const bi = n => bones.findIndex(b => b.name === n), bw = new THREE.Matrix4(), v = new THREE.Vector3(), M = sk.bindMatrix, pts = [];
+  for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(M); pts.push(v.x, v.y, v.z); }
+  const out = {};
+  for (const t of ['n', 'p']) { const ua = bi('upperarm_' + t), fa = bi('forearm_' + t); if (ua < 0 || fa < 0) continue;
+    const S = new THREE.Vector3().setFromMatrixPosition(bw.copy(inv[ua]).invert()), E = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(inv[fa]).invert()), sg = Math.sign(S.x) || 1, ax = E.clone().sub(S), L = ax.length(); ax.normalize();
+    const rs = []; for (let k = 0; k < P.count; k++) { let w = 0; for (let j = 0; j < 4; j++) if (SI.array[k * 4 + j] === ua) w += SW.array[k * 4 + j]; if (w < 0.7) continue; v.set(pts[k * 3], pts[k * 3 + 1], pts[k * 3 + 2]).sub(S); const tt = v.dot(ax) / L; if (tt < 0.3 || tt > 0.65) continue; rs.push(v.addScaledVector(ax, -tt * L).length()); }
+    if (rs.length < 30) continue; rs.sort((a, b) => a - b); const r = Math.max(0.032, Math.min(0.06, rs[Math.floor(rs.length * 0.6)]));
+    let top = -1e9; for (let k = 0; k < P.count; k++) { const x = pts[k * 3], y = pts[k * 3 + 1], z = pts[k * 3 + 2]; if (Math.abs(x - S.x) < 0.02 && Math.abs(z - S.z) < 0.05 && Math.abs(y - S.y) < 0.15 && y > top) top = y; }
+    if (top < -1e8) continue; const ty = Math.min(S.y, top - r);
+    let lat = -1e9, zl = 1e9, zh = -1e9; for (let k = 0; k < P.count; k++) { const x = pts[k * 3] * sg, y = pts[k * 3 + 1], z = pts[k * 3 + 2]; if (Math.abs(y - ty) < 0.012 && Math.abs(z - S.z) < 0.07 && x > lat) lat = x; }
+    const tx = Math.min(S.x * sg + 0.02, Math.max(S.x * sg - 0.03, lat - r));
+    for (let k = 0; k < P.count; k++) { const x = pts[k * 3] * sg, y = pts[k * 3 + 1], z = pts[k * 3 + 2]; if (Math.abs(y - ty) < 0.015 && Math.abs(x - tx) < 0.015) { zl = Math.min(zl, z); zh = Math.max(zh, z); } }
+    const tz = zh > zl && zh - zl < 0.3 ? S.z + Math.max(-0.02, Math.min(0.02, (zl + zh) / 2 - S.z)) : S.z;
+    out[t] = {ua, fa, S, sg, d:new THREE.Vector3(tx * sg, ty, tz).sub(S)}; }
+  // both shoulders get the same correction (mirrored), and only where the joint really sits too high: a joint already inside the shoulder is left alone
+  if (!out.n || !out.p) { g.userData.pivot = {}; return; }
+  const dm = new THREE.Vector3((out.p.d.x * out.p.sg + out.n.d.x * out.n.sg) / 2, (out.p.d.y + out.n.d.y) / 2, (out.p.d.z + out.n.d.z) / 2);
+  if (dm.y > -0.015) { g.userData.pivot = {skip:+dm.y.toFixed(3)}; return; }
+  if (dm.length() > 0.08) dm.setLength(0.08);
+  for (const t of ['n', 'p']) { const {ua, fa, S, sg} = out[t], d = new THREE.Vector3(dm.x * sg, dm.y, dm.z);
+    // move the joint: its own bind matrix and rest position, and the elbow's rest position back by the same amount (the elbow stays put)
+    const B = bones[ua], F = bones[fa], par = B.parent; B.updateMatrixWorld(true);
+    const S1 = S.clone().add(d), lp0 = par.worldToLocal(S.clone()), lp1 = par.worldToLocal(S1.clone()); B.position.add(lp1.sub(lp0));
+    const fw = F.getWorldPosition(new THREE.Vector3()); B.updateMatrixWorld(true); F.position.copy(B.worldToLocal(fw)); F.updateMatrixWorld(true);
+    const bm = bw.copy(inv[ua]).invert(); bm.elements[12] += d.x; bm.elements[13] += d.y; bm.elements[14] += d.z; inv[ua].copy(bm).invert();
+    out[t] = d.toArray().map(x => +x.toFixed(3)); }
+  g.userData.pivot = {n:out.n, p:out.p};
+}
+// a helper joint in each shoulder that turns half as far as the upper arm. Linear skinning averages positions, so a point shared half and half
+// between the chest and an arm raised 150° falls inward toward the joint (the shoulder loses its volume). Shared instead between chest and
+// helper, or helper and arm, each blend spans half the angle and the shoulder keeps its roundness. The helper is driven in skeleton.update
+function shoulderHelpers(sk) {
+  const g = sk.geometry, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, skel = sk.skeleton, bones = skel.bones; if (!SI || !SW || g.userData.helpers || (window.ARM_TEST || {}).helper === false) return;
+  const bi = n => bones.findIndex(b => b.name === n), A = SI.array, W = SW.array; let added = 0;
+  for (const t of ['n', 'p']) { const ua = bi('upperarm_' + t), fa = bi('forearm_' + t), hd = bi('hand_' + t); if (ua < 0 || fa < 0 || bones.length >= 60) continue;
+    const U = bones[ua], h = new THREE.Bone(); h.name = 'shoulderhelp_' + t; h.position.copy(U.position); h.quaternion.copy(U.quaternion); h.userData.rest = U.quaternion.toArray(); U.parent.add(h); h.updateMatrixWorld(true);
+    const hi = bones.length; bones.push(h); skel.boneInverses.push(skel.boneInverses[ua].clone());
+    for (let k = 0; k < SI.count; k++) { let wu = 0, wl = 0; for (let j = 0; j < 4; j++) { const b = A[k * 4 + j], w = W[k * 4 + j]; if (b === ua) wu += w; else if (b === fa || b === hd) wl += w; }
+      if (wl > 0.001 || wu < 0.004 || wu > 0.996) continue;
+      const body = []; for (let j = 0; j < 4; j++) { const b = A[k * 4 + j], w = W[k * 4 + j]; if (b !== ua && w > 0) body.push([b, w]); } body.sort((a, b) => b[1] - a[1]);
+      const hw = wu <= 0.5 ? 2 * wu : 2 - 2 * wu, aw = wu <= 0.5 ? 0 : 2 * wu - 1, bt = wu <= 0.5 ? 1 - 2 * wu : 0, keep = body.slice(0, aw > 0 ? 2 : 3); let ks = 0; keep.forEach(q => ks += q[1]);
+      const slots = [[hi, hw]]; if (aw > 0) slots.push([ua, aw]); if (bt > 0 && ks > 0) keep.forEach(q => slots.push([q[0], q[1] / ks * bt])); else if (bt > 0) slots[0][1] += bt;
+      for (let j = 0; j < 4; j++) { A[k * 4 + j] = slots[j] ? slots[j][0] : 0; W[k * 4 + j] = slots[j] ? slots[j][1] : 0; } }
+    added++; }
+  if (!added) return; g.userData.helpers = true; skel.boneMatrices = new Float32Array(bones.length * 16); if (skel.boneTexture) { skel.boneTexture.dispose(); skel.boneTexture = null; }
+  SI.needsUpdate = true; SW.needsUpdate = true;
+}
+const _hq = new THREE.Quaternion(), _hm = new THREE.Matrix4(), _hr = new THREE.Quaternion();
+function driveHelpers(sk) {
+  const skel = sk.skeleton, ups = []; skel.bones.forEach(h => { if (!h.name.startsWith('shoulderhelp_')) return; const ua = skel.bones.find(b => b.name === 'upperarm_' + h.name.slice(-1)); if (ua) ups.push({h, ua, rest:h.userData.rest}); });
+  if (!ups.length || skel.userData_helpers) return; skel.userData_helpers = true; const orig = skel.update;
+  skel.update = function () { for (const u of ups) { _hq.fromArray(u.rest).slerp(u.ua.quaternion, 0.5); _hm.compose(u.ua.position, _hq, u.ua.scale); u.h.matrixWorld.multiplyMatrices(u.ua.parent.matrixWorld, _hm); } return orig.call(this); };
+}
 function armWeights(sk) {
   const g = sk.geometry, P = g.attributes.position, NA = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, IX = g.index, bones = sk.skeleton.bones;
   if (!SI || !SW || !NA || g.userData.armFixed) return; g.userData.armFixed = true;
@@ -471,7 +531,7 @@ function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
-    armWeights(sk);
+    shoulderPivot(sk); armWeights(sk); shoulderHelpers(sk);
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
     const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
@@ -497,7 +557,7 @@ function attachGlb(c, url, npc) {
   glbTemplate(url, T => {
     if (npc && !THREE.SkeletonUtils) return;
     const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
-    let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; });
+    let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; }); driveHelpers(sk);
     sk.material = T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
     const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
