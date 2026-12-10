@@ -182,7 +182,7 @@ const CINE = (() => {
         // line being read
         let acc = 0, k = 0; for (; k < dur.length; k++) { if (t < acc + dur[k]) break; acc += dur[k]; }
         if (k >= dur.length) { if (t > total) return end(); k = dur.length - 1; }
-        if (k !== idx) { idx = k; tt = 0; $('cnLine') && ($('cnLine').textContent = ''); sfx(660, 0.07, 'sine', 0.04); }
+        if (k !== idx) { idx = k; tt = 0; $('cnLine') && ($('cnLine').textContent = ''); sfx(660, 0.07, 'sine', 0.04); anchor.sayText = lines[idx]; anchor.sayDur = dur[idx] - 0.5; }
         tt += dt; const ln = lines[idx], shown = Math.min(ln.length, Math.floor(tt * 42)); const el = $('cnLine'); if (el && el.textContent.length !== shown) el.textContent = ln.slice(0, shown);
         animChar(anchor, dt, 0, tt < dur[idx] - 0.5 ? 'anchorTalk' : 'anchor');   // she reads the whole line, not only while it types anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
         // b-roll: the current shot, a slow eased glide with a touch of hand-held drift
@@ -228,7 +228,7 @@ const CINE = (() => {
       <button id="ccNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
     const rectW = () => { const r = frameRect(), w = $('ccWin'); if (w) { w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
     const cam0 = camera, f0 = cam0.fov; let k = -1, tt = 0, finished = false; const durs = lines.map(l => 2.2 + l[1].length * 0.06);
-    const showLine = (n) => { const [who, txt] = lines[n]; $('ccName').style.display = ''; $('ccName').textContent = who === 'a' ? A.name : B.name; $('ccLine').style.borderLeftColor = who === 'a' ? '#00a651' : '#1d63c8'; $('ccLine').textContent = ''; sfx(who === 'a' ? 880 : 660, 0.08, 'sine', 0.05); };
+    const showLine = (n) => { const [who, txt] = lines[n]; { const sp = who === 'a' ? hc : hb; if (sp) { sp.sayText = txt; sp.sayDur = durs[n] - 0.45; } }   /* the mouth follows the words */ $('ccName').style.display = ''; $('ccName').textContent = who === 'a' ? A.name : B.name; $('ccLine').style.borderLeftColor = who === 'a' ? '#00a651' : '#1d63c8'; $('ccLine').textContent = ''; sfx(who === 'a' ? 880 : 660, 0.08, 'sine', 0.05); };
     const finish = () => { finished = true; const b = $('ccNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } $('ccName').style.display = 'none'; };
     rectW();
     begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; }, cleanup() { restoreHud(was); cam0.fov = f0; cam0.updateProjectionMatrix(); if (hc) { hc.root.rotation.y = ry0; hc.root.position.copy(base); if (hc.tools && hc.tools.phone) { hc.tools.phone.visible = false; hc.tools.phone.rotation.set(0, 0, 0); hc.tools.phone.position.set(0, 0, 0); } } E.cam.snap = true; },
@@ -301,7 +301,7 @@ const CINE = (() => {
         return {x:c.l, y:H - c.t - c.h, w:c.w, h:c.h}; }); };
     const durs = lines.map(l => 2.6 + l.text.length * 0.055); let k = -1, tt = 0, finished = false, rects = layout(-1, 0);
     const finish = () => { finished = true; const b = $('fnNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } };
-    const show = (i) => { const L = lines[i], el = $('fnLine'); el.style.display = ''; el.textContent = ''; sfx(L.k < 0 ? 990 : 700 + (L.k % 3) * 50, 0.07, 'sine', 0.04); };
+    const show = (i) => { const L = lines[i], el = $('fnLine'); (L.k >= 0 ? [fin.tiles[L.k]] : fin.tiles).forEach(o => { if (o && o.c) { o.c.sayText = L.text; o.c.sayDur = durs[i] - 0.45; } }); el.style.display = ''; el.textContent = ''; sfx(L.k < 0 ? 990 : 700 + (L.k % 3) * 50, 0.07, 'sine', 0.04); };
     begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; show(k); }, cleanup() { restoreHud(was); if (fin) { fin.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); fin = null; } },
       done() { onDone && onDone(); },
       update(dt) {

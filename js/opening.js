@@ -428,6 +428,7 @@ const OPENING = (() => {
       if (b.kind === 'toast') Object.values(op.A.chars).forEach(c => { c.toastAt = 0.35 + ORDER.indexOf(c.id) * 0.55; c.said = false; });
       if (b.kind === 'black') { $('opFade').style.opacity = 1; showTitle(''); }
       if (b.laugh) op.laughAt = b.d - 1.25;
+      { const sc = b.who && op.A.chars[b.who]; if (sc) { sc.sayText = b.text; sc.sayDur = b.d - (b.laugh ? 1.3 : 0.45); } if (b.kind === 'toastAll') Object.values(op.A.chars).forEach(c => { c.sayText = b.text; c.sayDur = 1.6; }); }   // the mouth follows the words of the line
       sfx(b.who ? 700 : 520, 0.05, 'sine', 0.025);
     };
     function standAt() {   // at the airport: a loose huddle by the glass front, backpacks on
@@ -455,14 +456,14 @@ const OPENING = (() => {
           P.lean = 0.06 + Math.sin(t * 0.9 + c.x0) * 0.012; P.by = 0;
           if (me && talking) { c.talkT = 0.15; const g1 = Math.abs(Math.sin(t * 2.6 + c.x0)), g2 = Math.sin(t * 1.7 + c.x0); P.sh[1] += (-0.8 - 0.35 * g1 - P.sh[1]) * k; P.el[1] += (-1.3 + 0.25 * g2 - P.el[1]) * k; P.shz[1] += (-0.22 - 0.1 * g1 - P.shz[1]) * k; P.sh[0] += (-0.55 - 0.15 * Math.abs(g2) - P.sh[0]) * k; P.headX = 0.04 * Math.sin(t * 3.1); P.twist = 0.05 * Math.sin(t * 0.8); }
           else { P.sh[1] += (-0.45 - P.sh[1]) * k; P.el[1] += (-1.25 - P.el[1]) * k; P.shz[1] += (-0.12 - P.shz[1]) * k; P.sh[0] += (-0.5 - P.sh[0]) * k; P.twist *= 0.95; P.headX *= 0.9; }
-          if (laughing && !me) { P.lean -= 0.14 * lq; P.by = Math.abs(Math.sin(t * 15 + c.x0)) * 0.018 * lq; P.headX = -0.22 * lq; c.talkT = 0.12; }
+          if (laughing && !me) { P.lean -= 0.14 * lq; P.by = Math.abs(Math.sin(t * 15 + c.x0)) * 0.018 * lq; P.headX = -0.22 * lq; c.talkT = 0.12; if (c.sayText !== 'ha ha ha ha') { c.sayText = 'ha ha ha ha'; c.sayDur = 1.4; } }
           let want = 0; if (spk && !me) want = clampc(Math.atan2(spk.root.position.x - c.root.position.x, Math.abs(spk.root.position.z - c.root.position.z) + 0.6) * (c.side < 0 ? 1 : -1), -0.9, 0.9);
           if (b.kind === 'selfie') want = clampc(Math.atan2(-3.0 - c.root.position.x, 1.0) * (c.side < 0 ? 1 : -1), -0.95, 0.95) * 0.75;
           P.headY += (want - P.headY) * Math.min(1, dt * 3);
           const raise = b.kind === 'toast' ? clampc((op.bt - (c.toastAt || 0)) / 0.45, 0, 1) : b.kind === 'toastAll' ? 1 : 0; c.raise = (c.raise || 0) + (raise - (c.raise || 0)) * Math.min(1, dt * 6);
           if (c.raise > 0.01) { const r = ease(c.raise), clink = b.kind === 'toastAll' ? Math.sin(op.bt * 6) * 0.06 : 0; P.sh[1] += (-1.6 + clink - P.sh[1]) * r; P.el[1] += (-0.55 - P.el[1]) * r; P.shz[1] += (-0.05 - P.shz[1]) * r; }
           const showG = c.raise > 0.3; if (c.hGlass && c.hGlass.visible !== showG) { c.hGlass.visible = showG; const tg = op.A.glasses[c.id]; if (tg) tg.visible = !showG; }
-          if (b.kind === 'toast' && c.toastAt && op.bt > c.toastAt + 0.1 && !c.said) { c.said = true; c.talkT = 0.7; if (c.id === ORDER[ORDER.length - 1]) { sfx(2400, 0.06, 'sine', 0.05); setTimeout(() => sfx(2900, 0.06, 'sine', 0.05), 90); setTimeout(() => sfx(2650, 0.05, 'sine', 0.04), 170); } }
+          if (b.kind === 'toast' && c.toastAt && op.bt > c.toastAt + 0.1 && !c.said) { c.said = true; c.talkT = 0.8; c.sayText = TOAST[c.id]; c.sayDur = 0.8; if (c.id === ORDER[ORDER.length - 1]) { sfx(2400, 0.06, 'sine', 0.05); setTimeout(() => sfx(2900, 0.06, 'sine', 0.05), 90); setTimeout(() => sfx(2650, 0.05, 'sine', 0.04), 170); } }
           if (b.kind === 'toastAll') c.talkT = op.bt < 1.6 ? 0.2 : 0;
           // the selfie: Thiago holds the phone up at arm's length, everyone leans towards it
           const nx = op.beats[op.k + 1], sf = b.kind === 'selfie' || (b.kind === 'cu' && c.id === 'rio' && nx && nx.kind === 'selfie' && op.bt > b.d * 0.55);
@@ -473,7 +474,7 @@ const OPENING = (() => {
         else list.forEach(c => { const me = c === spk;
           if (c.walkTo) { tmp.copy(c.walkTo).sub(c.root.position); tmp.y = 0; const d = tmp.length(); if (d > 0.2) { c.root.position.addScaledVector(tmp.normalize(), Math.min(d, dt * 1.35)); c.root.rotation.y = lerpAngleO(c.root.rotation.y, Math.atan2(tmp.x, tmp.z), 1 - Math.exp(-dt * 6)); animChar(c, dt, 1.35, 'walk'); }
             else if (c.id === 'rio') { c.root.rotation.y = lerpAngleO(c.root.rotation.y, Math.PI, 1 - Math.exp(-dt * 4)); animChar(c, dt, 0, 'idle'); } else c.root.visible = false; return; }
-          if (me && talking) c.talkT = 0.15; if (laughing && !me) c.talkT = 0.1;
+          if (me && talking) c.talkT = 0.15; if (laughing && !me) { c.talkT = 0.1; if (c.sayText !== 'ha ha ha ha') { c.sayText = 'ha ha ha ha'; c.sayDur = 1.4; } }
           if (spk && !me && c.home) c.root.rotation.y = lerpAngleO(c.root.rotation.y, Math.atan2(spk.root.position.x - c.root.position.x, spk.root.position.z - c.root.position.z), 1 - Math.exp(-dt * 2));
           animChar(c, dt, 0, b.kind === 'leave' && op.bt < 1.8 ? 'greet' : laughing && !me && lq > 0.4 ? 'cheer' : me && talking ? 'talk' : 'idle'); });
         if (b.kind === 'toast') { const el = $('opLine'); const said = ORDER.filter(id => C[id] && C[id].said).map(id => TOAST[id]); el.style.display = said.length ? '' : 'none'; el.style.borderLeft = 'none'; el.style.fontStyle = 'normal'; el.textContent = said.join('  ·  '); }

@@ -157,7 +157,12 @@ function fitPack(c, sk, B, wp) {
 // Scanned heads have their mouth painted in the texture. Once per model the head is rendered straight from the front, offscreen, with its texture
 // and its depth: the painted mouth is the darkest long horizontal stroke below the nose. While the character speaks, its own copy of the material
 // opens a dark mouth there (lips parting, a hint of teeth and tongue) in model space, so it follows the head wherever the skeleton takes it.
-function glbMouth(sk) {
+// where each model's mouth is (bind space: y, z of the lips' meeting line, half width, face scale), measured once on its texture and checked by eye: 0 = no mouth to move (masks, a face turned away).
+// A model not listed is measured when it first speaks (glbMouth below)
+const MOUTH_AT = {enemy_amz_grileiro_1:0, enemy_amz_grileiro_2:[1.5626,0.0907,0.0202,0.80], enemy_ba_lobbyist:[1.5677,0.1258,0.0197,0.80], enemy_bcn_extremist_1:[1.5672,0.1081,0.0209,0.80], enemy_chn_lobbyist:[1.5322,0.1345,0.0201,0.80], enemy_gva_lobbyist:[1.5520,0.1342,0.0239,0.90], enemy_hou_maga_f:[1.4474,0.1079,0.0197,0.80], enemy_hou_maga_m:[1.5336,0.1199,0.0222,0.84], enemy_par_riot:[1.5378,0.1100,0.0215,0.82], enemy_rio_preacher:[1.5336,0.1133,0.0190,0.80], hero_amazon:[1.4190,0.1301,0.0253,0.96], hero_ba:[1.4336,0.1555,0.0270,1.02], hero_barcelona:[1.4148,0.1525,0.0212,0.80], hero_china:[1.4275,0.0941,0.0244,0.92], hero_delhi:[1.4151,0.1296,0.0243,0.92], hero_geneva:[1.3842,0.1386,0.0290,1.10], hero_houston:[1.4356,0.1166,0.0241,0.91], hero_jaspal:[1.4295,0.1375,0.0300,1.10], hero_paris:[1.5615,0.1165,0.0246,0.93], npc_amz_indigenous_f_1:[1.3191,0.1822,0.0254,0.96], npc_amz_indigenous_f_2:[1.3211,0.1153,0.0241,0.91], npc_amz_indigenous_m_1:[1.3320,0.1397,0.0180,0.80], npc_amz_indigenous_m_2:[1.3421,0.1171,0.0185,0.80], npc_artist_f:[1.4395,0.1286,0.0209,0.80], npc_artist_m:[1.4892,0.1401,0.0234,0.89], npc_ba_crowd_m:[1.5231,0.1193,0.0256,0.97], npc_ba_fgk_f:[1.4296,0.1149,0.0182,0.80], npc_ba_fgk_m:[1.5833,0.0892,0.0199,0.80], npc_ba_fout_f_1:[1.5165,0.1311,0.0206,0.80], npc_ba_fout_f_2:[1.4924,0.1461,0.0277,1.05], npc_ba_fout_m_1:[1.5518,0.1002,0.0267,1.01], npc_ba_fout_m_2:[1.5841,0.1262,0.0183,0.80], npc_ba_gkesp:[1.5013,0.1172,0.0194,0.80], npc_ba_gkser:[1.5233,0.1168,0.0231,0.87], npc_ba_pesp1:[1.4195,0.1521,0.0244,0.93], npc_ba_pesp2:[1.4342,0.1440,0.0209,0.80], npc_ba_pesp3:[1.4267,0.1265,0.0216,0.82], npc_ba_pser:[1.5207,0.1176,0.0231,0.87], npc_ba_pser2:[1.4402,0.1319,0.0201,0.80], npc_bather_f_1:[1.4508,0.1058,0.0236,0.89], npc_bather_f_2:[1.4335,0.0956,0.0196,0.80], npc_bather_f_3:[1.4335,0.0956,0.0196,0.80], npc_bather_m_1:[1.5679,0.0707,0.0195,0.80], npc_bather_m_2:[1.5449,0.0905,0.0214,0.81], npc_bcn_crowd_m:[1.5180,0.1077,0.0219,0.83], npc_bcn_tourist_f:[1.4411,0.0744,0.0209,0.80], npc_bcn_tourist_m:[1.4869,0.0943,0.0282,1.07], npc_business_f:[1.4571,0.1279,0.0183,0.80], npc_business_m:[1.5491,0.0890,0.0223,0.84], npc_chn_business_f:[1.4774,0.1029,0.0206,0.80], npc_chn_business_m:[1.5367,0.1115,0.0197,0.80], npc_chn_crowd_f:[1.4835,0.1148,0.0194,0.80], npc_chn_crowd_m:[1.5534,0.1105,0.0200,0.80], npc_chn_engineer_m:[1.5149,0.0894,0.0239,0.91], npc_chn_grandparent_f:[1.4547,0.1055,0.0258,0.98], npc_chn_grandparent_m:[1.5123,0.1505,0.0257,0.97], npc_chn_student_f:[1.4548,0.1483,0.0237,0.90], npc_chn_student_m:[1.5144,0.1768,0.0251,0.95], npc_chn_uni_f:[1.4850,0.1027,0.0212,0.80], npc_chn_uni_m:[1.5399,0.1630,0.0194,0.80], npc_cowboy_f:[1.4242,0.0979,0.0197,0.80], npc_cowboy_m:[1.4981,0.1046,0.0216,0.82], npc_crowd_f:[1.4856,0.1085,0.0248,0.94], npc_crowd_m:[1.5240,0.1467,0.0230,0.87], npc_del_crowd_f:[1.4783,0.1222,0.0253,0.96], npc_del_crowd_m:[1.5164,0.1425,0.0261,0.99], npc_del_student_f:[1.4712,0.2119,0.0235,0.89], npc_del_student_m:[1.5286,0.1659,0.0241,0.91], npc_del_uni_f:[1.4821,0.1558,0.0257,0.97], npc_del_uni_m:[1.5405,0.1784,0.0235,0.89], npc_del_worker_f:[1.4339,0.1295,0.0180,0.80], npc_del_worker_m:[1.5246,0.1025,0.0228,0.86], npc_engineer_f:[1.4391,0.1008,0.0191,0.80], npc_engineer_m:[1.5202,0.1097,0.0220,0.83], npc_geek_f:[1.4437,0.1281,0.0197,0.80], npc_geek_m:[1.5214,0.1094,0.0233,0.88], npc_grandparent_f:[1.4206,0.1484,0.0201,0.80], npc_grandparent_m:[1.5155,0.1631,0.0191,0.80], npc_hou_crowd_m:[1.5054,0.1114,0.0233,0.88], npc_journalist_f:[1.4740,0.1253,0.0216,0.82], npc_lawyer_f:[1.4932,0.1209,0.0210,0.80], npc_lawyer_m:[1.5542,0.0785,0.0201,0.80], npc_mason_m:[1.5636,0.1098,0.0225,0.85], npc_retiree_f:[1.4557,0.1209,0.0235,0.89], npc_retiree_m:[1.5470,0.0909,0.0216,0.82], npc_rocker_f:[1.4965,0.1218,0.0231,0.87], npc_rocker_m:[1.5751,0.1150,0.0212,0.80], npc_shopkeeper_f:[1.4621,0.1365,0.0208,0.80], npc_shopkeeper_m:[1.5394,0.0862,0.0270,1.02], npc_skater_f:[1.4888,0.1034,0.0216,0.82], npc_skater_m:[1.5410,0.0832,0.0222,0.84], npc_student_f:[1.4450,0.1896,0.0198,0.80], npc_student_m:[1.4960,0.1360,0.0231,0.88], npc_teacher_f:[1.4571,0.1535,0.0217,0.82], npc_teacher_m:[1.5470,0.0830,0.0218,0.82], npc_uni_f:[1.4592,0.1807,0.0203,0.80], npc_uni_m:[1.5145,0.1870,0.0228,0.86], npc_worker_f:[1.4659,0.1202,0.0191,0.80], npc_worker_m:[1.5522,0.0962,0.0201,0.80], thiago:[1.5060,0.1309,0.0284,1.08], enemy_bcn_extremist_2:0, enemy_par_blackbloc:0, enemy_rio_militia:0};
+function glbMouth(sk, url) {
+  const id = url && url.split('/').pop().replace(/\.glb$/, '');
+  if (id && id in MOUTH_AT) { const v = MOUTH_AT[id]; return v ? {c:new THREE.Vector3(0, v[0], v[1]), hw:v[2], s:v[3]} : null; }
   const geo = sk.geometry, P = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, bones = sk.skeleton.bones, hb = bones.findIndex(b => b.name === 'head');
   if (hb < 0 || !si || !sw || !sk.material.map || typeof renderer === 'undefined') return null;
   const GC = (a, k, j) => j === 0 ? a.getX(k) : j === 1 ? a.getY(k) : j === 2 ? a.getZ(k) : a.getW(k);
@@ -203,6 +208,7 @@ function glbMouth(sk) {
   // the nose: the most forward skin between the eyes and a little below them; its column is the middle of the face
   let nz = -1e9, nc = (eL + eR) >> 1, nr = er; for (let r = er; r > er - Math.round(0.09 * s / pxW) && r > 0; r--) for (let c = eL; c <= eR; c++) { const z = zAt(c, r); if (z !== null && z > nz && skinAt(c, r)) { nz = z; nc = c; nr = r; } }
   if (eR > eL && (eR - eL) * pxW > 0.05 && (eR - eL) * pxW < 0.2) nc = (eL + eR) >> 1;   // both eyes seen: the middle of the face is between them
+  { const hbm = sk.skeleton.boneInverses[hb].clone().invert(); nc = Math.round((hbm.elements[12] - (cx - half)) / pxW - 0.5); }   // the models face +z with the head joint on the middle line: the mouth is on it too
   const span = Math.max(3, Math.round((x1 - x0) * 0.12 / pxW));
   const rTop = Math.min(er - Math.round(0.045 * s / pxW), nr - Math.round(0.025 * s / pxW)),   /* the shading painted just under the nose is not the mouth */ rBot = Math.max(1, er - Math.round(0.17 * s / pxW));
   // where the chin ends (the neck is well behind the face), then the mouth: the longest, darkest stroke, preferring the usual place (a third of the way from the nose to the chin)
@@ -220,47 +226,113 @@ function glbMouth(sk) {
     if (z === null) return null; best = {r, run:Math.round(0.035 * s / pxW), z}; }
   return {c:new THREE.Vector3(wx(nc), wy(best.r), best.z), hw:Math.min(0.034 * s, Math.max(0.015 * s, best.run * pxW * 0.5)), s};
 }
-// the talking copy of a model's material: its own uniforms, so each speaker opens its own mouth
+// the talking copy of a model's material: its own uniforms, so each speaker opens its own mouth.
+// Vertex side: the jaw drops (the lower lip and the chin go down and slightly back, as one piece), the upper lip lifts a hair, the corners spread (e, i) or pucker (o, u).
+// The lips painted on the texture move apart with it; between them, drawn in the model's own coordinates (so it stretches with the jaw): the dark of the mouth,
+// the upper teeth and the tongue, lit like the skin around them, with a soft shadow where the lips fold in
 function glbMouthMat(c) {
-  const T = c.glbT, M = T.mouth, m = c.glbMat.clone(), mu = {value:0}; m.userData.mu = mu;
-  m.onBeforeCompile = sh => { T.ink(sh); sh.uniforms.uMouth = mu; sh.uniforms.uMC = {value:M.c}; sh.uniforms.uMS = {value:new THREE.Vector2(M.hw, M.s)};
-    sh.vertexShader = 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = transformed;');
-    sh.fragmentShader = 'uniform float uMouth; uniform vec3 uMC; uniform vec2 uMS; varying vec3 vObj;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
-      if (uMouth > 0.01) {   // the open mouth, in model space on the face: lips part downwards from the painted line
-        float hh = uMS.y * (0.0025 + 0.012 * uMouth), w = uMS.x * (0.95 - 0.2 * uMouth);
-        vec2 d = vec2((vObj.x - uMC.x) / w, (vObj.y - (uMC.y - hh * 0.55)) / hh); d.x *= 1.0 + 0.25 * d.y * d.y;
-        float r = length(d), inM = (1.0 - smoothstep(0.78, 1.0, r)) * smoothstep(uMC.z - 0.06, uMC.z - 0.045, vObj.z) * smoothstep(-0.3, 0.6, uMouth);
-        vec3 cav = mix(vec3(0.20, 0.035, 0.04), vec3(0.55, 0.16, 0.17), smoothstep(0.1, -0.9, d.y));
-        cav = mix(cav, vec3(0.93, 0.91, 0.86), smoothstep(0.35, 0.6, d.y) * smoothstep(0.35, 0.7, uMouth));
-        float lip = smoothstep(0.62, 0.86, r) * (1.0 - smoothstep(0.86, 1.08, r));
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, cav, inM); gl_FragColor.rgb *= 1.0 - 0.25 * lip * smoothstep(0.1, 0.5, uMouth);
+  const T = c.glbT, M = T.mouth, m = c.glbMat.clone(), mu = {value:0}, mw = {value:0}; m.userData.mu = mu; m.userData.mw = mw;
+  m.onBeforeCompile = sh => { T.ink(sh); sh.uniforms.uMouth = mu; sh.uniforms.uMW = mw; sh.uniforms.uMC = {value:M.c}; sh.uniforms.uMS = {value:new THREE.Vector2(M.hw, M.s)};
+    sh.vertexShader = 'uniform float uMouth; uniform float uMW; uniform vec3 uMC; uniform vec2 uMS; varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vObj = transformed;
+      { float s = uMS.y, dx = (transformed.x - uMC.x) / (0.062 * s), dy = (uMC.y - transformed.y) / (0.11 * s);
+        float fz = smoothstep(uMC.z - 0.1 * s, uMC.z - 0.035 * s, transformed.z);
+        float wj = (1.0 - smoothstep(0.45, 1.15, abs(dx))) * smoothstep(0.0, 0.1, dy) * (1.0 - smoothstep(0.9, 1.6, dy)) * fz;
+        float wu = (1.0 - smoothstep(0.35, 0.85, abs(dx))) * (1.0 - smoothstep(0.0, 0.25, -dy)) * step(dy, 0.0) * fz;
+        transformed.y -= wj * uMouth * 0.012 * s; transformed.z -= wj * uMouth * 0.0035 * s; transformed.y += wu * uMouth * 0.0009 * s;
+        float wc = (1.0 - smoothstep(0.0, 0.45, abs(dy))) * (1.0 - smoothstep(0.55, 1.25, abs(dx))) * fz;
+        transformed.x += (transformed.x - uMC.x) * wc * uMW * 0.1 * (0.4 + 0.6 * uMouth); }`);
+    sh.fragmentShader = 'uniform float uMouth; uniform float uMW; uniform vec3 uMC; uniform vec2 uMS; varying vec3 vObj;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
+      if (uMouth > 0.01) {
+        float s = uMS.y, rnd = max(-uMW, 0.0), spr = max(uMW, 0.0), op = uMouth;
+        float w = uMS.x * (1.05 + 0.18 * spr - 0.38 * rnd - 0.06 * op);
+        float hh = s * (0.0012 + 0.0042 * op) * (1.0 - 0.2 * spr + 0.4 * rnd);
+        vec2 d = vec2((vObj.x - uMC.x) / w, (vObj.y - (uMC.y - hh * 0.6)) / hh);   // the top just over the painted line, where the lips meet
+        d.x *= 1.0 + (0.45 - 0.35 * rnd) * d.y * d.y;          // the corners close to a point; a round vowel keeps an O
+        d.y *= d.y > 0.0 ? 1.25 : 0.95;                         // the upper lip edge is flatter than the lower one
+        float r = length(d), front = smoothstep(uMC.z - 0.06 * s, uMC.z - 0.045 * s, vObj.z);
+        float lit = clamp(dot(gl_FragColor.rgb, vec3(0.3, 0.55, 0.15)) / 0.62, 0.3, 1.15);
+        float inM = (1.0 - smoothstep(0.78, 1.0, r)) * front * smoothstep(0.0, 0.06, op);
+        vec3 cav = mix(vec3(0.09, 0.02, 0.025), vec3(0.3, 0.07, 0.08), smoothstep(0.5, -0.9, d.y));          // dark under the upper lip, warmer deeper down
+        cav = mix(cav, vec3(0.58, 0.2, 0.21), smoothstep(-0.35, -0.85, d.y) * smoothstep(0.3, 0.75, op) * (1.0 - 0.5 * rnd));   // the tongue
+        float teeth = smoothstep(0.3, 0.52, d.y) * (1.0 - smoothstep(0.86, 0.97, r)) * smoothstep(0.15, 0.4, op) * (1.0 - 0.75 * rnd) * (0.8 + 0.2 * spr);
+        cav = mix(cav, vec3(0.88, 0.85, 0.8) * (0.8 + 0.2 * smoothstep(1.0, 0.0, abs(d.x))), teeth);   // the upper teeth, a little shaded at the sides
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, cav * lit, inM);
+        float fold = smoothstep(0.85, 1.0, r) * (1.0 - smoothstep(1.0, 1.4, r)) * front * smoothstep(0.04, 0.3, op);
+        gl_FragColor.rgb *= 1.0 - 0.22 * fold;                 // where the lips roll in
       }
       #include <dithering_fragment>`); };
-  m.customProgramCacheKey = () => 'glbMouth1';
+  m.customProgramCacheKey = () => 'glbMouth3';
   return m;
 }
+// visemes: a line becomes mouth keys [open, wide, seconds], one jaw cycle per syllable (wide > 0: lips spread, e/i; wide < 0: rounded, o/u).
+// The vowel of a syllable sets how far the jaw drops; the consonants around it only half close the mouth, except m/b/p (lips shut) and f/v (lip on the teeth).
+// Words run into each other as in real speech; commas and full stops close the mouth for a breath. A Chinese character is one syllable.
+const VIS = {a:[0.82, 0.12], e:[0.56, 0.5], i:[0.34, 0.8], o:[0.64, -0.6], u:[0.38, -0.9], y:[0.36, 0.6]};
+function visemes(text) {
+  const out = [], s = String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let stress = 0.85 + Math.random() * 0.25, last = 0.3;
+  const vow = (v, d) => { const V = VIS[v]; last = V[0] * stress; out.push([last, V[1], d]); };
+  const cons = (o, w, d) => out.push([o, w, d]);
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (/[぀-鿿]/.test(ch)) { const h = ch.codePointAt(0), v = 'aeiouao'[h % 7]; cons(last * 0.35, 0.1, 0.05); stress = 0.8 + (h % 5) * 0.07; vow(v, 0.13); continue; }
+    if (VIS[ch]) { const nx = s[i + 1]; if (nx && VIS[nx] && nx !== ch) { vow(ch, 0.07); vow(nx, 0.08); i++; } else vow(ch, 0.1); continue; }   // two vowels together glide (eu, ao, ei)
+    if ('mbp'.includes(ch)) { cons(0, 0, 0.075); continue; }
+    if ('fv'.includes(ch)) { cons(0.07, 0.3, 0.06); continue; }
+    if ('wq'.includes(ch)) { cons(0.18, -0.75, 0.06); continue; }
+    if (/[a-z]/.test(ch)) { if (s[i - 1] && /[a-z]/.test(s[i - 1]) && !VIS[s[i - 1]]) { out[out.length - 1][2] += 0.025; continue; } cons(Math.max(0.1, last * 0.4), 0.18, 0.05); continue; }   // t, d, n, s, l, r…: the jaw half closes; a cluster only lasts longer
+    if (/\s/.test(ch)) { stress = 0.8 + Math.random() * 0.3; if (out.length) out[out.length - 1][2] += 0.015; continue; }
+    if (/[.!?…。！？]/.test(ch)) { cons(0, 0, 0.3); last = 0.3; continue; }
+    if (/[,;:—，；：]/.test(ch)) { cons(0.02, 0, 0.16); continue; }
+  }
+  return out;
+}
+function babble(c) {   // a few made-up syllables at a time, at the pace of speech
+  const out = [], n = 2 + (Math.random() * 3 | 0);
+  for (let k = 0; k < n; k++) { const v = 'aeiouaeo'[Math.random() * 8 | 0], r = Math.random(), st = 0.75 + Math.random() * 0.3;
+    out.push(r < 0.2 ? [0, 0, 0.07] : r < 0.28 ? [0.07, 0.3, 0.06] : [0.12 + Math.random() * 0.1, 0.15, 0.05]);
+    out.push([VIS[v][0] * st, VIS[v][1], 0.09 + Math.random() * 0.05]); }
+  if (Math.random() < 0.3) out.push([0, 0, 0.15 + Math.random() * 0.2]);
+  return out; }
 const TALK_MODES = new Set(['selfieTalk', 'confTalk', 'anchorTalk']);
+// the mouth between keys: each key is reached at its middle, the way there is eased (no snapping from letter to letter), then a light spring smooths what is left
 function mouthStep(c, dt, mode) {
   if (c.talkT > 0) c.talkT -= dt;
   const talking = c.talkT > 0 || TALK_MODES.has(mode);
-  let tgt = 0;
-  if (talking) { const t = (c.mt = (c.mt || Math.random() * 9) + dt); const syl = Math.max(0, Math.sin(t * 12.6)) * (0.55 + 0.45 * Math.sin(t * 4.7 + 1.3)), pause = Math.sin(t * 1.7 + 2.0) > 0.86 ? 0.1 : 1;   // syllables, louder and softer words, short breaths
-    tgt = Math.min(1, (0.18 + 0.82 * syl) * pause); }
-  const m = c.mouth = (c.mouth || 0) + (tgt - (c.mouth || 0)) * Math.min(1, dt * 24);
-  if (c.glbSk && c.glbT && c.glbT.mouth === undefined && m > 0.02) { try { c.glbT.mouth = glbMouth(c.glbSk); } catch (e) { c.glbT.mouth = null; } }
+  if (c.sayText !== c._sayK) { c._sayK = c.sayText; c._vq = c.sayText ? visemes(c.sayText) : null; c._vi = 0; c._vt = 0;
+    if (c._vq && c._vq.length) { const tot = c._vq.reduce((a, v) => a + v[2], 0), want = c.sayDur || tot; c._vk = Math.max(0.7, Math.min(1.4, want / tot)); } }
+  let o = 0, w = 0;
+  if (talking) {
+    if (!c._vq || c._vi >= c._vq.length) { c._vq = babble(c); c._vi = 0; c._vt = 0; c._vk = 1; }
+    c._vt += dt; while (c._vi < c._vq.length && c._vt > c._vq[c._vi][2] * c._vk) { c._vt -= c._vq[c._vi][2] * c._vk; c._pk = [c._vq[c._vi][0], c._vq[c._vi][1], c._vq[c._vi][2] * c._vk]; c._vi++; }
+    if (c._vi >= c._vq.length) { c._vq = babble(c); c._vi = 0; c._vt = 0; c._vk = 1; }
+    const a = c._vq[c._vi], Da = a[2] * c._vk, t = c._vt, sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+    if (t < Da / 2) { const p = c._pk || [0, 0, 0.1], u = sm((p[2] / 2 + t) / (p[2] / 2 + Da / 2)); o = p[0] + (a[0] - p[0]) * u; w = p[1] + (a[1] - p[1]) * u; }
+    else { const b = c._vq[c._vi + 1] || a, Db = b[2] * c._vk, u = sm((t - Da / 2) / (Da / 2 + Db / 2)); o = a[0] + (b[0] - a[0]) * u; w = a[1] + (b[1] - a[1]) * u; }
+    const amp = c.mouthAmp || (c.mouthAmp = 0.95 + Math.random() * 0.2); o = Math.min(1, o * amp);
+  } else { if (c.sayText) { c.sayText = null; c.sayDur = 0; } c._pk = null; c._vq = null; }
+  // a critically damped spring: quick to open, a touch softer to close, never overshooting into a twitch
+  let m = c.mouth || 0, v = c.mouthV || 0; const n = Math.ceil(Math.min(dt, 0.06) / 0.008), st = Math.min(dt, 0.06) / n;
+  for (let k = 0; k < n; k++) { const K = o > m ? 40 : 30; v += (K * K * (o - m) - 2 * K * v) * st; m += v * st; }
+  if (m < 0) { m = 0; v = 0; } if (m > 1.05) { m = 1.05; v = 0; } c.mouth = m; c.mouthV = v;
+  const mw = c.mouthW = (c.mouthW || 0) + (w - (c.mouthW || 0)) * Math.min(1, dt * 14);
+  c.mEnv = (c.mEnv || 0) + ((talking ? m : 0) - (c.mEnv || 0)) * Math.min(1, dt * 2.5);   // how much the line is being stressed, slowly: the head follows that, not each syllable
+  c.nodX = (c.nodX || 0) + ((talking ? (m - c.mEnv) * 0.035 + c.mEnv * 0.02 : 0) - (c.nodX || 0)) * Math.min(1, dt * 5);
+  if (c.glbSk && c.glbT && c.glbT.mouth === undefined && m > 0.02) { try { c.glbT.mouth = glbMouth(c.glbSk, c.glbT.url); } catch (e) { c.glbT.mouth = null; } }
   if (c.glbSk && c.glbT && c.glbT.mouth) {
     const sk = c.glbSk;
-    if (m > 0.02) { if (!c.glbMMat) c.glbMMat = glbMouthMat(c); c.glbMMat.userData.mu.value = m; if (sk.material !== c.glbMMat) sk.material = c.glbMMat; }
+    if (m > 0.012 || talking) { if (!c.glbMMat) c.glbMMat = glbMouthMat(c); c.glbMMat.userData.mu.value = m; c.glbMMat.userData.mw.value = mw; if (sk.material !== c.glbMMat) sk.material = c.glbMMat; }
     else if (sk.material === c.glbMMat) sk.material = c.glbMat;
-  } else if (c.lipLo) { c.lipLo.position.y = c.lipY - m * 0.014; c.mouthLn.scale.y = c.mlS * (1 + m * 5.5); c.mouthLn.position.y = -0.1285 - m * 0.007; }
+  } else if (c.lipLo) { c.mlSx = c.mlSx || c.mouthLn.scale.x; c.lipLo.position.y = c.lipY - m * 0.012; c.mouthLn.scale.y = c.mlS * (1 + m * 5); c.mouthLn.scale.x = c.mlSx * (1 + 0.22 * mw - 0.12 * m); c.mouthLn.position.y = -0.1285 - m * 0.006; }
 }
-// a character speaks for a while: a duration in seconds, or a line of text (its reading time)
-E.say = (c, what) => { if (!c) return; const d = typeof what === 'number' ? what : Math.max(1.2, Math.min(5.5, String(what || '').length * 0.05)); c.talkT = Math.max(c.talkT || 0, d); };
+// a character speaks for a while: a duration in seconds, or a line of text (its reading time; the mouth follows the letters)
+E.say = (c, what, dur) => { if (!c) return; const d = typeof what === 'number' ? what : (dur || Math.max(1.2, Math.min(5.5, String(what || '').length * 0.05))); c.talkT = Math.max(c.talkT || 0, d); if (typeof what === 'string' && what) { c.sayText = what; c.sayDur = d; } };
 const QI = new THREE.Quaternion(), _e = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // each model file is parsed once; every character using it gets its own skeleton (SkeletonUtils.clone) over the shared geometry, texture and material
 const _glbT = {};
 function glbTemplate(url, done) {
-  const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null}); if (T.g) return done(T);
+  const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
@@ -1017,6 +1089,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   const L = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
   for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.elbows[i], 'x', el[i]); }
   L(c.upper, 'x', lean); L(c.upper, 'y', twist); L(c.body, 'z', sway);
+  if (c.nodX) headX += c.nodX;   // speech: a small dip of the head with the stressed syllables
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
   // feet: keep soles parallel to the ground on the support leg, toe down on the swing leg
   const contact = !['drive', 'ride', 'scooter', 'statue', 'pose', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
