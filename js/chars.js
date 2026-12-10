@@ -397,42 +397,73 @@ E.say = (c, what, dur) => { if (!c) return; const d = typeof what === 'number' ?
 const QI = new THREE.Quaternion(), _e = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
 // each model file is parsed once; every character using it gets its own skeleton (SkeletonUtils.clone) over the shared geometry, texture and material
 const _glbT = {};
-// sleeves and armpits follow the arm. The models come skinned by distance to the bones: the inside of a sleeve (it lies against the ribs in the rest pose)
-// and the side of the shirt under the arm are shared between the chest and the upper arm, so a raised arm left a sheet of shirt hanging from it.
-// Fixed once per model, on its own shape:
-//  · the inside of the sleeve (below the shoulder joint, facing the body, close to the arm) goes with the arm
-//  · whatever sticks out of the body's outline below the joint (the arm and the rest of its sleeve) goes with the arm too
-//  · the side of the body under the armpit (facing out, within the outline) stays with the chest
+// shoulders that move like shoulders. The models come skinned by distance to the bones: the inside of a sleeve (it lies against the ribs in the rest pose)
+// and the side of the shirt under the arm are shared between the chest and the upper arm, and the shares jump from one vertex to the next,
+// so a raised or swung arm left a sheet of shirt hanging from it, spikes at the shoulder, or the arm coming out of its sleeve. Fixed once per model,
+// on its own surface (see below)
 function armWeights(sk) {
-  const g = sk.geometry, P = g.attributes.position, NA = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, bones = sk.skeleton.bones;
+  const g = sk.geometry, P = g.attributes.position, NA = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, IX = g.index, bones = sk.skeleton.bones;
   if (!SI || !SW || !NA || g.userData.armFixed) return; g.userData.armFixed = true;
   const bi = n => bones.findIndex(b => b.name === n), bpos = i => new THREE.Vector3().setFromMatrixPosition(sk.skeleton.boneInverses[i].clone().invert());
-  const TOR0 = ['hips', 'spine', 'chest'].map(bi).filter(i => i >= 0); if (!TOR0.length) return;
+  const TOR = new Set(['hips', 'spine', 'chest'].map(bi).filter(i => i >= 0)); if (!TOR.size) return;
+  const HEAD = new Set(['neck', 'head'].map(bi).filter(i => i >= 0));
   const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const wOf = (k, b) => { let w = 0; for (let j = 0; j < 4; j++) if (SI.getComponent ? SI.getComponent(k, j) === b : SI.array[k * 4 + j] === b) w += SW.array[k * 4 + j]; return w; };
+  const n = P.count, A = SI.array, W = SW.array;
+  const wOf = (k, b) => { let w = 0; for (let j = 0; j < 4; j++) if (A[k * 4 + j] === b) w += W[k * 4 + j]; return w; };
+  const setW = (k, b, wn) => {   // bone b takes wn, the other bones share the rest in their old proportions
+    let slot = -1; for (let j = 0; j < 4; j++) if (A[k * 4 + j] === b) slot = j;
+    if (slot < 0) { let m = 1e9; for (let j = 0; j < 4; j++) if (W[k * 4 + j] < m) { m = W[k * 4 + j]; slot = j; } A[k * 4 + slot] = b; W[k * 4 + slot] = 0; }
+    let rest = 0; for (let j = 0; j < 4; j++) if (j !== slot) rest += W[k * 4 + j];
+    for (let j = 0; j < 4; j++) W[k * 4 + j] = j === slot ? wn : rest > 1e-6 ? W[k * 4 + j] * (1 - wn) / rest : 0;
+    if (rest <= 1e-6 && wn < 1) { const o = (slot + 1) % 4; A[k * 4 + o] = bi('chest'); W[k * 4 + o] = 1 - wn; } };
+  // the surface as a graph: vertices split along texture seams are welded back by position, triangles give the neighbours
+  const key = new Map(), uid = new Int32Array(n); let nu = 0;
+  for (let k = 0; k < n; k++) { const kk = Math.round(P.getX(k) * 2e3) + ',' + Math.round(P.getY(k) * 2e3) + ',' + Math.round(P.getZ(k) * 2e3); let u = key.get(kk); if (u === undefined) { u = nu++; key.set(kk, u); } uid[k] = u; }
+  const nbS = Array.from({length:nu}, () => new Set()), link = (a, b, c) => { nbS[a].add(b).add(c); nbS[b].add(a).add(c); nbS[c].add(a).add(b); };
+  if (IX) for (let f = 0; f < IX.count; f += 3) link(uid[IX.getX(f)], uid[IX.getX(f + 1)], uid[IX.getX(f + 2)]);
+  else for (let f = 0; f < n; f += 3) link(uid[f], uid[f + 1], uid[f + 2]);
+  const nbO = new Int32Array(nu + 1); for (let u = 0; u < nu; u++) nbO[u + 1] = nbO[u] + nbS[u].size;   // neighbours packed flat: the smoothing below runs hundreds of passes
+  const nbI = new Int32Array(nbO[nu]); for (let u = 0; u < nu; u++) { let i = nbO[u]; nbS[u].forEach(v => { nbI[i++] = v; }); }
+  const verts = Array.from({length:nu}, () => []); for (let k = 0; k < n; k++) verts[uid[k]].push(k);
   for (const t of ['n', 'p']) {
-    const ua = bi('upperarm_' + t), fa = bi('forearm_' + t); if (ua < 0 || fa < 0) continue;
-    const S = bpos(ua), E = bpos(fa), sg = Math.sign(S.x) || 1, ax = E.clone().sub(S), L = ax.length(); ax.normalize(); const TOR = new Set(TOR0), top = 0.02;
-    // the body's own half width, measured below the armpit where the arm hangs clear of it (a wide shirt or tunic counts as body), and kept up to the shoulder
-    const y0 = S.y - 0.3, y1 = S.y + 0.04, q = new THREE.Vector3(), xs = [];
-    for (let k = 0; k < P.count; k++) { const x = P.getX(k) * sg, y = P.getY(k); if (x <= 0 || y < S.y - 0.21 || y > S.y - 0.12) continue; let wt = 0; TOR.forEach(b => { wt += wOf(k, b); }); if (wt < 0.6) continue;
+    const ua = bi('upperarm_' + t), fa = bi('forearm_' + t), hd = bi('hand_' + t); if (ua < 0 || fa < 0) continue;
+    const S = bpos(ua), E = bpos(fa), sg = Math.sign(S.x) || 1, ax = E.clone().sub(S), L = ax.length(); ax.normalize();
+    // the body's own half width, measured below the armpit where the arm hangs clear of it (a wide shirt or tunic counts as body)
+    const q = new THREE.Vector3(), xs = [];
+    for (let k = 0; k < n; k++) { const x = P.getX(k) * sg, y = P.getY(k); if (x <= 0 || y < S.y - 0.21 || y > S.y - 0.12) continue; let wt = 0; TOR.forEach(b => { wt += wOf(k, b); }); if (wt < 0.6) continue;
       q.set(P.getX(k), y, P.getZ(k)).sub(S); const tt = q.dot(ax), r = q.addScaledVector(ax, -tt).length(); if (r < 0.075) continue; xs.push(x); }
     if (xs.length < 20) continue; xs.sort((p, r) => p - r); const Wb = xs[Math.floor(xs.length * 0.96)];
-    for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k); if (x * sg <= 0.02 || y < y0 || y >= y1) continue;
-      const wua = wOf(k, ua); if (wOf(k, fa) > 0.3) continue;
-      q.set(x, y, P.getZ(k)).sub(S); const out = Math.abs(x) - Wb, tt = q.dot(ax) / L, r = q.addScaledVector(ax, -tt * L).length();
-      let wn = wua;
-      const nx = NA.getX(k) * sg;   // which way the surface faces: the inside of a sleeve faces the body, the side of the body faces out
-      if (y < S.y - 0.005 && y > S.y - 0.24 && nx < -0.15 && tt > -0.02 && r < 0.1 && Math.abs(x) > Wb - 0.06) wn = Math.max(wua, ss(-0.02, 0.1, tt) * ss(-0.15, -0.4, nx));
-      else if (y < S.y + top && out > 0.005 && tt > 0.03) wn = Math.max(wua, ss(0.03, 0.16, tt) * ss(0.005, 0.022, out) * ss(S.y + top, S.y + top - 0.03, y));   // below the joint and out of the body: the arm and its sleeve
-      else if (out <= 0.004 && y < S.y - 0.03 && nx > 0.1) wn = wua * (1 - ss(S.y - 0.03, S.y - 0.1, y));
-      if (Math.abs(wn - wua) < 0.01) continue;
-      // write it back: the upper arm takes wn, the other bones share the rest in their old proportions
-      let slot = -1; for (let j = 0; j < 4; j++) if (SI.array[k * 4 + j] === ua) slot = j;
-      if (slot < 0) { let m = 1e9; for (let j = 0; j < 4; j++) if (SW.array[k * 4 + j] < m) { m = SW.array[k * 4 + j]; slot = j; } SI.array[k * 4 + slot] = ua; SW.array[k * 4 + slot] = 0; }
-      let rest = 0; for (let j = 0; j < 4; j++) if (j !== slot) rest += SW.array[k * 4 + j];
-      for (let j = 0; j < 4; j++) SW.array[k * 4 + j] = j === slot ? wn : rest > 1e-6 ? SW.array[k * 4 + j] * (1 - wn) / rest : 0;
-      if (rest <= 1e-6 && wn < 1) { const o = (slot + 1) % 4, cb = bi('chest'); SI.array[k * 4 + o] = cb; SW.array[k * 4 + o] = 1 - wn; } }
+    const geo = k => { q.set(P.getX(k), P.getY(k), P.getZ(k)).sub(S); const tt = q.dot(ax) / L, r = q.addScaledVector(ax, -tt * L).length(); return [tt, r]; };
+    // the arm's share over the shoulder, found like heat spreading over the surface: held at the arm's own value from mid upper arm down,
+    // held at nothing on the chest, the back, the neck and below the armpit, and free in between. A sleeve thus follows the arm it is sewn to,
+    // the side of the body follows the body, and the shoulder cap and the armpit blend evenly between the two, whatever the shape of the clothes.
+    const val = new Float32Array(nu), kind = new Uint8Array(nu);   // 0 untouched, 1 free, 2 held at the arm, 3 held at the body
+    for (let u = 0; u < nu; u++) { const k = verts[u][0], x = P.getX(k) * sg, y = P.getY(k); let s0 = 0; verts[u].forEach(v => { s0 += wOf(v, ua); }); val[u] = s0 / verts[u].length;
+      if (x <= 0 || y < S.y - 0.32 || y > S.y + 0.16) continue;
+      const [tt, r] = geo(k); let wh = 0; HEAD.forEach(b => { wh += wOf(k, b); }); const wl = wOf(k, fa) + (hd >= 0 ? wOf(k, hd) : 0);
+      if (wl > 0.2) { kind[u] = 2; if (tt > 0.3) verts[u].forEach(v => {   // the elbow keeps its blend with the forearm, but nothing of it may stay with the chest
+          const f = wOf(v, fa) + (hd >= 0 ? wOf(v, hd) : 0); if (f > 0.98) return; for (let j = 0; j < 4; j++) { const bb = A[v * 4 + j]; if (bb !== fa && bb !== hd && bb !== ua) W[v * 4 + j] = 0; }
+          let slot = -1; for (let j = 0; j < 4; j++) if (A[v * 4 + j] === ua) slot = j; if (slot < 0) for (let j = 0; j < 4; j++) if (W[v * 4 + j] === 0) { slot = j; A[v * 4 + j] = ua; break; }
+          if (slot >= 0) W[v * 4 + slot] = 1 - f; }); }
+      else if ((tt > 0.5 && r < 0.1 && x > Wb + 0.01) || (tt > 0.12 && r < 0.12 && y < S.y - 0.04 && NA.getX(k) * sg < -0.2) || (tt > 0.3 && r < 0.1 && !(NA.getX(k) * sg > 0.3 && x <= Wb + 0.005))) { kind[u] = 2; val[u] = 1; }   // further down, the arm and its sleeve are all arm — the inside of the sleeve too (it faces the body)
+      else if (wh > 0.2 || x < Wb * 0.6 || y < S.y - 0.26 || tt < -0.07 || r > 0.2 || (y < S.y - 0.06 && x <= Wb + 0.005 && r > 0.08 && NA.getX(k) * sg > 0.3)) { kind[u] = 3; val[u] = 0; }   // the side of the body under the arm (facing out, within its outline) is body
+      else kind[u] = 1; }
+    // a first guess for every free point, from its place and the way it faces (used as is, only smoothed, on pieces of clothing not sewn to the arm)
+    for (let u = 0; u < nu; u++) { if (kind[u] !== 1) continue; const k = verts[u][0], x = P.getX(k) * sg, y = P.getY(k), nx = NA.getX(k) * sg, [tt, r] = geo(k), out = x - Wb;
+      if (y < S.y - 0.005 && y > S.y - 0.24 && nx < -0.15 && tt > -0.02 && r < 0.1 && x > Wb - 0.06) val[u] = Math.max(val[u], ss(-0.02, 0.1, tt) * ss(-0.15, -0.4, nx));   // inside of the sleeve
+      else if (y < S.y + 0.02 && out > 0.005 && tt > 0.03) val[u] = Math.max(val[u], ss(0.03, 0.16, tt) * ss(0.005, 0.022, out) * ss(S.y + 0.02, S.y - 0.01, y));   // out of the body's outline
+      else if (out <= 0.004 && y < S.y - 0.03 && nx > 0.1 && r > 0.08) val[u] *= 1 - ss(S.y - 0.03, S.y - 0.1, y); }   // side of the body
+    // free patches not joined to the arm (a loose piece of clothing) keep that guess, smoothed
+    const comp = new Int32Array(nu).fill(-1), armC = [];
+    for (let u = 0; u < nu; u++) { if (kind[u] !== 1 || comp[u] >= 0) continue; const id = armC.length; let arm = false; const st = [u]; comp[u] = id;
+      while (st.length) { const v = st.pop(); for (let i = nbO[v]; i < nbO[v + 1]; i++) { const w2 = nbI[i]; if (kind[w2] === 2) arm = true; if (kind[w2] === 1 && comp[w2] < 0) { comp[w2] = id; st.push(w2); } } }
+      armC.push(arm); }
+    const orig = Float32Array.from(val);
+    const fr = []; for (let u = 0; u < nu; u++) if (kind[u] === 1 && nbO[u + 1] > nbO[u]) fr.push(u);
+    for (let it = 0; it < 260; it++) for (const u of fr) { const ac = armC[comp[u]]; if (!ac && it >= 30) continue; let s0 = 0; const a0 = nbO[u], a1 = nbO[u + 1];
+      for (let i = a0; i < a1; i++) { const v = nbI[i]; s0 += kind[v] === 0 ? orig[v] : val[v]; } const m = s0 / (a1 - a0);
+      val[u] = ac ? val[u] + 1.6 * (m - val[u]) : val[u] * 0.5 + 0.5 * m; }   // over-relaxed: settles in fewer passes
+    for (let u = 0; u < nu; u++) { if (!(kind[u] === 1 || (kind[u] === 2 && val[u] === 1))) continue; const wv = Math.min(1, Math.max(0, val[u])); verts[u].forEach(k => { if (Math.abs(wOf(k, ua) - wv) >= 0.005) setW(k, ua, wv); }); }
   }
   SI.needsUpdate = true; SW.needsUpdate = true;
 }
