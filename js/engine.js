@@ -561,6 +561,8 @@ function pollGamepad(dt) {
     if (pr(12) || (gpMove.y > 0.6 && GP.repeat <= 0)) { dlgFocus(-1); GP.repeat = 0.25; }
     if (pr(13) || (gpMove.y < -0.6 && GP.repeat <= 0)) { dlgFocus(1); GP.repeat = 0.25; }
     if (pr(0) || pr(2)) dlgAnswer(dlgFocusIdx); if (pr(1)) closeDialog();
+  } else if ((st === 'cine' || st === 'opening') && !menuButtons().length) {   // cutscenes: any face button, a bumper, Back or Start skips (a second press after the last line continues)
+    if ([0, 1, 2, 3, 4, 5, 8, 9].some(pr)) { if (st === 'cine') { window.CINE && CINE.skip && CINE.skip(); } else if (E._skipCine) E._skipCine({type:'gamepad'}); }
   } else {
     const list = menuButtons();
     if (list.length) {
