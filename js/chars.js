@@ -703,6 +703,21 @@ function armIK(G, B, i, T, pole, w = 1) {
   for (const b of [ua, fa]) G.cur[b.name] && G.cur[b.name].copy(b.quaternion);
 }
 const _ikT = new THREE.Vector3(), _ikP = new THREE.Vector3();
+// pulling a wheeled case: the hand hangs a little behind the hip with the elbow soft, and the case leans back on its two rear wheels with its
+// telescopic handle in that hand. bag: a case built standing on its wheels, handle side towards local -z, grip at local (0, gy, -0.1). side 0 = right hand
+const _dc = {S:new THREE.Vector3(), f:new THREE.Vector3(), r:new THREE.Vector3(), T:new THREE.Vector3(), g:new THREE.Vector3(), v:new THREE.Vector3(), q:new THREE.Quaternion(), e:new THREE.Euler()};
+function dragCase(c, bag, side, gy) {
+  if (!c || !c.glb || !c.glb.B || !bag) return false; const G = c.glb, B = G.B, t = side ? 'p' : 'n', ua = B['upperarm_' + t], fa = B['forearm_' + t], hd = B['hand_' + t]; if (!ua || !fa || !hd || !B.hips) return false;
+  const I = _ik, D = _dc; c.root.updateMatrixWorld(true); I.s = B.hips.getWorldScale(I.r).y; c.root.getWorldQuaternion(D.q);
+  D.f.set(0, 0, 1).applyQuaternion(D.q); D.f.y = 0; D.f.normalize(); D.r.set(side ? 1 : -1, 0, 0).applyQuaternion(D.q); D.r.y = 0; D.r.normalize();
+  ua.getWorldPosition(D.S); const L = (fa.position.length() + hd.position.length()) * I.s;
+  D.T.copy(D.S).addScaledVector(D.f, -L * 0.3).addScaledVector(D.r, L * 0.1); D.T.y -= L * 0.88;
+  _ikP.copy(D.f).multiplyScalar(-0.75).addScaledVector(D.r, 0.55); _ikP.y = -0.2; _ikP.normalize(); armIK(G, B, side, D.T, _ikP);
+  hd.updateMatrixWorld(true); hd.getWorldPosition(D.g); D.g.y -= 0.06;   // the handle sits in the palm, just under the wrist
+  const gl = gy === undefined ? 1.05 : gy, Lc = Math.hypot(gl - 0.03, 0.01), h = Math.max(0.2, Math.min(Lc - 0.02, D.g.y - (c.root.position.y || 0) - 0.03)), th = Math.acos(h / Lc);
+  D.e.set(-th, Math.atan2(-D.f.x, -D.f.z), 0, 'YXZ'); bag.quaternion.setFromEuler(D.e);
+  D.v.set(0, gl, -0.1).applyQuaternion(bag.quaternion); bag.position.copy(D.g).sub(D.v); bag.updateMatrixWorld(true); return true;
+}
 function pedalIK(c, G, B) {
   const I = _ik; c.root.updateMatrixWorld(true); I.s = B.hips.getWorldScale(I.r).y;   // heroes are scaled to their height: bone lengths in world units
   c.root.getWorldQuaternion(I.qr);

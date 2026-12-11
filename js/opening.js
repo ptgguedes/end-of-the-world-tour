@@ -903,7 +903,7 @@ const OPENING = (() => {
       c.pose = {hip:[-1.5, -1.45], knee:[1.5, 1.45], sh:[-0.3, -0.9], el:[-0.5, -1.4], shz:[0.1, -0.1], headX:0.25}; st.npcs.push(c);
       const bg = suitcase(s, [0x2a4a7a, 0xa0202a, 0x3a3a3a, 0xc89a3a, 0x1d1d22, 0x2a7a6a][si % 6], {ext:0}); bg.position.set(p.x + 0.38, 0, p.z - 0.62); bg.rotation.y = 0.4 + si * 0.3; } catch (e) {} });
     [['skater', false, -6.5, -11.9], ['grandparent', true, -5.6, -12.0]].forEach(([k, f, x, z]) => { try { const c = makeChar(Object.assign(outfit(k === 'grandparent' ? 'grandma' : k, f), {npc:'npc_' + k})); c.keepLod = true; s.add(c.root); c.root.position.set(x, 0, z); c.root.rotation.y = Math.PI; c.stand = true; st.npcs.push(c); } catch (e) {} });
-    st.upd.push((dt) => { st.trav.forEach(o => { const p = o.c.root.position; p.x += o.dir * o.v * dt; if (p.x > 21) p.x = -21; if (p.x < -21) p.x = 21; animChar(o.c, dt, o.v, 'walk'); o.bag.position.set(p.x - o.dir * 0.5, 0, p.z + 0.25); o.bag.rotation.z = o.dir * 0.35; });
+    st.upd.push((dt) => { st.trav.forEach(o => { const p = o.c.root.position; p.x += o.dir * o.v * dt; if (p.x > 21) p.x = -21; if (p.x < -21) p.x = 21; animChar(o.c, dt, o.v, 'walk'); const ok = typeof dragCase === 'function' && dragCase(o.c, o.bag, 0); o.bag.visible = ok && o.c.root.visible; });   // the case is in the hand, or not shown at all while the model loads
       st.npcs.forEach(c => animChar(c, dt, 0, c.stand ? 'idle' : 'pose')); });
     st.bk.forEach(bake);
     st.cam = new THREE.PerspectiveCamera(40, 16 / 9, 0.05, 5000);

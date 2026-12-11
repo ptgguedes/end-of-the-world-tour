@@ -274,8 +274,29 @@ I18N.fr = {
     "laugh"
    ],
    [
+    "houston",
+    "Vous avez vu WORLD NEWS aujourd’hui ? Incendies, fake news, expulsions, ciel gris... un mauvais titre après l’autre."
+   ],
+   [
+    "paris",
+    "Et tout ça servi entre le foot et la météo. Très mauvais pour la digestion.",
+    "laugh"
+   ],
+   [
     "geneva",
-    "Avant que ça tourne à l’incident diplomatique : chacun raconte d’où il vient et ce qu’il fera en rentrant."
+    "C’est ça qui m’inquiète : tant de mauvaises nouvelles que les gens finissent par croire que rien ne peut changer."
+   ],
+   [
+    "china",
+    "Les mauvaises nouvelles font du bruit. Les bonnes ont besoin de quelqu’un pour les mesurer, les filmer et les partager."
+   ],
+   [
+    "delhi",
+    "Chaque mauvais titre commence petit : dans un quartier, une école, une rue. Et c’est là aussi qu’on le répare."
+   ],
+   [
+    "geneva",
+    "Alors faisons-le bien : chacun dit d’où il vient et ce qu’il fera chez lui pour que WORLD NEWS ait enfin quelque chose de bon à annoncer."
    ],
    [
     "paris",
@@ -316,12 +337,20 @@ I18N.fr = {
     "Chez moi, beaucoup ne votent que pour le président. Mais l’école et le dispensaire se décident aux élections que personne ne regarde."
    ],
    [
+    "houston",
+    "Alors je vais frapper à chaque porte. Toute infirmière le sait : mieux vaut prévenir que guérir, en santé comme en démocratie."
+   ],
+   [
     "barcelona",
     "Ahmele, Barcelone. Mes parents sont arrivés du Maroc avec deux valises et beaucoup de courage. Je suis éducatrice sociale."
    ],
    [
     "barcelona",
     "Et les loyers chassent de la ville justement ceux qui la font tourner : profs, infirmières, serveurs."
+   ],
+   [
+    "barcelona",
+    "Et il y a toujours quelqu’un pour accuser les immigrés. On marchera ensemble pour un logement digne, sans laisser de place à la haine."
    ],
    [
     "paris",
@@ -335,6 +364,10 @@ I18N.fr = {
     "paris",
     "À peu près aussi bien que la politique française est stable.",
     "laugh"
+   ],
+   [
+    "paris",
+    "Sérieusement : quand une foule chante la même chanson, c’est dur de continuer à se crier dessus."
    ],
    [
     "ba",
@@ -367,6 +400,23 @@ I18N.fr = {
     "Chez nous, des millions de jeunes révisent des années pour un seul examen. Quand il fuite, on ne perd pas une note. On perd un avenir."
    ],
    [
+    "delhi",
+    "C’est en étudiant qu’une fille d’une petite ville devient ingénieure, ou médecin. C’est comme ça que je suis arrivée ici."
+   ],
+   [
+    "delhi",
+    "Mais ça ne marche que si les règles sont les mêmes pour tout le monde, quelle que soit ta famille. L’égalité des chances, pas la chance."
+   ],
+   [
+    "houston",
+    "Le meilleur argument pour l’école que j’aie jamais entendu."
+   ],
+   [
+    "delhi",
+    "Dis ça à mes étudiants un lundi matin.",
+    "laugh"
+   ],
+   [
     "china",
     "Lin Mei, Tangshan. Ingénieure en environnement, dans une ville qui produit plus d’acier que bien des pays entiers."
    ],
@@ -375,12 +425,42 @@ I18N.fr = {
     "J’ai un drone et un entêtement énorme. Je veux que les enfants de là-bas dessinent le ciel bleu parce qu’ils l’ont vu, pas imaginé."
    ],
    [
+    "ba",
+    "Et comment on s’attaque à toute une ville de l’acier ?"
+   ],
+   [
+    "china",
+    "Avec un drone, des capteurs bon marché et beaucoup de données. Le drone trouve la cheminée qui pollue, et les chiffres, ça ne se discute pas."
+   ],
+   [
+    "china",
+    "La technologie n’est pas la méchante. Bien utilisée, c’est la meilleure alliée d’une planète propre : fours plus propres, énergie solaire, applis qui mesurent l’air."
+   ],
+   [
+    "rio",
+    "Lin Mei, ton drone peut aussi retrouver mes lunettes de soleil ?",
+    "laugh"
+   ],
+   [
+    "china",
+    "C’est fait. Elles sont sur la tête de Jacques.",
+    "laugh"
+   ],
+   [
     "geneva",
     "Et moi, c’est Léa. Genève, avec des racines au Ghana. Interprète : je passe mes journées à traduire des gens qui ne veulent pas se comprendre."
    ],
    [
     "geneva",
     "Et cette semaine, neuf personnes de pays, de croyances et de systèmes si différents ont ri ensemble sans avoir besoin d’interprète."
+   ],
+   [
+    "amazon",
+    "Alors voilà le plan : neuf personnes, neuf endroits, et chacun fait sa part."
+   ],
+   [
+    "delhi",
+    "Personne ici ne répare le monde tout seul. Mais neuf petites bonnes histoires, ça fait un très bon journal télévisé."
    ],
    [
     "rio",
@@ -433,6 +513,15 @@ I18N.fr = {
    [
     "china",
     "C’est une promesse ou une menace ?",
+    "laugh"
+   ],
+   [
+    "china",
+    "J’ai créé un groupe pour nous. Chacun poste une bonne nouvelle par semaine. De vraies nouvelles, vérifiées."
+   ],
+   [
+    "delhi",
+    "Et je vérifierai. Personne ne sèche les devoirs.",
     "laugh"
    ],
    [

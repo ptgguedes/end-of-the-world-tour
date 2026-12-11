@@ -274,8 +274,29 @@ I18N.pt = {
     "laugh"
    ],
    [
+    "houston",
+    "Gente, viram o WORLD NEWS hoje? Incêndio, fake news, despejo, céu cinzento... uma manchete ruim atrás da outra."
+   ],
+   [
+    "paris",
+    "E tudo servido entre o futebol e a previsão do tempo. Péssimo para a digestão.",
+    "laugh"
+   ],
+   [
     "geneva",
-    "Antes que isso vire um incidente diplomático: cada um conta de onde vem e o que vai fazer quando voltar."
+    "É isso que me preocupa: tanta notícia ruim que as pessoas começam a achar que nada pode mudar."
+   ],
+   [
+    "china",
+    "Notícia ruim faz barulho. Notícia boa precisa de alguém que meça, filme e compartilhe."
+   ],
+   [
+    "delhi",
+    "Toda manchete ruim começa pequena: num bairro, numa escola, numa rua. E é lá que a gente conserta também."
+   ],
+   [
+    "geneva",
+    "Então vamos fazer direito: cada um conta de onde vem e o que vai fazer em casa para o WORLD NEWS ter alguma coisa boa para noticiar."
    ],
    [
     "paris",
@@ -316,12 +337,20 @@ I18N.pt = {
     "Lá, muita gente só vota para presidente. Mas a escola e o posto de saúde se decidem nas eleições que ninguém vê."
    ],
    [
+    "houston",
+    "Então vou bater de porta em porta. Toda enfermeira sabe: prevenir é melhor que remediar, na saúde e na democracia."
+   ],
+   [
     "barcelona",
     "Ahmele, Barcelona. Meus pais chegaram do Marrocos com duas malas e muita coragem. Hoje sou educadora social."
    ],
    [
     "barcelona",
     "E o aluguel está expulsando da cidade justamente quem faz ela funcionar: professoras, enfermeiras, garçons."
+   ],
+   [
+    "barcelona",
+    "E sempre aparece alguém pondo a culpa nos imigrantes. A gente vai marchar junto por moradia digna, sem espaço para o ódio."
    ],
    [
     "paris",
@@ -335,6 +364,10 @@ I18N.pt = {
     "paris",
     "Tão bem quanto a política francesa é estável.",
     "laugh"
+   ],
+   [
+    "paris",
+    "Falando sério: quando uma multidão canta a mesma música, fica difícil continuar gritando uns com os outros."
    ],
    [
     "ba",
@@ -367,6 +400,23 @@ I18N.pt = {
     "Lá, milhões de jovens estudam anos para uma única prova. Quando ela vaza, não se perde uma nota. Se perde um futuro."
    ],
    [
+    "delhi",
+    "É estudando que uma menina de cidade pequena vira engenheira, ou médica. Foi assim que eu cheguei aqui."
+   ],
+   [
+    "delhi",
+    "Mas só funciona se as regras forem iguais para todo mundo, seja qual for a sua família. Oportunidade igual, não sorte."
+   ],
+   [
+    "houston",
+    "Melhor argumento a favor da escola que eu já ouvi."
+   ],
+   [
+    "delhi",
+    "Fala isso para os meus estudantes numa segunda de manhã.",
+    "laugh"
+   ],
+   [
     "china",
     "Lin Mei, Tangshan. Engenheira ambiental, numa cidade que produz mais aço que muitos países inteiros."
    ],
@@ -375,12 +425,42 @@ I18N.pt = {
     "Tenho um drone e uma teimosia enorme. Quero ver as crianças de lá desenhando o céu azul porque viram, não porque imaginaram."
    ],
    [
+    "ba",
+    "E como é que se enfrenta uma cidade inteira do aço?"
+   ],
+   [
+    "china",
+    "Com um drone, sensores baratos e muitos dados. O drone acha a chaminé que polui, e contra número não tem argumento."
+   ],
+   [
+    "china",
+    "A tecnologia não é a vilã. Bem usada, é a melhor aliada de um planeta limpo: fornos mais limpos, energia solar, aplicativos que medem o ar."
+   ],
+   [
+    "rio",
+    "Lin Mei, o seu drone acha os meus óculos de sol também?",
+    "laugh"
+   ],
+   [
+    "china",
+    "Já achou. Estão na cabeça do Jacques.",
+    "laugh"
+   ],
+   [
     "geneva",
     "E eu sou a Léa. Genebra, com raízes em Gana. Intérprete: passo o dia traduzindo gente que não quer se entender."
    ],
    [
     "geneva",
     "E esta semana, nove pessoas de países, crenças e sistemas tão diferentes riram juntas sem precisar de intérprete."
+   ],
+   [
+    "amazon",
+    "Então o plano é esse: nove pessoas, nove lugares, e cada um faz a sua parte."
+   ],
+   [
+    "delhi",
+    "Ninguém aqui conserta o mundo sozinho. Mas nove pequenas histórias boas dão um belo noticiário."
    ],
    [
     "rio",
@@ -433,6 +513,15 @@ I18N.pt = {
    [
     "china",
     "Isso é uma promessa ou uma ameaça?",
+    "laugh"
+   ],
+   [
+    "china",
+    "Criei um grupo para nós. Cada um posta uma notícia boa por semana. Notícia de verdade, checada."
+   ],
+   [
+    "delhi",
+    "E eu vou conferir. Ninguém fica sem fazer a lição de casa.",
     "laugh"
    ],
    [

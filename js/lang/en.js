@@ -274,8 +274,29 @@ I18N.en = {
     "laugh"
    ],
    [
+    "houston",
+    "Guys, have you seen WORLD NEWS today? Fires, fake news, evictions, grey skies... one bad headline after another."
+   ],
+   [
+    "paris",
+    "And all of it served between the football and the weather. Terrible for the digestion.",
+    "laugh"
+   ],
+   [
     "geneva",
-    "Before this becomes a diplomatic incident: everyone tells us where they come from and what they’ll do back home."
+    "That’s what worries me: so much bad news that people start believing nothing can change."
+   ],
+   [
+    "china",
+    "Bad news is loud. Good news needs someone to measure it, film it and share it."
+   ],
+   [
+    "delhi",
+    "Every bad headline starts small: in one neighbourhood, one school, one street. That’s where you fix it, too."
+   ],
+   [
+    "geneva",
+    "Then let’s do this properly: everyone says where they come from, and what they’ll do back home so WORLD NEWS has something good to report."
    ],
    [
     "paris",
@@ -316,12 +337,20 @@ I18N.en = {
     "Back home, lots of people only vote for president. But schools and clinics are decided in the elections nobody watches."
    ],
    [
+    "houston",
+    "So I’ll knock on every door. Any nurse knows it: prevention beats cure, in health and in democracy."
+   ],
+   [
     "barcelona",
     "Ahmele, Barcelona. My parents came from Morocco with two suitcases and a lot of courage. I’m a social educator."
    ],
    [
     "barcelona",
     "And rent is pushing out exactly the people who make the city work: teachers, nurses, waiters."
+   ],
+   [
+    "barcelona",
+    "And there’s always someone who blames the immigrants. We’ll march together for decent housing, and leave no room for hate."
    ],
    [
     "paris",
@@ -335,6 +364,10 @@ I18N.en = {
     "paris",
     "About as well as French politics is stable.",
     "laugh"
+   ],
+   [
+    "paris",
+    "Seriously: when a crowd sings the same song, it’s hard to keep shouting at each other."
    ],
    [
     "ba",
@@ -367,6 +400,23 @@ I18N.en = {
     "Back home, millions of young people study for years for one single exam. When it leaks, you don’t lose a grade. You lose a future."
    ],
    [
+    "delhi",
+    "Studying is how a girl from a small town becomes an engineer, or a doctor. It’s how I got here."
+   ],
+   [
+    "delhi",
+    "But it only works if the rules are the same for everyone, whoever your family is. Equal chances, not luck."
+   ],
+   [
+    "houston",
+    "Best argument for school I’ve ever heard."
+   ],
+   [
+    "delhi",
+    "Tell that to my students on a Monday morning.",
+    "laugh"
+   ],
+   [
     "china",
     "Lin Mei, Tangshan. Environmental engineer, in a city that makes more steel than many entire countries."
    ],
@@ -375,12 +425,42 @@ I18N.en = {
     "I have a drone and a huge stubborn streak. I want the kids there to draw blue skies because they’ve seen them, not imagined them."
    ],
    [
+    "ba",
+    "And how do you take on a whole city of steel?"
+   ],
+   [
+    "china",
+    "With a drone, cheap sensors and a lot of data. The drone finds the chimney that pollutes, and numbers are hard to argue with."
+   ],
+   [
+    "china",
+    "Technology isn’t the villain. Used well, it’s a clean planet’s best ally: cleaner furnaces, solar power, apps that measure the air."
+   ],
+   [
+    "rio",
+    "Lin Mei, can your drone find my sunglasses too?",
+    "laugh"
+   ],
+   [
+    "china",
+    "Already did. They’re on Jacques’s head.",
+    "laugh"
+   ],
+   [
     "geneva",
     "And I’m Léa. Geneva, with roots in Ghana. Interpreter: I spend my days translating people who don’t want to understand each other."
    ],
    [
     "geneva",
     "And this week, nine people from such different countries, beliefs and systems laughed together without needing an interpreter."
+   ],
+   [
+    "amazon",
+    "So that’s the plan: nine of us, nine places, and each one does their part."
+   ],
+   [
+    "delhi",
+    "None of us can fix the world alone. But nine small good stories make a pretty decent news bulletin."
    ],
    [
     "rio",
@@ -433,6 +513,15 @@ I18N.en = {
    [
     "china",
     "Is that a promise or a threat?",
+    "laugh"
+   ],
+   [
+    "china",
+    "I’ve made us a group chat. Everyone posts one piece of good news a week. Real news, checked."
+   ],
+   [
+    "delhi",
+    "And I’ll be checking. Nobody skips homework.",
     "laugh"
    ],
    [
