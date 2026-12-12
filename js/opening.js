@@ -962,7 +962,7 @@ const OPENING = (() => {
       L.push({kind:'black', d:2.4});
       L.forEach(b => { if (!b.d) b.d = b.text ? 1.25 + b.text.length * (/[　-鿿]/.test(b.text) ? 0.12 : 0.036) : 3; if (b.laugh) b.d += 0.6; });   // reading time (Chinese: per character); a joke leaves room for the laugh
       op.total = L.reduce((a, b) => a + b.d, 0); op.beats = L; op.k = -1;
-      M.play('news', 0.26); try { SFX.pack('amb_rio_beach'); SFX.pack('amb_geneva_hall'); SFX.ambOverride = {name:'amb_rio_beach', v:0.32}; } catch (e) {}
+      M.play('capeHostel'); M.preload('capeAirport'); try { SFX.pack('amb_rio_beach'); SFX.pack('amb_geneva_hall'); SFX.ambOverride = {name:'amb_rio_beach', v:0.32}; } catch (e) {}
       setTimeout(() => { try { if (typeof VXG !== 'undefined' && !VXG.ready) VXG.load(() => {}); } catch (e) {} }, 1500);   // the vehicle models load meanwhile, so Rio starts at once after the film
     }
     const showTitle = (a, b) => { $('opTitleA').textContent = a || ''; $('opTitleB').textContent = b || ''; $('opTitle').style.opacity = a ? 1 : 0; };
@@ -974,7 +974,7 @@ const OPENING = (() => {
       if (!(b.kind === 'cu' && op.cuWho === b.who)) { op.cuT = 0; op.cuSide = (op.cuSide || 1) * -1; } op.cuWho = b.kind === 'cu' ? b.who : null;
       if (b.kind === 'cut') $('opFade').style.opacity = 1;
       if (['board', 'cut', 'est', 'est2', 'wide', 'plane', 'toast', 'selfie', 'leave'].includes(b.kind)) op.shotT = 0;
-      if (b.kind === 'board' && op.scene !== op.B.scene) { op.scene = op.B.scene; op.cam = op.B.cam; standAt(); $('opFade').style.opacity = 0; try { SFX.ambOverride = {name:'amb_geneva_hall', v:0.42}; } catch (e) {} }
+      if (b.kind === 'board' && op.scene !== op.B.scene) { op.scene = op.B.scene; op.cam = op.B.cam; standAt(); $('opFade').style.opacity = 0; M.play('capeAirport'); try { SFX.ambOverride = {name:'amb_geneva_hall', v:0.42}; } catch (e) {} }   // the morning: the airport song
       if (b.kind === 'toast') Object.values(op.A.chars).forEach(c => { c.toastAt = 0.35 + ORDER.indexOf(c.id) * 0.55; c.said = false; });
       if (b.kind === 'black') { $('opFade').style.opacity = 1; showTitle(''); }
       if (b.laugh) op.laughAt = b.d - 1.25;

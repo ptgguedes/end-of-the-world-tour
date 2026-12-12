@@ -34,7 +34,8 @@ M.applyAudio = () => { if (!M.ctx) return; const t = M.ctx.currentTime;
 M.setAudio = (o) => { Object.assign(M, o); M.vol = Math.round(clamp(M.vol, 0, 1) * 10) / 10; try { localStorage.setItem('eowt_audio', JSON.stringify({m:M.musicOn, f:M.fxOn, v:M.vol})); } catch (e) {} M.applyAudio(); };
 M.toggle = () => { if (!M.ctx) return; M.muted = !M.muted; M.applyAudio(); try { localStorage.setItem('eowt_mute', M.muted ? '1' : '0'); } catch (e) {} const b = document.getElementById('muteBtn'); if (b) b.textContent = M.muted ? '🔇' : '♪'; };
 // recorded soundtracks: a phase whose style has a track plays the recording (looped, through the same music bus, so the volume, music on/off and mute settings apply); the others keep the generated music
-M.TRACKS = {news:'audio/title.mp3', sambaEnredo:'audio/rio.mp3', boi:'audio/amazon.mp3', country:'audio/houston.mp3', sevillanas:'audio/barcelona.mp3', violon:'audio/paris.mp3', tango:'audio/ba.mp3', cancha:'audio/ba.mp3', hindustani:'audio/delhi.mp3', guzheng:'audio/china.mp3', orchestral:'audio/geneva.mp3'};
+M.TRACKS = {news:'audio/title.mp3', sambaEnredo:'audio/rio.mp3', boi:'audio/amazon.mp3', country:'audio/houston.mp3', sevillanas:'audio/barcelona.mp3', violon:'audio/paris.mp3', tango:'audio/ba.mp3', cancha:'audio/ba.mp3', hindustani:'audio/delhi.mp3', guzheng:'audio/china.mp3', orchestral:'audio/geneva.mp3', capeHostel:'audio/cpt_hostel.mp3', capeAirport:'audio/cpt_airport.mp3'};
+M.TGAIN = {capeHostel:1.3, capeAirport:1.5};   // songs that play under dialogue sit lower than the map themes (1.6)
 M.track = null; M.trackName = null; M.cache = {};
 M.audioEl = (url) => M.cache[url] || (M.cache[url] = Object.assign(new Audio(url), {loop:true, preload:'auto'})); // one element per song, loaded ahead and reused
 M.preload = (name) => { if (M.TRACKS[name]) M.audioEl(M.TRACKS[name]); };
@@ -42,7 +43,7 @@ M.stopTrack = () => { const a = M.track; if (!a) return; M.track = null; M.track
 M.playTrack = (name) => {
   if (M.track && M.TRACKS[M.trackName] === M.TRACKS[name]) { M.trackName = name; if (M.track.paused) M.track.play().catch(() => {}); return; }
   M.stopTrack(); const a = M.audioEl(M.TRACKS[name]); clearTimeout(a._stopT); M.track = a; M.trackName = name; a.currentTime = 0;
-  try { if (!a._g) { const src = M.ctx.createMediaElementSource(a), g = M.ctx.createGain(); src.connect(g); g.connect(M.mus); a._g = g; } a._g.gain.cancelScheduledValues(M.ctx.currentTime); a._g.gain.setValueAtTime(0.0001, M.ctx.currentTime); a._g.gain.setTargetAtTime(1.6, M.ctx.currentTime + 0.05, 0.4); } catch (e) { a.volume = 0.7; }
+  try { if (!a._g) { const src = M.ctx.createMediaElementSource(a), g = M.ctx.createGain(); src.connect(g); g.connect(M.mus); a._g = g; } a._g.gain.cancelScheduledValues(M.ctx.currentTime); a._g.gain.setValueAtTime(0.0001, M.ctx.currentTime); a._g.gain.setTargetAtTime(M.TGAIN[name] || 1.6, M.ctx.currentTime + 0.05, 0.4); } catch (e) { a.volume = 0.7; }
   a.play().catch(() => {});
 };
 M.playing = () => !!(M.track && !M.track.paused && M.ctx && M.ctx.state === 'running');
