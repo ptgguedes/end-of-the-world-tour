@@ -702,7 +702,7 @@ const OPENING = (() => {
       const wl = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.9), wm), wr = wl.clone(); wl.position.set(0, 0, 0.45); wr.position.set(0, 0, -0.45); wl.rotation.x = -Math.PI / 2; wr.rotation.x = -Math.PI / 2; g.add(wl, wr); g.userData = {wl, wr, r:20 + Math.random() * 30, h:10 + Math.random() * 12, c:V(-20 + Math.random() * 40, 0, -40 - Math.random() * 40), ph:Math.random() * 6, v:0.15 + Math.random() * 0.1}; s.add(g); st.gulls.push(g); }
     st.upd.push((dt, t) => st.gulls.forEach(g => { const u = g.userData, a = t * u.v + u.ph; g.position.set(u.c.x + Math.cos(a) * u.r, u.h + Math.sin(t * 0.7 + u.ph) * 1.5, u.c.z + Math.sin(a) * u.r * 0.5); g.rotation.y = -a; const fl = Math.sin(t * 7 + u.ph) * 0.5; u.wl.rotation.x = -Math.PI / 2 + fl; u.wr.rotation.x = -Math.PI / 2 - fl; }));
     // the heroes, seated
-    for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; const c = makeChar(Object.assign({}, P.hero, {extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false}));
+    for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; const c = makeChar(Object.assign({}, P.hero, {glb:summerGlb(P.hero.glb), extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false}));   // on holiday: the summer clothes
       c.keepLod = true; s.add(c.root); const [x, side] = SEAT[id]; c.root.position.set(x, -0.36, side * TZ); c.root.rotation.y = side < 0 ? 0 : Math.PI; c.id = id; c.side = side; c.x0 = x;
       c.detail && c.detail.forEach(m => m.visible = true); c.mid && c.mid.forEach(m => m.visible = true); c.lodNear = c.lodMid = true; st.chars[id] = c; }
     [tab, bar, left].concat(st.bakeList).forEach(bake);
@@ -923,6 +923,7 @@ const OPENING = (() => {
     g.quaternion.copy(_q).invert(); g.scale.set(1 / _s.x, 1 / _s.y, 1 / _s.z); g.position.copy(par.worldToLocal(want)); }
   function headOf(c, out) { if (c.headAnchor) { c.headAnchor.getWorldPosition(out); return out; } return out.copy(c.root.position).add(V(0, 1.2, 0)); }
   function lerpAngleO(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
+  const summerGlb = u => u && u.replace(/\.glb$/, '_summer.glb');   // models/<hero>_summer.glb: the same hero in holiday clothes (hostel scenes only)
   function play(onDone) {
     const K = CINE._k, was = K.hideHud(); E.state = 'cine';
     K.mountUI(`<div style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.42) 100%)"></div>
@@ -936,7 +937,7 @@ const OPENING = (() => {
       <div id="opPhoto" style="position:absolute;left:50%;top:46%;width:min(46vw,560px);padding:12px 12px 46px;background:#fbfaf6;box-shadow:0 18px 50px rgba(0,0,0,.55);transform:translate(-50%,-50%) rotate(-4deg) scale(.6);opacity:0;transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.25,1.2);color:#222">
         <img id="opPhotoImg" style="width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#ccc"><div id="opPhotoCap" style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 22px 'Segoe Print','Comic Sans MS',cursive"></div></div>
       <div id="opFlash" style="position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s"></div>${K.skipHint()}`);
-    const urls = ORDER.map(id => { const P = PHASES.find(p => p.id === id); return P && P.hero.glb; }).filter(Boolean);
+    const urls = ORDER.map(id => { const P = PHASES.find(p => p.id === id); return P && summerGlb(P.hero.glb); }).filter(Boolean);   // the hostel: the summer models first
     op = {t:0, ready:false, beats:null, k:-1, bt:0, cam:null, scene:null, seen:{}};
     let waiting = urls.length; const go = () => { if (!op || op.ready) return; try { start(); } catch (e) { console.error(e); K.end(); } };
     urls.forEach(u => glbTemplate(u, () => { if (--waiting <= 0) setTimeout(go, 60); })); setTimeout(go, 12000);   // the nine models first (a black screen meanwhile), never more than 12 s
@@ -944,6 +945,8 @@ const OPENING = (() => {
     const tmp = V(0, 0, 0), tmp2 = V(0, 0, 0), look = V(0, 0, 0);
     function start() {
       const A = op.A = buildTerrace(), B = op.B = buildAirport(); op.ready = true; op.scene = A.scene; op.cam = A.cam;
+      B.chars = {}; for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; try { const c = makeChar(Object.assign({}, P.hero, {extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false}));   // the airport, next morning: the travel clothes (these models load while the hostel plays)
+        c.keepLod = true; c.id = id; c.root.visible = false; c.detail && c.detail.forEach(m => m.visible = true); c.mid && c.mid.forEach(m => m.visible = true); c.lodNear = c.lodMid = true; B.chars[id] = c; } catch (e) { console.warn(e); } }
       Object.values(A.chars).forEach(c => { seatPose(c);
         try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = false); const dc = A.drinkCol[c.id]; const g = dc[1] === 'w' ? wineGlass(dc[0]) : tumbler(dc[0]); g.visible = false; c.handR.add(g); T2.glass = g; c.hGlass = g; if (c.glb) glbAdoptTools(c); } catch (e) { console.warn(e); } });
       for (const X of [A, B]) if (X.cube) { try { const hid = (X.cube.hide || []).concat(X === A ? Object.values(A.chars).map(c => c.root) : []); hid.forEach(o => o.visible = false); X.cube.cc.update(renderer, X.scene); hid.forEach(o => o.visible = true); applyEnv(X.scene, X.cube.rt.texture); } catch (e) {} }
@@ -978,18 +981,18 @@ const OPENING = (() => {
       if (b.kind === 'toast') Object.values(op.A.chars).forEach(c => { c.toastAt = 0.35 + ORDER.indexOf(c.id) * 0.55; c.said = false; });
       if (b.kind === 'black') { $('opFade').style.opacity = 1; showTitle(''); }
       if (b.laugh) op.laughAt = b.d - 1.25;
-      { const sc = b.who && op.A.chars[b.who]; if (sc) { sc.sayText = b.text; sc.sayDur = b.d - (b.laugh ? 1.3 : 0.45); } if (b.kind === 'toastAll') Object.values(op.A.chars).forEach(c => { c.sayText = b.text; c.sayDur = 1.6; }); }   // the mouth follows the words of the line
+      { const CS = op.scene === op.A.scene ? op.A.chars : op.B.chars, sc = b.who && CS[b.who]; if (sc) { sc.sayText = b.text; sc.sayDur = b.d - (b.laugh ? 1.3 : 0.45); } if (b.kind === 'toastAll') Object.values(CS).forEach(c => { c.sayText = b.text; c.sayDur = 1.6; }); }   // the mouth follows the words of the line
       sfx(b.who ? 700 : 520, 0.05, 'sine', 0.025);
     };
     function standAt() {   // at the airport: a loose huddle by the glass front, backpacks on
-      const C = op.A.chars; ORDER.forEach((id, i) => { const c = C[id]; if (!c) return; op.B.scene.add(c.root); c.pose = null; if (c.tools) Object.values(c.tools).forEach(t => t.visible = false);
+      Object.values(op.A.chars).forEach(c => c.root.visible = false); const C = op.B.chars; ORDER.forEach((id, i) => { const c = C[id]; if (!c) return; op.B.scene.add(c.root); c.pose = null; if (c.tools) Object.values(c.tools).forEach(t => t.visible = false);
         const a = -1.25 + i / (ORDER.length - 1) * 2.5, jit = [0.1, -0.15, 0.05, -0.1, 0.12, -0.05, 0.08, -0.12, 0][i]; c.home = V(Math.sin(a) * 2.9 + jit, 0, -9.3 + 2.1 * (1 - Math.cos(a)) + jit); c.root.position.copy(c.home); c.root.rotation.y = Math.atan2(-c.home.x, -6.0 - c.home.z); c.walkTo = null; c.root.visible = true; }); }
     const camSet = (p, a, f) => { const cam = op.cam; cam.position.copy(p); cam.lookAt(a); if (Math.abs(cam.fov - f) > 0.01) { cam.fov = f; cam.updateProjectionMatrix(); } };
     const shake = (t, k) => tmp2.set(Math.sin(t * 1.3) * 0.6 + Math.sin(t * 2.9) * 0.25, Math.sin(t * 1.7 + 1) * 0.5, Math.sin(t * 1.1 + 2) * 0.5).multiplyScalar(k);
     K.begin({
       skipTo() { K.end(); },
       cleanup() { K.restoreHud(was); try { SFX.ambOverride = null; } catch (e) {} if (op) { [op.A, op.B].forEach(st => st && st.scene && st.scene.traverse(o => { if (o.isMesh && o.geometry && !Object.values(CG).includes(o.geometry)) o.geometry.dispose(); }));
-        if (op.B && op.B.cube) try { op.B.cube.rt.dispose(); } catch (e) {} if (op.A) Object.values(op.A.chars).forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); } op = null; },
+        if (op.B && op.B.cube) try { op.B.cube.rt.dispose(); } catch (e) {} if (op.A) Object.values(op.A.chars).concat(Object.values((op.B && op.B.chars) || {})).forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); } op = null; },
       done() { onDone && onDone(); },
       update(dt) {
         this.t += dt; if (!op || !op.ready || !op.beats) return; const t = (op.t += dt); op.shotT = (op.shotT || 0) + dt; op.cuT = (op.cuT || 0) + dt;
@@ -1000,7 +1003,7 @@ const OPENING = (() => {
         if (b.text && b.kind !== 'toast') { const el = $('opLine'), sh = Math.min(b.text.length, Math.floor(op.bt * 46)), who = b.who ? T(b.who + '.hero') + ': ' : (b.x && b.x.all ? TXT('all') + ': ' : ''); const full = who + b.text.slice(0, sh); if (el.textContent !== full) el.textContent = full; }
         const talking = b.who && op.bt < b.d - (b.laugh ? 1.3 : 0.45);
         (op.A.upd || []).forEach(f => f(dt, t)); (op.B.upd || []).forEach(f => f(dt, t));
-        const C = op.A.chars, list = Object.values(C), terrace = op.scene === op.A.scene, spk = b.who ? C[b.who] : null;
+        const terrace = op.scene === op.A.scene, C = terrace ? op.A.chars : op.B.chars, list = Object.values(C), spk = b.who ? C[b.who] : null;
         const laughing = b.laugh && op.bt > op.laughAt && op.bt < op.laughAt + 1.5, lq = laughing ? Math.sin((op.bt - op.laughAt) / 1.5 * Math.PI) : 0;
         if (terrace) list.forEach(c => { const P = seatPose(c), me = c === spk, k = Math.min(1, dt * 5);
           P.lean = 0.06 + Math.sin(t * 0.9 + c.x0) * 0.012; P.by = 0;
