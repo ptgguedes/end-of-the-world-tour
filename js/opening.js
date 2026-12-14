@@ -151,12 +151,12 @@ const OPENING = (() => {
   function rattanTex() { return VEG.t.opRattan || (VEG.t.opRattan = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#c89a5a'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(90,55,20,.55)'; c.lineWidth = 3; for (let i = -h; i < w; i += 10) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); c.beginPath(); c.moveTo(i + h, 0); c.lineTo(i, h); c.stroke(); } })); }
   function bistroChair(p, x, z, ry) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; p.add(g); g.userData.nobake = true;
     const metal = MT(0x23262b, {roughness:0.45, metalness:0.6}), rattan = stdMat({map:rattanTex(), roughness:0.85});
-    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.21, 0.04, 24), rattan); seat.position.y = 0.46; seat.castShadow = seat.receiveShadow = true; g.add(seat);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.012, 6, 28), metal); ring.rotation.x = Math.PI / 2; ring.position.y = 0.44; g.add(ring);
-    for (const [a, b] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) { const l = mesh(CG.cyl, metal, g, a * 1.12, 0.22, b * 1.12); l.scale.set(0.012, 0.46, 0.012); l.rotation.set(b * 0.35, 0, -a * 0.35); }
-    const back = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 6, 24, Math.PI), metal); back.position.set(0, 0.62, -0.19); g.add(back);
-    for (const a of [-0.2, 0.2]) mesh(CG.cyl, metal, g, a, 0.54, -0.19).scale.set(0.012, 0.18, 0.012);
-    const bp = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.16), stdMat({map:rattanTex(), roughness:0.85, side:THREE.DoubleSide})); bp.position.set(0, 0.7, -0.19); g.add(bp); bake(g); return g; }
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.21, 0.04, 24), rattan); seat.position.y = 0.41; seat.castShadow = seat.receiveShadow = true; g.add(seat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.012, 6, 28), metal); ring.rotation.x = Math.PI / 2; ring.position.y = 0.39; g.add(ring);
+    for (const [a, b] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) { const l = mesh(CG.cyl, metal, g, a * 1.12, 0.195, b * 1.12); l.scale.set(0.012, 0.41, 0.012); l.rotation.set(b * 0.35, 0, -a * 0.35); }
+    const back = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 6, 24, Math.PI), metal); back.position.set(0, 0.57, -0.19); g.add(back);
+    for (const a of [-0.2, 0.2]) mesh(CG.cyl, metal, g, a, 0.49, -0.19).scale.set(0.012, 0.18, 0.012);
+    const bp = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.16), stdMat({map:rattanTex(), roughness:0.85, side:THREE.DoubleSide})); bp.position.set(0, 0.65, -0.19); g.add(bp); bake(g); return g; }
   const GLASSM = () => VEG.m.opGlass || (VEG.m.opGlass = stdMat({color:0xe8f4f8, transparent:true, opacity:0.32, roughness:0.04, metalness:0.2, side:THREE.DoubleSide, depthWrite:false}));
   // ---------------------------------------------------------------- tableware. Glass is clear face-on and bright at its silhouette (fresnel opacity), and everything
   // shiny takes the scene's reflection map (applyEnv: a cube camera over the table, once the scene is built)
@@ -448,6 +448,101 @@ const OPENING = (() => {
   function npcWalker(s, kind, female, x, y, z, dir, v) { const base = ['geek', 'engineer', 'lawyer', 'teacher'].includes(kind) ? 'business' : kind === 'grandparent' ? (female ? 'grandma' : 'grandpa') : kind;
     const c = makeChar(Object.assign(outfit(base, female), {npc:'npc_' + kind})); c.keepLod = true; s.add(c.root); c.root.position.set(x, y, z); c.root.rotation.y = dir * Math.PI / 2; return {c, dir, v}; }
 
+  // ---------------------------------------------------------------- out at sea. Hulls are lofted from stations (half-beam, freeboard, draft along the length,
+  // a rounded bilge for the yachts, a boxy midship and flared bow for the ship), painted by height with vertex colours (bottom paint, boot stripe, topsides,
+  // sheer stripe, a teak or steel deck); sails are cambered panelled meshes; standing rigging and lifelines are thin lines
+  const linC = (h) => new THREE.Color(h).convertSRGBToLinear();
+  function hullGeo(o) {   // o: L, b(u), h(u) freeboard, d(u) draft, rake (stem rake at the waterline), sec (bilge shape exponents), paint(y, u, h) -> colour, deck colour
+    const NU = o.nu || 28, NS = 12, pos = [], col = [], idx = [], ring = [];
+    const X = (u, t) => (u - 0.5) * o.L - (o.rake || 0) * Math.pow(u, 6) * t;   // t 0 at the deck .. 1 at the keel: the stem leans forward above the water
+    for (let i = 0; i <= NU; i++) { const u = i / NU, b = o.b(u), h = o.h(u), d = o.d(u), r = [];
+      for (let j = -NS; j <= NS; j++) { const s = Math.abs(j) / NS, y = h - (h + d) * Math.pow(s, o.sec[0]), z = Math.sign(j || 1) * b * Math.pow(Math.max(0, 1 - Math.pow(s, o.sec[1])), 0.5) * (j === 0 ? 0 : 1);
+        r.push(pos.length / 3); pos.push(X(u, s), y, j === 0 ? 0 : z); const c = o.paint(y, u, h); col.push(c.r, c.g, c.b); }
+      ring.push(r); }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < 2 * NS; j++) { const a = ring[i][j], b2 = ring[i + 1][j], c = ring[i + 1][j + 1], d2 = ring[i][j + 1]; idx.push(a, b2, d2, b2, c, d2); }
+    const dk = o.deck; for (let i = 0; i < NU; i++) { const base = pos.length / 3; for (const k of [i, i + 1]) { const u = k / NU, h = o.h(u) - 0.02; for (const zz of [-1, 1]) { pos.push(X(u, 0), h, zz * o.b(u) * 0.97); col.push(dk.r, dk.g, dk.b); } }
+      idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3); }
+    { const r = ring[0], c0 = pos.length / 3, u = 0; pos.push(X(0, 0.5), (o.h(0) - o.d(0)) / 2, 0); const c = o.paint(o.h(0) * 0.5, 0, o.h(0)); col.push(c.r, c.g, c.b); for (let j = 0; j < 2 * NS; j++) idx.push(c0, r[j + 1], r[j]); }   // the transom
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+  function sailTex(kind) { const key = 'opSail' + kind; return VEG.t[key] || (VEG.t[key] = canvasTex(256, 512, (g, w, h) => {
+    g.fillStyle = kind === 'jib' ? '#f6f1e6' : '#fbf6ec'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(120,100,80,.22)'; g.lineWidth = 2; for (let y = 34; y < h; y += 46) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(w / 2, y + 6, w, y + 2); g.stroke(); }   // panel seams
+    if (kind === 'main') { g.strokeStyle = 'rgba(90,80,70,.35)'; g.lineWidth = 5; for (const y of [0.22, 0.42, 0.62, 0.8]) { g.beginPath(); g.moveTo(w * 0.55, h * (1 - y)); g.lineTo(w, h * (1 - y) - 3); g.stroke(); } }   // battens
+    g.fillStyle = 'rgba(160,140,110,.25)'; g.fillRect(0, h - 26, w, 26); g.fillRect(0, 0, 8, h);   // foot tape and luff tape
+    g.fillStyle = 'rgba(150,130,100,.35)'; g.beginPath(); g.moveTo(w, h); g.lineTo(w - 60, h); g.lineTo(w, h - 60); g.fill(); })); }   // clew patch
+  function sailMesh(o) {   // a cambered sail: luff from (0,0) up to (0,H) (or raked to lx), chord c(v), camber to +z
+    const NU = 10, NV = 16, pos = [], uv = [], idx = [];
+    for (let j = 0; j <= NV; j++) { const v = j / NV, c = o.chord(v); for (let i = 0; i <= NU; i++) { const u = i / NU; pos.push(-u * c + (o.lx || 0) * v, v * o.H, o.camber * 4 * u * (1 - u) * c * (1 - 0.35 * v)); uv.push(1 - u, v); } }
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    return new THREE.Mesh(g, stdMat({map:sailTex(o.kind), roughness:0.75, side:THREE.DoubleSide, emissive:0xff9a60, emissiveIntensity:0.1})); }
+  function sailboat(p, x, z, k, ry, hull) {   // a 12 m cruising yacht under main and genoa, heeled a little to leeward
+    const g = new THREE.Group(); g.position.set(x, -4.25, z); g.rotation.y = ry; g.scale.setScalar(k); p.add(g); const b = new THREE.Group(); g.add(b); g.userData.body = b;
+    const L = 12, Bm = 1.95, white = linC(hull), stripe = linC(0x1d2f4a), bottom = linC(0x7a2a24), teak = linC(0xb08a5c);
+    const geo = hullGeo({L, nu:30, rake:1.4, sec:[1.7, 2.4], deck:teak, b:u => Bm * (u < 0.45 ? 0.72 + 0.28 * Math.sin(u / 0.45 * Math.PI / 2) : Math.pow(Math.cos((u - 0.45) / 0.55 * Math.PI / 2), 0.85)),
+      h:u => 1.05 + 0.35 * u * u, d:u => 0.55 * Math.min(1, (1 - u) * 6) * (0.75 + 0.25 * Math.sin(Math.PI * u)),
+      paint:(y, u, h) => y < -0.04 ? bottom : y < 0.1 ? stripe : y > h - 0.14 ? stripe : white});
+    const hm = new THREE.Mesh(geo, stdMat({vertexColors:true, roughness:0.35, metalness:0.05})); hm.castShadow = true; b.add(hm);
+    const keel = mesh(CG.box, stdMat({color:0x2a2a30, roughness:0.6}), b, -0.3, -1.3, 0); keel.scale.set(1.6, 1.6, 0.16);
+    // coachroof with its windows, the cockpit coaming, the sprayhood
+    const cab = new THREE.Shape(); cab.moveTo(-2.4, 0); cab.lineTo(1.7, 0); cab.quadraticCurveTo(2.6, 0.05, 2.9, 0.38); cab.lineTo(-2.2, 0.55); cab.lineTo(-2.4, 0);
+    const cg = new THREE.ExtrudeGeometry(cab, {depth:2.2, bevelEnabled:true, bevelThickness:0.08, bevelSize:0.06, bevelSegments:2}); cg.translate(0, 0, -1.1);
+    const cm = new THREE.Mesh(cg, stdMat({color:0xf2efe8, roughness:0.4})); cm.position.y = 1.15; cm.castShadow = true; b.add(cm);
+    const win = stdMat({color:0x1a222c, roughness:0.1, metalness:0.4}); for (const s of [-1, 1]) for (const wx of [-1.3, 0.1, 1.3]) { const w = mesh(CG.box, win, b, wx, 1.48, s * 1.17); w.scale.set(0.9, 0.16, 0.02); }
+    const hood = mesh(CG.sph, stdMat({color:0x23344e, roughness:0.8}), b, -2.55, 1.72, 0); hood.scale.set(0.5, 0.42, 1.0);
+    const coam = mesh(CG.box, stdMat({color:0xeae6de, roughness:0.4}), b, -4.0, 1.3, 0); coam.scale.set(3.2, 0.3, 2.6);
+    const ck = mesh(CG.box, stdMat({color:0x8a6a48, roughness:0.8}), b, -4.0, 1.33, 0); ck.scale.set(3.0, 0.3, 2.3);
+    const metal = stdMat({color:0xc8ccd2, metalness:0.7, roughness:0.3}), MX = 0.9, MH = 16;
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, MH, 8), metal); mast.position.set(MX, 1.2 + MH / 2, 0); b.add(mast);
+    for (const sy of [6.5, 11.5]) { const sp = mesh(CG.box, metal, b, MX, 1.2 + sy, 0); sp.scale.set(0.06, 0.05, sy < 8 ? 2.6 : 1.7); }
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.6, 8), metal); boom.rotation.z = Math.PI / 2; boom.position.set(MX - 2.8, 2.6, 0.25); boom.rotation.y = 0.09; b.add(boom);
+    const main = sailMesh({kind:'main', H:MH - 2.2, camber:0.09, chord:v => 5.5 * Math.pow(1 - v, 0.95) + 0.5 * Math.sin(Math.PI * v) + 0.15}); main.position.set(MX - 0.1, 2.7, 0.05); main.rotation.y = 0.09; b.add(main);
+    const jib = sailMesh({kind:'jib', H:MH * 0.86, lx:-(5.6 - MX) * 0.8, camber:0.11, chord:v => 6.2 * Math.pow(1 - v, 1.05) + 0.1}); jib.position.set(5.6, 1.6, 0.06); jib.rotation.y = 0.12; b.add(jib);
+    // standing rigging and lifelines
+    const top = [MX, 1.2 + MH, 0], P = [top, [5.75, 1.45, 0], top, [-5.9, 1.25, 0]];
+    for (const s of [-1, 1]) P.push(top, [MX, 7.7, s * 1.3], [MX, 7.7, s * 1.3], [MX - 0.2, 1.15, s * 1.85], [MX, 12.7, s * 0.85], [MX, 7.7, s * 1.3]);
+    const st = [], ll = []; for (let i = 0; i <= 8; i++) { const u = 0.08 + i * 0.1, xx = (u - 0.5) * L, zz = Bm * 0.92 * (u < 0.45 ? 0.72 + 0.28 * Math.sin(u / 0.45 * Math.PI / 2) : Math.pow(Math.cos((u - 0.45) / 0.55 * Math.PI / 2), 0.85)), yy = 1.05 + 0.35 * u * u; for (const s of [-1, 1]) { P.push([xx, yy, s * zz], [xx, yy + 0.65, s * zz]); ll.push([xx, yy + 0.65, s * zz]); } }
+    for (let i = 0; i + 2 < ll.length; i += 2) for (const o2 of [0, 1]) P.push(ll[i + o2], ll[i + 2 + o2]);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); b.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:0x3a3c40, transparent:true, opacity:0.75})));
+    // the wake: a fan of foam behind the transom, and a bow wave
+    const wt = VEG.t.opWake || (VEG.t.opWake = canvasTex(128, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr;
+      c.beginPath(); c.moveTo(w * 0.42, 0); c.lineTo(w * 0.58, 0); c.lineTo(w, h); c.lineTo(0, h); c.fill(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.moveTo(w * 0.5, h * 0.1); c.lineTo(w * 0.85, h); c.lineTo(w * 0.15, h); c.fill();
+      for (let i = 0; i < 260; i++) { c.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.5) + ')'; c.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 1 + Math.random() * 3); } }));
+    const wm = new THREE.MeshBasicMaterial({map:wt, transparent:true, depthWrite:false, opacity:0.5, fog:true}); const wk = new THREE.Mesh(new THREE.PlaneGeometry(7, 22), wm); wk.rotation.x = -Math.PI / 2; wk.rotation.z = Math.PI / 2; wk.position.set(-6 - 11, 0.06, 0); g.add(wk);
+    const bw = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 5), wm); bw.rotation.x = -Math.PI / 2; bw.rotation.z = -Math.PI / 2; bw.position.set(4.6, 0.05, 0); g.add(bw);
+    b.rotation.x = 0.08; b.position.y = -0.12; return g; }   // heeled to leeward (the sails' camber side)
+  function containerTex() { return VEG.t.opBox || (VEG.t.opBox = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 4) { c.fillStyle = (x / 4) % 2 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.0)'; c.fillRect(x, 3, 2, h - 6); }   // corrugation
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, 0, w, 3); c.fillRect(0, h - 3, w, 3); c.fillRect(0, 0, 3, h); c.fillRect(w - 3, 0, 3, h);   // the frame
+    c.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 18; i++) c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 8, 1); })); }
+  function containerShip(p, x, z, ry) {   // a 190 m feeder container ship lying at anchor: bridge and funnel aft, a stacked deck of boxes, anchor chain down from the bow
+    const g = new THREE.Group(); g.position.set(x, -4.25, z); g.rotation.y = ry; p.add(g); const L = 190, B = 14;
+    const hullC = linC(0x1c2a3c), red = linC(0x8e2a22), white = linC(0xe8e4dc), deckC = linC(0x5a6a5a);
+    const geo = hullGeo({L, nu:40, rake:6, sec:[4.5, 7], deck:deckC, b:u => B * (u < 0.12 ? 0.82 + 0.18 * u / 0.12 : u < 0.72 ? 1 : Math.pow(Math.max(0, Math.cos((u - 0.72) / 0.28 * Math.PI / 2)), 0.55)),
+      h:u => 11 + 3.5 * Math.pow(Math.max(0, (u - 0.82) / 0.18), 2) + 1.2 * Math.pow(Math.max(0, (0.06 - u) / 0.06), 2), d:u => 9 * Math.min(1, (1 - u) * 8),
+      paint:(y, u, h) => y < 1.2 ? red : y > h - 0.5 ? white : hullC});
+    const hm = new THREE.Mesh(geo, stdMat({vertexColors:true, roughness:0.6})); g.add(hm);
+    // the boxes: 40 ft units, eight across, stacked unevenly bay by bay (some bays half loaded), one instanced draw
+    const pal = [0x2a5a9a, 0xb8352a, 0x2f6a4a, 0xd8d2c4, 0x8a8a8e, 0xd9822b, 0x1f3f6a, 0x6a2a3a, 0xc9b23a, 0x3c8a8a];
+    const slots = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let bay = 0; bay < 11; bay++) { const bx = -38 + bay * 12.8; const tiers0 = 3 + Math.floor(rnd() * 4); for (let r = 0; r < 8; r++) { const tiers = Math.max(1, tiers0 - (r === 0 || r === 7 ? 1 : 0) - (rnd() < 0.25 ? 1 : 0)); for (let t = 0; t < tiers; t++) slots.push([bx, 11 + 1.3 + t * 2.6, (r - 3.5) * 2.55]); } }
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(12.2, 2.55, 2.44), stdMat({map:containerTex(), roughness:0.75}), slots.length), mt = new THREE.Matrix4(), cc = new THREE.Color();
+    slots.forEach((s2, i) => { mt.makeTranslation(s2[0], s2[1], s2[2]); im.setMatrixAt(i, mt); cc.setHex(pal[Math.floor(rnd() * pal.length)]).convertSRGBToLinear(); im.setColorAt(i, cc); }); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; g.add(im);
+    // hatch-cover lashing bridges between bays, the forecastle and its breakwater
+    const steel = stdMat({color:0x3a4a4a, roughness:0.7}); for (let bay = 0; bay <= 11; bay++) { const lb = mesh(CG.box, steel, g, -44.4 + bay * 12.8, 13.5, 0); lb.scale.set(0.4, 5, 2 * B - 3); }
+    const bwk = mesh(CG.box, stdMat({color:0xd8d4cc, roughness:0.6}), g, 80, 15.5, 0); bwk.scale.set(1.2, 3, 2 * B - 6); bwk.rotation.y = 0.0;
+    // the accommodation block: five decks with window rows, the bridge with wings, mast and radar, the funnel with its company band
+    const blkT = VEG.t.opBlk || (VEG.t.opBlk = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#ece8e0'; c.fillRect(0, 0, w, h); for (let f = 0; f < 5; f++) for (let i = 0; i < 12; i++) { c.fillStyle = f === 0 ? '#1a2a36' : '#2a3640'; c.fillRect(8 + i * 20.5, 18 + f * 50, f === 0 ? 19 : 12, f === 0 ? 22 : 14); } c.fillStyle = 'rgba(0,0,0,.12)'; for (let f = 1; f < 5; f++) c.fillRect(0, f * 50 - 4, w, 3); }));
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(16, 15, 22), stdMat({map:blkT, roughness:0.6})); blk.position.set(-62, 11 + 7.5, 0); g.add(blk);
+    const wing = mesh(CG.box, stdMat({color:0xece8e0, roughness:0.6}), g, -56, 25.2, 0); wing.scale.set(5, 1.2, 2 * B + 1);
+    const top = mesh(CG.box, stdMat({color:0xece8e0, roughness:0.6}), g, -62, 26.4, 0); top.scale.set(17, 0.6, 23);
+    const mst = mesh(CG.box, stdMat({color:0xd8d4cc}), g, -62, 31, 0); mst.scale.set(1, 9, 1); const rad = mesh(CG.box, stdMat({color:0x2a2a2a}), g, -62, 33.5, 0); rad.scale.set(0.4, 0.4, 5);
+    const fun = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 10, 14), stdMat({color:0x22262c, roughness:0.5})); fun.position.set(-74, 22, 0); fun.scale.set(1.3, 1, 0.8); g.add(fun);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(3.32, 3.42, 2.2, 14), stdMat({color:0xc9532a, roughness:0.6})); band.position.set(-74, 24, 0); band.scale.set(1.3, 1, 0.8); g.add(band);
+    const fore = mesh(CG.box, stdMat({color:0xd8d4cc}), g, 88, 20, 0); fore.scale.set(0.5, 7, 0.5);   // foremast
+    g.userData.lights = [glowS('rgba(255,240,210,1)', 3.5, g, 88, 24, 0), glowS('rgba(255,240,210,1)', 3.5, g, -62, 36, 0), glowS('rgba(255,90,70,1)', 2.2, g, -56, 26, -B - 0.5), glowS('rgba(90,255,140,1)', 2.2, g, -56, 26, B + 0.5)];   // anchor and steaming lights, port red, starboard green
+    const ch = new THREE.BufferGeometry(); ch.setAttribute('position', new THREE.Float32BufferAttribute([92, 12, 6, 98, 0, 9], 3)); g.add(new THREE.LineSegments(ch, new THREE.LineBasicMaterial({color:0x1a1a1a})));   // the anchor chain
+    return g; }
   function buildTerrace() {
     const s = new THREE.Scene(); const st = {scene:s, chars:{}, upd:[], walkers:[], bakeList:[]};
     const sunDir = V(0.36, 0.05, -1).normalize();
@@ -547,16 +642,10 @@ const OPENING = (() => {
       const tw = mesh(CG.box, stdMat({map:canvasTex(64, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = ['#f2b632', '#1d6a8a', '#f6efe2', '#c8402a'][(y / 16) % 4]; g.fillRect(0, y, w, 16); } }), roughness:1}), s, -13.2, BH(-13.2, -28.2) + 0.012, -28.2); tw.scale.set(0.8, 0.01, 1.7); tw.rotation.y = 0.3;
       const sc = new THREE.Group(); sc.position.set(2.5, BH(2.5, -35.5), -35.5); s.add(sc); st.bakeList.push(sc); const sdM = MT(0xc8a478, {roughness:1}); mesh(CG.cyl, sdM, sc, 0, 0.12, 0).scale.set(0.45, 0.24, 0.45);
       for (const [x, z] of [[0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]]) { mesh(CG.cyl, sdM, sc, x, 0.38, z).scale.set(0.13, 0.32, 0.13); mesh(CG.cone, sdM, sc, x, 0.62, z).scale.set(0.14, 0.18, 0.14); } mesh(CG.cyl, sdM, sc, 0, 0.42, 0).scale.set(0.2, 0.36, 0.2); }
-    // out at sea: two yachts heading home under sail, a ship waiting at anchor on the horizon
-    { const yacht = (x, z, k, ry) => { const g = new THREE.Group(); g.position.set(x, -4.25, z); g.rotation.y = ry; g.scale.setScalar(k); s.add(g); const hull = mesh(CG.sph, MT(0xf4f2ee, {roughness:0.4}), g, 0, 0.2, 0); hull.scale.set(5.5, 0.9, 1.6);
-        mesh(CG.box, MT(0x1d2a3a, {roughness:0.5}), g, 0, 0.55, 0).scale.set(9.6, 0.12, 2.6); mesh(CG.box, MT(0xe8e4dc), g, -0.6, 1.0, 0).scale.set(3, 0.7, 1.6); mesh(CG.cyl, MT(0xc8ccd2, {metalness:0.6, roughness:0.3}), g, 0.6, 7, 0).scale.set(0.09, 13, 0.09);
-        const sm = stdMat({color:0xfff2e0, roughness:0.7, side:THREE.DoubleSide, emissive:0xff9a60, emissiveIntensity:0.12}), ms = new THREE.Shape(); ms.moveTo(0, 0); ms.lineTo(-4.6, 0.2); ms.quadraticCurveTo(-2.2, 7, 0, 12.5); ms.lineTo(0, 0);
-        const m1 = new THREE.Mesh(new THREE.ShapeGeometry(ms, 8), sm); m1.position.set(0.5, 1.3, 0.05); g.add(m1); const js = new THREE.Shape(); js.moveTo(0, 0); js.lineTo(4.6, 0); js.lineTo(0, 11.2); js.lineTo(0, 0); const j1 = new THREE.Mesh(new THREE.ShapeGeometry(js), sm); j1.position.set(0.7, 1.1, -0.05); g.add(j1); return g; };
-      st.yachts = [yacht(-130, -380, 1.1, 0.3), yacht(210, -620, 1.3, -0.4), yacht(60, -900, 1.4, 2.8)];
-      st.upd.push((dt, t) => st.yachts.forEach((y, i) => { y.position.y = -4.25 + Math.sin(t * 0.9 + i * 2) * 0.12; y.rotation.z = Math.sin(t * 0.7 + i) * 0.04; y.position.x += dt * 0.6 * (i % 2 ? -1 : 1); }));
-      const ship = new THREE.Group(); ship.position.set(-420, -4.25, -1150); ship.rotation.y = 0.12; s.add(ship); const dk = MT(0x2a2a30, {roughness:0.7});
-      mesh(CG.box, dk, ship, 0, 4, 0).scale.set(180, 12, 26); mesh(CG.box, MT(0x8a2a20), ship, 0, -0.6, 0).scale.set(178, 3, 25); mesh(CG.box, MT(0xe8e4dc), ship, -72, 19, 0).scale.set(18, 18, 22); mesh(CG.box, dk, ship, -76, 31, 0).scale.set(4, 8, 4);
-      for (let i = 0; i < 12; i++) for (let h = 0; h < 3; h++) mesh(CG.box, MT([0x8a3a2a, 0x2a4a7a, 0x3a6a4a, 0x9a8a6a, 0x5a5a62][(i * 3 + h * 7) % 5], {roughness:0.8}), ship, -50 + i * 11, 12 + h * 2.6, 0).scale.set(10.4, 2.5, 24); }
+    // out at sea: three yachts heading home under sail, a container ship waiting at anchor on the horizon
+    { st.yachts = [sailboat(s, -130, -380, 1.0, 0.3, 0xf4f2ee), sailboat(s, 210, -620, 1.15, -0.4, 0xf2efe6), sailboat(s, 60, -900, 1.25, 2.8, 0x2a3a52)];
+      st.upd.push((dt, t) => st.yachts.forEach((y, i) => { y.position.y = -4.25 + Math.sin(t * 0.9 + i * 2) * 0.12; const b = y.userData.body; b.rotation.x = 0.08 + Math.sin(t * 0.7 + i) * 0.03; b.rotation.z = Math.sin(t * 0.55 + i * 1.3) * 0.02; y.translateX(dt * 1.1); }));
+      containerShip(s, -420, -1150, 0.12); }
     const promT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#a8a196'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } noiseOverlay(g, w, h, 0.06, 2); }); promT.repeat.set(80, 1.2);
     const prom = new THREE.Mesh(new THREE.PlaneGeometry(500, 7), stdMat({map:promT, roughness:0.95})); prom.rotation.x = -Math.PI / 2; prom.position.set(0, -4.08, -7.5); prom.receiveShadow = true; s.add(prom);
     mesh(CG.box, MT(0xd8d2c4), s, 0, -3.85, -11.05).scale.set(500, 0.5, 0.35);
@@ -702,7 +791,7 @@ const OPENING = (() => {
       const wl = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.9), wm), wr = wl.clone(); wl.position.set(0, 0, 0.45); wr.position.set(0, 0, -0.45); wl.rotation.x = -Math.PI / 2; wr.rotation.x = -Math.PI / 2; g.add(wl, wr); g.userData = {wl, wr, r:20 + Math.random() * 30, h:10 + Math.random() * 12, c:V(-20 + Math.random() * 40, 0, -40 - Math.random() * 40), ph:Math.random() * 6, v:0.15 + Math.random() * 0.1}; s.add(g); st.gulls.push(g); }
     st.upd.push((dt, t) => st.gulls.forEach(g => { const u = g.userData, a = t * u.v + u.ph; g.position.set(u.c.x + Math.cos(a) * u.r, u.h + Math.sin(t * 0.7 + u.ph) * 1.5, u.c.z + Math.sin(a) * u.r * 0.5); g.rotation.y = -a; const fl = Math.sin(t * 7 + u.ph) * 0.5; u.wl.rotation.x = -Math.PI / 2 + fl; u.wr.rotation.x = -Math.PI / 2 - fl; }));
     // the heroes, seated
-    for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; const c = makeChar(Object.assign({}, P.hero, {glb:summerGlb(P.hero.glb), extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false}));   // on holiday: the summer clothes
+    for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; const c = makeChar(Object.assign({}, P.hero, {glb:summerGlb(P.hero.glb), extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false, noPack:true}));   // on holiday: the summer clothes
       c.keepLod = true; s.add(c.root); const [x, side] = SEAT[id]; c.root.position.set(x, -0.36, side * TZ); c.root.rotation.y = side < 0 ? 0 : Math.PI; c.id = id; c.side = side; c.x0 = x;
       c.detail && c.detail.forEach(m => m.visible = true); c.mid && c.mid.forEach(m => m.visible = true); c.lodNear = c.lodMid = true; st.chars[id] = c; }
     [tab, bar, left].concat(st.bakeList).forEach(bake);
@@ -917,6 +1006,19 @@ const OPENING = (() => {
   const FLIGHTS = [['07:40', 'WA212', 'houston', 'A3'], ['08:05', 'WA330', 'barcelona', 'A5'], ['08:20', 'WA118', 'paris', 'A6'], ['08:35', 'WA471', 'delhi', 'A2'], ['08:50', 'WA590', 'china', 'A8'],
     ['09:10', 'WA264', 'geneva', 'A7'], ['09:25', 'WA905', 'ba', 'A4'], ['09:40', 'WA802', 'amazon', 'A9'], ['09:55', 'WA801', 'rio', 'A1']];
   function seatPose(c) { if (c.pose) return c.pose; const j = (ORDER.indexOf(c.id) * 0.37) % 1; return (c.pose = {hip:[-1.5, -1.5], knee:[1.55 + j * 0.1, 1.5], sh:[-0.5 - j * 0.15, -0.45], el:[-1.2 - j * 0.15, -1.25], shz:[0.12, -0.12], lean:0.06, headX:0, headY:0, by:0, twist:0}); }
+  // every model sits on its own chair: once its body has loaded, its hip joints are lifted to a hand's breadth above the cushion top (the chair's seat
+  // is at 0.43, a café chair's height), and if its ankles then hang in the air the thighs slope down a little (less hip flexion, the shins kept upright) towards the floor
+  const SEAT_TOP = 0.43, FLESH = 0.085, ANKLE = 0.085;
+  function fitSeat(c) { const sk = c.glbSk; if (!sk || c.seatFit || !c.root.parent) return; c.seatFit = true;
+    const P = seatPose(c), par = c.root.parent, y0 = c.root.position.y, k0 = P.knee.slice(), bn = n => sk.skeleton.bones.find(b => b.name === n), hips = bn('hips'), feet = [bn('foot_n'), bn('foot_p')], v = V(0, 0, 0);
+    if (!hips || !feet[0] || !feet[1]) return;
+    const yOf = b => { b.getWorldPosition(v); return par.worldToLocal(v).y; };
+    const measure = () => { for (let i = 0; i < 40; i++) animChar(c, 0.05, 0, 'pose'); c.root.updateMatrixWorld(true); return {hip:yOf(hips), ankle:Math.min(yOf(feet[0]), yOf(feet[1]))}; };
+    try { let best = null; for (let h = -1.5; h < -1.19; h += 0.05) { P.hip = [h, h]; P.knee = [k0[0] + h + 1.5, k0[1] + h + 1.5]; c.root.position.y = y0; const m = measure(), lift = SEAT_TOP + FLESH - m.hip, a = m.ankle + lift;
+        if (window.SEATDBG) console.log('fit', c.id, h.toFixed(2), m.hip.toFixed(3), m.ankle.toFixed(3), lift.toFixed(3));
+        if (!best || a < best.a - 0.004) best = {h, lift, a}; if (a <= ANKLE + 0.01) break; }   // the most upright thighs that still put the feet down (or as near the floor as these legs reach)
+      const h = best.h; P.hip = [h, h]; P.knee = [k0[0] + h + 1.5, k0[1] + h + 1.5]; c.root.position.y = y0 + best.lift;
+    } catch (e) { console.warn('fitSeat', e); c.root.position.y = y0; } }
   const _p = V(0, 0, 0), _q = new THREE.Quaternion(), _s = V(1, 1, 1);
   function upright(g) {   // a held glass stays upright and life-size whatever the hand bone does
     const par = g.parent; if (!par) return; par.updateWorldMatrix(true, false); par.matrixWorld.decompose(_p, _q, _s); const want = _p.clone();
@@ -945,7 +1047,7 @@ const OPENING = (() => {
     const tmp = V(0, 0, 0), tmp2 = V(0, 0, 0), look = V(0, 0, 0);
     function start() {
       const A = op.A = buildTerrace(), B = op.B = buildAirport(); op.ready = true; op.scene = A.scene; op.cam = A.cam;
-      B.chars = {}; for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; try { const c = makeChar(Object.assign({}, P.hero, {extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false}));   // the airport, next morning: the travel clothes (these models load while the hostel plays)
+      B.chars = {}; for (const id of ORDER) { const P = PHASES.find(p => p.id === id); if (!P) continue; try { const c = makeChar(Object.assign({}, P.hero, {extras:(P.hero.extras || []).filter(e => e === 'scarf'), instrument:null, guitar:false, noPack:true}));   // the airport, next morning: the travel clothes (these models load while the hostel plays)
         c.keepLod = true; c.id = id; c.root.visible = false; c.detail && c.detail.forEach(m => m.visible = true); c.mid && c.mid.forEach(m => m.visible = true); c.lodNear = c.lodMid = true; B.chars[id] = c; } catch (e) { console.warn(e); } }
       Object.values(A.chars).forEach(c => { seatPose(c);
         try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = false); const dc = A.drinkCol[c.id]; const g = dc[1] === 'w' ? wineGlass(dc[0]) : tumbler(dc[0]); g.visible = false; c.handR.add(g); T2.glass = g; c.hGlass = g; if (c.glb) glbAdoptTools(c); } catch (e) { console.warn(e); } });
@@ -984,7 +1086,7 @@ const OPENING = (() => {
       { const CS = op.scene === op.A.scene ? op.A.chars : op.B.chars, sc = b.who && CS[b.who]; if (sc) { sc.sayText = b.text; sc.sayDur = b.d - (b.laugh ? 1.3 : 0.45); } if (b.kind === 'toastAll') Object.values(CS).forEach(c => { c.sayText = b.text; c.sayDur = 1.6; }); }   // the mouth follows the words of the line
       sfx(b.who ? 700 : 520, 0.05, 'sine', 0.025);
     };
-    function standAt() {   // at the airport: a loose huddle by the glass front, backpacks on
+    function standAt() {   // at the airport: a loose huddle by the glass front
       Object.values(op.A.chars).forEach(c => c.root.visible = false); const C = op.B.chars; ORDER.forEach((id, i) => { const c = C[id]; if (!c) return; op.B.scene.add(c.root); c.pose = null; if (c.tools) Object.values(c.tools).forEach(t => t.visible = false);
         const a = -1.25 + i / (ORDER.length - 1) * 2.5, jit = [0.1, -0.15, 0.05, -0.1, 0.12, -0.05, 0.08, -0.12, 0][i]; c.home = V(Math.sin(a) * 2.9 + jit, 0, -9.3 + 2.1 * (1 - Math.cos(a)) + jit); c.root.position.copy(c.home); c.root.rotation.y = Math.atan2(-c.home.x, -6.0 - c.home.z); c.walkTo = null; c.root.visible = true; }); }
     const camSet = (p, a, f) => { const cam = op.cam; cam.position.copy(p); cam.lookAt(a); if (Math.abs(cam.fov - f) > 0.01) { cam.fov = f; cam.updateProjectionMatrix(); } };
@@ -1005,7 +1107,7 @@ const OPENING = (() => {
         (op.A.upd || []).forEach(f => f(dt, t)); (op.B.upd || []).forEach(f => f(dt, t));
         const terrace = op.scene === op.A.scene, C = terrace ? op.A.chars : op.B.chars, list = Object.values(C), spk = b.who ? C[b.who] : null;
         const laughing = b.laugh && op.bt > op.laughAt && op.bt < op.laughAt + 1.5, lq = laughing ? Math.sin((op.bt - op.laughAt) / 1.5 * Math.PI) : 0;
-        if (terrace) list.forEach(c => { const P = seatPose(c), me = c === spk, k = Math.min(1, dt * 5);
+        if (terrace) list.forEach(c => { fitSeat(c); const P = seatPose(c), me = c === spk, k = Math.min(1, dt * 5);
           P.lean = 0.06 + Math.sin(t * 0.9 + c.x0) * 0.012; P.by = 0;
           if (me && talking) { c.talkT = 0.15; const g1 = Math.abs(Math.sin(t * 2.6 + c.x0)), g2 = Math.sin(t * 1.7 + c.x0); P.sh[1] += (-0.8 - 0.35 * g1 - P.sh[1]) * k; P.el[1] += (-1.3 + 0.25 * g2 - P.el[1]) * k; P.shz[1] += (-0.22 - 0.1 * g1 - P.shz[1]) * k; P.sh[0] += (-0.55 - 0.15 * Math.abs(g2) - P.sh[0]) * k; P.headX = 0.04 * Math.sin(t * 3.1); P.twist = 0.05 * Math.sin(t * 0.8); }
           else { P.sh[1] += (-0.45 - P.sh[1]) * k; P.el[1] += (-1.25 - P.el[1]) * k; P.shz[1] += (-0.12 - P.shz[1]) * k; P.sh[0] += (-0.5 - P.sh[0]) * k; P.twist *= 0.95; P.headX *= 0.9; }
