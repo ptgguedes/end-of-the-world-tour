@@ -1,5 +1,6 @@
 window.I18N = window.I18N || {};
 I18N.zh = {
+ "downhill": {"jump": "好一个飞跃！", "shieldBlock": "事实核查护盾挡住了！", "saguis": "小路上有狨猴！小心！", "oil": "赛道上有油！打滑了！", "fake": "假新闻传单满天飞！什么都看不见！", "banana": "香蕉皮！滑倒了！", "coco": "路上有椰子！", "crash": "摔车了！快起来继续！", "boost": "巴西莓加速！", "shield": "事实核查护盾！", "ram": "民兵把你挤开了！", "rivalTrap": "{n}扔出了{t}！", "trapName": {"oil": "赛道油污", "coco": "椰子", "fake": "假新闻传单", "banana": "香蕉皮"}, "place": "名次", "kicker": "序章 · 里约热内卢", "title": "糖面包山速降赛", "goal": "骑车从糖面包山一路冲到科帕卡巴纳，争取第一名！民兵和散布假新闻的布道者会设下陷阱阻挠你。", "ctlKeys": ["A/D 或 ←/→：躲避", "W/↑：用力蹬车 · S/↓：刹车", "空格：跳跃 · Enter：暂停"], "ctlPad": ["左摇杆：躲避", "RT：用力蹬车 · LT 或 Ⓑ：刹车", "Ⓐ：跳跃 · Start：暂停"], "ctlTouch": ["摇杆：躲避（向上蹬车，向下刹车）", "跳跃按钮：跳过障碍", "⏸：暂停"], "legend": "⚡ 巴西莓加速 · 🛡️ 护盾 · 坡道可以飞跃", "overtake": "超车！", "zones": ["糖面包山", "大西洋森林小径", "乌卡海堤", "博塔弗戈", "新隧道", "科帕卡巴纳"], "won": "第一名！", "wonSub": "蒂亚戈以 {t} 赢得速降赛！", "loseTitle": "你获得第 {n} 名", "loseText": "要在科帕卡巴纳开始任务，你必须第一个冲过终点线。躲开陷阱，吃到巴西莓加速，利用坡道！", "skip": "跳过挑战", "retry": "再试一次", "pauseText": "比赛已暂停。", "resume": "继续", "restart": "重新开始速降", "rivalWon": "{n}率先冲过终点！", "copa": "科帕卡巴纳", "copaSub": "任务现在开始！", "cone": "前方施工！", "umbrella": "遮阳伞飞过来了！", "finishBanner": "终点 · 科帕卡巴纳", "startBanner": "起点 · 速降赛", "go": "出发！", "rivals": ["Sargento Boato", "Cabo Lorota", "Pregador Corrente", "Irmão Fakeson"]},
  "ui": {
   "tapSound": "点击或轻触屏幕以开启音乐",
   "live": "直播",

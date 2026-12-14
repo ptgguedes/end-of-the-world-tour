@@ -88,7 +88,7 @@ function tickClock() { try { $('clock').textContent = 'RIO ' + new Date().toLoca
 tickClock(); setInterval(tickClock, 15000);
 
 // ------------------------------------------------ phases
-function begin(i, fresh) { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
+function begin(i, fresh) { E.dhPassed = false; M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
   if (fresh && i === 0 && window.OPENING) {   // New Game: the Cape Town opening first, then Rio
     try { $('title').classList.add('hidden'); closeOvl(); OPENING.play(() => startPhase(0)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
   startPhase(i); }
@@ -96,6 +96,8 @@ function startPhase(i) {
   if (typeof VXG !== 'undefined' && !VXG.ready) {   // the vehicle models first (once), with a small spinner over the title
     let sp = document.getElementById('vxLoad'); if (!sp) { sp = document.createElement('div'); sp.id = 'vxLoad'; sp.style.cssText = 'position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 15px system-ui,sans-serif'; sp.textContent = '⏳ 🚗 🚌 🛺 🚲 …'; document.body.appendChild(sp); }
     VXG.load(() => { sp.remove(); startPhase(i); }); return; }
+  if (PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint) {   // the Rio prologue: the downhill from the Pão de Açúcar to Copacabana, then the map
+    E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); DOWNHILL.play(() => startPhase(i)); return; } catch (err) { console.error(err); } }
   E.run++; closeOvl(); closeDialog(true);
   E.phaseIdx = i; const P = E.phase = PHASES[i]; SFX.phaseStart(P.id);
   E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = P.time || 300; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
@@ -277,6 +279,8 @@ function update(dt) {
     $('detFill').style.width = (E.det * 100).toFixed(0) + '%';
     $('hidTag').classList.toggle('hidden', !E.player.hidden);
     drawMini();
+  } else if (E.state === 'downhill') {
+    DOWNHILL.update(dt);
   } else if (E.state === 'opening') {
     E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
   } else if (E.state === 'cine') {
