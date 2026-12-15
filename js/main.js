@@ -88,7 +88,7 @@ function tickClock() { try { $('clock').textContent = 'RIO ' + new Date().toLoca
 tickClock(); setInterval(tickClock, 15000);
 
 // ------------------------------------------------ phases
-function begin(i, fresh) { E.dhPassed = false; M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
+function begin(i, fresh) { E.dhPassed = false; E.drPassed = false; M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
   if (fresh && i === 0 && window.OPENING) {   // New Game: the Cape Town opening first, then Rio
     try { $('title').classList.add('hidden'); closeOvl(); OPENING.play(() => startPhase(0)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
   startPhase(i); }
@@ -281,6 +281,8 @@ function update(dt) {
     drawMini();
   } else if (E.state === 'downhill') {
     DOWNHILL.update(dt);
+  } else if (E.state === 'dronerace') {
+    DRONERACE.update(dt);
   } else if (E.state === 'opening') {
     E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
   } else if (E.state === 'cine') {
@@ -293,7 +295,10 @@ function update(dt) {
   } else if (E.state === 'outro' || E.state === 'news' || E.state === 'call' || E.state === 'final') {
     E.outroT += dt; updVoters(dt);
     P.outroUpdate && P.outroUpdate(dt, E.outroT);
-    if (E.state === 'outro' && E.outroT > (P.outroDur || 7) && !E.newsShown) { E.newsShown = true; E.showNews(P.news(), afterNews); }
+    if (E.state === 'outro' && E.outroT > (P.outroDur || 7) && !E.newsShown) { E.newsShown = true;
+      if (P.id === 'china' && window.DRONERACE && !E.drPassed) {   // the Tangshan epilogue: Zhao Feng's drone race, then the news
+        E.drPassed = true; const nw = P.news(), CP = P; try { DRONERACE.play(() => { E.phase = Object.assign({}, CP, {outroUpdate:null}); E.state = 'outro'; E.showNews(nw, afterNews); }); } catch (err) { console.error(err); E.showNews(nw, afterNews); } }
+      else E.showNews(P.news(), afterNews); }
   }
   const f = ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
   if (E.sky) {   // the shadow camera follows the player in whole shadow-map texels (84 m / 2048 px), so the shadows of the still world don't swim as she moves
