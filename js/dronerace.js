@@ -334,7 +334,7 @@ const DRONERACE = (() => {
     const CP = PHASES.find(p => p.id === 'china'); E.phase = {id:'dronerace', npcRegion:'chn', npcGeneric:false, sky:{}};
     newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:2400, sun:2.1});
     renderer.setClearColor(0xa8d0ee, 1);
-    R = {T:0, t:0, mode:'intro', it:0, obst:[], rings:[], tokens:[], slips:[], updrafts:[], solar:[], roofs:{}, lows:[], tg:{}, anim:[], fx:[], crowd:[], order:[], msgT:0, wallT:0};
+    R = {T:0, t:0, mode:'intro', it:0, obst:[], rings:[], tokens:[], slips:[], updrafts:[], solar:[], roofs:{}, lows:[], tg:{}, bld:{}, anim:[], fx:[], crowd:[], order:[], msgT:0, wallT:0};
     course();
     try { buildWorld(); } catch (e) { console.error(e); }
     const hb = droneBody(false), rb = droneBody(true);
@@ -430,7 +430,7 @@ const DRONERACE = (() => {
   const DX = {}, BK = {cv:(...a) => BAPORT.cv(...a), tx:(...a) => BAPORT.tx(...a), nrm:(...a) => BAPORT.nrm(...a), speck:(...a) => BAPORT.speck(...a)};   // BAPORT loads after this file
   // façades: the texture is laid in metres on every face of a box whatever its size (16 m across, 24 m up), the ground floor reads as a dark lobby,
   // a light parapet crowns the top and the roof is flat concrete; works on single meshes and on instanced ones (the instance colour tints it)
-  const facadeShade = (TW, TH) => sh => {
+  const facadeShade = (TW, TH, cyl) => sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFH;').replace('#include <uv_vertex>', `#include <uv_vertex>
 #ifdef USE_INSTANCING
   mat4 fM = instanceMatrix;
@@ -439,7 +439,7 @@ const DRONERACE = (() => {
 #endif
   vec3 fsc = vec3(length(fM[0].xyz), length(fM[1].xyz), length(fM[2].xyz)); vec3 fop = position * fsc; float fh = fop.y + fsc.y * 0.5;
   float fof = fract(fM[3].x * 0.0131 + fM[3].z * 0.0071) * ${TW.toFixed(1)};
-  vUv = vec2(((abs(normal.x) > 0.5 ? fop.z : fop.x) + fof + (normal.x + normal.z > 0.0 ? 5.3 : 0.0)) / ${TW.toFixed(1)}, fh / ${TH.toFixed(1)});
+  vUv = vec2(${cyl ? '(atan(position.z, position.x) + 3.14159) * fsc.x * 0.5 + fof' : '((abs(normal.x) > 0.5 ? fop.z : fop.x) + fof + (normal.x + normal.z > 0.0 ? 5.3 : 0.0))'} / ${TW.toFixed(1)}, fh / ${TH.toFixed(1)});
   vFH = vec3(fh, fsc.y, normal.y);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFH;').replace('#include <map_fragment>', `#include <map_fragment>
   if (vFH.z > 0.5) diffuseColor.rgb = vec3(0.16, 0.165, 0.17);
@@ -463,15 +463,22 @@ const DRONERACE = (() => {
     office(g, W, H, ppm) { const fl = 4 * ppm, sp = 1.3 * ppm, mu = 1.6 * ppm; g.fillStyle = '#d6d2c8'; g.fillRect(0, 0, W, H); noiseOverlay(g, W, H, 0.07, 2);
       for (let y = 0; y < H; y += fl) { const gy = y + 0.25 * ppm, gh = fl - sp; for (let x = 0; x < W - 1; x += mu) { const l = rand(20, 32), gr = g.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, `hsl(190,22%,${l + 16}%)`); gr.addColorStop(1, `hsl(195,25%,${l - 6}%)`); g.fillStyle = gr; g.fillRect(x, gy, mu, gh); if (Math.random() < 0.1) { g.fillStyle = 'rgba(240,236,220,.3)'; g.fillRect(x, gy, mu, gh * rand(0.2, 0.6)); } }
         g.fillStyle = 'rgba(40,46,50,.9)'; for (let x = 0; x < W + 1; x += mu) g.fillRect(x - 2, gy, 4, gh); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, gy + gh, W, 5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, gy - 3, W, 2); } },
+    tech(g, W, H, ppm) { g.fillStyle = '#122028'; g.fillRect(0, 0, W, H); const fl = 4 * ppm, mu = 1.5 * ppm;
+      for (let y = 0; y < H; y += fl) for (let x = 0; x < W - 1; x += mu) { const l = rand(16, 26), gr = g.createLinearGradient(0, y, 0, y + fl); gr.addColorStop(0, `hsl(${rand(188, 200)},34%,${l + 18}%)`); gr.addColorStop(0.6, `hsl(195,32%,${l}%)`); gr.addColorStop(1, `hsl(200,30%,${l - 7}%)`); g.fillStyle = gr; g.fillRect(x, y, mu, fl);
+        if (Math.random() < 0.08) { g.fillStyle = 'rgba(200,240,255,.22)'; g.fillRect(x, y + 8, mu, fl * 0.55); } }
+      g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 5; i++) { const x = rand(-W, W); g.beginPath(); g.moveTo(x, H); g.lineTo(x + W * 0.5, 0); g.lineTo(x + W * 0.5 + rand(30, 80), 0); g.lineTo(x + rand(30, 80), H); g.fill(); }
+      for (let y = 0; y < H; y += fl) { const sy = y + fl - 0.8 * ppm; g.fillStyle = '#1c2a32'; g.fillRect(0, sy, W, 0.8 * ppm); g.fillStyle = 'rgba(220,235,240,.32)'; for (let yy = sy + 3; yy < y + fl - 2; yy += 5) for (let xx = (yy % 10) ? 2 : 4.5; xx < W; xx += 5) g.fillRect(xx, yy, 2, 2);
+        g.fillStyle = 'rgba(210,222,230,.95)'; g.fillRect(0, sy - 2, W, 3); g.fillRect(0, y + fl - 3, W, 3); }
+      g.fillStyle = 'rgba(200,212,222,.95)'; for (let x = 0; x < W + 1; x += mu) g.fillRect(x - 1.5, 0, 3, H); },
     brick(g, W, H, ppm) { g.fillStyle = '#8e5844'; g.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? -8 : 0; x < W; x += 16) { g.fillStyle = `hsl(${rand(10, 22)},${rand(30, 45)}%,${rand(30, 42)}%)`; g.fillRect(x + 1, y + 1, 14, 6); }
       const fl = 3 * ppm, step = W / 6; for (let y = 0; y < H; y += fl) for (let x = 0; x < W - 1; x += step) { const ww = 1.3 * ppm, wh = 1.7 * ppm, wx = x + (step - ww) / 2, wy = y + 0.6 * ppm; g.fillStyle = '#e8e2d4'; g.fillRect(wx - 5, wy - 8, ww + 10, 7); g.fillRect(wx - 5, wy + wh, ww + 10, 6); const gr = g.createLinearGradient(0, wy, 0, wy + wh); gr.addColorStop(0, '#8aa0b0'); gr.addColorStop(1, '#26323c'); g.fillStyle = gr; g.fillRect(wx, wy, ww, wh); g.fillStyle = '#ece6da'; g.fillRect(wx + ww / 2 - 2, wy, 4, wh); g.fillRect(wx, wy + wh * 0.4, ww, 3); }
       noiseOverlay(g, W, H, 0.06, 1); } };
-  function facadeMat(kind) { if (DX['f' + kind]) return DX['f' + kind];
+  function facadeMat(kind, cyl) { const key = 'f' + kind + (cyl ? 'c' : ''); if (DX[key]) return DX[key];
     const c = BK.cv(512, 768, g => FAC[kind](g, 512, 768, 32)), o = {map:BK.tx(c), roughness:0.78, metalness:0};
-    if (kind === 'glass') Object.assign(o, {roughness:0.16, metalness:0.55}); else if (kind === 'office') Object.assign(o, {roughness:0.38, metalness:0.25});
+    if (kind === 'glass' || kind === 'tech') Object.assign(o, {roughness:0.14, metalness:0.6}); else if (kind === 'office') Object.assign(o, {roughness:0.38, metalness:0.25});
     if (kind === 'res' || kind === 'brick') { o.normalMap = BK.nrm(c, 2.2); o.normalScale = new THREE.Vector2(0.8, 0.8); }
-    const m = new THREE.MeshStandardMaterial(o), env = (kind === 'glass' || kind === 'office') && vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = kind === 'glass' ? 1.3 : 0.8; }
-    m.onBeforeCompile = facadeShade(16, 24); m.customProgramCacheKey = () => 'facade16x24'; return (DX['f' + kind] = m); }
+    const m = new THREE.MeshStandardMaterial(o), env = (kind === 'glass' || kind === 'office' || kind === 'tech') && vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = kind === 'office' ? 0.8 : 1.3; }
+    m.onBeforeCompile = facadeShade(16, 24, cyl); m.customProgramCacheKey = () => cyl ? 'facadecyl' : 'facade16x24'; return (DX[key] = m); }
   // the city seen from above: a street grid every 64 m with lane marks and zebra crossings, pavements, courtyards with trees, plazas, car parks, low roofs (one tile = 256 m)
   function cityFloorT() { if (DX.city) return DX.city; DX.city = BK.tx(BK.cv(1024, 1024, (g, w, h) => {
       g.fillStyle = '#7d7f7c'; g.fillRect(0, 0, w, h);
@@ -520,18 +527,85 @@ const DRONERACE = (() => {
       scene.remove(g); } R.tg = {}; }
   // many copies of one shape in course coordinates: [s, x, y, sx, sy, sz, yaw, pitch, roll]
   function inst(geo, mat, list, cast) { const im = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p = V(), sc = V();
-    list.forEach(([s, x, y, sx, sy, sz, ry = 0, rx = 0, rz = 0], i) => { P(s, x, y, p); e.set(rx, headAt(s) + ry, rz); q.setFromEuler(e); M4.compose(p, q, sc.set(sx, sy, sz)); im.setMatrixAt(i, M4); }); im.count = list.length; im.castShadow = !!cast; im.receiveShadow = true; scene.add(im); return im; }
+    list.forEach(([s, x, y, sx, sy, sz, ry = 0, rx = 0, rz = 0], i) => { P(s, x, y, p); e.set(rx, headAt(s) + ry, rz); q.setFromEuler(e); M4.compose(p, q, sc.set(sx, sy, sz)); im.setMatrixAt(i, M4); }); im.count = list.length; im.castShadow = !!cast; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); return im; }
+  // =====================================================================  modern buildings, assembled from instanced parts (a handful of draw calls for the whole city):
+  // stepped tiers in their façades, aluminium fins standing proud of the glass, light lines at each setback and along the crown, round glass towers,
+  // spires with beacons, helipads, plant rooms, pergola frames on the residential slabs, cornices on the brick blocks
+  const LEDS = [0x9fefff, 0xffffff, 0x7fd8ff, 0xc0b0ff, 0x8fffd0, 0x9fefff];
+  const ledC = () => pick(LEDS);
+  function bldB(n) { return R.bld[n] || (R.bld[n] = {}); }
+  function bput(b, key, x, y, z, yaw, sx, sy, sz, col) { (b[key] || (b[key] = [])).push([x, y, z, yaw, sx, sy, sz, col]); }
+  const brot = (cx, cz, yaw, lx, lz) => [cx + lx * Math.cos(yaw) + lz * Math.sin(yaw), cz - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
+  // vertical fins on the four faces of a w × d block, from y0 to y1
+  function bfins(b, cx, cz, yaw, w, d, y0, y1, step, dep) { if (y1 - y0 < 2) return;
+    for (const [fw, sg, ax] of [[w, 1, 1], [w, -1, 1], [d, 1, 0], [d, -1, 0]]) { const n = Math.max(2, Math.round(fw / step)); for (let i = 1; i < n; i++) { const t = -fw / 2 + i * fw / n, lx = ax ? t : sg * (w / 2 + dep / 2), lz = ax ? sg * (d / 2 + dep / 2) : t, [x, z] = brot(cx, cz, yaw, lx, lz);
+      bput(b, 'fin', x, (y0 + y1) / 2, z, yaw, ax ? 0.16 : dep, y1 - y0, ax ? dep : 0.16); } } }
+  // four light strips around a block's edge at height y (a box would cover the roof)
+  function bledRim(b, cx, cz, yaw, w, d, y, col, t = 0.16) { for (const sg of [-1, 1]) { let [x, z] = brot(cx, cz, yaw, 0, sg * (d / 2 + 0.05)); bput(b, 'led', x, y, z, yaw, w + 0.2, t, 0.12, col); [x, z] = brot(cx, cz, yaw, sg * (w / 2 + 0.05), 0); bput(b, 'led', x, y, z, yaw, 0.12, t, d + 0.2, col); } }
+  function building(bn, cx, cz, yaw, kind, w, d, h, o = {}) { const b = bldB(bn), tint = o.tint || 0xffffff, led = ledC();
+    if (kind === 'round') { const r = Math.min(w, d); bput(b, 'c:glass', cx, h / 2, cz, yaw, r, h, r, tint); for (const y of [h * 0.5, h - 0.5]) bput(b, 'cled', cx, y, cz, yaw, r + 0.16, 0.35, r + 0.16, led);
+      bput(b, 'ccap', cx, h + 1.6, cz, yaw, r * 0.72, 3.2, r * 0.72); bput(b, 'cled', cx, h + 3.1, cz, yaw, r * 0.74, 0.25, r * 0.74, led);
+      if (h > 90) { const sh = rand(14, 26); bput(b, 'spire', cx, h + 3.2 + sh / 2, cz, yaw, 0.6, sh, 0.6); bput(b, 'beacon', cx, h + 3.3 + sh, cz, yaw, 0.5, 0.5, 0.5); } return; }
+    let tiers = [[w, d, h]];
+    if ((kind === 'glass' || kind === 'tech') && h > 60) tiers = [[w, d, h * rand(0.48, 0.6)], [w * 0.84, d * 0.84, h * rand(0.78, 0.88)], [w * 0.66, d * 0.68, h]];
+    else if ((kind === 'office' || kind === 'tech') && h > 40 && Math.random() < 0.6) tiers = [[w, d, h * rand(0.6, 0.75)], [w * 0.78, d * 0.88, h]];
+    let y0 = 0; tiers.forEach(([tw, td, top], i) => { bput(b, 'f:' + kind, cx, (y0 + top) / 2, cz, yaw, tw, top - y0, td, tint);
+      if (kind === 'glass' || kind === 'tech') bfins(b, cx, cz, yaw, tw, td, y0 + (i ? 0.2 : 5), top - 0.5, kind === 'tech' ? 2.0 : 2.6, 0.42);
+      else if (kind === 'office') bfins(b, cx, cz, yaw, tw, td, y0 + (i ? 0.2 : 5), top - 1.2, 3.4, 0.3);
+      if (kind !== 'res' && kind !== 'brick') bledRim(b, cx, cz, yaw, tw + (kind === 'office' ? 0.6 : 0.84), td + (kind === 'office' ? 0.6 : 0.84), top - 0.3, led);
+      if (i < tiers.length - 1) bput(b, 'slab', cx, top + 0.15, cz, yaw, tw + 0.3, 0.3, td + 0.3);   // the terrace at a setback
+      y0 = top; });
+    const [tw, td] = tiers[tiers.length - 1];
+    if (kind === 'res') {   // a pergola frame crowns the slab, a plant room inside it, a light line under the frame
+      for (const [lx, lz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, z] = brot(cx, cz, yaw, lx * tw * 0.44, lz * td * 0.42); bput(b, 'frame', x, h + 2.4, z, yaw, 0.6, 4.8, 0.6); }
+      for (const sg of [-1, 1]) { let [x, z] = brot(cx, cz, yaw, 0, sg * td * 0.42); bput(b, 'frame', x, h + 4.6, z, yaw, tw * 0.9, 0.5, 0.5); [x, z] = brot(cx, cz, yaw, sg * tw * 0.44, 0); bput(b, 'frame', x, h + 4.6, z, yaw, 0.5, 0.5, td * 0.86); }
+      for (let i = -2; i <= 2; i++) { const [x, z] = brot(cx, cz, yaw, i * tw * 0.17, 0); bput(b, 'frame', x, h + 4.85, z, yaw, 0.25, 0.2, td * 0.84); }
+      bput(b, 'cap', cx, h + 1.5, cz, yaw, tw * 0.42, 3.0, td * 0.42); bledRim(b, cx, cz, yaw, tw * 0.9, td * 0.86, h + 4.3, 0xffffff, 0.1); }
+    else if (kind === 'brick') { bput(b, 'cornice', cx, h - 0.2, cz, yaw, tw + 0.6, 0.55, td + 0.6); bput(b, 'cornice', cx, 4.7, cz, yaw, tw + 0.3, 0.3, td + 0.3); bput(b, 'cap', cx, h + 1.2, cz, yaw, tw * 0.3, 2.4, td * 0.3); }
+    else { const pad = Math.min(tw, td) > 17 && Math.random() < 0.3;
+      if (pad) { const r = Math.min(tw, td) * 0.7; bput(b, 'pad', cx, h + 0.4, cz, yaw, r, 0.8, r); for (let k = 0; k < 16; k++) { const an = k / 16 * Math.PI * 2; bput(b, 'beacon', cx + Math.cos(an) * r * 0.52, h + 0.85, cz + Math.sin(an) * r * 0.52, 0, 0.22, 0.12, 0.22, 0x9fefff); } }
+      else { bput(b, 'cap', cx, h + 1.6, cz, yaw, tw * rand(0.4, 0.58), 3.2, td * rand(0.4, 0.6)); const [x, z] = brot(cx, cz, yaw, tw * 0.3, -td * 0.25); bput(b, 'cap', x, h + 0.9, z, yaw, 3, 1.8, 2.4); }
+      if (kind === 'glass' && h > 95 && !pad && Math.random() < 0.7) { const sh = rand(12, 24); bput(b, 'spire', cx, h + 3.2 + sh / 2, cz, yaw, 0.55, sh, 0.55); bput(b, 'beacon', cx, h + 3.3 + sh, cz, yaw, 0.5, 0.5, 0.5); }
+      if ((kind === 'glass' || kind === 'tech') && h > 70) { const y0t = tiers.length > 1 ? tiers[tiers.length - 2][2] : 5, ht = h - y0t; for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, z] = brot(cx, cz, yaw, sx * (tw / 2 + 0.3), sz * (td / 2 + 0.3)); bput(b, 'led', x, y0t + ht / 2, z, yaw, 0.2, ht - 1, 0.2, led); } } }
+  }
+  let PADT = null; const padT = () => PADT || (PADT = canvasTex(256, 256, (q, w, h) => { q.fillStyle = '#3a3e44'; q.fillRect(0, 0, w, h); q.strokeStyle = '#f2c400'; q.lineWidth = 10; q.beginPath(); q.arc(w / 2, h / 2, w / 2 - 22, 0, 7); q.stroke(); q.fillStyle = '#f2f2f2'; q.font = 'bold 120px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('H', w / 2, h / 2 + 8); }));
+  function flushBuildings() { const GEO = {box:CG.box, cyl:new THREE.CylinderGeometry(0.5, 0.5, 1, 40), cyl8:new THREE.CylinderGeometry(0.5, 0.5, 1, 8), sph:new THREE.SphereGeometry(0.5, 10, 8)};
+    const fin = stdMat({color:0xdfe4e8, metalness:0.7, roughness:0.28}), env = vxEnv(); if (env) { fin.envMap = env; fin.envMapIntensity = 0.9; }
+    const DEF = {fin:[GEO.box, fin], led:[GEO.box, new THREE.MeshBasicMaterial({toneMapped:false})], cled:[GEO.cyl, new THREE.MeshBasicMaterial({toneMapped:false})], cap:[GEO.box, toon(0x6c7074, {roughness:0.7, metalness:0.3})], ccap:[GEO.cyl, toon(0x6c7074, {roughness:0.7, metalness:0.3})],
+      slab:[GEO.box, toon(0xe4e6e8, {roughness:0.6})], frame:[GEO.box, toon(0xf0efea, {roughness:0.6})], cornice:[GEO.box, toon(0xe4dccc, {roughness:0.8})], spire:[GEO.cyl8, toon(0xc8ccd0, {metalness:0.8, roughness:0.25})], beacon:[GEO.sph, new THREE.MeshBasicMaterial({color:0xff2a20, toneMapped:false})],
+      pad:[GEO.cyl, stdMat({map:padT(), roughness:0.8})], 'c:glass':[GEO.cyl, facadeMat('glass', true)]};
+    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), p = V(), sc = V(), col = new THREE.Color();
+    for (const [bn, b] of Object.entries(R.bld)) for (const [key, list] of Object.entries(b)) { const [geo, mat] = key.startsWith('f:') ? [GEO.box, facadeMat(key.slice(2))] : DEF[key]; if (!geo) continue;
+      const im = new THREE.InstancedMesh(geo, mat, list.length); let tinted = false;
+      list.forEach(([x, y, z, yaw, sx, sy, sz, c], i) => { M4.compose(p.set(x, y, z), q.setFromAxisAngle(up, yaw), sc.set(sx, sy, sz)); im.setMatrixAt(i, M4); if (c !== undefined) { im.setColorAt(i, col.setHex(c)); tinted = true; } else if (tinted || key === 'led' || key === 'cled' || key.startsWith('f:') || key === 'c:glass' || key === 'beacon') im.setColorAt(i, col.setHex(key === 'beacon' ? 0xff2a20 : 0xffffff)); });
+      if (im.instanceColor) im.instanceColor.needsUpdate = true; im.frustumCulled = false; im.castShadow = bn === 'near' && !/led|beacon/.test(key); im.receiveShadow = true; scene.add(im); }
+    R.bld = {}; }
   // ---------------- 0 · the Lanyun drone factory: a glass-and-steel hall, a roof with two launch pads, solar panels and antennas
   function factoryHQ() {
     const s0 = -38, s1 = 46, W = 24, H = yAt(START_S) - 3.4, g = new THREE.Group(); place(g, (s0 + s1) / 2, 0, 0);
-    const len = s1 - s0, gm = stdMat({map:MAT.glassT, roughness:0.15, metalness:0.5}); gm.map.wrapS = gm.map.wrapT = THREE.RepeatWrapping; gm.map.repeat.set(6, 4); const env = vxEnv(); if (env) { gm.envMap = env; gm.envMapIntensity = 1.2; }
-    const body = mesh(CG.box, gm, g, 0, H / 2, 0); body.scale.set(W * 2, H, len); body.castShadow = body.receiveShadow = true;
-    const white = toon(0xf2f2f0, {roughness:0.5}); for (let k = 1; k < 5; k++) { const b = mesh(CG.box, white, g, 0, k * H / 5, 0); b.scale.set(W * 2 + 0.3, 0.35, len + 0.3); }
+    // the headquarters: a dark high-performance curtain wall behind aluminium fins, slab edges standing out at every floor, a glass balustrade with a light line on the roof
+    const len = s1 - s0, body = mesh(CG.box, facadeMat('tech'), g, 0, H / 2, 0); body.scale.set(W * 2, H, len); body.castShadow = body.receiveShadow = true;
+    const slabM = stdMat({color:0xe8ecee, metalness:0.4, roughness:0.35}); for (let y = 4.6; y < H - 1; y += 4) { const b = mesh(CG.box, slabM, g, 0, y, 0); b.scale.set(W * 2 + 1.1, 0.34, len + 1.1); }
+    { const B = bldB('near'); P((s0 + s1) / 2, 0, 0, _v); const cx = _v.x, cz = _v.z, yaw = headAt((s0 + s1) / 2); bfins(B, cx, cz, yaw, W * 2, len, 4.8, H - 0.2, 2.0, 0.45); bledRim(B, cx, cz, yaw, W * 2 + 0.66, len + 0.66, H - 0.25, 0x40d8ff, 0.14); bledRim(B, cx, cz, yaw, W * 2 + 1.12, len + 1.12, 4.42, 0x9fefff, 0.08);
+      for (const [x, c] of [[-2.2, 0x40d8ff], [2.2, 0xff5a40]]) for (let k = 0; k < 22; k++) { const an = k / 22 * Math.PI * 2; P(START_S + Math.sin(an) * 2.35, x + Math.cos(an) * 2.35, H + 0.08, _w); bput(B, 'beacon', _w.x, _w.y, _w.z, 0, 0.15, 0.08, 0.15, c); } }
+    { const gl = stdMat({color:0xcfeaf5, transparent:true, opacity:0.32, roughness:0.05, metalness:0.4, depthWrite:false}); for (const sx of [-1, 1]) { const a = mesh(CG.box, gl, g, sx * (W - 0.15), H + 1.6, 0); a.scale.set(0.06, 1.2, len); a.castShadow = false; } for (const sz of [-1, 1]) { const a = mesh(CG.box, gl, g, 0, H + 1.6, sz * (len / 2 - 0.15)); a.scale.set(W * 2, 1.2, 0.06); a.castShadow = false; } }
+    // the entrance on the street side: a cantilevered canopy lit from below on two slender columns, full-height glass doors
+    { const z0 = len / 2, cm = stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}); const cn = mesh(CG.box, cm, g, 0, 5.0, z0 + 2.6); cn.scale.set(18, 0.4, 5.2); const ul = mesh(new THREE.PlaneGeometry(17, 4.6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({color:0xcff6ff, toneMapped:false}), g, 0, 4.78, z0 + 2.6); ul.castShadow = false;
+      for (const x of [-7.5, 7.5]) mesh(CG.cyl, cm, g, x, 2.4, z0 + 4.6).scale.set(0.18, 4.8, 0.18); const dr2 = mesh(new THREE.PlaneGeometry(9, 3.8), stdMat({color:0x0c1820, metalness:0.7, roughness:0.08}), g, 0, 1.9, z0 + 0.03); dr2.castShadow = false;
+      for (const x of [-2.25, 0, 2.25]) mesh(CG.box, cm, g, x, 1.9, z0 + 0.06).scale.set(0.08, 3.8, 0.04); }
+    // a media screen on each long side: the company's mark and a drone over a grid of light
+    { const scT = canvasTex(512, 384, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#062030'); gr.addColorStop(1, '#020a12'); q.fillStyle = gr; q.fillRect(0, 0, w, h); q.strokeStyle = 'rgba(64,216,255,.14)'; q.lineWidth = 1; for (let x = 0; x < w; x += 24) { q.beginPath(); q.moveTo(x, 0); q.lineTo(x, h); q.stroke(); } for (let y = 0; y < h; y += 24) { q.beginPath(); q.moveTo(0, y); q.lineTo(w, y); q.stroke(); }
+        q.strokeStyle = '#40d8ff'; q.lineWidth = 5; const cx = w / 2, cy = 120; q.beginPath(); q.moveTo(cx - 60, cy - 34); q.lineTo(cx + 60, cy + 34); q.moveTo(cx + 60, cy - 34); q.lineTo(cx - 60, cy + 34); q.stroke(); for (const [dx, dy] of [[-60, -34], [60, -34], [-60, 34], [60, 34]]) { q.beginPath(); q.ellipse(cx + dx, cy + dy, 30, 10, 0, 0, 7); q.stroke(); } q.fillStyle = '#40d8ff'; q.fillRect(cx - 16, cy - 12, 32, 24);
+        q.fillStyle = '#ffffff'; q.font = 'bold 92px "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('蓝云', w / 2, 248); q.fillStyle = '#7fe8ff'; q.font = 'bold 40px Oswald, sans-serif'; q.fillText('LANYUN DRONES', w / 2, 320); q.fillStyle = 'rgba(255,255,255,.6)'; q.font = '24px "Noto Sans SC", sans-serif'; q.fillText('智能制造', w / 2, 360); });
+      const scM = new THREE.MeshBasicMaterial({map:scT, toneMapped:false}), fr = stdMat({color:0x1a1e22, metalness:0.6, roughness:0.4});
+      for (const sx of [-1, 1]) { const fb = mesh(CG.box, fr, g, sx * (W + 0.42), 12.6, -len / 4); fb.scale.set(0.3, 9.8, 13.2); const sc = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 9.3), scM); sc.position.set(sx * (W + 0.58), 12.6, -len / 4); sc.rotation.y = sx * Math.PI / 2; g.add(sc); }
+      R.anim.push((dt, t) => { scM.color.setScalar(0.86 + Math.sin(t * 2.2) * 0.08); }); }
     const rfT = canvasTex(512, 512, (q, w, h) => { q.fillStyle = '#8e9296'; q.fillRect(0, 0, w, h); noiseOverlay(q, w, h, 0.12, 1); q.strokeStyle = 'rgba(60,64,70,.5)'; q.lineWidth = 2; for (let k = 0; k <= 8; k++) { q.beginPath(); q.moveTo(k * 64, 0); q.lineTo(k * 64, h); q.stroke(); q.beginPath(); q.moveTo(0, k * 64); q.lineTo(w, k * 64); q.stroke(); } }); rfT.wrapS = rfT.wrapT = THREE.RepeatWrapping; rfT.repeat.set(W / 8, len / 8);
     const rf = mesh(CG.box, stdMat({map:rfT, roughness:0.85}), g, 0, H - 0.05, 0); rf.scale.set(W * 2 - 0.6, 0.12, len - 0.6); rf.receiveShadow = true;
     // a yellow walkway from the stair house to the pads, rooftop units, skylights over the assembly hall
     const walk = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 30).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:canvasTex(64, 512, (q, w, h) => { q.fillStyle = '#4a5058'; q.fillRect(0, 0, w, h); q.fillStyle = '#f2c400'; q.fillRect(0, 0, 6, h); q.fillRect(w - 6, 0, 6, h); for (let y = 0; y < h; y += 48) q.fillRect(10, y, w - 20, 8); }), polygonOffset:true, polygonOffsetFactor:-2})); place(walk, START_S - 14, 0, H + 0.02);
-    const hut = mesh(CG.box, toon(0xe8e8e4, {roughness:0.6}), scene, 0, 0, 0); hut.scale.set(5, 3.2, 5); place(hut, START_S - 30, 0, H + 1.6); const dr = mesh(CG.box, toon(0x2a5a8a), scene, 0, 0, 0); dr.scale.set(1.4, 2.3, 0.1); place(dr, START_S - 27.45, 0, H + 1.15);
+    const hut = mesh(CG.box, facadeMat('tech'), scene, 0, 0, 0); hut.scale.set(7, 3.6, 6); place(hut, START_S - 30, 0, H + 1.8); const dr = mesh(CG.box, stdMat({color:0x0c1820, metalness:0.7, roughness:0.1}), scene, 0, 0, 0); dr.scale.set(1.8, 2.6, 0.08); place(dr, START_S - 26.97, 0, H + 1.3);
+    { const rs = mesh(CG.box, stdMat({color:0xeef0f2, metalness:0.4, roughness:0.35}), scene, 0, 0, 0); rs.scale.set(8.6, 0.36, 7.6); place(rs, START_S - 30, 0, H + 3.85); P(START_S - 30, 0, 0, _v); bledRim(bldB('near'), _v.x, _v.z, headAt(START_S - 30), 8.6, 7.6, H + 3.62, 0x40d8ff, 0.08); }
     for (const [ds, x] of [[-24, -14], [-24, 14], [-10, -16], [4, 15]]) { const u = mesh(CG.box, toon(0xb8bcc0, {roughness:0.5, metalness:0.3}), scene, 0, 0, 0); u.scale.set(3.4, 1.8, 2.6); place(u, START_S + ds, x, H + 0.9); const fan = mesh(CG.cyl, toon(0x3a3e44), scene, 0, 0, 0); fan.scale.set(0.9, 0.1, 0.9); place(fan, START_S + ds, x, H + 1.85); const bl = mesh(CG.box, toon(0x202428), scene, 0, 0, 0); bl.scale.set(1.6, 0.04, 0.2); place(bl, START_S + ds, x, H + 1.92); R.anim.push((dt, t) => { bl.rotation.y += dt * 9; }); }
     for (let k = 0; k < 4; k++) { const sk = mesh(CG.box, stdMat({color:0xbfe8ff, roughness:0.1, metalness:0.5, transparent:true, opacity:0.75}), scene, 0, 0, 0); sk.scale.set(5, 0.6, 9); place(sk, START_S + 6 + (k % 2) * 12, k < 2 ? -9 : 9, H + 0.3); }
     { const rl = toon(0xc8ccd0, {metalness:0.5}); for (const sd of [-1, 1]) { const r1 = mesh(CG.box, rl, scene, 0, 0, 0); r1.scale.set(0.06, 0.06, len); place(r1, (s0 + s1) / 2, sd * (W - 0.3), H + 1.15); } }
@@ -605,8 +679,7 @@ const DRONERACE = (() => {
     // willows on the banks
     for (let s = c0 + 6; s < c1 - 6; s += rand(11, 16)) for (const sd of [-1, 1]) { P(s, sd * rand(12.8, 16), 0, _v); const t = VEG.tree({h:rand(6, 8), r:rand(2.4, 3.2), color:0x8ab050, weep:true}); t.position.copy(_v); tg('canal').add(t); }
     // warehouses turned into studios and new flats beyond the promenades
-    const roofU = []; for (let s = c0 + 10; s < c1 - 10; s += rand(24, 34)) for (const sd of [-1, 1]) { const k = pick(['res', 'office', 'brick', 'res']), h = k === 'brick' ? rand(12, 20) : rand(20, 42), w = rand(14, 20), d = rand(12, 16), x = sd * rand(32, 44), tw = new THREE.Mesh(CG.box, facadeMat(k)); tw.scale.set(d, h, w); place(tw, s, x, h / 2); tw.castShadow = true; roofU.push([s, x, h + 1.4, d * 0.4, 2.8, w * 0.35]); }
-    inst(CG.box, toon(0x6e7276, {roughness:0.8}), roofU, true);
+    for (let s = c0 + 10; s < c1 - 10; s += rand(24, 34)) for (const sd of [-1, 1]) { const k = pick(['res', 'office', 'brick', 'res', 'tech']), h = k === 'brick' ? rand(12, 20) : rand(20, 44), w = rand(14, 20), d = rand(12, 16); P(s, sd * rand(32, 44), 0, _v); building('near', _v.x, _v.z, headAt(s), k, d, w, h); }
     // the bridges: a humped deck on a stone arch with a ring of voussoirs, a balustrade with a rail, end blocks; under the arch there is just room for a drone
     const bm = stoneMat(0.25), ringM = stdMat({color:0xd8d2c4, roughness:0.8}), B0 = CWL - 0.4;
     for (const s of bridges) { const g = new THREE.Group(); place(g, s, 0, 0, 0);
@@ -839,12 +912,12 @@ const DRONERACE = (() => {
       for (const e of [b0, b1]) { if (e === d0 || e === d1) continue; const q = e + (e === b0 ? 1.2 : -1.2); sig.push([q, sd * 10.6, 1.65, 0.12, 3.3, 0.12], [q, sd * 10.6, 3.05, 0.34, 0.95, 0.3]); [0xff2a20, 0xffc020, 0x30e070].forEach((c, i) => sigL.push([q + (e === b0 ? -0.16 : 0.16), sd * 10.6, 3.35 - i * 0.29, 0.2, 0.2, 0.06, c])); }
       // frontage: one to three buildings, each with a row of shopfronts 8 m wide and awnings, and a plant room on the roof
       let q = b0 + 3; while (q < b1 - 10) { const L = Math.min(b1 - 3 - q, rand(18, 34)); if (L < 10) break; const k = pick(['res', 'office', 'brick', 'res']), h = k === 'brick' ? rand(14, 22) : rand(20, 44), dp = rand(14, 18), x = sd * (19.4 + dp / 2), sm0 = q + L / 2;
-        const bld = new THREE.Mesh(CG.box, facadeMat(k)); bld.scale.set(dp, h, L); place(bld, sm0, x, h / 2); bld.castShadow = true; caps.push([sm0, x + sd * rand(0, 3), h + 1.4, dp * 0.45, 2.8, L * 0.4]);
+        P(sm0, x, 0, _v); building('near', _v.x, _v.z, headAt(sm0), k, dp, L, h);
         const n = Math.max(1, Math.floor(L / 8)), seg = L / n; for (let i = 0; i < n; i++) { const qq = q + seg * (i + 0.5), kk = Math.floor(Math.random() * SHOPS.length); (bands[kk] || (bands[kk] = [])).push([qq, sd * 19.0, 2.4, 0.9, 4.4, seg - 0.1, sd > 0 ? Math.PI : 0]); awn.push([qq, sd * 18.1, 3.12, 1.4, 0.06, seg * 0.8, 0, 0, sd * 0.32, pick([0xb8221c, 0x1d5fa8, 0x2a7a4a, 0xd8a020, 0xe8e4da])]); }
         q += L + rand(2.5, 5); }
       // a tower behind the frontage, a low pavilion in the courtyard
-      { const k = pick(['glass', 'res', 'office']), h = k === 'glass' ? rand(55, 95) : rand(40, 75), w = Math.min(b1 - b0 - 14, rand(18, 26)), dd = rand(16, 22), sm0 = mix(b0, b1, rand(0.35, 0.65)), x = sd * rand(52, 68);
-        if (w > 10) { const tw = new THREE.Mesh(CG.box, facadeMat(k)); tw.scale.set(dd, h, w); place(tw, sm0, x, h / 2); tw.castShadow = true; caps.push([sm0, x, h + 2, dd * 0.5, 4, w * 0.45]); } }
+      { const k = pick(['glass', 'res', 'office', 'tech', 'round']), h = k === 'glass' || k === 'round' ? rand(55, 95) : rand(40, 75), w = Math.min(b1 - b0 - 14, rand(18, 26)), dd = rand(16, 22), sm0 = mix(b0, b1, rand(0.35, 0.65)), x = sd * rand(52, 68);
+        if (w > 10) { P(sm0, x, 0, _v); building('near', _v.x, _v.z, headAt(sm0), k, dd, w, h); } }
     } });
     inst(CG.box, toon(0x3a3e44, {metalness:0.6, roughness:0.4}), lampP.concat(sig), true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff4d8}), lampH); inst(CG.box, toon(0x6c7074, {roughness:0.8}), caps, true);
     for (const k of Object.keys(bands)) inst(CG.box, stdMat({map:shopT(+k), roughness:0.5}), bands[k], true);
@@ -890,17 +963,15 @@ const DRONERACE = (() => {
   }
   // ---------------- the city around: towers of the new Tangshan (glass towers, residential slabs with balconies, offices with ribbon windows, brick mid-rises),
   // plant rooms on their roofs, podiums under some of them, all on a city floor of streets, courtyards and car parks
-  function skyline() { const L = {glass:[], res:[], office:[], brick:[]}, TINT = {glass:[0xffffff, 0xd8ecf0, 0xe0f0e4, 0xd4dcf0], res:[0xffffff, 0xf4e8d8, 0xf2dcd6, 0xe4e8ec, 0xece4f0], office:[0xffffff, 0xf0e8dc, 0xe0e4e8], brick:[0xffffff, 0xe8d8d0, 0xd8d0c8]}, caps = [], put = [], M4 = new THREE.Matrix4();
+  function skyline() { const TINT = {glass:[0xffffff, 0xd8ecf0, 0xe0f0e4, 0xd4dcf0], round:[0xffffff, 0xd8ecf0, 0xe4eef8], tech:[0xffffff, 0xdcecf0], res:[0xffffff, 0xf4e8d8, 0xf2dcd6, 0xe4e8ec, 0xece4f0], office:[0xffffff, 0xf0e8dc, 0xe0e4e8], brick:[0xffffff, 0xe8d8d0, 0xd8d0c8]}, put = [];
     for (let i = 0; i < 1400 && put.length < 300; i++) { const s = rand(-100, C.L + 100), x = (Math.random() < 0.5 ? -1 : 1) * rand(105, 440), z = zoneAt(cl(s, 0, C.L)); if (z === 5 || z === 7 && Math.abs(x) < 170) continue; P(s, x, 0, _v);
       let near = false; for (let j = 0; j < C.N; j += 12) if (Math.hypot(C.X[j] - _v.x, C.Z[j] - _v.z) < (C.Zn[j] === 7 ? 150 : C.Zn[j] === 5 ? 135 : 90)) { near = true; break; } if (near) continue;   // the lake's lawns and the energy fields stay open
-      const r = Math.random(), k = r < 0.2 ? 'glass' : r < 0.6 ? 'res' : r < 0.85 ? 'office' : 'brick', h = k === 'glass' ? rand(70, 165) : k === 'res' ? rand(45, 100) : k === 'office' ? rand(30, 80) : rand(14, 30), w = k === 'res' ? rand(18, 26) : rand(20, 32), d = k === 'res' ? rand(11, 14) : w * rand(0.75, 1.05), rad = Math.hypot(w, d) * 0.55;
+      const r = Math.random(), k = r < 0.16 ? 'glass' : r < 0.25 ? 'round' : r < 0.33 ? 'tech' : r < 0.62 ? 'res' : r < 0.86 ? 'office' : 'brick';
+      const h = k === 'glass' ? rand(75, 170) : k === 'round' ? rand(60, 130) : k === 'tech' ? rand(45, 110) : k === 'res' ? rand(45, 100) : k === 'office' ? rand(30, 80) : rand(14, 30), w = k === 'res' ? rand(18, 26) : k === 'round' ? rand(22, 30) : rand(22, 32), d = k === 'res' ? rand(11, 14) : k === 'round' ? w : w * rand(0.75, 1.05), rad = Math.hypot(w, d) * 0.6;
       if (put.some(([px, pz, pr]) => Math.hypot(px - _v.x, pz - _v.z) < pr + rad)) continue; put.push([_v.x, _v.z, rad]);
-      const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), headAt(cl(s, 0, C.L)) + (Math.random() < 0.3 ? Math.PI / 2 : 0)), tint = pick(TINT[k]);
-      L[k].push([M4.compose(V(_v.x, h / 2, _v.z), q, V(w, h, d)).clone(), tint]);
-      if (k !== 'brick') { const ch = rand(3, 6); caps.push(M4.compose(V(_v.x, h + ch / 2, _v.z), q, V(w * rand(0.35, 0.55), ch, d * rand(0.4, 0.6))).clone()); }
-      if ((k === 'glass' || k === 'office') && Math.random() < 0.5) L.office.push([M4.compose(V(_v.x, 4.5, _v.z), q, V(w * 1.45, 9, d * 1.5)).clone(), 0xf0ece4]); }
-    for (const k of Object.keys(L)) { if (!L[k].length) continue; const im = new THREE.InstancedMesh(CG.box, facadeMat(k), L[k].length); L[k].forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color(c)); }); im.instanceColor.needsUpdate = true; scene.add(im); }
-    { const im = new THREE.InstancedMesh(CG.box, toon(0x6c7074, {roughness:0.8}), caps.length); caps.forEach((m, i) => im.setMatrixAt(i, m)); scene.add(im); }
+      const yaw = headAt(cl(s, 0, C.L)) + (Math.random() < 0.3 ? Math.PI / 2 : 0);
+      if ((k === 'glass' || k === 'tech' || k === 'round') && Math.random() < 0.55) building('far', _v.x, _v.z, yaw, 'office', w * 1.5, d * 1.5, rand(8, 12), {tint:0xf0ece4});   // a podium under the tower
+      building('far', _v.x, _v.z, yaw, k, w, d, h, {tint:pick(TINT[k])}); }
     // the city floor, with the canal and the lake cut out of it (their water lies below the street)
     const gT = cityFloorT().clone(); gT.needsUpdate = true; gT.repeat.set(1 / 256, 1 / 256); const cx = (C.X[0] + C.X[C.L]) / 2, cz = (C.Z[0] + C.Z[C.L]) / 2;
     const sh = new THREE.Shape([[cx - 1500, -cz - 1500], [cx + 1500, -cz - 1500], [cx + 1500, -cz + 1500], [cx - 1500, -cz + 1500]].map(([x, y]) => new THREE.Vector2(x, y)));
@@ -950,7 +1021,7 @@ const DRONERACE = (() => {
       R.anim.push((dt, t) => { place(d, s, xf(t), y + Math.sin(t * 2 + ph) * 0.3); d.rotation.y += 0; });
       obs({s0:s - 1.2, s1:s + 1.2, msg:TX('hitDelivery'), test:(r, t, p = 0) => Math.abs(r.s - s) < 0.8 + pad0 + p && Math.abs(r.x - xf(t)) < 0.8 + pad0 + p && Math.abs(r.y - (y + Math.sin(t * 2 + ph) * 0.3)) < 0.9 + pad0 + p}); }
   }
-  function buildWorld() { tex(); skyline(); factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); gates(); techCity(); items(); bakeTrees(); }
+  function buildWorld() { tex(); skyline(); factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); gates(); techCity(); items(); flushBuildings(); bakeTrees(); }
 
   return {play, update, get active() { return !!R; }, _R:() => R, _C:() => C, P};
 })();
