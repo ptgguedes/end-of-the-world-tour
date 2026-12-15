@@ -768,11 +768,76 @@ const DRONERACE = (() => {
       if (k === 2 || k === 5) { const pb = mesh(CG.box, dk2, tr, cx, 2.3, 0); pb.scale.set(1.6, 0.25, 1.2); const p1 = mesh(CG.box, steelR, tr, cx - 0.5, 2.9, 0); p1.scale.set(1.6, 0.06, 0.06); p1.rotation.z = 0.7; const p2 = mesh(CG.box, steelR, tr, cx + 0.2, 3.3, 0); p2.scale.set(1.4, 0.06, 0.06); p2.rotation.z = -0.5; const hd = mesh(CG.box, steelR, tr, cx + 0.6, 3.6, 0); hd.scale.set(0.12, 0.06, 1.8); } }
     for (const [x0, dir] of [[12.5, 1], [-7 * 26 - 12.5, -1]]) { const nose = mesh(new THREE.SphereGeometry(1, 28, 16), white, tr, x0, 0.1, 0); nose.scale.set(7 * dir, 1.62, 1.7); const ws = mesh(new THREE.SphereGeometry(1, 20, 12), glassD, tr, x0 + 2.4 * dir, 0.95, 0); ws.scale.set(2.4, 0.55, 1.2); const stp = mesh(new THREE.SphereGeometry(1, 24, 12), stdMat({color:0x1d5fa8, roughness:0.3}), tr, x0 + 0.2 * dir, -0.55, 0); stp.scale.set(6.6, 0.3, 1.72); }
     tr.position.y = deck + 2.75; g.add(tr);
-    const lamps = []; for (const sd of [-1, 1]) { const post = mesh(CG.box, toon(0x2a2e34), scene, 0, 0, 0); post.scale.set(0.25, 4, 0.25); place(post, s - 5, sd * 14, deck - 2.6); const hs = mesh(CG.box, toon(0x1a1a1a), scene, 0, 0, 0); hs.scale.set(1.2, 0.7, 0.5); place(hs, s - 5, sd * 14, deck - 0.4); const l = mesh(new THREE.CircleGeometry(0.22, 16), new THREE.MeshBasicMaterial({color:0x401010, toneMapped:false}), scene, 0, 0, 0); place(l, s - 5.3, sd * 14 + 0.3, deck - 0.4, Math.PI); const l2 = l.clone(); l2.material = l.material; place(l2, s - 5.3, sd * 14 - 0.3, deck - 0.4, Math.PI); lamps.push(l); }
+    const lamps = []; for (const sd of [-1, 1]) { const post = mesh(CG.box, toon(0x2a2e34), scene, 0, 0, 0); post.scale.set(0.25, deck - 0.4, 0.25); place(post, s - 5, sd * 14, (deck - 0.4) / 2); const hs = mesh(CG.box, toon(0x1a1a1a), scene, 0, 0, 0); hs.scale.set(1.2, 0.7, 0.5); place(hs, s - 5, sd * 14, deck - 0.4); const l = mesh(new THREE.CircleGeometry(0.22, 16), new THREE.MeshBasicMaterial({color:0x401010, toneMapped:false}), scene, 0, 0, 0); place(l, s - 5.3, sd * 14 + 0.3, deck - 0.4, Math.PI); const l2 = l.clone(); l2.material = l.material; place(l2, s - 5.3, sd * 14 - 0.3, deck - 0.4, Math.PI); lamps.push(l); }
     const per = 11, spd = 90, len = 8 * 26, xAt = t => (t % per) * spd - 260;   // nose position along the viaduct (local x)
     R.anim.push((dt, t) => { tr.position.x = xAt(t); const warn = xAt(t) > -200 && xAt(t) < 120 + len; lamps.forEach((l, i) => l.material.color.setHex(warn && Math.sin(t * 12 + i * 3) > 0 ? 0xff2020 : 0x401010)); if (warn && R.hero && Math.abs(R.hero.s - s) < 160 && R.hero.s < s && !R.trainMsgT) { R.trainMsgT = 1; msg('🚄 ' + TX('trainWarn'), 1.6); } if (!warn) R.trainMsgT = 0; });
     obs({s0:s - 2, s1:s + 2, msg:TX('hitTrain'), test:(r, tt, p = 0) => { if (Math.abs(r.s - s) > 1.8 + pad0 + p || r.y < deck + 0.8 - p || r.y > deck + 5.0 + p) return false; const nx = xAt(tt), lx = -r.x; return lx < nx + 20 && lx > nx - len - 8; }});
     ring(s, 0, 5.5, true);
+  }
+  // ---------------- 6 · the new town under the high-speed line: a boulevard (planted median, two lanes each way, green cycle lanes) with cross streets,
+  // kerbs and pavements, street trees, lamps and signals, perimeter blocks with shops on the ground floor and towers behind, cars and buses driving
+  const SHOPS = ['超市', '面馆', '药店', '茶馆', '书店', '咖啡', '便利店', '银行', '花店', '水果', '饺子', '电器'];
+  function shopT(k) { const key = 'shop' + k; if (DX[key]) return DX[key]; const name = SHOPS[k % SHOPS.length], col = ['#b8221c', '#1d5fa8', '#2a7a4a', '#d89a10', '#6a2a8a', '#1a1a1a'][k % 6];
+    return (DX[key] = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#d8d2c6'; g.fillRect(0, 0, w, h); const sb = 58; g.fillStyle = col; g.fillRect(14, 8, w - 28, sb); g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(14, 8, w - 28, 6);
+      g.fillStyle = '#ffffff'; g.font = 'bold 44px "Noto Sans SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 8 + sb / 2 + 2);
+      const gy = sb + 20, gh = h - gy - 6, gr = g.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, '#5a6a74'); gr.addColorStop(1, '#1e2830'); g.fillStyle = gr; g.fillRect(14, gy, w - 28, gh);
+      for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(${pick(['255,220,160', '220,240,255', '255,200,200', '200,255,210'])},${rand(0.12, 0.3).toFixed(2)})`; g.fillRect(rand(20, w - 80), gy + rand(10, gh - 40), rand(20, 60), rand(10, 30)); }   // shelves and lit displays
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(60, gy + gh); g.lineTo(120, gy); g.lineTo(150, gy); g.lineTo(90, gy + gh); g.fill();
+      g.fillStyle = '#c8c2b6'; for (const x of [10, w / 2 - 4, w - 18]) g.fillRect(x, gy, 8, gh); g.fillStyle = '#2a2e34'; g.fillRect(w / 2 + 30, gy + 10, 70, gh - 10); g.fillStyle = 'rgba(255,240,200,.25)'; g.fillRect(w / 2 + 34, gy + 14, 62, gh - 18);
+      g.fillStyle = '#bdb6aa'; g.fillRect(0, h - 6, w, 6); noiseOverlay(g, w, h, 0.05, 1); })); }
+  // the boulevard's asphalt with its markings, laid in metres: across = 20 m (x from -10 to 10), along = 20 m per tile
+  function boulevardT() { if (DX.blvd) return DX.blvd; DX.blvd = canvasTex(256, 512, (g, w, h) => { const Y = x => (1 - (x / 20 + 0.5)) * h, pm = h / 20;
+      g.fillStyle = '#3c3e42'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.16, 1); noiseOverlay(g, w, h, 0.06, 3);
+      for (const x of [-5.2, -2.5, 2.5, 5.2]) for (const d of [-0.75, 0.75]) { g.fillStyle = 'rgba(20,20,22,.18)'; g.fillRect(0, Y(x + d) - 5, w, 10); }   // tyre tracks
+      for (const sd of [-1, 1]) { g.fillStyle = '#466e5a'; g.fillRect(0, Math.min(Y(sd * 7.05), Y(sd * 9.7)), w, 2.65 * pm); g.fillStyle = '#e8e8e0'; g.fillRect(0, Y(sd * 1.3) - 2, w, 4); g.fillRect(0, Y(sd * 6.95) - 3, w, 6);
+        for (let u = 0; u < w; u += w * 0.5) g.fillRect(u, Y(sd * 3.85) - 2, w * 0.3, 4); g.fillStyle = '#9a9890'; g.fillRect(0, Math.min(Y(sd * 9.7), Y(sd * 10)), w, 0.3 * pm); }
+      for (const sd of [-1, 1]) { g.fillStyle = 'rgba(240,240,230,.75)'; const y = Y(sd * 8.4); g.beginPath(); g.arc(w * 0.25 - 10, y, 7, 0, 7); g.arc(w * 0.25 + 10, y, 7, 0, 7); g.fill(); }   // cycle-lane symbol
+      noiseOverlay(g, w, h, 0.05, 2); }); DX.blvd.offset.set(0, 0.5); return DX.blvd; }
+  function carGeo(bus) { const P3 = [], N3 = [], C3 = [], add = (sx, sy, sz, x, y, z, c) => { const b = new THREE.BoxGeometry(sx, sy, sz).toNonIndexed(); b.translate(x, y, z); P3.push(...b.attributes.position.array); N3.push(...b.attributes.normal.array); for (let i = 0; i < b.attributes.position.count; i++) C3.push(c, c, c); };
+    if (bus) { add(2.5, 2.3, 11.6, 0, 1.55, 0, 1); add(2.53, 1.0, 10.8, 0, 2.05, 0.1, 0.12); add(2.53, 1.5, 0.2, 0, 1.6, 5.75, 0.12); add(2.3, 0.3, 4, 0, 2.85, -2, 0.85); for (const z of [-3.8, 3.8]) for (const x of [-1.15, 1.15]) add(0.35, 0.9, 0.9, x, 0.45, z, 0.06); }
+    else { add(1.8, 0.72, 4.4, 0, 0.62, 0, 1); add(1.62, 0.56, 2.3, 0, 1.24, -0.2, 0.1); add(1.5, 0.08, 2.0, 0, 1.55, -0.25, 1); add(1.82, 0.16, 0.1, 0, 0.75, 2.2, 0.95); for (const z of [-1.4, 1.4]) for (const x of [-0.82, 0.82]) add(0.24, 0.62, 0.62, x, 0.31, z, 0.05); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); return g; }
+  function streets() {
+    const d0 = C.zr[6][0] + 31, sv = C.ps[29] + 25, d1 = C.zr[7][0] - 24, crosses = [sv - 78, sv], CW = 7;
+    const blocks = []; let s = d0; for (const c of crosses) { blocks.push([s, c - CW]); s = c + CW; } blocks.push([s, d1]);
+    const curb = stdMat({map:getTex('concrete'), color:0xd8d6d0, roughness:0.8}), pave = stdMat({map:getTex('paving'), roughness:0.88}), asph = stdMat({map:getTex('asphalt'), roughness:0.9});
+    // the boulevard, its planted median, the cross streets
+    ribbon(d0, d1, () => [-10, 10, 0.03], stdMat({map:boulevardT(), roughness:0.85}), {tile:20, step:3});
+    ribbon(d0, d1, () => [-1.0, 1.0, 0.2], stdMat({map:MAT.grassT, roughness:0.95}), {tile:3, step:3}); for (const sd of [-1, 1]) vwall(d0, d1, sd * 1.0, 0.03, 0.2, curb, {tile:2, step:3});
+    const marks = [], zebra = [], shrubs = [];
+    for (const c of crosses) { for (const sd of [-1, 1]) { ribbon(c - CW, c + CW, () => sd > 0 ? [10, 96, 0.03] : [-96, -10, 0.03], asph, {tile:6, step:2}); for (let x = 14; x < 94; x += 6) marks.push([c, sd * x, 0.045, 3, 0.02, 0.15]); }
+      for (const ds of [-CW - 2.2, CW + 2.2]) for (let x = -9.2; x <= 9.3; x += 1.15) zebra.push([c + ds, x, 0.045, 0.5, 0.02, 3.2]); }
+    for (let q = d0 + 4; q < d1 - 4; q += 2.6) if (!crosses.some(c => Math.abs(q - c) < CW + 4)) shrubs.push([q, rand(-0.4, 0.4), 0.55, rand(0.5, 0.7), rand(0.4, 0.55), rand(0.6, 0.9), rand(0, 6)]);
+    inst(CG.box, new THREE.MeshBasicMaterial({color:0xe8e8e0}), marks.concat(zebra)); inst(CG.blob, VEG.leaf(0x5a8a3a), shrubs, true);
+    // the blocks: kerbs, pavements, street trees, lamps and signals; buildings along the street with shopfronts and awnings, towers behind
+    const lampP = [], lampH = [], sig = [], sigL = [], bands = {}, awn = [], caps = [];
+    blocks.forEach(([b0, b1], bi) => { for (const sd of [-1, 1]) {
+      ribbon(b0, b1, () => sd > 0 ? [10, 96, 0.18] : [-96, -10, 0.18], pave, {tile:4, step:3}); vwall(b0, b1, sd * 10, 0.03, 0.18, curb, {tile:2, step:3}); for (const e of [b0, b1]) endWall(e, sd > 0 ? 10 : -96, sd > 0 ? 96 : -10, 0.03, 0.18, curb);
+      roof(b0, b1, sd > 0 ? 10 : -96, sd > 0 ? 96 : -10, 0.18);
+      for (let q = b0 + 5; q < b1 - 3; q += 10) { P(q, sd * 13, 0.18, _v); const t = VEG.tree({h:rand(7.5, 9), r:rand(2.0, 2.4), color:0x6a9a44}); t.position.copy(_v); tg('street' + bi).add(t); colObs(q, sd * 13, 2.2, 3.4, 10, {soft:true, msg:'🌳 ' + TX('soft')}); }
+      for (let q = b0 + 10; q < b1 - 3; q += 20) { lampP.push([q, sd * 11.2, 3.68, 0.14, 7, 0.14], [q, sd * 10.7, 7.1, 1.1, 0.1, 0.1]); lampH.push([q, sd * 10.2, 7.0, 0.6, 0.14, 0.34]); colObs(q, sd * 11.2, 0.35, 0, 7.2, {msg:TX('crash')}); }
+      for (const e of [b0, b1]) { if (e === d0 || e === d1) continue; const q = e + (e === b0 ? 1.2 : -1.2); sig.push([q, sd * 10.6, 1.65, 0.12, 3.3, 0.12], [q, sd * 10.6, 3.05, 0.34, 0.95, 0.3]); [0xff2a20, 0xffc020, 0x30e070].forEach((c, i) => sigL.push([q + (e === b0 ? -0.16 : 0.16), sd * 10.6, 3.35 - i * 0.29, 0.2, 0.2, 0.06, c])); }
+      // frontage: one to three buildings, each with a row of shopfronts 8 m wide and awnings, and a plant room on the roof
+      let q = b0 + 3; while (q < b1 - 10) { const L = Math.min(b1 - 3 - q, rand(18, 34)); if (L < 10) break; const k = pick(['res', 'office', 'brick', 'res']), h = k === 'brick' ? rand(14, 22) : rand(20, 44), dp = rand(14, 18), x = sd * (19.4 + dp / 2), sm0 = q + L / 2;
+        const bld = new THREE.Mesh(CG.box, facadeMat(k)); bld.scale.set(dp, h, L); place(bld, sm0, x, h / 2); bld.castShadow = true; caps.push([sm0, x + sd * rand(0, 3), h + 1.4, dp * 0.45, 2.8, L * 0.4]);
+        const n = Math.max(1, Math.floor(L / 8)), seg = L / n; for (let i = 0; i < n; i++) { const qq = q + seg * (i + 0.5), kk = Math.floor(Math.random() * SHOPS.length); (bands[kk] || (bands[kk] = [])).push([qq, sd * 19.0, 2.4, 0.9, 4.4, seg - 0.1, sd > 0 ? Math.PI : 0]); awn.push([qq, sd * 18.1, 3.12, 1.4, 0.06, seg * 0.8, 0, 0, sd * 0.32, pick([0xb8221c, 0x1d5fa8, 0x2a7a4a, 0xd8a020, 0xe8e4da])]); }
+        q += L + rand(2.5, 5); }
+      // a tower behind the frontage, a low pavilion in the courtyard
+      { const k = pick(['glass', 'res', 'office']), h = k === 'glass' ? rand(55, 95) : rand(40, 75), w = Math.min(b1 - b0 - 14, rand(18, 26)), dd = rand(16, 22), sm0 = mix(b0, b1, rand(0.35, 0.65)), x = sd * rand(52, 68);
+        if (w > 10) { const tw = new THREE.Mesh(CG.box, facadeMat(k)); tw.scale.set(dd, h, w); place(tw, sm0, x, h / 2); tw.castShadow = true; caps.push([sm0, x, h + 2, dd * 0.5, 4, w * 0.45]); } }
+    } });
+    inst(CG.box, toon(0x3a3e44, {metalness:0.6, roughness:0.4}), lampP.concat(sig), true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff4d8}), lampH); inst(CG.box, toon(0x6c7074, {roughness:0.8}), caps, true);
+    for (const k of Object.keys(bands)) inst(CG.box, stdMat({map:shopT(+k), roughness:0.5}), bands[k], true);
+    { const im = inst(CG.box, stdMat({roughness:0.7}), awn.map(a => a.slice(0, 9)), true); awn.forEach((a, i) => im.setColorAt(i, new THREE.Color(a[9]))); im.instanceColor.needsUpdate = true; }
+    { const lm = new THREE.MeshBasicMaterial({toneMapped:false}), im = inst(CG.box, lm, sigL.map(a => a.slice(0, 6))); const phase = sigL.map((a, i) => Math.floor(i / 3)), col = new THREE.Color();
+      R.anim.push((dt, t) => { sigL.forEach((a, i) => { const cyc = (t / 7 + phase[i] * 0.5) % 1, on = i % 3 === 0 ? cyc < 0.45 : i % 3 === 1 ? cyc >= 0.45 && cyc < 0.55 : cyc >= 0.55; im.setColorAt(i, col.setHex(on ? a[6] : 0x1a1a1a)); }); im.instanceColor.needsUpdate = true; }); }
+    // the traffic: cars in four lanes (two each way), two buses; they loop along the boulevard
+    const COLS = [0xf4f4f2, 0xf4f4f2, 0x1c1c1e, 0x9aa0a6, 0x6a6e72, 0xb02020, 0x1d4a8a, 0xf4f4f2, 0x2a2a2c, 0xc8c4b8], cars = [], len = d1 - d0;
+    for (const [x, dir] of [[2.5, 1], [5.2, 1], [-2.5, -1], [-5.2, -1]]) { const v = rand(10, 14); for (let i = 0; i < 7; i++) cars.push({x, dir, v: v * rand(0.92, 1.05), o: (i / 7) * len + rand(0, 6), col:pick(COLS), bus:false}); }
+    cars.push({x:5.2, dir:1, v:9, o:len * 0.3, col:0x2f9a5a, bus:true}, {x:-5.2, dir:-1, v:9, o:len * 0.7, col:0x2f9a5a, bus:true});
+    const mk = bus => { const list = cars.filter(c => c.bus === bus), im = new THREE.InstancedMesh(carGeo(bus), stdMat({vertexColors:true, roughness:0.3, metalness:0.35}), list.length); list.forEach((c, i) => im.setColorAt(i, new THREE.Color(c.col))); im.instanceColor.needsUpdate = true; im.castShadow = true; im.frustumCulled = false; scene.add(im); return [im, list]; };
+    const sets = [mk(false), mk(true)], M4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), up = V(0, 1, 0), one = V(1, 1, 1), p = V();
+    R.anim.push((dt, t) => { for (const [im, list] of sets) { list.forEach((c, i) => { const u = ((c.o + t * c.v) % len + len) % len, q = c.dir > 0 ? d0 + u : d1 - u; P(q, c.x, 0.03, p); qn.setFromAxisAngle(up, headAt(q) + (c.dir > 0 ? 0 : Math.PI)); M4.compose(p, qn, one); im.setMatrixAt(i, M4); }); im.instanceMatrix.needsUpdate = true; } });
   }
   // ---------------- 7 · Nanhu Park: a lake on old mining land with granite edges, a lakeside path, willows, lotus beds, island pavilions, boats, a lit finish gate over the water
   const PWL = -0.6;
@@ -865,7 +930,7 @@ const DRONERACE = (() => {
       R.anim.push((dt, t) => { place(d, s, xf(t), y + Math.sin(t * 2 + ph) * 0.3); d.rotation.y += 0; });
       obs({s0:s - 1.2, s1:s + 1.2, msg:TX('hitDelivery'), test:(r, t, p = 0) => Math.abs(r.s - s) < 0.8 + pad0 + p && Math.abs(r.x - xf(t)) < 0.8 + pad0 + p && Math.abs(r.y - (y + Math.sin(t * 2 + ph) * 0.3)) < 0.9 + pad0 + p}); }
   }
-  function buildWorld() { tex(); skyline(); factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); park(); gates(); techCity(); items(); bakeTrees(); }
+  function buildWorld() { tex(); skyline(); factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); gates(); techCity(); items(); bakeTrees(); }
 
   return {play, update, get active() { return !!R; }, _R:() => R, _C:() => C, P};
 })();
