@@ -793,10 +793,6 @@ const DRONERACE = (() => {
         for (let u = 0; u < w; u += w * 0.5) g.fillRect(u, Y(sd * 3.85) - 2, w * 0.3, 4); g.fillStyle = '#9a9890'; g.fillRect(0, Math.min(Y(sd * 9.7), Y(sd * 10)), w, 0.3 * pm); }
       for (const sd of [-1, 1]) { g.fillStyle = 'rgba(240,240,230,.75)'; const y = Y(sd * 8.4); g.beginPath(); g.arc(w * 0.25 - 10, y, 7, 0, 7); g.arc(w * 0.25 + 10, y, 7, 0, 7); g.fill(); }   // cycle-lane symbol
       noiseOverlay(g, w, h, 0.05, 2); }); DX.blvd.offset.set(0, 0.5); return DX.blvd; }
-  function carGeo(bus) { const P3 = [], N3 = [], C3 = [], add = (sx, sy, sz, x, y, z, c) => { const b = new THREE.BoxGeometry(sx, sy, sz).toNonIndexed(); b.translate(x, y, z); P3.push(...b.attributes.position.array); N3.push(...b.attributes.normal.array); for (let i = 0; i < b.attributes.position.count; i++) C3.push(c, c, c); };
-    if (bus) { add(2.5, 2.3, 11.6, 0, 1.55, 0, 1); add(2.53, 1.0, 10.8, 0, 2.05, 0.1, 0.12); add(2.53, 1.5, 0.2, 0, 1.6, 5.75, 0.12); add(2.3, 0.3, 4, 0, 2.85, -2, 0.85); for (const z of [-3.8, 3.8]) for (const x of [-1.15, 1.15]) add(0.35, 0.9, 0.9, x, 0.45, z, 0.06); }
-    else { add(1.8, 0.72, 4.4, 0, 0.62, 0, 1); add(1.62, 0.56, 2.3, 0, 1.24, -0.2, 0.1); add(1.5, 0.08, 2.0, 0, 1.55, -0.25, 1); add(1.82, 0.16, 0.1, 0, 0.75, 2.2, 0.95); for (const z of [-1.4, 1.4]) for (const x of [-0.82, 0.82]) add(0.24, 0.62, 0.62, x, 0.31, z, 0.05); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); return g; }
   function streets() {
     const d0 = C.zr[6][0] + 31, sv = C.ps[29] + 25, d1 = C.zr[7][0] - 24, crosses = [sv - 78, sv], CW = 7;
     const blocks = []; let s = d0; for (const c of crosses) { blocks.push([s, c - CW]); s = c + CW; } blocks.push([s, d1]);
@@ -831,13 +827,12 @@ const DRONERACE = (() => {
     { const im = inst(CG.box, stdMat({roughness:0.7}), awn.map(a => a.slice(0, 9)), true); awn.forEach((a, i) => im.setColorAt(i, new THREE.Color(a[9]))); im.instanceColor.needsUpdate = true; }
     { const lm = new THREE.MeshBasicMaterial({toneMapped:false}), im = inst(CG.box, lm, sigL.map(a => a.slice(0, 6))); const phase = sigL.map((a, i) => Math.floor(i / 3)), col = new THREE.Color();
       R.anim.push((dt, t) => { sigL.forEach((a, i) => { const cyc = (t / 7 + phase[i] * 0.5) % 1, on = i % 3 === 0 ? cyc < 0.45 : i % 3 === 1 ? cyc >= 0.45 && cyc < 0.55 : cyc >= 0.55; im.setColorAt(i, col.setHex(on ? a[6] : 0x1a1a1a)); }); im.instanceColor.needsUpdate = true; }); }
-    // the traffic: cars in four lanes (two each way), two buses; they loop along the boulevard
-    const COLS = [0xf4f4f2, 0xf4f4f2, 0x1c1c1e, 0x9aa0a6, 0x6a6e72, 0xb02020, 0x1d4a8a, 0xf4f4f2, 0x2a2a2c, 0xc8c4b8], cars = [], len = d1 - d0;
-    for (const [x, dir] of [[2.5, 1], [5.2, 1], [-2.5, -1], [-5.2, -1]]) { const v = rand(10, 14); for (let i = 0; i < 7; i++) cars.push({x, dir, v: v * rand(0.92, 1.05), o: (i / 7) * len + rand(0, 6), col:pick(COLS), bus:false}); }
-    cars.push({x:5.2, dir:1, v:9, o:len * 0.3, col:0x2f9a5a, bus:true}, {x:-5.2, dir:-1, v:9, o:len * 0.7, col:0x2f9a5a, bus:true});
-    const mk = bus => { const list = cars.filter(c => c.bus === bus), im = new THREE.InstancedMesh(carGeo(bus), stdMat({vertexColors:true, roughness:0.3, metalness:0.35}), list.length); list.forEach((c, i) => im.setColorAt(i, new THREE.Color(c.col))); im.instanceColor.needsUpdate = true; im.castShadow = true; im.frustumCulled = false; scene.add(im); return [im, list]; };
-    const sets = [mk(false), mk(true)], M4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), up = V(0, 1, 0), one = V(1, 1, 1), p = V();
-    R.anim.push((dt, t) => { for (const [im, list] of sets) { list.forEach((c, i) => { const u = ((c.o + t * c.v) % len + len) % len, q = c.dir > 0 ? d0 + u : d1 - u; P(q, c.x, 0.03, p); qn.setFromAxisAngle(up, headAt(q) + (c.dir > 0 ? 0 : Math.PI)); M4.compose(p, qn, one); im.setMatrixAt(i, M4); }); im.instanceMatrix.needsUpdate = true; } });
+    // the traffic: the game's own cars, SUVs, pickups and blue city buses (as on the Tangshan streets), each lane at its own pace, looping along the boulevard;
+    // the models load first if the race was opened straight from the menu
+    const COLS = [0xf2f2f2, 0xf2f2f2, 0x1a1a1a, 0x9a9a9a, 0xc8203a, 0x1d3f7a, 0xe8b020, 0x2a6a4a], len = d1 - d0, cars = [], RR = R;
+    const fill = () => { if (R !== RR) return; for (const [x, dir, sp] of [[2.5, 1, rand(12, 13.5)], [5.2, 1, 9.5], [-2.5, -1, rand(12, 13.5)], [-5.2, -1, 9.5]]) for (let i = 0; i < 5; i++) { const bus = Math.abs(x) > 4 && i === 2, veh = makeVehicle(bus ? 'bus' : pick(['sedan', 'suv', 'sedan', 'suv', 'pickup']), bus ? 0x2a7ad0 : pick(COLS), bus ? {lod:1, sign:'NANHU PARK'} : {lod:1}); scene.add(veh.g); cars.push({veh, x, dir, v:sp, o:(i / 5) * len + rand(0, 6)}); } };
+    if (typeof VXG !== 'undefined' && !VXG.ready) VXG.load(fill); else fill();
+    R.anim.push((dt, t) => { for (const c of cars) { const u = ((c.o + t * c.v) % len + len) % len, q = c.dir > 0 ? d0 + u : d1 - u; P(q, c.x, 0.03, c.veh.g.position); c.veh.g.rotation.y = headAt(q) + (c.dir > 0 ? 0 : Math.PI); try { vxRoll(c.veh, c.v * dt, dt, 0); } catch (e) {} } });
   }
   // ---------------- 7 · Nanhu Park: a lake on old mining land with granite edges, a lakeside path, willows, lotus beds, island pavilions, boats, a lit finish gate over the water
   const PWL = -0.6;
