@@ -977,7 +977,7 @@ const DOWNHILL = (() => {
         for (let k = 0; k < 2; k++) { const ch = P_.beachChair(pick(umb)); ch.position.set(_v.x + rand(-1.4, 1.4), L.y, _v.z + rand(-1.4, 1.4)); ch.rotation.y = headAt(s) - Math.PI / 2 + rand(-0.5, 0.5); scene.add(ch); } }
       { const s = a + 140; P(s, W(s) + 30, 0, _v); const L = landAt(_v.x, _v.z), m = P_.volley(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s); scene.add(m); }
       { const s = a + 210; P(s, W(s) + 48, 0, _v); const L = landAt(_v.x, _v.z), m = P_.posto(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s) - Math.PI / 2; scene.add(m); }
-      for (let i = 0; i < 6; i++) { const s = a + 40 + i * 55, c = makeChar(outfit('bather')); c.keepLod = true; P(s, W(s) + rand(20, 50), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) - Math.PI / 2 + rand(-1, 1); scene.add(c.root); c.cheerMode = pick(['cheer', 'bather', 'talk']); R.crowd.push(c); }
+      for (let i = 0; i < 6; i++) { const s = a + 40 + i * 55, c = makeChar(bather()); c.keepLod = true; P(s, W(s) + rand(20, 50), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) - Math.PI / 2 + rand(-1, 1); scene.add(c.root); c.cheerMode = pick(['cheer', 'bather', 'talk']); R.crowd.push(c); }
       { const s = a + 70; const m = place(P_.cocoCart(), s, -(W(s) - 1.2), 0.02, Math.PI / 2); obstacle(m, s, -(W(s) - 1.2), 1.0, 0.8, 1.6); }
       { const s = a + 175; const m = place(P_.parasol(0xd8302a), s, 1.0, 0.02, 0); m.rotation.z = 1.25; m.position.y += 0.6; obstacle(m, s, 1.0, 1.2, 1.1, 1.2, {say:'⛱️ ' + TX('umbrella')}); }
       { const s = a + 250; for (let k = 0; k < 3; k++) { const m = place(P_.table(), s + k * 1.2, W(s) - 1.0 - k * 1.3, 0.02, k); obstacle(m, s + k * 1.2, W(s) - 1.0 - k * 1.3, 1.0, 1.0, 1.0); } }
@@ -1144,11 +1144,14 @@ const DOWNHILL = (() => {
     for (let s = -100; s < -4; s += 8) for (const sd of [-1, 1]) { if (s > -30 && s < 4) continue; const d = sd * (W + 0.9); const p = VEG.pot({kind:Math.random() < 0.5 ? 'flowers' : 'fern', s:0.9, pot:0x8a857c}); P(s, d, 0, _v); p.position.set(_v.x, L(s, d), _v.z); GD.add(p); }
     scene.add(GD); bake(GD);
   }
+  // all the bather models in turn, so the beach shows every one of them: [female, variant]
+  const BATHERS = [[1, 1], [0, 1], [1, 2], [0, 2], [1, 3]]; let BI = 0;
+  const bather = () => { const [f, v] = BATHERS[BI++ % BATHERS.length], o = outfit('bather', !!f); o.variant = v; return o; };
   // ---------------- Copacabana's beach-goers: on the promenade and on the sand (none gathered at the finish line)
   function beach() {
     const [a, b] = C.zr[5], fin = C.FIN, W = s => widthAt(s) / 2, free = s => Math.abs(s - fin) > 35;
     const ground = (s, d) => { P(s, d, 0, _v); return [_v.x, landAt(_v.x, _v.z).y, _v.z]; };
-    const person = (mode, s, d, face) => { const c = makeChar(outfit('bather')); c.keepLod = true; const [x, y, z] = ground(s, d); c.root.position.set(x, Math.max(y, 0.02), z); c.root.rotation.y = face; scene.add(c.root); c.cheerMode = mode; R.crowd.push(c); return c; };
+    const person = (mode, s, d, face) => { const c = makeChar(bather()); c.keepLod = true; const [x, y, z] = ground(s, d); c.root.position.set(x, Math.max(y, 0.02), z); c.root.rotation.y = face; scene.add(c.root); c.cheerMode = mode; R.crowd.push(c); return c; };
     const ball = (col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), toon(col, {roughness:0.4})); m.castShadow = true; scene.add(m); return m; };
     // on the sand: chatting under the umbrellas, stretching, looking at the sea, taking photos
     for (let i = 0; i < 12; i++) { const s = rand(a + 20, fin + 420); if (!free(s)) continue; const d = W(s) + rand(14, 46); person(pick(['talk', 'idle', 'stretch', 'look', 'selfie', 'phone', 'talk']), s, d, headAt(s) + rand(-Math.PI, Math.PI)); }
@@ -1165,9 +1168,9 @@ const DOWNHILL = (() => {
     // on the promenade: joggers and strollers (both ways), kept off the finish line
     for (let i = 0; i < 10; i++) { const run = i % 3 === 0, s1 = rand(a + 20, fin + 400), o = {s:free(s1) ? s1 : s1 + 80, d:W(a) + rand(1.6, 6.2), v:(run ? rand(2.6, 3.4) : rand(0.9, 1.3)) * (Math.random() < 0.5 ? -1 : 1)}, c = person(run ? 'run' : 'walk', o.s, o.d, 0);
       R.anim.push(dt => { o.s += o.v * dt; if (o.s < a + 10 || o.s > fin + 520 || !free(o.s)) { o.s -= o.v * dt; o.v = -o.v; } const [x, y, z] = ground(o.s, o.d); c.root.position.set(x, yAt(o.s) + 0.17, z); c.root.rotation.y = headAt(o.s) + (o.v > 0 ? 0 : Math.PI); }); }
-    // farther off, the busy beach: many small figures on the sand and in the shallows
-    const spots = []; for (let i = 0; i < 260; i++) { const s = rand(a + 10, fin + 650), d = W(s) + rand(18, 74); if (!free(s) && d < W(s) + 30) continue; const [x, y, z] = ground(s, d); spots.push([x, Math.max(y, -0.35), z, Math.random() * 6]); }
-    crowd(spots, {calm:true, colors:[0xc8203a, 0x1d6f4a, 0xe0a800, 0x1d5f9f, 0xe06010, 0xf2f2f2, 0x2a2a2a, 0xe05090, 0x2ab0a8]});
+    // the busy beach farther off: bathers standing, chatting, looking at the sea, in the shallows — all real bather models
+    for (let i = 0; i < 44; i++) { const s = rand(a + 10, fin + 560), d = W(s) + rand(18, 72); if (!free(s) && d < W(s) + 30) continue; const c = person(pick(['idle', 'talk', 'look', 'stretch', 'talk', 'idle', 'selfie']), s, d, headAt(s) + rand(-Math.PI, Math.PI));
+      if (d > W(s) + 62) c.root.position.y = Math.max(c.root.position.y, -0.25); }
   }
   // ---------------- the city carries on: lighter blocks of flats (one mesh) along the avenue past the finish, and the streets of blocks behind the seafront row
   function cityOn() {
@@ -1246,7 +1249,7 @@ const DOWNHILL = (() => {
         const tx = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = col; g.beginPath(); g.moveTo(w / 2, 2); g.lineTo(w - 4, h / 2); g.lineTo(w / 2, h - 2); g.lineTo(4, h / 2); g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 2); g.lineTo(w / 2, h - 2); g.moveTo(4, h / 2); g.lineTo(w - 4, h / 2); g.stroke(); });
         const k = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({map:tx, transparent:true, side:THREE.DoubleSide})); scene.add(k); const base = P(s, d, y, V()), gnd = P(s - 10, d - 25, 1, V()), lg = new THREE.BufferGeometry().setFromPoints([gnd, base]); const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({color:0xeeeeee, transparent:true, opacity:0.5})); scene.add(ln);
         R.anim.push((dt, t) => { k.position.set(base.x + Math.sin(t * 0.7 + i) * 2, base.y + Math.sin(t * 1.1 + i * 2) * 1.2, base.z + Math.cos(t * 0.6 + i) * 2); k.rotation.set(0.3, Math.sin(t * 0.5 + i) * 0.4, Math.sin(t * 1.4 + i) * 0.3); const pp = ln.geometry.attributes.position; pp.setXYZ(1, k.position.x, k.position.y, k.position.z); pp.needsUpdate = true; }); }
-      { const s = a + 140; for (let i = 0; i < 4; i++) { const c = makeChar(outfit('bather')); c.keepLod = true; P(s + (i % 2 ? 3 : -3), W(s) + 30 + (i < 2 ? -3 : 3), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) + (i < 2 ? -Math.PI / 2 : Math.PI / 2); scene.add(c.root); c.cheerMode = 'play'; R.crowd.push(c); }
+      { const s = a + 140; for (let i = 0; i < 4; i++) { const c = makeChar(bather()); c.keepLod = true; P(s + (i % 2 ? 3 : -3), W(s) + 30 + (i < 2 ? -3 : 3), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) + (i < 2 ? -Math.PI / 2 : Math.PI / 2); scene.add(c.root); c.cheerMode = 'play'; R.crowd.push(c); }
         const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), toon(0xf2f2f2)); scene.add(ball); R.anim.push((dt, t) => { const u = (Math.sin(t * 1.3) + 1) / 2; P(s, W(s) + 27 + u * 6, 0, _v); const L = landAt(_v.x, _v.z); ball.position.set(_v.x, L.y + 1.2 + Math.abs(Math.sin(t * 1.3 * Math.PI / 2)) * 3.2, _v.z); }); }
       const lanes = [-(W(a) + 4 + 2.8), -(W(a) + 4 + 8.2)]; for (let i = 0; i < 10; i++) { const car = makeVehicle(pick(['sedan', 'taxiRio', 'suv', 'taxiRio', 'bus', 'sedan']), pick([0xf2c400, 0xd8d8d8, 0x2a4a8a, 0x8a1c1c])); scene.add(car.g); let s = a + i * 70; const lane = lanes[i % 2], sp = rand(9, 13);
         R.anim.push((dt) => { s -= sp * dt; if (s < a - 30) s = b + 30; P(s, lane, 0.03, car.g.position); car.g.rotation.y = headAt(s) + Math.PI; try { vxRoll(car, sp * dt, dt); } catch (e) {} }); } }

@@ -549,7 +549,7 @@ function npcModelUrl(o) {
   if (o.npc === false || o.glb) return null;
   if (o.npc) ids.push(o.npc + '_' + g, o.npc);
   else if (o.kind) { const k = NPC_ALIAS[o.kind] || o.kind; const gen = !reg || P.npcGeneric !== false; if (reg) ids.push(`npc_${reg}_${k}_${g}`, `npc_${reg}_${k}`); if (gen) ids.push(`npc_${k}_${g}`); if (k !== 'bather') { if (reg) ids.push(`npc_${reg}_crowd_${g}`); if (gen) ids.push(`npc_crowd_${g}`); } }   // own kind first (map, then shared), then the map's crowd, then the shared crowd: a street never mixes the two styles
-  for (const id of ids) { const n = have[id]; if (n) return 'models/npc/' + id + (n > 1 ? '_' + (1 + (Math.random() * n | 0)) : '') + '.glb'; }   // n > 1: variants id_1 … id_n
+  for (const id of ids) { const n = have[id]; if (n) return 'models/npc/' + id + (n > 1 ? '_' + (o.variant ? (o.variant - 1) % n + 1 : 1 + (Math.random() * n | 0)) : '') + '.glb'; }   // o.variant picks a given variant (1…n), else one at random   // n > 1: variants id_1 … id_n
   return null;
 }
 function attachGlb(c, url, npc) {
