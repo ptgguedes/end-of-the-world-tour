@@ -488,10 +488,15 @@ const DOWNHILL = (() => {
       else if (L.z === 5 && L.d > 0 && L.e > 5) c.copy(K.sand).lerp(K.wet, cl((L.e - 60) / 14, 0, 1));
       else if ((L.z >= 2 && L.z !== 4) && L.e < (L.z === 2 ? 38 : 85) && Math.abs(y - yAt(L.s)) < 1.2) c.copy(K.pave).multiplyScalar(0.9 + n * 0.2);
       else { c.copy(K.forest).lerp(K.forestD, n); if (L.z <= 1 || L.z === 4) c.lerp(K.soil, cl(0.3 - L.e * 0.02, 0, 0.3)); if (L.z === 1 || L.z === 4) { c.lerp(K.litter, cl(0.25 + (fbm(x * 0.15, zz * 0.15) - 0.5) * 0.9, 0, 0.6)).multiplyScalar(0.8); }
-        const rock = cl((steep - 0.32) * 2.5, 0, 1) + (L.z === 0 ? 0.65 : 0); c.lerp(K.rock, cl(rock, 0, 1)).multiplyScalar(0.85 + n * 0.3); }
+        const rock = cl((steep - 0.32) * 2.5, 0, 1) + (L.z === 0 ? 0.65 * cl((190 - L.s) / 110, 0, 1) : 0); c.lerp(K.rock, cl(rock, 0, 1)).multiplyScalar(0.85 + n * 0.3); }
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const m = new THREE.Mesh(g, vcM({roughness:0.95})); m.receiveShadow = true; scene.add(m);
+    // a fine detail texture in world space (grain, blades, pebbles, nearly white so the vertex colours keep their hue), so slopes are never flat colour
+    { const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 7, p.getZ(i) / 7); }
+    const dt = canvasTex(256, 256, (q, w, h) => { q.fillStyle = '#e6e6e6'; q.fillRect(0, 0, w, h); noiseOverlay(q, w, h, 0.18, 1); noiseOverlay(q, w, h, 0.1, 4);
+      for (let i = 0; i < 900; i++) { const x = rand(0, w), y = rand(0, h), l = rand(3, 9), a = -Math.PI / 2 + rand(-0.6, 0.6), v = rand(150, 255) | 0; q.strokeStyle = `rgba(${v},${v},${v},0.55)`; q.lineWidth = 1.2; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); }
+      for (let i = 0; i < 160; i++) { const v = rand(120, 200) | 0; q.fillStyle = `rgba(${v},${v},${v},0.7)`; q.beginPath(); q.ellipse(rand(0, w), rand(0, h), rand(1, 3), rand(1, 2.4), rand(0, 3), 0, 6.283); q.fill(); } });
+    const m = new THREE.Mesh(g, vcM({roughness:0.95, map:dt})); m.receiveShadow = true; scene.add(m);
     return {g, info, nx, nz, x0, z0, cs}; }
   // the sea round it all (the bay on one side, the Atlantic on the other)
   function sea() {
@@ -562,7 +567,7 @@ const DOWNHILL = (() => {
   let OID = 0;
   function obstacle(m, s, d, r, len, h, o = {}) { const q = Object.assign({id:++OID, s, d, r, len, h, mesh:m, soft:false}, o); if (m) q.home = [m.position.clone(), m.rotation.clone()]; R.obst.push(q); return q; }
   const P_ = {
-    rock:(s) => prop('rock' + s, b => { b.sph(0.6, 0, 0.35, 0, 0x8a857c, 1.3, 0.75, 1, 9, 6); b.sph(0.38, 0.45, 0.25, 0.2, 0x9a958c, 1, 0.8, 1, 8, 5); b.sph(0.3, -0.5, 0.2, -0.15, 0x7a756e, 1, 0.8, 1, 7, 5); }),
+    rock:(s) => boulder(typeof s === 'number' ? s : String(s).length * 3.7 + String(s).charCodeAt(String(s).length - 1)),
     log:() => prop('log', b => { b.cyl(0.24, 0.24, 3.4, 10, 0, 0.24, 0, 0x6a4a2c, 0, 0, Math.PI / 2); for (const x of [-1.71, 1.71]) b.cyl(0.2, 0.2, 0.02, 10, x, 0.24, 0, 0xc8a070, 0, 0, Math.PI / 2); b.sph(0.12, 0.6, 0.46, 0.05, 0x4a7a2a, 1.6, 0.5, 1, 6, 4); b.sph(0.1, -0.9, 0.45, -0.08, 0x5a8a3a, 1.5, 0.5, 1, 6, 4); }),
     cone:() => prop('cone', b => { b.box(0.42, 0.04, 0.42, 0, 0.02, 0, 0x222222); b.cyl(0.04, 0.17, 0.62, 10, 0, 0.33, 0, 0xf06010); b.cyl(0.105, 0.13, 0.1, 10, 0, 0.36, 0, 0xf2f2f2); }),
     barrier:() => prop('barrier', b => { for (const x of [-0.9, 0.9]) { b.box(0.06, 0.9, 0.06, x, 0.45, 0.2, 0xd8d8d8, 0.3); b.box(0.06, 0.9, 0.06, x, 0.45, -0.2, 0xd8d8d8, -0.3); }
@@ -823,10 +828,10 @@ const DOWNHILL = (() => {
     const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return geo; }
   function forest(T) {
     const pts = []; const { g, info } = T, p = g.attributes.position, col = g.attributes.color;
-    for (let i = 0; i < p.count; i++) { const L = info[i], y = p.getY(i); if (L.road || y < 0.8 || L.e < 1.6 || L.e > 300 || (L.plaza !== undefined && L.plaza < 0.72)) continue; if (col.getY(i) < col.getX(i) * 1.05) continue;   // only where it is green
-      const dense = L.z === 1 || L.z === 4 ? 1 : L.z === 0 ? 0.3 : 0.6; if (Math.random() > dense) continue;
+    for (let i = 0; i < p.count; i++) { const L = info[i], y = p.getY(i); if (L.road || y < 0.8 || L.e < 1.6 || L.e > 300 || (L.plaza !== undefined && L.plaza < 0.72)) continue; if (g.attributes.normal.getY(i) < 0.7) continue; if (!(L.z === 1 || L.z === 4 || (L.z === 0 && L.s > 170)) && col.getY(i) < col.getX(i) * 1.05) continue;   // on the forest hills everywhere but sheer rock (the leaf-litter floor is brownish); elsewhere only where it is green
+      const dense = L.z === 1 || L.z === 4 ? 1 : L.z === 0 ? mix(0.3, 1, cl((L.s - 110) / 120, 0, 1)) : 0.6; if (Math.random() > dense) continue;
       for (let k = 0; k < (L.e < 25 && L.z === 1 ? 4 : L.e < 60 ? 2 : 1); k++) pts.push([p.getX(i) + rand(-2.8, 2.8), y, p.getZ(i) + rand(-2.8, 2.8), L]); }
-    const n = Math.min(pts.length, 6500), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), eY = new THREE.Euler(0, 0, 0, 'YXZ'), sc = V(), ps = V(), cc = new THREE.Color(), dir = V(), UP = V(0, 1, 0);
+    const n = Math.min(pts.length, 9500), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), eY = new THREE.Euler(0, 0, 0, 'YXZ'), sc = V(), ps = V(), cc = new THREE.Color(), dir = V(), UP = V(0, 1, 0);
     // materials: dense leaf texture shaded darker underneath, a neutral blossom texture for the flowering trees, bark, leafy sprig cards, palm fronds
     const leafT = getTex('leaves').clone(); leafT.needsUpdate = true; leafT.repeat.set(1.6, 1.6);
     const leafM = new THREE.MeshStandardMaterial({map:leafT, vertexColors:true, roughness:0.86}); leafM.onBeforeCompile = leafShade;
@@ -864,6 +869,11 @@ const DOWNHILL = (() => {
     tm.count = n; crownN.count = jn; crownF.count = jf; bloomN.count = jb; sprigs.count = js; limbs.count = jl; pt.count = jp; fr.count = jr;
     for (const m of [tm, crownN, crownF, bloomN, limbs, pt, fr]) { m.castShadow = true; m.receiveShadow = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; scene.add(m); }
     sprigs.castShadow = false; sprigs.receiveShadow = true; if (sprigs.instanceColor) sprigs.instanceColor.needsUpdate = true; scene.add(sprigs);
+    // the canopy of the hillsides away from the trail: a continuous carpet of crowns over every forest vertex, so the slopes read as forest from any distance
+    { const cn = []; for (let i = 0; i < p.count; i++) { const L = info[i], y = p.getY(i); if (L.road || y < 0.8 || L.e < 34 || L.e > 320 || g.attributes.normal.getY(i) < 0.6) continue; if (!(L.z === 1 || L.z === 4 || (L.z === 0 && L.s > 170))) continue; cn.push(i); }
+      const cm = new THREE.InstancedMesh(gF, leafM, cn.length); let k = 0;
+      for (const i of cn) for (let j = 0; j < 1; j++) { const r = rand(4.2, 6.2), base = pick(greens); e.set(0, Math.random() * 6, 0); q.setFromEuler(e); M4.compose(ps.set(p.getX(i) + rand(-3, 3), p.getY(i) + rand(3, 8), p.getZ(i) + rand(-3, 3)), q, sc.set(r, r * rand(0.6, 0.8), r)); cm.setMatrixAt(k, M4); cm.setColorAt(k, cc.copy(base).multiplyScalar(rand(0.8, 1.05))); k++; }
+      cm.count = k; cm.castShadow = false; cm.receiveShadow = true; if (cm.instanceColor) cm.instanceColor.needsUpdate = true; scene.add(cm); }
     // grass tufts and ferns along the edges of the trail and the roads' verges
     const grassT = canvasTex(128, 128, (q2, w, hh) => { q2.clearRect(0, 0, w, hh); for (let i = 0; i < 80; i++) { const x0 = rand(6, w - 6), lean2 = rand(-26, 26), top = rand(4, hh * 0.55), gv = rand(0, 1), gr = q2.createLinearGradient(0, hh, 0, top);   // blades darker at the root, sunlit at the tip
       gr.addColorStop(0, `hsl(${95 + gv * 20},45%,${16 + gv * 6}%)`); gr.addColorStop(1, `hsl(${80 + gv * 30},${50 + gv * 15}%,${38 + gv * 16}%)`); q2.strokeStyle = gr; q2.lineWidth = rand(1.6, 3.4); q2.beginPath(); q2.moveTo(x0, hh); q2.quadraticCurveTo(x0 + lean2 * 0.25, (hh + top) / 2, x0 + lean2, top); q2.stroke(); }
@@ -881,12 +891,24 @@ const DOWNHILL = (() => {
 
   // ---------------- landmarks: the Pão de Açúcar's own dome under the start, the Morro da Urca, the ridges round the bay, the city
   function landmarks() {
-    const dome = (r, h, x, z, col, seed) => { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, rr = r * Math.sin(t * Math.PI / 2) ** 0.55; pts.push(new THREE.Vector2(Math.max(0.01, rr), h * Math.cos(t * Math.PI / 2) ** 0.75)); }
-      pts.reverse(); const g = new THREE.LatheGeometry(pts, 48), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const n = fbm(p.getX(i) * 0.02 + seed, p.getZ(i) * 0.02 + p.getY(i) * 0.01, 4), k = 0.85 + n * 0.3; p.setX(i, p.getX(i) * (0.92 + n * 0.16)); p.setZ(i, p.getZ(i) * (0.92 + n * 0.16));
-        const cl2 = lc(col).multiplyScalar(k); if (p.getY(i) < h * 0.22) cl2.lerp(lc(0x3a6a2e), 0.7); c.push(cl2.r, cl2.g, cl2.b); }
-      g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, vcM()); m.position.set(x, -4, z); scene.add(m); return m; };
-    P(-15, -30, 0, _v); dome(170, yAt(0) - 8, _v.x, _v.z, 0x7c776e, 3);                               // the granite dome under the summit
-    const [f0, f1] = C.zr[1]; P(f1 - 40, -150, 0, _v); dome(120, yAt(f1) + 85, _v.x, _v.z, 0x6a7a52, 9); R.urca = _v.clone().setY(yAt(f1) + 81);   // Morro da Urca, forested
+    const dome = (r, h, x, z, col, seed, kind) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, rr = r * Math.sin(t * Math.PI / 2) ** 0.55; pts.push(new THREE.Vector2(Math.max(0.01, rr), h * Math.cos(t * Math.PI / 2) ** 0.75)); }
+      pts.reverse(); const g = new THREE.LatheGeometry(pts, kind ? 96 : 48), p = g.attributes.position, uv = g.attributes.uv, c = [];
+      for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), an = Math.atan2(Z, X), n = fbm(X * 0.02 + seed, Z * 0.02 + Y * 0.01, 4), rib = kind === 'granite' ? (vn(an * 26 + seed, Y * 0.02) - 0.5) * 0.05 : (vn(X * 0.08, Z * 0.08 + Y * 0.05) - 0.5) * 0.03, k = 0.85 + n * 0.3;
+        p.setX(i, X * (0.92 + n * 0.16 + rib)); p.setZ(i, Z * (0.92 + n * 0.16 + rib)); uv.setXY(i, an * r / 9, Y / 9);
+        const cl2 = lc(col).multiplyScalar(k);
+        if (kind === 'granite') { const streak = cl((vn(an * 40 + seed, Y * 0.004) - 0.55) * 3, 0, 1), veg = cl((fbm(X * 0.05, Z * 0.05 + Y * 0.03, 3) - 0.52) * 5, 0, 1) * cl(1 - Y / (h * 0.75), 0, 1); cl2.lerp(lc(0x3e3a34), streak * 0.55).lerp(lc(0x4a6a2e), veg * 0.85); if (Y < h * 0.22) cl2.lerp(lc(0x3a6a2e), 0.7); }
+        else if (Y < h * 0.22) cl2.lerp(lc(0x3a6a2e), 0.7);
+        c.push(cl2.r, cl2.g, cl2.b); }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
+      let mat; if (kind === 'granite') { const t = TEX.granite.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; mat = vcM({map:t, roughness:0.85}); } else if (kind === 'forest') { const t = getTex('leaves').clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); mat = vcM({map:t}); } else mat = vcM();
+      const m = new THREE.Mesh(g, mat); m.position.set(x, -4, z); m.receiveShadow = !!kind; scene.add(m);
+      if (kind === 'forest') {   // a canopy of crowns over the hill's flanks (the top is left for the cable car station)
+        const gC = new THREE.IcosahedronGeometry(1, 1), cm2 = new THREE.MeshStandardMaterial({map:mat.map, roughness:0.88}); cm2.onBeforeCompile = leafShade; const N = 1400, im = new THREE.InstancedMesh(gC, cm2, N), M4 = new THREE.Matrix4(), q2 = new THREE.Quaternion(), cc2 = new THREE.Color(); let k2 = 0;
+        for (let i = 0; i < N * 3 && k2 < N; i++) { const j = Math.random() * p.count | 0, Y = p.getY(j); if (Y > h * 0.86 || Y < 2) continue; const rr = rand(4, 7); M4.compose(V(x + p.getX(j), -4 + Y + rr * 0.25, z + p.getZ(j)), q2.setFromAxisAngle(V(0, 1, 0), Math.random() * 6), V(rr, rr * 0.7, rr)); im.setMatrixAt(k2, M4); im.setColorAt(k2, cc2.set(pick([0xa8c890, 0xb8d0a0, 0x98b880, 0xc0d498])).multiplyScalar(rand(0.75, 1))); k2++; }
+        im.count = k2; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
+      return m; };
+    P(-25, 40, 0, _v); dome(150, yAt(0) - 8, _v.x, _v.z, 0x7c776e, 3, 'granite');   // centred off the sea side, so its flank never rises through the forest trail                               // the granite dome under the summit
+    const [f0, f1] = C.zr[1]; P(f1 - 40, -150, 0, _v); dome(120, yAt(f1) + 85, _v.x, _v.z, 0x6a7a52, 9, 'forest'); R.urca = _v.clone().setY(yAt(f1) + 81);   // Morro da Urca, forested
     let cx = 0, cz = 0; for (let i = 0; i < C.N; i += 10) { cx += C.X[i]; cz += C.Z[i]; } cx /= C.N / 10; cz /= C.N / 10;
     const hills = [[-1400, 600, 520, 340], [-1700, 1500, 640, 700], [-1500, 2400, 560, 420], [-1100, 3100, 600, 380], [900, -900, 420, 220], [1300, 300, 500, 260], [1600, 1700, 520, 300], [-600, -1000, 380, 180]];
     hills.forEach(([x, z, r, h], i) => { const m = dome(r, h, cx + x, cz + z, i === 1 ? 0x6a7660 : 0x5a6e4a, 20 + i * 7); m.scale.y = 1; });
@@ -902,15 +924,75 @@ const DOWNHILL = (() => {
       R.anim.push((dt, t) => { g.position.y = Math.sin(t + i) * 0.15; g.translateZ(dt * 1.2); }); }
   }
   // ---------------- the cable car: summit station, towers, the cabins gliding over the forest to the Morro da Urca
+  // ---------------- boulders: granite in three shapes, displaced and weathered (moss in the hollows and on top, lichen spots), with pebbles at the foot
+  const RK = {};
+  function rockGeo(seed) { const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, v = V(), c = [];
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = vn(v.x * 1.3 + seed, v.z * 1.3 + v.y * 0.9) - 0.5, b2 = vn(v.x * 3.7 - seed, v.y * 3.7 + v.z * 2.1) - 0.5, fl = Math.floor((v.y + 1) * 2.2 + a) / 2.2;   // big lumps, fine pits, a hint of the sheet joints granite splits along
+      let r = 1 + a * 0.55 + b2 * 0.14; v.multiplyScalar(r); v.y = mix(v.y, fl - 0.9, 0.18); if (v.y < -0.15) v.y = -0.15 + (v.y + 0.15) * 0.25; p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); const nr = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const up = nr.getY(i), k = 0.78 + hsh(v.x * 11 + seed, v.z * 11) * 0.3, moss = cl((up - 0.55) * 2.6, 0, 1) * cl(vn(v.x * 2 + seed, v.z * 2) * 1.6 - 0.2, 0, 1), lich = hsh(v.x * 23, v.y * 23 + seed) > 0.93 ? 1 : 0, wet = cl((-v.y + 0.05) * 3, 0, 1);
+      const col = lc(0xb0aca4).multiplyScalar(k).lerp(lc(0x5e7a34), moss * 0.85).lerp(lc(0xd8d4b0), lich * 0.6).multiplyScalar(1 - wet * 0.35); c.push(col.r, col.g, col.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; }
+  function rockMat() { if (RK.m) return RK.m; const t = TEX.granite.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.5, 2.5); return (RK.m = new THREE.MeshStandardMaterial({map:t, vertexColors:true, roughness:0.82})); }
+  function boulder(seed) { if (!RK.g) RK.g = [1.3, 4.7, 8.9].map(rockGeo); const g = new THREE.Group(), i = Math.abs(Math.round(seed)) % 3, m = new THREE.Mesh(RK.g[i], rockMat()); m.scale.set(0.95, 0.85, 0.8); m.position.y = 0.12; m.rotation.y = seed; m.castShadow = m.receiveShadow = true; g.add(m);
+    for (let k = 0; k < 5; k++) { const pb = new THREE.Mesh(RK.g[(i + k + 1) % 3], rockMat()), a = k / 5 * 6.283 + seed, r = rand(0.85, 1.25), s = rand(0.09, 0.2); pb.scale.set(s * 1.2, s, s); pb.position.set(Math.cos(a) * r, s * 0.25, Math.sin(a) * r * 0.85); pb.rotation.y = rand(0, 6); pb.receiveShadow = true; g.add(pb); }
+    return g; }
+  // ---------------- the cable car: glass cabins hanging from a carriage on two track ropes, modern concrete-and-glass stations, steel pylons where the ropes need lifting clear of the ground
+  function cabin() { const g = new THREE.Group(), env = vxEnv(), white = toon(0xf4f4f2, {roughness:0.35, metalness:0.2}), red = toon(0xd8302a, {roughness:0.4}), steel = stdMat({color:0x9aa0a6, metalness:0.85, roughness:0.3}), dark = toon(0x2a2a2e, {roughness:0.5});
+    const glass = new THREE.MeshStandardMaterial({color:0x9ac8d8, transparent:true, opacity:0.38, roughness:0.05, metalness:0.6, side:THREE.DoubleSide, depthWrite:false}); if (env) { glass.envMap = env; glass.envMapIntensity = 1.4; steel.envMap = env; }
+    const rr = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return s; };
+    const body = new THREE.ExtrudeGeometry(rr(2.5, 2.3, 0.7), {depth:3.6, bevelEnabled:true, bevelThickness:0.35, bevelSize:0.3, bevelSegments:4, curveSegments:8}); body.translate(0, 0, -1.8);
+    const gl = new THREE.Mesh(body, glass); g.add(gl);
+    const floor = mesh(CG.box, white, g, 0, -1.05, 0); floor.scale.set(2.9, 0.42, 4.1); const skirt = mesh(CG.box, red, g, 0, -1.3, 0); skirt.scale.set(2.95, 0.1, 4.15);
+    const roof = mesh(CG.box, white, g, 0, 1.25, 0); roof.scale.set(2.7, 0.26, 3.9); const band = mesh(CG.box, red, g, 0, 1.08, 0); band.scale.set(2.95, 0.1, 4.15);
+    for (const x of [-1.42, 1.42]) for (const z of [-1.95, -0.65, 0.65, 1.95]) { const mu = mesh(CG.box, white, g, x, 0.02, z); mu.scale.set(0.06, 2.1, 0.08); }
+    for (const z of [-2.12, 2.12]) for (const x of [-0.7, 0.7]) { const mu = mesh(CG.box, white, g, x, 0.02, z); mu.scale.set(0.08, 2.1, 0.06); }
+    const rail = mesh(CG.box, steel, g, 0, -0.35, 0); rail.scale.set(2.6, 0.05, 3.7);
+    for (let k = 0; k < 6; k++) { const p = mesh(CG.blob, toon(pick([0xd8302a, 0x1d5fa8, 0xf2c400, 0xf2f2f2, 0x2a8a4a]), {roughness:0.8}), g, (k % 2 ? 0.6 : -0.6), -0.3, -1.3 + (k >> 1) * 1.3); p.scale.set(0.24, 0.55, 0.2); const hd = mesh(CG.blob, toon(pick([0xf1c9a5, 0xb07a52, 0x5e3a22])), g, p.position.x, 0.38, p.position.z); hd.scale.setScalar(0.13); }
+    // hanger arm, carriage and its wheels on the track ropes
+    const arm = mesh(CG.box, steel, g, 0, 2.3, 0); arm.scale.set(0.16, 2.1, 0.22); const yoke = mesh(CG.box, steel, g, 0, 1.4, 0); yoke.scale.set(1.2, 0.14, 0.4);
+    const car = mesh(CG.box, dark, g, 0, 3.45, 0); car.scale.set(0.55, 0.45, 2.6); for (const x of [-0.55, 0.55]) { const bm = mesh(CG.box, steel, g, x * 0.6, 3.55, 0); bm.scale.set(0.1, 0.14, 2.6); for (const z of [-1.1, -0.4, 0.4, 1.1]) { const w = mesh(CG.cyl, dark, g, x * 1.1, 3.72, z); w.scale.set(0.16, 0.08, 0.16); w.rotation.z = Math.PI / 2; } }
+    g.traverse(o => { if (o.isMesh && o.material !== glass) { o.castShadow = true; } }); return g; }   // the track ropes run at y = 3.8 above the cabin's centre
+  function cStation(signText) { const g = new THREE.Group(), con = stdMat({map:(() => { const t = getTex('concrete').clone(); t.needsUpdate = true; t.repeat.set(3, 1.2); return t; })(), roughness:0.9}), win = stdMat({map:(() => { const t = getTex('window').clone(); t.needsUpdate = true; t.repeat.set(6, 1); return t; })(), roughness:0.15, metalness:0.4}), white = toon(0xf2f0ea, {roughness:0.5}), steel = stdMat({color:0x8a9096, metalness:0.8, roughness:0.35}), dark = toon(0x1a1c20);
+    const env = vxEnv(); if (env) { win.envMap = env; win.envMapIntensity = 1.2; steel.envMap = env; }
+    // a concrete plinth on the rock, the hall on top with a band of glazing, the cantilevered roof over the platform where the cabins arrive (local +z)
+    const plinth = mesh(CG.box, con, g, 0, 1.3, -1); plinth.scale.set(16, 2.6, 14); const hall = mesh(CG.box, white, g, 0, 4.3, -2.5); hall.scale.set(15, 3.4, 11);
+    const gl = mesh(CG.box, win, g, 0, 4.4, 3.05); gl.scale.set(14.6, 2.4, 0.1); for (let i = 0; i <= 8; i++) { const mu = mesh(CG.box, steel, g, -7.2 + i * 1.8, 4.4, 3.12); mu.scale.set(0.1, 2.5, 0.08); }
+    const roofS = mesh(CG.box, white, g, 0, 6.35, 0.5); roofS.scale.set(16.4, 0.5, 17); const fascia = mesh(CG.box, toon(0xd8302a, {roughness:0.5}), g, 0, 6.35, 9.05); fascia.scale.set(16.4, 0.5, 0.12);
+    for (const x of [-7.6, 7.6]) for (const z of [4.5, 8.6]) { const c = mesh(CG.box, con, g, x, 3.2, z); c.scale.set(0.5, 6.0, 0.5); }
+    const deck = mesh(CG.box, con, g, 0, 2.75, 6.2); deck.scale.set(15, 0.3, 6.4);
+    // the bull-wheel and the rope anchors in the open platform
+    const bw = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.16, 8, 32), steel); bw.rotation.x = Math.PI / 2; bw.position.set(0, 5.6, 5.4); g.add(bw); for (let k = 0; k < 6; k++) { const sp = mesh(CG.box, steel, g, 0, 5.6, 5.4); sp.scale.set(4.3, 0.08, 0.1); sp.rotation.y = k * Math.PI / 6; }
+    for (const x of [-1.2, 1.2]) { const an = mesh(CG.box, dark, g, x, 6.6 - 0.25, 8.2); an.scale.set(0.5, 0.5, 1.2); }
+    // railing on the platform edge, the sign
+    const rail = toon(0x4a4a4e); for (const x of [-7.2, 7.2]) { const r1 = mesh(CG.box, rail, g, x, 3.45, 6.2); r1.scale.set(0.06, 0.06, 6.2); } { const r2 = mesh(CG.box, rail, g, -4.8, 3.45, 9.35); r2.scale.set(4.8, 0.06, 0.06); const r3 = mesh(CG.box, rail, g, 4.8, 3.45, 9.35); r3.scale.set(4.8, 0.06, 0.06); }
+    const tx = canvasTex(1024, 128, (q, w, h) => { q.fillStyle = '#ffffff'; q.fillRect(0, 0, w, h); q.fillStyle = '#d8302a'; q.font = 'bold 74px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(signText, w / 2, h / 2 + 4); });
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.25), new THREE.MeshBasicMaterial({map:tx})); sg.position.set(0, 7.05, 9.12); g.add(sg); const sg2 = sg.clone(); sg2.position.z = -8.02; sg2.rotation.y = Math.PI; g.add(sg2);
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; }   // the ropes leave at (0, ~6.6, 9) in local space
+  function pylon(h) { const g = new THREE.Group(), st = stdMat({color:0x8a8e92, metalness:0.7, roughness:0.4}), n = Math.max(3, Math.round(h / 4));
+    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const l = mesh(CG.box, st, g, x * 1.1, h / 2, z * 1.1); l.scale.set(0.22, h, 0.22); l.rotation.set(-z * 0.04, 0, x * 0.04); }
+    for (let i = 1; i <= n; i++) { const y = i / n * h, w = 2.4 - i / n * 0.6; for (const [a, b] of [[0, 1], [1, 0]]) { const br = mesh(CG.box, st, g, 0, y, 0); br.scale.set(a ? w : 0.12, 0.12, b ? w : 0.12); } }
+    const arm = mesh(CG.box, st, g, 0, h + 0.3, 0); arm.scale.set(4.2, 0.5, 0.8); for (const x of [-1.2, 1.2]) { const sh = mesh(CG.box, toon(0x2a2a2a), g, x, h + 0.7, 0); sh.scale.set(0.3, 0.35, 1.4); }
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; }
   function cableCar() {
-    const st = place(P_.station(), 34, -(widthAt(34) / 2 + 12), -0.3, Math.PI / 2); const a = st.position.clone().add(V(0, 5, 0)), b = R.urca.clone().add(V(0, 4, 0));
-    const st2 = P_.station(); st2.position.copy(R.urca).add(V(0, -4.5, 0)); st2.lookAt(a.x, st2.position.y, a.z); scene.add(st2);
-    const mid = a.clone().lerp(b, 0.5); const ml = landAt(mid.x, mid.z); const tw = P_.tower(); tw.position.set(mid.x, ml.y - 1, mid.z); tw.scale.y = Math.max(1, (mix(a.y, b.y, 0.5) - ml.y - 6) / 18); scene.add(tw);
-    const curve = (t) => V().copy(a).lerp(b, t).add(V(0, -Math.sin(t * Math.PI) * 18, 0));
-    const cab = []; const lm = new THREE.LineBasicMaterial({color:0x2a2a2a});
-    for (const o of [-1.2, 1.2]) { const pts = []; for (let i = 0; i <= 40; i++) { const q = curve(i / 40); pts.push(q.x + o, q.y + 3.3, q.z); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); scene.add(new THREE.Line(g, lm)); }
-    for (let i = 0; i < 2; i++) { const c = P_.cablecar(); c.castShadow = true; scene.add(c); cab.push(c); }
-    R.anim.push((dt, t) => { const u = (t / 40) % 1; cab.forEach((c, i) => { const k = i ? 1 - u : u, q = curve(k); c.position.set(q.x + (i ? 1.2 : -1.2), q.y, q.z); c.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); }); }); }
+    // the summit station on the left of the trail, facing the Morro da Urca; the lower station on the Urca
+    P(34, -(widthAt(34) / 2 + 13), 0, _v); const s1 = cStation('PÃO DE AÇÚCAR'), y1 = landAt(_v.x, _v.z).y; s1.position.set(_v.x, Math.max(y1, yAt(34)) - 0.6, _v.z); scene.add(s1);
+    const s2 = cStation('MORRO DA URCA'); s2.position.copy(R.urca).add(V(0, -4.5, 0)); scene.add(s2);
+    s1.rotation.y = Math.atan2(s2.position.x - s1.position.x, s2.position.z - s1.position.z); s2.rotation.y = s1.rotation.y + Math.PI;
+    const exitOf = st => V(0, 6.6, 9.2).applyAxisAngle(V(0, 1, 0), st.rotation.y).add(st.position), A = exitOf(s1), B = exitOf(s2);
+    // the rope path: supports at the two stations, plus pylons wherever a sagging span would bring a cabin within 14 m of the ground
+    const clear = t => { const p = A.clone().lerp(B, t); let gy = -1e9; for (const [dx, dz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) gy = Math.max(gy, landAt(p.x + dx, p.z + dz).y); return gy + 14; };
+    const sagOf = span => span * 0.035, ropeY = (sup, t) => { let i = 0; while (i < sup.length - 2 && t > sup[i + 1].t) i++; const a = sup[i], b = sup[i + 1], u = (t - a.t) / (b.t - a.t), span = A.distanceTo(B) * (b.t - a.t); return mix(a.y, b.y, u) - 4 * sagOf(span) * u * (1 - u); };
+    const sup = [{t:0, y:A.y}, {t:1, y:B.y}];
+    for (let it = 0; it < 4; it++) { let worst = 0, wt = -1; for (let i = 1; i < 120; i++) { const t = i / 120, v = clear(t) - ropeY(sup, t); if (v > worst) { worst = v; wt = t; } } if (wt < 0) break; const y = clear(wt) + 4; sup.push({t:wt, y, tower:true}); sup.sort((a, b) => a.t - b.t); }
+    for (const s of sup) if (s.tower) { const p = A.clone().lerp(B, s.t), gy = landAt(p.x, p.z).y, pl = pylon(s.y - gy - 0.7); pl.position.set(p.x, gy - 0.5, p.z); pl.rotation.y = s1.rotation.y; scene.add(pl); }
+    const at = (t, off) => { const p = A.clone().lerp(B, t); p.y = ropeY(sup, t); const side = V(Math.cos(s1.rotation.y), 0, -Math.sin(s1.rotation.y)).multiplyScalar(off); return p.add(side); };
+    const ropeM = toon(0x2a2a2a, {roughness:0.4, metalness:0.5});
+    for (const off of [-1.2, -0.95, 0.95, 1.2]) { const pts = []; for (let i = 0; i <= 160; i++) pts.push(at(i / 160, off)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, Math.abs(off) > 1 ? 0.035 : 0.022, 4, false), ropeM)); }
+    // two cabins shuttling in opposite directions, each on its own pair of ropes, hanging 3.8 m below them, swaying a little
+    const cabs = [cabin(), cabin()]; cabs.forEach(c => scene.add(c));
+    R.anim.push((dt, t) => { const u = (t / 50) % 2, k = u < 1 ? u : 2 - u, e2 = k * k * (3 - 2 * k); cabs.forEach((c, i) => { const tt = i ? 1 - e2 : e2, off = i ? 1.07 : -1.07, p = at(cl(tt, 0.01, 0.99), off); c.position.set(p.x, p.y - 3.8, p.z); c.rotation.set(Math.sin(t * 0.9 + i) * 0.02, s1.rotation.y, Math.sin(t * 0.7 + i * 2) * 0.025); }); });
+  }
   // ---------------- each part of the course
   function dress() {
     const zr = C.zr, W = s => widthAt(s) / 2;
