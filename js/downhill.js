@@ -18,8 +18,8 @@ const DOWNHILL = (() => {
     [150, 0.4, 0.025, 10, 2], [200, -0.45, 0.008, 10, 2], [120, 0.75, 0.008, 10, 2],
     [180, 0, 0.002, 14, 3], [150, -0.55, 0.002, 14, 3],
     [220, 0.25, 0.002, 12, 4],
-    [500, 0.18, 0, 14, 5], [200, 0, 0, 14, 5]];   // the last 200 m: the avenue beyond the finish, where the rally gathers
-  const END_Y = 2.4, START_S = 12, RUNOUT = 270;
+    [500, 0.18, 0, 14, 5], [900, 0, 0, 14, 5]];   // the avenue runs on far beyond the finish line, towards the Leme
+  const END_Y = 2.4, START_S = 12, RUNOUT = 970;
   let C = null;   // the course arrays
   function course() {
     const per = []; SEGS.forEach((g, k) => { for (let m = 0; m < g[0]; m++) per.push([k, (m + 0.5) / g[0]]); });
@@ -899,7 +899,6 @@ const DOWNHILL = (() => {
         ribbon(a + 2, b + 20, s => [sd * (W(s) + 0.28), sd * (W(s) + 0.32), 1.05, 1.12], rail, {step:2.5}); ribbon(a + 2, b + 20, s => [sd * (W(s) + 0.28), sd * (W(s) + 0.32), 0.55, 0.6], rail, {step:2.5}); }
       const sg = place(P_.sign(), 26, W(26) + 2.2, 0, -0.5); const tx = canvasTex(256, 100, (g, w, h) => { g.fillStyle = '#2a5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 30px Oswald, sans-serif'; g.textAlign = 'center'; g.fillText('PÃO DE AÇÚCAR', w / 2, 42); g.font = '20px Inter, sans-serif'; g.fillText('Rio de Janeiro', w / 2, 76); });
       const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.05), new THREE.MeshBasicMaterial({map:tx})); sp.position.set(0, 2.2, 0.05); sg.add(sp);
-      for (let i = 0; i < 5; i++) { const c = makeChar(Object.assign(outfit(pick(['student', 'retiree', 'bather'])), {extras:['phone']})); c.keepLod = true; const s = 40 + i * 9, d = (i % 2 ? 1 : -1) * (W(s) + 1.6); P(s, d, 0, c.root.position); c.root.rotation.y = headAt(s) + (d > 0 ? -Math.PI / 2 : Math.PI / 2) + rand(-0.4, 0.4); scene.add(c.root); c.cheerMode = i % 2 ? 'selfie' : 'phone'; R.crowd.push(c); }
       for (const [s, d] of [[70, -3], [120, 3.2], [165, -1.5], [215, 2.4], [245, -3.5]]) { const m = place(P_.rock(s), s, d, -0.05, Math.random() * 6); m.scale.setScalar(rand(0.9, 1.2)); obstacle(m, s, d, 0.85, 0.7, 0.9); } }
     // the trail through the forest: fallen trunks lying along it (jump onto one and grind it), rocks, marmosets, a bridge over the stream
     { const [a, b] = zr[1];
@@ -949,10 +948,11 @@ const DOWNHILL = (() => {
         for (let k = 0; k < 3; k++) { const m = place(P_.cone(), s - 5 - k * 2.5, -W(s) + 1.2 + k * 0.6, 0.02); obstacle(m, s - 5 - k * 2.5, -W(s) + 1.2 + k * 0.6, 0.3, 0.3, 0.6, {soft:true, say:'🚧 ' + TX('cone')}); } } }
     // Copacabana: the wavy promenade, kiosks, umbrellas on the sand, the sea, the crowd at the finish
     { const [a, b] = zr[5], cols = ['#f2efe8', '#e8dcc8', '#f0e4d0', '#e8e0f0', '#dfeef0'];
-      fRow(a + 2, b + 40, -1, 4 + 11 + 5 + 1, {hMin:26, hMax:48});
-      for (let s = a + 10; s < b; s += 18) { P(s, -(W(s) + 2.0), 0.17, _v); const pm = VEG.palm({h:rand(8, 11)}); pm.position.copy(_v); scene.add(pm); }
+      fRow(a + 2, C.FIN + 340, -1, 4 + 11 + 5 + 1, {hMin:26, hMax:48});
+      const PB = {}, pbin = s => { const k = Math.floor(s / 200); if (!PB[k]) { PB[k] = new THREE.Group(); scene.add(PB[k]); } return PB[k]; };
+      for (let s = a + 10; s < b; s += 18) { P(s, -(W(s) + 2.0), 0.17, _v); const pm = VEG.palm({h:rand(8, 11)}); pm.position.copy(_v); pbin(s).add(pm); } for (const k in PB) bake(PB[k]);
       for (let s = a + 30; s < b; s += 55) { place(P_.kiosk(), s, W(s) + 9.5, 0.12 - 0.3, -Math.PI / 2); for (let k = 0; k < 3; k++) place(P_.table(), s + (k - 1) * 2.6, W(s) + 5.4, 0.17, rand(0, 2)); }
-      const umb = [0xd8302a, 0x1d8a3a, 0xf2c400, 0x1d5fa8, 0xe86a10, 0xf2f2f2]; for (let i = 0; i < 110; i++) { const s = rand(a, b + 40), e = rand(16, 62); if (Math.abs(s - C.FIN - 120) < 42 && e < 44) continue; P(s, W(s) + e, 0, _v); const L = landAt(_v.x, _v.z); if (L.y < 0.15) continue; const c = pick(umb), m = P_.parasol(c); m.position.set(_v.x, L.y, _v.z); m.rotation.y = Math.random() * 6; scene.add(m);
+      const umb = [0xd8302a, 0x1d8a3a, 0xf2c400, 0x1d5fa8, 0xe86a10, 0xf2f2f2]; for (let i = 0; i < 150; i++) { const s = rand(a, C.FIN + 500), e = rand(16, 62); P(s, W(s) + e, 0, _v); const L = landAt(_v.x, _v.z); if (L.y < 0.15) continue; const c = pick(umb), m = P_.parasol(c); m.position.set(_v.x, L.y, _v.z); m.rotation.y = Math.random() * 6; scene.add(m);
         for (let k = 0; k < 2; k++) { const ch = P_.beachChair(pick(umb)); ch.position.set(_v.x + rand(-1.4, 1.4), L.y, _v.z + rand(-1.4, 1.4)); ch.rotation.y = headAt(s) - Math.PI / 2 + rand(-0.5, 0.5); scene.add(ch); } }
       { const s = a + 140; P(s, W(s) + 30, 0, _v); const L = landAt(_v.x, _v.z), m = P_.volley(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s); scene.add(m); }
       { const s = a + 210; P(s, W(s) + 48, 0, _v); const L = landAt(_v.x, _v.z), m = P_.posto(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s) - Math.PI / 2; scene.add(m); }
@@ -961,12 +961,9 @@ const DOWNHILL = (() => {
       { const s = a + 175; const m = place(P_.parasol(0xd8302a), s, 1.0, 0.02, 0); m.rotation.z = 1.25; m.position.y += 0.6; obstacle(m, s, 1.0, 1.2, 1.1, 1.2, {say:'⛱️ ' + TX('umbrella')}); }
       { const s = a + 250; for (let k = 0; k < 3; k++) { const m = place(P_.table(), s + k * 1.2, W(s) - 1.0 - k * 1.3, 0.02, k); obstacle(m, s + k * 1.2, W(s) - 1.0 - k * 1.3, 1.0, 1.0, 1.0); } }
       walkers(a, C.FIN - 140, 8);
-      // the finish: crowd barriers, fans with flags, the arch, the chequered line
-      const fin = C.FIN; for (let s = fin - 130; s < fin + 30; s += 2.4) for (const sd of [-1, 1]) place(P_.crowdBar(), s, sd * (W(s) + 0.4), 0.17, 0);
-      for (let i = 0; i < 14; i++) { const s = fin - 110 + i * 9 + rand(-2, 2), sd = i % 2 ? 1 : -1, c = makeChar(outfit(pick(['student', 'bather', 'retiree', 'worker', 'uni']))); c.keepLod = true; P(s, sd * (W(s) + 1.3), 0.17, c.root.position); c.root.rotation.y = headAt(s) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2) + rand(-0.3, 0.3); scene.add(c.root);
-        if (i % 3 === 0) { try { giveFlag(c, 'br'); c.cheerMode = 'flag'; } catch (e) { c.cheerMode = 'cheer'; } } else c.cheerMode = 'cheer'; R.crowd.push(c); }
-      gate(fin, TX('finishBanner'), false); }
-    gate(START_S, TX('startBanner'), true);
+      // the finish: no arch, no barriers — just a line sprayed on the asphalt by the riders themselves
+      chalkLine(C.FIN, 'CHEGADA', 0xf2f2f2); }
+    chalkLine(START_S, 'LARGADA', 0xf2d040);
   }
   // ---------------- start and finish: aluminium truss gantries with LED boards, start lights, a race clock, pop-up tents, feather flags, a podium at the finish
   const TRS = {};
@@ -992,37 +989,13 @@ const DOWNHILL = (() => {
     const val = canvasTex(512, 64, (q, w, h) => { q.fillStyle = '#' + new THREE.Color(col).getHexString(); q.fillRect(0, 0, w, h); q.fillStyle = '#fff'; q.font = 'bold 40px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(txt, w / 2, h / 2 + 2); });
     for (let k = 0; k < 4; k++) { const v = new THREE.Mesh(new THREE.PlaneGeometry(3.05, 0.34), new THREE.MeshStandardMaterial({map:val, side:THREE.DoubleSide})); v.position.set(Math.sin(k * Math.PI / 2) * 1.53, 2.17, Math.cos(k * Math.PI / 2) * 1.53); v.rotation.y = k * Math.PI / 2; g.add(v); }
     const tb = mesh(CG.box, toon(0xf2f2f2), g, 0, 0.74, -0.6); tb.scale.set(1.8, 0.05, 0.7); for (let k = 0; k < 6; k++) mesh(CG.cyl, toon(0x6ab0e0, {roughness:0.2}), g, -0.6 + k * 0.24, 0.88, -0.6).scale.set(0.04, 0.24, 0.04); return g; }
-  function gate(s, text, start) {
-    const g = new THREE.Group(); place(g, s, 0, 0); const W = widthAt(s) / 2 + 1.0, H = start ? 6.6 : 7.4, sz = 0.52, am = ALU();
-    for (const sd of [-1, 1]) { const tw = new THREE.Mesh(trussGeo(H, sz), am); tw.position.set(sd * W, 0, 0); tw.castShadow = true; g.add(tw); const ft = mesh(CG.box, toon(0x2a2a2a), g, sd * W, 0.06, 0); ft.scale.set(1.2, 0.12, 1.2);
-      for (const z of [-0.45, 0.45]) mesh(CG.box, toon(0x3a3a3a), g, sd * W, 0.2, z * 2.2).scale.set(0.35, 0.4, 0.35); }
-    const bm = new THREE.Mesh(trussGeo(W * 2 + sz, sz), am); bm.rotation.z = -Math.PI / 2; bm.position.set(-W - sz / 2, H + sz / 2, 0); bm.castShadow = true; g.add(bm);
-    const bw = W * 2 - 1.2, bh = 1.5, bg = start ? ['#0f5a2a', '#063a18'] : ['#0e2a5a', '#06183a'], fg = start ? '#ffe24a' : '#ffffff', acc = start ? '#f2c400' : '#00a651';
-    for (const f of [-1, 1]) { const b = ledBoard(text, bw, bh, bg, fg, acc); b.position.set(0, H - bh / 2 - 0.15, f * (sz / 2 + 0.03)); b.rotation.y = f > 0 ? 0 : Math.PI; g.add(b); }
-    const frame = mesh(CG.box, toon(0x1a1a1a, {roughness:0.5}), g, 0, H - bh / 2 - 0.15, 0); frame.scale.set(bw + 0.16, bh + 0.16, sz + 0.02);
-    // the race clock on the right tower
-    const ck = canvasTex(256, 96, () => {}); R.clockTex = ck; R.clockT = -1; const cb = mesh(CG.box, toon(0x111111), g, W, H * 0.62, 0); cb.scale.set(1.5, 0.62, 0.5);
-    for (const f of [-1, 1]) { const cp = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.5), new THREE.MeshBasicMaterial({map:ck, toneMapped:false})); cp.position.set(W, H * 0.62, f * 0.26); cp.rotation.y = f > 0 ? 0 : Math.PI; g.add(cp); }
-    if (!start) R.finClock = ck; else R.startClock = ck;
-    // the chequered line, a strip of carpet, the lights (start)
-    const ckT = canvasTex(128, 16, (q) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { q.fillStyle = (i + j) % 2 ? '#111' : '#fff'; q.fillRect(i * 8, j * 8, 8, 8); } }); ckT.magFilter = THREE.NearestFilter;
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 - 1.6, 1.0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:ckT, polygonOffset:true, polygonOffsetFactor:-3})); line.position.y = 0.05; g.add(line);
-    const crp = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 - 1.6, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({color:start ? 0x1d6a3a : 0x1d4f9f, roughness:0.95, polygonOffset:true, polygonOffsetFactor:-2})); crp.position.set(0, 0.04, start ? -3.6 : 3.6); g.add(crp);
-    if (start) { R.lights = []; const hs = mesh(CG.box, toon(0x111111, {roughness:0.4}), g, 0, H - bh - 0.75, 0); hs.scale.set(2.6, 0.8, 0.5);
-      for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), new THREE.MeshBasicMaterial({color:0x301010, toneMapped:false})); l.position.set(-0.85 + i * 0.85, H - bh - 0.75, -0.26); l.rotation.y = Math.PI; g.add(l); R.lights.push(l);
-        const vis = mesh(CG.box, toon(0x111111), g, -0.85 + i * 0.85, H - bh - 0.45, -0.38); vis.scale.set(0.66, 0.05, 0.25); } }
-    // tents, feather flags, and at the finish the podium
-    // local +x is the left of the course: on the summit that is the rock (the right side is the drop), at the finish the pavement by the buildings
-    const sideX = W + 3.4, onGround = (t) => { g.updateMatrixWorld(true); const wp = t.getWorldPosition(V()); t.position.y = landAt(wp.x, wp.z).y - g.position.y; };
-    onGround(tent(g, start ? sideX : -sideX - 4, start ? -6 : 8, 0, start ? 0x1d8a3a : 0x1d5fa8, start ? TX('tentStart') : TX('tentFinish')));
-    if (start) onGround(tent(g, sideX, -10.5, 0, 0xf2c400, TX('tentMed')));
-    for (let k = 0; k < 4; k++) for (const sd of [-1, 1]) featherFlag(g, sd * (W + (start ? 1.2 : 1.7)), -2 - k * 3.2, ['#1d8a3a', '#f2c400', '#1d5fa8', '#d8302a'][(k + (sd > 0 ? 2 : 0)) % 4], 'DOWNHILL');
-    if (!start) { const pd = new THREE.Group(); place(pd, s + 12, W + 4.6, 0.17, Math.PI / 2);
-      const steps = [[0, 1.0, 0xf2c400, '1'], [-1.6, 0.7, 0xd8d8d8, '2'], [1.6, 0.45, 0xc8864a, '3']];
-      for (const [x, h, c, n] of steps) { const b = mesh(CG.box, toon(0xf6f6f2, {roughness:0.6}), pd, x, h / 2, 0); b.scale.set(1.5, h, 1.2); const tx = textTex(n, {w:96, h:96, bg:'#' + new THREE.Color(c).getHexString(), color:'#fff'});
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshBasicMaterial({map:tx})); pl.position.set(x, h / 2, 0.61); pd.add(pl); }
-      const bd = ledBoard(TX('rallyBanner'), 6, 1.2, ['#0e2a5a', '#06183a'], '#ffffff', '#f2c400'); bd.position.set(0, 2.9, -0.8); pd.add(bd); for (const x of [-3, 3]) mesh(CG.cyl, toon(0xb8b8b8, {metalness:0.6}), pd, x, 1.75, -0.8).scale.set(0.05, 3.5, 0.05); }
-  }
+  // an informal line: spray paint across the road with a hand-written word beside it — a challenge between riders, not an official race
+  function chalkLine(s, word, col) { const W = widthAt(s) / 2, hex = '#' + new THREE.Color(col).getHexString();
+    const t = canvasTex(1024, 64, (q, w, h) => { q.clearRect(0, 0, w, h); q.strokeStyle = hex; q.lineCap = 'round'; for (let k = 0; k < 3; k++) { q.globalAlpha = 0.55 + k * 0.15; q.lineWidth = 9 - k * 2; q.beginPath(); q.moveTo(10, h / 2 + rand(-6, 6)); for (let x = 10; x < w - 10; x += 40) q.lineTo(x, h / 2 + rand(-5, 5)); q.stroke(); }
+      q.globalAlpha = 0.25; q.fillStyle = hex; for (let i = 0; i < 260; i++) q.fillRect(rand(0, w), h / 2 + rand(-22, 22), 2, 2); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 - 0.6, 1.0).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4})); place(m, s, 0, 0.045);
+    const tw = canvasTex(512, 128, (q, w, h) => { q.clearRect(0, 0, w, h); q.fillStyle = hex; q.globalAlpha = 0.85; q.font = 'italic bold 88px "Comic Sans MS", "Marker Felt", cursive'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.save(); q.translate(w / 2, h / 2); q.rotate(-0.04); q.fillText(word, 0, 0); q.restore(); });
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:tw, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4})); place(wm, s - 1.6, -W * 0.45, 0.045, Math.PI); }
   function clocks() { if (!R || R.T - (R.clockT || 0) < 0.15) return; R.clockT = R.T; const t = R.hero && R.hero.fin ? R.hero.finT : R.mode === 'race' || R.mode === 'finish' || R.mode === 'lose' ? R.t : 0;
     for (const ck of [R.startClock, R.finClock]) { if (!ck) continue; const c = ck.image, q = c.getContext('2d'); q.fillStyle = '#050505'; q.fillRect(0, 0, c.width, c.height); q.fillStyle = '#ff3a2a'; q.shadowColor = '#ff3a2a'; q.shadowBlur = 10; q.font = 'bold 70px "Courier New", monospace'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(clock(t), c.width / 2, c.height / 2 + 4); q.shadowBlur = 0; ck.needsUpdate = true; } }
   // ---------------- ramps: wooden kickers with stringers, posts, a steel lip and painted chevrons; earth kickers with a log lip in the forest; a granite slab on the summit
@@ -1126,34 +1099,13 @@ const DOWNHILL = (() => {
       const g = new THREE.ShapeGeometry(sh, 2); g.rotateX(Math.PI / 2); const uv = g.attributes.uv, pp = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pp.getX(i) / 5, pp.getZ(i) / 5);
       const m = new THREE.Mesh(g, Object.assign(pave.clone(), {side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1})); m.position.y = Y0 + 0.015; m.receiveShadow = true; scene.add(m); }
     const L = (s, d) => { P(s, d, 0, _v); return landAt(_v.x, _v.z).y; }, at = (m, s, d, ry) => { place(m, s, d, 0, ry); m.position.y = L(s, d) + 0.02; return m; };
-    // the start pen: barriers along the trail, fans leaning on them, flags
-    for (let s = -26; s < 4; s += 2.4) for (const sd of [-1, 1]) at(P_.crowdBar(), s, sd * (W + 0.5), 0);
-    const fans = []; for (let s = -24; s < 3; s += 1.1) for (const sd of [-1, 1]) for (let row = 0; row < 2; row++) { if (Math.random() < 0.25) continue; const d = sd * (W + 1.1 + row * 0.75 + rand(0, 0.2)); P(s + rand(-0.3, 0.3), d, 0, _v); fans.push([_v.x, L(s, d), _v.z, headAt(0) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2)]); }
-    crowd(fans);
-    for (let i = 0; i < 4; i++) { const sd = i % 2 ? 1 : -1, s = -6 - i * 5, c = makeChar(outfit(pick(['student', 'uni', 'worker']))); c.keepLod = true; P(s, sd * (W + 1.2), 0, c.root.position); c.root.position.y = L(s, sd * (W + 1.2)); c.root.rotation.y = headAt(0) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2); scene.add(c.root); try { giveFlag(c, 'br'); c.cheerMode = 'flag'; } catch (e) { c.cheerMode = 'cheer'; } R.crowd.push(c); }
-    bunting(-30, 10, 10);
-    // the paddock on the left: mechanics and water tents, a bike stand, a live screen on a truss
-    { const g = new THREE.Group(); place(g, -30, -(W + 9), 0); g.position.y = L(-30, -(W + 9));
-      tent(g, 0, 0, 0, 0x1d5fa8, 'MECÂNICA'); tent(g, 0, -4.2, 0, 0x1d8a3a, 'HIDRATAÇÃO'); tent(g, 0, 4.2, 0, 0xd8302a, TX('tentMed'));
-      for (let k = 0; k < 3; k++) { const b = makeVehicle('bike', [0xd8302a, 0xf2c400, 0x2a2a2a][k]); b.g.position.set(-2.4, 0, -1.6 + k * 1.6); b.g.rotation.y = Math.PI / 2; g.add(b.g); }
-      const rack = mesh(CG.box, toon(0x9a9a9a, {metalness:0.6}), g, -2.4, 0.55, 0); rack.scale.set(0.06, 0.06, 5); for (const z of [-2.4, 2.4]) mesh(CG.box, toon(0x9a9a9a, {metalness:0.6}), g, -2.4, 0.28, z).scale.set(0.06, 0.56, 0.06);
-      for (let k = 0; k < 8; k++) mesh(CG.cyl, toon([0x2a7ad8, 0xf2f2f2][k % 2], {roughness:0.3}), g, 1.2 + (k % 4) * 0.3, 0.2, -4.2 + (k >> 2) * 0.4).scale.set(0.16, 0.4, 0.16);   // water jugs
-      const am = ALU(); for (const z of [-3, 3]) { const t = new THREE.Mesh(trussGeo(6, 0.4), am); t.position.set(-5.5, 0, z + 9); g.add(t); }
-      const bm = new THREE.Mesh(trussGeo(6.4, 0.4), am); bm.rotation.x = Math.PI / 2; bm.position.set(-5.5, 6.2, 5.8); g.add(bm);
-      const scr = board(g, 'AO VIVO · DOWNHILL RIO', 5.6, 2.6, -5.5, 4.4, 9, -Math.PI / 2, ['#101820', '#05080c'], '#ffffff', '#d8302a'); scr.position.x = -5.2;
-      const cam = new THREE.Group(); cam.position.set(2.5, 0, 7.5); g.add(cam); for (let k = 0; k < 3; k++) { const l = mesh(CG.cyl, toon(0x2a2a2a), cam, Math.cos(k * 2.1) * 0.3, 0.65, Math.sin(k * 2.1) * 0.3); l.scale.set(0.02, 1.35, 0.02); l.rotation.set(Math.sin(k * 2.1) * 0.25, 0, -Math.cos(k * 2.1) * 0.25); }
-      const body = mesh(CG.box, toon(0x1a1a1a, {roughness:0.4}), cam, 0, 1.45, 0); body.scale.set(0.3, 0.32, 0.6); const lens = mesh(CG.cyl, toon(0x0a0a0a, {roughness:0.2}), cam, 0, 1.45, 0.42); lens.scale.set(0.11, 0.28, 0.11); lens.rotation.x = Math.PI / 2; cam.rotation.y = 0.6; }
-    // a drone filming the start
-    { const dr = new THREE.Group(), dm = toon(0x2a2a2a, {roughness:0.4}); mesh(CG.box, dm, dr, 0, 0, 0).scale.set(0.3, 0.1, 0.3); const props2 = []; for (const [x, z] of [[-0.25, -0.25], [0.25, -0.25], [0.25, 0.25], [-0.25, 0.25]]) { const arm = mesh(CG.box, dm, dr, x / 2, 0, z / 2); arm.scale.set(0.42, 0.04, 0.04); arm.rotation.y = -Math.atan2(z, x); const p2 = mesh(CG.cyl, new THREE.MeshBasicMaterial({color:0x888888, transparent:true, opacity:0.4}), dr, x, 0.06, z); p2.scale.set(0.16, 0.005, 0.16); props2.push(p2); }
-      const led = mesh(CG.sph, new THREE.MeshBasicMaterial({color:0xff3020}), dr, 0, -0.04, 0.16); led.scale.setScalar(0.03); scene.add(dr);
-      R.anim.push((dt, t) => { const tg = R.hero && R.mode !== 'intro' ? Math.max(0, R.hero.s) : 0; P(Math.min(tg + 9, 60) + Math.sin(t * 0.5) * 2, -3 + Math.sin(t * 0.37) * 3, 7 + Math.sin(t * 0.9) * 0.4, dr.position); dr.rotation.y = headAt(0) + Math.PI + Math.sin(t * 0.3) * 0.3; led.visible = Math.sin(t * 6) > 0; }); }
     // the snack bar and the souvenir shop at the back of the plaza, with tables in the shade
     { const k = at(P_.kiosk(), -66, -16, Math.PI / 2), sg = board(k, 'LANCHONETE · AÇAÍ · MATE', 3.4, 0.5, 0, 3.05, 1.65, 0, ['#c84a10', '#8a2a08'], '#ffffff', '#f2c400');
       for (let i = 0; i < 4; i++) { const s = -60 + (i % 2) * 4, d = -9 - (i >> 1) * 4; at(P_.table(), s, d, rand(0, 2)); const pa = at(P_.parasol([0xd8302a, 0x1d8a3a, 0xf2c400, 0x1d5fa8][i]), s, d, 0); }
       const n = at(P_.newsstand(), -80, -4, Math.PI / 2); board(n, 'LEMBRANÇAS', 2.4, 0.42, 0, 2.7, 1.02, 0, ['#1d6a3a', '#0e3a1e'], '#ffffff', '#f2c400');
       for (let i = 0; i < 5; i++) at(P_.bench(), -40 - i * 9, 9.5, -Math.PI / 2);
       for (let i = 0; i < 6; i++) { const s = -34 - i * 12; at(P_.lamp(), s, i % 2 ? 7.5 : -W - 1.5, i % 2 ? -Math.PI / 2 : Math.PI / 2); }
-      for (let i = 0; i < 6; i++) { const c = makeChar(outfit(pick(['retiree', 'student', 'bather', 'grandma']))); c.keepLod = true; const s = -55 - i * 6, d = i % 2 ? 9 : -12; P(s, d, 0, c.root.position); c.root.position.y = L(s, d); c.root.rotation.y = Math.random() * 6; scene.add(c.root); c.cheerMode = pick(['selfie', 'talk', 'phone', 'film']); R.crowd.push(c); } }
+    }
     // the lookout over the bay on the right rim: a railing following the plateau's edge, coin telescopes, a sign
     { const rim = s => { const u = (s - SUM.u) / SUM.a; return SUM.d + SUM.b * Math.sqrt(Math.max(0, 1 - u * u)) * 0.93; }, rail = toon(0x6a5a48);
       ribbon(-96, -8, s => [rim(s), rim(s) + 0.06, 1.0, 1.08], rail, {step:2}); ribbon(-96, -8, s => [rim(s), rim(s) + 0.06, 0.5, 0.55], rail, {step:2});
@@ -1171,42 +1123,27 @@ const DOWNHILL = (() => {
     for (let s = -100; s < -4; s += 8) for (const sd of [-1, 1]) { if (s > -30 && s < 4) continue; const d = sd * (W + 0.9); const p = VEG.pot({kind:Math.random() < 0.5 ? 'flowers' : 'fern', s:0.9, pot:0x8a857c}); P(s, d, 0, _v); p.position.set(_v.x, L(s, d), _v.z); GD.add(p); }
     scene.add(GD); bake(GD);
   }
-  // ---------------- beyond the finish: the rally for democracy on the seafront — a stage, food stalls, a fact-checking booth, the crowd
-  function afterFinish() {
-    const fin = C.FIN, W = s => widthAt(s) / 2;
-    // the avenue is closed: barriers across both carriageways at the far end, a banner, balloons
-    { const s = fin + 230; for (let k = -3; k <= 3; k++) place(P_.barrier(), s, k * 2.2, 0.02, 0); for (let k = 0; k < 5; k++) place(P_.barrier(), s, -W(s) - 5 - k * 2.2, 0.03, 0); }
-    // the stage on the sand, facing the avenue
-    const ss = fin + 120, sd = W(ss) + 24, g = new THREE.Group(); place(g, ss, sd, 0, Math.PI / 2); P(ss, sd, 0, _v); g.position.y = landAt(_v.x, _v.z).y;
-    { const dk = toon(0x2a2a2e, {roughness:0.7}), am = ALU(); const plat = mesh(CG.box, dk, g, 0, 0.8, 0); plat.scale.set(16, 1.6, 9); plat.castShadow = plat.receiveShadow = true;
-      const skirt = mesh(CG.box, toon(0x1d5fa8, {roughness:0.8}), g, 0, 0.8, 4.52); skirt.scale.set(16, 1.5, 0.02);
-      for (const [x, z] of [[-7.6, -4.2], [7.6, -4.2], [-7.6, 4.2], [7.6, 4.2]]) { const t = new THREE.Mesh(trussGeo(9, 0.5), am); t.position.set(x, 1.6, z); t.castShadow = true; g.add(t); }
-      for (const z of [-4.2, 4.2]) { const t = new THREE.Mesh(trussGeo(15.7, 0.5), am); t.rotation.z = -Math.PI / 2; t.position.set(-7.85, 10.85, z); g.add(t); }
-      for (const x of [-7.6, 7.6]) { const t = new THREE.Mesh(trussGeo(8.9, 0.5), am); t.rotation.x = Math.PI / 2; t.position.set(x, 10.85, -4.45); g.add(t); }
-      const roof = mesh(CG.box, toon(0xf2f2f2, {roughness:0.6}), g, 0, 11.4, 0); roof.scale.set(16.4, 0.15, 9.4);
-      const back = board(g, TX('rallyBanner'), 14, 6, 0, 6.2, -4.0, 0, ['#0e2a5a', '#1d5fa8'], '#ffffff', '#f2c400');
-      const top = board(g, 'ATO PELA DEMOCRACIA', 12, 1.2, 0, 10.2, 4.5, 0, ['#1d8a3a', '#0e5a24'], '#ffe24a', '#f2c400');
-      for (const sx of [-1, 1]) { for (let k = 0; k < 3; k++) { const sp = mesh(CG.box, toon(0x151515, {roughness:0.5}), g, sx * 9.4, 0.9 + k * 1.75, 2.2); sp.scale.set(1.4, 1.7, 1.2); const cone = mesh(CG.cyl, toon(0x2a2a2a), g, sx * 9.4, 0.9 + k * 1.75, 2.81); cone.scale.set(0.45, 0.04, 0.45); cone.rotation.x = Math.PI / 2; } }
-      const lights = []; for (let k = 0; k < 8; k++) { const l = mesh(CG.cyl, new THREE.MeshBasicMaterial({color:[0xff4040, 0x40ff80, 0x4080ff, 0xffd040][k % 4], toneMapped:false}), g, -6.3 + k * 1.8, 10.4, 4.3); l.scale.set(0.22, 0.4, 0.22); l.rotation.x = 0.6; lights.push(l); }
-      R.anim.push((dt, t) => lights.forEach((l, k) => { l.visible = Math.sin(t * 3 + k * 1.3) > -0.4; }));
-      // on the stage: a speaker at the microphone, two holding a banner
-      const sp1 = makeChar(outfit('uni')); sp1.keepLod = true; sp1.root.position.set(0, 1.6, 1.5); g.add(sp1.root); sp1.cheerMode = 'talk'; R.crowd.push(sp1);
-      const mic = mesh(CG.cyl, toon(0x2a2a2a), g, 0, 2.2, 2.0); mic.scale.set(0.02, 1.2, 0.02);
-      for (const x of [-4, 4]) { const c = makeChar(outfit(pick(['student', 'worker']))); c.keepLod = true; c.root.position.set(x, 1.6, 0.5); g.add(c.root); c.cheerMode = 'cheer'; R.crowd.push(c); } }
-    // the crowd in front of the stage, on the sand and on the closed avenue
-    { const spots = []; P(ss, sd, 0, _v); const cx = _v.x, cz = _v.z, hd = headAt(ss);
-      for (let i = 0; i < 420; i++) { const s = ss + rand(-34, 34), d = rand(-W(ss) + 1, sd - 8); if (Math.abs(s - ss) > 30 && d > W(ss) + 2) continue; P(s, d, 0, _v); const y = landAt(_v.x, _v.z).y; if (y < 0.1) continue; spots.push([_v.x, Math.max(y, d < W(s) ? yAt(s) + 0.02 : y), _v.z, Math.atan2(cx - _v.x, cz - _v.z) + rand(-0.3, 0.3)]); }
-      crowd(spots); }
-    // flags and placards waving over the crowd
-    for (let i = 0; i < 10; i++) { const s = ss + rand(-28, 28), d = rand(W(ss) + 6, sd - 9); P(s, d, 0, _v); const y = landAt(_v.x, _v.z).y; const f = flagMesh('br', 1.3, 0.9); f.position.set(_v.x, y + 3.0, _v.z); f.rotation.y = hd(); scene.add(f); const pole = mesh(CG.stick, toon(0xb8b8b8), scene, _v.x - 0.66, y + 2.4, _v.z); pole.scale.y = 2.4; const ph = Math.random() * 6; R.anim.push((dt, t) => { f.rotation.y = headAt(s) + Math.sin(t * 2 + ph) * 0.4; }); }
-    function hd() { return headAt(ss); }
-    // food stalls and the fact-checking booth along the promenade, the first-aid tent, bike parking for the riders who finished
-    const stalls = [['PASTEL', 0xe86a10], ['CALDO DE CANA', 0x2f7a2a], ['ÁGUA DE COCO', 0x1d8a3a], ['MILHO VERDE', 0xf2c400], ['SORVETE', 0xe05090], ['CHECAGEM DE FATOS', 0x1d5fa8], [TX('tentMed'), 0xd8302a]];
-    stalls.forEach(([t, c], i) => stall(fin + 30 + i * 24, -(W(fin + 30 + i * 24) + 2.2), Math.PI / 2, c, t));
-    { const s = fin + 18; for (let k = 0; k < 4; k++) { const b = makeVehicle('bike', [0xd8302a, 0xf2c400, 0x2a2a2a, 0x1d8a3a][k]); place(b.g, s + k * 1.0, W(s) + 5.2, 0.17, -Math.PI / 2); } }
-    for (let i = 0; i < 6; i++) { const s = fin + 25 + i * 26; for (const k of [-1, 1]) { const bl = new THREE.Group(); place(bl, s, k * (W(s) + 0.6), 3.2); for (let j = 0; j < 5; j++) { const b = mesh(CG.sph, toon([0x1d8a3a, 0xf2c400, 0x1d5fa8, 0xf2f2f2, 0xd8302a][j], {roughness:0.3}), bl, rand(-0.4, 0.4), rand(-0.2, 0.5), rand(-0.4, 0.4)); b.scale.set(0.32, 0.38, 0.32); } const st = mesh(CG.stick, toon(0x9a9a9a), bl, 0, -1.6, 0); st.scale.y = 3.2; const ph = Math.random() * 6; R.anim.push((dt, t) => { bl.rotation.z = Math.sin(t * 1.4 + ph) * 0.06; }); } }
-    bunting(fin + 20, fin + 220, 24);
-    for (let i = 0; i < 6; i++) { const s = fin + 30 + i * 30, c = makeChar(outfit(pick(['student', 'uni', 'retiree', 'worker', 'bather']))); c.keepLod = true; P(s, W(s) + rand(1.5, 3), 0.17, c.root.position); c.root.rotation.y = headAt(s) - Math.PI / 2 + rand(-0.4, 0.4); scene.add(c.root); c.cheerMode = 'cheer'; R.crowd.push(c); if (i % 2 === 0) try { placard(c, TX('placards')[i % TX('placards').length], ['#1d8a3a', '#1d5fa8', '#f2c400', '#d8302a'][i % 4]); } catch (e) {} }
+  // ---------------- the city carries on: lighter blocks of flats (one mesh) along the avenue past the finish, and the streets of blocks behind the seafront row
+  function cityOn() {
+    const [a, b] = C.zr[5], W = s => widthAt(s) / 2;
+    const tex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.05, 1);
+      for (let f = 0; f < 2; f++) for (let i = 0; i < 2; i++) { const x = 16 + i * 128, y = 22 + f * 128; g.fillStyle = '#3a4652'; g.fillRect(x, y, 96, 70); g.fillStyle = 'rgba(190,215,230,.45)'; g.fillRect(x + 4, y + 4, 40, 26);
+        g.fillStyle = 'rgba(240,238,232,.9)'; g.fillRect(x, y + 10, 96, 6); g.fillStyle = '#f4f2ec'; g.fillRect(x - 10, y + 70, 116, 12); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 10, y + 82, 116, 4);
+        g.fillStyle = '#e8e6e0'; for (let k = 0; k < 12; k++) g.fillRect(x - 8 + k * 9.5, y + 50, 2, 20); g.fillRect(x - 10, y + 48, 116, 3); } });
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; const T6 = 6;   // one tile: two bays by two floors, 6 m by 6 m
+    const P3 = [], N3 = [], U3 = [], C3 = [], cols = [0xefe8da, 0xecd5c3, 0xd9e2ea, 0xefe0b8, 0xe4dcea, 0xd5e8db, 0xf4f1ea, 0xe8dcc8].map(lc), roofC = lc(0x9a948a);
+    const quad = (A, B, Cc, D, n, u0, u1, v0, v1, c) => { for (const [p, u, v] of [[A, u0, v0], [B, u1, v0], [Cc, u1, v1], [A, u0, v0], [Cc, u1, v1], [D, u0, v1]]) { P3.push(p.x, p.y, p.z); N3.push(n.x, n.y, n.z); U3.push(u, v); C3.push(c.r, c.g, c.b); } };
+    const block = (s, w, e, dep, h) => { const y0 = yAt(s) + 0.1, f0 = P(s - w / 2, -(W(s) + e), 0, V()), f1 = P(s + w / 2, -(W(s) + e), 0, V()), b0 = P(s - w / 2, -(W(s) + e + dep), 0, V()), b1 = P(s + w / 2, -(W(s) + e + dep), 0, V());
+      for (const p of [f0, f1, b0, b1]) p.y = y0; const up = p => p.clone().setY(y0 + h), c = pick(cols), nF = f1.clone().sub(f0).cross(V(0, 1, 0)).normalize().negate(), nS = f1.clone().sub(f0).normalize(), uw = w / T6, ud = dep / T6, vh = h / T6;
+      quad(f1, f0, up(f0), up(f1), nF, 0, uw, 0, vh, c); quad(b0, b1, up(b1), up(b0), nF.clone().negate(), 0, uw, 0, vh, c);
+      quad(f0, b0, up(b0), up(f0), nS.clone().negate(), 0, ud, 0, vh, c); quad(b1, f1, up(f1), up(b1), nS, 0, ud, 0, vh, c);
+      quad(up(f0), up(b0), up(b1), up(f1), V(0, 1, 0), 0.02, 0.03, 0.02, 0.03, roofC); };
+    for (let s = C.FIN + 340; s < b + 40;) { const w = rand(12, 20); block(s + w / 2, w, 4 + 11 + 5 + 1, 16, rand(26, 48)); s += w + 0.2; }   // the seafront row carries on
+    for (const [e, dep] of [[4 + 11 + 5 + 1 + 16 + 10, 18], [4 + 11 + 5 + 1 + 16 + 10 + 18 + 10, 18]]) for (let s = a - 60; s < b + 40;) { const w = rand(12, 22); if (Math.random() < 0.9) block(s + w / 2, w, e, dep, rand(18, 42)); s += w + (Math.random() < 0.15 ? 10 : 0.3); }   // the streets behind, with a cross street now and then
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U3, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3)); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, stdMat({map:tex, vertexColors:true, roughness:0.85, side:THREE.DoubleSide})); m.castShadow = m.receiveShadow = true; scene.add(m);
+    // palms on the median and kiosks carry on with it (already placed to the end); a few more lamps on the far stretch
+    for (let s = C.FIN + 40; s < b; s += 30) place(P_.lamp(), s, -(W(s) + 1.0), 0.17, Math.PI / 2);
   }
   // ---------------- the Atlantic forest of Rio: granite boulders with moss, bananeiras, helicônias, bromélias, tree ferns, an understorey of shrubs, a darker leaf-litter floor
   function rioForest() {
@@ -1245,7 +1182,7 @@ const DOWNHILL = (() => {
     // the summit: coin telescopes at the railing, flags on poles
     { const tel = prop('tele', b => { b.cyl(0.06, 0.08, 1.0, 8, 0, 0.5, 0, 0x6a6a6a); b.box(0.36, 0.22, 0.26, 0, 1.12, 0, 0x2a5a9a); for (const x of [-0.08, 0.08]) b.cyl(0.06, 0.07, 0.34, 10, x, 1.15, 0.2, 0x1a1a1a, Math.PI / 2); });
       place(tel, 52, W(52) + 0.8, 0, -Math.PI / 2); for (const s of [88, 132]) place(prop('tele', () => {}), s, W(s) + 0.8, 0, -Math.PI / 2);
-      for (const s of [6, 18, 30]) for (const sd of [-1, 1]) { const g = new THREE.Group(); place(g, s, sd * (W(s) + 1.0), 0); mesh(CG.stick, toon(0xd8d8d8, {metalness:0.6}), g, 0, 2.2, 0).scale.y = 4.4; const f = flagMesh('br', 1.2, 0.84); f.position.set(0.62, 3.9, 0); f.userData.wave = true; g.add(f); R.anim.push((dt, t) => { f.rotation.y = Math.sin(t * 2.2 + s) * 0.25; }); } }
+    }
     // the Atlantic forest: butterflies along the trail, birds over the canopy
     { const [a, b] = zr[1], wingT = [0x2a6ae0, 0xf08a20, 0xf2d020, 0xffffff].map(c => new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide})), wg = new THREE.CircleGeometry(0.09, 6);
       for (let i = 0; i < 26; i++) { const s = rand(a, b), d = (Math.random() < 0.5 ? -1 : 1) * (W(s) + rand(-0.5, 2.5)), g = new THREE.Group(), m = pick(wingT), L = new THREE.Mesh(wg, m), Rw = new THREE.Mesh(wg, m); L.position.x = -0.08; Rw.position.x = 0.08; g.add(L, Rw); scene.add(g); const ph = Math.random() * 6;
@@ -1265,18 +1202,11 @@ const DOWNHILL = (() => {
         R.anim.push((dt, t) => { k.position.set(base.x + Math.sin(t * 0.7 + i) * 2, base.y + Math.sin(t * 1.1 + i * 2) * 1.2, base.z + Math.cos(t * 0.6 + i) * 2); k.rotation.set(0.3, Math.sin(t * 0.5 + i) * 0.4, Math.sin(t * 1.4 + i) * 0.3); const pp = ln.geometry.attributes.position; pp.setXYZ(1, k.position.x, k.position.y, k.position.z); pp.needsUpdate = true; }); }
       { const s = a + 140; for (let i = 0; i < 4; i++) { const c = makeChar(outfit('bather')); c.keepLod = true; P(s + (i % 2 ? 3 : -3), W(s) + 30 + (i < 2 ? -3 : 3), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) + (i < 2 ? -Math.PI / 2 : Math.PI / 2); scene.add(c.root); c.cheerMode = 'play'; R.crowd.push(c); }
         const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), toon(0xf2f2f2)); scene.add(ball); R.anim.push((dt, t) => { const u = (Math.sin(t * 1.3) + 1) / 2; P(s, W(s) + 27 + u * 6, 0, _v); const L = landAt(_v.x, _v.z); ball.position.set(_v.x, L.y + 1.2 + Math.abs(Math.sin(t * 1.3 * Math.PI / 2)) * 3.2, _v.z); }); }
-      const lanes = [-(W(a) + 4 + 2.8), -(W(a) + 4 + 8.2)]; for (let i = 0; i < 6; i++) { const car = makeVehicle(pick(['sedan', 'taxiRio', 'suv', 'taxiRio', 'bus', 'sedan']), pick([0xf2c400, 0xd8d8d8, 0x2a4a8a, 0x8a1c1c])); scene.add(car.g); let s = a + i * 70; const lane = lanes[i % 2], sp = rand(9, 13);
+      const lanes = [-(W(a) + 4 + 2.8), -(W(a) + 4 + 8.2)]; for (let i = 0; i < 10; i++) { const car = makeVehicle(pick(['sedan', 'taxiRio', 'suv', 'taxiRio', 'bus', 'sedan']), pick([0xf2c400, 0xd8d8d8, 0x2a4a8a, 0x8a1c1c])); scene.add(car.g); let s = a + i * 70; const lane = lanes[i % 2], sp = rand(9, 13);
         R.anim.push((dt) => { s -= sp * dt; if (s < a - 30) s = b + 30; P(s, lane, 0.03, car.g.position); car.g.rotation.y = headAt(s) + Math.PI; try { vxRoll(car, sp * dt, dt); } catch (e) {} }); } }
-    // the rally on the seafront: a banner across the avenue, placards in the crowd, balloons at the arch
-    { const fin = C.FIN, s = fin - 64, g = new THREE.Group(); place(g, s, 0, 0); const w = W(s) * 2 + 6; for (const sd of [-1, 1]) mesh(CG.cyl, toon(0xd8d8d8, {metalness:0.5}), g, sd * w / 2, 3.5, 0).scale.set(0.12, 7, 0.12);
-      const tx = canvasTex(1024, 128, (q, ww, hh) => { q.fillStyle = '#1d5fa8'; q.fillRect(0, 0, ww, hh); q.fillStyle = '#f2c400'; q.fillRect(0, 0, ww, 12); q.fillRect(0, hh - 12, ww, 12); q.fillStyle = '#fff'; q.font = 'bold 64px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(TX('rallyBanner'), ww / 2, hh / 2 + 3); });
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8, 16, 1), new THREE.MeshBasicMaterial({map:tx, side:THREE.DoubleSide})); bn.position.y = 6.2; g.add(bn); R.anim.push((dt, t) => { const pp = bn.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 0.4 + t * 3) * 0.15); pp.needsUpdate = true; });
-      const pls = TX('placards'), pc = ['#1d8a3a', '#1d5fa8', '#f2c400', '#d8302a']; let k = 0; R.crowd.forEach(c => { if (c.cheerMode === 'cheer' && c.root.position.distanceTo(P(fin - 60, 0, 0, V())) < 75 && k < 8) { placard(c, pls[k % pls.length], pc[k % pc.length]); k++; } });
-      for (let i = 0; i < 8; i++) { const sd = i % 2 ? 1 : -1, s2 = fin - 115 + i * 7, c = makeChar(outfit(pick(['student', 'uni', 'retiree', 'worker', 'artist']))); c.keepLod = true; P(s2, sd * (W(s2) + 2.4), 0.17, c.root.position); c.root.rotation.y = headAt(s2) + (sd > 0 ? -Math.PI / 2 : Math.PI / 2); scene.add(c.root); R.crowd.push(c); placard(c, pls[(i + 3) % pls.length], pc[i % pc.length]); }
-      const bc = [0x1d8a3a, 0xf2c400, 0x1d5fa8, 0xf2f2f2]; for (const sd of [-1, 1]) { const base = P(fin, sd * (W(fin) + 0.9), 5.4, V()); for (let i = 0; i < 9; i++) { const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), toon(bc[i % 4], {roughness:0.3})); b2.scale.y = 1.2; scene.add(b2); const o = V(rand(-0.8, 0.8), rand(0.6, 2.2), rand(-0.8, 0.8)); R.anim.push((dt, t) => { b2.position.copy(base).add(o).add(V(Math.sin(t * 1.5 + i) * 0.15, Math.sin(t * 2 + i) * 0.1, 0)); }); } } }
   }
   function buildWorld() {
-    textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, afterFinish, rioForest]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
+    textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
     R.anim.push(() => {}); }
   return {play, update, active:() => !!R, _R:() => R, _C:() => C, P:(s, d, y) => P(s, d, y)};
 })();
