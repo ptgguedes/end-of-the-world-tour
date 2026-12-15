@@ -63,8 +63,9 @@ $('mDiff').onclick = () => {
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
 $('mChap').onclick = () => {
-  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>', 620);
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>' + (window.DRONERACE ? `<div class="chaps" style="margin-top:10px"><button data-dr="1" style="grid-column:1/-1"><b>🚁 ${esc(T('drone.testEntry'))}</b></button></div>` : ''), 620);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
+  { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; DRONERACE.play(() => location.reload()); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
   setMenuFocus(menuButtons(), selected);
 };
 $('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4><div class="cmdHint">${esc(T('ui.cmdHint'))}</div><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
