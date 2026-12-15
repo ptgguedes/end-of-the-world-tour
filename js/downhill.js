@@ -892,7 +892,7 @@ const DOWNHILL = (() => {
   // ---------------- landmarks: the Pão de Açúcar's own dome under the start, the Morro da Urca, the ridges round the bay, the city
   function landmarks() {
     const dome = (r, h, x, z, col, seed, kind) => { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, rr = r * Math.sin(t * Math.PI / 2) ** 0.55; pts.push(new THREE.Vector2(Math.max(0.01, rr), h * Math.cos(t * Math.PI / 2) ** 0.75)); }
-      pts.reverse(); const g = new THREE.LatheGeometry(pts, kind ? 96 : 48), p = g.attributes.position, uv = g.attributes.uv, c = [];
+      pts.reverse(); const g = new THREE.LatheGeometry(pts, kind && kind !== 'far' ? 96 : 48), p = g.attributes.position, uv = g.attributes.uv, c = [];
       for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), an = Math.atan2(Z, X), n = fbm(X * 0.02 + seed, Z * 0.02 + Y * 0.01, 4), rib = kind === 'granite' ? (vn(an * 26 + seed, Y * 0.02) - 0.5) * 0.05 : (vn(X * 0.08, Z * 0.08 + Y * 0.05) - 0.5) * 0.03, k = 0.85 + n * 0.3;
         p.setX(i, X * (0.92 + n * 0.16 + rib)); p.setZ(i, Z * (0.92 + n * 0.16 + rib)); uv.setXY(i, an * r / 9, Y / 9);
         const cl2 = lc(col).multiplyScalar(k);
@@ -900,7 +900,7 @@ const DOWNHILL = (() => {
         else if (Y < h * 0.22) cl2.lerp(lc(0x3a6a2e), 0.7);
         c.push(cl2.r, cl2.g, cl2.b); }
       g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
-      let mat; if (kind === 'granite') { const t = TEX.granite.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; mat = vcM({map:t, roughness:0.85}); } else if (kind === 'forest') { const t = getTex('leaves').clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); mat = vcM({map:t}); } else mat = vcM();
+      let mat; if (kind === 'granite') { const t = TEX.granite.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; mat = vcM({map:t, roughness:0.85}); } else if (kind === 'forest' || kind === 'far') { const t = getTex('leaves').clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); mat = vcM({map:t}); } else mat = vcM();
       const m = new THREE.Mesh(g, mat); m.position.set(x, -4, z); m.receiveShadow = !!kind; scene.add(m);
       if (kind === 'forest') {   // a canopy of crowns over the hill's flanks (the top is left for the cable car station)
         const gC = new THREE.IcosahedronGeometry(1, 1), cm2 = new THREE.MeshStandardMaterial({map:mat.map, roughness:0.88}); cm2.onBeforeCompile = leafShade; const N = 1400, im = new THREE.InstancedMesh(gC, cm2, N), M4 = new THREE.Matrix4(), q2 = new THREE.Quaternion(), cc2 = new THREE.Color(); let k2 = 0;
@@ -909,9 +909,11 @@ const DOWNHILL = (() => {
       return m; };
     P(-25, 40, 0, _v); dome(150, yAt(0) - 8, _v.x, _v.z, 0x7c776e, 3, 'granite');   // centred off the sea side, so its flank never rises through the forest trail                               // the granite dome under the summit
     const [f0, f1] = C.zr[1]; P(f1 - 40, -150, 0, _v); dome(120, yAt(f1) + 85, _v.x, _v.z, 0x6a7a52, 9, 'forest'); R.urca = _v.clone().setY(yAt(f1) + 81);   // Morro da Urca, forested
-    let cx = 0, cz = 0; for (let i = 0; i < C.N; i += 10) { cx += C.X[i]; cz += C.Z[i]; } cx /= C.N / 10; cz /= C.N / 10;
+    let cx = 0, cz = 0, nc = 0; for (let i = 0; i <= C.FIN + 70; i += 10) { cx += C.X[i]; cz += C.Z[i]; nc++; } cx /= nc; cz /= nc;   // centre of the race itself (not of the avenue beyond the finish), so the far hills stay where they were designed
     const hills = [[-1400, 600, 520, 340], [-1700, 1500, 640, 700], [-1500, 2400, 560, 420], [-1100, 3100, 600, 380], [900, -900, 420, 220], [1300, 300, 500, 260], [1600, 1700, 520, 300], [-600, -1000, 380, 180]];
-    hills.forEach(([x, z, r, h], i) => { const m = dome(r, h, cx + x, cz + z, i === 1 ? 0x6a7660 : 0x5a6e4a, 20 + i * 7); m.scale.y = 1; });
+    hills.forEach(([x, z, r, h], i) => { let hx = cx + x, hz = cz + z;
+      for (let it = 0; it < 20; it++) { let md = 1e9, mi = 0; for (let j = 0; j < C.N; j += 5) { const dd = Math.hypot(C.X[j] - hx, C.Z[j] - hz); if (dd < md) { md = dd; mi = j; } } if (md > r + 60) break; const ux = (hx - C.X[mi]) / md, uz = (hz - C.Z[mi]) / md; hx += ux * (r + 80 - md); hz += uz * (r + 80 - md); }   // never let a far hill swell up through the course
+      const m = dome(r, h, hx, hz, i === 1 ? 0x6a7660 : 0x5a6e4a, 20 + i * 7, 'far'); m.scale.y = 1; });
     // the city between the hills: instanced blocks with lit windows
     const ft = canvasTex(64, 128, (g, w, h) => { g.fillStyle = '#e8e4da'; g.fillRect(0, 0, w, h); for (let y = 4; y < h; y += 10) for (let x = 4; x < w; x += 10) { g.fillStyle = Math.random() < 0.2 ? '#8aa0b0' : '#3a4450'; g.fillRect(x, y, 6, 6); } });
     const bm = stdMat({map:ft, roughness:0.85}), bg = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), N = 420, im = new THREE.InstancedMesh(bg, bm, N), M4 = new THREE.Matrix4(), cc = new THREE.Color(); let k = 0;
@@ -948,7 +950,8 @@ const DOWNHILL = (() => {
     for (const x of [-1.42, 1.42]) for (const z of [-1.95, -0.65, 0.65, 1.95]) { const mu = mesh(CG.box, white, g, x, 0.02, z); mu.scale.set(0.06, 2.1, 0.08); }
     for (const z of [-2.12, 2.12]) for (const x of [-0.7, 0.7]) { const mu = mesh(CG.box, white, g, x, 0.02, z); mu.scale.set(0.08, 2.1, 0.06); }
     const rail = mesh(CG.box, steel, g, 0, -0.35, 0); rail.scale.set(2.6, 0.05, 3.7);
-    for (let k = 0; k < 6; k++) { const p = mesh(CG.blob, toon(pick([0xd8302a, 0x1d5fa8, 0xf2c400, 0xf2f2f2, 0x2a8a4a]), {roughness:0.8}), g, (k % 2 ? 0.6 : -0.6), -0.3, -1.3 + (k >> 1) * 1.3); p.scale.set(0.24, 0.55, 0.2); const hd = mesh(CG.blob, toon(pick([0xf1c9a5, 0xb07a52, 0x5e3a22])), g, p.position.x, 0.38, p.position.z); hd.scale.setScalar(0.13); }
+    // passengers: the game's own tourist and bather models, looking out, filming, taking selfies
+    for (let k = 0; k < 4; k++) { const c = makeChar(k % 2 ? outfit(pick(['retiree', 'student', 'worker', 'uni'])) : bather()); c.keepLod = true; c.root.position.set(k % 2 ? 0.55 : -0.55, -0.84, -1.2 + (k >> 1) * 1.6 + (k % 2) * 0.5); c.root.rotation.y = (k % 2 ? 1 : -1) * Math.PI / 2 + rand(-0.4, 0.4); g.add(c.root); c.cheerMode = pick(['look', 'selfie', 'film', 'talk']); R.crowd.push(c); }
     // hanger arm, carriage and its wheels on the track ropes
     const arm = mesh(CG.box, steel, g, 0, 2.3, 0); arm.scale.set(0.16, 2.1, 0.22); const yoke = mesh(CG.box, steel, g, 0, 1.4, 0); yoke.scale.set(1.2, 0.14, 0.4);
     const car = mesh(CG.box, dark, g, 0, 3.45, 0); car.scale.set(0.55, 0.45, 2.6); for (const x of [-0.55, 0.55]) { const bm = mesh(CG.box, steel, g, x * 0.6, 3.55, 0); bm.scale.set(0.1, 0.14, 2.6); for (const z of [-1.1, -0.4, 0.4, 1.1]) { const w = mesh(CG.cyl, dark, g, x * 1.1, 3.72, z); w.scale.set(0.16, 0.08, 0.16); w.rotation.z = Math.PI / 2; } }
