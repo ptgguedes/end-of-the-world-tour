@@ -544,7 +544,7 @@ const DRONERACE = (() => {
   function bledRim(b, cx, cz, yaw, w, d, y, col, t = 0.16) { for (const sg of [-1, 1]) { let [x, z] = brot(cx, cz, yaw, 0, sg * (d / 2 + 0.05)); bput(b, 'led', x, y, z, yaw, w + 0.2, t, 0.12, col); [x, z] = brot(cx, cz, yaw, sg * (w / 2 + 0.05), 0); bput(b, 'led', x, y, z, yaw, 0.12, t, d + 0.2, col); } }
   function building(bn, cx, cz, yaw, kind, w, d, h, o = {}) { const b = bldB(bn), tint = o.tint || 0xffffff, led = ledC();
     if (kind === 'round') { const r = Math.min(w, d); bput(b, 'c:glass', cx, h / 2, cz, yaw, r, h, r, tint); for (const y of [h * 0.5, h - 0.5]) bput(b, 'cled', cx, y, cz, yaw, r + 0.16, 0.35, r + 0.16, led);
-      bput(b, 'ccap', cx, h + 1.6, cz, yaw, r * 0.72, 3.2, r * 0.72); bput(b, 'cled', cx, h + 3.1, cz, yaw, r * 0.74, 0.25, r * 0.74, led);
+      bput(b, 'ccap', cx, h + 1.6, cz, yaw, r * 0.72, 3.2, r * 0.72); bput(b, 'cled', cx, h + 2.85, cz, yaw, r * 0.74, 0.25, r * 0.74, led);
       if (h > 90) { const sh = rand(14, 26); bput(b, 'spire', cx, h + 3.2 + sh / 2, cz, yaw, 0.6, sh, 0.6); bput(b, 'beacon', cx, h + 3.3 + sh, cz, yaw, 0.5, 0.5, 0.5); } return; }
     let tiers = [[w, d, h]];
     if ((kind === 'glass' || kind === 'tech') && h > 60) tiers = [[w, d, h * rand(0.48, 0.6)], [w * 0.84, d * 0.84, h * rand(0.78, 0.88)], [w * 0.66, d * 0.68, h]];
@@ -842,7 +842,7 @@ const DRONERACE = (() => {
   // and ends in Tangshan's elevated station (a glass concourse on the ground, a vaulted train hall above); one train arrives, another departs, and each
   // sweeps across the corridor; underneath is safe, if you mind the piers
   const RAIL = {x0:-1150, st0:100, st1:322, deck:12, trk:2.3};   // along the line (local x, metres): west end, the station hall's two ends; deck height; track offset
-  function railFrame() { const s = C.ps[29] + 25; P(s, 0, 0, _v); return {s, ox:_v.x, oz:_v.z, h:headAt(s)}; }
+  function railFrame() { const s = C.ps[29] + 25, o = P(s, 0, 0, V()); return {s, ox:o.x, oz:o.z, h:headAt(s)}; }   // its own vector: the shared scratch _v holds the caller's position
   function nearRail(x, z, m) { const F = railFrame(), dx = x - F.ox, dz = z - F.oz, lx = dx * Math.cos(F.h) - dz * Math.sin(F.h), lz = dx * Math.sin(F.h) + dz * Math.cos(F.h); return lx > RAIL.x0 - m && lx < RAIL.st1 + m && Math.abs(lz) < m + 14; }
   function viaduct() {
     const F = railFrame(), s = F.s, deck = RAIL.deck, g = new THREE.Group(); place(g, s, 0, 0, 0);
