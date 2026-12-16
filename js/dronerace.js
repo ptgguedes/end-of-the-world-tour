@@ -290,9 +290,9 @@ const DRONERACE = (() => {
     if (ft > 6.2 && !R.ban2) { R.ban2 = true; $('drBanner').style.opacity = 0; }
     const L = R.landT;
     if (L !== undefined) {
-      if (R.ft > L + 0.5 && !R.greet) { R.greet = true; R.zfA = 'greet'; R.linA = 'idle'; const lp = R.lin.root.position, zp = R.zf.root.position; R.lin.root.rotation.y = Math.atan2(zp.x - lp.x, zp.z - lp.z); R.zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z); fireworks(true); S('crowd_cheer', {vol:0.5}); }
-      if (R.ft > L + 1.8 && !R.ban3) { R.ban3 = true; R.zfA = 'talk'; $('drBanA').textContent = TX('promise'); $('drBanB').textContent = TX('promiseSub'); $('drBanC').textContent = ''; $('drBanner').style.opacity = 1; }
-      if (R.ft > L + 4.2) R.linA = 'greet';
+      if (R.ft > L + 0.5 && !R.greet) { R.greet = true; R.zfA = 'cheer'; R.linA = 'idle'; const lp = R.lin.root.position, zp = R.zf.root.position; R.lin.root.rotation.y = Math.atan2(zp.x - lp.x, zp.z - lp.z); R.zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z); fireworks(true); S('crowd_cheer', {vol:0.5}); }
+      if (R.ft > L + 1.8 && !R.ban3) { R.ban3 = true; R.zfA = 'confTalk'; R.zf.sayText = TX('promiseSub'); R.zf.sayDur = 3.2; R.zf.talkT = 3.2; R.zfTalkEnd = R.ft + 3.2; $('drBanA').textContent = TX('promise'); $('drBanB').textContent = TX('promiseSub'); $('drBanC').textContent = ''; $('drBanner').style.opacity = 1; }
+      if (R.ft > L + 4.2) R.linA = 'greet'; if (R.ft > L + 5.0) R.zfA = 'idle';
       if (R.ft > L + 6.4 && !R.fade) { R.fade = true; const f = $('drFade'); f.style.background = '#fff'; f.style.transition = 'opacity 1.2s'; f.style.opacity = 1; }
       if (R.ft > L + 7.8) { R.skipReq = false; return end(); } }
     if (R.skipReq && ft > 0.8) { R.skipReq = false; end(); }
@@ -344,7 +344,8 @@ const DRONERACE = (() => {
     // the pilots on the factory roof, with their remotes
     const lin = makeChar(Object.assign({}, CP.hero)); lin.keepLod = true; E.player.c = lin; E.player.vehicle = null; scene.add(lin.root); try { const t2 = giveTools(lin); Object.keys(t2).forEach(n => t2[n].visible = n === 'phone'); } catch (e) {}
     const zf = makeChar(Object.assign(outfit('business', false), {extras:['glasses']})); zf.keepLod = true; scene.add(zf.root); try { const t3 = giveTools(zf); Object.keys(t3).forEach(n => t3[n].visible = n === 'phone'); } catch (e) {}
-    R.lin = lin; R.zf = zf; const roofY = yAt(START_S) - 3.4;
+    R.lin = lin; R.zf = zf; zf.mouthAmp = 1.3;   /* his painted mouth is a narrow smile: a fuller jaw so the words read */
+     const roofY = yAt(START_S) - 3.4;
     P(START_S - 9, -1.75, roofY, lin.root.position); P(START_S - 9, 1.75, roofY, zf.root.position);
     R.fakeV = {vF:0, pos:V()}; E.player.vehicle = R.fakeV;
     grid(); hud(); R.all.forEach(r => pose(r, 0.016)); chase(0, true);
@@ -362,7 +363,7 @@ const DRONERACE = (() => {
   // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
   // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
   // Each line holds long enough to read it; the camera cuts between the speakers, the drones and the city; Space / a click skips to the card.
-  const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['talk', 'talk', 'talk', 'greet', 'talk', 'greet', 'talk', 'talk', 'talk'], T0 = 5.0, CARD = 4.8;
+  const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['confTalk', 'talk', 'confTalk', 'confTalk', 'talk', 'confTalk', 'confTalk', 'talk', 'confTalk'], T0 = 5.0, CARD = 4.8;
   function plan() { if (R.plan) return R.plan; let t = T0; const ln = TX('story').map((s, i) => { const d = cl(1.8 + [...s].length / (lang === 'zh' ? 7 : 16), 3.6, 9.5), o = {t0:t, t1:t + d, s, who:WHO[i] || 0, shot:SHOT[i] || 'onZ', g:GEST[i] || 'talk'}; t += d; return o; }); return (R.plan = {ln, card:t, end:t + CARD}); }
   function story(dt) {
     R.T += dt; { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { if (p.buttons.some((b, i) => b.pressed && !GPS.prev[i])) R.skipReq = true; GPS.prev = p.buttons.map(x => x.pressed); break; } }
@@ -372,7 +373,10 @@ const DRONERACE = (() => {
     $('drTitle').style.opacity = u > 0.5 && u < T0 - 0.5 ? 1 : 0; $('drCard').style.opacity = u > PL.card + 0.3 && u < PL.end - 0.4 ? 1 : 0;
     const lp = R.lin.root.position, zp = R.zf.root.position, spk = L ? L.who : -1;
     R.lin.root.rotation.y = Math.atan2(zp.x - lp.x, zp.z - lp.z) + (spk === 1 ? 0 : 0.5); R.zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z) + (spk === 0 ? 0 : 0.5);
-    animChar(R.lin, dt, 0, spk === 1 ? L.g : u >= PL.card ? 'phone' : 'idle'); animChar(R.zf, dt, 0, spk === 0 ? L.g : u >= PL.card ? 'phone' : 'idle');
+    // lip-sync: the speaker gets the line's text (the mouth follows its syllables) for as long as it takes to say it, then closes; the listener's stays shut
+    if (L && R.sayLi !== li) { R.sayLi = li; const c = L.who ? R.lin : R.zf, n = [...L.s].length, d = cl(n * (lang === 'zh' ? 0.2 : 0.058), 1.2, L.t1 - L.t0 - 0.5); c.sayText = L.s; c.sayDur = d; R.sayEnd = L.t0 + d; }
+    const speaking = L && u < R.sayEnd; if (speaking) (L.who ? R.lin : R.zf).talkT = 0.12;
+    animChar(R.lin, dt, 0, spk === 1 ? (speaking ? L.g : 'idle') : u >= PL.card ? 'phone' : 'idle'); animChar(R.zf, dt, 0, spk === 0 ? (speaking ? L.g : 'idle') : u >= PL.card ? 'phone' : 'idle');
     const mid = lp.clone().add(zp).multiplyScalar(0.5).add(V(0, 1.5, 0)), hd = headAt(START_S), a = L ? (u - L.t0) / (L.t1 - L.t0) : 0, kind = L ? L.shot : '';
     if (u < T0) { const b = sm(u / T0); P(START_S + 260 - b * 200, -120 + b * 90, 90 - b * 50, _v); P(START_S + 40 - b * 30, 0, 20, _w); }
     else if (/^on/.test(kind)) {   // over the listener's shoulder (onZ / onH), or a medium close-up from in front of the speaker (onZ2 / onH2); a slow push-in
