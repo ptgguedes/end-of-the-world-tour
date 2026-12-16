@@ -543,7 +543,7 @@ const DRONERACE = (() => {
   // four light strips around a block's edge at height y (a box would cover the roof)
   function bledRim(b, cx, cz, yaw, w, d, y, col, t = 0.16) { for (const sg of [-1, 1]) { let [x, z] = brot(cx, cz, yaw, 0, sg * (d / 2 + 0.05)); bput(b, 'led', x, y, z, yaw, w + 0.2, t, 0.12, col); [x, z] = brot(cx, cz, yaw, sg * (w / 2 + 0.05), 0); bput(b, 'led', x, y, z, yaw, 0.12, t, d + 0.2, col); } }
   function building(bn, cx, cz, yaw, kind, w, d, h, o = {}) { const b = bldB(bn), tint = o.tint || 0xffffff, led = ledC();
-    if (kind === 'round') { const r = Math.min(w, d); bput(b, 'c:glass', cx, h / 2, cz, yaw, r, h, r, tint); for (const y of [h * 0.5, h - 0.5]) bput(b, 'cled', cx, y, cz, yaw, r + 0.16, 0.35, r + 0.16, led);
+    if (kind === 'round') { const r = Math.min(w, d); bput(b, 'c:glass', cx, h / 2, cz, yaw, r, h, r, tint); for (const y of [h * 0.5, h - 0.5]) bput(b, 'cled', cx, y, cz, yaw, r + 0.45, 0.35, r + 0.45, led);
       bput(b, 'ccap', cx, h + 1.6, cz, yaw, r * 0.72, 3.2, r * 0.72); bput(b, 'cled', cx, h + 2.85, cz, yaw, r * 0.74, 0.25, r * 0.74, led);
       if (h > 90) { const sh = rand(14, 26); bput(b, 'spire', cx, h + 3.2 + sh / 2, cz, yaw, 0.6, sh, 0.6); bput(b, 'beacon', cx, h + 3.3 + sh, cz, yaw, 0.5, 0.5, 0.5); } return; }
     let tiers = [[w, d, h]];
@@ -591,17 +591,17 @@ const DRONERACE = (() => {
     { const gl = stdMat({color:0xcfeaf5, transparent:true, opacity:0.32, roughness:0.05, metalness:0.4, depthWrite:false}); for (const sx of [-1, 1]) { const a = mesh(CG.box, gl, g, sx * (W - 0.15), H + 1.6, 0); a.scale.set(0.06, 1.2, len); a.castShadow = false; } for (const sz of [-1, 1]) { const a = mesh(CG.box, gl, g, 0, H + 1.6, sz * (len / 2 - 0.15)); a.scale.set(W * 2, 1.2, 0.06); a.castShadow = false; } }
     // the entrance on the street side: a cantilevered canopy lit from below on two slender columns, full-height glass doors
     { const z0 = len / 2, cm = stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}); const cn = mesh(CG.box, cm, g, 0, 5.0, z0 + 2.6); cn.scale.set(18, 0.4, 5.2); const ul = mesh(new THREE.PlaneGeometry(17, 4.6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({color:0xcff6ff, toneMapped:false}), g, 0, 4.78, z0 + 2.6); ul.castShadow = false;
-      for (const x of [-7.5, 7.5]) mesh(CG.cyl, cm, g, x, 2.4, z0 + 4.6).scale.set(0.18, 4.8, 0.18); const dr2 = mesh(new THREE.PlaneGeometry(9, 3.8), stdMat({color:0x0c1820, metalness:0.7, roughness:0.08}), g, 0, 1.9, z0 + 0.03); dr2.castShadow = false;
-      for (const x of [-2.25, 0, 2.25]) mesh(CG.box, cm, g, x, 1.9, z0 + 0.06).scale.set(0.08, 3.8, 0.04); }
+      for (const x of [-7.5, 7.5]) mesh(CG.cyl, cm, g, x, 2.4, z0 + 4.6).scale.set(0.18, 4.8, 0.18); const dr2 = mesh(new THREE.PlaneGeometry(9, 3.8), stdMat({color:0x0c1820, metalness:0.7, roughness:0.08}), g, 0, 1.9, z0 + 0.09); dr2.castShadow = false;
+      for (const x of [-2.25, 0, 2.25]) mesh(CG.box, cm, g, x, 1.9, z0 + 0.12).scale.set(0.08, 3.8, 0.04); }
     // a media screen on each long side: the company's mark and a drone over a grid of light
     { const scT = canvasTex(512, 384, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#062030'); gr.addColorStop(1, '#020a12'); q.fillStyle = gr; q.fillRect(0, 0, w, h); q.strokeStyle = 'rgba(64,216,255,.14)'; q.lineWidth = 1; for (let x = 0; x < w; x += 24) { q.beginPath(); q.moveTo(x, 0); q.lineTo(x, h); q.stroke(); } for (let y = 0; y < h; y += 24) { q.beginPath(); q.moveTo(0, y); q.lineTo(w, y); q.stroke(); }
         q.strokeStyle = '#40d8ff'; q.lineWidth = 5; const cx = w / 2, cy = 120; q.beginPath(); q.moveTo(cx - 60, cy - 34); q.lineTo(cx + 60, cy + 34); q.moveTo(cx + 60, cy - 34); q.lineTo(cx - 60, cy + 34); q.stroke(); for (const [dx, dy] of [[-60, -34], [60, -34], [-60, 34], [60, 34]]) { q.beginPath(); q.ellipse(cx + dx, cy + dy, 30, 10, 0, 0, 7); q.stroke(); } q.fillStyle = '#40d8ff'; q.fillRect(cx - 16, cy - 12, 32, 24);
         q.fillStyle = '#ffffff'; q.font = 'bold 92px "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('蓝云', w / 2, 248); q.fillStyle = '#7fe8ff'; q.font = 'bold 40px Oswald, sans-serif'; q.fillText('LANYUN DRONES', w / 2, 320); q.fillStyle = 'rgba(255,255,255,.6)'; q.font = '24px "Noto Sans SC", sans-serif'; q.fillText('智能制造', w / 2, 360); });
       const scM = new THREE.MeshBasicMaterial({map:scT, toneMapped:false}), fr = stdMat({color:0x1a1e22, metalness:0.6, roughness:0.4});
-      for (const sx of [-1, 1]) { const fb = mesh(CG.box, fr, g, sx * (W + 0.42), 12.6, -len / 4); fb.scale.set(0.3, 9.8, 13.2); const sc = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 9.3), scM); sc.position.set(sx * (W + 0.58), 12.6, -len / 4); sc.rotation.y = sx * Math.PI / 2; g.add(sc); }
+      for (const sx of [-1, 1]) { const fb = mesh(CG.box, fr, g, sx * (W + 0.5), 12.6, -len / 4); fb.scale.set(0.44, 9.8, 13.2); const sc = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 9.3), scM); sc.position.set(sx * (W + 0.82), 12.6, -len / 4); sc.rotation.y = sx * Math.PI / 2; g.add(sc); }
       R.anim.push((dt, t) => { scM.color.setScalar(0.86 + Math.sin(t * 2.2) * 0.08); }); }
     const rfT = canvasTex(512, 512, (q, w, h) => { q.fillStyle = '#8e9296'; q.fillRect(0, 0, w, h); noiseOverlay(q, w, h, 0.12, 1); q.strokeStyle = 'rgba(60,64,70,.5)'; q.lineWidth = 2; for (let k = 0; k <= 8; k++) { q.beginPath(); q.moveTo(k * 64, 0); q.lineTo(k * 64, h); q.stroke(); q.beginPath(); q.moveTo(0, k * 64); q.lineTo(w, k * 64); q.stroke(); } }); rfT.wrapS = rfT.wrapT = THREE.RepeatWrapping; rfT.repeat.set(W / 8, len / 8);
-    const rf = mesh(CG.box, stdMat({map:rfT, roughness:0.85}), g, 0, H - 0.05, 0); rf.scale.set(W * 2 - 0.6, 0.12, len - 0.6); rf.receiveShadow = true;
+    const rf = mesh(CG.box, stdMat({map:rfT, roughness:0.85}), g, 0, H + 0.05, 0); rf.scale.set(W * 2 - 0.6, 0.12, len - 0.6); rf.receiveShadow = true;
     // a yellow walkway from the stair house to the pads, rooftop units, skylights over the assembly hall
     const walk = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 30).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:canvasTex(64, 512, (q, w, h) => { q.fillStyle = '#4a5058'; q.fillRect(0, 0, w, h); q.fillStyle = '#f2c400'; q.fillRect(0, 0, 6, h); q.fillRect(w - 6, 0, 6, h); for (let y = 0; y < h; y += 48) q.fillRect(10, y, w - 20, 8); }), polygonOffset:true, polygonOffsetFactor:-2})); place(walk, START_S - 14, 0, H + 0.02);
     const hut = mesh(CG.box, facadeMat('tech'), scene, 0, 0, 0); hut.scale.set(7, 3.6, 6); place(hut, START_S - 30, 0, H + 1.8); const dr = mesh(CG.box, stdMat({color:0x0c1820, metalness:0.7, roughness:0.1}), scene, 0, 0, 0); dr.scale.set(1.8, 2.6, 0.08); place(dr, START_S - 26.97, 0, H + 1.3);
@@ -621,13 +621,13 @@ const DRONERACE = (() => {
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(26, 4.9), new THREE.MeshStandardMaterial({map:sgT, emissive:0xffffff, emissiveMap:sgT, emissiveIntensity:0.6})); place(sg, s1 + 0.4, 0, H + 3.0); scene.add(sg);
     for (const sx of [-1, 1]) { const post = mesh(CG.box, toon(0x2a2e34), scene, 0, 0, 0); post.scale.set(0.25, 3.2, 0.25); place(post, s1 + 0.2, sx * 12.5, H + 1.6); }
     // the plaza around the factory and the street out of the gate
-    ribbon(s0 - 30, s1 + 30, () => [-60, 60, 0.02], stdMat({map:MAT.paveT, roughness:0.9}), {tile:6, back:2});
+    ribbon(s0 - 30, s1 + 30, () => [-60, 60, 0.044], stdMat({map:MAT.paveT, roughness:0.9}), {tile:6, back:8});
   }
   // ---------------- 1 · the hutong: courtyard houses of grey brick under curved tiled roofs, red doors, lanterns strung across the lane, a memorial arch
   function hutong() {
     const [a0] = C.zr[1], a = Math.max(a0, 120), b = C.zr[2][0] - 24, bm = texMat(MAT.brickT, 3, 1, {roughness:0.9}), red = toon(0xa01e16, {roughness:0.6}), lane = 4.6, hE = C.zr[2][0] - 10, deco = {wood:[], stone:[], paper:[], lant:[]};
-    ribbon(a - 60, hE, () => [-lane, lane, 0.03], stdMat({map:MAT.hutT, roughness:0.92}), {tile:3});
-    ribbon(a - 60, hE, () => [-70, -lane, 0.02], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:6}); ribbon(a - 60, hE, () => [lane, 70, 0.02], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:6});
+    ribbon(a - 60, hE, () => [-lane, lane, 0.05], stdMat({map:MAT.hutT, roughness:0.92}), {tile:3});
+    ribbon(a - 60, hE, () => [-70, -lane, 0.036], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:16}); ribbon(a - 60, hE, () => [lane, 70, 0.036], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:16});
     for (const sd of [-1, 1]) for (let s = a - 50; s < b;) { const w = rand(10, 14), dp = rand(8, 11), x0 = lane + rand(0.2, 0.8), h = 3.2, roofTop = h + dp * 0.3 + 0.5;
       const hs = s + w / 2, hx = sd * (x0 + dp / 2), wall = new THREE.Mesh(CG.box, bm); wall.scale.set(dp, h, w - 0.4); place(wall, hs, hx, h / 2, 0); wall.castShadow = wall.receiveShadow = true;
       P(hs, hx, 0, _v); CNP.hallRoof(_v.x, _v.z, w - 0.4, dp, h, headAt(hs) + Math.PI / 2);
@@ -648,12 +648,45 @@ const DRONERACE = (() => {
       const pts = []; for (let i = 0; i <= 16; i++) { const x = -sp + i * 2 * sp / 16; pts.push(P(s, x, yx(x), V())); } scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.025, 4, false), cord));
       for (let x = -sp + 2; x < sp - 1; x += 2.4) { const l = new THREE.Group(), body = mesh(CG.sph, lanternM, l, 0, 0, 0); body.scale.set(0.34, 0.3, 0.34); mesh(CG.cyl, gold, l, 0, 0.3, 0).scale.set(0.18, 0.06, 0.18); mesh(CG.cyl, gold, l, 0, -0.3, 0).scale.set(0.18, 0.06, 0.18); const ts = mesh(CG.box, toon(0xf2c400), l, 0, -0.52, 0); ts.scale.set(0.05, 0.3, 0.05); place(l, s, x, yx(x) - 0.45); const ph = Math.random() * 6; R.anim.push((dt, t) => { l.rotation.z = Math.sin(t * 1.4 + ph) * 0.12; }); }
       lineObs(s, -sp, sp, x => yx(x) - 0.4, {soft:true, msg:'🏮 ' + TX('lantern')}); }
-    // the memorial arch (pailou) across the lane: red columns, painted beams, a tiled roof; fly through the middle opening
-    { const s = mix(a, b, 0.55), g = new THREE.Group(); place(g, s, 0, 0); const col = toon(0xa01e16, {roughness:0.5}), beam = toon(0x1f4a7a), gl = toon(0x1d6a4a, {roughness:0.4});
-      for (const x of [-7, -2.8, 2.8, 7]) { const c = mesh(CG.cyl, col, g, x, 4.5, 0); c.scale.set(0.38, 9, 0.38); const b2 = mesh(CG.box, toon(0xb8b4aa), g, x, 0.4, 0); b2.scale.set(1.1, 0.8, 1.1); colObs(s, -x, 0.5, 0, 9); }
-      for (const [x0, x1, y] of [[-2.8, 2.8, 9.2], [-7, -2.8, 7.4], [2.8, 7, 7.4]]) { const m = mesh(CG.box, beam, g, (x0 + x1) / 2, y, 0); m.scale.set(x1 - x0 + 0.8, 1.2, 0.6); const rf = mesh(CG.box, gl, g, (x0 + x1) / 2, y + 1.0, 0); rf.scale.set(x1 - x0 + 1.8, 0.35, 1.8); boxObs(s - 0.9, s + 0.9, -x1 - 0.4, -x0 + 0.4, y - 0.6, y + 1.3); }
-      const pl = canvasTex(256, 96, (q, w, h) => { q.fillStyle = '#e0b850'; q.fillRect(0, 0, w, h); q.fillStyle = '#1d3a72'; q.fillRect(6, 6, w - 12, h - 12); q.fillStyle = '#e0b850'; q.font = 'bold 56px "Noto Sans SC", serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('蓝天', w / 2, h / 2 + 2); });
-      const pq = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({map:pl, side:THREE.DoubleSide})); pq.position.set(0, 9.2, 0.32); g.add(pq); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); R.arch = s; }
+    // the memorial arch (pailou) across the lane, three bays and four columns: red-lacquered columns with gilded rings on stone plinths flanked by drum
+    // stones, two tiers of beams painted in the xuanzi manner (blue and green bands, a central medallion, rosettes, gold outlines), a row of brackets
+    // (dougong) under each roof, glazed green tile roofs with a sagging curve, upturned eaves and a ridge with end ornaments; the centre bay rises higher,
+    // a framed plaque on both faces; fly through the middle opening
+    { const s = mix(a, b, 0.55), g = new THREE.Group(); place(g, s, 0, 0);
+      const lacq = stdMat({map:canvasTex(64, 256, (q, w, h) => { q.fillStyle = '#9a1a12'; q.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { q.fillStyle = `rgba(${Math.random() < 0.5 ? '60,0,0' : '255,120,90'},${rand(0.03, 0.08).toFixed(2)})`; q.fillRect(rand(0, w), 0, rand(1, 3), h); } }), roughness:0.32, metalness:0.05});
+      const gold = stdMat({color:0xe0b040, roughness:0.3, metalness:0.8}), stone = stdMat({map:getTex('concrete'), color:0xc8c2b4, roughness:0.85});
+      const paint = canvasTex(512, 128, (q, w, h) => { q.fillStyle = '#1f4f86'; q.fillRect(0, 0, w, h);
+        for (const x0 of [0, w - 46]) { for (let k = 0; k < 4; k++) { q.fillStyle = k % 2 ? '#2f7a5a' : '#1f4f86'; q.fillRect(x0 + k * 11.5, 0, 11.5, h); } q.fillStyle = '#e0b850'; q.fillRect(x0, 0, 2, h); q.fillRect(x0 + 44, 0, 2, h); }
+        for (const cx of [100, w - 100]) { q.fillStyle = '#2f7a5a'; q.fillRect(cx - 54, 6, 108, h - 12); for (const [r, c] of [[40, '#e8eef2'], [32, '#1f4f86'], [24, '#e8eef2'], [16, '#2f7a5a'], [8, '#e0b850']]) { q.fillStyle = c; q.beginPath(); q.ellipse(cx, h / 2, r * 1.1, r * 1.1 * (h / 128), 0, 0, 7); q.fill(); } for (const dy of [-1, 1]) { q.fillStyle = '#e8eef2'; q.beginPath(); q.arc(cx - 40, h / 2 + dy * 34, 12, 0, 7); q.arc(cx + 40, h / 2 + dy * 34, 12, 0, 7); q.fill(); } }
+        q.fillStyle = '#e0b850'; q.beginPath(); q.moveTo(170, h / 2); q.lineTo(196, 8); q.lineTo(w - 196, 8); q.lineTo(w - 170, h / 2); q.lineTo(w - 196, h - 8); q.lineTo(196, h - 8); q.closePath(); q.fill();
+        q.fillStyle = '#163a66'; q.beginPath(); q.moveTo(178, h / 2); q.lineTo(200, 13); q.lineTo(w - 200, 13); q.lineTo(w - 178, h / 2); q.lineTo(w - 200, h - 13); q.lineTo(200, h - 13); q.closePath(); q.fill();
+        q.strokeStyle = 'rgba(224,184,80,.55)'; q.lineWidth = 2; for (let x = 220; x < w - 220; x += 26) { q.beginPath(); q.moveTo(x, h / 2); q.quadraticCurveTo(x + 13, h / 2 - 22, x + 26, h / 2); q.stroke(); }
+        q.fillStyle = '#e0b850'; q.fillRect(0, 0, w, 3); q.fillRect(0, h - 3, w, 3); noiseOverlay(q, w, h, 0.04, 1); });
+      const beamM = stdMat({map:paint, roughness:0.55}), panelM = stdMat({color:0x8a1810, roughness:0.5});
+      const tileC = BK.cv(256, 256, (q, w, h) => { for (let y = 0; y < h; y += 32) { const gr = q.createLinearGradient(0, y, 0, y + 32); gr.addColorStop(0, '#0f3a28'); gr.addColorStop(0.35, '#3a9a6a'); gr.addColorStop(0.55, '#5ab88a'); gr.addColorStop(1, '#0f3a28'); q.fillStyle = gr; q.fillRect(0, y, w, 32); } for (let x = 0; x < w; x += 64) { q.fillStyle = 'rgba(0,0,0,.18)'; q.fillRect(x, 0, 3, h); } noiseOverlay(q, w, h, 0.06, 1); });
+      const tileM = new THREE.MeshStandardMaterial({map:BK.tx(tileC), normalMap:BK.nrm(tileC, 3), roughness:0.28, metalness:0.15}); tileM.map.repeat.set(0.6, 0.55); tileM.normalMap.repeat.set(0.6, 0.55); const env = vxEnv(); if (env) { tileM.envMap = env; tileM.envMapIntensity = 0.6; }
+      const ridgeM = stdMat({color:0x1d5a40, roughness:0.35, metalness:0.1}), dgA = stdMat({color:0x2f7a5a, roughness:0.5}), dgB = stdMat({color:0x1f4f86, roughness:0.5});
+      // a roof: the curved cross-section extruded along the bay, a ridge with end ornaments, eaves turning up at the four corners
+      const roof = (xc, L, y0, D) => { const sh = new THREE.Shape(); sh.moveTo(-D, -0.08); sh.quadraticCurveTo(-D * 0.45, 0.12, 0, 1.15); sh.quadraticCurveTo(D * 0.45, 0.12, D, -0.08); sh.lineTo(D * 0.92, -0.26); sh.quadraticCurveTo(D * 0.4, -0.06, 0, 0.82); sh.quadraticCurveTo(-D * 0.4, -0.06, -D * 0.92, -0.26); sh.lineTo(-D, -0.08);
+        const rg = new THREE.ExtrudeGeometry(sh, {depth:L, bevelEnabled:false, curveSegments:12}); rg.rotateY(Math.PI / 2); rg.translate(xc - L / 2, y0, 0); g.add(new THREE.Mesh(rg, tileM));
+        const rd = mesh(CG.box, ridgeM, g, xc, y0 + 1.22, 0); rd.scale.set(L + 0.2, 0.26, 0.3);
+        for (const sx of [-1, 1]) { const orn = mesh(CG.box, ridgeM, g, xc + sx * (L / 2 + 0.05), y0 + 1.5, 0); orn.scale.set(0.22, 0.6, 0.26); orn.rotation.z = -sx * 0.35; const ball = mesh(CG.sph, gold, g, xc + sx * (L / 2 + 0.18), y0 + 1.86, 0); ball.scale.setScalar(0.11);
+          for (const sz of [-1, 1]) { const ev = mesh(CG.box, ridgeM, g, xc + sx * (L / 2 - 0.1), y0 + 0.02, sz * (D - 0.1)); ev.scale.set(0.7, 0.12, 0.22); ev.rotation.z = sx * 0.45; ev.rotation.y = sx * sz * 0.5; } } };
+      // columns: lacquered shafts, gilded rings, plinths and drum stones
+      for (const x of [-7, -2.8, 2.8, 7]) { const ctr = Math.abs(x) < 4, H = ctr ? 10.25 : 8.4, c = mesh(new THREE.CylinderGeometry(0.36, 0.4, 1, 16), lacq, g, x, 0.6 + (H - 0.6) / 2, 0); c.scale.set(1, H - 0.6, 1);
+        for (const y of [H - 0.25, H - 1.1]) mesh(CG.cyl, gold, g, x, y, 0).scale.set(0.42, 0.1, 0.42);
+        const pl = mesh(CG.box, stone, g, x, 0.3, 0); pl.scale.set(1.2, 0.6, 1.2); mesh(CG.cyl, stone, g, x, 0.68, 0).scale.set(0.52, 0.16, 0.52);
+        for (const sz of [-1, 1]) { const bk = mesh(CG.box, stone, g, x, 0.55, sz * 0.95); bk.scale.set(0.5, 1.1, 0.7); const dr = mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.36, 22), stone, g, x, 1.35, sz * 1.0); dr.rotation.z = Math.PI / 2; const dc = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.46, 16), stdMat({color:0xa8a294, roughness:0.8}), g, x, 1.35, sz * 1.0); dc.rotation.z = Math.PI / 2; }
+        colObs(s, -x, 0.5, 0, H); }
+      // the bays: a great beam, a red panel, a small beam, a row of brackets, then the roof (higher over the middle)
+      for (const [x0, x1, yb, D] of [[-2.8, 2.8, 8.7, 1.55], [-7, -2.8, 6.9, 1.35], [2.8, 7, 6.9, 1.35]]) { const xc = (x0 + x1) / 2, L = x1 - x0 + 0.8;
+        const bb = mesh(CG.box, beamM, g, xc, yb, 0); bb.scale.set(L, 0.72, 0.56); const pn = mesh(CG.box, panelM, g, xc, yb + 0.53, 0); pn.scale.set(L - 0.2, 0.34, 0.4); const sb = mesh(CG.box, beamM, g, xc, yb + 0.9, 0); sb.scale.set(L, 0.42, 0.5);
+        const n = Math.round((L + 0.6) / 0.48); for (let i = 0; i < n; i++) { const x = x0 - 0.7 + (i + 0.5) * (L + 0.6) / n; const b1 = mesh(CG.box, i % 2 ? dgA : dgB, g, x, yb + 1.25, 0); b1.scale.set(0.26, 0.24, 0.62); const b2 = mesh(CG.box, i % 2 ? dgB : dgA, g, x, yb + 1.46, 0); b2.scale.set(0.34, 0.18, 0.9); const b3 = mesh(CG.box, gold, g, x, yb + 1.12, 0); b3.scale.set(0.2, 0.04, 0.58); }
+        roof(xc, L + 1.4, yb + 1.62, D); boxObs(s - D, s + D, -x1 - 0.5, -x0 + 0.5, yb - 0.4, yb + 2.85); }
+      // the plaque, framed in gold, on both faces of the middle bay
+      const pl = canvasTex(256, 112, (q, w, h) => { q.fillStyle = '#e0b850'; q.fillRect(0, 0, w, h); q.fillStyle = '#b8862a'; for (let x = 4; x < w; x += 14) { q.fillRect(x, 2, 7, 5); q.fillRect(x, h - 7, 7, 5); } for (let y = 4; y < h; y += 14) { q.fillRect(2, y, 5, 7); q.fillRect(w - 7, y, 5, 7); } q.fillStyle = '#122e5e'; q.fillRect(12, 12, w - 24, h - 24); q.strokeStyle = '#e0b850'; q.lineWidth = 2; q.strokeRect(17, 17, w - 34, h - 34); q.fillStyle = '#f0c860'; q.font = 'bold 60px "Noto Sans SC", serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('蓝天', w / 2, h / 2 + 3); });
+      for (const sz of [-1, 1]) { const fr = mesh(CG.box, gold, g, 0, 9.35, sz * 0.36); fr.scale.set(2.7, 1.15, 0.1); const pq = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.08), stdMat({map:pl, roughness:0.4, metalness:0.2})); pq.position.set(0, 9.35, sz * 0.44); pq.rotation.y = sz > 0 ? 0 : Math.PI; g.add(pq); }
+      g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); R.arch = s; }
     // kites over the roofs (soft), tugging on their lines
     for (let i = 0; i < 7; i++) { const s = rand(a + 20, b - 20), x = rand(-10, 10) || 1, y = rand(11, 16), kt = new THREE.Group(), body = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.05, 4), toon(pick([0xd8201a, 0xf2c400, 0x1d8a3a, 0x1d5fa8]), {side:THREE.DoubleSide})); body.rotation.x = Math.PI / 2; body.scale.set(1, 1, 1.4); kt.add(body); place(kt, s, x, y);
       const ph = Math.random() * 6, base = kt.position.clone(); R.anim.push((dt, t) => { kt.position.set(base.x + Math.sin(t * 0.7 + ph) * 1.2, base.y + Math.sin(t * 1.1 + ph) * 0.8, base.z); kt.rotation.z = Math.sin(t * 1.3 + ph) * 0.4; });
@@ -666,7 +699,7 @@ const DRONERACE = (() => {
     const [a, b] = C.zr[2], c0 = a - 10, c1 = b + 30, wM = waterMat(0x2c5a60), stone = stoneMat(1), cope = stdMat({map:getTex('concrete'), color:0xd8d4ca, roughness:0.75});
     R.lows.push([c0, c1, 9, CWL]);
     ribbon(c0, c1, () => [-9.05, 9.05, CWL], wM, {tile:7}); R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.03, t * 0.017); });
-    const pave = stdMat({map:MAT.paveT, roughness:0.9}); ribbon(c0, c1, () => [-70, -9.6, 0.02], pave, {tile:5, back:6}); ribbon(c0, c1, () => [9.6, 70, 0.02], pave, {tile:5, back:6});
+    const pave = stdMat({map:MAT.paveT, roughness:0.9}); ribbon(c0, c1, () => [-70, -9.6, 0.036], pave, {tile:5, back:16}); ribbon(c0, c1, () => [9.6, 70, 0.036], pave, {tile:5, back:16});
     for (const sd of [-1, 1]) { vwall(c0, c1, sd * 9, CWL - 0.4, 0.1, stone, {tile:4}); ribbon(c0, c1, () => sd > 0 ? [8.8, 9.7, 0.11] : [-9.7, -8.8, 0.11], cope, {tile:3}); }
     for (const s of [c0, c1]) endWall(s, -9, 9, CWL - 0.4, 0.1, stone);
     // the balustrade: square stone posts, a rail along the top; the lamps of the promenade
@@ -704,7 +737,7 @@ const DRONERACE = (() => {
   function shed() {
     const s0 = C.ps[14] - 4, s1 = C.ps[16] + 4, W = 9.5, H = 17.5, len = s1 - s0, sm0 = (s0 + s1) / 2;
     const steel = stdMat({color:0x4c5a68, metalness:0.65, roughness:0.4}), orange = stdMat({color:0xe8661a, roughness:0.36, metalness:0.15}), dark = stdMat({color:0x2a2e34, roughness:0.5, metalness:0.4}), yellow = stdMat({color:0xf2c000, roughness:0.45, metalness:0.1}), haz = stdMat({map:hazT(), roughness:0.5});
-    ribbon(s0 - 60, s1 + 60, () => [-80, 80, 0.02], stdMat({map:getTex('concrete'), color:0x9a9e9e, roughness:0.9}), {tile:8, back:8});
+    ribbon(s0 - 60, s1 + 60, () => [-80, 80, 0.032], stdMat({map:getTex('concrete'), color:0x9a9e9e, roughness:0.9}), {tile:8, back:20});
     // the floor inside: sealed concrete, yellow walkway lines, hatched bands along the hot line
     ribbon(s0, s1, () => [-W, W, 0.04], stdMat({map:getTex('concrete'), color:0x7e868c, roughness:0.32, metalness:0.1}), {tile:6});
     const ym = new THREE.MeshBasicMaterial({color:0xe8b800}); for (const x of [-W + 2.4, W - 2.4]) ribbon(s0 + 1, s1 - 1, () => [x - 0.09, x + 0.09, 0.06], ym, {tile:4, step:6});
@@ -712,12 +745,12 @@ const DRONERACE = (() => {
     // the walls: ribbed steel, a strip of clerestory glass with mullions near the top
     const glassBand = stdMat({color:0xcfe6f2, emissive:0x9fc4d8, emissiveIntensity:0.45, roughness:0.15, metalness:0.3}), mull = [];
     for (const sd of [-1, 1]) { const w = new THREE.Mesh(CG.box, cladMat(0x5c6e80, len / 2, H / 2)); w.scale.set(0.5, H, len); place(w, sm0, sd * (W + 0.25), H / 2); w.receiveShadow = true;
-      const gl = new THREE.Mesh(CG.box, glassBand); gl.scale.set(0.56, 2.4, len - 2); place(gl, sm0, sd * (W + 0.25), H - 4.2); for (let s = s0 + 2; s < s1 - 1; s += 3) mull.push([s, sd * (W + 0.25), H - 4.2, 0.6, 2.4, 0.12]); }
+      const gl = new THREE.Mesh(CG.box, glassBand); gl.scale.set(0.66, 2.4, len - 2); place(gl, sm0, sd * (W + 0.25), H - 4.2); for (let s = s0 + 2; s < s1 - 1; s += 3) mull.push([s, sd * (W + 0.25), H - 4.2, 0.74, 2.4, 0.12]); }
     // roof: a deck, then the sawtooth of north-light glazing, one tooth per bay
     const rf = new THREE.Mesh(CG.box, cladMat(0x6a747c, (2 * W + 1) / 2, len / 2)); rf.scale.set(2 * W + 1, 0.4, len); place(rf, sm0, 0, H + 0.2); rf.castShadow = true;
     { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(8, 0); sh.lineTo(0, 2.6); sh.lineTo(0, 0); const tg = new THREE.ExtrudeGeometry(sh, {depth:2 * W + 0.6, bevelEnabled:false}); tg.rotateY(-Math.PI / 2); tg.translate((2 * W + 0.6) / 2, 0, 0);
       const tm = stdMat({color:0x737d86, metalness:0.5, roughness:0.45}), gm = stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.3, roughness:0.1, metalness:0.5});
-      for (let s = s0 + 2; s < s1 - 9; s += 12) { const t = new THREE.Mesh(tg, tm); t.castShadow = true; place(t, s, 0, H + 0.4); const gp = new THREE.Mesh(CG.box, gm); gp.scale.set(2 * W, 2.3, 0.08); place(gp, s - 0.02, 0, H + 1.6); } }
+      for (let s = s0 + 2; s < s1 - 9; s += 12) { const t = new THREE.Mesh(tg, tm); t.castShadow = true; place(t, s, 0, H + 0.4); const gp = new THREE.Mesh(CG.box, gm); gp.scale.set(2 * W, 2.3, 0.08); place(gp, s - 0.1, 0, H + 1.6); } }
     // columns (I-beams: two flanges and a web), crane rails along the walls, lattice trusses across the hall
     const stl = [];
     for (let s = s0; s <= s1 + 0.1; s += 12) { for (const sd of [-1, 1]) { const x = sd * (W - 0.45); stl.push([s, x - 0.26, H / 2, 0.07, H, 0.62], [s, x + 0.26, H / 2, 0.07, H, 0.62], [s, x, H / 2, 0.52, H, 0.08]); }
@@ -729,9 +762,9 @@ const DRONERACE = (() => {
     for (const sd of [-1, 1]) { const strip = new THREE.Mesh(CG.box, new THREE.MeshBasicMaterial({color:0xbfefff, toneMapped:false})); strip.scale.set(0.15, 0.15, len); place(strip, sm0, sd * (W - 0.9), H - 3.4); }
     // the entrance portal: a header with the sign and hazard stripes along its lower edge
     const sgT = canvasTex(1024, 160, (q, w, h) => { q.fillStyle = '#123'; q.fillRect(0, 0, w, h); q.fillStyle = '#7dffb0'; q.font = 'bold 84px Oswald, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('绿色钢铁 · ' + TX('greenSteel'), w / 2, h / 2 + 4); });
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.8), new THREE.MeshStandardMaterial({map:sgT, emissive:0xffffff, emissiveMap:sgT, emissiveIntensity:0.55})); place(sg, s0 - 0.4, 0, H - 1.8, Math.PI);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(18, 2.8), new THREE.MeshStandardMaterial({map:sgT, emissive:0xffffff, emissiveMap:sgT, emissiveIntensity:0.55})); place(sg, s0 - 0.45, 0, H - 1.55, Math.PI);
     const front = new THREE.Mesh(CG.box, cladMat(0x46525e, (2 * W + 1) / 2, 2)); front.scale.set(2 * W + 1, 3.5, 0.5); place(front, s0, 0, H - 1.6); boxObs(s0 - 0.3, s0 + 0.3, -W, W, H - 3.4, H + 1);
-    const hb = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 1, 0.45), new THREE.MeshBasicMaterial({map:(() => { const t = hazT().clone(); t.needsUpdate = true; t.repeat.set(10, 1); return t; })()})); place(hb, s0 - 0.27, 0, H - 3.15, Math.PI);
+    const hb = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 1, 0.45), new THREE.MeshBasicMaterial({map:(() => { const t = hazT().clone(); t.needsUpdate = true; t.repeat.set(10, 1); return t; })()})); place(hb, s0 - 0.34, 0, H - 3.2, Math.PI);
     // the line of glowing slabs on rollers down the middle of the floor, a heat glow over each
     const hotT = canvasTex(64, 256, (q, w, h) => { const gr = q.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#a02808'); gr.addColorStop(0.25, '#ff7a20'); gr.addColorStop(0.5, '#ffd27a'); gr.addColorStop(0.75, '#ff7a20'); gr.addColorStop(1, '#a02808'); q.fillStyle = gr; q.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { q.fillStyle = `rgba(${Math.random() < 0.5 ? '120,20,0' : '255,240,180'},${rand(0.05, 0.25).toFixed(2)})`; q.fillRect(rand(0, w), rand(0, h), rand(2, 6), rand(2, 10)); } });
     const hot = new THREE.MeshBasicMaterial({map:hotT, toneMapped:false}), glowM = new THREE.MeshBasicMaterial({map:puffT(), color:0xff8a30, transparent:true, opacity:0.5, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false}), rol = [];
@@ -777,7 +810,7 @@ const DRONERACE = (() => {
     pourT.repeat.set(3, 6);
     const plain = stdMat({map:pourT, roughness:0.9}), bandM = stdMat({map:band, roughness:0.7}), grate = toon(0x3a3e44, {metalness:0.6, roughness:0.4}), rail = toon(0xd8a020, {roughness:0.5}), beacon = new THREE.MeshBasicMaterial({color:0xff2020, toneMapped:false}), tankM = stdMat({color:0xb4c0ba, metalness:0.45, roughness:0.35});
     const xs = [[-5, 0.22], [6, 0.38], [-7, 0.55], [4, 0.72], [-3, 0.88]], gal = [], tanks = [], sup = [];
-    for (const [x, f] of xs) { const s = mix(a, b, f), hh = 52, rAt = y => 2.6 - 0.8 * (y / hh), c = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.6, hh, 24), plain); place(c, s, x, hh / 2); c.castShadow = true; const top = new THREE.Mesh(new THREE.CylinderGeometry(1.86, 1.9, 9, 24), bandM); place(top, s, x, hh - 4.5);
+    for (const [x, f] of xs) { const s = mix(a, b, f), hh = 52, rAt = y => 2.6 - 0.8 * (y / hh), c = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.6, hh, 24), plain); place(c, s, x, hh / 2); c.castShadow = true; const top = new THREE.Mesh(new THREE.CylinderGeometry(1.88, 2.02, 9, 24), bandM); place(top, s, x, hh - 4.5);
       // service galleries: a grated ring and a yellow guard rail, at two thirds of the height and under the band; red beacons on top
       for (const gy of [hh * 0.6, hh - 9.4]) { const r = rAt(gy) + 0.8, pl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.16, 24), grate); place(pl, s, x, gy); const rl = new THREE.Mesh(new THREE.TorusGeometry(r - 0.04, 0.05, 4, 32).rotateX(Math.PI / 2), rail); place(rl, s, x, gy + 1.05); for (let k = 0; k < 8; k++) { const an = k / 8 * Math.PI * 2; gal.push([s + Math.sin(an) * (r - 0.05), x + Math.cos(an) * (r - 0.05), gy + 0.55, 0.05, 1.0, 0.05]); } }
       for (let k = 0; k < 3; k++) { const an = k / 3 * Math.PI * 2, bc = mesh(CG.sph, beacon, scene, 0, 0, 0); bc.scale.setScalar(0.22); P(s + Math.sin(an) * 1.9, x + Math.cos(an) * 1.9, hh + 0.2, bc.position); R.anim.push((dt, t) => { bc.visible = Math.sin(t * 3.2) > 0; }); }
@@ -808,12 +841,12 @@ const DRONERACE = (() => {
       const pf = []; for (let i = 0; i < 9; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({map:puffT(), color:0xf4f8fa, transparent:true, opacity:0.4, depthWrite:false})); scene.add(p); pf.push(p); }
       const base = P(s, x, 0, V()); R.anim.push((dt, t) => pf.forEach((p, i) => { const u = ((t * 0.45 + i / 9) % 1); p.position.set(base.x + Math.sin(i * 2.1 + t) * 0.8, 0.5 + u * 30, base.z + Math.cos(i * 1.7 + t) * 0.8); p.scale.setScalar(2.4 + u * 6); p.material.opacity = 0.45 * (1 - u); }));
       ring(s + 8, x, 22, true); }
-    ribbon(a - 20, b + 20, () => [-90, 90, 0.02], stdMat({map:getTex('concrete'), color:0x9a9e9a, roughness:0.9}), {tile:8, back:10});
+    ribbon(a - 20, b + 20, () => [-90, 90, 0.028], stdMat({map:getTex('concrete'), color:0x9a9e9a, roughness:0.9}), {tile:8, back:24});
   }
   // ---------------- 5 · the energy park: solar fields (fly low: they charge the battery), wind turbines turning across the corridor, power lines
   function energy() {
     const [a, b] = C.zr[5], sA = C.ps[22] - 20, sB = C.ps[23] + 20;
-    ribbon(a - 30, b + 30, () => [-120, 120, 0.02], stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:12});
+    ribbon(a - 30, b + 30, () => [-120, 120, 0.024], stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:28});
     R.solar.push([sA, sB]);
     const panel = stdMat({map:MAT.solarT, roughness:0.2, metalness:0.55}), frame = toon(0x9aa0a6, {metalness:0.6}); const env = vxEnv(); if (env) { panel.envMap = env; panel.envMapIntensity = 1.0; }
     const PI = new THREE.InstancedMesh(CG.box, panel, 1400), FI = new THREE.InstancedMesh(CG.box, frame, 1400); let n = 0; const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -904,16 +937,16 @@ const DRONERACE = (() => {
     const plat = mesh(CG.box, stdMat({color:0xe8ecee, metalness:0.3, roughness:0.4}), g, xm, deck - 0.4, 0); plat.scale.set(L + 1, 1.1, W + 1.2);
     for (const zz of [-8.2, 8.2]) { const pf = mesh(CG.box, stdMat({map:getTex('paving'), roughness:0.8}), g, xm, deck + 0.85, zz); pf.scale.set(L - 4, 0.5, 6.2); const edge = mesh(CG.box, toon(0xf2c400), g, xm, deck + 1.11, zz - Math.sign(zz) * 3.0); edge.scale.set(L - 4, 0.02, 0.25); }
     const wallM = cladMat(0xd8dde2, L / 2, 4), dark = new THREE.MeshBasicMaterial({color:0x0a0f14});
-    for (const zz of [-W / 2, W / 2]) { const w = mesh(CG.box, wallM, g, xm, deck + 3.2, zz); w.scale.set(L, 5.6, 0.4); const gl = mesh(CG.box, stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.35, roughness:0.08, metalness:0.5}), g, xm, deck + 6.8, zz); gl.scale.set(L, 1.6, 0.42); }
-    const vault = new THREE.Mesh(new THREE.CylinderGeometry(W / 2 + 0.6, W / 2 + 0.6, L + 2, 40, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), stdMat({color:0xe4e8ec, metalness:0.55, roughness:0.3, side:THREE.DoubleSide})); vault.scale.set(1, 0.42, 1); vault.position.set(xm, deck + 7.6, 0); vault.castShadow = true; g.add(vault);
+    for (const zz of [-W / 2, W / 2]) { const w = mesh(CG.box, wallM, g, xm, deck + 3.2, zz); w.scale.set(L, 5.6, 0.4); const gl = mesh(CG.box, stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.35, roughness:0.08, metalness:0.5}), g, xm, deck + 6.8, zz); gl.scale.set(L, 1.6, 0.52); }
+    const vault = new THREE.Mesh(new THREE.CylinderGeometry(W / 2 + 0.6, W / 2 + 0.6, L + 2, 40, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), stdMat({color:0xe4e8ec, metalness:0.55, roughness:0.3, side:THREE.DoubleSide})); vault.scale.set(1, 0.42, 1); vault.position.set(xm, deck + 7.6, 0); vault.castShadow = true; g.add(vault);
     for (let x = x0 + 6; x < x1; x += 12) { const rb = mesh(new THREE.TorusGeometry(W / 2 + 0.7, 0.18, 6, 32, Math.PI), steelR, g, x, deck + 7.6, 0); rb.rotation.y = Math.PI / 2; rb.scale.set(1, 0.42, 1); }
     const inner = mesh(CG.box, dark, g, xm + 8, deck + 4.2, 0); inner.scale.set(L - 18, 6.2, W - 1.2); inner.castShadow = false;   // the hall's dark interior beyond the mouth
     const mouth = mesh(CG.box, wallM, g, x0, deck + 8.8, 0); mouth.scale.set(0.6, 2.6, W + 1.2);
-    for (const [x, full] of [[x0 - 0.9, false], [x1 + 1.0, true]]) { const gb = new THREE.Mesh(new THREE.CircleGeometry(W / 2 + 0.6, 40, 0, Math.PI), wallM); gb.rotation.y = Math.PI / 2; gb.scale.set(1, 0.42, 1); gb.position.set(x, deck + 7.6, 0); g.add(gb);
-      if (full) { const ew = mesh(CG.box, wallM, g, x, deck + 3.6, 0); ew.scale.set(0.6, 8.0, W + 1.2); const eg = mesh(CG.box, stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.35, roughness:0.08, metalness:0.5}), g, x + 0.32, deck + 3.4, 0); eg.scale.set(0.05, 3.6, W - 6); } }
+    for (const [x, full] of [[x0 - 1.08, false], [x1 + 1.08, true]]) { const gb = new THREE.Mesh(new THREE.CircleGeometry(W / 2 + 0.6, 40, 0, Math.PI), wallM); gb.rotation.y = Math.PI / 2; gb.scale.set(1, 0.42, 1); gb.position.set(x, deck + 7.6, 0); g.add(gb);
+      if (full) { const ew = mesh(CG.box, wallM, g, x, deck + 3.6, 0); ew.scale.set(0.6, 8.0, W + 1.2); const eg = mesh(CG.box, stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.35, roughness:0.08, metalness:0.5}), g, x + 0.42, deck + 3.4, 0); eg.scale.set(0.05, 3.6, W - 6); } }
     const led = new THREE.MeshBasicMaterial({color:0x40d8ff, toneMapped:false}); for (const zz of [-W / 2 - 0.25, W / 2 + 0.25]) { const l = mesh(CG.box, led, g, xm, deck + 7.62, zz); l.scale.set(L, 0.14, 0.08); l.castShadow = false; const l2 = mesh(CG.box, led, g, xm, 4.5, zz * 1.0 + Math.sign(zz) * 0.05); l2.scale.set(L, 0.1, 0.08); l2.castShadow = false; }
     const sgT = canvasTex(1024, 160, (q, w, h) => { q.fillStyle = '#0a1420'; q.fillRect(0, 0, w, h); q.fillStyle = '#ffffff'; q.font = 'bold 92px "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('唐山站', w * 0.32, h / 2 + 4); q.fillStyle = '#7fe8ff'; q.font = 'bold 80px Oswald, sans-serif'; q.fillText('TANGSHAN', w * 0.72, h / 2 + 4); });
-    for (const sd of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(36, 5.6), new THREE.MeshBasicMaterial({map:sgT, toneMapped:false})); sg.position.set(xm, deck - 2.6, sd * (W / 2 + 0.06)); sg.rotation.y = sd > 0 ? 0 : Math.PI; g.add(sg); }
+    for (const sd of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(36, 5.6), new THREE.MeshBasicMaterial({map:sgT, toneMapped:false})); sg.position.set(xm, deck - 2.6, sd * (W / 2 + 0.16)); sg.rotation.y = sd > 0 ? 0 : Math.PI; g.add(sg); }
     const cn = mesh(CG.box, stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}), g, xm, 5.0, W / 2 + 3); cn.scale.set(40, 0.4, 6);   // the entrance canopy over the forecourt
   }
   // ---------------- 6 · the new town under the high-speed line: a boulevard (planted median, two lanes each way, green cycle lanes) with cross streets,
@@ -982,7 +1015,7 @@ const DRONERACE = (() => {
     const [a, b] = C.zr[7], p0 = a - 20, p1 = C.FIN + 30, wM = waterMat(0x356a72), stone = stoneMat(1, 0xe4e0d8);
     R.lows.push([p0, p1, 40, PWL]);
     ribbon(p0, p1, () => [-40.2, 40.2, PWL], wM, {tile:8});
-    ribbon(p1, C.L + 30, () => [-46, 46, 0.04], stdMat({map:getTex('paving'), roughness:0.9}), {tile:4, back:4}); for (const sd of [-1, 1]) ribbon(p1, C.L + 30, () => sd > 0 ? [46, 100, 0.04] : [-62, -46, 0.04], stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:4}); R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.022, -t * 0.014); });
+    ribbon(p1, C.L + 30, () => [-46, 46, 0.04], stdMat({map:getTex('paving'), roughness:0.9}), {tile:4, back:12}); for (const sd of [-1, 1]) ribbon(p1, C.L + 30, () => sd > 0 ? [46, 100, 0.04] : [-62, -46, 0.04], stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:12}); R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.022, -t * 0.014); });
     const grass = stdMat({map:MAT.grassT, roughness:0.95}), path = stdMat({map:MAT.paveT, color:0xd8d0c0, roughness:0.9}), cope = stdMat({color:0xd8d4ca, roughness:0.8});
     for (const sd of [-1, 1]) { vwall(p0, p1, sd * 40, PWL - 0.3, 0.32, stone, {tile:4}); ribbon(p0, p1, () => sd > 0 ? [39.8, 40.9, 0.34] : [-40.9, -39.8, 0.34], cope, {tile:3}); ribbon(p0, p1, () => sd > 0 ? [40.9, 120, 0.3] : [-85, -40.9, 0.3], grass, {tile:10}); }
     for (const sd of [-1, 1]) { ribbon(p0, p1, () => sd > 0 ? [41.6, 44.4, 0.335] : [-44.4, -41.6, 0.335], path, {tile:4}); }
@@ -1022,7 +1055,7 @@ const DRONERACE = (() => {
     const gT = cityFloorT().clone(); gT.needsUpdate = true; gT.repeat.set(1 / 256, 1 / 256); const cx = (C.X[0] + C.X[C.L]) / 2, cz = (C.Z[0] + C.Z[C.L]) / 2;
     const sh = new THREE.Shape([[cx - 2100, -cz - 2100], [cx + 2100, -cz - 2100], [cx + 2100, -cz + 2100], [cx - 2100, -cz + 2100]].map(([x, y]) => new THREE.Vector2(x, y)));
     for (const [s0, s1, hw] of [[C.zr[2][0] - 10, C.zr[2][1] + 30, 9.4], [C.zr[7][0] - 20, C.FIN + 30, 40.5]]) { const L2 = [], R2 = []; for (let q = s0; q <= s1 + 0.01; q += 3) { P(q, -hw, 0, _v); L2.push(new THREE.Vector2(_v.x, -_v.z)); P(q, hw, 0, _v); R2.push(new THREE.Vector2(_v.x, -_v.z)); } sh.holes.push(new THREE.Path(L2.concat(R2.reverse()))); }
-    const base = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), stdMat({map:gT, roughness:0.95, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:24})); base.position.y = -0.1; base.receiveShadow = true; scene.add(base); }
+    const base = new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), stdMat({map:gT, roughness:0.95, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:40})); base.position.y = -0.1; base.receiveShadow = true; scene.add(base); }
   // ---------------- race gates at the entry of each district: two lit pylons, a beam with the district's name (in Chinese and in the player's language)
   function gates() { const Z = TX('zones'), zh = I18N.zh && I18N.zh.drone && I18N.zh.drone.zones, led = new THREE.MeshBasicMaterial({color:0x40e0ff, toneMapped:false}), frame = stdMat({color:0x22303e, metalness:0.7, roughness:0.35});
     for (const z of [2, 4, 5, 6, 7]) { const s = C.zr[z][0] + (z === 2 ? 6 : 0), W = wAt(s) + 1.6, lo = z === 7 ? PWL - 0.3 : 0, hi = ceilAt(s) + 1.2, H2 = hi - lo, g = new THREE.Group(); place(g, s, 0, 0);
@@ -1073,7 +1106,7 @@ const DRONERACE = (() => {
     const sph = new THREE.SphereGeometry(1, 20, 14), cylG = new THREE.CylinderGeometry(1, 1, 1, 16), bladeG = new THREE.BoxGeometry(1, 1, 1), guardG = new THREE.TorusGeometry(0.4, 0.022, 6, 28).rotateX(Math.PI / 2), discG = new THREE.CircleGeometry(0.37, 24).rotateX(-Math.PI / 2);
     const buildDrone = () => { const root = new THREE.Group(), yaw = new THREE.Group(), tilt = new THREE.Group(); root.add(yaw); yaw.add(tilt); yaw.rotation.y = -Math.PI / 2; const props = [];
       const body = mesh(sph, white, tilt, 0, 0, 0); body.scale.set(0.3, 0.14, 0.5); const top = mesh(sph, white, tilt, 0, 0.07, -0.04); top.scale.set(0.24, 0.12, 0.36);
-      const band = mesh(sph, blueM, tilt, 0, 0.005, 0); band.scale.set(0.305, 0.05, 0.505); const dome = mesh(sph, darkG, tilt, 0, -0.02, 0.4); dome.scale.set(0.12, 0.09, 0.12); const lens = mesh(cylG, capM, tilt, 0, -0.04, 0.5); lens.rotation.x = Math.PI / 2; lens.scale.set(0.035, 0.02, 0.035);
+      const band = mesh(sph, blueM, tilt, 0, 0.005, 0); band.scale.set(0.318, 0.05, 0.52); const dome = mesh(sph, darkG, tilt, 0, -0.02, 0.4); dome.scale.set(0.12, 0.09, 0.12); const lens = mesh(cylG, capM, tilt, 0, -0.04, 0.5); lens.rotation.x = Math.PI / 2; lens.scale.set(0.035, 0.02, 0.035);
       for (const [ax, az] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const ex = ax * 0.62, ez = az * 0.62, L = Math.hypot(ex, ez), arm = mesh(CG.box, carbM, tilt, ex / 2, 0.02, ez / 2); arm.scale.set(0.07, 0.045, L); arm.rotation.y = Math.atan2(ex, ez);
         const mo = mesh(cylG, motorM, tilt, ex, 0.06, ez); mo.scale.set(0.075, 0.11, 0.075); const cap = mesh(cylG, capM, tilt, ex, 0.125, ez); cap.scale.set(0.05, 0.02, 0.05);
         const gd = mesh(guardG, guardM, tilt, ex, 0.13, ez); for (const k of [0, 1, 2]) { const an = k * 2.1 + 0.6, st = mesh(CG.box, guardM, tilt, ex + Math.sin(an) * 0.2, 0.1, ez + Math.cos(an) * 0.2); st.scale.set(0.02, 0.02, 0.4); st.rotation.y = an; }
