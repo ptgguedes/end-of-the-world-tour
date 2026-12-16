@@ -505,6 +505,33 @@ const DRONERACE = (() => {
       ribbon(s0, s1, () => sd > 0 ? [W, W + B, 0.012] : [-W - B, -W, 0.012], stdMat({map:t, roughness:0.9}), {tile:B, back:32, step:3}); }
     for (const [e0, e1] of [[s0 - B, s0], [s1, s1 + B]]) { if (wetS(e0 - 2, e1 + 2) || e0 < 2 || e1 > C.L - 2) continue; const t = roadBandT(true).clone(); t.needsUpdate = true; t.offset.set(-e0 / B, 0);
       ribbon(e0, e1, () => [-WL - B, WR + B, 0.012], stdMat({map:t, roughness:0.9}), {tile:B, back:32, step:2}); } }
+  // which district's grounds (with their perimeter street) a point of the city floor belongs to, if any (skip: the asking district itself)
+  function owner(x, z, skip) { for (let i = 0; i < R.frames.length; i++) { if (i === skip) continue; const [f0, f1, WL, WR] = R.frames[i], j0 = Math.max(0, Math.floor(f0)), j1 = Math.min(C.N - 1, Math.ceil(f1)); let best = 1e18, bj = -1;
+      for (let j = j0; j <= j1; j += 3) { const d = (C.X[j] - x) ** 2 + (C.Z[j] - z) ** 2; if (d < best) { best = d; bj = j; } } if (bj > j0 + 2 && bj < j1 - 3 && Math.sqrt(best) < Math.max(WL, WR) + 18) return i; } return -1; }
+  // a ground strip that gives way: it runs out from its inner edge and stops where the grounds of an earlier district begin (where the loop brings two districts together)
+  const _cq = new THREE.Vector3();
+  const yields = (f, skip) => s => { const [a, b, y] = f(s); if (b > 0 && a >= 0) { let e = a; while (e < b && (P(s, Math.min(b, e + 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) e = Math.min(b, e + 2); return [a, e, y]; }
+      if (a < 0 && b <= 0) { let e = b; while (e > a && (P(s, Math.max(a, e - 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) e = Math.max(a, e - 2); return [e, b, y]; }
+      let l = 0, r = 0; while (r < b && (P(s, Math.min(b, r + 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) r = Math.min(b, r + 2); while (l > a && (P(s, Math.max(a, l - 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) l = Math.max(a, l - 2); return [l, r, y]; };
+  const freeAt = (s, x, skip) => { P(s, x, 0, _cq); return owner(_cq.x, _cq.z, skip) < 0; };
+  // an industrial yard's furnishings between xin and xout on both sides: low clad warehouses, stacks of shipping containers, steel coils on the ground, storage tanks,
+  // all kept clear of what already stands there (avoid: [s, x, r]); a chain-link fence with posts along the yard's edge
+  function yardDress(s0, s1, xin, xout, avoid, kinds) { const took = [], fits = (a, b, x0, x1) => !took.some(([p, q, u, v]) => a < q + 3 && b > p - 3 && x0 < v + 3 && x1 > u - 3) && !avoid.some(([as, ax, ar]) => Math.max(a - as, as - b, 0) ** 2 + Math.max(x0 - ax, ax - x1, 0) ** 2 < ar * ar);
+    const cont = [], coils = [], tanks = [], posts = [], CC = [0xa8432a, 0x2a5a8a, 0x2f7a4a, 0xd8d4c8, 0xc89a28, 0x6a6e74, 0x8a2a2a];
+    for (const sd of [-1, 1]) { let s = s0 + 6; while (s < s1 - 12) { const k = pick(kinds), r = Math.random();
+        if (k === 'shed') { const L = rand(20, 30), D = rand(11, Math.min(16, xout - xin - 2)), x0 = xin + rand(0, Math.max(0, xout - xin - D - 1)); if (fits(s, s + L, x0, x0 + D)) { took.push([s, s + L, x0, x0 + D]); const h = rand(7, 10), m = new THREE.Mesh(CG.box, cladMat(pick([0x9aa4ac, 0xb8bcc0, 0x7e8a94, 0xc8c0b0]), L / 4, h / 4)); m.scale.set(D, h, L); place(m, s + L / 2, sd * (x0 + D / 2), h / 2); m.castShadow = m.receiveShadow = true;
+            const rf = mesh(CG.box, toon(0x5a6068, {roughness:0.7}), scene, 0, 0, 0); rf.scale.set(D + 0.6, 0.4, L + 0.6); place(rf, s + L / 2, sd * (x0 + D / 2), h + 0.2); const dr = mesh(CG.box, toon(0x3a4048), scene, 0, 0, 0); dr.scale.set(0.1, 4.2, 4.5); place(dr, s + L / 2, sd * (x0 - 0.02), 2.1); s += L + rand(6, 12); continue; } }
+        else if (k === 'cont') { const n = 2 + (Math.random() * 3 | 0), D = n * 2.6, x0 = xin + rand(0, Math.max(0, xout - xin - D - 1)), rows = 1 + (Math.random() * 2 | 0); if (fits(s, s + rows * 6.6, x0, x0 + D)) { took.push([s, s + rows * 6.6, x0, x0 + D]);
+            for (let q = 0; q < rows; q++) for (let i = 0; i < n; i++) { const hh = 1 + (Math.random() * 3 | 0); for (let l = 0; l < hh; l++) cont.push([s + 3.1 + q * 6.6, sd * (x0 + 1.3 + i * 2.6), 1.3 + l * 2.6, 2.44, 2.59, 6.06, Math.random() * CC.length | 0]); } s += rows * 6.6 + rand(5, 10); continue; } }
+        else if (k === 'coil') { const x0 = xin + rand(0, Math.max(0, xout - xin - 6)); if (fits(s, s + 14, x0, x0 + 5)) { took.push([s, s + 14, x0, x0 + 5]); for (let i = 0; i < 6; i++) for (const dx of [1.2, 3.6]) coils.push([s + 1.2 + i * 2.2, sd * (x0 + dx), 0.95, 0.95, 0.95, 1.5]); s += 14 + rand(5, 10); continue; } }
+        else if (k === 'tank') { const rr = rand(4, 6), x0 = xin + rr + rand(0, Math.max(0, xout - xin - 2 * rr - 1)); if (fits(s, s + 2 * rr, x0 - rr, x0 + rr)) { took.push([s, s + 2 * rr, x0 - rr, x0 + rr]); const h = rand(8, 13); tanks.push([s + rr, sd * x0, h / 2, rr, h, rr]); s += 2 * rr + rand(5, 9); continue; } }
+        s += rand(3, 6); }
+      for (let q = s0 + 1; q < s1 - 1; q += 3.2) posts.push([q, sd * (xout + 1), 1.25, 0.08, 2.5, 0.08]); }
+    CC.forEach((c, ci) => { const L = cont.filter(q => q[6] === ci).map(q => q.slice(0, 6)); if (L.length) inst(CG.box, cladMat(c, 0.6, 0.6), L, true); }); inst(new THREE.CylinderGeometry(1, 1, 1, 18).rotateX(Math.PI / 2), stdMat({color:0x8a9096, metalness:0.75, roughness:0.32}), coils, true);
+    inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xe4e6e2, metalness:0.3, roughness:0.45}), tanks, true); inst(CG.box, toon(0x6a7076, {metalness:0.5}), posts, true);
+    const fT = DX.fence || (DX.fence = (() => { const t = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(150,158,164,.95)'; g.lineWidth = 2; for (let i = -64; i < 128; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 64, h); g.moveTo(i + 64, 0); g.lineTo(i, h); g.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })());
+    const fM = new THREE.MeshStandardMaterial({map:fT, transparent:true, alphaTest:0.3, side:THREE.DoubleSide, roughness:0.5, metalness:0.4, depthWrite:false});
+    for (const sd of [-1, 1]) vwall(s0, s1, sd * (xout + 1), 0.05, 2.45, fM, {tile:1.2, step:3}); }
   // =====================================================================  refined surfaces, drawn once per session: façades in true scale, the city floor, water, granite, ribbed steel, hazard stripes
   const DX = {}, BK = {cv:(...a) => BAPORT.cv(...a), tx:(...a) => BAPORT.tx(...a), nrm:(...a) => BAPORT.nrm(...a), speck:(...a) => BAPORT.speck(...a)};   // BAPORT loads after this file
   // façades: the texture is laid in metres on every face of a box whatever its size (16 m across, 24 m up), the ground floor reads as a dark lobby,
@@ -821,7 +848,8 @@ const DRONERACE = (() => {
   function shed() {
     const s0 = C.ps[14] - 4, s1 = C.ps[16] + 4, W = 9.5, H = 17.5, len = s1 - s0, sm0 = (s0 + s1) / 2;
     const steel = stdMat({color:0x4c5a68, metalness:0.65, roughness:0.4}), orange = stdMat({color:0xe8661a, roughness:0.36, metalness:0.15}), dark = stdMat({color:0x2a2e34, roughness:0.5, metalness:0.4}), yellow = stdMat({color:0xf2c000, roughness:0.45, metalness:0.1}), haz = stdMat({map:hazT(), roughness:0.5});
-    ribbon(s0 - 60, s1 + 60, () => [-80, 80, 0.032], stdMat({map:getTex('concrete'), color:0x9a9e9e, roughness:0.9}), {tile:8, back:20}); cityFrame(s0 - 60, s1 + 60, 80);
+    ribbon(s0 - 60, s1 + 60, () => [-44, 44, 0.032], stdMat({map:getTex('concrete'), color:0x9a9e9e, roughness:0.9}), {tile:8, back:20}); cityFrame(s0 - 60, s1 + 60, 44);
+    yardDress(s0 - 56, s1 + 56, 20, 41, [], ['shed', 'coil', 'coil', 'cont', 'shed']);
     // the floor inside: sealed concrete, yellow walkway lines, hatched bands along the hot line
     ribbon(s0, s1, () => [-W, W, 0.04], stdMat({map:getTex('concrete'), color:0x7e868c, roughness:0.32, metalness:0.1}), {tile:6});
     const ym = new THREE.MeshBasicMaterial({color:0xe8b800}); for (const x of [-W + 2.4, W - 2.4]) ribbon(s0 + 1, s1 - 1, () => [x - 0.09, x + 0.09, 0.06], ym, {tile:4, step:6});
@@ -925,12 +953,13 @@ const DRONERACE = (() => {
       const pf = []; for (let i = 0; i < 9; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({map:puffT(), color:0xf4f8fa, transparent:true, opacity:0.4, depthWrite:false})); scene.add(p); pf.push(p); }
       const base = P(s, x, 0, V()); R.anim.push((dt, t) => pf.forEach((p, i) => { const u = ((t * 0.45 + i / 9) % 1); p.position.set(base.x + Math.sin(i * 2.1 + t) * 0.8, 0.5 + u * 30, base.z + Math.cos(i * 1.7 + t) * 0.8); p.scale.setScalar(2.4 + u * 6); p.material.opacity = 0.45 * (1 - u); }));
       ring(s + 8, x, 22, true); }
-    ribbon(a - 20, b + 20, () => [-90, 90, 0.028], stdMat({map:getTex('concrete'), color:0x9a9e9a, roughness:0.9}), {tile:8, back:24}); cityFrame(a - 20, b + 20, 90);
+    ribbon(a - 20, b + 20, () => [-70, 70, 0.028], stdMat({map:getTex('concrete'), color:0x9a9e9a, roughness:0.9}), {tile:8, back:24}); cityFrame(a - 20, b + 20, 70);
+    yardDress(a - 16, b + 16, 28, 67, [[mix(a, b, 0.3), 44, 20], [mix(a, b, 0.5), 46, 20], [mix(a, b, 0.78), 46, 20]], ['tank', 'cont', 'shed', 'tank', 'cont']);
   }
   // ---------------- 5 · the energy park: solar fields (fly low: they charge the battery), wind turbines turning across the corridor, power lines
   function energy() {
     const [a, b] = C.zr[5], sA = C.ps[22] - 20, sB = C.ps[23] + 20;
-    ribbon(a - 30, b + 30, () => [-120, 120, 0.024], stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:28}); cityFrame(a - 30, b + 30, 120);
+    cityFrame(a - 30, b + 30, 120); ribbon(a - 30, b + 30, yields(() => [-120, 120, 0.024], R.frames.length - 1), stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:28});
     R.solar.push([sA, sB]);
     const panel = stdMat({map:MAT.solarT, roughness:0.2, metalness:0.55}), frame = toon(0x9aa0a6, {metalness:0.6}); const env = vxEnv(); if (env) { panel.envMap = env; panel.envMapIntensity = 1.0; }
     const PI = new THREE.InstancedMesh(CG.box, panel, 1400), FI = new THREE.InstancedMesh(CG.box, frame, 1400); let n = 0; const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -950,6 +979,13 @@ const DRONERACE = (() => {
     { const grav = stdMat({map:getTex('dirt'), color:0xc8c0b0, roughness:0.95}), cab = []; for (const sd of [-1, 1]) { ribbon(sA - 40, sB + 40, () => sd > 0 ? [61.5, 65.5, 0.035] : [-65.5, -61.5, 0.035], grav, {tile:6}); for (let s = sA - 30; s < sB + 30; s += 42) cab.push([s, sd * 67.2, 1.1, 1.4, 2.2, 3.0]); }
       inst(CG.box, toon(0xe4e6e2, {roughness:0.5}), cab, true);
       for (const sd of [-1, 1]) for (let s = a - 20; s < b + 20; s += rand(10, 14)) { P(s, sd * rand(80, 84), 0, _v); const t = VEG.tree({h:rand(12, 15), r:rand(3.2, 3.8), kind:'tall', limbs:0, color:0x5f8a3a}); t.position.copy(_v); tg('energy' + (s > (a + b) / 2 ? 1 : 0)).add(t); } }
+    // the park's grounds: a gravel service track inside each tree line with spurs to the turbines' feet, and the lawn broken up into meadow patches
+    // (longer grass, darker or straw-tinted, with soft edges) so the field reads as land and not as a painted floor
+    { const grav = stdMat({map:getTex('dirt'), color:0xc8c0b0, roughness:0.95}), me = R.frames.length - 1; for (const sd of [-1, 1]) ribbon(a - 20, b + 20, yields(() => sd > 0 ? [70, 73.5, 0.04] : [-73.5, -70, 0.04], me), grav, {tile:6, back:20});
+      const spur = []; for (const [s, x] of TUR) spur.push([s, (x + Math.sign(x) * 71.75) / 2, 0.045, Math.abs(Math.sign(x) * 71.75 - x), 0.02, 3.2]); inst(CG.box, grav, spur);
+      const mT = DX.meadow || (DX.meadow = canvasTex(256, 256, (q, w, h) => { q.fillStyle = '#000'; q.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const an = Math.random() * 6.283, r = Math.sqrt(Math.random()) * w / 2, wob = 0.78 + 0.22 * Math.sin(an * 3 + 1) * Math.sin(an * 5 + 2), k = 1 - r / (w / 2 * wob); if (k <= 0 || Math.random() > k * 1.6) continue; q.fillStyle = `rgba(255,255,255,${(0.12 + 0.2 * k).toFixed(2)})`; q.fillRect(w / 2 + Math.cos(an) * r, h / 2 + Math.sin(an) * r, 3, 3); } }));   /* ragged, thinning edges: grass, not a painted disc */
+      for (const [col, n] of [[0x7a9a44, 26], [0xb0a860, 14], [0x68883a, 18]]) { const L = []; for (let i = 0; i < n * 3 && L.length < n; i++) { const s = rand(a - 10, b + 10), x = (Math.random() < 0.5 ? -1 : 1) * rand(16, 66), r = rand(7, 18); if (s > sA - 44 && s < sB + 44 && Math.abs(x) < 66) continue; if (!freeAt(s, x + Math.sign(x) * r, me)) continue; L.push([s, x, 0.034, r, 1, r * rand(0.6, 1), rand(0, 3)]); }
+        inst(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({map:MAT.grassT, alphaMap:mT, color:col, transparent:true, depthWrite:false, roughness:0.95, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-4}), L); } }
     // high-voltage lines crossing the corridor on lattice pylons
     for (const s of [C.ps[24] - 10, C.ps[26] + 80]) { for (const sd of [-1, 1]) { const py = pylonLat(34); place(py, s, sd * 26, 0); } for (const yy of [30.5, 33]) { const pts = []; for (let i = 0; i <= 20; i++) { const x = -26 + i * 2.6; pts.push(P(s, x, yy - 3 * (1 - (x / 26) ** 2), V())); } scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 30, 0.05, 4, false), toon(0x2a2a2a)));
         lineObs(s, -26, 26, x => yy - 3 * (1 - (x / 26) ** 2), {msg:TX('hitWire')}); } }
@@ -1097,11 +1133,15 @@ const DRONERACE = (() => {
   const PWL = -0.6;
   function park() {
     const [a, b] = C.zr[7], p0 = a - 20, p1 = C.FIN + 30, wM = waterMat(0x356a72), stone = stoneMat(1, 0xe4e0d8);
-    R.lows.push([p0, p1, 40, PWL]); cityFrame(p0, C.L + 30, 85, 120);
+    R.lows.push([p0, p1, 40, PWL]); cityFrame(p0, C.L + 30, 85, 120); const me = R.frames.length - 1;
     ribbon(p0, p1, () => [-40.2, 40.2, PWL], wM, {tile:8});
-    ribbon(p1, C.L + 30, () => [-46, 46, 0.04], stdMat({map:getTex('paving'), roughness:0.9}), {tile:4, back:12}); for (const sd of [-1, 1]) ribbon(p1, C.L + 30, () => sd > 0 ? [46, 100, 0.04] : [-62, -46, 0.04], stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:12}); R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.022, -t * 0.014); });
+    ribbon(p1, C.L + 30, yields(() => [-28, 28, 0.04], me), stdMat({map:getTex('paving'), color:0xc8c2b4, roughness:0.9}), {tile:4, back:12}); for (const sd of [-1, 1]) ribbon(p1, C.L + 30, yields(() => sd > 0 ? [28, 100, 0.04] : [-62, -28, 0.04], me), stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:12});
+    // the promenade from the finish back to the factory: a double row of trees along its lawns, lamps, low granite planters with clipped shrubs
+    { const lp = [], lh = [], pl = [], sh = []; for (let q = p1 + 6; q < C.L - 4; q += 12) for (const sd of [-1, 1]) { if (!freeAt(q, sd * 34, me)) continue; for (const x of [31.5, 36.5]) { if (!freeAt(q + (x > 32 ? 6 : 0), sd * x, me)) continue; P(q + (x > 32 ? 6 : 0), sd * x, 0.04, _v); const t = VEG.tree({h:rand(7, 9), r:rand(2.2, 2.8), color:0x6a9a44}); t.position.copy(_v); tg('prom').add(t); }
+        if (Math.round(q / 12) % 2 === 0) { lp.push([q, sd * 25.5, 2.4, 0.12, 4.8, 0.12]); lh.push([q, sd * 25.5, 4.9, 0.42, 0.24, 0.42]); pl.push([q + 6, sd * 22, 0.3, 1.4, 0.6, 5]); sh.push([q + 6, sd * 22, 0.75, 1.1, 0.5, 4.4]); } }
+      inst(CG.box, toon(0x2a2e34, {metalness:0.5}), lp, true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lh); inst(CG.box, stdMat({color:0xb8b4aa, roughness:0.85}), pl, true); inst(CG.box, VEG.leaf(0x4a7a34), sh, true); } R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.022, -t * 0.014); });
     const grass = stdMat({map:MAT.grassT, roughness:0.95}), path = stdMat({map:MAT.paveT, color:0xd8d0c0, roughness:0.9}), cope = stdMat({color:0xd8d4ca, roughness:0.8});
-    for (const sd of [-1, 1]) { vwall(p0, p1, sd * 40, PWL - 0.3, 0.32, stone, {tile:4}); ribbon(p0, p1, () => sd > 0 ? [39.8, 40.9, 0.34] : [-40.9, -39.8, 0.34], cope, {tile:3}); ribbon(p0, p1, () => sd > 0 ? [40.9, 120, 0.3] : [-85, -40.9, 0.3], grass, {tile:10}); }
+    for (const sd of [-1, 1]) { vwall(p0, p1, sd * 40, PWL - 0.3, 0.32, stone, {tile:4}); ribbon(p0, p1, () => sd > 0 ? [39.8, 40.9, 0.34] : [-40.9, -39.8, 0.34], cope, {tile:3}); ribbon(p0, p1, yields(() => sd > 0 ? [40.9, 120, 0.3] : [-85, -40.9, 0.3], me), grass, {tile:10}); }
     for (const sd of [-1, 1]) { ribbon(p0, p1, () => sd > 0 ? [41.6, 44.4, 0.335] : [-44.4, -41.6, 0.335], path, {tile:4}); }
     for (const s of [p0, p1]) endWall(s, -40, 40, PWL - 0.3, 0.32, stone);
     // willows along the path, trees beyond, lamps
