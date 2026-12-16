@@ -291,7 +291,7 @@ const DRONERACE = (() => {
     const L = R.landT;
     if (L !== undefined) {
       if (R.ft > L + 0.5 && !R.greet) { R.greet = true; R.zfA = 'cheer'; R.linA = 'idle'; const lp = R.lin.root.position, zp = R.zf.root.position; R.lin.root.rotation.y = Math.atan2(zp.x - lp.x, zp.z - lp.z); R.zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z); fireworks(true); S('crowd_cheer', {vol:0.5}); }
-      if (R.ft > L + 1.8 && !R.ban3) { R.ban3 = true; R.zfA = 'confTalk'; R.zf.sayText = TX('promiseSub'); R.zf.sayDur = 3.2; R.zf.talkT = 3.2; R.zfTalkEnd = R.ft + 3.2; $('drBanA').textContent = TX('promise'); $('drBanB').textContent = TX('promiseSub'); $('drBanC').textContent = ''; $('drBanner').style.opacity = 1; }
+      if (R.ft > L + 1.8 && !R.ban3) { R.ban3 = true; R.zfA = 'bizTalk'; R.zf.sayText = TX('promiseSub'); R.zf.sayDur = 3.2; R.zf.talkT = 3.2; R.zfTalkEnd = R.ft + 3.2; $('drBanA').textContent = TX('promise'); $('drBanB').textContent = TX('promiseSub'); $('drBanC').textContent = ''; $('drBanner').style.opacity = 1; }
       if (R.ft > L + 4.2) R.linA = 'greet'; if (R.ft > L + 5.0) R.zfA = 'idle';
       if (R.ft > L + 6.4 && !R.fade) { R.fade = true; const f = $('drFade'); f.style.background = '#fff'; f.style.transition = 'opacity 1.2s'; f.style.opacity = 1; }
       if (R.ft > L + 7.8) { R.skipReq = false; return end(); } }
@@ -363,7 +363,7 @@ const DRONERACE = (() => {
   // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
   // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
   // Each line holds long enough to read it; the camera cuts between the speakers, the drones and the city; Space / a click skips to the card.
-  const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['confTalk', 'talk', 'confTalk', 'confTalk', 'talk', 'confTalk', 'confTalk', 'talk', 'confTalk'], T0 = 5.0, CARD = 4.8;
+  const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['bizTalk', 'talk', 'bizTalk', 'bizTalk', 'talk', 'bizTalk', 'confTalk', 'talk', 'bizTalk'], T0 = 5.0, CARD = 4.8;
   function plan() { if (R.plan) return R.plan; let t = T0; const ln = TX('story').map((s, i) => { const d = cl(1.8 + [...s].length / (lang === 'zh' ? 7 : 16), 3.6, 9.5), o = {t0:t, t1:t + d, s, who:WHO[i] || 0, shot:SHOT[i] || 'onZ', g:GEST[i] || 'talk'}; t += d; return o; }); return (R.plan = {ln, card:t, end:t + CARD}); }
   function story(dt) {
     R.T += dt; { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { if (p.buttons.some((b, i) => b.pressed && !GPS.prev[i])) R.skipReq = true; GPS.prev = p.buttons.map(x => x.pressed); break; } }

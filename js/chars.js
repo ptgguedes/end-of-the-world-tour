@@ -1167,6 +1167,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   let knee = [kf(c.phase + 1.9), kf(c.phase + 1.9 + Math.PI)];
   const aamp = 0.45 * wl + 0.28 * run;   // arms swing against the legs, elbows bend more as she runs
   let sh = [-s * aamp - 0.04 * run, s * aamp - 0.04 * run], shz = [0.08 + 0.16 * run, -0.08 - 0.16 * run];   // elbows out a little when running so the hands pass beside the ribs, not across the chest
+  const wry = [null, null];   /* the forearm turning the palm (null: left as it is) */
   const shy = [0, 0];   // the upper arm turning on its own axis (a wave swings the forearm side to side with it)
   let el = [-(0.2 + run * 0.95 + Math.max(0, -s) * (0.3 * wl + 0.3 * run)), -(0.2 + run * 0.95 + Math.max(0, s) * (0.3 * wl + 0.3 * run))];
   let hipz = [0, 0];   // leg abduction (side steps); 0 for every other pose
@@ -1193,6 +1194,8 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'confIdle': { const br = Math.sin(c.t * 1.1) * 0.03; sh = [-0.4 + br, -0.4 - br]; el = [-1.35, -1.35]; shz = [0.02, -0.02]; headX = 0.03; break; }   // video call, listening: forearms resting forward, hands loosely together
     case 'confTalk': { const g1 = 0.5 + 0.5 * Math.sin(c.t * 1.9), g2 = 0.5 + 0.5 * Math.sin(c.t * 1.6 + 1.7), r1 = Math.sin(c.t * 2.7), r2 = Math.sin(c.t * 2.3 + 0.9);   // video call, talking: both hands gesture in turn at chest height, small and fluid
       sh = [-0.62 - 0.3 * g1, -0.6 - 0.28 * g2]; el = [-1.5 - 0.22 * g1 + 0.08 * r1, -1.48 - 0.2 * g2 + 0.08 * r2]; shz = [0.16 + 0.1 * g1, -0.16 - 0.1 * g2]; headX = 0.03 + 0.03 * r1; headY = 0.06 * Math.sin(c.t * 0.9); break; }
+    case 'bizTalk': { const g = 0.5 + 0.5 * Math.sin(c.t * 1.8), r = Math.sin(c.t * 2.6), h = 0.5 + 0.5 * Math.sin(c.t * 1.1 + 0.6);   // talking face to face with a phone in the left hand: the phone held low at the waist, screen toward him; the free hand opens toward the listener, palm up and in
+      sh = [-0.55 - 0.32 * g, -0.42 - 0.06 * h]; el = [-1.25 - 0.2 * g + 0.08 * r, -1.2 - 0.06 * h]; shz = [0.2 + 0.1 * g, -0.1]; wry[0] = -0.8 - 0.15 * g; wry[1] = -1.0; headX = 0.03 + 0.025 * r; headY = 0.05 * Math.sin(c.t * 0.9); break; }
     case 'selfie': sh = [0.04, -1.42]; el = [-0.3, -0.75]; shz = [0.05, -0.26]; headX = 0.04; break;   // right arm stretched toward the camera holding the phone
     case 'selfieTalk': sh = [-0.55 - Math.abs(Math.sin(c.t * 2.2)) * 0.3, -1.42]; el = [-1.15, -0.75]; shz = [0.12, -0.26]; headX = 0.04; break;
     case 'film': sh[1] = -1.3; el[1] = -0.75; shz[1] = -0.25; headX = 0.08; break; // phone held up, recording
@@ -1300,7 +1303,8 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.land > 0 && mode !== 'jump') { const q = Math.min(1, c.land / 0.15); hip = hip.map(v => v - 0.55 * q); knee = knee.map(v => v + 1.0 * q); lean += 0.18 * q; sh = sh.map(v => v - 0.3 * q); }
   const k = 1 - Math.exp(-dt * (mode === 'jump' ? 18 : mode === 'kick' || mode === 'pass' || mode === 'dive' || mode === 'slide' ? 26 : mode === 'gkReady' ? 60 : 13));   // keeper footwork targets are already continuous: follow them closely so the planted foot stays put
   const L = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
-  for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.arms[i], 'y', shy[i]); L(c.elbows[i], 'x', el[i]); }
+  for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.arms[i], 'y', shy[i]); L(c.elbows[i], 'x', el[i]);
+    if (wry[i] !== null) { L(c.wrists[i], 'y', wry[i]); c._wry = true; } else if (c._wry) { L(c.wrists[i], 'y', 0); if (i && Math.abs(c.wrists[0].rotation.y) + Math.abs(c.wrists[1].rotation.y) < 0.002) c._wry = false; } }
   L(c.upper, 'x', lean); L(c.upper, 'y', twist); L(c.body, 'z', sway);
   if (c.nodX) headX += c.nodX;   // speech: a small dip of the head with the stressed syllables
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
