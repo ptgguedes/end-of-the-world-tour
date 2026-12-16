@@ -256,7 +256,7 @@ const DRONERACE = (() => {
     if (R.loseT !== undefined && R.loseT !== null && R.mode === 'race') { R.loseT -= dt; if (R.loseT <= 0) { R.loseT = null; lose(); } }
   }
   function win() { R.mode = 'finish'; R.ft = 0; S('crowd_cheer', {vol:0.8}); S('ui_mission_complete', {must:true}); $('drSkip').style.display = '';
-    $('drBanA').textContent = TX('won'); $('drBanB').textContent = TX('wonSub'); $('drBanC').textContent = '⏱ ' + clock(R.t) + ' · ' + TX('gap', {t:'+' + Math.max(0, (C.FIN - R.rival.s) / Math.max(10, R.rival.v)).toFixed(1)}); $('drBanner').style.opacity = 1; msg('', 0.01);
+    E.drWon = true; $('drBanA').textContent = TX('won'); $('drBanB').textContent = TX('wonSub'); $('drBanC').textContent = '⏱ ' + clock(R.t) + ' · ' + TX('gap', {t:'+' + Math.max(0, (C.FIN - R.rival.s) / Math.max(10, R.rival.v)).toFixed(1)}); $('drBanner').style.opacity = 1; msg('', 0.01);
     try { const best = +localStorage.getItem('eowt_dr_best') || 0; if (!best || R.t < best) localStorage.setItem('eowt_dr_best', R.t.toFixed(2)); } catch (e) {} }
   function lose() { R.mode = 'lose';
     ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(TX('title'))}</span><span>🏁</span></div><div class="bd"><h2 style="margin:0 0 8px">${esc(TX('loseTitle'))}</h2><p>${esc(TX('loseText'))}</p></div>
@@ -329,7 +329,7 @@ const DRONERACE = (() => {
 
   // ---------------- entry and exit
   let onDone = null;
-  function play(done) {
+  function play(done) { E.drWon = false; { const cc = document.getElementById('cnCall'); if (cc) cc.remove(); }
     onDone = done; E.state = 'dronerace'; closeOvl(); $('title').classList.add('hidden');
     const CP = PHASES.find(p => p.id === 'china'); E.phase = {id:'dronerace', npcRegion:'chn', npcGeneric:false, sky:{}};
     newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:2400, sun:2.1});
@@ -345,7 +345,7 @@ const DRONERACE = (() => {
     const lin = makeChar(Object.assign({}, CP.hero)); lin.keepLod = true; E.player.c = lin; E.player.vehicle = null; scene.add(lin.root); try { const t2 = giveTools(lin); Object.keys(t2).forEach(n => t2[n].visible = n === 'phone'); } catch (e) {}
     const zf = makeChar(Object.assign(outfit('business', false), {extras:['glasses']})); zf.keepLod = true; scene.add(zf.root); try { const t3 = giveTools(zf); Object.keys(t3).forEach(n => t3[n].visible = n === 'phone'); } catch (e) {}
     R.lin = lin; R.zf = zf; const roofY = yAt(START_S) - 3.4;
-    P(START_S - 9, -3.2, roofY, lin.root.position); P(START_S - 9, 3.2, roofY, zf.root.position);
+    P(START_S - 9, -1.75, roofY, lin.root.position); P(START_S - 9, 1.75, roofY, zf.root.position);
     R.fakeV = {vF:0, pos:V()}; E.player.vehicle = R.fakeV;
     grid(); hud(); R.all.forEach(r => pose(r, 0.016)); chase(0, true);
     ['veh_drone_loop', 'ui_powerup', 'ui_goal_tick', 'ref_whistle', 'crowd_cheer', 'char_hurt', 'ui_mission_complete', 'tool_phone_ring'].forEach(n => { try { SFX_META[n] && SFX.pack(SFX_META[n].p); } catch (e) {} });
@@ -359,29 +359,34 @@ const DRONERACE = (() => {
     if (R.ui) R.ui.remove(); closeOvl(); try { CINE._k.restoreHud(R.was); } catch (e) {} try { SFX.stopLoop('drone'); } catch (e) {}
     E.player.vehicle = null; R = null; if (done) done();
   }
-  // ---------------- the challenge: Tangshan from the air, the factory roof, Zhao Feng's dare, Lin's condition, the drones on their pads
-  const SH = [5.0, 11.6, 15.6, 19.6, 24.4];
+  // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
+  // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
+  // Each line holds long enough to read it; the camera cuts between the speakers, the drones and the city; Space / a click skips to the card.
+  const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['talk', 'talk', 'talk', 'greet', 'talk', 'greet', 'talk', 'talk', 'talk'], T0 = 5.0, CARD = 4.8;
+  function plan() { if (R.plan) return R.plan; let t = T0; const ln = TX('story').map((s, i) => { const d = cl(1.8 + [...s].length / (lang === 'zh' ? 7 : 16), 3.6, 9.5), o = {t0:t, t1:t + d, s, who:WHO[i] || 0, shot:SHOT[i] || 'onZ', g:GEST[i] || 'talk'}; t += d; return o; }); return (R.plan = {ln, card:t, end:t + CARD}); }
   function story(dt) {
     R.T += dt; { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { if (p.buttons.some((b, i) => b.pressed && !GPS.prev[i])) R.skipReq = true; GPS.prev = p.buttons.map(x => x.pressed); break; } }
-    if (R.skipReq && R.it > 0.6) { R.skipReq = false; R.it = R.it < SH[3] ? SH[3] : SH[4]; }
-    const u = (R.it += dt), shot = SH.findIndex(e => u < e); $('drSkip').style.display = '';
-    const L = TX('story'), Z = TX('owner'), H = T('china.hero'), who = [Z, Z, H, Z], st = [SH[0], SH[0] + 3.2, SH[1], SH[2]], li = u < SH[0] ? -1 : u < st[1] ? 0 : u < SH[1] ? 1 : u < SH[2] ? 2 : u < SH[3] ? 3 : -1, el = $('drLine');
-    if (li < 0) el.style.display = 'none'; else { const txt = who[li] + ': ' + L[li], n = Math.min(txt.length, Math.floor((u - st[li]) * 46) + who[li].length + 2); el.style.display = ''; el.textContent = txt.slice(0, n); }
-    $('drTitle').style.opacity = u > 0.5 && u < SH[0] - 0.5 ? 1 : 0; $('drCard').style.opacity = u > SH[3] + 0.3 && u < SH[4] - 0.4 ? 1 : 0;
-    const lp = R.lin.root.position, zp = R.zf.root.position;
-    R.lin.root.rotation.y = Math.atan2(zp.x - lp.x, zp.z - lp.z) + (li === 2 ? 0 : 0.6); R.zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z) + (li === 0 || li === 1 || li === 3 ? 0 : 0.6);
-    animChar(R.lin, dt, 0, li === 2 ? 'talk' : u > SH[3] ? 'phone' : 'idle'); animChar(R.zf, dt, 0, li === 0 || li === 3 ? 'talk' : li === 1 ? 'greet' : u > SH[3] ? 'phone' : 'idle');
-    const mid = lp.clone().add(zp).multiplyScalar(0.5).add(V(0, 1.5, 0));
-    if (shot === 0) { const a = sm(u / SH[0]); P(START_S + 260 - a * 200, -120 + a * 90, 90 - a * 50, _v); P(START_S + 40 - a * 30, 0, 20, _w); }
-    else if (shot === 1) { const a = (u - SH[0]) / (SH[1] - SH[0]); const hd = headAt(START_S); _v.set(mid.x + Math.sin(hd) * (5.5 - a) - Math.cos(hd) * 2.5, mid.y + 0.4, mid.z + Math.cos(hd) * (5.5 - a) + Math.sin(hd) * 2.5); _w.copy(zp).add(V(0, 1.6, 0)); }
-    else if (shot === 2) { const hd = headAt(START_S); _v.set(zp.x + Math.sin(hd) * 1.8 + Math.cos(hd) * 0.6, zp.y + 1.75, zp.z + Math.cos(hd) * 1.8 - Math.sin(hd) * 0.6); _w.copy(lp).add(V(0, 1.6, 0)); }
-    else if (shot === 3) { const a = (u - SH[2]) / (SH[3] - SH[2]); P(START_S - 4 - a * 3, 6, yAt(START_S) + 0.5 + a, _v); P(START_S + 2, 0, yAt(START_S) - 1.4, _w); }
-    else { const a = sm((u - SH[3]) / (SH[4] - SH[3])); P(START_S - 7 - a * 2, 0, yAt(START_S) + 0.6 + a * 1.2, _v); P(START_S + 40 + a * 80, 0, yAt(START_S) - 4, _w); }
+    const PL = plan(); if (R.skipReq && R.it > 0.6) { R.skipReq = false; R.it = R.it < PL.card ? PL.card : PL.end; }
+    const u = (R.it += dt), li = PL.ln.findIndex(o => u >= o.t0 && u < o.t1), L = li >= 0 ? PL.ln[li] : null, shot = u < T0 ? 'air' : L ? L.shot + ':' + li : 'card', el = $('drLine'); $('drSkip').style.display = '';
+    if (!L) el.style.display = 'none'; else { const nm = L.who ? T('china.hero') : TX('owner'), txt = nm + ': ' + L.s, n = Math.min([...txt].length, Math.floor((u - L.t0) * (lang === 'zh' ? 20 : 46)) + [...nm].length + 2); el.style.display = ''; el.textContent = [...txt].slice(0, n).join(''); }
+    $('drTitle').style.opacity = u > 0.5 && u < T0 - 0.5 ? 1 : 0; $('drCard').style.opacity = u > PL.card + 0.3 && u < PL.end - 0.4 ? 1 : 0;
+    const lp = R.lin.root.position, zp = R.zf.root.position, spk = L ? L.who : -1;
+    R.lin.root.rotation.y = Math.atan2(zp.x - lp.x, zp.z - lp.z) + (spk === 1 ? 0 : 0.5); R.zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z) + (spk === 0 ? 0 : 0.5);
+    animChar(R.lin, dt, 0, spk === 1 ? L.g : u >= PL.card ? 'phone' : 'idle'); animChar(R.zf, dt, 0, spk === 0 ? L.g : u >= PL.card ? 'phone' : 'idle');
+    const mid = lp.clone().add(zp).multiplyScalar(0.5).add(V(0, 1.5, 0)), hd = headAt(START_S), a = L ? (u - L.t0) / (L.t1 - L.t0) : 0, kind = L ? L.shot : '';
+    if (u < T0) { const b = sm(u / T0); P(START_S + 260 - b * 200, -120 + b * 90, 90 - b * 50, _v); P(START_S + 40 - b * 30, 0, 20, _w); }
+    else if (/^on/.test(kind)) {   // over the listener's shoulder (onZ / onH), or a medium close-up from in front of the speaker (onZ2 / onH2); a slow push-in
+      const d = zp.clone().sub(lp).setY(0).normalize(), sd = V(d.z, 0, -d.x), toZ = kind[2] === 'Z', sp = toZ ? zp : lp, ls = toZ ? lp : zp, away = toZ ? -1 : 1, close = kind.length > 3;
+      if (close) { const r = 2.3 - a * 0.35; _v.copy(sp).addScaledVector(d, away * r).addScaledVector(sd, (toZ ? 1 : -1) * 1.05).add(V(0, 1.62, 0)); _w.copy(sp).add(V(0, 1.5, 0)); }
+      else { const r = 1.45 - a * 0.2; _v.copy(ls).addScaledVector(d, -away * r).addScaledVector(sd, (toZ ? 1 : -1) * 0.72).add(V(0, 1.74, 0)); _w.copy(sp).add(V(0, 1.45, 0)); } }
+    else if (kind === 'pads') { P(START_S - 4 - a * 3, 6, yAt(START_S) + 0.5 + a, _v); P(START_S + 2, 0, yAt(START_S) - 1.4, _w); }
+    else if (kind === 'city') { const b = sm(a); P(START_S + 12 + b * 10, 14 - b * 6, yAt(START_S) + 5 + b * 7, _v); P(START_S + 260, 40 - b * 80, 40, _w); }
+    else { const b = sm((u - PL.card) / CARD); P(START_S - 7 - b * 2, 0, yAt(START_S) + 0.6 + b * 1.2, _v); P(START_S + 40 + b * 80, 0, yAt(START_S) - 4, _w); }
     if (shot !== R.shot) { R.shot = shot; camP.copy(_v); camL.copy(_w); } else { camP.lerp(_v, 1 - Math.exp(-dt * 3)); camL.lerp(_w, 1 - Math.exp(-dt * 4)); }
-    camera.position.copy(camP); camera.lookAt(camL); camera.fov = shot === 1 || shot === 2 ? 42 : 58; camera.updateProjectionMatrix();
+    camera.position.copy(camP); camera.lookAt(camL); camera.fov = /^on/.test(kind) ? 40 : 58; camera.updateProjectionMatrix();
     if (u < 1.2) $('drFade').style.opacity = 0;
     entities(dt); R.all.forEach(r => pose(r, dt));
-    if (u >= SH[4]) { el.style.display = 'none'; $('drCard').style.opacity = 0; $('drTitle').style.opacity = 0; $('drSkip').style.display = 'none'; R.mode = 'count'; R.ct = 0; chase(0, true); }
+    if (u >= PL.end) { el.style.display = 'none'; $('drCard').style.opacity = 0; $('drTitle').style.opacity = 0; $('drSkip').style.display = 'none'; R.mode = 'count'; R.ct = 0; chase(0, true); }
   }
   function update(dt) {
     if (!R) return; if (R.hero) { R.fakeV.vF = R.hero.v; R.fakeV.pos.copy(R.hero.rig.position); E.player.pos.copy(R.hero.rig.position); }
@@ -1045,6 +1050,7 @@ const DRONERACE = (() => {
     for (let i = 0; i < 1400 && put.length < 300; i++) { const s = rand(-100, C.L + 100), x = (Math.random() < 0.5 ? -1 : 1) * rand(105, 440), z = zoneAt(cl(s, 0, C.L)); if (z === 5 || z === 7 && Math.abs(x) < 170) continue; P(s, x, 0, _v);
       let near = false; for (let j = 0; j < C.N; j += 12) if (Math.hypot(C.X[j] - _v.x, C.Z[j] - _v.z) < (C.Zn[j] === 7 ? 150 : C.Zn[j] === 5 ? 135 : 90)) { near = true; break; } if (near) continue;   // the lake's lawns and the energy fields stay open
       if (nearRail(_v.x, _v.z, 40)) continue;   // and the high-speed line with its station
+      { const A = P(START_S + 260, -120, 0, V()), B = P(START_S + 40, -30, 0, V()), ab = B.clone().sub(A), t = cl(_v.clone().sub(A).dot(ab) / ab.lengthSq(), 0, 1); if (_v.distanceTo(A.addScaledVector(ab, t)) < 55) continue; }   // and the opening aerial shot's flight path
       const r = Math.random(), k = r < 0.16 ? 'glass' : r < 0.25 ? 'round' : r < 0.33 ? 'tech' : r < 0.62 ? 'res' : r < 0.86 ? 'office' : 'brick';
       const h = k === 'glass' ? rand(75, 170) : k === 'round' ? rand(60, 130) : k === 'tech' ? rand(45, 110) : k === 'res' ? rand(45, 100) : k === 'office' ? rand(30, 80) : rand(14, 30), w = k === 'res' ? rand(18, 26) : k === 'round' ? rand(22, 30) : rand(22, 32), d = k === 'res' ? rand(11, 14) : k === 'round' ? w : w * rand(0.75, 1.05), rad = Math.hypot(w, d) * 0.6;
       if (put.some(([px, pz, pr]) => Math.hypot(px - _v.x, pz - _v.z) < pr + rad)) continue; put.push([_v.x, _v.z, rad]);

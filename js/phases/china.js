@@ -852,7 +852,7 @@
       if (drone && drone.state !== 'off') { g.fillStyle = '#40ff90'; g.beginPath(); g.arc(mx(drone.pos.x), mz(drone.pos.z), 3, 0, 7); g.fill(); } }
   };
   P.focus = new THREE.Vector3(-8, 0, 0);
-  P.outroDur = 9;
+  P.outroDur = 10.5;   // the square celebrates; Zhao Feng's call comes in at 3 s and leads into the final challenge
   P.outroStart = () => {
     aqiEl.style.display = 'none'; aqi = 45; applyAir(0, true); if (drone) { drone.state = 'off'; drone.g.visible = false; } if (droneHud) droneHud.style.display = 'none'; factories.forEach(f => f.el.style.display = 'none'); homes.forEach(h => h.el.style.display = 'none');
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; });
@@ -860,13 +860,15 @@
   };
   P.outroUpdate = (dt, t) => {
     applyAir(dt);
+    if (window.DRONERACE && !E.drPassed && t > 3.2) { let el = document.getElementById('cnCall'); if (!el) { el = document.createElement('div'); el.id = 'cnCall'; el.style.cssText = 'position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:40;background:rgba(6,14,28,.86);color:#fff;max-width:min(84vw,860px);padding:10px 18px;border-radius:8px;font:600 clamp(14px,2vw,20px)/1.42 Inter,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none'; document.body.appendChild(el); }
+      const txt = '📱 ' + T('drone.owner') + ': ' + T('drone.call'), ch = [...txt], n = Math.min(ch.length, Math.floor((t - 3.2) * (lang === 'zh' ? 20 : 46)) + 3); el.textContent = ch.slice(0, n).join(''); }
     const a = t * 0.1;
     camera.position.lerp(tmpV.set(-8 + Math.sin(a) * 16, 8, 16), 1 - Math.exp(-dt * 1.2)); camera.lookAt(-8, 6, -20);
     const pc = E.player.c; pc.root.position.set(-8, 0, 4); pc.root.rotation.y = Math.PI; animChar(pc, dt, 0, 'cheer');
     crowd.forEach(p => animChar(p.c, dt, 0, p.flag ? 'flag' : 'cheer'));
     if (Math.random() < dt * 2) burst(E.confetti, rand(-20, 4), rand(6, 10), rand(-8, 6), 30, 3, [new THREE.Color(0xde2910), new THREE.Color(0xffde00), new THREE.Color(0x3d8fe0)]);
   };
-  P.news = () => ({kicker:T('china.news.kicker'), title:T('china.news.title'), line:T('china.news.line'),
+  P.news = () => ({kicker:T('china.news.kicker'), title:T('china.news.title'), line:T(E.drWon ? 'china.news.lineDr' : 'china.news.line'),
     bars:[[T('china.news.a'), 74, 'linear-gradient(90deg,#3d8fe0,#9fd8ff)', T('china.news.won')], [T('china.news.b'), 26, '#888']]});
   return P;
 })());
