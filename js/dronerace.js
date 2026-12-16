@@ -42,7 +42,7 @@ const DRONERACE = (() => {
   const idx = s => { const c = cl(s, 0, C.N - 1.001), i = Math.floor(c); return [i, c - i]; };
   const at = (A, s) => { const [i, f] = idx(s); return A[i] + (A[i + 1] - A[i]) * f; };
   const headAt = s => { const [i, f] = idx(s); let a = C.H[i], b = C.H[i + 1], d = b - a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * f; };
-  const yAt = s => at(C.Y, s), wAt = s => at(C.W, s), floorAt = s => at(C.F, s), ceilAt = s => at(C.Ce, s), zoneAt = s => C.Zn[idx(s)[0]];
+  const yAt = s => at(C.Y, s), wAt = s => at(C.W, s), floorAt = s => { let f = at(C.F, s); if (R && R.dips) for (const d of R.dips) { const u = Math.abs(s - d[0]) / d[1]; if (u < 1) f = Math.min(f, mix(d[2], f, u * u * (3 - 2 * u))); } return f; }, ceilAt = s => at(C.Ce, s), zoneAt = s => C.Zn[idx(s)[0]];
   // world position of (s, x to the right, absolute altitude); beyond the ends the line runs straight on
   function P(s, x, alt, out) { const sc = cl(s, 0, C.N - 1), ex = s - sc, [i, f] = idx(sc), h = headAt(sc), px = C.X[i] + (C.X[i + 1] - C.X[i]) * f + Math.sin(h) * ex, pz = C.Z[i] + (C.Z[i + 1] - C.Z[i]) * f + Math.cos(h) * ex;
     (out || (out = V())).set(px - Math.cos(h) * x, alt, pz + Math.sin(h) * x); return out; }
@@ -126,6 +126,8 @@ const DRONERACE = (() => {
           for (const o of R.obst) if (ss > o.s0 - 1.5 && ss < o.s1 + 1.5 && !A.miss[o.id] && o.test(probe, tt, 1.2)) c += o.soft ? 2 : 9; }
         if (c < bc) { bc = c; best = [cx, cy]; } }
       A.tx = best[0]; A.ty = best[1];
+      // a canal bridge ahead: commit early, either low through the middle of the arch or clear over the deck, never in between
+      for (const [bs] of R.arches) { const d = bs - r.s; if (d > -3 && d < 50) { if (A.ty < 5.5) { A.ty = 1.5; A.tx = cl(A.tx, -1.4, 1.4); } else A.ty = Math.max(A.ty, 8.4); } }
       for (const o of R.obst) if (o.s0 > r.s && o.s0 < r.s + 60 && A.miss[o.id] === undefined) A.miss[o.id] = Math.random() < 0.13 * (1.5 - r.skill);   // now and then he misjudges one
       if (A.emp && h.s > r.s && h.s - r.s < 60 && Math.random() < 0.5) { A.emp = false; use(r, 'emp'); }
       if (A.emp && h.s < r.s && r.s - h.s < 25 && Math.random() < 0.3) { A.emp = false; use(r, 'emp'); }
@@ -161,7 +163,7 @@ const DRONERACE = (() => {
       #drStatic{background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,rgba(0,0,0,.1) 2px 4px),radial-gradient(circle,rgba(255,79,216,.0) 40%,rgba(255,79,216,.35));animation:drSt .12s steps(2) infinite}
       @keyframes drSt{0%{transform:translateY(0)}100%{transform:translateY(3px)}}
       #drWall{background:radial-gradient(circle,transparent 55%,rgba(80,220,255,.55)),repeating-linear-gradient(60deg,rgba(80,220,255,.12) 0 2px,transparent 2px 18px),repeating-linear-gradient(-60deg,rgba(80,220,255,.12) 0 2px,transparent 2px 18px)}</style>
-      <div id="drSpeedL" style="position:absolute;inset:0;opacity:0;transition:opacity .3s;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(140,230,255,0) 0deg 7deg,rgba(140,230,255,.18) 7deg 8deg);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 34%,#000 78%);mask:radial-gradient(circle at 50% 50%,transparent 34%,#000 78%)"></div>
+      <canvas id="drSpeedL" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></canvas>
       <div id="drWall" style="position:absolute;inset:0;opacity:0;transition:opacity .25s"></div>
       <div id="drStatic" style="position:absolute;inset:0;opacity:0;transition:opacity .3s"></div>
       <div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(62vw,640px)">
@@ -199,6 +201,20 @@ const DRONERACE = (() => {
   function msg(t, sec) { if (!R || !R.ui) return; const m = $('drMsg'); m.textContent = t; m.style.opacity = 1; m.style.transform = 'translateX(-50%) scale(1.08)'; setTimeout(() => m && (m.style.transform = 'translateX(-50%) scale(1)'), 120); R.msgT = sec || 1.6; }
   const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.floor(t * 10 % 10);
   const prog = r => r.fin ? 1e6 - r.finT * 10 : r.s;
+  // speed lines: thin streaks that rush out from the centre toward the edges, longer and brighter with speed, gold-tinted on a boost; clear in the middle, where the drone flies
+  function speedLines(dt, k, gold) { const cv = $('drSpeedL'); if (!cv) return; const S = R.spd || (R.spd = {k:0, p:[]}); S.k += (k - S.k) * (1 - Math.exp(-dt * 5));
+    cv.style.opacity = S.k > 0.01 ? 1 : 0; if (S.k <= 0.01) return;
+    const W = Math.round(cv.clientWidth / 2) || 640, H = Math.round(cv.clientHeight / 2) || 360; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const q = cv.getContext('2d'), cx = W / 2, cy = H * 0.47, D = Math.hypot(W, H) / 2; q.clearRect(0, 0, W, H);
+    while (S.p.length < 90) S.p.push({a:Math.random() * 6.283, r:0.3 + Math.random() * 0.7, v:0.8 + Math.random() * 1.2, w:0.6 + Math.random() * 1.2});
+    q.lineCap = 'round'; const n = Math.round(30 + 60 * S.k);
+    for (let i = 0; i < n; i++) { const p = S.p[i]; p.r += dt * p.v * (0.9 + S.k * 1.6); if (p.r > 1.1) { p.r = 0.3 + Math.random() * 0.15; p.a = Math.random() * 6.283; p.v = 0.8 + Math.random() * 1.2; }
+      const r0 = p.r * D, len = D * (0.05 + 0.16 * S.k) * p.v, ca = Math.cos(p.a), sa = Math.sin(p.a) * 0.92, f = Math.min(1, (p.r - 0.3) / 0.25) * Math.min(1, (1.1 - p.r) / 0.2);
+      const g = q.createLinearGradient(cx + ca * r0, cy + sa * r0, cx + ca * (r0 + len), cy + sa * (r0 + len)), c = gold ? '255,226,140' : '190,240,255';
+      g.addColorStop(0, 'rgba(' + c + ',0)'); g.addColorStop(1, 'rgba(' + c + ',' + (0.85 * f * S.k).toFixed(3) + ')'); q.strokeStyle = g; q.lineWidth = p.w * (0.9 + S.k * 0.9);
+      q.beginPath(); q.moveTo(cx + ca * r0, cy + sa * r0); q.lineTo(cx + ca * (r0 + len), cy + sa * (r0 + len)); q.stroke(); }
+    // a faint coloured edge, as if the air at the borders of the view were thickening
+    const vg = q.createRadialGradient(cx, cy, D * 0.55, cx, cy, D * 1.05); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, gold ? 'rgba(255,190,60,' + (0.3 * S.k).toFixed(3) + ')' : 'rgba(40,190,255,' + (0.22 * S.k).toFixed(3) + ')'); q.fillStyle = vg; q.fillRect(0, 0, W, H); }
   function hudTick(dt) {
     const h = R.hero; if (R.msgT > 0) { R.msgT -= dt; if (R.msgT <= 0) $('drMsg').style.opacity = 0; } if (R.wallT > 0) R.wallT -= dt;
     const pl = prog(h) >= prog(R.rival) ? 1 : 2;
@@ -210,7 +226,7 @@ const DRONERACE = (() => {
     const fx = []; if (h.boostT > 0) fx.push('⚡' + h.boostT.toFixed(1)); if (h.shieldT > 0) fx.push('🛡️' + Math.ceil(h.shieldT)); if (h.magnetT > 0) fx.push('🧲' + Math.ceil(h.magnetT)); if (h.ghostT > 0) fx.push('👻' + Math.ceil(h.ghostT)); if (h.slipT > 0) fx.push('🌀'); if (h.turbo) fx.push('🔥'); $('drFx').textContent = fx.join('  ');
     $('drSlot').textContent = h.slot ? TOK[h.slot][0] : '·'; const cb = $('drCombo'); if (h.combo >= 1) { const n3 = 3 - h.combo % 3, n5 = 5 - h.combo % 5, nx = Math.min(n3, n5); cb.innerHTML = '✦ ' + h.combo + 'x<div style="font:700 12px Inter;color:#fff;opacity:.85;text-align:right">🔋 +' + (n5 <= n3 ? 25 : 10) + '% ' + TX('streakNext', {n:nx}) + '</div>'; cb.style.opacity = 1; } else cb.style.opacity = 0;
     if (R.batFx > 0) { R.batFx = Math.max(0, R.batFx - dt * 1.5); b.parentNode.style.boxShadow = '0 0 ' + (14 * R.batFx).toFixed(0) + 'px rgba(60,255,138,' + R.batFx.toFixed(2) + ')'; }
-    $('drSpeedL').style.opacity = h.boostT > 0 ? 1 : h.turbo ? 0.6 : cl((h.v - 26) / 14, 0, 0.5);
+    speedLines(dt, h.boostT > 0 ? 1 : h.turbo ? 0.62 : cl((h.v - 26) / 14, 0, 0.35), h.boostT > 0);
     const z = zoneAt(h.s); if (z !== R.zone) { R.zone = z; $('drZone').textContent = TX('zones')[z].toUpperCase(); if (R.mode === 'race' && R.t > 1) msg('📍 ' + TX('zones')[z], 1.8); }
   }
 
@@ -222,23 +238,25 @@ const DRONERACE = (() => {
     r.rig.rotation.set(r.pitch + Math.sin(R.T * 40) * (r.empT > 0 ? 0.08 : 0), h - Math.atan2(r.vx, Math.max(6, r.v)) * 0.6 + r.spin * 9, r.tilt + Math.sin(R.T * 2.1 + (r === R.hero ? 0 : 2)) * 0.02 + (r.empT > 0 ? Math.sin(R.T * 33) * 0.12 : 0));
     r.rot.forEach((p, i) => p.rotation.y += dt * (60 + r.v * 2) * (i % 2 ? 1 : -1));
     if (r.bubble) { r.bubble.visible = r.shieldT > 0; r.bubble.material.opacity = 0.18 + Math.sin(R.T * 6) * 0.06; }
-    if (r.trail) { r.trail.visible = r.boostT > 0 || r.turbo || r.slipT > 0; r.trail.scale.z = r.boostT > 0 ? 1.6 : 1; }
+    if (r.trail) r.trail.visible = false; jetFx(r, dt);
     r.g.traverse(o => { if (o.isMesh && o.material && o.material._ghost !== undefined) o.material.opacity = r.ghostT > 0 ? 0.4 : 1; });
     // the shadow: on the ground, the water or the roofs below
-    const gy = groundAt(r.s, r.x); P(r.s, r.x, gy + 0.06, r.sh.position); const hh = Math.max(0, r.y - gy), k = 1 / (1 + hh * 0.08); r.sh.scale.set(1.8 * k, 1, 1.8 * k); r.sh.material.opacity = 0.45 * k; r.sh.visible = hh < 40;
+    const gy = groundAt(r.s, r.x, r.y); P(r.s, r.x, gy + 0.06, r.sh.position); const hh = Math.max(0, r.y - gy), k = 1 / (1 + hh * 0.08); r.sh.scale.set(1.8 * k, 1, 1.8 * k); r.sh.material.opacity = 0.45 * k; r.sh.visible = hh < 40;
   }
   const camP = V(), camL = V();
   function chase(dt, snap) { const h = R.hero, hd = headAt(h.s), back = 6.2 + h.v * 0.06, fov = 62 + cl((h.v - 24) * 0.7, 0, 16);
-    P(h.s - back, h.x * 0.75, h.y + 1.7 + Math.max(0, -h.vy) * 0.05, _v); const lo = groundAt(h.s - back, h.x * 0.75) + 1.2; if (_v.y < lo) _v.y = lo;
+    P(h.s - back, h.x * 0.75, h.y + 1.7 + Math.max(0, -h.vy) * 0.05, _v); const lo = groundAt(h.s - back, h.x * 0.75, h.y + 0.5) + 1.2; if (_v.y < lo) _v.y = lo;
     P(h.s + 14, h.x * 0.9, h.y + 0.2, _w);
     if (snap) { camP.copy(_v); camL.copy(_w); } else { camP.lerp(_v, 1 - Math.exp(-dt * 7)); camL.lerp(_w, 1 - Math.exp(-dt * 9)); }
+    // under a bridge the camera follows the drone through the arch instead of rising into the stone
+    if (h.y < 2.9) for (const [bs, au] of R.arches) { const d = Math.abs(h.s - back - bs); if (d > 6) continue; const cap = au(Math.min(6.4, Math.abs(h.x * 0.75))) - 0.4, u = cl((d - 2) / 4, 0, 1), top = mix(cap, 40, u * u * (3 - 2 * u)); if (camP.y > top) camP.y = top; }
     const sh = E.cam.shake || 0; if (sh > 0) E.cam.shake = Math.max(0, sh - dt * 1.6);
     camera.position.copy(camP).add(V((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh)); camera.lookAt(camL); camera.rotation.z += h.tilt * 0.35;
     camera.fov = mix(camera.fov, fov, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
   function entities(dt) {
     for (const f of R.anim) f(dt, R.T);
     for (const p of R.tokens) { if (p.taken) { p.back -= dt; if (p.back <= 0) { p.taken = false; p.m.visible = true; } continue; } p.m.rotation.y += dt * 1.6; p.m.position.y = p.y0 + Math.sin(R.T * 2 + p.s) * 0.25; }
-    for (const g of R.rings) { if (g.flash > 0) { g.flash -= dt * 2; g.m.scale.setScalar(1 + (1 - Math.max(0, g.flash)) * 0.4); g.m.material.opacity = Math.max(0.15, g.flash); } else if (g.done.hero === 1) g.m.material.opacity = 0.18; else if (g.done.hero === -1) g.m.material.opacity = 0.08; g.m.rotation.z += dt * (g.gold ? 1.2 : 0.4); }
+    for (const g of R.rings) { if (g.flash > 0) { g.flash -= dt * 2; g.m.scale.setScalar((g.sc || 1) * (1 + (1 - Math.max(0, g.flash)) * 0.4)); g.m.material.opacity = Math.max(0.15, g.flash); } else if (g.done.hero === 1) g.m.material.opacity = 0.18; else if (g.done.hero === -1) g.m.material.opacity = 0.08; g.m.rotation.z += dt * (g.gold ? 1.2 : 0.4); }
     for (let i = R.fx.length - 1; i >= 0; i--) { const f = R.fx[i]; f.t += dt; if (!f.m) { f.m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshBasicMaterial({color:0xff4fd8, transparent:true, opacity:0.5, blending:THREE.AdditiveBlending, depthWrite:false, wireframe:true})); f.m.position.copy(f.p); scene.add(f.m); }
       f.m.scale.setScalar(1 + f.t * 60); f.m.material.opacity = Math.max(0, 0.5 - f.t * 0.6); if (f.t > 0.9) { scene.remove(f.m); R.fx.splice(i, 1); } }
   }
@@ -264,7 +282,7 @@ const DRONERACE = (() => {
     $('drRetry').onclick = () => { closeOvl(); restart(); }; $('drSkipB').onclick = () => { closeOvl(); end(); }; }
   function grid() { const h = R.hero, r = R.rival; Object.assign(h, {s:START_S, x:-2.2, y:yAt(START_S) - 1.6, v:0, vx:0, vy:0, bat:1, boostT:0, shieldT:0, magnetT:0, ghostT:0, stunT:0, empT:0, ringV:0, combo:0, slot:null, slipT:0, fin:false, hit:{}, spin:0});
     Object.assign(r, {s:START_S, x:2.2, y:yAt(START_S) - 1.6, v:0, vx:0, vy:0, bat:1, boostT:0, shieldT:0, magnetT:0, ghostT:0, stunT:0, empT:0, ringV:0, combo:0, slot:null, slipT:0, fin:false, hit:{}, spin:0}); r.ai = {t:0, tx:2.2, ty:yAt(START_S), miss:{}, emp:false}; h.ai = {t:0, tx:-2.2, ty:yAt(START_S), miss:{}, emp:false}; h.skill = 0.95;
-    R.order = []; R.t = 0; R.loseT = null; R.shownPl = 0; R.rings.forEach(g => { g.done = {}; g.flash = 0; g.m.material.opacity = g.op0; g.m.scale.setScalar(1); }); R.batFx = 0; R.tokens.forEach(p => { p.taken = false; p.m.visible = true; }); }
+    R.order = []; R.t = 0; R.loseT = null; R.shownPl = 0; R.rings.forEach(g => { g.done = {}; g.flash = 0; g.m.material.opacity = g.op0; g.m.scale.setScalar(g.sc || 1); }); R.batFx = 0; R.tokens.forEach(p => { p.taken = false; p.m.visible = true; }); }
   function restart() { grid(); R.mode = 'count'; R.ct = 0; chase(0, true); $('drBanner').style.opacity = 0; }
   function togglePause() { if (!R) return; R.paused = !R.paused;
     if (R.paused) { ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(TX('title'))}</span><span>⏸</span></div><div class="bd"><p>${esc(TX('pauseText'))}</p></div>
@@ -312,6 +330,44 @@ const DRONERACE = (() => {
       q.rot.forEach((p, i) => p.rotation.y += dt * H.spin * (i % 2 ? 1 : -1)); }
   }
   function fireworks(home) { for (let k = 0; k < 5; k++) setTimeout(() => { if (!R) return; if (home) P(START_S + rand(-40, 40), rand(-50, 50), yAt(START_S) + rand(20, 40), _v); else P(C.FIN + rand(20, 70), rand(-50, 50), yAt(C.FIN) + rand(30, 55), _v); burst(E.confetti, _v.x, _v.y, _v.z, 140, 14, k % 2 ? SPARK : CC); sfx(200 + k * 80, 0.3, 'sawtooth', 0.03, 60); }, k * 280); }
+  // ---------------- turbo: two light ribbons that stream from the rear rotors along the path actually flown (white-hot at the drone, the pilot's colour as they fade),
+  // a soft wide wake between them, a glow on each rear motor that flickers with the throttle, and a ring of pressure thrown back when the turbo kicks in
+  const JET_V = `attribute float aA; attribute float aV; varying float vA; varying float vV; void main() { vA = aA; vV = aV; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+  const JET_F = `uniform vec3 uCol; uniform float uCore; varying float vA; varying float vV; void main() { float e = abs(vV * 2.0 - 1.0), soft = 1.0 - e * e;
+    vec3 c = mix(uCol, vec3(1.0), pow(vA, 2.2) * uCore * (1.0 - e)); gl_FragColor = vec4(c * vA * soft, 1.0); }`;
+  let GLOWT = null, RINGT = null;
+  const glowTex = () => GLOWT || (GLOWT = canvasTex(64, 64, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(0.6, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, w, h); }));
+  const ringTex = () => RINGT || (RINGT = canvasTex(128, 128, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,.9)'); g.addColorStop(0.7, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, w, h); }));
+  function jetRibbon(col, core) { const N = 40, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 2 * 3), aA = new Float32Array(N * 2), aV = new Float32Array(N * 2), ix = [];
+    for (let i = 0; i < N; i++) { aV[i * 2] = 0; aV[i * 2 + 1] = 1; if (i < N - 1) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aA', new THREE.BufferAttribute(aA, 1)); geo.setAttribute('aV', new THREE.BufferAttribute(aV, 1)); geo.setIndex(ix);
+    const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(col)}, uCore:{value:core}}, vertexShader:JET_V, fragmentShader:JET_F, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}));
+    m.frustumCulled = false; m.visible = false; m.renderOrder = 5; scene.add(m); return m; }
+  const _jA = V(), _jB = V(), _jS = V(), _jC = V();
+  function jetFx(r, dt) {
+    if (!r.jet) { const rival = r.kind !== 'hero', col = rival ? 0xff7a2a : 0x38d8ff, sp = (c, o) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(), color:c, transparent:true, opacity:o, blending:THREE.AdditiveBlending, depthWrite:false})); m.visible = false; scene.add(m); return m; };
+      r.jet = {I:0, on:false, hist:[], rib:[jetRibbon(col, 1), jetRibbon(col, 1), jetRibbon(col, 0.25)], glow:[sp(col, 1), sp(col, 1)], ring:sp(0xffffff, 0), ringT:0}; r.jet.ring.material.map = ringTex(); }
+    const J = r.jet, want = r.boostT > 0 ? 1 : r.turbo ? 0.72 : r.slipT > 0 ? 0.45 : 0, firing = want > 0 && !r.fin && R.mode !== 'intro';
+    J.I += ((firing ? want : 0) - J.I) * (1 - Math.exp(-dt * (firing ? 9 : 3.5)));
+    // the two rear motors in the world (the rotor hubs behind the body), sampled every frame; a jump (a reset, the film's cuts) starts the trail over
+    r.g.updateMatrixWorld(true); r.rot[2].getWorldPosition(_jA); r.rot[3].getWorldPosition(_jB);
+    const H = J.hist, last = H[0]; if (last && last.a.distanceToSquared(_jA) > 36) H.length = 0;
+    H.unshift({a:_jA.clone(), b:_jB.clone(), t:R.T}); while (H.length > 40 || (H.length > 2 && R.T - H[H.length - 1].t > 0.22)) H.pop();
+    const show = J.I > 0.01 && H.length > 2;
+    J.rib.forEach(m => m.visible = show); J.glow.forEach(m => m.visible = show);
+    if (show) { const n = H.length, cam = camera.position, fl = 0.85 + 0.15 * Math.sin(R.T * 47 + (r.kind === 'hero' ? 0 : 1.3)) * Math.sin(R.T * 31);
+      for (let k = 0; k < 3; k++) { const m = J.rib[k], P3 = m.geometry.attributes.position.array, A = m.geometry.attributes.aA.array, wide = k === 2, w0 = wide ? 0.55 : 0.13;
+        for (let i = 0; i < 40; i++) { const j = Math.min(i, n - 1), u = j / Math.max(1, n - 1), pt = wide ? _jC.copy(H[j].a).add(H[j].b).multiplyScalar(0.5) : H[j][k ? 'b' : 'a'];
+          const pj = H[Math.max(0, j - 1)][k ? 'b' : 'a'], pk = H[Math.min(n - 1, j + 1)][k ? 'b' : 'a']; _jS.subVectors(pj, pk); if (_jS.lengthSq() < 1e-6) _jS.set(0, 0, 1);
+          const side = _jA.subVectors(cam, pt).cross(_jS).normalize(), w = w0 * (wide ? (0.6 + u * 1.4) : (1 - u * 0.65)) * (0.75 + J.I * 0.35) * (k < 2 ? fl : 1);
+          P3[i * 6] = pt.x - side.x * w; P3[i * 6 + 1] = pt.y - side.y * w; P3[i * 6 + 2] = pt.z - side.z * w; P3[i * 6 + 3] = pt.x + side.x * w; P3[i * 6 + 4] = pt.y + side.y * w; P3[i * 6 + 5] = pt.z + side.z * w;
+          const dc = pt.distanceTo(cam), a = (i >= n ? 0 : Math.pow(1 - u, wide ? 1.4 : 1.6)) * J.I * (wide ? 0.32 : 0.95) * Math.min(1, i / 1.5 + 0.35) * cl((dc - 2.2) / 3, 0, 1);   /* never smeared across the lens */ A[i * 2] = A[i * 2 + 1] = a; }
+        m.geometry.attributes.position.needsUpdate = m.geometry.attributes.aA.needsUpdate = true; }
+      r.rot[2].getWorldPosition(_jA); J.glow.forEach((g, i) => { g.position.copy(i ? _jB : _jA); g.scale.setScalar((0.55 + 0.35 * J.I) * fl); g.material.opacity = Math.min(1, J.I * 1.3); }); }
+    // the pressure ring when the turbo (or a boost) kicks in
+    if (firing && !J.on && J.I < 0.35) J.ringT = 0.38; J.on = firing;
+    const rg = J.ring; if (J.ringT > 0) { J.ringT -= dt; const u = 1 - J.ringT / 0.38; rg.visible = true; _jC.copy(_jA).add(_jB).multiplyScalar(0.5); _jS.copy(_jC).sub(r.rig.position).setY(0).normalize(); rg.position.copy(_jC).addScaledVector(_jS, 0.4 + u * 1.6); rg.scale.setScalar(0.6 + u * 3.2); rg.material.opacity = (1 - u) * 0.7; rg.material.color.set(r.kind === 'hero' ? 0xbff4ff : 0xffd2b0); } else rg.visible = false;
+  }
   // ---------------- the drones' bodies: the game's quadcopter model (white for Lin, carbon-and-red for Zhao Feng), spinning rotor discs, navigation lights, a shield bubble and a light trail
   function droneBody(rival) { const g = new THREE.Group(), inner = new THREE.Group(); inner.rotation.y = Math.PI; inner.scale.setScalar(1.15); g.add(inner);
     accLoad('models/drone.glb', sc => { sc.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
@@ -334,7 +390,7 @@ const DRONERACE = (() => {
     const CP = PHASES.find(p => p.id === 'china'); E.phase = {id:'dronerace', npcRegion:'chn', npcGeneric:false, sky:{}};
     newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:2400, sun:2.1});
     renderer.setClearColor(0xa8d0ee, 1);
-    R = {T:0, t:0, mode:'intro', it:0, obst:[], rings:[], tokens:[], slips:[], updrafts:[], solar:[], roofs:{}, lows:[], tg:{}, bld:{}, anim:[], fx:[], crowd:[], order:[], msgT:0, wallT:0};
+    R = {T:0, t:0, mode:'intro', it:0, obst:[], rings:[], tokens:[], slips:[], updrafts:[], solar:[], roofs:{}, lows:[], dips:[], arches:[], tg:{}, bld:{}, anim:[], fx:[], crowd:[], order:[], msgT:0, wallT:0};
     course();
     try { buildWorld(); } catch (e) { console.error(e); }
     const hb = droneBody(false), rb = droneBody(true);
@@ -414,8 +470,8 @@ const DRONERACE = (() => {
   function boxObs(s0, s1, x0, x1, y0, y1, o = {}) { return obs(Object.assign({s0, s1, test:(r, t, p = 0) => { const q = pad0 + p; return r.s > s0 - q && r.s < s1 + q && r.x > x0 - q && r.x < x1 + q && r.y > y0 - q && r.y < y1 + q; }}, o)); }
   function colObs(s, x, rad, y0, y1, o = {}) { return obs(Object.assign({s0:s - rad, s1:s + rad, test:(r, t, p = 0) => Math.hypot(r.s - s, r.x - x) < rad + pad0 + p && r.y > y0 - pad0 && r.y < y1 + pad0}, o)); }
   function lineObs(s, x0, x1, yAtX, o = {}) { return obs(Object.assign({s0:s - 0.6, s1:s + 0.6, test:(r, t, p = 0) => Math.abs(r.s - s) < 0.6 + p * 0.5 && r.x > x0 && r.x < x1 && Math.abs(r.y - yAtX(r.x)) < 0.45 + p}, o)); }
-  function roof(s0, s1, x0, x1, top) { for (let b = Math.floor(s0 / 20); b <= Math.floor(s1 / 20); b++) (R.roofs[b] || (R.roofs[b] = [])).push([s0, s1, x0, x1, top]); }
-  function groundAt(s, x) { let g = 0; if (R && R.lows) for (const [a, b, hw, y] of R.lows) if (s > a && s < b && Math.abs(x) < hw) g = y; const L = R && R.roofs[Math.floor(s / 20)]; if (L) for (const [a, b, c, d, top] of L) if (s > a && s < b && x > c && x < d && top > g) g = top; return g; }
+  function roof(s0, s1, x0, x1, top, under) { for (let b = Math.floor(s0 / 20); b <= Math.floor(s1 / 20); b++) (R.roofs[b] || (R.roofs[b] = [])).push([s0, s1, x0, x1, top, under]); }   /* under: an arch or a deck with room below it; whatever is lower than that is not on it */
+  function groundAt(s, x, y) { let g = 0; if (R && R.lows) for (const [a, b, hw, yy] of R.lows) if (s > a && s < b && Math.abs(x) < hw) g = yy; const L = R && R.roofs[Math.floor(s / 20)]; if (L) for (const [a, b, c, d, top, un] of L) if (s > a && s < b && x > c && x < d && top > g && !(un !== undefined && y !== undefined && y < un)) g = top; return g; }
   const MAT = {};
   const mat = (k, f) => MAT[k] || (MAT[k] = f());
   // textures drawn once
@@ -723,6 +779,9 @@ const DRONERACE = (() => {
     // warehouses turned into studios and new flats beyond the promenades
     for (let s = c0 + 10; s < c1 - 10; s += rand(24, 34)) for (const sd of [-1, 1]) { const k = pick(['res', 'office', 'brick', 'res', 'tech']), h = k === 'brick' ? rand(12, 20) : rand(20, 44), w = rand(14, 20), d = rand(12, 16); P(s, sd * rand(32, 44), 0, _v); building('near', _v.x, _v.z, headAt(s), k, d, w, h); }
     // the bridges: a humped deck on a stone arch with a ring of voussoirs, a balustrade with a rail, end blocks; under the arch there is just room for a drone
+    // the underside of the arch: a quadratic from the springing (x 7, y 0) through (7, 2.8) to the crown (0, 2.9), sampled once; beyond the springing it is solid pier
+    const AU = []; for (let i = 0; i <= 40; i++) { const u = i / 40; AU.push([(1 - u) * (1 - u) * 7 + 2 * (1 - u) * u * 7, 2 * (1 - u) * u * 2.8 + u * u * 2.9]); }
+    const archUnder = ax => { if (ax >= 7) return -99; for (let i = 1; i < AU.length; i++) if (AU[i][0] <= ax) { const [x0, y0] = AU[i - 1], [x1, y1] = AU[i], f = (ax - x0) / ((x1 - x0) || 1e-6); return y0 + (y1 - y0) * f; } return 2.9; };
     const bm = stoneMat(0.25), ringM = stdMat({color:0xd8d2c4, roughness:0.8}), B0 = CWL - 0.4;
     for (const s of bridges) { const g = new THREE.Group(); place(g, s, 0, 0, 0);
       const sh = new THREE.Shape(); sh.moveTo(-12, B0); sh.lineTo(-12, 3.4); sh.quadraticCurveTo(0, 4.6, 12, 3.4); sh.lineTo(12, B0); sh.lineTo(7.4, B0); sh.lineTo(7, 0); sh.quadraticCurveTo(7, 2.8, 0, 2.9); sh.quadraticCurveTo(-7, 2.8, -7, 0); sh.lineTo(-7.4, B0); sh.lineTo(-12, B0);
@@ -732,8 +791,10 @@ const DRONERACE = (() => {
       for (const z of [-1.5, 1.5]) { for (let x = -11; x <= 11; x += 1.1) { const ht = 3.6 + (1 - (x / 12) ** 2) * 1.1; mesh(CG.box, ringM, g, x, ht + 0.45, z).scale.set(0.16, 0.9, 0.16); }
         const rp = []; for (let x = -12; x <= 12; x += 1) rp.push(new THREE.Vector3(x, 3.6 + (1 - (x / 12) ** 2) * 1.1 + 0.95, z)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp), 30, 0.09, 5, false), ringM));
         for (const x of [-12.3, 12.3]) mesh(CG.box, bm, g, x, 3.9, z).scale.set(0.6, 1.6, 0.6); }
-      boxObs(s - 1.6, s + 1.6, -12, 12, 2.75, 5.6, {msg:TX('hitBridge')}); roof(s - 1.6, s + 1.6, -12, 12, 4.6);
-      ring(s, 0, 1.9, true); }
+      // what hits is the stone itself: the arch's underside (the same curve as the opening above) and the piers beside it, the deck and balustrade above; the corridor's floor dips there so the drone can drop under it
+      obs({s0:s - 2.4, s1:s + 2.4, msg:TX('hitBridge'), test:(r, t, p = 0) => { const q = pad0 + p; if (Math.abs(r.s - s) > 1.6 + q * 0.8 || r.y > 5.7 + q) return false; return r.y + q * 0.8 > archUnder(Math.abs(r.x) + q * 0.6); }});
+      roof(s - 1.6, s + 1.6, -12, 12, 4.6, 2.4); R.dips.push([s, 16, 0.5]); R.arches.push([s, archUnder]);
+      ring(s, 0, 1.7, true, 0.68); }   /* a smaller gold ring that fits inside the arch */
     // pleasure boats drifting on the water (hard: their canopies)
     for (let k = 0; k < 3; k++) { const bt = CNP.boat(k % 2 === 1); const s0 = mix(a + 70, b - 70, k / 2), x = k % 2 ? 4 : -4; place(bt, s0, x, CWL + 0.1, 0); bt.scale.setScalar(1.1); const sp = (k % 2 ? 1 : -1) * 1.2, ph = k * 30;
       R.anim.push((dt, t) => { const s = s0 + ((t * sp + ph) % 60 + 60) % 60 - 30; P(s, x, CWL + 0.1 + Math.sin(t * 1.4 + k) * 0.04, bt.position); bt.rotation.y = headAt(s) + (sp > 0 ? 0 : Math.PI); bt.rotation.z = Math.sin(t * 1.2 + k) * 0.03; });
@@ -1076,10 +1137,10 @@ const DRONERACE = (() => {
     R.anim.push((dt, tt) => led.color.setHSL(0.52 + Math.sin(tt * 1.5) * 0.04, 0.9, 0.62)); }
   // ---------------- rings and power-up tokens
   let RG = null;
-  function ring(s, x, y, gold) { if (!RG) RG = {n:new THREE.TorusGeometry(2.1, 0.14, 10, 40), g:new THREE.TorusGeometry(1.7, 0.16, 10, 40)};
+  function ring(s, x, y, gold, sc = 1) { if (!RG) RG = {n:new THREE.TorusGeometry(2.1, 0.14, 10, 40), g:new THREE.TorusGeometry(1.7, 0.16, 10, 40)};
     const m = new THREE.Mesh(gold ? RG.g : RG.n, new THREE.MeshBasicMaterial({color:gold ? 0xffd040 : 0x40e0ff, transparent:true, opacity:gold ? 0.95 : 0.8, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false})); place(m, s, x, y);
-    const inner = new THREE.Mesh(new THREE.TorusGeometry(gold ? 1.7 : 2.1, 0.04, 6, 40), m.material); inner.scale.setScalar(0.85); m.add(inner);
-    R.rings.push({s, x, y, r:gold ? 1.7 : 2.1, gold, m, done:{}, flash:0, op0:m.material.opacity}); }
+    const inner = new THREE.Mesh(new THREE.TorusGeometry(gold ? 1.7 : 2.1, 0.04, 6, 40), m.material); inner.scale.setScalar(0.85); m.add(inner); m.scale.setScalar(sc);
+    R.rings.push({s, x, y, sc, r:(gold ? 1.7 : 2.1) * sc, gold, m, done:{}, flash:0, op0:m.material.opacity}); }
   function token(kind, s, x, y) { const [ic, col] = TOK[kind], g = new THREE.Group(); place(g, s, x, y);
     const cube = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.28, blending:THREE.AdditiveBlending, depthWrite:false})); cube.rotation.set(0.6, 0, 0.6); g.add(cube);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.1, 1.1, 1.1)), new THREE.LineBasicMaterial({color:col})); edges.rotation.copy(cube.rotation); g.add(edges);
