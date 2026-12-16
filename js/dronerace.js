@@ -977,7 +977,7 @@ const DRONERACE = (() => {
   }
   // ---------------- 5 · the energy park: solar fields (fly low: they charge the battery), wind turbines turning across the corridor, power lines
   function energy() {
-    const [a, b] = C.zr[5], sA = C.ps[22] - 20, sB = C.ps[23] + 20;
+    const [a, b0] = C.zr[5], sA = C.ps[22] - 20, sB = C.ps[23] + 20, eEnd = Math.min(b0 + 30, C.zr[6][0] + 31 - 18), b = eEnd - 30;   // the park stops at its wall, before the avenue where the streets begin
     cityFrame(a - 30, b + 30, 120); ribbon(a - 30, b + 30, yields(() => [-120, 120, 0.024], R.frames.length - 1), stdMat({map:MAT.grassT, roughness:0.95}), {tile:10, back:28});
     R.solar.push([sA, sB]);
     const panel = stdMat({map:MAT.solarT, roughness:0.2, metalness:0.55}), frame = toon(0x9aa0a6, {metalness:0.6}); const env = vxEnv(); if (env) { panel.envMap = env; panel.envMapIntensity = 1.0; }
@@ -1111,6 +1111,22 @@ const DRONERACE = (() => {
     const d0 = C.zr[6][0] + 31, sv = C.ps[29] + 25, d1 = C.zr[7][0] - 24, crosses = [sv - 78, sv], CW = 7;
     const blocks = []; let s = d0; for (const c of crosses) { blocks.push([s, c - CW]); s = c + CW; } blocks.push([s, d1]);
     const curb = stdMat({map:getTex('concrete'), color:0xd8d6d0, roughness:0.8}), pave = stdMat({map:getTex('paving'), roughness:0.88}), asph = stdMat({map:getTex('asphalt'), roughness:0.9});
+    // where the district begins, a cross avenue runs left and right to the streets round it (a T-junction with the boulevard): carriageway with its markings,
+    // pavements, a zebra and signals at the junction, trees, and on the park's side a low stone wall with pillars and a clipped hedge behind it
+    { const e0 = d0 - 16, XW = 112, t = roadBandT(true).clone(); t.needsUpdate = true; t.offset.set(-e0 / 16, 0);
+      ribbon(e0, d0, () => [-XW, XW, 0.05], stdMat({map:t, roughness:0.9}), {tile:16, back:10, step:2});
+      const ws = e0 - 0.6, wM = stoneMat(0.5, 0xd8d2c6), wall = [], pil = [], cap = [], hedge = [], av = [], zeb = [], tr = [], lp = [], lh = [], Wc = wAt(d0);
+      for (let x = -XW; x < XW; x += 8) { wall.push([ws, x + 4, 0.45, 8, 0.9, 0.45]); cap.push([ws, x + 4, 0.95, 8, 0.1, 0.62]); pil.push([ws, x, 0.6, 0.62, 1.2, 0.62]); if (Math.abs(x + 4) > Wc + 3) hedge.push([ws - 1.3, x + 4, 0.55, 7.6, 1.1, 1.4]); }
+      pil.push([ws, XW, 0.6, 0.62, 1.2, 0.62]);
+      inst(CG.box, wM, wall, true); inst(CG.box, wM, pil, true); inst(CG.box, stdMat({color:0xe4e0d6, roughness:0.8}), cap, true); inst(CG.box, VEG.leaf(0x4a7a34), hedge, true);
+      for (let x = -9.2; x <= 9.3; x += 1.15) zeb.push([d0 + 2.4, x, 0.045, 0.5, 0.02, 3.2]); inst(CG.box, new THREE.MeshBasicMaterial({color:0xe8e8e0}), zeb);
+      for (let x = -XW + 6; x < XW - 4; x += 12) if (Math.abs(x) > Wc + 5) { P(e0 + 1.4, x, 0.05, _v); const tt = VEG.tree({h:rand(7, 8.5), r:rand(2, 2.4), color:0x6a9a44}); tt.position.copy(_v); tg('avenue').add(tt); }
+      { const pp = [], hh = [], LL = [[], [], []]; for (const sd of [-1, 1]) { const q = d0 + 1.2; pp.push([q, sd * 11.4, 2.6, 0.14, 5.2, 0.14], [q, sd * 8.2, 5.1, 0.12, 0.12, 6.4]); hh.push([q - 0.05, sd * 5.4, 4.5, 0.36, 1.05, 0.34]); [0, 1, 2].forEach(i => LL[i].push([q - 0.24, sd * 5.4, 4.84 - i * 0.33, 0.06, 0.22, 0.22])); }
+        inst(CG.box, toon(0x3a3e44, {metalness:0.5}), pp, true); inst(CG.box, toon(0x1c1e20), hh); [0xff3020, 0xffb020, 0x30e070].forEach((c, i) => { const m = new THREE.MeshBasicMaterial({color:c, toneMapped:false}); inst(CG.box, m, LL[i]); R.anim.push((dt, tt) => { const ph = (tt % 20) / 20; m.color.setHex(i === 0 ? (ph < 0.5 ? c : 0x401010) : i === 1 ? ((ph > 0.45 && ph < 0.5) || ph > 0.95 ? c : 0x403010) : (ph >= 0.5 && ph < 0.95 ? c : 0x104020)); }); }); }
+      // traffic along the avenue: the game's cars, each lane its own way (right-hand traffic)
+      const RR2 = R, cars2 = [], fill2 = () => { if (R !== RR2) return; for (const [ds, dir] of [[5.4, 1], [10.6, -1]]) for (let i = 0; i < 3; i++) { const veh = makeVehicle(pick(['sedan', 'suv', 'sedan', 'pickup']), pick([0xf2f2f2, 0x1a1a1a, 0x9a9a9a, 0xc8203a, 0x1d3f7a, 0xe8b020]), {lod:1}); scene.add(veh.g); cars2.push({veh, s:e0 + ds, dir, v:rand(10, 13), o:i * 75 + rand(0, 20)}); } };
+      if (typeof VXG !== 'undefined' && !VXG.ready) VXG.load(fill2); else fill2();
+      R.anim.push((dt, tt) => { for (const c of cars2) { const L = 2 * XW - 8, u = ((c.o + tt * c.v) % L + L) % L, x = c.dir > 0 ? -XW + 4 + u : XW - 4 - u, k = Math.min(1, u / 5, (L - u) / 5); P(c.s, x, 0.05, c.veh.g.position); const h = headAt(c.s); c.veh.g.rotation.y = Math.atan2(-Math.cos(h) * c.dir, Math.sin(h) * c.dir); c.veh.g.scale.setScalar(Math.max(0.001, k)); } }); }
     // the boulevard, its planted median, the cross streets
     ribbon(d0, d1, () => [-10, 10, 0.03], stdMat({map:boulevardT(), roughness:0.85}), {tile:20, step:3}); cityFrame(d0, d1, 96);
     ribbon(d0, d1, () => [-1.0, 1.0, 0.2], stdMat({map:MAT.grassT, roughness:0.95}), {tile:3, step:3}); for (const sd of [-1, 1]) vwall(d0, d1, sd * 1.0, 0.03, 0.2, curb, {tile:2, step:3});
