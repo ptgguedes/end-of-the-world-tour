@@ -1105,7 +1105,7 @@ const DRONERACE = (() => {
   // of glass and a light line under its eaves, the name on its flank; the trains run into the dark of the hall
   function station(g, deck, con, steelR) {
     const x0 = RAIL.st0, x1 = RAIL.st1, L = x1 - x0, xm = (x0 + x1) / 2, W = 26;
-    const base = mesh(CG.box, facadeMat('tech'), g, xm, (deck - 0.95) / 2, 0); base.scale.set(L, deck - 0.95, W);
+    const base = mesh(CG.box, facadeMat('tech'), g, xm, (deck - 0.95) / 2, 0); base.scale.set(L, deck - 0.95, W); R._stB = {g, base, xm, L, W, deck, con, l2:[], signs:[]};
     const plat = mesh(CG.box, stdMat({color:0xe8ecee, metalness:0.3, roughness:0.4}), g, xm, deck - 0.4, 0); plat.scale.set(L + 1, 1.1, W + 1.2);
     for (const zz of [-8.2, 8.2]) { const pf = mesh(CG.box, stdMat({map:getTex('paving'), roughness:0.8}), g, xm, deck + 0.85, zz); pf.scale.set(L - 4, 0.5, 6.2); const edge = mesh(CG.box, toon(0xf2c400), g, xm, deck + 1.11, zz - Math.sign(zz) * 3.0); edge.scale.set(L - 4, 0.02, 0.25); }
     const wallM = cladMat(0xd8dde2, L / 2, 4), dark = new THREE.MeshBasicMaterial({color:0x0a0f14});
@@ -1116,10 +1116,32 @@ const DRONERACE = (() => {
     const mouth = mesh(CG.box, wallM, g, x0, deck + 8.8, 0); mouth.scale.set(0.6, 2.6, W + 1.2);
     for (const [x, full] of [[x0 - 1.08, false], [x1 + 1.08, true]]) { const gb = new THREE.Mesh(new THREE.CircleGeometry(W / 2 + 0.6, 40, 0, Math.PI), wallM); gb.rotation.y = Math.PI / 2; gb.scale.set(1, 0.42, 1); gb.position.set(x, deck + 7.6, 0); g.add(gb);
       if (full) { const ew = mesh(CG.box, wallM, g, x, deck + 3.6, 0); ew.scale.set(0.6, 8.0, W + 1.2); const eg = mesh(CG.box, stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.35, roughness:0.08, metalness:0.5}), g, x + 0.42, deck + 3.4, 0); eg.scale.set(0.05, 3.6, W - 6); } }
-    const led = new THREE.MeshBasicMaterial({color:0x40d8ff, toneMapped:false}); for (const zz of [-W / 2 - 0.25, W / 2 + 0.25]) { const l = mesh(CG.box, led, g, xm, deck + 7.62, zz); l.scale.set(L, 0.14, 0.08); l.castShadow = false; const l2 = mesh(CG.box, led, g, xm, 4.5, zz * 1.0 + Math.sign(zz) * 0.05); l2.scale.set(L, 0.1, 0.08); l2.castShadow = false; }
+    const led = new THREE.MeshBasicMaterial({color:0x40d8ff, toneMapped:false}); for (const zz of [-W / 2 - 0.25, W / 2 + 0.25]) { const l = mesh(CG.box, led, g, xm, deck + 7.62, zz); l.scale.set(L, 0.14, 0.08); l.castShadow = false; const l2 = mesh(CG.box, led, g, xm, 4.5, zz * 1.0 + Math.sign(zz) * 0.05); l2.scale.set(L, 0.1, 0.08); l2.castShadow = false; R._stB.l2.push(l2); }
     const sgT = canvasTex(1024, 160, (q, w, h) => { q.fillStyle = '#0a1420'; q.fillRect(0, 0, w, h); q.fillStyle = '#ffffff'; q.font = 'bold 92px "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('唐山站', w * 0.32, h / 2 + 4); q.fillStyle = '#7fe8ff'; q.font = 'bold 80px Oswald, sans-serif'; q.fillText('TANGSHAN', w * 0.72, h / 2 + 4); });
-    for (const sd of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(36, 5.6), new THREE.MeshBasicMaterial({map:sgT, toneMapped:false})); sg.position.set(xm, deck - 2.6, sd * (W / 2 + 0.16)); sg.rotation.y = sd > 0 ? 0 : Math.PI; g.add(sg); }
-    const cn = mesh(CG.box, stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}), g, xm, 5.0, W / 2 + 3); cn.scale.set(40, 0.4, 6);   // the entrance canopy over the forecourt
+    for (const sd of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(36, 5.6), new THREE.MeshBasicMaterial({map:sgT, toneMapped:false})); sg.position.set(xm, deck - 2.6, sd * (W / 2 + 0.16)); sg.rotation.y = sd > 0 ? 0 : Math.PI; g.add(sg); R._stB.signs.push(sg); }
+    const cn = mesh(CG.box, stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}), g, xm, 5.0, W / 2 + 3); cn.scale.set(40, 0.4, 6); R._stB.cn = cn;   // the entrance canopy over the forecourt
+  }
+  // where the city's streets run under the station, its ground floor opens: the hall stands on a deep girder over the street (a lit soffit, the walls of the
+  // concourse closing either side), the concourse kept wherever the ground is free
+  function stationOpen() { const S = R._stB, RM = R._roadM; if (!S || !RM || !RM.length) return; const {g, base, xm, L, W, deck, con} = S; g.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(), dn = V(0, -1, 0), w = V(), n = Math.ceil(L / 2), x0 = xm - L / 2, ZS = []; for (let z = -W / 2 - 1; z <= W / 2 + 1; z += 2.5) ZS.push(z);
+    // only the road triangles near the station, gathered into one small mesh, so the probing is quick
+    const c0 = V(xm, 0, 0).applyMatrix4(g.matrixWorld), r2 = (L / 2 + 30) ** 2, tp = []; for (const m of RM) { const pa = m.geometry.attributes.position.array, ix = m.geometry.index.array;
+      for (let t = 0; t < ix.length; t += 3) { let near = false; for (let k = 0; k < 3 && !near; k++) { const o = ix[t + k] * 3; near = (pa[o] - c0.x) ** 2 + (pa[o + 2] - c0.z) ** 2 < r2; } if (near) for (let k = 0; k < 3; k++) { const o = ix[t + k] * 3; tp.push(pa[o], pa[o + 1], pa[o + 2]); } } }
+    if (!tp.length) return; const tg2 = new THREE.BufferGeometry(); tg2.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); const probe = [new THREE.Mesh(tg2, new THREE.MeshBasicMaterial({side:THREE.DoubleSide}))];
+    const hit = ZS.map(() => new Uint8Array(n + 1)); let any = false;
+    for (let i = 0; i <= n; i++) ZS.forEach((z, zi) => { w.set(x0 + i * 2, 0, z).applyMatrix4(g.matrixWorld); rc.set(V(w.x, 40, w.z), dn); if (rc.intersectObjects(probe, false).length) { hit[zi][i] = 1; any = true; } }); tg2.dispose();
+    if (!any) return;
+    const road = new Uint8Array(n + 1); for (let i = 0; i <= n; i++) for (let d = -2; d <= 2; d++) if (hit.some(h => h[i + d])) road[i] = 1;   /* 4 m clear of the kerb */
+    const runs = []; let a = null; for (let i = 0; i <= n + 1; i++) { const free = i <= n && !road[i]; if (free && a === null) a = i; if (!free && a !== null) { if ((i - a) * 2 >= 10) runs.push([x0 + a * 2, x0 + (i - 1) * 2]); a = null; } }
+    g.remove(base); const fm = base.material, led = S.l2.length ? S.l2[0].material : null, hb = deck - 0.95;
+    for (const [r0, r1] of runs) { const b = mesh(CG.box, fm, g, (r0 + r1) / 2, hb / 2, 0); b.scale.set(r1 - r0, hb, W); if (led) for (const zz of [-W / 2 - 0.3, W / 2 + 0.3]) { const l = mesh(CG.box, led, g, (r0 + r1) / 2, 4.5, zz); l.scale.set(r1 - r0, 0.1, 0.08); l.castShadow = false; } }
+    S.l2.forEach(l => g.remove(l));
+    // the girder over the openings: a soffit 6.4 m clear, light strips under it, its fascia carrying the name
+    const lit = new THREE.MeshBasicMaterial({color:0xfff2d6}), gaps = []; { let p0 = x0; for (const [r0, r1] of runs.concat([[x0 + L, x0 + L]])) { if (r0 - p0 > 0.5) gaps.push([p0, r0]); p0 = r1; } }
+    for (const [p0, p1] of gaps) { const sl = mesh(CG.box, con, g, (p0 + p1) / 2, hb - 2.3, 0); sl.scale.set(p1 - p0, 4.6, W); for (let z = -W / 2 + 3; z < W / 2 - 2; z += 5) { const l = mesh(CG.box, lit, g, (p0 + p1) / 2, hb - 4.62, z); l.scale.set(p1 - p0 - 2, 0.05, 0.5); l.castShadow = false; } }
+    // the name and the canopy stay on the concourse: the longest stretch of it
+    const best = runs.slice().sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0]; if (best) { const cx = (best[0] + best[1]) / 2; S.signs.forEach(sg => sg.position.x = cx); if (S.cn) { if (best[1] - best[0] > 44) S.cn.position.x = cx; else g.remove(S.cn); } } else if (S.cn) g.remove(S.cn);
   }
   // ---------------- 6 · the new town under the high-speed line: a boulevard (planted median, two lanes each way, green cycle lanes) with cross streets,
   // kerbs and pavements, street trees, lamps and signals, perimeter blocks with shops on the ground floor and towers behind, cars and buses driving
@@ -1404,6 +1426,9 @@ const DRONERACE = (() => {
     SC.sort((a, b) => a - b); const NC = SC.length;
     const Kof = (c, si) => { const q = SC[c]; if (!okL(0, si, q)) return -1; let k = 0; while (k < 6 && okL(k + 1, si, q)) k++; return k; };
     const KK = [SC.map((q, c) => Kof(c, 0)), SC.map((q, c) => Kof(c, 1))];
+    // no cross street runs on past the last parallel street it meets: each is cut back to the furthest line that carries on from it, one way or the other
+    { const conn = (si, c) => { const c2 = c + 1 < NC ? c + 1 : 0, q = SC[c], q2 = c + 1 < NC ? SC[c + 1] : SC[0] + C.L; let k = 0; while (k < Math.min(KK[si][c], KK[si][c2]) && okRun(k + 1, si, q + 6, q2 - 6)) k++; return k; };
+      for (let it = 0; it < 3; it++) for (const si of [0, 1]) { const cn = SC.map((q, c) => conn(si, c)); for (let c = 0; c < NC; c++) if (KK[si][c] > 0) KK[si][c] = Math.min(KK[si][c], Math.max(cn[c], cn[(c - 1 + NC) % NC])); } }
     // ---- geometry, merged per material: strips along the course (u along, v across 0..1) and across it
     const buf = new Map(), add = (key, mat, pos, uv, idx) => { if (!buf.has(key)) buf.set(key, {mat, P:[], U:[], I:[]}); const b = buf.get(key), o = b.P.length / 3; b.P.push(...pos); b.U.push(...uv); for (const i of idx) b.I.push(i + o); };
     const bandS = (key, mat, si, q0, q1, xa, xb, y, ut = 16) => { const sd = si ? 1 : -1, pos = [], uv = [], idx = []; let n = 0; const st = Math.max(1, Math.ceil((q1 - q0) / 3));
@@ -1415,28 +1440,34 @@ const DRONERACE = (() => {
         g.fillStyle = '#e8c020'; g.fillRect(0, h / 2 - 5, w, 3); g.fillRect(0, h / 2 + 2, w, 3); g.fillStyle = 'rgba(245,245,240,.85)'; for (const y of [h * 0.25, h * 0.75]) for (let x = 0; x < w; x += 128) g.fillRect(x, y - 1, 64, 3); }); t.wrapS = THREE.RepeatWrapping; return t; })());
     const M = {front:stdMat(Object.assign({map:edgeRoadT(false, true), roughness:0.9}, off(20))), street:stdMat(Object.assign({map:stT, roughness:0.9}, off(20))), junc:stdMat(Object.assign({color:0x4a4c50, roughness:0.9}, off(14))),
       lawn:stdMat(Object.assign({map:MAT.grassT, roughness:0.95}, off(26))), lot:stdMat(Object.assign({color:0x55575b, roughness:0.9}, off(26))), walk:stdMat(Object.assign({map:MAT.paveT, color:0xdedad0, roughness:0.9}, off(22))), plaza:stdMat(Object.assign({map:MAT.paveT, color:0xd2cdc2, roughness:0.9}, off(28))), verge:stdMat(Object.assign({map:MAT.grassT, roughness:0.95}, off(30)))};
-    const trees = [], zeb = [], lines = [], poles = [], arms = [], heads = [], lit = [[], [], []], lampP = [], lampA = [], lampH = [], basins = [], water = [], planters = [], benches = [], parked = R.cityParked || [];
+    const closed = Math.hypot(C.X[0] - C.X[C.N - 1], C.Z[0] - C.Z[C.N - 1]) < 40, KEEP = [[], []], LOOP = [false, false], inKeep = (si, q0, q1) => q1 > C.L ? LOOP[si] && inKeep(si, q0, C.L) && inKeep(si, 0, q1 - C.L) : KEEP[si].some(([a, b]) => a <= q0 + 0.5 && q1 <= b + 0.5), hedges = [], trees = [], zeb = [], lines = [], poles = [], arms = [], heads = [], lit = [[], [], []], lampP = [], lampA = [], lampH = [], basins = [], water = [], planters = [], benches = [], parked = R.cityParked || [];
     for (const si of [0, 1]) { const sd = si ? 1 : -1;
       // frontage: every run where it fits, and a planted verge between it and the district's own ground
-      let a = null; for (let q = 0; q <= C.L + 3; q += 3) { const ok = q <= C.L && okL(0, si, q); if (ok && a === null) a = q; if ((!ok || q > C.L) && a !== null) { const b = Math.min(q - 3, C.L); if (b - a > 20) { bandS('front', M.front, si, a, b, q2 => fx(si, q2), q2 => fx(si, q2) + 16, 0.02); { const cuts = SC.filter((q2, c) => KK[si][c] >= 1 && q2 > a && q2 < b); let w0 = a; for (const q2 of cuts.concat([b + 6])) { const w1 = Math.min(b, q2 - 6); if (w1 - w0 > 2) bandS('walk', M.walk, si, w0, w1, t => fx(si, t) + 16, t => fx(si, t) + 19, 0.016, 4); w0 = q2 + 6; } }   /* the outer pavement stops at every street that leaves the frontage */
+      const runs = []; { let a0 = null; for (let q = 0; q <= C.L + 3; q += 3) { const ok = q <= C.L && okL(0, si, q); if (ok && a0 === null) a0 = q; if ((!ok || q > C.L) && a0 !== null) { const b0 = Math.min(q - 3, C.L); if (b0 - a0 > 20) runs.push([a0, b0]); a0 = null; } } }
+      // a frontage run never just stops: it begins and ends at a street that leaves it (an L corner), closed by a kerb and a hedge; unless it carries on round the loop's closure
+      const loopOn = closed && runs.length && runs[0][0] === 0 && runs[runs.length - 1][1] === C.L; LOOP[si] = loopOn;
+      for (let [a, b] of runs) { const nd = SC.filter((q2, c) => KK[si][c] >= 1 && q2 >= a + 6 && q2 <= b - 6); if (!nd.length) continue;
+        const capA = !(a === 0 && loopOn), capB = !(b === C.L && loopOn); if (capA) a = nd[0] - 6; if (capB) b = nd[nd.length - 1] + 6; KEEP[si].push([a, b]);
+        for (const [q2, sg, on] of [[a, -1, capA], [b, 1, capB]]) if (on) { bandX('walk', M.walk, si, q2 + sg * 1.5, 1.5, fx(si, q2) - 0.5, fx(si, q2) + 19, 0.016, 4); hedges.push([qm(q2 + sg * 4), sd * (fx(si, q2) + 9.3), 0.55, 19.6, 1.1, 1.3]); }
+        { bandS('front', M.front, si, a, b, q2 => fx(si, q2), q2 => fx(si, q2) + 16, 0.02); { const cuts = SC.filter((q2, c) => KK[si][c] >= 1 && q2 > a && q2 < b); let w0 = a; for (const q2 of cuts.concat([b + 6])) { const w1 = Math.min(b, q2 - 6); if (w1 - w0 > 2) bandS('walk', M.walk, si, w0, w1, t => fx(si, t) + 16, t => fx(si, t) + 19, 0.016, 4); w0 = q2 + 6; } }   /* the outer pavement stops at every street that leaves the frontage */
             bandS('verge', M.verge, si, a, b, q2 => look(WD[si], q2), q2 => Math.max(look(WD[si], q2), fx(si, q2) - 0.2), 0.012, 10);
             for (let t = a + 4; t < b - 4; t += 11) { const g = fx(si, t) - look(WD[si], t); if (g > 6) { P(t, sd * (fx(si, t) - g / 2), 0, _cq); trees.push([_cq.x, 0, _cq.z, rand(7, 9), rand(2, 2.6)]); } }
-            for (let t = a + 10; t < b - 10; t += 36) { const x = fx(si, t) + 16.6; lampP.push([t, sd * x, 3.6, 0.12, 7.2, 0.12]); lampA.push([t, sd * (x - 0.7), 7.15, 1.4, 0.1, 0.1]); lampH.push([t, sd * (x - 1.4), 7.05, 0.6, 0.14, 0.36]); } } a = null; } }
+            for (let t = a + 10; t < b - 10; t += 36) { const x = fx(si, t) + 16.6; lampP.push([t, sd * x, 3.6, 0.12, 7.2, 0.12]); lampA.push([t, sd * (x - 0.7), 7.15, 1.4, 0.1, 0.1]); lampH.push([t, sd * (x - 1.4), 7.05, 0.6, 0.14, 0.36]); } } }
       for (let c = 0; c < NC; c++) { const K = KK[si][c], q = SC[c]; if (K < 0) continue;
         // the cross street, segment by segment between junctions, a zebra at its mouth on the frontage
-        for (let k = 1; k <= K; k++) { const x0 = k === 1 ? fx(si, q) + 16 : Lc(k - 1, si, q) + 6, x1 = Lc(k, si, q) - 6; bandX('street', M.street, si, q, 6, x0, x1, 0.02); for (const sg of [-1, 1]) bandX('walk', M.walk, si, q + sg * 7.5, 1.5, x0 + (k === 1 ? 3 : 0), x1, 0.016, 4);
+        for (let k = 1; k <= K; k++) { const x0 = k === 1 ? fx(si, q) + 16 : Lc(k - 1, si, q) + 6, x1 = Lc(k, si, q) - 6; if (k === 1) { bandX('junc', M.junc, si, q, 6, x0, x0 + 7, 0.02); bandX('street', M.street, si, q, 6, x0 + 7, x1, 0.02); } else bandX('street', M.street, si, q, 6, x0, x1, 0.02);   /* plain asphalt under the zebra at the mouth: the centre line starts after it */ for (const sg of [-1, 1]) bandX('walk', M.walk, si, q + sg * 7.5, 1.5, x0 + (k === 1 ? 3 : 0), x1, 0.016, 4);
           for (const sg of [-1, 1]) for (let x = x0 + 6; x < x1 - 5; x += 12) trees.push([...(P(q + sg * 7.8, sd * x, 0, _cq), [_cq.x, 0, _cq.z]), rand(6.5, 8.5), rand(1.9, 2.4)]);
           bandS('junc', M.junc, si, q - 6, q + 6, () => Lc(k, si, q) - 6, () => Lc(k, si, q) + 6, 0.03); }
         if (K >= 1) for (let y = -5; y <= 5; y += 1.05) zeb.push([q + y, sd * (fx(si, q) + 20.6), 0.045, 2.6, 0.02, 0.5]);
         if (K >= 1) for (const sg of [-1, 1]) { const pq = q + sg * 7.6, px = sd * (fx(si, q) + 16.8); poles.push([pq, px, 2.6, 0.14, 5.2, 0.14]); arms.push([pq, sd * (fx(si, q) + 13.6), 5.1, 6.4, 0.12, 0.12]); const hx = sd * (fx(si, q) + 11 - sg * 0); heads.push([pq, hx, 4.5, 0.34, 1.05, 0.36]); [0, 1, 2].forEach(i => lit[i].push([pq - sg * 0.2, hx, 4.84 - i * 0.33, 0.22, 0.22, 0.06])); }
         // parallel streets to the next cross street, and the blocks between
         const c2 = c + 1 < NC ? c + 1 : 0, q2 = c + 1 < NC ? SC[c + 1] : SC[0] + C.L, K2 = KK[si][c2];
-        for (let k = 1; k <= Math.min(K, K2); k++) { if (!okRun(k, si, q + 6, q2 - 6)) break; bandS('street', M.street, si, q + 6, q2 - 6, t => Lc(k, si, t) - 6, t => Lc(k, si, t) + 6, 0.02); for (const sg of [-1, 1]) bandS('walk', M.walk, si, q + 9, q2 - 9, t => Lc(k, si, t) + (sg > 0 ? 6 : -9), t => Lc(k, si, t) + (sg > 0 ? 9 : -6), 0.016, 4);
+        for (let k = 1; k <= Math.min(K, K2); k++) { if (!okRun(k, si, q + 6, q2 - 6)) break; for (const [u0, u1, ky] of [[q + 6, q + 10.5, 'junc'], [q + 10.5, q2 - 10.5, 'street'], [q2 - 10.5, q2 - 6, 'junc']]) bandS(ky, M[ky], si, u0, u1, t => Lc(k, si, t) - 6, t => Lc(k, si, t) + 6, 0.02);   /* the zebras at each end lie on plain asphalt */ for (const sg of [-1, 1]) bandS('walk', M.walk, si, q + 9, q2 - 9, t => Lc(k, si, t) + (sg > 0 ? 6 : -9), t => Lc(k, si, t) + (sg > 0 ? 9 : -6), 0.016, 4);
           for (let t = q + 14; t < q2 - 12; t += 12) for (const sg of [-1, 1]) { P(qm(t), sd * (Lc(k, si, t) + sg * 7.8), 0, _cq); trees.push([_cq.x, 0, _cq.z, rand(6.5, 8.5), rand(1.9, 2.4)]); }
           for (const [qq, sg] of [[q + 6, 1], [q2 - 6, -1]]) for (let x = -5; x <= 5; x += 1.05) zeb.push([qm(qq + sg * 1.8), sd * (Lc(k, si, qq) + x), 0.045, 0.5, 0.02, 2.6]);
           block(si, q + 6, q2 - 6, t => k === 1 ? fx(si, t) + 16 : Lc(k - 1, si, t) + 6, t => Lc(k, si, t) - 6, k); }
         // beyond the last street, to the seam: one more row of blocks, closed by the seam
-        { let k = Math.min(K, K2); while (k >= 1 && !okRun(k, si, q + 6, q2 - 6)) k--; if (k >= 0 && okRun(k, si, q + 6, q2 - 6)) { const inner = t => k === 0 ? fx(si, t) + 16 : Lc(k, si, t) + 6, ok2 = t => lm(si, t) - inner(t) > 30; if (ok2(q + 6) && ok2(q2 - 6) && ok2((q + q2) / 2)) { block(si, q + 6, q2 - 6, inner, t => Math.min(lm(si, t), inner(t) + 64), k + 1);
+        { let k = Math.min(K, K2); while (k >= 1 && !okRun(k, si, q + 6, q2 - 6)) k--; if (k >= 0 && okRun(k, si, q + 6, q2 - 6) && (k > 0 || inKeep(si, q, q2))) { const inner = t => k === 0 ? fx(si, t) + 16 : Lc(k, si, t) + 6, ok2 = t => lm(si, t) - inner(t) > 30; if (ok2(q + 6) && ok2(q2 - 6) && ok2((q + q2) / 2)) { block(si, q + 6, q2 - 6, inner, t => Math.min(lm(si, t), inner(t) + 64), k + 1);
               // what is left up to the seam with the next part of the city: a green belt, lawn and trees
               const b0 = t => inner(t) + 64, b1 = t => lm(si, t) - 2; if (b1(q) - b0(q) > 12 || b1(q2) - b0(q2) > 12) { bandS('lawn', M.lawn, si, q - 6, q2 + 6, t => Math.min(b0(t), b1(t)), b1, 0.01, 10);
                 for (let t = q; t < q2; t += 9) for (let x = 0; x < 200; x += 10) { const xx = b0(t) + 5 + x; if (xx > b1(t) - 4) break; if (Math.random() < 0.45) { P(qm(t + rand(-3, 3)), sd * xx, 0, _cq); trees.push([_cq.x, 0.01, _cq.z, rand(7, 10), rand(2, 2.8)]); } } } } } } } }
@@ -1460,14 +1491,14 @@ const DRONERACE = (() => {
     const steel = toon(0x3a3e44, {metalness:0.55, roughness:0.4}); inst(CG.box, steel, poles.concat(arms, lampP, lampA), true); inst(CG.box, toon(0x1c1e20), heads); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lampH);
     [0xff3020, 0xffb020, 0x30e070].forEach((c, ci) => { const m = new THREE.MeshBasicMaterial({color:c, toneMapped:false}); inst(CG.box, m, lit[ci]); R.anim.push((dt, t) => { const ph = (t % 24) / 24; m.color.setHex(ci === 0 ? (ph < 0.5 ? c : 0x401010) : ci === 1 ? ((ph > 0.45 && ph < 0.5) || ph > 0.95 ? c : 0x403010) : (ph >= 0.5 && ph < 0.95 ? c : 0x104020)); }); });
     inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xd8d2c4, roughness:0.7}), basins, true); inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0x4a8ab0, roughness:0.1, metalness:0.3}), water);
-    inst(new THREE.CylinderGeometry(1, 1, 1, 16), stdMat({color:0xbcb6aa, roughness:0.8}), planters, true); inst(CG.box, toon(0xa27c54, {roughness:0.8}), benches, true);
-    treesW(trees); R.cityParked = parked;
+    inst(new THREE.CylinderGeometry(1, 1, 1, 16), stdMat({color:0xbcb6aa, roughness:0.8}), planters, true); inst(CG.box, toon(0xa27c54, {roughness:0.8}), benches, true); if (hedges.length) inst(CG.box, VEG.leaf(0x4a7a34), hedges, true);
+    treesW(trees); R.cityParked = parked; R._roadM = scene.children.filter(m => m.isMesh && (m.material === M.front || m.material === M.street || m.material === M.junc));
     // the avenues' traffic runs out to the end of their cross streets
-    R.axe = (R.avenueS || []).map(a => { const c = SC.indexOf(a); return [0, 1].map(si => c < 0 ? 0 : KK[si][c] >= 1 ? Lc(KK[si][c], si, a) : KK[si][c] === 0 ? fx(si, a) + 9.5 : 0); });
+    R.axe = (R.avenueS || []).map(a => { const c = SC.indexOf(a); return [0, 1].map(si => c < 0 ? 0 : KK[si][c] >= 1 ? Lc(KK[si][c], si, a) : KK[si][c] === 0 && inKeep(si, a - 1, a + 1) ? fx(si, a) + 9.5 : 0); });
     // ---- the traffic: nodes are the junctions (frontage = line 0), edges the streets between them
     const node = new Map(), key = (si, c, k) => si + ':' + c + ':' + k, N = (si, c, k) => { const kk = key(si, c, k); if (!node.has(kk)) node.set(kk, {si, c, k, nb:[]}); return node.get(kk); };
     for (const si of [0, 1]) for (let c = 0; c < NC; c++) { const K = KK[si][c]; if (K < 0) continue; const c2 = (c + 1) % NC, q = SC[c], q2 = c + 1 < NC ? SC[c + 1] : SC[0] + C.L, K2 = KK[si][c2];
-      for (let k = 0; k <= Math.min(K, K2); k++) if (okRun(k, si, q, q2)) { const a = N(si, c, k), b = N(si, c2, k); a.nb.push(b); b.nb.push(a); }
+      for (let k = 0; k <= Math.min(K, K2); k++) if (okRun(k, si, q, q2) && (k > 0 || inKeep(si, q, q2))) { const a = N(si, c, k), b = N(si, c2, k); a.nb.push(b); b.nb.push(a); }
       for (let k = 0; k < K; k++) { const a = N(si, c, k), b = N(si, c, k + 1); a.nb.push(b); b.nb.push(a); } }
     const nodes = [...node.values()].filter(n => n.nb.length); if (!nodes.length) return;
     const qOf = (n, ref) => { let q = SC[n.c]; if (ref !== undefined) { while (q - ref > C.L / 2) q -= C.L; while (ref - q > C.L / 2) q += C.L; } return q; };
@@ -1598,7 +1629,7 @@ const DRONERACE = (() => {
       R.anim.push((dt, t) => { place(d, s, xf(t), yf(t)); D.tilt.rotation.x = 0.14 + Math.sin(t * 1.7 + ph) * 0.02; D.tilt.rotation.z = Math.sin(t * 1.3 + ph) * 0.03; D.props.forEach((p, i) => p.rotation.y += dt * 60 * (i % 2 ? 1 : -1)); D.teth.rotation.x = -0.18 + Math.sin(t * 2.6 + ph) * 0.08; D.teth.rotation.z = Math.sin(t * 2.1 + ph) * 0.05; D.strobes.forEach(o => o.visible = ((t + ph) % 1.2) < 0.08); });
       obs({s0:s - 1.2, s1:s + 1.2, msg:TX('hitDelivery'), test:(r, t, p = 0) => Math.abs(r.s - s) < 1.3 + pad0 + p && Math.abs(r.x - xf(t)) < 1.4 + pad0 + p && r.y < yf(t) + 0.5 + pad0 + p && r.y > yf(t) - 1.9 - pad0 - p}); }
   }
-  function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); skyline(); cityNet(); gates(); techCity(); items(); flushBuildings(); bakeTrees(); }
+  function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); skyline(); cityNet(); stationOpen(); gates(); techCity(); items(); flushBuildings(); bakeTrees(); }
 
   return {play, update, get active() { return !!R; }, _R:() => R, _C:() => C, P};
 })();
