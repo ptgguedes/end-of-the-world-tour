@@ -1254,7 +1254,7 @@ const DRONERACE = (() => {
       g.strokeStyle = 'rgba(0,0,0,.07)'; for (let v = 10.5; v <= 53.6; v += 1.8) { g.beginPath(); g.moveTo(M(v), M(10.5)); g.lineTo(M(v), M(53.5)); g.moveTo(M(10.5), M(v)); g.lineTo(M(53.5), M(v)); g.stroke(); }
       g.strokeStyle = '#e2e0da'; g.lineWidth = M(0.25); g.strokeRect(M(7.1), M(7.1), M(49.8), M(49.8));  // kerbs
       g.fillStyle = '#5a4a3a'; for (const t of [16, 32, 48]) for (const e of [8.2, 55.8]) { g.fillRect(M(t - 0.6), M(e - 0.6), M(1.2), M(1.2)); g.fillRect(M(e - 0.6), M(t - 0.6), M(1.2), M(1.2)); }   // tree pits
-      g.fillStyle = '#e8c020'; for (const e of [0.1, 63.75]) { g.fillRect(M(7), M(e), M(50), M(0.15)); g.fillRect(M(e), M(7), M(0.15), M(50)); }   // half of each double yellow line
+      g.fillStyle = '#e8c020'; for (const e of [0.1, 63.75]) { g.fillRect(M(12), M(e), M(40), M(0.15)); g.fillRect(M(e), M(12), M(0.15), M(40)); }   // half of each double yellow line: from stop line to stop line, never across the zebras
       g.fillStyle = 'rgba(245,245,240,.85)'; for (const e of [3.5, 60.5]) for (let t = 13; t < 51; t += 7) { g.fillRect(M(t), M(e - 0.07), M(3), M(0.14)); g.fillRect(M(e - 0.07), M(t), M(0.14), M(3)); }   // lane lines
       for (const [a0, a1] of [[7.6, 11], [53, 56.4]]) for (const [b0, b1] of [[0.4, 6.8], [57.2, 63.6]]) for (let y = b0; y < b1 - 0.3; y += 1.0) { g.fillRect(M(a0), M(y), M(a1 - a0), M(0.5)); g.fillRect(M(y), M(a0), M(0.5), M(a1 - a0)); }   // zebras
       g.fillRect(M(11.4), M(0.3), M(0.35), M(6.6)); g.fillRect(M(52.25), M(57.1), M(0.35), M(6.6)); g.fillRect(M(57.1), M(11.4), M(6.6), M(0.35)); g.fillRect(M(0.3), M(52.25), M(6.6), M(0.35));   // stop lines, right-hand traffic
@@ -1278,8 +1278,25 @@ const DRONERACE = (() => {
     instW(trunk, VEG.bark(0xffffff), T, false); const ca = instW(crown, VEG.leaf(0xffffff), A, false), cb = instW(small, VEG.leaf(0xffffff), B, false), col = new THREE.Color();   /* far trees: no shadow pass */
     for (const im of [ca, cb]) { for (let i = 0; i < im.count; i++) im.setColorAt(i, col.setHSL(rand(0.24, 0.3), rand(0.38, 0.5), rand(0.3, 0.4))); im.instanceColor.needsUpdate = true; } }
   const nearC = (x, z) => { let best = 1e18, bj = 0; for (let j = 0; j < C.N; j += 4) { const d = (C.X[j] - x) ** 2 + (C.Z[j] - z) ** 2; if (d < best) { best = d; bj = j; } } return [Math.sqrt(best), bj]; };
-  const LIFE_R = 400, inCity = (x, z, m = 0) => { const [d, j] = nearC(x, z); return d < LIFE_R && d > C.W[j] + 7 + m && owner(x, z, -1) < 0; };
-  function cityLife() { const GS = 64; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < C.N; j += 8) { x0 = Math.min(x0, C.X[j]); x1 = Math.max(x1, C.X[j]); z0 = Math.min(z0, C.Z[j]); z1 = Math.max(z1, C.Z[j]); }
+  // the city's leftovers: where the districts' streets come close together the grid is left in slivers (a few metres of street between two curved streets,
+  // a corner cut off). A raster of who owns the ground (8 m cells) is opened morphologically: free ground narrower than ~50 m, or a small pocket, is a sliver,
+  // and becomes a lawn with trees instead of a stub of street
+  function sliverMap() { const cs = 8, pad = 470; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < C.N; j += 8) { x0 = Math.min(x0, C.X[j]); x1 = Math.max(x1, C.X[j]); z0 = Math.min(z0, C.Z[j]); z1 = Math.max(z1, C.Z[j]); }
+    const ox = x0 - pad, oz = z0 - pad, nx = Math.ceil((x1 - x0 + 2 * pad) / cs), nz = Math.ceil((z1 - z0 + 2 * pad) / cs), own = new Uint8Array(nx * nz), id = (x, z) => { const i = Math.floor((x - ox) / cs), k = Math.floor((z - oz) / cs); return i < 0 || k < 0 || i >= nx || k >= nz ? -1 : k * nx + i; };
+    for (const [f0, f1, WL, WR] of R.frames) for (let q = f0 - 16; q <= f1 + 16; q += 3) for (let x = -WL - 18; x <= WR + 18; x += 4) { P(q, x, 0, _cq); const c = id(_cq.x, _cq.z); if (c >= 0) own[c] = 1; }
+    const R3 = 5, er = new Uint8Array(nx * nz), op = new Uint8Array(nx * nz);
+    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { let okk = 1; for (let dk = -R3; dk <= R3 && okk; dk++) for (let di = -R3; di <= R3; di++) { if (di * di + dk * dk > R3 * R3 + 1) continue; const ii = i + di, kk = k + dk; if (ii < 0 || kk < 0 || ii >= nx || kk >= nz || own[kk * nx + ii]) { okk = 0; break; } } er[k * nx + i] = okk; }
+    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) if (er[k * nx + i]) for (let dk = -R3; dk <= R3; dk++) for (let di = -R3; di <= R3; di++) { if (di * di + dk * dk > R3 * R3 + 1) continue; const ii = i + di, kk = k + dk; if (ii >= 0 && kk >= 0 && ii < nx && kk < nz) op[kk * nx + ii] = 1; }
+    // pockets of open ground smaller than a few blocks count as slivers too
+    const comp = new Int32Array(nx * nz).fill(-1), sizes = []; for (let c0 = 0; c0 < nx * nz; c0++) { if (!op[c0] || own[c0] || comp[c0] >= 0) continue; const st = [c0], cid = sizes.length; let n = 0; comp[c0] = cid; while (st.length) { const c = st.pop(); n++; const i = c % nx, k = (c / nx) | 0; for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, kk = k + dk; if (ii < 0 || kk < 0 || ii >= nx || kk >= nz) continue; const d = kk * nx + ii; if (op[d] && !own[d] && comp[d] < 0) { comp[d] = cid; st.push(d); } } } sizes.push(n); }
+    const sl = new Uint8Array(nx * nz); for (let c = 0; c < nx * nz; c++) if (!own[c] && (!op[c] || sizes[comp[c]] < 90)) sl[c] = 1;
+    R.sliv = {id, sl, cs, ox, oz, nx, nz}; }
+  const isSliver = (x, z) => { const S = R.sliv; if (!S) return false; const c = S.id(x, z); return c >= 0 && S.sl[c] === 1; };
+  const LIFE_R = 400, inCity = (x, z, m = 0) => { if (isSliver(x, z)) return false; const [d, j] = nearC(x, z); return d < LIFE_R && d > C.W[j] + 7 + m && owner(x, z, -1) < 0; };
+  function sliverLawns() { const S = R.sliv, L = [], T = []; for (let c = 0; c < S.sl.length; c++) { if (!S.sl[c]) continue; const x = S.ox + (c % S.nx + 0.5) * S.cs, z = S.oz + ((c / S.nx | 0) + 0.5) * S.cs, [d, j] = nearC(x, z); if (d > 520) continue;
+      L.push([x, -0.045, z, S.cs, 0.1, S.cs]); if (Math.random() < 0.32 && d > C.W[j] + 8) T.push([x + rand(-2.5, 2.5), 0, z + rand(-2.5, 2.5), rand(7, 9.5), rand(2, 2.6)]); }
+    instW(CG.box, new THREE.MeshStandardMaterial({map:MAT.grassT, roughness:0.95, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:36}), L); return T; }
+  function cityLife() { sliverMap(); const lawnTrees = sliverLawns(); const GS = 64; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < C.N; j += 8) { x0 = Math.min(x0, C.X[j]); x1 = Math.max(x1, C.X[j]); z0 = Math.min(z0, C.Z[j]); z1 = Math.max(z1, C.Z[j]); }
     const I0 = Math.floor((x0 - LIFE_R) / GS), I1 = Math.ceil((x1 + LIFE_R) / GS), K0 = Math.floor((z0 - LIFE_R) / GS), K1 = Math.ceil((z1 + LIFE_R) / GS);
     const trees = [], poles = [], arms = [], heads = [], lights = [[], [], []], lampP = [], lampA = [], lampH = [], lawns = [], plazas = [], lots = [], groves = [], basins = [], water = [], planters = [], benches = [], parked = [];
     for (let i = I0; i <= I1; i++) for (let k = K0; k <= K1; k++) { const cx = i * GS, cz = k * GS, [dc] = nearC(cx + 32, cz + 32); if (dc > LIFE_R + 50) continue;
@@ -1304,7 +1321,7 @@ const DRONERACE = (() => {
       else { groves.push([bx, 0.02, bz, 42.6, 0.24, 42.6]); for (let n = 0; n < 14; n++) trees.push([bx + rand(-18, 18), 0.14, bz + rand(-18, 18), rand(7, 10.5), rand(2, 3)]); } }
     // the streets round the districts get their own rows of trees, on the outer pavement, wherever no other district's ground lies
     R.frames.forEach(([f0, f1, WL, WR], fi) => { for (let q = Math.max(2, f0 + 4); q < Math.min(C.L - 2, f1 - 4); q += 14) for (const sd of [-1, 1]) { const W = sd > 0 ? WR : WL; P(q, sd * (W + 14.7), 0, _cq); const x = _cq.x, z = _cq.z; if (nearC(x, z)[0] > LIFE_R || owner(x, z, fi) >= 0) continue; trees.push([x, 0, z, rand(6.5, 8.5), rand(1.9, 2.4)]); } });
-    treesW(trees);
+    trees.push(...lawnTrees); treesW(trees);
     const steel = toon(0x3a3e44, {metalness:0.55, roughness:0.4}); instW(CG.box, steel, poles.concat(arms, lampP, lampA), true); instW(CG.box, toon(0x1c1e20), heads);
     [0xff3020, 0xffb020, 0x30e070].forEach((c, ci) => { const m = new THREE.MeshBasicMaterial({color:c, toneMapped:false}); instW(CG.box, m, lights[ci]); R.anim.push((dt, t) => { const ph = (t % 24) / 24; m.color.setHex(ci === 0 ? (ph < 0.5 ? c : 0x401010) : ci === 1 ? (ph > 0.45 && ph < 0.5 || ph > 0.95 ? c : 0x403010) : (ph > 0.5 && ph < 0.95 ? c : 0x104020)); }); });
     instW(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lampH);
@@ -1325,7 +1342,7 @@ const DRONERACE = (() => {
   // the traffic of the grid moves on its network: junctions are the nodes, open stretches of street (64 m, both ends and all along free of the districts) the edges.
   // Each car drives on the right, and at every junction carries on straight or turns onto another open street (a U-turn only at a dead end): no car ever vanishes
   function gridTraffic() { const GS = 64, TR = 420; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < C.N; j += 8) { x0 = Math.min(x0, C.X[j]); x1 = Math.max(x1, C.X[j]); z0 = Math.min(z0, C.Z[j]); z1 = Math.max(z1, C.Z[j]); }
-    const ok = (x, z) => { const [d] = nearC(x, z); return d < TR && owner(x, z, -1) < 0; };
+    const ok = (x, z) => { if (isSliver(x, z)) return false; const [d] = nearC(x, z); return d < TR && owner(x, z, -1) < 0; };
     const I0 = Math.floor((x0 - TR) / GS), I1 = Math.ceil((x1 + TR) / GS), K0 = Math.floor((z0 - TR) / GS), K1 = Math.ceil((z1 + TR) / GS), node = new Map(), key = (i, k) => i + ',' + k;
     for (let i = I0; i <= I1; i++) for (let k = K0; k <= K1; k++) if (ok(i * GS, k * GS)) node.set(key(i, k), {i, k, nb:[]});
     let edges = 0; for (const n of node.values()) for (const [di, dk] of [[1, 0], [0, 1]]) { const m = node.get(key(n.i + di, n.k + dk)); if (!m) continue; let free = true; for (let t = 8; t < GS; t += 8) if (!ok((n.i + di * t / GS) * GS, (n.k + dk * t / GS) * GS)) { free = false; break; } if (free) { n.nb.push(m); m.nb.push(n); edges++; } }
