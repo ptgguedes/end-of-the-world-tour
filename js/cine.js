@@ -217,7 +217,7 @@ const CINE = (() => {
   const SELFIE = {turn:Math.PI, phone:[1.57, 0, 3.14, 0, 0, 0], D:2.1, cy:1.78, ly:1.58};
   function call(i, onDone) {
     const P = PHASES[i], N = PHASES[i + 1]; if (!P || !N) { onDone && onDone(); return; }
-    const lines = T('calls.' + P.id); if (!lines || !lines.length) { onDone && onDone(); return; }
+    const raw = T('calls.' + P.id), lines = Array.isArray(raw) ? raw.filter(l => l[0].length < 2 || l[0][1] === (E.drWon ? 'W' : 'L')).map(l => [l[0][0], l[1]]) : raw; if (!lines || !lines.length) { onDone && onDone(); return; }   // a line marked 'aW' / 'bL' is said only after a won / lost challenge
     const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, own = P.callChar && P.callChar(), hc = own || pl.c, base = own ? own.root.position.clone() : pl.pos.clone(), ry0 = hc ? (own && P.callRy != null ? P.callRy : hc.root.rotation.y) : 0;   // the map's hero makes the call (a phase can name another character than the one being played)
     pip = buildBackdropScene(N.id);
     const hb = addActor(pip, N.hero, 0, 0.15, 0, 1);

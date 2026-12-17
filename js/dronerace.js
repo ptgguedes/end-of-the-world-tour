@@ -384,8 +384,8 @@ const DRONERACE = (() => {
     return {g, rotors, bubble, trail, strobe:st}; }
 
   // ---------------- entry and exit
-  let onDone = null;
-  function play(done) { E.drWon = false; { const cc = document.getElementById('cnCall'); if (cc) cc.remove(); }
+  let onDone = null, lastLin = null;
+  function play(done) { E.drWon = false; lastLin = null; ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); });
     onDone = done; E.state = 'dronerace'; closeOvl(); $('title').classList.add('hidden');
     const CP = PHASES.find(p => p.id === 'china'); E.phase = {id:'dronerace', npcRegion:'chn', npcGeneric:false, sky:{}};
     newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:2400, sun:2.1});
@@ -413,7 +413,10 @@ const DRONERACE = (() => {
     removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap);
     if (R.tJ) { $('tJump').removeEventListener('pointerdown', R.tJ); $('tSprint').removeEventListener('pointerdown', R.tS); $('tSprint').removeEventListener('pointerup', R.tS); $('tSprint').removeEventListener('pointercancel', R.tS); $('tPause').removeEventListener('pointerdown', R.tP, true); $('touch').classList.add('hidden'); }
     if (R.ui) R.ui.remove(); closeOvl(); try { CINE._k.restoreHud(R.was); } catch (e) {} try { SFX.stopLoop('drone'); } catch (e) {}
-    E.player.vehicle = null; camera.near = (R && R.near0) || 0.1; camera.updateProjectionMatrix(); R = null; if (done) done();
+    E.player.vehicle = null; camera.near = (R && R.near0) || 0.1; camera.updateProjectionMatrix();
+    // Lin stays on the Lanyun roof for the call to Léa that closes the map: facing along the course, so the call's camera shows her with the city behind
+    lastLin = null; if (R.lin && R.lin.root.parent) { lastLin = R.lin; lastLin.root.rotation.y = headAt(START_S); E.player.pos.copy(lastLin.root.position); if (R.zf) R.zf.root.visible = false; }
+    R = null; if (done) done();
   }
   // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
   // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
@@ -1826,6 +1829,6 @@ const DRONERACE = (() => {
       P(w.s, w.lane, 0.04, w.c.root.position); w.c.root.rotation.y = headAt(w.s) + (w.dir > 0 ? 0 : Math.PI); const on = w.c.root.position.distanceTo(cp) < 300; w.c.root.visible = on; if (on && dt > 0) try { animChar(w.c, dt, w.v, 'walk'); } catch (e) {} } }); }
   function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); skyline(); cityNet(); linkRoad(); stationOpen(); gates(); techCity(); items(); try { canalWalkers(); } catch (e) { console.error(e); } flushBuildings(); bakeTrees(); }
 
-  return {play, update, get active() { return !!R; }, _R:() => R, _C:() => C, P};
+  return {play, update, get active() { return !!R; }, get lastLin() { return lastLin; }, _R:() => R, _C:() => C, P};
 })();
 window.DRONERACE = DRONERACE;
