@@ -391,7 +391,7 @@ const DRONERACE = (() => {
     newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:2400, sun:2.1});
     renderer.setClearColor(0xa8d0ee, 1);
     R = {T:0, t:0, mode:'intro', it:0, obst:[], rings:[], tokens:[], slips:[], updrafts:[], solar:[], roofs:{}, lows:[], dips:[], arches:[], frames:[], wet:[], tg:{}, bld:{}, anim:[], fx:[], crowd:[], order:[], msgT:0, wallT:0};
-    course();
+    course(); R.near0 = camera.near; camera.near = 0.35; camera.updateProjectionMatrix();   /* a deeper depth buffer for the whole city: distant surfaces close together stop flickering */
     try { buildWorld(); } catch (e) { console.error(e); }
     const hb = droneBody(false), rb = droneBody(true);
     R.hero = pilot('hero', hb.g); R.rival = pilot('rival', rb.g); R.all = [R.hero, R.rival];
@@ -413,7 +413,7 @@ const DRONERACE = (() => {
     removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap);
     if (R.tJ) { $('tJump').removeEventListener('pointerdown', R.tJ); $('tSprint').removeEventListener('pointerdown', R.tS); $('tSprint').removeEventListener('pointerup', R.tS); $('tSprint').removeEventListener('pointercancel', R.tS); $('tPause').removeEventListener('pointerdown', R.tP, true); $('touch').classList.add('hidden'); }
     if (R.ui) R.ui.remove(); closeOvl(); try { CINE._k.restoreHud(R.was); } catch (e) {} try { SFX.stopLoop('drone'); } catch (e) {}
-    E.player.vehicle = null; R = null; if (done) done();
+    E.player.vehicle = null; camera.near = (R && R.near0) || 0.1; camera.updateProjectionMatrix(); R = null; if (done) done();
   }
   // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
   // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
@@ -500,19 +500,22 @@ const DRONERACE = (() => {
       g.strokeStyle = 'rgba(0,0,0,.05)'; for (let t = 0; t < 256; t += 16) { g.beginPath(); across ? (g.moveTo(0, t), g.lineTo(46, t), g.moveTo(210, t), g.lineTo(w, t)) : (g.moveTo(t, 0), g.lineTo(t, 46), g.moveTo(t, 210), g.lineTo(t, h)); g.stroke(); }
       noiseOverlay(g, w, h, 0.07, 1); }); DX[key].wrapS = DX[key].wrapT = THREE.RepeatWrapping; return DX[key]; }
   const wetS = (a, b) => { for (const [w0, w1] of R.wet) if (b > w0 && a < w1) return true; return false; };
-  function cityFrame(s0, s1, WL, WR = WL) { R.frames.push([s0, s1, WL, WR]); const B = 16;
+  function cityFrame(s0, s1, WL, WR = WL) { R.frames.push([s0, s1, WL, WR]); }
+  // the streets round every district, laid once all of them are known: each gives way to the grounds of every other district, and to the streets of the districts
+  // laid before it, so no two streets ever lie on top of each other (no flicker) and none crosses another district's ground
+  function frameRoads() { const B = 16; R.frames.forEach(([s0, s1, WL, WR], fi) => { const mfn = j => j < fi ? 18 : 0;
     for (const [sd, W] of [[-1, WL], [1, WR]]) { const t = roadBandT(false).clone(); t.needsUpdate = true; t.offset.set(0, -((sd > 0 ? W : -W - B) / B));
-      ribbon(s0, s1, () => sd > 0 ? [W, W + B, 0.012] : [-W - B, -W, 0.012], stdMat({map:t, roughness:0.9}), {tile:B, back:32, step:3}); }
+      ribbon(s0, s1, yields(() => sd > 0 ? [W, W + B, 0.012] : [-W - B, -W, 0.012], fi, mfn), stdMat({map:t, roughness:0.9}), {tile:B, back:32, step:3}); }
     for (const [e0, e1] of [[s0 - B, s0], [s1, s1 + B]]) { if (wetS(e0 - 2, e1 + 2) || e0 < 2 || e1 > C.L - 2) continue; const t = roadBandT(true).clone(); t.needsUpdate = true; t.offset.set(-e0 / B, 0);
-      ribbon(e0, e1, () => [-WL - B, WR + B, 0.012], stdMat({map:t, roughness:0.9}), {tile:B, back:32, step:2}); } }
+      ribbon(e0, e1, yields(() => [-WL - B, WR + B, 0.012], fi, mfn), stdMat({map:t, roughness:0.9}), {tile:B, back:32, step:2}); } }); }
   // which district's grounds (with their perimeter street) a point of the city floor belongs to, if any (skip: the asking district itself)
-  function owner(x, z, skip) { for (let i = 0; i < R.frames.length; i++) { if (i === skip) continue; const [f0, f1, WL, WR] = R.frames[i], j0 = Math.max(0, Math.floor(f0)), j1 = Math.min(C.N - 1, Math.ceil(f1)); let best = 1e18, bj = -1;
-      for (let j = j0; j <= j1; j += 3) { const d = (C.X[j] - x) ** 2 + (C.Z[j] - z) ** 2; if (d < best) { best = d; bj = j; } } if (bj > j0 + 2 && bj < j1 - 3 && Math.sqrt(best) < Math.max(WL, WR) + 18) return i; } return -1; }
+  function owner(x, z, skip, mfn) { for (let i = 0; i < R.frames.length; i++) { if (i === skip) continue; const m = mfn ? mfn(i) : 18, ext = m > 0 ? 16 : 0, [f0r, f1r, WL, WR] = R.frames[i], f0 = f0r - ext, f1 = f1r + ext, j0 = Math.max(0, Math.floor(f0)), j1 = Math.min(C.N - 1, Math.ceil(f1)); let best = 1e18, bj = -1;
+      for (let j = j0; j <= j1; j += 3) { const d = (C.X[j] - x) ** 2 + (C.Z[j] - z) ** 2; if (d < best) { best = d; bj = j; } } if ((bj > j0 + 2 || f0 < 3) && (bj < j1 - 3 || f1 > C.N - 4) && Math.sqrt(best) < Math.max(WL, WR) + m) return i; } return -1; }   /* m: how far past its grounds a district claims the city (18: its perimeter street; with it, the streets across its ends); a district that runs past the course's start or end owns the ground beyond it */
   // a ground strip that gives way: it runs out from its inner edge and stops where the grounds of an earlier district begin (where the loop brings two districts together)
   const _cq = new THREE.Vector3();
-  const yields = (f, skip) => s => { const [a, b, y] = f(s); if (b > 0 && a >= 0) { let e = a; while (e < b && (P(s, Math.min(b, e + 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) e = Math.min(b, e + 2); return [a, e, y]; }
-      if (a < 0 && b <= 0) { let e = b; while (e > a && (P(s, Math.max(a, e - 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) e = Math.max(a, e - 2); return [e, b, y]; }
-      let l = 0, r = 0; while (r < b && (P(s, Math.min(b, r + 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) r = Math.min(b, r + 2); while (l > a && (P(s, Math.max(a, l - 2), 0, _cq), owner(_cq.x, _cq.z, skip) < 0)) l = Math.max(a, l - 2); return [l, r, y]; };
+  const yields = (f, skip, mfn) => s => { const [a, b, y] = f(s); if (b > 0 && a >= 0) { let e = a; while (e < b && (P(s, Math.min(b, e + 2), 0, _cq), owner(_cq.x, _cq.z, skip, mfn) < 0)) e = Math.min(b, e + 2); return [a, e, y]; }
+      if (a < 0 && b <= 0) { let e = b; while (e > a && (P(s, Math.max(a, e - 2), 0, _cq), owner(_cq.x, _cq.z, skip, mfn) < 0)) e = Math.max(a, e - 2); return [e, b, y]; }
+      let l = 0, r = 0; while (r < b && (P(s, Math.min(b, r + 2), 0, _cq), owner(_cq.x, _cq.z, skip, mfn) < 0)) r = Math.min(b, r + 2); while (l > a && (P(s, Math.max(a, l - 2), 0, _cq), owner(_cq.x, _cq.z, skip, mfn) < 0)) l = Math.max(a, l - 2); return [l, r, y]; };
   const freeAt = (s, x, skip) => { P(s, x, 0, _cq); return owner(_cq.x, _cq.z, skip) < 0; };
   // an industrial yard's furnishings between xin and xout on both sides: low clad warehouses, stacks of shipping containers, steel coils on the ground, storage tanks,
   // all kept clear of what already stands there (avoid: [s, x, r]); a chain-link fence with posts along the yard's edge
@@ -732,9 +735,10 @@ const DRONERACE = (() => {
   // ---------------- 1 · the hutong: courtyard houses of grey brick under curved tiled roofs, red doors, lanterns strung across the lane, a memorial arch
   function hutong() {
     const [a0] = C.zr[1], a = Math.max(a0, 120), b = C.zr[2][0] - 24, bm = texMat(MAT.brickT, 3, 1, {roughness:0.9}), red = toon(0xa01e16, {roughness:0.6}), lane = 4.6, hE = C.zr[2][0] - 10, deco = {wood:[], stone:[], paper:[], lant:[]};
-    ribbon(a - 60, hE, () => [-lane, lane, 0.05], stdMat({map:MAT.hutT, roughness:0.92}), {tile:3}); cityFrame(a - 60, hE, 32);
-    ribbon(a - 60, hE, () => [-32, -lane, 0.036], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:16}); ribbon(a - 60, hE, () => [lane, 32, 0.036], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:16});
-    for (const sd of [-1, 1]) for (let s = a - 50; s < b;) { const w = rand(10, 14), dp = rand(8, 11), x0 = lane + rand(0.2, 0.8), h = 3.2, roofTop = h + dp * 0.3 + 0.5;
+    const hS = Math.max(a - 60, R.frames[0][1] + 1);   // the hutong's ground begins where the factory's plaza ends
+    ribbon(hS, hE, () => [-lane, lane, 0.05], stdMat({map:MAT.hutT, roughness:0.92}), {tile:3}); cityFrame(hS, hE, 32);
+    ribbon(hS, hE, () => [-32, -lane, 0.036], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:16}); ribbon(hS, hE, () => [lane, 32, 0.036], stdMat({map:MAT.hutT, color:0xd8d4cc, roughness:0.95}), {tile:5, back:16});
+    for (const sd of [-1, 1]) for (let s = Math.max(a - 50, hS + 2); s < b;) { const w = rand(10, 14), dp = rand(8, 11), x0 = lane + rand(0.2, 0.8), h = 3.2, roofTop = h + dp * 0.3 + 0.5;
       const hs = s + w / 2, hx = sd * (x0 + dp / 2), wall = new THREE.Mesh(CG.box, bm); wall.scale.set(dp, h, w - 0.4); place(wall, hs, hx, h / 2, 0); wall.castShadow = wall.receiveShadow = true;
       P(hs, hx, 0, _v); CNP.hallRoof(_v.x, _v.z, w - 0.4, dp, h, headAt(hs) + Math.PI / 2);
       const door = mesh(CG.box, red, scene, 0, 0, 0); door.scale.set(1.6, 2.4, 0.12); place(door, hs, sd * (x0 - 0.02), 1.2, Math.PI / 2);
@@ -746,7 +750,10 @@ const DRONERACE = (() => {
       // a second row of courtyards behind, lower detail
       if (Math.random() < 0.85) { const w2 = rand(10, 14), wall2 = new THREE.Mesh(CG.box, bm); wall2.scale.set(dp, h, w2 - 0.4); place(wall2, hs, sd * (x0 + dp + 6 + dp / 2), h / 2, 0); P(hs, sd * (x0 + dp + 6 + dp / 2), 0, _v); CNP.hallRoof(_v.x, _v.z, w2 - 0.4, dp, h, headAt(hs) + Math.PI / 2); }
       s += w + rand(0.3, 2.5); }
-    CNP.flush(bm);
+    { const n0 = scene.children.length; CNP.flush(bm);
+      // the roofs' dark underside lies only 12 cm under the tiles: far off the depth buffer can't tell them apart and they flicker; the underside is pushed back (a copy of
+      // the kit's material, so the China map's own roofs are untouched)
+      for (let i = n0; i < scene.children.length; i++) scene.children[i].traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0x060708) { o.material = o.material.clone(); o.material.polygonOffset = true; o.material.polygonOffsetFactor = 2; o.material.polygonOffsetUnits = 8; } }); }
     inst(CG.box, toon(0x3a2216, {roughness:0.7}), deco.wood, true); inst(CG.box, toon(0x9a988e, {roughness:0.85}), deco.stone, true); inst(CG.box, toon(0xc8201a, {roughness:0.6}), deco.paper); inst(CG.sph, toon(0xd8201a, {roughness:0.5}), deco.lant, true);
     // lanterns strung across the lane (soft: the drone brushes them), higher strings of kites above the roofs
     const lanternM = toon(0xd8201a, {roughness:0.5}), gold = toon(0xe0b850), cord = toon(0x3a2a1a);
@@ -972,8 +979,9 @@ const DRONERACE = (() => {
       const pf = []; for (let i = 0; i < 9; i++) { const p = new THREE.Sprite(new THREE.SpriteMaterial({map:puffT(), color:0xf4f8fa, transparent:true, opacity:0.4, depthWrite:false})); scene.add(p); pf.push(p); }
       const base = P(s, x, 0, V()); R.anim.push((dt, t) => pf.forEach((p, i) => { const u = ((t * 0.45 + i / 9) % 1); p.position.set(base.x + Math.sin(i * 2.1 + t) * 0.8, 0.5 + u * 30, base.z + Math.cos(i * 1.7 + t) * 0.8); p.scale.setScalar(2.4 + u * 6); p.material.opacity = 0.45 * (1 - u); }));
       ring(s + 8, x, 22, true); }
-    ribbon(a - 20, b + 20, () => [-70, 70, 0.028], stdMat({map:getTex('concrete'), color:0x9a9e9a, roughness:0.9}), {tile:8, back:24}); cityFrame(a - 20, b + 20, 70);
-    yardDress(a - 16, b + 16, 28, 67, [[mix(a, b, 0.3), 44, 20], [mix(a, b, 0.5), 46, 20], [mix(a, b, 0.78), 46, 20]], ['tank', 'cont', 'shed', 'tank', 'cont']);
+    const yS = Math.max(a - 20, R.frames[R.frames.length - 1][1] + 1);   // the chimneys' yard begins where the steelworks' yard ends
+    ribbon(yS, b + 20, () => [-70, 70, 0.028], stdMat({map:getTex('concrete'), color:0x9a9e9a, roughness:0.9}), {tile:8, back:24}); cityFrame(yS, b + 20, 70);
+    yardDress(Math.max(a - 16, yS + 4), b + 16, 28, 67, [[mix(a, b, 0.3), 44, 20], [mix(a, b, 0.5), 46, 20], [mix(a, b, 0.78), 46, 20]], ['tank', 'cont', 'shed', 'tank', 'cont']);
   }
   // ---------------- 5 · the energy park: solar fields (fly low: they charge the battery), wind turbines turning across the corridor, power lines
   function energy() {
@@ -1108,25 +1116,27 @@ const DRONERACE = (() => {
       for (const sd of [-1, 1]) { g.fillStyle = 'rgba(240,240,230,.75)'; const y = Y(sd * 8.4); g.beginPath(); g.arc(w * 0.25 - 10, y, 7, 0, 7); g.arc(w * 0.25 + 10, y, 7, 0, 7); g.fill(); }   // cycle-lane symbol
       noiseOverlay(g, w, h, 0.05, 2); }); DX.blvd.offset.set(0, 0.5); return DX.blvd; }
   function streets() {
-    const d0 = C.zr[6][0] + 31, sv = C.ps[29] + 25, d1 = C.zr[7][0] - 24, crosses = [sv - 78, sv], CW = 7;
+    const d0 = C.zr[6][0] + 31, sv = C.ps[29] + 25, d1 = C.zr[7][0] - 24 - 16, crosses = [sv - 78, sv], CW = 7;
     const blocks = []; let s = d0; for (const c of crosses) { blocks.push([s, c - CW]); s = c + CW; } blocks.push([s, d1]);
     const curb = stdMat({map:getTex('concrete'), color:0xd8d6d0, roughness:0.8}), pave = stdMat({map:getTex('paving'), roughness:0.88}), asph = stdMat({map:getTex('asphalt'), roughness:0.9});
-    // where the district begins, a cross avenue runs left and right to the streets round it (a T-junction with the boulevard): carriageway with its markings,
-    // pavements, a zebra and signals at the junction, trees, and on the park's side a low stone wall with pillars and a clipped hedge behind it
-    { const e0 = d0 - 16, XW = 112, t = roadBandT(true).clone(); t.needsUpdate = true; t.offset.set(-e0 / 16, 0);
-      ribbon(e0, d0, () => [-XW, XW, 0.05], stdMat({map:t, roughness:0.9}), {tile:16, back:10, step:2});
-      const ws = e0 - 0.6, wM = stoneMat(0.5, 0xd8d2c6), wall = [], pil = [], cap = [], hedge = [], av = [], zeb = [], tr = [], lp = [], lh = [], Wc = wAt(d0);
-      for (let x = -XW; x < XW; x += 8) { wall.push([ws, x + 4, 0.45, 8, 0.9, 0.45]); cap.push([ws, x + 4, 0.95, 8, 0.1, 0.62]); pil.push([ws, x, 0.6, 0.62, 1.2, 0.62]); if (Math.abs(x + 4) > Wc + 3) hedge.push([ws - 1.3, x + 4, 0.55, 7.6, 1.1, 1.4]); }
-      pil.push([ws, XW, 0.6, 0.62, 1.2, 0.62]);
-      inst(CG.box, wM, wall, true); inst(CG.box, wM, pil, true); inst(CG.box, stdMat({color:0xe4e0d6, roughness:0.8}), cap, true); inst(CG.box, VEG.leaf(0x4a7a34), hedge, true);
-      for (let x = -9.2; x <= 9.3; x += 1.15) zeb.push([d0 + 2.4, x, 0.045, 0.5, 0.02, 3.2]); inst(CG.box, new THREE.MeshBasicMaterial({color:0xe8e8e0}), zeb);
-      for (let x = -XW + 6; x < XW - 4; x += 12) if (Math.abs(x) > Wc + 5) { P(e0 + 1.4, x, 0.05, _v); const tt = VEG.tree({h:rand(7, 8.5), r:rand(2, 2.4), color:0x6a9a44}); tt.position.copy(_v); tg('avenue').add(tt); }
-      { const pp = [], hh = [], LL = [[], [], []]; for (const sd of [-1, 1]) { const q = d0 + 1.2; pp.push([q, sd * 11.4, 2.6, 0.14, 5.2, 0.14], [q, sd * 8.2, 5.1, 0.12, 0.12, 6.4]); hh.push([q - 0.05, sd * 5.4, 4.5, 0.36, 1.05, 0.34]); [0, 1, 2].forEach(i => LL[i].push([q - 0.24, sd * 5.4, 4.84 - i * 0.33, 0.06, 0.22, 0.22])); }
+    // a cross avenue at each end of the district, running left and right to the streets round it (T-junctions with the boulevard): carriageway with its markings,
+    // pavements, a zebra and signals at the junction, trees, traffic both ways; on the energy park's side a low stone wall with pillars and a clipped hedge,
+    // on the lake's side a railing along the quay
+    const crossAvenue = (e0, bSide) => { const XW = 112, t = roadBandT(true).clone(); t.needsUpdate = true; t.offset.set(-e0 / 16, 0); const jn = bSide > 0 ? e0 + 16 : e0, Wc = wAt(jn);
+      ribbon(e0, e0 + 16, () => [-XW, XW, 0.05], stdMat({map:t, roughness:0.9}), {tile:16, back:10, step:2});
+      const zeb = [], wall = [], pil = [], cap = [], hedge = [], rail = [];
+      for (let x = -9.2; x <= 9.3; x += 1.15) zeb.push([jn + bSide * 2.4, x, 0.045, 0.5, 0.02, 3.2]); inst(CG.box, new THREE.MeshBasicMaterial({color:0xe8e8e0}), zeb);
+      const fs = bSide > 0 ? e0 - 0.6 : e0 + 16.6;   // the far side of the avenue, away from the boulevard
+      if (bSide > 0) { const wM = stoneMat(0.5, 0xd8d2c6); for (let x = -XW; x < XW; x += 8) { wall.push([fs, x + 4, 0.45, 8, 0.9, 0.45]); cap.push([fs, x + 4, 0.95, 8, 0.1, 0.62]); pil.push([fs, x, 0.6, 0.62, 1.2, 0.62]); if (Math.abs(x + 4) > Wc + 3) hedge.push([fs - 1.3, x + 4, 0.55, 7.6, 1.1, 1.4]); } pil.push([fs, XW, 0.6, 0.62, 1.2, 0.62]);
+        inst(CG.box, wM, wall, true); inst(CG.box, wM, pil, true); inst(CG.box, stdMat({color:0xe4e0d6, roughness:0.8}), cap, true); inst(CG.box, VEG.leaf(0x4a7a34), hedge, true); }
+      else { for (let x = -XW; x <= XW; x += 2.4) rail.push([fs + 1.6, x, 0.55, 0.08, 1.1, 0.08]); for (const y of [1.08, 0.6]) rail.push([fs + 1.6, 0, y, 0.06, 0.06, 2 * XW]); inst(CG.box, toon(0x3a3e44, {metalness:0.5}), rail.filter(r => r[4] > 1), true); inst(CG.box, toon(0x3a3e44, {metalness:0.5}), rail.filter(r => r[4] <= 1).map(r => [r[0], r[1], r[2], r[5], r[4], r[3], Math.PI / 2])); }
+      for (let x = -XW + 6; x < XW - 4; x += 12) if (Math.abs(x) > Wc + 5) { P(fs + bSide * 2.0, x, 0.05, _v); const tt = VEG.tree({h:rand(7, 8.5), r:rand(2, 2.4), color:0x6a9a44, sprigs:10}); tt.position.copy(_v); tg('avenue').add(tt); }
+      { const pp = [], hh = [], LL = [[], [], []]; for (const sd of [-1, 1]) { const q = jn + bSide * 1.2; pp.push([q, sd * 11.4, 2.6, 0.14, 5.2, 0.14], [q, sd * 8.2, 5.1, 0.12, 0.12, 6.4]); hh.push([q, sd * 5.4, 4.5, 0.36, 1.05, 0.34]); [0, 1, 2].forEach(i => LL[i].push([q - bSide * 0.19, sd * 5.4, 4.84 - i * 0.33, 0.06, 0.22, 0.22])); }
         inst(CG.box, toon(0x3a3e44, {metalness:0.5}), pp, true); inst(CG.box, toon(0x1c1e20), hh); [0xff3020, 0xffb020, 0x30e070].forEach((c, i) => { const m = new THREE.MeshBasicMaterial({color:c, toneMapped:false}); inst(CG.box, m, LL[i]); R.anim.push((dt, tt) => { const ph = (tt % 20) / 20; m.color.setHex(i === 0 ? (ph < 0.5 ? c : 0x401010) : i === 1 ? ((ph > 0.45 && ph < 0.5) || ph > 0.95 ? c : 0x403010) : (ph >= 0.5 && ph < 0.95 ? c : 0x104020)); }); }); }
-      // traffic along the avenue: the game's cars, each lane its own way (right-hand traffic)
       const RR2 = R, cars2 = [], fill2 = () => { if (R !== RR2) return; for (const [ds, dir] of [[5.4, 1], [10.6, -1]]) for (let i = 0; i < 3; i++) { const veh = makeVehicle(pick(['sedan', 'suv', 'sedan', 'pickup']), pick([0xf2f2f2, 0x1a1a1a, 0x9a9a9a, 0xc8203a, 0x1d3f7a, 0xe8b020]), {lod:1}); scene.add(veh.g); cars2.push({veh, s:e0 + ds, dir, v:rand(10, 13), o:i * 75 + rand(0, 20)}); } };
       if (typeof VXG !== 'undefined' && !VXG.ready) VXG.load(fill2); else fill2();
-      R.anim.push((dt, tt) => { for (const c of cars2) { const L = 2 * XW - 8, u = ((c.o + tt * c.v) % L + L) % L, x = c.dir > 0 ? -XW + 4 + u : XW - 4 - u, k = Math.min(1, u / 5, (L - u) / 5); P(c.s, x, 0.05, c.veh.g.position); const h = headAt(c.s); c.veh.g.rotation.y = Math.atan2(-Math.cos(h) * c.dir, Math.sin(h) * c.dir); c.veh.g.scale.setScalar(Math.max(0.001, k)); } }); }
+      R.anim.push((dt, tt) => { for (const c of cars2) { const L = 2 * XW - 8, u = ((c.o + tt * c.v) % L + L) % L, x = c.dir > 0 ? -XW + 4 + u : XW - 4 - u, k = Math.min(1, u / 5, (L - u) / 5); P(c.s, x, 0.05, c.veh.g.position); const h = headAt(c.s); c.veh.g.rotation.y = Math.atan2(-Math.cos(h) * c.dir, Math.sin(h) * c.dir); c.veh.g.scale.setScalar(Math.max(0.001, k)); } }); };
+    crossAvenue(d0 - 16, 1); crossAvenue(d1, -1);
     // the boulevard, its planted median, the cross streets
     ribbon(d0, d1, () => [-10, 10, 0.03], stdMat({map:boulevardT(), roughness:0.85}), {tile:20, step:3}); cityFrame(d0, d1, 96);
     ribbon(d0, d1, () => [-1.0, 1.0, 0.2], stdMat({map:MAT.grassT, roughness:0.95}), {tile:3, step:3}); for (const sd of [-1, 1]) vwall(d0, d1, sd * 1.0, 0.03, 0.2, curb, {tile:2, step:3});
@@ -1220,9 +1230,20 @@ const DRONERACE = (() => {
   function instW(geo, mat, list, cast) { const im = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = V(), sc = V();
     list.forEach(([x, y, z, sx, sy, sz, ry = 0], i) => { e.set(0, ry, 0); q.setFromEuler(e); M4.compose(p.set(x, y, z), q, sc.set(sx, sy, sz)); im.setMatrixAt(i, M4); }); im.count = list.length; im.castShadow = !!cast; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); return im; }
   // a whole street tree in two instanced meshes: trunk and a rounded crown (two lobes)
-  function treesW(list) { if (!list.length) return; const crown = new THREE.IcosahedronGeometry(1, 0), trunk = new THREE.CylinderGeometry(0.14, 0.2, 1, 6), T = [], Cr = [];
-    for (const [x, y, z, h, r] of list) { T.push([x, y + h * 0.3, z, 1, h * 0.6, 1]); Cr.push([x, y + h * 0.7, z, r, r * 0.85, r, Math.random() * 6]); Cr.push([x + r * 0.35, y + h * 0.78, z - r * 0.2, r * 0.7, r * 0.6, r * 0.7]); }
-    instW(trunk, toon(0x5a4632, {roughness:0.9}), T, true); instW(crown, stdMat({color:0x5e8c3c, roughness:0.85, flatShading:true}), Cr, true); }
+  // street trees. Near the course: the game's own broadleaf tree (bark trunk and limbs, clumped crown with leafy twigs), built once in four variants
+  // and instanced (one draw per variant and material); farther out a lighter version: textured bark, two leafy lobes, each tree its own shade of green
+  function treesW(list) { if (!list.length) return; const near = [], far = []; for (const t of list.filter(t => nearC(t[0], t[2])[0] <= 270 || Math.random() < 0.55)) (near.length < 700 && nearC(t[0], t[2])[0] < 140 ? near : far).push(t);
+    const VAR = [{kind:'round', color:0x6a9a44}, {kind:'round', color:0x7aa84c}, {kind:'wide', color:0x5f8f3e}, {kind:'tall', color:0x6f9f48}].map(o => { const g = VEG.tree(Object.assign({h:8, r:2.5, limbs:2, sprigs:0, lobes:7}, o)); g.updateMatrixWorld(true); const by = new Map();
+      g.traverse(m => { if (!m.isMesh) return; if (!by.has(m.material)) by.set(m.material, []); by.get(m.material).push(m); });
+      return [...by].map(([mat, ms]) => { let n = 0; const gs = ms.map(m => { const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); q.applyMatrix4(m.matrixWorld); n += q.attributes.position.count; return q; });
+        const P2 = new Float32Array(n * 3), N2 = new Float32Array(n * 3), U2 = new Float32Array(n * 2); let off = 0; for (const q of gs) { const c = q.attributes.position.count; P2.set(q.attributes.position.array, off * 3); if (q.attributes.normal) N2.set(q.attributes.normal.array, off * 3); if (q.attributes.uv) U2.set(q.attributes.uv.array, off * 2); off += c; }
+        const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P2, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N2, 3)); out.setAttribute('uv', new THREE.BufferAttribute(U2, 2)); return {geo:out, mat, cast:!mat.alphaTest}; }); });
+    const groups = VAR.map(() => []); near.forEach(t => groups[Math.random() * VAR.length | 0].push(t));
+    VAR.forEach((parts, vi) => { const L = groups[vi]; if (!L.length) return; for (const pt of parts) instW(pt.geo, pt.mat, L.map(([x, y, z, h]) => { const k = h / 8 * rand(0.92, 1.08); return [x, y, z, k, k, k, Math.random() * 6.283]; }), pt.cast); });
+    if (!far.length) return; const crown = new THREE.IcosahedronGeometry(1, 1), small = new THREE.IcosahedronGeometry(1, 0), trunk = new THREE.CylinderGeometry(0.14, 0.22, 1, 7), T = [], A = [], B = [];
+    for (const [x, y, z, h, r] of far) { T.push([x, y + h * 0.3, z, 1, h * 0.6, 1]); A.push([x, y + h * 0.68, z, r, r * 0.82, r, Math.random() * 6]); B.push([x + r * 0.45, y + h * 0.8, z - r * 0.25, r * 0.62, r * 0.55, r * 0.62, Math.random() * 6]); }
+    instW(trunk, VEG.bark(0xffffff), T, false); const ca = instW(crown, VEG.leaf(0xffffff), A, false), cb = instW(small, VEG.leaf(0xffffff), B, false), col = new THREE.Color();   /* far trees: no shadow pass */
+    for (const im of [ca, cb]) { for (let i = 0; i < im.count; i++) im.setColorAt(i, col.setHSL(rand(0.24, 0.3), rand(0.38, 0.5), rand(0.3, 0.4))); im.instanceColor.needsUpdate = true; } }
   const nearC = (x, z) => { let best = 1e18, bj = 0; for (let j = 0; j < C.N; j += 4) { const d = (C.X[j] - x) ** 2 + (C.Z[j] - z) ** 2; if (d < best) { best = d; bj = j; } } return [Math.sqrt(best), bj]; };
   const LIFE_R = 400, inCity = (x, z, m = 0) => { const [d, j] = nearC(x, z); return d < LIFE_R && d > C.W[j] + 7 + m && owner(x, z, -1) < 0; };
   function cityLife() { const GS = 64; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let j = 0; j < C.N; j += 8) { x0 = Math.min(x0, C.X[j]); x1 = Math.max(x1, C.X[j]); z0 = Math.min(z0, C.Z[j]); z1 = Math.max(z1, C.Z[j]); }
@@ -1238,7 +1259,8 @@ const DRONERACE = (() => {
         const hx = px + ex * 1.6, hz = pz + ez * 1.6; heads.push([hx, 5.3, hz, 0.42, 1.15, 0.42]); [0, 1, 2].forEach(c => lights[c].push([hx + (alongX ? 0 : sz * 0.22), 5.68 - c * 0.37, hz + (alongX ? sx * 0.22 : 0), 0.22, 0.22, 0.22])); }
       // the block itself when no tower stands in it: a pocket park, a plaza with a fountain, or a car park
       if (R.towerCells && R.towerCells.has(i + ',' + k)) continue; const bx = cx + 32, bz = cz + 32;
-      if (![[bx, bz], [bx - 21, bz - 21], [bx + 21, bz - 21], [bx - 21, bz + 21], [bx + 21, bz + 21]].every(([x, z]) => inCity(x, z, 2))) {   // a block cut by a district's edge or the corridor: a grove on whatever part of it is free
+      const pts = []; for (let u = -21; u <= 21; u += 7) for (let v = -21; v <= 21; v += 7) pts.push([bx + u, bz + v]);   // every 7 m over the block, edges included: nothing may lie on a street round a district
+      if (!pts.every(([x, z]) => inCity(x, z, 3))) {   // a block cut by a district's edge or the corridor: a grove on whatever part of it is free
         if (nearC(bx, bz)[0] > LIFE_R) continue; for (let u = -17; u <= 17; u += 6.8) for (let v = -17; v <= 17; v += 6.8) { const px = bx + u + rand(-1.5, 1.5), pz = bz + v + rand(-1.5, 1.5); if (Math.random() < 0.8 && inCity(px, pz, 3)) trees.push([px, 0, pz, rand(7, 10), rand(2, 2.8)]); } continue; }
       let r = Math.random(); if (r >= 0.64 && r < 0.9 && parked.length > 300) r = 0.3;
       if (r < 0.42) { lawns.push([bx, 0.05, bz, 42.6, 0.3, 42.6]); for (let n = 0; n < 40 && trees.length < 9000; n++) { const u = rand(-19, 19), v = rand(-19, 19); if (Math.abs(Math.abs(u) - Math.abs(v)) < 3.2 || Math.hypot(u, v) < 8.5) continue; if (Math.random() < 0.55) trees.push([bx + u, 0.2, bz + v, rand(7, 10), rand(2, 3)]); }
@@ -1394,7 +1416,7 @@ const DRONERACE = (() => {
       R.anim.push((dt, t) => { place(d, s, xf(t), yf(t)); D.tilt.rotation.x = 0.14 + Math.sin(t * 1.7 + ph) * 0.02; D.tilt.rotation.z = Math.sin(t * 1.3 + ph) * 0.03; D.props.forEach((p, i) => p.rotation.y += dt * 60 * (i % 2 ? 1 : -1)); D.teth.rotation.x = -0.18 + Math.sin(t * 2.6 + ph) * 0.08; D.teth.rotation.z = Math.sin(t * 2.1 + ph) * 0.05; D.strobes.forEach(o => o.visible = ((t + ph) % 1.2) < 0.08); });
       obs({s0:s - 1.2, s1:s + 1.2, msg:TX('hitDelivery'), test:(r, t, p = 0) => Math.abs(r.s - s) < 1.3 + pad0 + p && Math.abs(r.x - xf(t)) < 1.4 + pad0 + p && r.y < yf(t) + 0.5 + pad0 + p && r.y > yf(t) - 1.9 - pad0 - p}); }
   }
-  function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); skyline(); cityLife(); gridTraffic(); gates(); techCity(); items(); flushBuildings(); bakeTrees(); }
+  function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); frameRoads(); skyline(); cityLife(); gridTraffic(); gates(); techCity(); items(); flushBuildings(); bakeTrees(); }
 
   return {play, update, get active() { return !!R; }, _R:() => R, _C:() => C, P};
 })();
