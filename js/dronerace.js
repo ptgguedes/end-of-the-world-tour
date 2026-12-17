@@ -745,7 +745,7 @@ const DRONERACE = (() => {
       const tree = (q, x) => { P(q, x, 0.6, _v); const t = VEG.tree({h:rand(7.5, 9), r:rand(2.2, 2.7), color:pick([0x6a9a44, 0x5f8f3e, 0x7aa84c]), sprigs:10}); t.position.copy(_v); tg('fplaza').add(t); pl.push([q, x, 0.3, 1.8, 0.6, 1.8]); };
       for (let q = s0 - 24; q <= s1 + 24; q += 10) for (const sd of [-1, 1]) tree(q, sd * 53);
       for (const q of [s0 - 25, s1 + 25]) for (let x = 14; x <= 46; x += 10) for (const sd of [-1, 1]) if (x > Wc) tree(q, sd * x);
-      for (const sd of [-1, 1]) { for (let q = s0 + 3; q <= s1 - 3; q += 2.6) { lines.push([q - 1.3, sd * 31.5, 0.05, 5, 0.02, 0.12]); if (Math.random() < 0.7) { P(q, sd * 31.5, 0, _v); const h = headAt(q); R.cityParked.push([_v.x, _v.z, Math.atan2(Math.cos(h) * sd, -Math.sin(h) * sd) + rand(-0.03, 0.03)]); } }
+      for (const sd of [-1, 1]) { for (let q = s0 + 3; q <= s1 - 3; q += 2.6) { lines.push([q - 1.3, sd * 31.5, 0.05, 5, 0.02, 0.12]); if (Math.random() < 0.5) { P(q, sd * 31.5, 0, _v); const h = headAt(q); R.cityParked.push([_v.x, _v.z, Math.atan2(Math.cos(h) * sd, -Math.sin(h) * sd) + rand(-0.03, 0.03)]); } }
         for (let q = s0; q <= s1; q += 20) { lp.push([q, sd * 44, 3.2, 0.12, 6.4, 0.12]); lh.push([q, sd * 44, 6.45, 0.5, 0.16, 0.5]); } }
       inst(new THREE.CylinderGeometry(1, 1, 1, 18), stdMat({color:0xbab4a8, roughness:0.8}), pl, true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xf0f0ea}), lines); inst(CG.box, toon(0x2a2e34, {metalness:0.5}), lp, true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lh); }
   }
@@ -1198,7 +1198,7 @@ const DRONERACE = (() => {
     const fill = () => { if (R !== RR) return; for (const [x, dir, sp] of [[2.5, 1, rand(12, 13.5)], [5.2, 1, 9.5], [-2.5, -1, rand(12, 13.5)], [-5.2, -1, 9.5]]) for (let i = 0; i < 7; i++) { const bus = Math.abs(x) > 4 && i === 3, veh = makeVehicle(bus ? 'bus' : pick(['sedan', 'suv', 'sedan', 'suv', 'pickup']), bus ? 0x2a7ad0 : pick(COLS), bus ? {lod:1, sign:'NANHU PARK'} : {lod:1}); scene.add(veh.g); cars.push({veh, x, dir, v:sp, o:(i / 7) * len + rand(0, 6)}); } };
     if (typeof VXG !== 'undefined' && !VXG.ready) VXG.load(fill); else fill();
     // each lane's cars come off one avenue, turn right into the boulevard, run its length and turn right onto the other avenue, out of sight far along it
-    const AXW = 260, AX = () => R.axw || 112, sA = d0 - 5.4, sB = d1 + 5.4, legs = x => x > 0 ? [[sA, AX(), sA, x], [sA, x, sB, x], [sB, x, sB, AX()]] : [[sB, -AX(), sB, x], [sB, x, sA, x], [sA, x, sA, -AX()]];
+    const AXW = 260, AX = (e, si) => (R.axe && R.axe[e][si]) || 106, sA = d0 - 5.4, sB = d1 + 5.4, legs = x => x > 0 ? [[sA, AX(0, 1), sA, x], [sA, x, sB, x], [sB, x, sB, AX(1, 1)]] : [[sB, -AX(1, 0), sB, x], [sB, x, sA, x], [sA, x, sA, -AX(0, 0)]];   /* each avenue end: as far as that side's streets reach */
     const pathLen = x => legs(x).reduce((a, [s0, x0, s1, x1]) => a + Math.abs(s1 - s0) + Math.abs(x1 - x0), 0);
     R.anim.push((dt, t) => { for (const c of cars) { const L = legs(c.x), tot = pathLen(c.x); let u = ((c.o * tot / len + t * c.v) % tot + tot) % tot, seg = L[0];
         for (const g of L) { const l = Math.abs(g[2] - g[0]) + Math.abs(g[3] - g[1]); if (u <= l) { seg = g; break; } u -= l; }
@@ -1390,9 +1390,9 @@ const DRONERACE = (() => {
     const WD = [new Float32Array(J), new Float32Array(J)];
     for (const [f0, f1, WL, WR, o] of R.frames) if (!(o && o.noRoads)) for (let i = 0; i < J; i++) { const q = i * NS; if (q >= f0 - 2 && q <= f1 + 2) { WD[0][i] = Math.max(WD[0][i], WL); WD[1][i] = Math.max(WD[1][i], WR); } }
     for (const A of WD) { for (let i = 1; i < J; i++) if (!A[i]) A[i] = A[i - 1]; for (let i = J - 2; i >= 0; i--) if (!A[i]) A[i] = A[i + 1]; }
-    const ease = A => { const M = new Float32Array(J), O = new Float32Array(J), r = 12; for (let i = 0; i < J; i++) { let m = 0; for (let d = -r; d <= r; d++) m = Math.max(m, A[wrap(i + d)]); M[i] = m; } for (let i = 0; i < J; i++) { let a = 0; for (let d = -r; d <= r; d++) a += M[wrap(i + d)]; O[i] = a / (2 * r + 1); } return O; };
+    const ease = A => { const M = new Float32Array(J), O = new Float32Array(J), r = 18; for (let i = 0; i < J; i++) { let m = 0; for (let d = -r; d <= r; d++) m = Math.max(m, A[wrap(i + d)]); M[i] = m; } for (let i = 0; i < J; i++) { let a = 0; for (let d = -r; d <= r; d++) a += M[wrap(i + d)]; O[i] = a / (2 * r + 1); } return O; };
     const FX = [ease(WD[0]), ease(WD[1])], LM = [new Float32Array(J), new Float32Array(J)];
-    for (let i = 0; i < J; i++) { const q = i * NS; for (const si of [0, 1]) { let x = FX[si][i]; for (; x < 470; x += 8) { P(q, (si ? 1 : -1) * x, 0, _cq); const ds = Math.abs(nearJ(_cq.x, _cq.z) - q); if (Math.min(ds, C.L - ds) > 220) break; } LM[si][i] = x - 6; } }
+    for (let i = 0; i < J; i++) { const q = i * NS; for (const si of [0, 1]) { let x = FX[si][i]; for (; x < 470; x += 8) { P(q, (si ? 1 : -1) * x, 0, _cq); const jn = nearJ(_cq.x, _cq.z), dn = Math.hypot(C.X[jn] - _cq.x, C.Z[jn] - _cq.z); if (dn < x * 0.85 - 8) break;   /* another stretch of the course (or the far side of a tight bend) is nearer than this one: the seam */ } LM[si][i] = x - 6; } }
     for (const A of LM) { const B = A.slice(); for (let i = 0; i < J; i++) { let m = 1e9; for (let d = -6; d <= 6; d++) m = Math.min(m, B[wrap(i + d)]); A[i] = m; } }
     const look = (A, q) => { const f = qm(q) / NS, i = Math.floor(f), t = f - i; return A[wrap(i)] * (1 - t) + A[wrap(i + 1)] * t; };
     const fx = (si, q) => look(FX[si], q), lm = (si, q) => look(LM[si], q);
@@ -1453,17 +1453,17 @@ const DRONERACE = (() => {
         for (let n = 0; n < 4; n++) benches.push([qm(qc + (n - 1.5) * 6), sd * xc, 0.3, 1.8, 0.45, 0.6]); return; }
       if (r < 0.92) { basins.push([qm(qc), sd * xc, 0.3, 5.2, 0.6, 5.2]); water.push([qm(qc), sd * xc, 0.52, 4.7, 0.05, 4.7]); for (let a2 = 0; a2 < 8; a2++) { const dq = Math.cos(a2 * 0.785) * 13, dx = Math.sin(a2 * 0.785) * 13; planters.push([qm(qc + dq), sd * (xc + dx), 0.25, 1.6, 0.5, 1.6]); P(qm(qc + dq), sd * (xc + dx), 0, _cq); trees.push([_cq.x, 0.5, _cq.z, rand(6, 7.5), rand(1.6, 2)]); } return; }
       bandS('lot', M.lot, si, q0 + 3, q1 - 3, t => xa(t) + 3, t => xb(t) - 3, 0.01, 10);
-      for (const xr of [6, 13.5, 18.5, 26, 31]) if (xr < bw - 6) for (let t = q0 + 6; t < q1 - 6; t += 2.6) { lines.push([qm(t - 1.3), sd * (xa(t) + xr), 0.03, 5, 0.02, 0.12]); if (Math.random() < 0.6 && parked.length < 420) { P(qm(t), sd * (xa(t) + xr), 0, _cq); const h2 = headAt(qm(t)); parked.push([_cq.x, _cq.z, Math.atan2(-Math.cos(h2), Math.sin(h2)) + (Math.random() < 0.5 ? Math.PI : 0)]); } } }
+      for (const xr of [6, 13.5, 18.5, 26, 31]) if (xr < bw - 6) for (let t = q0 + 6; t < q1 - 6; t += 2.6) { lines.push([qm(t - 1.3), sd * (xa(t) + xr), 0.03, 5, 0.02, 0.12]); if (Math.random() < 0.38 && parked.length < 420) { P(qm(t), sd * (xa(t) + xr), 0, _cq); const h2 = headAt(qm(t)); parked.push([_cq.x, _cq.z, Math.atan2(-Math.cos(h2), Math.sin(h2)) + (Math.random() < 0.5 ? Math.PI : 0)]); } } }
     // ---- build it
     for (const {mat, P:Pp, U, I} of buf.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Pp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
     inst(CG.box, new THREE.MeshBasicMaterial(Object.assign({color:0xe8e8e0}, off(8))), zeb); inst(CG.box, new THREE.MeshBasicMaterial(Object.assign({color:0xf0f0ea}, off(8))), lines);
     const steel = toon(0x3a3e44, {metalness:0.55, roughness:0.4}); inst(CG.box, steel, poles.concat(arms, lampP, lampA), true); inst(CG.box, toon(0x1c1e20), heads); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lampH);
     [0xff3020, 0xffb020, 0x30e070].forEach((c, ci) => { const m = new THREE.MeshBasicMaterial({color:c, toneMapped:false}); inst(CG.box, m, lit[ci]); R.anim.push((dt, t) => { const ph = (t % 24) / 24; m.color.setHex(ci === 0 ? (ph < 0.5 ? c : 0x401010) : ci === 1 ? ((ph > 0.45 && ph < 0.5) || ph > 0.95 ? c : 0x403010) : (ph >= 0.5 && ph < 0.95 ? c : 0x104020)); }); });
     inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xd8d2c4, roughness:0.7}), basins, true); inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0x4a8ab0, roughness:0.1, metalness:0.3}), water);
-    inst(new THREE.CylinderGeometry(1, 1, 1, 16), stdMat({color:0xbcb6aa, roughness:0.8}), planters, true); inst(CG.box, toon(0x7a5a3a, {roughness:0.8}), benches, true);
+    inst(new THREE.CylinderGeometry(1, 1, 1, 16), stdMat({color:0xbcb6aa, roughness:0.8}), planters, true); inst(CG.box, toon(0xa27c54, {roughness:0.8}), benches, true);
     treesW(trees); R.cityParked = parked;
     // the avenues' traffic runs out to the end of their cross streets
-    { const ends = []; for (const a of R.avenueS || []) { const c = SC.indexOf(a); if (c >= 0) for (const si of [0, 1]) if (KK[si][c] >= 1) ends.push(Lc(KK[si][c], si, a)); } if (ends.length) R.axw = Math.min(...ends); }
+    R.axe = (R.avenueS || []).map(a => { const c = SC.indexOf(a); return [0, 1].map(si => c < 0 ? 0 : KK[si][c] >= 1 ? Lc(KK[si][c], si, a) : KK[si][c] === 0 ? fx(si, a) + 9.5 : 0); });
     // ---- the traffic: nodes are the junctions (frontage = line 0), edges the streets between them
     const node = new Map(), key = (si, c, k) => si + ':' + c + ':' + k, N = (si, c, k) => { const kk = key(si, c, k); if (!node.has(kk)) node.set(kk, {si, c, k, nb:[]}); return node.get(kk); };
     for (const si of [0, 1]) for (let c = 0; c < NC; c++) { const K = KK[si][c]; if (K < 0) continue; const c2 = (c + 1) % NC, q = SC[c], q2 = c + 1 < NC ? SC[c + 1] : SC[0] + C.L, K2 = KK[si][c2];
