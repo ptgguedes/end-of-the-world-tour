@@ -1186,5 +1186,6 @@
   };
   P.news = () => ({kicker:T('delhi.news.kicker'), title:T('delhi.news.title'), line:T('delhi.news.line'),
     bars:[[T('delhi.news.a'), 71, 'linear-gradient(90deg,#ff9933,#138808)', T('delhi.news.won')], [T('delhi.news.b'), 29, '#555']]});
+  P.sidekick = JASPAL;   // Jaspal, for the closing broadcast (CINE.wrap)
   return P;
 })());

@@ -254,6 +254,7 @@ const CINE = (() => {
   }
   // ---------------- 3) the finale: a video conference (gallery view) — every hero on a laptop / phone camera, in the scenery of his/her own map
   let fin = null;
+  const FIN_BG = {amazon:'amazon_done', china:'china_done'};   // by the finale the fires are out and Tangshan's sky is clean
   const DEVICE = {rio:'phone', amazon:'phone', houston:'laptop', barcelona:'laptop', paris:'phone', ba:'phone', delhi:'laptop', china:'laptop', geneva:'laptop'};
   function finale(onDone) {
     const ids = PHASES.map(P => P.id), n = ids.length, host = n - 1, was = hideHud(), photo = (() => { const v = window.OPENING && OPENING.photo(); return typeof v === 'string' && v.startsWith('data:image/') ? v : null; })();   // the group selfie from the Cape Town opening, if it was taken
@@ -263,7 +264,7 @@ const CINE = (() => {
     if (!lines.length) { onDone && onDone(); return; }
     if (say('end')) lines.push({k:-1, text:say('end')});
     fin = {tiles:[], chars:[]};
-    ids.forEach((id, k) => { const st = buildBackdropScene(id), dev = DEVICE[id] || 'laptop'; const c = addActor(st, PHASES[k].hero, 0, 0, 0, 1); fin.chars.push(c);
+    ids.forEach((id, k) => { const st = buildBackdropScene(FIN_BG[id] || id), dev = DEVICE[id] || 'laptop'; const c = addActor(st, PHASES[k].hero, 0, 0, 0, 1); fin.chars.push(c);
       if (dev === 'phone') { try { const T2 = giveTools(c); Object.keys(T2).forEach(nm => T2[nm].visible = false); } catch (e) {} }   // the phone is the camera: the arm goes out of frame, no phone in the picture
       fin.tiles.push({st, c, dev, id, z:1.6, sway:k * 0.7}); });
     const tilesHtml = ids.map((id, k) => `<div class="fnT" id="fnT${k}" style="position:absolute;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);transition:box-shadow .25s">
@@ -324,10 +325,111 @@ const CINE = (() => {
         renderer.setClearColor(cc, ca); } });
   }
   const tmpC0 = new THREE.Color();
+  // ---------------- 4) the closing broadcast: World News, special edition. The anchor opens in the studio; then one report per city, full screen (the hero in
+  // her or his scenery, doing their thing: Thiago with the flag on Copacabana at night, Iara in the fire-free forest, Jacques on the violin, Valentina
+  // juggling a ball, Rachana and Jaspal greeting, Lin Mei with her drone on the Lanyun roof, Léa in the UN hall...) with the anchor in a window; back in
+  // the studio: congratulations, a word to whoever is watching (with small things anyone can do), the planet's weather, and the sign-off, when the nine
+  // heroes walk in behind the desk. A ticker of joke headlines runs along the bottom. Any key skips to the next item.
+  let wr = null;
+  const WRAP_BG = {rio:'rio_night', amazon:'amazon_done', china:'lanyun'};
+  function wrap(onDone) {
+    const ids = PHASES.map(P => P.id), say = (k) => { const v = T('wrap.' + k); return typeof v === 'string' && v && v !== 'wrap.' + k ? v : ''; }, arr = (k) => { const v = T('wrap.' + k); return Array.isArray(v) ? v : []; };
+    if (!say('open')) { onDone && onDone(); return; }
+    const was = hideHud(), zh = lang === 'zh', durOf = (s) => 2.4 + [...s].length * (zh ? 0.17 : 0.055);
+    studio = buildNewsStudio(say('wall') || 'WORLD NEWS');
+    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1);
+    const crew = ids.map((id, k) => { const c = addActor(studio, PHASES[k].hero, -2.8 + k * 0.7, -1.3, 0, 0.94); c.root.visible = false; c.wave = k * 0.37; return c; });
+    // a ball with its pentagons, a small quadcopter
+    const ballT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#16181c';
+      for (let i = 0; i < 12; i++) { const x = (i % 6) * 43 + (i < 6 ? 10 : 31), y = i < 6 ? 34 : 92; g.beginPath(); for (let a = 0; a < 5; a++) { const q = a * 1.2566 - 1.57; g.lineTo(x + Math.cos(q) * 13, y + Math.sin(q) * 13); } g.fill(); }
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+    const drone = () => { const g = new THREE.Group(), wh = new THREE.MeshStandardMaterial({color:0xf4f6f8, roughness:0.35, metalness:0.2}), dk = new THREE.MeshStandardMaterial({color:0x22262c, roughness:0.5}), rot = new THREE.MeshBasicMaterial({color:0x9aa4ae, transparent:true, opacity:0.35, depthWrite:false});
+      const b = (m, x, y, z, sx, sy, sz, geo = new THREE.BoxGeometry(1, 1, 1)) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
+      b(wh, 0, 0, 0, 0.2, 0.06, 0.24); b(dk, 0, -0.045, 0.08, 0.06, 0.04, 0.05); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const a = b(dk, x * 0.1, 0.01, z * 0.1, 0.03, 0.02, 0.2); a.rotation.y = Math.atan2(x, z); g.userData.rot = g.userData.rot || []; g.userData.rot.push(b(rot, x * 0.17, 0.04, z * 0.17, 0.13, 0.005, 0.13, new THREE.CylinderGeometry(1, 1, 1, 18))); }
+      b(new THREE.MeshBasicMaterial({color:0x35d0ff}), 0, 0.035, -0.12, 0.05, 0.012, 0.012); return g; };
+    // the reports
+    const segs = [{kind:'studio', shot:'open', line:say('open')}];
+    ids.forEach((id, k) => { const line = say(id); if (!line) return; const st = buildBackdropScene(WRAP_BG[id] || id), two = id === 'delhi' && PHASES[k].sidekick, c = addActor(st, PHASES[k].hero, two ? -0.42 : 0, 0.15, two ? 0.12 : 0, 1), s = {kind:'city', id, k, st, c, line, cap:say('cap.' + id), mode:'greet'};
+      if (id === 'rio') { try { const w = c.wrists[1], n0 = w.children.length; giveFlag(c, 'br'); w.children.slice(n0).forEach(o => { o.position.multiplyScalar(0.5); o.scale.multiplyScalar(0.5); if (c.glb && !c.glbNpc) adoptProp(c, o, 1); }); } catch (e) {} s.mode = 'greet'; s.up = 1; }   /* a fan's hand flag, waved */
+      else if (id === 'amazon' || id === 'barcelona') s.mode = 'cheer';
+      else if (id === 'paris') { try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = n === 'violin'); if (T2.violin.userData.mate) T2.violin.userData.mate.visible = true; } catch (e) {} s.mode = 'violin'; }
+      else if (id === 'ba') { s.ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({map:ballT, roughness:0.4})); st.scene.add(s.ball); s.mode = 'juggle'; }
+      else if (id === 'china') { s.drone = drone(); st.scene.add(s.drone); try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = n === 'phone'); } catch (e) {} s.mode = 'pilot'; s.wide = 1; }
+      else if (id === 'geneva') s.mode = 'confTalk';
+      if (two) { s.c2 = addActor(st, PHASES[k].sidekick, 0.45, 0.2, -0.12, 1); s.mode = 'namaste'; }
+      segs.push(s); });
+    segs.push({kind:'studio', shot:'congrats', line:say('congrats')}, {kind:'studio', shot:'act', line:say('act'), extra:4.5}, {kind:'studio', shot:'weather', line:say('weather'), extra:3}, {kind:'studio', shot:'bye', line:say('bye'), extra:3.5}, {kind:'end', line:'', d:5});
+    let t0 = 0; segs.forEach(s => { s.d = s.d || durOf(s.line) + (s.extra || 0) + (s.kind === 'city' ? 0.6 : 0); s.t0 = t0; t0 += s.d; }); const total = t0;
+    const chips = arr('chips'), wx = arr('wx'), tick = arr('ticker');
+    mountUI(`<div id="wrWipe" style="position:absolute;inset:-10% -60%;background:linear-gradient(100deg,transparent 30%,#d6001c 30%,#d6001c 46%,#1d63c8 46%,#1d63c8 62%,transparent 62%);transform:translateX(-120%);z-index:5"></div>
+      <div style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:#d6001c;padding:4px 10px;border-radius:4px;font:800 14px Oswald,sans-serif;letter-spacing:.06em">● ${esc(T('ui.live'))}</b><b style="font:700 18px Oswald,sans-serif;text-shadow:0 1px 4px #000">WORLD NEWS</b><b style="background:#f2c400;color:#111;padding:3px 9px;border-radius:3px;font:800 13px Oswald,sans-serif;letter-spacing:.08em">${esc(say('special'))}</b></div>
+      <div id="wrHead" style="position:absolute;left:18px;top:62px;max-width:min(60vw,640px);background:rgba(255,255,255,.95);color:#0d1626;padding:8px 14px;border-left:8px solid #d6001c;font:800 clamp(16px,2.4vw,26px)/1.15 Oswald,sans-serif;letter-spacing:.02em;text-transform:uppercase;opacity:0;transform:translateX(-30px);transition:opacity .45s,transform .45s"></div>
+      <div id="wrWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:6px;display:none"></div>
+      <div style="position:absolute;left:0;right:0;bottom:30px;padding:0 0 10px 18px"><div id="wrCity" style="display:inline-block;background:#1d63c8;padding:5px 14px;font:700 15px Oswald,sans-serif;letter-spacing:.05em"></div>
+        <div id="wrLine" style="background:rgba(10,14,24,.88);max-width:min(66vw,780px);padding:12px 18px;font:600 clamp(14px,2.0vw,20px)/1.38 Inter,sans-serif;min-height:2.7em;border-left:6px solid #d6001c"></div></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:#0d1626;border-top:2px solid #d6001c;overflow:hidden;display:flex;align-items:center"><b style="position:relative;z-index:2;background:#d6001c;height:100%;display:flex;align-items:center;padding:0 10px;font:800 12px Oswald,sans-serif;letter-spacing:.06em;white-space:nowrap">${esc(say('humor'))}</b>
+        <div id="wrTick" style="white-space:nowrap;font:600 13px Inter,sans-serif;padding-left:20px;will-change:transform">${tick.map(s => '● ' + esc(s)).join('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}</div></div>
+      <div id="wrChips" style="position:absolute;left:50%;top:15%;transform:translateX(-50%);width:min(90vw,820px);display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${chips.map((s, i) => `<span class="wrChip" data-i="${i}" style="background:rgba(255,255,255,.95);color:#0d1626;border-radius:22px;padding:8px 16px;font:700 clamp(13px,1.7vw,18px) Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(16px) scale(.9);transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.25,1.3)">${esc(s)}</span>`).join('')}</div>
+      <div id="wrWx" style="position:absolute;left:50%;top:12%;transform:translateX(-50%) scale(.96);width:min(92vw,860px);background:linear-gradient(160deg,rgba(14,52,110,.96),rgba(8,24,56,.96));border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:14px 18px 16px;opacity:0;transition:opacity .5s,transform .5s">
+        <div style="font:800 clamp(16px,2.2vw,24px) Oswald,sans-serif;letter-spacing:.08em;margin-bottom:10px">🌍 ${esc(say('wxTitle'))}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${wx.map(([e, p, f], i) => `<div class="wrWx" style="background:rgba(255,255,255,.1);border-radius:8px;padding:8px 10px;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s"><div style="font-size:26px;line-height:1">${e}</div><div style="font:700 13px Oswald,sans-serif;letter-spacing:.04em;margin-top:4px">${esc(p)}</div><div style="font:500 12px Inter,sans-serif;opacity:.85">${esc(f)}</div></div>`).join('')}</div></div>
+      <div id="wrEnd" style="position:absolute;inset:0;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity 1s;z-index:6">
+        <div style="font:600 13px Inter,sans-serif;letter-spacing:.32em;opacity:.7">THE END OF THE WORLD TOUR</div><div style="font:800 clamp(44px,9vw,110px)/1 Oswald,sans-serif;letter-spacing:.12em;margin:10px 0 6px">${esc(say('endTitle'))}</div>
+        <div style="width:min(40vw,380px);height:3px;background:linear-gradient(90deg,transparent,#d6001c,#f2c400,#1d63c8,transparent);margin:6px 0 14px"></div><div style="font:600 clamp(14px,2vw,20px) Inter,sans-serif;opacity:.92;text-align:center;padding:0 20px">${esc(say('endSub'))}</div></div>${skipHint()}`);
+    wr = {segs, total, cur:-1, tt:0};
+    try { M.play('news', 0.55); } catch (e) {}
+    const segAt = (t) => { let i = segs.length - 1; while (i > 0 && t < segs[i].t0) i--; return i; };
+    const camS = new THREE.Vector3(), lookS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpL = new THREE.Vector3();
+    begin({skipTo() { const i = segAt(run.t); if (i >= segs.length - 1) return end(); run.t = segs[i + 1].t0; },
+      cleanup() { restoreHud(was); if (wr) { wr.segs.forEach(s => s.st && s.st.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); })); wr = null; } },
+      done() { onDone && onDone(); },
+      update(dt) {
+        const t = (run.t += dt); if (!wr) return; if (t >= total) return end();
+        const i = segAt(t), S = segs[i], u = (t - S.t0) / S.d;
+        if (i !== wr.cur) { wr.cur = i; wr.tt = 0; const ln = $('wrLine'); if (ln) ln.textContent = '';
+          if (S.line) { anchor.sayText = S.line; anchor.sayDur = durOf(S.line) - 0.5; sfx(660, 0.07, 'sine', 0.04); }
+          const wp = $('wrWipe'); if (wp && i > 0) { wp.style.transition = 'none'; wp.style.transform = 'translateX(-120%)'; void wp.offsetWidth; wp.style.transition = 'transform .7s cubic-bezier(.6,0,.4,1)'; wp.style.transform = 'translateX(120%)'; S_('cine_whoosh'); }
+          const hd = $('wrHead'); if (hd) { const on = S.kind === 'city' && S.cap; hd.textContent = on ? S.cap : ''; hd.style.opacity = on ? 1 : 0; hd.style.transform = on ? 'none' : 'translateX(-30px)'; }
+          const cy = $('wrCity'); if (cy) { cy.textContent = S.kind === 'city' ? T(S.id + '.city') : 'WORLD NEWS'; }
+          if (S.shot === 'bye') crew.forEach(c => c.root.visible = true);
+          if (S.kind === 'end') { const e = $('wrEnd'); if (e) e.style.opacity = 1; try { S_('cine_finale_applause', {duck:0.3}); } catch (e2) {} } }
+        wr.tt += dt; const L = S.line, n = Math.min([...L].length, Math.floor(wr.tt * (zh ? 18 : 44))), el = $('wrLine'); if (el && el.parentNode) { el.parentNode.style.display = L ? '' : 'none'; if (L && el.textContent.length !== n) el.textContent = [...L].slice(0, n).join(''); }
+        const talking = L && wr.tt < durOf(L) - 0.5; if (talking) anchor.talkT = 0.12; animChar(anchor, dt, 0, talking ? 'anchorTalk' : 'anchor');
+        { const tk = $('wrTick'); if (tk) { const w = tk.scrollWidth + innerWidth; tk.style.transform = 'translateX(' + (innerWidth - (t * 70) % w) + 'px)'; } }
+        // chips and weather cards come in one by one while the anchor speaks
+        document.querySelectorAll('.wrChip').forEach((c) => { const on = S.shot === 'act' && wr.tt > 1.2 + (+c.dataset.i) * 0.55; if (c.dataset.on !== String(on)) { c.dataset.on = String(on); c.style.opacity = on ? 1 : 0; c.style.transform = on ? 'none' : 'translateY(16px) scale(.9)'; } });
+        { const w = $('wrWx'); if (w) { const on = S.shot === 'weather'; if (w.dataset.on !== String(on)) { w.dataset.on = String(on); w.style.opacity = on ? 1 : 0; w.style.transform = on ? 'translateX(-50%) scale(1)' : 'translateX(-50%) scale(.96)'; } }
+          document.querySelectorAll('.wrWx').forEach((c, j) => { const on = S.shot === 'weather' && wr.tt > 0.6 + j * 0.28; if (c.dataset.on !== String(on)) { c.dataset.on = String(on); c.style.opacity = on ? 1 : 0; c.style.transform = on ? 'none' : 'translateY(10px)'; } }); }
+        // the report: the hero (and props) in the scenery
+        if (S.kind === 'city') { const c = S.c, k = S.k, T0 = run.t;
+          if (S.mode === 'juggle') { const per = 0.82, q = (T0 % per) / per, y = 0.2 + 1.05 * Math.sin(Math.PI * q) ** 0.9; S.ball.position.set(0.16, y, 0.42); S.ball.rotation.x += dt * 9; c.ap = q < 0.5 ? 0.45 + q * 0.6 : (q - 0.5) * 0.9; animChar(c, dt, 0, 'kick'); }
+          else if (S.mode === 'namaste') { const pose = {sh:[-0.62, -0.62], shz:[-0.28, -0.28], el:[-2.05, -2.05]}; for (const cc of [c, S.c2]) { cc.pose = pose; animChar(cc, dt, 0, wr.tt > 0.6 && wr.tt < S.d - 1.2 ? 'pose' : 'greet'); } }
+          else if (S.mode === 'pilot') animChar(c, dt, 0, wr.tt < S.d * 0.55 ? 'phone' : 'greet');   /* flies it from the phone, then waves */
+          else animChar(c, dt, 0, S.mode);
+          if (S.drone) { S.drone.position.set(0.5 + Math.sin(T0 * 0.9) * 0.12, 2.12 + Math.sin(T0 * 2.1) * 0.06, 0.5 + Math.cos(T0 * 0.7) * 0.1); S.drone.rotation.set(Math.sin(T0 * 1.3) * 0.08, -0.4 + Math.sin(T0 * 0.7) * 0.15, Math.sin(T0 * 1.7) * 0.06); (S.drone.userData.rot || []).forEach(r => r.rotation.y += dt * 40); }
+          c.root.rotation.y = (S.c2 ? 0.12 : 0) + Math.sin(T0 * 0.5) * 0.04; }
+        // the studio
+        crew.forEach((c, j) => { if (!c.root.visible) return; animChar(c, dt, 0, (Math.floor((run.t + c.wave) / 2.2) % 2) ? 'cheer' : 'greet'); });
+        rect();
+      },
+      render() { if (!wr || wr.cur < 0) return; const S = segs[wr.cur], u = Math.min(1, (run.t - S.t0) / S.d), e = u * u * (3 - 2 * u), W = innerWidth, H = innerHeight;
+        const full = {x:0, y:0, w:W, h:H};
+        if (S.kind === 'city') { const cam = S.st.cam; cam.fov = 34; const wd = S.wide ? 0.6 : 0, up = S.up ? 0.3 : 0; cam.position.set(Math.sin(run.t * 0.25) * 0.08, 1.42 + wd * 0.2 - e * 0.04, 3.4 + wd - e * 0.55); cam.lookAt(0, 1.3 + wd * 0.3 + up, 0); cam.aspect = W / H; cam.updateProjectionMatrix(); drawWindow(full, S.st);
+          const r = rect(); studio.cam.position.set(-0.34, 1.57, 1.3); studio.cam.lookAt(-0.43, 1.47, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); return; }
+        const sc = studio.cam; let p, l, f = 34;
+        if (S.shot === 'open') { p = tmpP.set(-0.2 + (1 - e) * 0.6, 1.62, 4.2 - e * 2.3); l = tmpL.set(-0.4, 1.38, 0); }
+        else if (S.shot === 'congrats') { p = tmpP.set(-0.3 + Math.sin(run.t * 0.3) * 0.05, 1.55, 2.3 - e * 0.25); l = tmpL.set(-0.45, 1.4, 0); f = 32; }
+        else if (S.shot === 'act') { p = tmpP.set(0.6, 1.55, 2.6 - e * 0.3); l = tmpL.set(-0.35, 1.35, 0); }
+        else if (S.shot === 'weather') { p = tmpP.set(-1.2, 1.7, 3.2); l = tmpL.set(-0.2, 1.3, -0.4); }
+        else { p = tmpP.set(0, 1.62 + e * 0.35, 1.8 + e * 3.6); l = tmpL.set(-0.2, 1.35, -0.6); f = 34 + e * 8; }
+        sc.position.copy(p); sc.lookAt(l); sc.fov = f; sc.aspect = W / H; sc.updateProjectionMatrix(); drawWindow(full, studio); } });
+    const rect = () => { const w = $('wrWin'), S = wr && segs[wr.cur], on = S && S.kind === 'city', r = frameRect(); if (w) { w.style.display = on ? '' : 'none'; w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
+    const S_ = (n, o) => { try { return S(n, o); } catch (e) { return false; } };
+  }
   function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
 
   return {
-    news, call, finale, SELFIE, fullscreen: () => !!fin || !!(window.OPENING && OPENING.active()),
+    news, call, finale, wrap, SELFIE, fullscreen: () => !!fin || !!wr || !!(window.OPENING && OPENING.active()),
     _k: {begin, end, mountUI, skipHint, hideHud, restoreHud},   // shared with the opening film (js/opening.js)
     active: () => !!run,
     skip: () => { const r = run; if (r && r.t > 0.7) { r.skipTo ? r.skipTo() : end(); } },   // the gamepad's way in (keys and taps come through r.skip)

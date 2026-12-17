@@ -200,7 +200,7 @@ E.complete = (force) => {
 };
 function afterNews() {
   const i = E.phaseIdx;
-  if (i >= PHASES.length - 1) { if (window.CINE && CINE.finale) { try { const o = $('ovl'); o.classList.add('hidden'); o.innerHTML = ''; CINE.finale(showFinal); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } } showFinal(); return; }
+  if (i >= PHASES.length - 1) { if (window.CINE && CINE.finale) { try { const o = $('ovl'); o.classList.add('hidden'); o.innerHTML = ''; CINE.finale(() => { try { if (CINE.wrap) return CINE.wrap(showFinal); } catch (err) { console.error(err); CINE.end && CINE.end(); } showFinal(); }); return; }   /* the video call, then the closing broadcast, then the score card */ catch (err) { console.error(err); CINE.end && CINE.end(); } } showFinal(); return; }
   unlocked.add(i + 1);
   const pw = PW_OF[i + 1];
   ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(T('ui.saveTitle'))}</span><span>WORLD NEWS</span></div>
