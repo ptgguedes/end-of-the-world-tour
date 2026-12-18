@@ -1006,11 +1006,11 @@ const DOWNHILL = (() => {
       const sg = place(P_.sign(), 26, W(26) + 2.2, 0, -0.5); const tx = canvasTex(256, 100, (g, w, h) => { g.fillStyle = '#2a5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 30px Oswald, sans-serif'; g.textAlign = 'center'; g.fillText('PÃO DE AÇÚCAR', w / 2, 42); g.font = '20px Inter, sans-serif'; g.fillText('Rio de Janeiro', w / 2, 76); });
       const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.05), new THREE.MeshBasicMaterial({map:tx})); sp.position.set(0, 2.2, 0.05); sg.add(sp);
       for (const [s, d] of [[70, -3], [120, 3.2], [165, -1.5], [215, 2.4], [245, -3.5]]) { const m = place(P_.rock(s), s, d, -0.05, Math.random() * 6); m.scale.setScalar(rand(0.9, 1.2)); obstacle(m, s, d, 0.85, 0.7, 0.9); } }
-    // the trail through the forest: fallen trunks lying along it (jump onto one and grind it), rocks, marmosets, a bridge over the stream
+    // the trail through the forest: fallen trunks lying along it (jump onto one and grind it), rocks, marmosets watching from the edge, a bridge over the stream
     { const [a, b] = zr[1];
       for (const [s, d] of [[a + 40, 1.2], [a + 175, -1.4], [a + 290, 0.8], [a + 400, -0.6], [a + 470, 1.8]]) { const m = place(P_.log(), s, d, 0, Math.PI / 2 + rand(-0.04, 0.04)); m.scale.x = 1.6; obstacle(m, s, d, 0.42, 2.7, 0.48, {log:true}); }
       for (const [s, d] of [[a + 70, -2.4], [a + 125, 2.4], [a + 210, -2.2], [a + 255, 2.6], [a + 330, 2.2], [a + 360, -2.4], [a + 445, 2.5], [a + 505, -2.5]]) { const m = place(P_.rock(s), s, d, -0.05, Math.random() * 6); obstacle(m, s, d, 0.85, 0.7, 0.9); }
-      for (const s of [a + 100, a + 235, a + 380]) sagui(s);
+      for (const [s, sd] of [[a + 100, -1], [a + 235, 1], [a + 380, -1]]) sagui(s, sd);
       const bs = a + 515; const br = place(P_.bridge(16), bs - 2, 0, 0.12); br.rotation.x = Math.atan(gradeAt(bs)); ribbon(bs - 20, bs + 20, () => [-30, 30, -6.5], new THREE.MeshStandardMaterial({color:0x2a6a7a, roughness:0.15, metalness:0.2, transparent:true, opacity:0.85}), {step:4});
       for (let i = 0; i < 70; i++) { const s = rand(a, b), sd = Math.random() < 0.5 ? -1 : 1, d = sd * (W(s) + rand(0.4, 3)), L = landAt(...(() => { P(s, d, 0, _v); return [_v.x, _v.z]; })());
         const g = VEG.rosette({kind:Math.random() < 0.4 ? 'broad' : 'thin', len:rand(0.6, 1.4), color:pick([0x4a8a3a, 0x6a9a3a, 0x3a7a4a])}); g.position.set(_v.x, L.y, _v.z); g.rotation.y = Math.random() * 6; scene.add(g); }
@@ -1136,10 +1136,10 @@ const DOWNHILL = (() => {
     for (let s = s0; s < s1; s += every) { const A = P(s, -(widthAt(s) / 2 + 4.5), 6.2), B = P(s + 6, widthAt(s) / 2 + 3.6, 5.6); for (let i = 0; i < 22; i++) { const t = i / 22, t2 = (i + 0.6) / 22, sag = (t) => -Math.sin(t * Math.PI) * 1.2;
       const p1 = A.clone().lerp(B, t).add(V(0, sag(t), 0)), p2 = A.clone().lerp(B, t2).add(V(0, sag(t2), 0)), m = p1.clone().lerp(p2, 0.5).add(V(0, -0.45, 0)); pos.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, m.x, m.y, m.z); const c = cs[i % 4]; for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide}))); }
-  function sagui(s) { const W = widthAt(s) / 2, m = P_.sagui(); m.scale.setScalar(1.6); scene.add(m); const o = obstacle(null, s, -W, 0.35, 0.4, 0.5, {soft:true, say:'🐒 ' + TX('saguis')}); let ph = Math.random() * 6, run = 0;
-    o.flee = () => { run = 1.2; };
-    R.anim.push((dt) => { ph += dt * 0.32; const u = (Math.sin(ph) + 1) / 2; o.d = mix(-W - 1, W + 1, u); if (run > 0) run -= dt;
-      P(s, o.d, Math.abs(Math.sin(ph * 30)) * 0.12 + (run > 0 ? run * 1.6 : 0), m.position); m.rotation.y = headAt(s) + (Math.cos(ph) > 0 ? -Math.PI / 2 : Math.PI / 2); o.gone = run > 0; }); }
+  function sagui(s, sd) {   // marmosets watch the race from the edge of the trail: scenery, never in the riders' way
+    const W = widthAt(s) / 2, m = P_.sagui(); m.scale.setScalar(1.6); scene.add(m); const d = sd * (W + 1.4); let ph = Math.random() * 6;
+    P(s, d, 0, m.position); m.position.y = Math.max(m.position.y, landAt(m.position.x, m.position.z).y); const face = headAt(s) + (sd > 0 ? Math.PI / 2 : -Math.PI / 2), y0 = m.position.y;   /* turned towards the trail */
+    R.anim.push((dt) => { ph += dt; m.position.y = y0 + Math.max(0, Math.sin(ph * 2.2)) * 0.05; m.rotation.y = face + Math.sin(ph * 0.7) * 0.5; }); }
   function items() {   // ramps, speed and shield tokens along the course
     const zr = C.zr;
     const ramp = (s, d, w, z) => { const L = 3.2, h = 0.85, m = rampMesh(z, w, L, h); place(m, s, d, 0.01); m.rotation.x = Math.atan(gradeAt(s)); R.ramps.push({s0:s, s1:s + L, d, w, h, k:0.34}); };
