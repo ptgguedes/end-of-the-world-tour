@@ -347,15 +347,27 @@ const CINE = (() => {
       const b = (m, x, y, z, sx, sy, sz, geo = new THREE.BoxGeometry(1, 1, 1)) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
       b(wh, 0, 0, 0, 0.2, 0.06, 0.24); b(dk, 0, -0.045, 0.08, 0.06, 0.04, 0.05); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const a = b(dk, x * 0.1, 0.01, z * 0.1, 0.03, 0.02, 0.2); a.rotation.y = Math.atan2(x, z); g.userData.rot = g.userData.rot || []; g.userData.rot.push(b(rot, x * 0.17, 0.04, z * 0.17, 0.13, 0.005, 0.13, new THREE.CylinderGeometry(1, 1, 1, 18))); }
       b(new THREE.MeshBasicMaterial({color:0x35d0ff}), 0, 0.035, -0.12, 0.05, 0.012, 0.012); return g; };
+    // poses checked on the models: a wave with the upper arm below the shoulder (a level arm crumples the sleeve), a knee juggle
+    const wave = (c, dt, t) => { const k = Math.sin(t * 7); c.pose = {sh:[0.05, -1.15], shz:[0.1, 0.55 + k * 0.12], el:[0, -1.55 + k * 0.2]}; animChar(c, dt, 0, 'pose'); };
+    const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+    const namaste = (c, w) => { const G = c.glb; if (!G || w <= 0) return; const B = G.B, R0 = c.root; R0.updateMatrixWorld(true); R0.getWorldQuaternion(_q2); _ik.s = B.hips.getWorldScale(_ik.r).y;   // palms together in front of the chest, fingers up
+      const ch = R0.worldToLocal(B.chest.getWorldPosition(new THREE.Vector3())), nk = R0.worldToLocal(B.neck.getWorldPosition(new THREE.Vector3()));
+      for (const i of [0, 1]) { const hd = B['hand_' + (i ? 'p' : 'n')], sx = Math.sign(R0.worldToLocal(hd.getWorldPosition(_v1)).x) || 1;
+        armIK(G, B, i, R0.localToWorld(_v1.set(sx * 0.045, ch.y + (nk.y - ch.y) * 0.05, ch.z + 0.17)), _v2.set(sx * 0.8, -1, -0.1).normalize().applyQuaternion(_q2), w);
+        hd.updateMatrixWorld(true); hd.parent.getWorldQuaternion(_q1).invert(); _v2.set(-sx * 0.08, 1, 0.22).normalize().applyQuaternion(_q2).applyQuaternion(_q1);
+        _q1.setFromUnitVectors(_v1.copy(hd.position).normalize(), _v2); hd.quaternion.slerp(_q1, w); hd.updateMatrixWorld(true); } };
+    const lift = (u) => ({hip:[-1.45 * u, 0], knee:[1.5 * u, 0.08], sh:[0.12, 0.12], shz:[-0.32, 0.32], el:[-0.5, -0.5]});
     // the reports
     const segs = [{kind:'studio', shot:'open', line:say('open')}];
-    ids.forEach((id, k) => { const line = say(id); if (!line) return; const st = buildBackdropScene(WRAP_BG[id] || id), two = id === 'delhi' && PHASES[k].sidekick, c = addActor(st, PHASES[k].hero, two ? -0.42 : 0, 0.15, two ? 0.12 : 0, 1), s = {kind:'city', id, k, st, c, line, cap:say('cap.' + id), mode:'greet'};
-      if (id === 'rio') { try { const w = c.wrists[1], n0 = w.children.length; giveFlag(c, 'br'); w.children.slice(n0).forEach(o => { o.position.multiplyScalar(0.5); o.scale.multiplyScalar(0.5); if (c.glb && !c.glbNpc) adoptProp(c, o, 1); }); } catch (e) {} s.mode = 'greet'; s.up = 1; }   /* a fan's hand flag, waved */
+    ids.forEach((id, k) => { const line = say(id); if (!line) return; const st = buildBackdropScene(WRAP_BG[id] || id), two = id === 'delhi' && PHASES[k].sidekick, x0 = two ? -0.42 : id === 'rio' || id === 'ba' ? -0.3 : id === 'paris' ? -0.22 : 0, r0 = two ? 0.12 : id === 'ba' ? 0.75 : 0, c = addActor(st, PHASES[k].hero, x0, 0.15, r0, 1), s = {r0, kind:'city', id, k, st, c, line, cap:say('cap.' + id), mode:'greet'};
+      if (id === 'rio') { try { const w = c.wrists[1], n0 = w.children.length; giveFlag(c, 'br'); w.children.slice(n0).forEach(o => { o.position.multiplyScalar(0.5); o.scale.multiplyScalar(0.5); if (c.glb && !c.glbNpc) adoptProp(c, o, 1); }); } catch (e) {} s.mode = 'wave'; s.up = 1; }   /* a fan's hand flag, waved */
       else if (id === 'amazon' || id === 'barcelona') s.mode = 'cheer';
       else if (id === 'paris') { try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = n === 'violin'); if (T2.violin.userData.mate) T2.violin.userData.mate.visible = true; } catch (e) {} s.mode = 'violin'; }
-      else if (id === 'ba') { s.ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({map:ballT, roughness:0.4})); st.scene.add(s.ball); s.mode = 'juggle'; }
+      else if (id === 'ba') { s.ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({map:ballT, roughness:0.4})); st.scene.add(s.ball); s.mode = 'juggle';
+        try { c.pose = lift(1); for (let i = 0; i < 30; i++) animChar(c, 0.05, 0, 'pose'); c.root.updateMatrixWorld(true); const kn = [0, 1].map(i => (c.glb ? c.glb.B[i ? 'shin_p' : 'shin_n'] : c.knees[i]).getWorldPosition(new THREE.Vector3())); s.kc = kn[0].y > kn[1].y ? kn[0] : kn[1]; } catch (e) { s.kc = new THREE.Vector3(-0.1, 0.55, 0.45); } }
       else if (id === 'china') { s.drone = drone(); st.scene.add(s.drone); try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = n === 'phone'); } catch (e) {} s.mode = 'pilot'; s.wide = 1; }
       else if (id === 'geneva') s.mode = 'confTalk';
+      else s.mode = 'wave';
       if (two) { s.c2 = addActor(st, PHASES[k].sidekick, 0.45, 0.2, -0.12, 1); s.mode = 'namaste'; }
       segs.push(s); });
     segs.push({kind:'studio', shot:'congrats', line:say('congrats')}, {kind:'studio', shot:'act', line:say('act'), extra:4.5}, {kind:'studio', shot:'weather', line:say('weather'), extra:3}, {kind:'studio', shot:'bye', line:say('bye'), extra:3.5}, {kind:'end', line:'', d:5});
@@ -402,14 +414,16 @@ const CINE = (() => {
           document.querySelectorAll('.wrWx').forEach((c, j) => { const on = S.shot === 'weather' && wr.tt > 0.6 + j * 0.28; if (c.dataset.on !== String(on)) { c.dataset.on = String(on); c.style.opacity = on ? 1 : 0; c.style.transform = on ? 'none' : 'translateY(10px)'; } }); }
         // the report: the hero (and props) in the scenery
         if (S.kind === 'city') { const c = S.c, k = S.k, T0 = run.t;
-          if (S.mode === 'juggle') { const per = 0.82, q = (T0 % per) / per, y = 0.2 + 1.05 * Math.sin(Math.PI * q) ** 0.9; S.ball.position.set(0.16, y, 0.42); S.ball.rotation.x += dt * 9; c.ap = q < 0.5 ? 0.45 + q * 0.6 : (q - 0.5) * 0.9; animChar(c, dt, 0, 'kick'); }
-          else if (S.mode === 'namaste') { const pose = {sh:[-0.62, -0.62], shz:[-0.28, -0.28], el:[-2.05, -2.05]}; for (const cc of [c, S.c2]) { cc.pose = pose; animChar(cc, dt, 0, wr.tt > 0.6 && wr.tt < S.d - 1.2 ? 'pose' : 'greet'); } }
-          else if (S.mode === 'pilot') animChar(c, dt, 0, wr.tt < S.d * 0.55 ? 'phone' : 'greet');   /* flies it from the phone, then waves */
+          if (S.mode === 'juggle') { const per = 0.95, tau = (T0 % per) / per, dl = tau < 0.5 ? tau : tau - 1; c.pose = lift(Math.exp(-((dl / 0.17) ** 2))); animChar(c, dt, 0, 'pose');   /* the ball meets the thigh as the knee tops out */
+            S.ball.position.set(S.kc.x, S.kc.y + 0.17 + 0.62 * 4 * tau * (1 - tau), S.kc.z + 0.02); S.ball.rotation.x -= dt * 5; }
+          else if (S.mode === 'namaste') { for (const cc of [c, S.c2]) { const w = Math.min(1, Math.max(0, (wr.tt - 0.4) / 0.5)) * Math.min(1, Math.max(0, (S.d - 1.3 - wr.tt) / 0.5)); if (w > 0 || wr.tt < 1) { animChar(cc, dt, 0, 'idle'); namaste(cc, w); } else wave(cc, dt, T0); } }
+          else if (S.mode === 'pilot') { if (wr.tt < S.d * 0.55) animChar(c, dt, 0, 'phone'); else wave(c, dt, T0); }
+          else if (S.mode === 'wave') wave(c, dt, T0);   /* flies it from the phone, then waves */
           else animChar(c, dt, 0, S.mode);
           if (S.drone) { S.drone.position.set(0.5 + Math.sin(T0 * 0.9) * 0.12, 2.12 + Math.sin(T0 * 2.1) * 0.06, 0.5 + Math.cos(T0 * 0.7) * 0.1); S.drone.rotation.set(Math.sin(T0 * 1.3) * 0.08, -0.4 + Math.sin(T0 * 0.7) * 0.15, Math.sin(T0 * 1.7) * 0.06); (S.drone.userData.rot || []).forEach(r => r.rotation.y += dt * 40); }
-          c.root.rotation.y = (S.c2 ? 0.12 : 0) + Math.sin(T0 * 0.5) * 0.04; }
+          c.root.rotation.y = S.r0 + (S.mode === 'juggle' ? 0 : Math.sin(T0 * 0.5) * 0.04); }
         // the studio
-        crew.forEach((c, j) => { if (!c.root.visible) return; animChar(c, dt, 0, (Math.floor((run.t + c.wave) / 2.2) % 2) ? 'cheer' : 'greet'); });
+        crew.forEach((c, j) => { if (!c.root.visible) return; if (Math.floor((run.t + c.wave) / 2.2) % 2) animChar(c, dt, 0, 'cheer'); else wave(c, dt, run.t + c.wave); });
         rect();
       },
       render() { if (!wr || wr.cur < 0) return; const S = segs[wr.cur], u = Math.min(1, (run.t - S.t0) / S.d), e = u * u * (3 - 2 * u), W = innerWidth, H = innerHeight;

@@ -461,6 +461,20 @@ function driveHelpers(sk) {
   if (!ups.length || skel.userData_helpers) return; skel.userData_helpers = true; const orig = skel.update;
   skel.update = function () { for (const u of ups) { _hq.fromArray(u.rest).slerp(u.ua.quaternion, 0.5); _hm.compose(u.ua.position, _hq, u.ua.scale); u.h.matrixWorld.multiplyMatrices(u.ua.parent.matrixWorld, _hm); } return orig.call(this); };
 }
+// some scanned models give the skirt or the trousers at the hips a little weight from the hand hanging next to them: when the arm rises (a wave, a cheer)
+// those vertices follow it and tear spikes out of the cloth. Below the elbows, a vertex that mostly belongs to the body loses its arm weights
+function hipUnbind(sk) {
+  const g = sk.geometry, P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, bones = sk.skeleton.bones;
+  if (!SI || !SW || g.userData.hipFixed) return; g.userData.hipFixed = true;
+  const arm = new Set(); bones.forEach((b, i) => { for (let o = b; o; o = o.parent) if (/^(upperarm|forearm|hand)_/.test(o.name)) { arm.add(i); break; } });
+  const ua = bones.findIndex(b => b.name === 'upperarm_n'), hp = bones.findIndex(b => b.name === 'hips'); if (ua < 0 || hp < 0 || !arm.size) return;
+  const yS = new THREE.Vector3().setFromMatrixPosition(sk.skeleton.boneInverses[ua].clone().invert()).y, M = sk.bindMatrix, v = new THREE.Vector3(), A = SI.array, W = SW.array; let n = 0;
+  for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(M); if (v.y > yS - 0.3) continue;
+    let a = 0; for (let j = 0; j < 4; j++) if (arm.has(A[k * 4 + j])) a += W[k * 4 + j]; if (a <= 1e-4 || a >= 0.5) continue;
+    for (let j = 0; j < 4; j++) if (arm.has(A[k * 4 + j])) W[k * 4 + j] = 0;
+    for (let j = 0; j < 4; j++) W[k * 4 + j] /= (1 - a); n++; }
+  if (n) SW.needsUpdate = true;
+}
 function armWeights(sk) {
   const g = sk.geometry, P = g.attributes.position, NA = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, IX = g.index, bones = sk.skeleton.bones;
   if (!SI || !SW || !NA || g.userData.armFixed) return; g.userData.armFixed = true;
@@ -531,7 +545,7 @@ function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
-    shoulderPivot(sk); armWeights(sk); shoulderHelpers(sk);
+    shoulderPivot(sk); armWeights(sk); hipUnbind(sk); shoulderHelpers(sk);
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
     const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
@@ -754,9 +768,9 @@ function violinIK(c, G, B, w) { // w 0..1: 0 = violin carried in the hand (as dr
   // left hand comes up to the neck, elbow under the instrument
   _ikT.copy(origin).addScaledVector(_vy, -0.035 * s); _ikP.set(0.15, -1, 0.2).applyQuaternion(_vq).normalize(); armIK(G, B, 1, _ikT, _ikP, clamp((w - 0.35) / 0.65, 0, 1));
   // bow: crosses the strings between bridge and fingerboard; the hand at the frog travels along the bow
-  const st = Math.sin(c.t * 3.1), contact = _vc.clone().addScaledVector(_va, 0.17 * s).addScaledVector(_vy, 0.06 * s), along = 0.2 + 0.28 * (0.5 + 0.5 * st) * e;
+  const st = Math.sin(c.t * 3.1), contact = _vc.clone().addScaledVector(_va, 0.17 * s).addScaledVector(_vy, 0.072 * s), along = 0.2 + 0.28 * (0.5 + 0.5 * st) * e;
   const bd = _vx.clone().negate().addScaledVector(_va, -0.25).normalize();
-  const hand = contact.clone().addScaledVector(bd, -along * s);
+  const hand = contact.clone().addScaledVector(bd, -along * s).addScaledVector(_vy, 0.08 * s);   // the bow hangs 8 cm under the wrist (in the palm): the wrist rides above the strings so the hair lies on them, not under the violin
   _ikP.set(-0.8, -0.6, -0.2).applyQuaternion(_vq).normalize(); armIK(G, B, 0, hand, _ikP, e);
   const hb = B.hand_n; if (g.parent !== hb) hb.add(g); hb.updateMatrixWorld(true); hb.getWorldQuaternion(_vq); _vm.lookAt(new THREE.Vector3(), bd.clone().negate(), _vy); _vq2.setFromRotationMatrix(_vm);
   g.quaternion.copy(_vq).invert().multiply(_vq2); g.position.set(0, 0, 0); g.children.forEach(ch => { if (!ch.userData.accHidden) ch.visible = w > 0.15; });   // the bow joins once the violin is up
