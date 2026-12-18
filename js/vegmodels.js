@@ -20,41 +20,54 @@ VM.FILE = {A1:'A1_platano', A2:'A2_jacaranda', A3:'A3_laranjeira', A4:'A4_arvore
 // 'impo': impostor only. No decimated middle step: thinning the leaves further left holes and shards. A map not listed keeps the procedural vegetation.
 VM.SETS = {
   opening:{P1:'hi', C7:'hi'},
-  downhill:{P1:'imp', P2:'imp', A4:'hi', A21:'imp', A17:'imp', A18:'imp', A19:'imp', A20:'imp', M1:'impo', B1:'hi', B2:'imp', C1:'hi', C2:'hi', C4:'hi', C6:'hi', C9:'hi', C10:'hi'},
-  rio:{P1:'imp', B1:'hi', B2:'hi', B3:'imp'},
-  amazon:{A15:'imp', A16:'imp', M2:'impo', B2:'hi', P1:'hi', P2:'hi', C1:'hi', C2:'hi', C4:'hi', C6:'hi'},
-  houston:{P4:'hi', A13:'imp', A14:'imp'},
+  downhill:{P1:'imp', P2:'imp', A4:'hi', A21:'imp', A17:'imp', A18:'imp', A19:'imp', A20:'imp', M1:'imp', B1:'hi', B2:'imp', C1:'hi', C2:'hi', C4:'hi', C6:'hi', C9:'hi', C10:'hi'},
+  rio:{P1:'hi', B1:'hi', B2:'hi', B3:'hi'},
+  amazon:{A15:'imp', A16:'imp', M2:'imp', B2:'hi', P1:'hi', P2:'hi', C1:'hi', C2:'hi', C4:'hi', C6:'hi'},
+  houston:{P4:'hi', A13:'hi', A14:'hi'},
   barcelona:{A1:'hi', A3:'hi', A4:'hi', A5:'hi', P3:'hi', B3:'hi', C4:'hi', C9:'hi', C10:'hi'},
   paris:{A1:'hi'},
   ba:{A1:'hi', A2:'hi'},
   delhi:{A10:'hi', A11:'hi', A12:'hi', P3:'hi', C8:'hi', C9:'hi', C10:'hi'},
-  china:{A4:'hi', A5:'hi', A6:'hi', A7:'imp', A8:'hi', A9:'hi'},
+  china:{A4:'hi', A5:'hi', A6:'hi', A7:'hi', A8:'hi', A9:'hi'},
   geneva:{C7:'hi', C10:'hi'}};
 // street trees whose crown starts low: the trunk is lengthened so the crown clears people and the camera ([foliage starts at, raise it to], in model heights)
 VM.LIFT = {A1:[0.31, 0.5]};
-VM.V = '20261218e';   // bump when the model files change
+VM.V = '20261218f';   // bump when the model files change
 VM.url = (code) => 'models/veg/' + VM.FILE[code] + '.png';
 VM.urls = (code, mode) => mode === 'impo' ? [] : [VM.url(code)];
-// impostor atlases, one per map: rows = models, 8 columns = views around the model; colour (JPEG) and cut-out (grayscale PNG) apart
-VM.IMPS = {downhill:{file:'models/veg/imp_downhill', rows:9, codes:{A20:{row:0, S:1.030}, A17:{row:1, S:1.030}, A18:{row:2, S:1.030}, A19:{row:3, S:1.030}, A21:{row:4, S:1.030}, P2:{row:5, S:1.030}, M1:{row:6, S:1.030}, B2:{row:7, S:1.164}, P1:{row:8, S:1.030}}},
-  amazon:{file:'models/veg/imp_amazon', rows:3, codes:{A15:{row:0, S:1.030}, A16:{row:1, S:1.030}, M2:{row:2, S:1.294}}},
-  rio:{file:'models/veg/imp_rio', rows:2, codes:{P1:{row:0, S:1.030}, B3:{row:1, S:1.035}}},
-  houston:{file:'models/veg/imp_houston', rows:2, codes:{A13:{row:0, S:1.246}, A14:{row:1, S:1.030}}},
-  china:{file:'models/veg/imp_china', rows:1, codes:{A7:{row:0, S:1.030}}}};
-// where the detailed model gives way to the impostor ([a, b] -> a + b * height, in metres)
-VM.RANGE = {imp:[14, 2.0]};
-// foliage is two-sided: back faces keep the front normal (no dark undersides from the double-side flip)
+// impostor atlases, one per map: rows = models, 16 columns = the model photographed from 8 directions level and 8 from 35° above; three images:
+// colour without light (JPEG), the surface normal (JPEG, half size) and the cut-out (PNG). The game lights the normals itself, like the 3D model.
+// R: radius of the bounding sphere around the crown centre (height cy), in model heights.
+VM.IMPS = {downhill:{file:'models/veg/imp_downhill', rows:9, codes:{A20:{row:0, R:0.515, cy:0.499}, A17:{row:1, R:0.536, cy:0.5}, A18:{row:2, R:0.539, cy:0.5}, A19:{row:3, R:0.528, cy:0.496}, A21:{row:4, R:0.518, cy:0.5}, P2:{row:5, R:0.527, cy:0.5}, M1:{row:6, R:0.57, cy:0.5}, B2:{row:7, R:0.632, cy:0.501}, P1:{row:8, R:0.543, cy:0.5}}},
+  amazon:{file:'models/veg/imp_amazon', rows:3, codes:{A15:{row:0, R:0.604, cy:0.499}, A16:{row:1, R:0.517, cy:0.495}, M2:{row:2, R:1.011, cy:0.5}}}};
+// imp: where the 3D model hands over to its impostor, a + b·height metres (about 165 px tall on a 1080p screen), cross-faded over the next 20 %;
+// far: a model without an impostor fades out past a + b·height (a 1.5 m plant at 155 m, under 10 px), over the next 30 %
+VM.RANGE = {imp:[8, 5, 0.2], far:[20, 90, 0.3]};
+// foliage is two-sided: back faces keep the front normal (no dark undersides from the double-side flip). Copies of a model that has an impostor fade
+// out pixel by pixel (a fixed screen pattern) across the hand-over band while the impostor fades in on the complementary pixels: no pop, no gap.
+VM.DITHER = 'float vmDither(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }';
 VM.mat = (map) => { if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
-  const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), side:THREE.DoubleSide, toneMapped:false});
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', '')); };
-  m.customProgramCacheKey = () => 'vegfol'; return m; };
+  const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), side:THREE.DoubleSide, toneMapped:false}); m.userData.uLod = {value:new THREE.Vector3(-1, 0, 0)};
+  m.onBeforeCompile = sh => { sh.uniforms.uLod = m.userData.uLod;
+    sh.vertexShader = 'uniform vec3 uLod; varying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vFade = 0.0;
+#ifdef USE_INSTANCING
+  if (uLod.x >= 0.0) { vec3 ip_ = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float h_ = length((modelMatrix * instanceMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), r_ = uLod.x + uLod.y * h_;
+    vFade = clamp((distance(cameraPosition, ip_) - r_) / (uLod.z * r_), 0.0, 1.0); }
+#endif`);
+    sh.fragmentShader = 'varying float vFade;\n' + VM.DITHER + '\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vFade > 0.0 && vmDither(gl_FragCoord.xy) < vFade) discard;')
+      .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', '')); };
+  m.customProgramCacheKey = () => 'vegfol2'; return m; };
 // the files store quantized vertices (KHR_mesh_quantization: int16 positions, int8 normals, uint16 UVs); unpack them once into floats
 VM.deq = (me) => { const geo = me.geometry;
   for (const k of ['position', 'normal', 'uv']) { const a = geo.attributes[k]; if (!a) continue; const arr = a.isInterleavedBufferAttribute ? a.data.array : a.array; if (arr instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
     const S = !a.normalized ? 1 : arr instanceof Int16Array ? 1 / 32767 : arr instanceof Int8Array ? 1 / 127 : arr instanceof Uint16Array ? 1 / 65535 : arr instanceof Uint8Array ? 1 / 255 : 1, n = a.count, d = a.itemSize, out = new Float32Array(n * d), get = [a.getX, a.getY, a.getZ, a.getW];
-    for (let i = 0; i < n; i++) for (let c = 0; c < d; c++) out[i * d + c] = Math.max(-1, get[c].call(a, i) * S);
+    for (let i = 0; i < n; i++) for (let c = 0; c < d; c++) { const x = get[c].call(a, i) * S; out[i * d + c] = a.normalized ? Math.max(-1, x) : x; }
     geo.setAttribute(k, new THREE.Float32BufferAttribute(out, d)); }
   me.updateMatrixWorld(true); if (!me.matrixWorld.equals(new THREE.Matrix4())) geo.applyMatrix4(me.matrixWorld);
+  // quantized texture coordinates come with a texture transform (KHR_texture_transform): fold it into the coordinates, so the map can be shared plainly
+  const map = me.material && me.material.map, uv = geo.attributes.uv; if (map && uv && (map.offset.x || map.offset.y || map.repeat.x !== 1 || map.repeat.y !== 1 || map.rotation)) { map.updateMatrix(); const v = new THREE.Vector3();
+    for (let i = 0; i < uv.count; i++) { v.set(uv.getX(i), uv.getY(i), 1).applyMatrix3(map.matrix); uv.setXY(i, v.x, v.y); } map.offset.set(0, 0); map.repeat.set(1, 1); map.rotation = 0; map.updateMatrix(); }
   const nr = geo.attributes.normal; if (nr) { const v = new THREE.Vector3(); for (let i = 0; i < nr.count; i++) { v.fromBufferAttribute(nr, i).normalize(); nr.setXYZ(i, v.x, v.y, v.z); } } };
 // each model travels as a grayscale PNG holding the .glb bytes (the host serves images, and PNG's deflate shrinks the vertex data):
 // the file is read as bytes and inflated here, never drawn to a canvas, so nothing can alter it; a checksum guards it anyway
@@ -73,14 +86,14 @@ VM.load1 = (url, done) => { if (VM.state[url]) return done(); VM.state[url] = 'w
   let fin = false; const end = () => { if (fin) return; fin = true; if (VM.state[url] === 'wait') VM.state[url] = 'fail'; done(); }; setTimeout(end, 30000);
   if (typeof DecompressionStream === 'undefined') { VM.state[url] = 'fail'; return end(); }   // very old browsers keep the procedural plants
   fetch(url + '?v=' + VM.V).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(ab => VM.unpng(new Uint8Array(ab))).then(buf => {
-    new THREE.GLTFLoader().parse(buf, '', gl => { try { let me = null; gl.scene.traverse(o => { if (o.isMesh && !me) me = o; });
+    const L = new THREE.GLTFLoader(); if (typeof MeshoptDecoder !== 'undefined') L.setMeshoptDecoder(MeshoptDecoder); L.parse(buf, '', gl => { try { let me = null; gl.scene.traverse(o => { if (o.isMesh && !me) me = o; });
       if (me) { VM.deq(me);   // plain float attributes, node scale applied
         const lf = VM.LIFT[Object.keys(VM.FILE).find(c => url.indexOf('/' + VM.FILE[c] + '.') > 0)];
         if (lf) { const pa = me.geometry.attributes.position, [a0, b0] = lf; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setY(i, y < a0 ? y * b0 / a0 : y - a0 + b0); } pa.needsUpdate = true; }
         me.geometry.computeBoundingBox(); me.geometry.computeBoundingSphere(); const bb = me.geometry.boundingBox;
         VM.A[url] = {geo:me.geometry, mat:VM.mat(me.material.map), w:Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z)}; VM.state[url] = 'ok'; } } catch (e) { console.warn('veg', url, e); } end(); }, e => { console.warn('veg', url, e); end(); }); })
     .catch(e => { console.warn('veg', url, e); end(); }); };
-VM.impUrls = (ctx) => VM.IMPS[ctx] ? [VM.IMPS[ctx].file + '.jpg', VM.IMPS[ctx].file + '_a.png'] : [];
+VM.impUrls = (ctx) => VM.IMPS[ctx] ? [VM.IMPS[ctx].file + '.jpg', VM.IMPS[ctx].file + '_n.jpg', VM.IMPS[ctx].file + '_a.png'] : [];
 VM.loadTex = (url, done) => { if (VM.state[url]) return done(); VM.state[url] = 'wait'; let fin = false; const end = () => { if (fin) return; fin = true; if (VM.state[url] === 'wait') VM.state[url] = 'fail'; done(); };
   setTimeout(end, 30000); new THREE.TextureLoader().load(url + '?v=' + VM.V, t => { t.anisotropy = 4; VM.T[url] = t; VM.state[url] = 'ok'; end(); }, undefined, () => end()); };
 VM.T = {};
@@ -94,7 +107,7 @@ VM.use = (ctx, done) => { // load the models of this map (a small note on screen
 VM.get = (code) => { const S = VM.SETS[VM.ctx]; if (!S || !S[code] || S[code] === 'impo') return null; return VM.A[VM.url(code)] || null; };
 // the impostor of a model on this map, if its atlas loaded
 VM.imp = (code) => { const S = VM.SETS[VM.ctx], I = VM.IMPS[VM.ctx]; if (!S || !I || !I.codes[code] || (S[code] !== 'imp' && S[code] !== 'impo')) return null;
-  const [cu, au] = VM.impUrls(VM.ctx); return VM.T[cu] && VM.T[au] ? {col:VM.T[cu], alpha:VM.T[au], rows:I.rows, row:I.codes[code].row, S:I.codes[code].S} : null; };
+  const [cu, nu, au] = VM.impUrls(VM.ctx), C = I.codes[code]; return VM.T[cu] && VM.T[nu] && VM.T[au] ? {col:VM.T[cu], nor:VM.T[nu], alpha:VM.T[au], rows:I.rows, row:C.row, R:C.R, cy:C.cy} : null; };
 VM.hasImp = (code) => !!VM.imp(code);
 // one model as a group (base on the origin): height H, turned at random, a little size variety; bake() turns copies into one instanced draw
 VM.make = (code, H, o = {}) => { const A = VM.get(code); if (!A) return null; const g = new THREE.Group(), m = new THREE.Mesh(A.geo, A.mat), sw = H * (o.sw || 1) * rand(0.92, 1.08);
@@ -106,62 +119,95 @@ VM.place = (code, x, y, z, H, yaw = Math.random() * 6.283, sw = 1) => { if (!VM.
 VM.has = (code) => !!VM.get(code);
 VM.width = (code) => { const A = VM.get(code); return A ? A.w : 1; };
 // ---------------------------------------------------------------- impostors
+// A camera-facing card at the crown centre, as wide as the bounding sphere. The view is picked in the model's own frame (its yaw undone), blending
+// the two nearest of the 8 directions and the two heights; colour, cut-out and normal are blended alike, then lit with the scene's own lights by
+// the toon material's rules (gradient ramp for the sun, hemisphere and ambient light), so it matches the 3D model whatever way the copy is turned.
 VM.impGeo = null;
-VM.impMat = (I, near) => { const m = new THREE.ShaderMaterial({fog:true, toneMapped:false,
-    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {uCol:{value:null}, uAlpha:{value:null}, uRow:{value:0}, uRows:{value:1}, uS:{value:1}, uNear:{value:new THREE.Vector3()}}]),
-    vertexShader:`uniform float uRow, uRows, uS; uniform vec3 uNear; varying vec2 vUv0, vUv1; varying float vW;
+VM.impMat = (I) => { const m = new THREE.ShaderMaterial({fog:true, lights:true, toneMapped:false,
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, {uCol:{value:null}, uNor:{value:null}, uAlpha:{value:null}, uGrad:{value:null}, uRow:{value:0}, uRows:{value:1}, uR:{value:0.5}, uCy:{value:0.5}, uLod:{value:new THREE.Vector3()}}]),
+    vertexShader:`uniform float uRow, uRows, uR, uCy; uniform vec3 uLod; varying vec2 vA, vB, vC, vD; varying vec4 vW; varying float vFade; varying mat3 vRot;
 #include <fog_pars_vertex>
-void main() { vec3 ip = instanceMatrix[3].xyz, ax = instanceMatrix[0].xyz; float sx = length(ax), sy = length(instanceMatrix[1].xyz), yaw = atan(-ax.z, ax.x);
-  vec3 toCam = cameraPosition - ip; if (uNear.z > 0.5 && length(toCam) < uNear.x + uNear.y * sy) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vUv0 = vUv1 = vec2(0.0); vW = 0.0; return; }
-  vec2 d = normalize(toCam.xz + vec2(1e-4, 0.0)); vec3 right = vec3(d.y, 0.0, -d.x);
-  vec3 wp = ip + right * (position.x * uS * sx) + vec3(0.0, position.y * uS * sy, 0.0);
-  float a = (atan(d.x, d.y) - yaw) / 6.2831853 * 8.0, k0 = floor(a); vW = a - k0; k0 = mod(k0, 8.0); float k1 = mod(k0 + 1.0, 8.0), v = (uRows - 1.0 - uRow + uv.y) / uRows;
-  vUv0 = vec2((k0 + uv.x) / 8.0, v); vUv1 = vec2((k1 + uv.x) / 8.0, v);   /* the two photographs either side of the view, blended: no jump from one to the next */
-  vec4 mvPosition = viewMatrix * vec4(wp, 1.0); gl_Position = projectionMatrix * mvPosition;
+void main() { vec3 ip = instanceMatrix[3].xyz, c0 = instanceMatrix[0].xyz, c1 = instanceMatrix[1].xyz, c2 = instanceMatrix[2].xyz; float sx = length(c0), sy = length(c1);
+  vec3 toCam = cameraPosition - ip; float d = length(toCam), rs = uLod.x + uLod.y * sy; vFade = clamp((d - rs) / (uLod.z * rs), 0.0, 1.0);
+  if (vFade <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }   /* inside the hand-over distance the 3D model alone is drawn */
+  vRot = mat3(c0 / sx, c1 / sy, c2 / length(c2)); vec3 ctr = ip + c1 * uCy;
+  vec3 w = cameraPosition - ctr, o = normalize(vec3(dot(vRot[0], w), dot(vRot[1], w), dot(vRot[2], w)));   /* the camera direction in the model's own frame */
+  float a = atan(o.x, o.z) / 6.2831853 * 8.0, k0 = floor(a), f = a - k0; k0 = mod(k0, 8.0); float k1 = mod(k0 + 1.0, 8.0);
+  float e = clamp(asin(clamp(o.y, -1.0, 1.0)) / 0.6108652, 0.0, 1.0), v = (uRows - 1.0 - uRow + uv.y) / uRows;
+  vA = vec2((k0 + uv.x) / 16.0, v); vB = vec2((k1 + uv.x) / 16.0, v); vC = vec2((8.0 + k0 + uv.x) / 16.0, v); vD = vec2((8.0 + k1 + uv.x) / 16.0, v);
+  vW = vec4((1.0 - f) * (1.0 - e), f * (1.0 - e), (1.0 - f) * e, f * e);
+  vec4 mvPosition = viewMatrix * vec4(ctr, 1.0); mvPosition.xy += position.xy * vec2(2.0 * uR * sx, 2.0 * uR * sy); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader:`uniform sampler2D uCol, uAlpha; varying vec2 vUv0, vUv1; varying float vW;
+    fragmentShader:`uniform sampler2D uCol, uNor, uAlpha, uGrad; varying vec2 vA, vB, vC, vD; varying vec4 vW; varying float vFade; varying mat3 vRot;
+#include <common>
+#include <bsdfs>
+#include <lights_pars_begin>
 #include <fog_pars_fragment>
-void main() { float a0 = texture2D(uAlpha, vUv0).r * (1.0 - vW), a1 = texture2D(uAlpha, vUv1).r * vW; if (a0 + a1 < 0.45) discard;
-  vec3 c = (sRGBToLinear(texture2D(uCol, vUv0)).rgb * a0 + sRGBToLinear(texture2D(uCol, vUv1)).rgb * a1) / (a0 + a1); gl_FragColor = vec4(c, 1.0);
+${VM.DITHER}
+void main() { if (vmDither(gl_FragCoord.xy) >= vFade) discard;
+  vec4 al = vec4(texture2D(uAlpha, vA, -0.6).r, texture2D(uAlpha, vB, -0.6).r, texture2D(uAlpha, vC, -0.6).r, texture2D(uAlpha, vD, -0.6).r) * vW; float a = al.x + al.y + al.z + al.w; if (a < 0.5) discard;
+  vec3 col = (sRGBToLinear(texture2D(uCol, vA, -1.0)).rgb * al.x + sRGBToLinear(texture2D(uCol, vB, -1.0)).rgb * al.y + sRGBToLinear(texture2D(uCol, vC, -1.0)).rgb * al.z + sRGBToLinear(texture2D(uCol, vD, -1.0)).rgb * al.w) / a;
+  vec3 n = (texture2D(uNor, vA).rgb * al.x + texture2D(uNor, vB).rgb * al.y + texture2D(uNor, vC).rgb * al.z + texture2D(uNor, vD).rgb * al.w) / a * 2.0 - 1.0;
+  n = normalize((viewMatrix * vec4(vRot * n, 0.0)).xyz);   /* model frame -> world -> view, where three.js keeps the light directions */
+  vec3 irr = ambientLightColor;
+#if NUM_HEMI_LIGHTS > 0
+  for (int i = 0; i < NUM_HEMI_LIGHTS; i++) irr += mix(hemisphereLights[i].groundColor, hemisphereLights[i].skyColor, 0.5 * dot(n, hemisphereLights[i].direction) + 0.5);
+#endif
+#if NUM_DIR_LIGHTS > 0
+  for (int i = 0; i < NUM_DIR_LIGHTS; i++) irr += texture2D(uGrad, vec2(dot(n, directionalLights[i].direction) * 0.5 + 0.5, 0.0)).r * directionalLights[i].color;
+#endif
+  gl_FragColor = vec4(col * irr, 1.0);
 #include <encodings_fragment>
 #include <fog_fragment>
 }`});
-  m.uniforms.uCol.value = I.col; m.uniforms.uAlpha.value = I.alpha; m.uniforms.uRow.value = I.row; m.uniforms.uRows.value = I.rows; m.uniforms.uS.value = I.S; if (near) m.uniforms.uNear.value.set(near[0], near[1], 1); return m; };
-VM.impBatch = (I, mats, n, near) => { if (!VM.impGeo) { VM.impGeo = new THREE.PlaneGeometry(1, 1); VM.impGeo.translate(0, 0.5, 0); }
-  const im = new THREE.InstancedMesh(VM.impGeo, VM.impMat(I, near), n); im.instanceMatrix.array.set(mats.subarray(0, n * 16)); im.instanceMatrix.needsUpdate = true;
+  const u = m.uniforms; u.uCol.value = I.col; u.uNor.value = I.nor; u.uAlpha.value = I.alpha; u.uGrad.value = celGrad2(); u.uRow.value = I.row; u.uRows.value = I.rows; u.uR.value = I.R; u.uCy.value = I.cy;
+  u.uLod.value.set(VM.RANGE.imp[0], VM.RANGE.imp[1], VM.RANGE.imp[2]); return m; };
+VM.impBatch = (I, mats, n) => { if (!VM.impGeo) VM.impGeo = new THREE.PlaneGeometry(1, 1);
+  const im = new THREE.InstancedMesh(VM.impGeo, VM.impMat(I), n); im.instanceMatrix.array.set(mats.subarray(0, n * 16)); im.instanceMatrix.needsUpdate = true;
   im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.vmLod = true; return im; };
-// ---------------------------------------------------------------- detail near the camera, impostors beyond
-// After a map is built, every instanced batch of an 'imp' model gets an impostor batch holding all its copies; loose copies of any model (scenes that
-// merge their own props) and VM.place copies are gathered into instanced batches first. lodTick then keeps in the detailed batch only the copies near the camera.
+// ---------------------------------------------------------------- one batch per model, culled copy by copy every frame
+// After a map is built, loose copies of a model (scenes that merge their own props) and VM.place copies are gathered into instanced batches; a model
+// with an impostor also gets an impostor batch holding every copy. Then, every frame, before three.js gathers and uploads anything (scene.onBeforeRender),
+// each batch keeps only the copies inside the camera's view (with room for the shadows they cast into it) and, for a model with an impostor, not past
+// its hand-over band. Nothing is decided ahead of time, so nothing can be late: what is drawn always matches the camera of that very frame.
 VM.L = [];
 VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'undefined' || !scene) return;
   VM.L = VM.L.filter(e => e.hi && e.hi.parent === scene);
-  const geoCode = new Map(); for (const c in S) { const A = VM.get(c); if (A) geoCode.set(A.geo, c); }
+  const geoCode = new Map(); for (const c in S) { const A = VM.get(c); if (A) { geoCode.set(A.geo, c); const I = S[c] === 'imp' ? VM.imp(c) : null; A.mat.userData.uLod.value.fromArray(I ? VM.RANGE.imp : VM.RANGE.far); } }
   scene.updateMatrixWorld(true); const loose = new Map(), ims = [];
   scene.traverse(o => { if (!o.isMesh) return; if (o.isInstancedMesh) { if (!o.userData.vmLod && geoCode.has(o.geometry)) ims.push(o); } else if (o.userData.vm && geoCode.has(o.geometry)) { const c = o.userData.vm; if (!loose.has(c)) loose.set(c, []); loose.get(c).push(o); } });
   const codes = new Set([...loose.keys(), ...Object.keys(VM.pend || {})]);
   for (const c of codes) { const list = loose.get(c) || [], P = (VM.pend || {})[c] || [], n = list.length + P.length / 16; if (!n) continue; const A = VM.get(c);
-    if (!A) { const I = VM.imp(c); if (I) scene.add(VM.impBatch(I, new Float32Array(P), P.length / 16, null)); continue; }   // impostor only
+    if (!A) { const I = VM.imp(c); if (I) { const im = VM.impBatch(I, new Float32Array(P), P.length / 16); im.material.uniforms.uLod.value.set(0.001, 0, 0.001); scene.add(im); } continue; }   // impostor only (no 3D file)
     const im = new THREE.InstancedMesh(A.geo, A.mat, n); list.forEach((o, i) => { im.setMatrixAt(i, o.matrixWorld); o.parent.remove(o); }); im.instanceMatrix.array.set(P, list.length * 16);
-    im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); ims.push(im); }
+    im.castShadow = true; im.receiveShadow = true; scene.add(im); ims.push(im); }
   VM.pend = {};
-  for (const hi of ims) { hi.userData.vmLod = true; const c = geoCode.get(hi.geometry), I = S[c] === 'imp' ? VM.imp(c) : null; if (!I) continue;
-    const n = hi.count, mats = hi.instanceMatrix.array.slice(0, n * 16), H = new Float32Array(n);
-    for (let i = 0; i < n; i++) H[i] = Math.hypot(mats[i * 16 + 4], mats[i * 16 + 5], mats[i * 16 + 6]);
-    const e = {hi, mats, H, n, near:new Uint8Array(n), r:VM.RANGE.imp}; e.imp = VM.impBatch(I, mats, n, e.r); scene.add(e.imp); VM.L.push(e); }
-  // the hand-over runs before three.js gathers and uploads the batches of a frame (scene.onBeforeRender), for the game camera only, so the copies and
-  // their count always reach the GPU together (from a mesh's own onBeforeRender, the count changed a frame before the matrices: a one-frame blink)
+  for (const hi of ims) { hi.userData.vmLod = true; hi.frustumCulled = false; const c = geoCode.get(hi.geometry), I = S[c] === 'imp' ? VM.imp(c) : null, n = hi.count;
+    const mats = hi.instanceMatrix.array.slice(0, n * 16), cols = hi.instanceColor ? hi.instanceColor.array.slice(0, n * 3) : null, H = new Float32Array(n), W = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const k = i * 16; H[i] = Math.hypot(mats[k + 4], mats[k + 5], mats[k + 6]); W[i] = Math.max(Math.hypot(mats[k], mats[k + 1], mats[k + 2]), Math.hypot(mats[k + 8], mats[k + 9], mats[k + 10])); }
+    const e = {hi, mats, cols, H, W, n, A:VM.get(c)}; if (I) { e.imp = VM.impBatch(I, mats, n); scene.add(e.imp); }
+    // copies past the area the sun's shadow map covers go to a twin batch that casts no shadow (they could not cast one into view anyway)
+    e.mid = new THREE.InstancedMesh(hi.geometry, hi.material, n); e.mid.castShadow = false; e.mid.receiveShadow = true; e.mid.frustumCulled = false; e.mid.userData.vmLod = true; e.mid.count = 0;
+    if (cols) e.mid.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); scene.add(e.mid); VM.L.push(e); }
   if (!scene.userData.vmTick) { scene.userData.vmTick = true; const prev = scene.onBeforeRender;
     scene.onBeforeRender = function (r, s, cam) { prev.apply(this, arguments); if (VM.L.length && typeof camera !== 'undefined' && cam === camera) VM.lodTick(cam); }; }
-  VM.lodP = null; };
-// The impostor hides itself on the GPU, every frame, inside a + b·height; the detailed copy is kept out to that distance + 1.5 m (+6 % once it is near),
-// and the hand-over is redone every 0.8 m the camera moves: the two forms overlap for a moment at the edge, never leave a gap
-VM.lodTick = (cam) => { const p = cam.position; if (VM.lodP && p.distanceToSquared(VM.lodP) < 0.64) return; VM.lodP = (VM.lodP || new THREE.Vector3()).copy(p);
-  for (const e of VM.L) { const {mats, H, near, n, r} = e, HA = e.hi.instanceMatrix.array; let a = 0;
-    for (let i = 0; i < n; i++) { const k = i * 16, dx = mats[k + 12] - p.x, dy = mats[k + 13] - p.y, dz = mats[k + 14] - p.z, R = (r[0] + r[1] * H[i] + 1.5) * (near[i] ? 1.06 : 1);
-      near[i] = dx * dx + dy * dy + dz * dz < R * R ? 1 : 0; if (near[i]) { for (let j = 0; j < 16; j++) HA[a * 16 + j] = mats[k + j]; a++; } }
-    e.hi.count = a; e.hi.instanceMatrix.needsUpdate = true; } };
+  VM.lodM = null; };
+VM._fr = new THREE.Frustum(); VM._pm = new THREE.Matrix4(); VM._sp = new THREE.Sphere();
+VM.SHADOW = 62;   // metres from the camera within which copies cast shadows (the sun's shadow map spans 84 m around the player)
+VM.lodTick = (cam) => { cam.updateMatrixWorld(); VM._pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+  if (VM.lodM && VM.lodM.equals(VM._pm)) return; VM.lodM = (VM.lodM || new THREE.Matrix4()).copy(VM._pm); VM._fr.setFromProjectionMatrix(VM._pm);
+  const p = cam.position, fr = VM._fr, sp = VM._sp, SH = VM.SHADOW;
+  const put = (B, CA, cols, mats, k, i, j) => { const A = B.instanceMatrix.array; for (let q = 0; q < 16; q++) A[j * 16 + q] = mats[k + q]; if (CA) { CA[j * 3] = cols[i * 3]; CA[j * 3 + 1] = cols[i * 3 + 1]; CA[j * 3 + 2] = cols[i * 3 + 2]; } };
+  const done = (B, a, CA) => { B.count = a; const at = B.instanceMatrix; at.updateRange.offset = 0; at.updateRange.count = Math.max(a, 1) * 16; at.needsUpdate = true;
+    if (CA) { const ac = B.instanceColor; ac.updateRange.offset = 0; ac.updateRange.count = Math.max(a, 1) * 3; ac.needsUpdate = true; } };
+  for (const e of VM.L) { const {mats, cols, H, W, n} = e, CH = cols ? e.hi.instanceColor.array : null, CM = cols ? e.mid.instanceColor.array : null, [ra, rb, rz] = e.imp ? VM.RANGE.imp : VM.RANGE.far; let a = 0, b = 0;
+    for (let i = 0; i < n; i++) { const k = i * 16, h = H[i], x = mats[k + 12], y = mats[k + 13], z = mats[k + 14], dx = x - p.x, dy = y - p.y, dz = z - p.z, d2 = dx * dx + dy * dy + dz * dz, cr = Math.max(h, W[i]) * 0.75;
+      const rs = (ra + rb * h) * (1 + rz) + 1; if (d2 > rs * rs) continue;   // past the hand-over band (impostor) or the fade-out
+      sp.center.set(x, y + h * 0.5, z);
+      if (d2 < (SH + cr) * (SH + cr)) { sp.radius = cr + h * 1.5; if (fr.intersectsSphere(sp)) put(e.hi, CH, cols, mats, k, i, a++); }   // the crown, and the shadow it may cast into view
+      else { sp.radius = cr; if (fr.intersectsSphere(sp)) put(e.mid, CM, cols, mats, k, i, b++); } }
+    done(e.hi, a, CH); done(e.mid, b, CM); } };
 // every batch of baked props goes through flushBake: the scan follows it
 if (typeof flushBake === 'function') { const FB = flushBake; flushBake = function () { FB.apply(this, arguments); try { VM.lodScan(); } catch (e) { console.warn('veg lod', e); } }; }
 // ---------------------------------------------------------------- which model a VEG call stands for, on the map being built
