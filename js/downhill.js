@@ -832,6 +832,17 @@ const DOWNHILL = (() => {
       const dense = L.z === 1 || L.z === 4 ? 1 : L.z === 0 ? mix(0.3, 1, cl((L.s - 110) / 120, 0, 1)) : 0.6; if (Math.random() > dense) continue;
       for (let k = 0; k < (L.e < 25 && L.z === 1 ? 4 : L.e < 60 ? 2 : 1); k++) pts.push([p.getX(i) + rand(-2.8, 2.8), y, p.getZ(i) + rand(-2.8, 2.8), L]); }
     const n = Math.min(pts.length, 9500), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), eY = new THREE.Euler(0, 0, 0, 'YXZ'), sc = V(), ps = V(), cc = new THREE.Color(), dir = V(), UP = V(0, 1, 0);
+    const IMPF = typeof VM !== 'undefined' && VM.hasImp('A20');   // the Tripo trees: detailed near the camera, light a little farther, impostors beyond
+    if (IMPF) { shuffle(pts);
+      for (let i = 0; i < n; i++) { const [x, y, z, L] = pts[i], r = Math.random(), forestZ = L.z === 1 || L.z === 4;
+        let sp = !forestZ ? (r < 0.03 ? 'ipe' : 'broad') : r < 0.08 ? 'emb' : r < 0.2 ? 'palm' : r < 0.225 ? 'ipe' : r < 0.25 ? 'quar' : 'broad'; if ((sp === 'ipe' || sp === 'quar') && L.e < 14) sp = 'broad';
+        const h = (forestZ ? rand(9, 17) : rand(6, 11)) * (sp === 'palm' ? 1.05 : sp === 'emb' ? 1.15 : 1), code = {palm:'P2', emb:'A17', ipe:'A18', quar:'A19'}[sp] || (Math.random() < 0.3 ? 'A21' : 'A20');
+        VM.place(code, x, y - 0.3, z, h, Math.random() * 6.283, rand(0.9, 1.1)); }
+      // the canopy of the hillsides away from the trail: groups of Atlantic-forest crowns on every forest vertex, a few flowering ipês and quaresmeiras among them
+      for (let i = 0; i < p.count; i++) { const L = info[i], y = p.getY(i); if (L.road || y < 0.8 || L.e < 34 || L.e > 320 || g.attributes.normal.getY(i) < 0.6) continue; if (!(L.z === 1 || L.z === 4 || (L.z === 0 && L.s > 170))) continue;
+        const r = Math.random(), x = p.getX(i) + rand(-3, 3), z = p.getZ(i) + rand(-3, 3);
+        if (r < 0.86) VM.place('M1', x, y - 0.5, z, rand(10, 15), Math.random() * 6.283, rand(0.9, 1.15)); else VM.place(r < 0.93 ? 'A20' : r < 0.97 ? 'A18' : 'A19', x, y - 0.3, z, rand(9, 14)); } }
+    if (!IMPF) {
     // materials: dense leaf texture shaded darker underneath, a neutral blossom texture for the flowering trees, bark, leafy sprig cards, palm fronds
     const leafT = getTex('leaves').clone(); leafT.needsUpdate = true; leafT.repeat.set(1.6, 1.6);
     const leafM = new THREE.MeshStandardMaterial({map:leafT, vertexColors:true, roughness:0.86}); leafM.onBeforeCompile = leafShade;
@@ -874,6 +885,7 @@ const DOWNHILL = (() => {
       const cm = new THREE.InstancedMesh(gF, leafM, cn.length); let k = 0;
       for (const i of cn) for (let j = 0; j < 1; j++) { const r = rand(4.2, 6.2), base = pick(greens); e.set(0, Math.random() * 6, 0); q.setFromEuler(e); M4.compose(ps.set(p.getX(i) + rand(-3, 3), p.getY(i) + rand(3, 8), p.getZ(i) + rand(-3, 3)), q, sc.set(r, r * rand(0.6, 0.8), r)); cm.setMatrixAt(k, M4); cm.setColorAt(k, cc.copy(base).multiplyScalar(rand(0.8, 1.05))); k++; }
       cm.count = k; cm.castShadow = false; cm.receiveShadow = true; if (cm.instanceColor) cm.instanceColor.needsUpdate = true; scene.add(cm); }
+    }
     // grass tufts and ferns along the edges of the trail and the roads' verges
     const grassT = canvasTex(128, 128, (q2, w, hh) => { q2.clearRect(0, 0, w, hh); for (let i = 0; i < 80; i++) { const x0 = rand(6, w - 6), lean2 = rand(-26, 26), top = rand(4, hh * 0.55), gv = rand(0, 1), gr = q2.createLinearGradient(0, hh, 0, top);   // blades darker at the root, sunlit at the tip
       gr.addColorStop(0, `hsl(${95 + gv * 20},45%,${16 + gv * 6}%)`); gr.addColorStop(1, `hsl(${80 + gv * 30},${50 + gv * 15}%,${38 + gv * 16}%)`); q2.strokeStyle = gr; q2.lineWidth = rand(1.6, 3.4); q2.beginPath(); q2.moveTo(x0, hh); q2.quadraticCurveTo(x0 + lean2 * 0.25, (hh + top) / 2, x0 + lean2, top); q2.stroke(); }
@@ -1294,10 +1306,11 @@ const DOWNHILL = (() => {
       const r = big ? rand(2, 4.5) : rand(0.4, 1.3); e.set(rand(-0.2, 0.2), Math.random() * 6, rand(-0.2, 0.2)); q.setFromEuler(e); M4.compose(ps.set(p[0], p[1] - r * 0.15, p[2]), q, sc.set(r * rand(1, 1.5), r, r * rand(0.9, 1.3))); rocks.setMatrixAt(nr++, M4); }
     rocks.count = nr; rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks);
     // understorey: low lumpy shrubs packed between the trunks
-    const sg = crownGeo(2, 11.3), shM = new THREE.MeshStandardMaterial({map:(() => { const t = getTex('leaves').clone(); t.needsUpdate = true; t.repeat.set(1.3, 1.3); return t; })(), vertexColors:true, roughness:0.88}); shM.onBeforeCompile = leafShade; const shrub = new THREE.InstancedMesh(sg, shM, 2600); let ns = 0; const sh = [0xa8c890, 0xb8d0a0, 0x98b880, 0xc0d498, 0x90b078].map(lc);
+    const sg = crownGeo(2, 11.3), shM = new THREE.MeshStandardMaterial({map:(() => { const t = getTex('leaves').clone(); t.needsUpdate = true; t.repeat.set(1.3, 1.3); return t; })(), vertexColors:true, roughness:0.88}); shM.onBeforeCompile = leafShade; const shrub = new THREE.InstancedMesh(sg, shM, 2600), SB = typeof VM !== 'undefined' && VM.hasImp('B2'); let ns = 0; const sh = [0xa8c890, 0xb8d0a0, 0x98b880, 0xc0d498, 0x90b078].map(lc);
     for (let s = s0 + 150; s < b + 60 && ns < 2600; s += 0.55) { const z0 = zoneAt(s); if (z0 > 1) break; for (const sd of [-1, 1]) { if (z0 === 0 && sd > 0) continue; const d = sd * (widthAt(s) / 2 + rand(1.4, 26)), p = spot(s + rand(-0.3, 0.3), d); if (!p || p[1] < 0.5 || Math.random() < 0.25) continue;
-      const r = rand(0.7, 1.9); e.set(rand(-0.15, 0.15), Math.random() * 6, rand(-0.15, 0.15)); q.setFromEuler(e); M4.compose(ps.set(p[0], p[1] - r * 0.12, p[2]), q, sc.set(r * 1.2, r * 1.05, r * 1.2)); shrub.setMatrixAt(ns, M4); shrub.setColorAt(ns, cc.copy(pick(sh)).multiplyScalar(rand(0.85, 1.15))); ns++; } }
-    shrub.count = ns; shrub.castShadow = true; shrub.receiveShadow = true; if (shrub.instanceColor) shrub.instanceColor.needsUpdate = true; scene.add(shrub);
+      const r = rand(0.7, 1.9); if (SB) { VM.place('B2', p[0], p[1] - 0.1, p[2], r * 1.35, Math.random() * 6.283, rand(0.9, 1.15)); ns++; continue; }   // the Tripo bush when it loaded
+      e.set(rand(-0.15, 0.15), Math.random() * 6, rand(-0.15, 0.15)); q.setFromEuler(e); M4.compose(ps.set(p[0], p[1] - r * 0.12, p[2]), q, sc.set(r * 1.2, r * 1.05, r * 1.2)); shrub.setMatrixAt(ns, M4); shrub.setColorAt(ns, cc.copy(pick(sh)).multiplyScalar(rand(0.85, 1.15))); ns++; } }
+    shrub.count = SB ? 0 : ns; shrub.castShadow = true; shrub.receiveShadow = true; if (shrub.instanceColor) shrub.instanceColor.needsUpdate = true; scene.add(shrub);
     // near the trail, the plants a visitor to the Tijuca or the Urca trail would see: bananeiras, helicônias, bromélias on the rocks, tree ferns
     const near = (n, fn) => { for (let i = 0; i < n; i++) { const s = rand(s0 + 160, b - 10), sd = Math.random() < 0.5 ? -1 : 1; if (zoneAt(s) === 0 && sd > 0) continue; const d = sd * (widthAt(s) / 2 + rand(1.0, 5.5)), p = spot(s, d); if (!p || p[1] < 0.5) continue; const g = fn(); g.position.set(p[0], p[1], p[2]); g.rotation.y = Math.random() * 6; bin(s).add(g); } };
     const bins = {}, bin = s => { const k = Math.floor(s / 160); if (!bins[k]) { bins[k] = new THREE.Group(); scene.add(bins[k]); } return bins[k]; };

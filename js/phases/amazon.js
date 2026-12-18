@@ -312,7 +312,7 @@
     const helM = [toon(0xd8301a, {roughness:0.6}), toon(0xf2a010, {roughness:0.6})];
     for (let i = 0; i < 300; i++) { const x = rand(X0 + 2, RX - 6), z = rand(Z0 + 2, Z1 - 2); if (openGround(x, z)) continue;
       const g = new THREE.Group();
-      if (i % 3 === 1) { const sc = rand(0.7, 1.5); VEG.crown(g, 0, sc * 0.45, 0, sc, {flat:true, lobes:3, sprigs:5, mat:pick(leafMs), sprigColor:0x8ab070}); }
+      if (i % 3 === 1) { const sc = rand(0.7, 1.5), vb = typeof VM !== 'undefined' && VM.make('B2', sc * 1.4); if (vb) g.add(vb); else VEG.crown(g, 0, sc * 0.45, 0, sc, {flat:true, lobes:3, sprigs:5, mat:pick(leafMs), sprigColor:0x8ab070}); }
       else if (i % 3 === 2) VEG.rosette({into:g, n:7, len:rand(0.8, 1.3), y:0.08});
       else VEG.rosette({into:g, kind:'broad', up:true, n:4, len:rand(1.1, 1.6), y:0.05, flower:true});
       g.position.set(x, 0, z); g.rotation.y = rand(0, 6.28); bake(g); }
@@ -484,9 +484,11 @@
   }
   function surroundings() { // what lies beyond the playable area: the forest wall, the canopy to the horizon, hills, islands and the far bank of the river
     const I = InstBatch(), crown = [0x88b070, 0x70a060, 0x98c080, 0x608850, 0x5a8048].map(c => 0 + c), leafFar = surf('leaves', 2, 2, {roughness:0.95}), trunkFar = surf('bark', 1, 3);
-    const farTree = (x, z, s) => { const h = rand(12, 22) * s; I.add('ft', CYL6, trunkFar, x, h / 2, z, 0.45 * s, h, 0.45 * s); const r = rand(4, 6.5) * s, c = pick(crown); I.add('fc', LOWB, leafFar, x, h + r * 0.2, z, r, r * 0.62, r, rand(0, 6), c); I.add('fc', LOWB, leafFar, x + rand(-2, 2), h - r * 0.35, z + rand(-2, 2), r * 0.8, r * 0.5, r * 0.8, rand(0, 6), pick(crown)); };
+    const IMPF = typeof VM !== 'undefined' && VM.hasImp('A16');   // the Tripo trees as impostors (and models if the player ever comes close)
+    const farTree = (x, z, s) => { if (IMPF) { const big = Math.random() < 0.22, h = rand(12, 22) * s; VM.place(big ? 'A15' : 'A16', x, 0, z, h * (big ? 1.45 : 1.15)); return; } const h = rand(12, 22) * s; I.add('ft', CYL6, trunkFar, x, h / 2, z, 0.45 * s, h, 0.45 * s); const r = rand(4, 6.5) * s, c = pick(crown); I.add('fc', LOWB, leafFar, x, h + r * 0.2, z, r, r * 0.62, r, rand(0, 6), c); I.add('fc', LOWB, leafFar, x + rand(-2, 2), h - r * 0.35, z + rand(-2, 2), r * 0.8, r * 0.5, r * 0.8, rand(0, 6), pick(crown)); };
     for (let i = 0; i < 950; i++) { const x = rand(-340, RX - 5), z = rand(-340, 340); if (x > X0 - 2 && Math.abs(z) < Z1 + 2) continue; if (Math.abs(z) < 7 && x < X0 || (Math.abs(x + 17) < 5 && z < Z0) || (Math.abs(z + 52) < 5 && x < X0)) continue; farTree(x, z, rand(0.85, 1.3)); }
-    for (let i = 0; i < 520; i++) { const a = rand(0, 6.28), r = rand(330, 1100), x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RX - 10 && x < 430) continue; const s = rand(14, 26); I.add('canopy', LOWB, leafFar, x, rand(14, 22), z, s, s * 0.45, s, rand(0, 6), pick(crown)); }
+    if (IMPF && VM.hasImp('M2')) for (let i = 0; i < 1100; i++) { const a = rand(0, 6.28), r = rand(330, 1100), x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RX - 10 && x < 430) continue; VM.place('M2', x, 0, z, rand(14, 26) * 1.3); }   // the canopy to the horizon: groups of Amazon crowns
+    else for (let i = 0; i < 520; i++) { const a = rand(0, 6.28), r = rand(330, 1100), x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RX - 10 && x < 430) continue; const s = rand(14, 26); I.add('canopy', LOWB, leafFar, x, rand(14, 22), z, s, s * 0.45, s, rand(0, 6), pick(crown)); }
     // islands and sandbanks in the river, the forest wall of the far bank
     const sandM = surf('sand', 4, 4, {color:0xe0c898});
     for (const [x, z, sx, sz] of [[190, -150, 60, 110], [260, 120, 44, 90], [150, 300, 36, 70], [320, -420, 50, 120]]) { I.add('isle', LOWB, sandM, x, -0.9, z, sx, 1.6, sz); for (let k = 0; k < 16; k++) farTree(x + rand(-sx * 0.55, sx * 0.55), z + rand(-sz * 0.55, sz * 0.55), rand(0.7, 1.0)); }
