@@ -713,9 +713,16 @@
       v.g.position.set(x, 0, z - L / 2); v.g.rotation.y = Math.PI; bake(v.g); E.box(x - 1.25, x + 1.25, z - L, z, 1.9);
       z -= L + 10 + Math.random() * 26; }
     const bushM = [surf('leaves', 1.5, 1.5, {color:0x9ac88a, roughness:0.9}), surf('leaves', 1.5, 1.5, {color:0xb0d8a0, roughness:0.9})];
-    const bush = (x, z) => { const g = VEG.bush({r:1.75, lobes:6, sprigs:14, color:0xa4d090, flowers:Math.random() < 0.5 ? [0xe84a7a, 0xff8c1a, 0xffffff] : null}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; bake(g); E.bushes.push({x, z, r:1.8}); };
+    // flowering shrubs on the central median, each in a round planter: a stone kerb with a rounded cap, dark soil, a few low plants round the rim
+    const ringG = new THREE.TorusGeometry(1, 0.07, 6, 32), cyl32 = new THREE.CylinderGeometry(1, 1, 1, 32); ringG.rotateX(Math.PI / 2);
+    const roundBed = (g, R) => { mesh(cyl32, bedM.kerb, g, 0, 0.09, 0).scale.set(R, 0.18, R); mesh(ringG, bedM.cap, g, 0, 0.18, 0).scale.set(R - 0.05, 1, R - 0.05);
+      mesh(cyl32, bedM.soil, g, 0, 0.19, 0).scale.set(R - 0.12, 0.02, R - 0.12);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rand(-0.2, 0.2), r = R - rand(0.28, 0.4), m = mesh(CG.blob, pick(bedM.g), g, Math.cos(a) * r, 0.24, Math.sin(a) * r); m.scale.set(rand(0.16, 0.24), rand(0.1, 0.16), rand(0.16, 0.24)); m.castShadow = false; } };
+    const MX = (-11 + DX + 0.3 - 22.8) / 2;   // the middle of the median
+    const bush = (x, z) => { const g = new THREE.Group(), b = VEG.bush({r:1.3, lobes:6, sprigs:14, color:0xa4d090, flowers:Math.random() < 0.5 ? [0xe84a7a, 0xff8c1a, 0xffffff] : null}); b.position.y = 0.17; b.rotation.y = Math.random() * 6; g.add(b); roundBed(g, 1.3);
+      g.position.set(x, 0, z); bake(g); E.bushes.push({x, z, r:1.4}); };
     { const clear = (x, z, r) => !E.colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r) && !E.boxes.some(b => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
-      for (let z = ZMAX - 12; z > ZMIN + 6; z -= 24) { for (const dz of [0, 4, -4, 8, -8]) { if (clear(-10.5, z + dz, 2.6)) { bush(-10.5, z + dz); break; } } } }
+      for (let z = ZMAX - 12; z > ZMIN + 6; z -= 24) { for (const dz of [0, 4, -4, 8, -8]) { if (clear(MX, z + dz, 1.6)) { bush(MX, z + dz); break; } } } }
     flushBake();
   }
 
