@@ -19,7 +19,7 @@ const OPENING = (() => {
   // bake: the static, opaque meshes under a group are merged, one mesh per material, so a richly furnished prop costs a few draw calls instead of dozens.
   // Skipped: transparent or multi-material meshes, skinned/instanced ones, and anything under an object marked userData.nobake (things that move or hide on their own)
   function bake(root) { root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), by = new Map();
-    const walk = (o) => { if (o !== root && o.userData.nobake) return; if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.geometry.attributes.position && !o.geometry.morphAttributes.position) {
+    const walk = (o) => { if (o !== root && o.userData.nobake) return; if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.userData.vm && !Array.isArray(o.material) && !o.material.transparent && o.geometry.attributes.position && !o.geometry.morphAttributes.position) {
         const g = o.geometry, key = o.material.uuid + '|' + Object.keys(g.attributes).sort().join(',') + '|' + o.renderOrder; if (!by.has(key)) by.set(key, []); by.get(key).push(o); } o.children.forEach(walk); };
     walk(root); const m4 = new THREE.Matrix4(), nm = new THREE.Matrix3();
     by.forEach((list) => { if (list.length < 2) return; const names = Object.keys(list[0].geometry.attributes), out = {}; names.forEach(n => out[n] = []); let cast = false, recv = false;

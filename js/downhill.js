@@ -1172,13 +1172,14 @@ const DOWNHILL = (() => {
   function placard(c, text, col) { const g = new THREE.Group(), pole = mesh(CG.stick, toon(0x8a6a40), g, 0, -0.62, 0); pole.scale.y = 1.4;
     const bd = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.44), new THREE.MeshBasicMaterial({map:signTex(text, col), side:THREE.DoubleSide})); bd.position.set(0, -1.35, 0); bd.rotation.x = Math.PI; g.add(bd); holdProp(c, g); c.cheerMode = 'flag'; }
   // static plant groups baked into one mesh per material: a garden of VEG plants costs a handful of draw calls instead of hundreds
-  function bake(g) { g.updateMatrixWorld(true); const by = new Map();
-    g.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const k = o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(o); });
+  function bake(g) { g.updateMatrixWorld(true); const by = new Map(), vm = [];
+    g.traverse(o => { if (o.isMesh && o.userData.vm) vm.push(o); if (!o.isMesh || o.isInstancedMesh || o.userData.vm) return; const k = o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(o); });
     for (const [mat, list] of by) { let n = 0; const gs = list.map(o => { const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); q.applyMatrix4(o.matrixWorld); n += q.attributes.position.count; return q; });
       const P2 = new Float32Array(n * 3), N2 = new Float32Array(n * 3), U2 = new Float32Array(n * 2); let off = 0;
       for (const q of gs) { const c = q.attributes.position.count; P2.set(q.attributes.position.array, off * 3); if (q.attributes.normal) N2.set(q.attributes.normal.array, off * 3); if (q.attributes.uv) U2.set(q.attributes.uv.array, off * 2); off += c; q.dispose(); }
       const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P2, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N2, 3)); out.setAttribute('uv', new THREE.BufferAttribute(U2, 2)); out.computeBoundingSphere();
       const m = new THREE.Mesh(out, mat); m.castShadow = list.some(o => o.castShadow); m.receiveShadow = true; scene.add(m); }
+    for (const o of vm) { o.parent.remove(o); o.matrixWorld.decompose(o.position, o.quaternion, o.scale); scene.add(o); }   // vegetation models stay whole: VM.lodScan instances them (near: detailed, far: light)
     if (g.parent) g.parent.remove(g); }
   // ---------------- a crowd of many people in two instanced meshes (clothes tinted per person, skin tinted per person), swaying and cheering
   function crowdGeo(up) { const cl2 = PROP.B(), sk = PROP.B();
