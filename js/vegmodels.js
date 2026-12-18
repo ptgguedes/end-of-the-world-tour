@@ -29,6 +29,7 @@ VM.SETS = {
   geneva:{C7:'hi', C10:'hi'}};
 // street trees whose crown starts low: the trunk is lengthened so the crown clears people and the camera ([foliage starts at, raise it to], in model heights)
 VM.LIFT = {A1:[0.31, 0.5]};
+VM.V = '20261218b';   // bump when the model files change
 VM.url = (code, size) => 'models/veg/' + VM.FILE[code] + (size === 'lo' ? '_lo' : '') + '.glb';
 // foliage is two-sided: back faces keep the front normal (no dark undersides from the double-side flip)
 VM.mat = (map) => { if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
@@ -45,12 +46,13 @@ VM.deq = (me) => { const geo = me.geometry;
   const nr = geo.attributes.normal; if (nr) { const v = new THREE.Vector3(); for (let i = 0; i < nr.count; i++) { v.fromBufferAttribute(nr, i).normalize(); nr.setXYZ(i, v.x, v.y, v.z); } } };
 VM.load1 = (url, done) => { if (VM.state[url]) return done(); VM.state[url] = 'wait';
   let fin = false; const end = () => { if (fin) return; fin = true; if (VM.state[url] === 'wait') VM.state[url] = 'fail'; done(); }; setTimeout(end, 25000);
-  try { loadGlb(url, gl => { try { let me = null; gl.scene.traverse(o => { if (o.isMesh && !me) me = o; });
+  const sc = document.createElement('script'); sc.src = url + '.js?v=' + VM.V; sc.onerror = end;   // versioned, so a browser never keeps an older copy of a model
+  sc.onload = () => { try { loadGlb(url, gl => { try { let me = null; gl.scene.traverse(o => { if (o.isMesh && !me) me = o; });
       if (me) { VM.deq(me);   // plain float attributes, node scale applied
         const lf = VM.LIFT[Object.keys(VM.FILE).find(c => url.indexOf('/' + VM.FILE[c] + '.') > 0 || url.indexOf('/' + VM.FILE[c] + '_lo.') > 0)];
         if (lf) { const pa = me.geometry.attributes.position, [a0, b0] = lf; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setY(i, y < a0 ? y * b0 / a0 : y - a0 + b0); } pa.needsUpdate = true; }
         me.geometry.computeBoundingBox(); const b = me.geometry.boundingBox; VM.A[url] = {geo:me.geometry, mat:VM.mat(me.material.map), w:Math.max(b.max.x - b.min.x, b.max.z - b.min.z)}; VM.state[url] = 'ok'; } } catch (e) { console.warn('veg', url, e); } end(); }); }
-  catch (e) { console.warn('veg', url, e); end(); } };
+  catch (e) { console.warn('veg', url, e); end(); } }; document.head.appendChild(sc); };
 VM.ready = (ctx) => { const S = VM.SETS[ctx]; if (S && Object.keys(S).some(c => !VM.state[VM.url(c, S[c])] || VM.state[VM.url(c, S[c])] === 'wait')) return false; VM.ctx = ctx; VM.n = {}; return true; };
 VM.use = (ctx, done) => { // load the models of this map (a small note on screen meanwhile), then build it
   if (VM.ready(ctx)) return done(); const S = VM.SETS[ctx], list = Object.keys(S); let left = list.length;
