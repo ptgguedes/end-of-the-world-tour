@@ -35,10 +35,19 @@ VM.mat = (map) => { if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy
   const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), side:THREE.DoubleSide, toneMapped:false});
   m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', '')); };
   m.customProgramCacheKey = () => 'vegfol'; return m; };
+// the files store quantized vertices (KHR_mesh_quantization: int16 positions, int8 normals, uint16 UVs, half the bytes); unpack them once into floats
+VM.deq = (me) => { const geo = me.geometry;
+  for (const k of ['position', 'normal', 'uv']) { const a = geo.attributes[k]; if (!a) continue; const arr = a.isInterleavedBufferAttribute ? a.data.array : a.array; if (arr instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
+    const S = !a.normalized ? 1 : arr instanceof Int16Array ? 1 / 32767 : arr instanceof Int8Array ? 1 / 127 : arr instanceof Uint16Array ? 1 / 65535 : arr instanceof Uint8Array ? 1 / 255 : 1, n = a.count, d = a.itemSize, out = new Float32Array(n * d), get = [a.getX, a.getY, a.getZ, a.getW];
+    for (let i = 0; i < n; i++) for (let c = 0; c < d; c++) out[i * d + c] = Math.max(-1, get[c].call(a, i) * S);
+    geo.setAttribute(k, new THREE.Float32BufferAttribute(out, d)); }
+  me.updateMatrixWorld(true); if (!me.matrixWorld.equals(new THREE.Matrix4())) geo.applyMatrix4(me.matrixWorld);
+  const nr = geo.attributes.normal; if (nr) { const v = new THREE.Vector3(); for (let i = 0; i < nr.count; i++) { v.fromBufferAttribute(nr, i).normalize(); nr.setXYZ(i, v.x, v.y, v.z); } } };
 VM.load1 = (url, done) => { if (VM.state[url]) return done(); VM.state[url] = 'wait';
   let fin = false; const end = () => { if (fin) return; fin = true; if (VM.state[url] === 'wait') VM.state[url] = 'fail'; done(); }; setTimeout(end, 25000);
   try { loadGlb(url, gl => { try { let me = null; gl.scene.traverse(o => { if (o.isMesh && !me) me = o; });
-      if (me) { const lf = VM.LIFT[Object.keys(VM.FILE).find(c => url.indexOf('/' + VM.FILE[c] + '.') > 0 || url.indexOf('/' + VM.FILE[c] + '_lo.') > 0)];
+      if (me) { VM.deq(me);   // plain float attributes, node scale applied
+        const lf = VM.LIFT[Object.keys(VM.FILE).find(c => url.indexOf('/' + VM.FILE[c] + '.') > 0 || url.indexOf('/' + VM.FILE[c] + '_lo.') > 0)];
         if (lf) { const pa = me.geometry.attributes.position, [a0, b0] = lf; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setY(i, y < a0 ? y * b0 / a0 : y - a0 + b0); } pa.needsUpdate = true; }
         me.geometry.computeBoundingBox(); const b = me.geometry.boundingBox; VM.A[url] = {geo:me.geometry, mat:VM.mat(me.material.map), w:Math.max(b.max.x - b.min.x, b.max.z - b.min.z)}; VM.state[url] = 'ok'; } } catch (e) { console.warn('veg', url, e); } end(); }); }
   catch (e) { console.warn('veg', url, e); end(); } };
