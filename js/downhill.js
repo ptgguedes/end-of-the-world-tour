@@ -497,6 +497,10 @@ const DOWNHILL = (() => {
       for (let i = 0; i < 900; i++) { const x = rand(0, w), y = rand(0, h), l = rand(3, 9), a = -Math.PI / 2 + rand(-0.6, 0.6), v = rand(150, 255) | 0; q.strokeStyle = `rgba(${v},${v},${v},0.55)`; q.lineWidth = 1.2; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); q.stroke(); }
       for (let i = 0; i < 160; i++) { const v = rand(120, 200) | 0; q.fillStyle = `rgba(${v},${v},${v},0.7)`; q.beginPath(); q.ellipse(rand(0, w), rand(0, h), rand(1, 3), rand(1, 2.4), rand(0, 3), 0, 6.283); q.fill(); } });
     const m = new THREE.Mesh(g, vcM({roughness:0.95, map:dt})); m.receiveShadow = true; scene.add(m);
+    // the height of the drawn ground (the 6 m triangles, not the smooth profile between their corners): what trees and plants stand on
+    const W1 = nx + 1, gx0 = p.getX(0), gz0 = p.getZ(0); R.gy = (x, zz) => { const fx = (x - gx0) / cs, fz = (zz - gz0) / cs, ix = Math.floor(fx), iz = Math.floor(fz); if (ix < 0 || iz < 0 || ix >= nx || iz >= nz) return landAt(x, zz).y;
+      const u = fx - ix, v = fz - iz, ya = p.getY(iz * W1 + ix), yb = p.getY((iz + 1) * W1 + ix), yc = p.getY((iz + 1) * W1 + ix + 1), yd = p.getY(iz * W1 + ix + 1); return u + v <= 1 ? ya + u * (yd - ya) + v * (yb - ya) : yc + (1 - u) * (yb - yc) + (1 - v) * (yd - yc); };
+    R.foot = (x, zz, r) => Math.min(R.gy(x, zz), R.gy(x + r, zz), R.gy(x - r, zz), R.gy(x, zz + r), R.gy(x, zz - r));   // the low side of a trunk of radius r on a slope
     return {g, info, nx, nz, x0, z0, cs}; }
   // the sea round it all (the bay on one side, the Atlantic on the other)
   function sea() {
@@ -837,11 +841,11 @@ const DOWNHILL = (() => {
       for (let i = 0; i < n; i++) { const [x, y, z, L] = pts[i], r = Math.random(), forestZ = L.z === 1 || L.z === 4;
         let sp = !forestZ ? (r < 0.03 ? 'ipe' : 'broad') : r < 0.08 ? 'emb' : r < 0.2 ? 'palm' : r < 0.225 ? 'ipe' : r < 0.25 ? 'quar' : 'broad'; if ((sp === 'ipe' || sp === 'quar') && L.e < 14) sp = 'broad';
         const h = (forestZ ? rand(9, 17) : rand(6, 11)) * (sp === 'palm' ? 1.05 : sp === 'emb' ? 1.15 : 1), code = {palm:'P2', emb:'A17', ipe:'A18', quar:'A19'}[sp] || (Math.random() < 0.3 ? 'A21' : 'A20');
-        VM.place(code, x, y - 0.3, z, h, Math.random() * 6.283, rand(0.9, 1.1)); }
+        VM.place(code, x, R.foot(x, z, h * 0.06) - 0.25, z, h, Math.random() * 6.283, rand(0.9, 1.1)); }
       // the canopy of the hillsides away from the trail: groups of Atlantic-forest crowns on every forest vertex, a few flowering ipês and quaresmeiras among them
       for (let i = 0; i < p.count; i++) { const L = info[i], y = p.getY(i); if (L.road || y < 0.8 || L.e < 34 || L.e > 320 || g.attributes.normal.getY(i) < 0.6) continue; if (!(L.z === 1 || L.z === 4 || (L.z === 0 && L.s > 170))) continue;
         const r = Math.random(), x = p.getX(i) + rand(-3, 3), z = p.getZ(i) + rand(-3, 3);
-        if (r < 0.86) VM.place('M1', x, y - 0.5, z, rand(10, 15), Math.random() * 6.283, rand(0.9, 1.15)); else VM.place(r < 0.93 ? 'A20' : r < 0.97 ? 'A18' : 'A19', x, y - 0.3, z, rand(9, 14)); } }
+        if (r < 0.86) VM.place('M1', x, R.foot(x, z, 1.5) - 0.5, z, rand(10, 15), Math.random() * 6.283, rand(0.9, 1.15)); else VM.place(r < 0.93 ? 'A20' : r < 0.97 ? 'A18' : 'A19', x, R.foot(x, z, 0.7) - 0.25, z, rand(9, 14)); } }
     if (!IMPF) {
     // materials: dense leaf texture shaded darker underneath, a neutral blossom texture for the flowering trees, bark, leafy sprig cards, palm fronds
     const leafT = getTex('leaves').clone(); leafT.needsUpdate = true; leafT.repeat.set(1.6, 1.6);
@@ -1297,7 +1301,7 @@ const DOWNHILL = (() => {
   // ---------------- the Atlantic forest of Rio: granite boulders with moss, bananeiras, helicônias, bromélias, tree ferns, an understorey of shrubs, a darker leaf-litter floor
   function rioForest() {
     const [a, b] = C.zr[1], [s0] = C.zr[0], M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = V(), ps = V(), cc = new THREE.Color();
-    const spot = (s, d) => { P(s, d, 0, _v); const L = landAt(_v.x, _v.z); return L.road ? null : [_v.x, L.y, _v.z, L]; };
+    const spot = (s, d) => { P(s, d, 0, _v); const L = landAt(_v.x, _v.z); return L.road ? null : [_v.x, R.gy ? R.gy(_v.x, _v.z) : L.y, _v.z, L]; };
     // granite boulders, moss on their tops
     const rg = new THREE.IcosahedronGeometry(1, 2), rp = rg.attributes.position, rc = []; for (let i = 0; i < rp.count; i++) { _v.fromBufferAttribute(rp, i); const n = 1 + (vn(_v.x * 1.7 + 4, _v.z * 1.7 + _v.y) - 0.5) * 0.45; _v.multiplyScalar(n); _v.y *= _v.y < 0 ? 0.4 : 0.75; rp.setXYZ(i, _v.x, _v.y, _v.z); const moss = cl((_v.y - 0.25) * 2.2, 0, 1), k = 0.75 + hsh(_v.x * 7, _v.z * 7) * 0.3, c2 = lc(0x8a857c).multiplyScalar(k).lerp(lc(0x4a6a2a), moss * 0.85); rc.push(c2.r, c2.g, c2.b); }
     rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.computeVertexNormals();
@@ -1308,7 +1312,7 @@ const DOWNHILL = (() => {
     // understorey: low lumpy shrubs packed between the trunks
     const sg = crownGeo(2, 11.3), shM = new THREE.MeshStandardMaterial({map:(() => { const t = getTex('leaves').clone(); t.needsUpdate = true; t.repeat.set(1.3, 1.3); return t; })(), vertexColors:true, roughness:0.88}); shM.onBeforeCompile = leafShade; const shrub = new THREE.InstancedMesh(sg, shM, 2600), SB = typeof VM !== 'undefined' && VM.hasImp('B2'); let ns = 0; const sh = [0xa8c890, 0xb8d0a0, 0x98b880, 0xc0d498, 0x90b078].map(lc);
     for (let s = s0 + 150; s < b + 60 && ns < 2600; s += 0.55) { const z0 = zoneAt(s); if (z0 > 1) break; for (const sd of [-1, 1]) { if (z0 === 0 && sd > 0) continue; const d = sd * (widthAt(s) / 2 + rand(1.4, 26)), p = spot(s + rand(-0.3, 0.3), d); if (!p || p[1] < 0.5 || Math.random() < 0.25) continue;
-      const r = rand(0.7, 1.9); if (SB) { VM.place('B2', p[0], p[1] - 0.1, p[2], r * 1.35, Math.random() * 6.283, rand(0.9, 1.15)); ns++; continue; }   // the Tripo bush when it loaded
+      const r = rand(0.7, 1.9); if (SB) { VM.place('B2', p[0], R.foot(p[0], p[2], r * 0.5) - 0.12, p[2], r * 1.35, Math.random() * 6.283, rand(0.9, 1.15)); ns++; continue; }   // the Tripo bush when it loaded
       e.set(rand(-0.15, 0.15), Math.random() * 6, rand(-0.15, 0.15)); q.setFromEuler(e); M4.compose(ps.set(p[0], p[1] - r * 0.12, p[2]), q, sc.set(r * 1.2, r * 1.05, r * 1.2)); shrub.setMatrixAt(ns, M4); shrub.setColorAt(ns, cc.copy(pick(sh)).multiplyScalar(rand(0.85, 1.15))); ns++; } }
     shrub.count = SB ? 0 : ns; shrub.castShadow = true; shrub.receiveShadow = true; if (shrub.instanceColor) shrub.instanceColor.needsUpdate = true; scene.add(shrub);
     // near the trail, the plants a visitor to the Tijuca or the Urca trail would see: bananeiras, helicônias, bromélias on the rocks, tree ferns
@@ -1321,7 +1325,7 @@ const DOWNHILL = (() => {
     // a few whole trees of the Mata Atlântica a little back from the trail: embaúbas, ipês-amarelos and quaresmeiras in flower, broadleaf trees (Tripo models, when they loaded)
     if (typeof VM !== 'undefined') for (const [k, n, h0, h1] of [['A17', 14, 8, 12], ['A18', 8, 8, 10], ['A19', 8, 6, 8], ['A20', 22, 8, 12]]) for (let i = 0; i < n && VM.has(k); i++) {
       const s = rand(s0 + 160, b - 10), sd = Math.random() < 0.5 ? -1 : 1; if (zoneAt(s) === 0 && sd > 0) continue; const p = spot(s, sd * (widthAt(s) / 2 + rand(3.5, 9))); if (!p || p[1] < 0.5) continue;
-      const g = VM.make(k, rand(h0, h1)); g.position.set(p[0], p[1] - 0.15, p[2]); bin(s).add(g); }
+      const H = rand(h0, h1), g = VM.make(k, H); g.position.set(p[0], R.foot(p[0], p[2], H * 0.06) - 0.2, p[2]); bin(s).add(g); }
     for (const k in bins) bake(bins[k]);
   }
   function polish() {

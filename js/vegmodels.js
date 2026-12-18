@@ -5,7 +5,8 @@
    origin, height 1). Each map loads the ones it uses before it is built
    (VM.use); VEG.tree / palm / bush / pot / rosette then hand out the model
    that fits the call, or the procedural shape when none fits or a file did
-   not load. Two sizes: <name> (detail) and <name>_lo (far away and crowds).
+   not load. Far from the camera, big groups switch to impostors (one atlas
+   per map, models/veg/imp_<map>).
    js/veg.js itself is not changed.
    ===================================================================== */
 const VM = {ctx:null, A:{}, state:{}, n:{}};
@@ -14,31 +15,34 @@ VM.FILE = {A1:'A1_platano', A2:'A2_jacaranda', A3:'A3_laranjeira', A4:'A4_arvore
   A18:'A18_ipe_amarelo', A19:'A19_quaresmeira', A20:'A20_mata_atlantica', A21:'A21_arvore_rua_rio', P1:'P1_coqueiro', P2:'P2_acaizeiro', P3:'P3_tamareira', P4:'P4_palmeira_leque',
   B1:'B1_arbusto_florido', B2:'B2_moita_trepadeira', B3:'B3_arbusto_canteiro', B4:'B4_sebe', B5:'B5_arbusto_fundacao', C1:'C1_heliconia', C2:'C2_samambaia', C3:'C3_touceira_capim',
   C4:'C4_planta_folhas_largas', C5:'C5_espada_sao_jorge', C6:'C6_bananeira', C7:'C7_arbusto_em_vaso', C8:'C8_topiaria_bola', C9:'C9_flores_em_vaso', C10:'C10_samambaia_em_vaso', M1:'M1_copas_mata_atlantica', M2:'M2_copas_amazonicas', M3:'M3_copa_florida'};
-// per map: which models it uses and how. 'hi': the detailed model everywhere; 'lo': the light one everywhere; 'lod': detailed near the camera,
-// light farther out (VM.lodTick swaps them per instance); 'imp': detailed near, light a little farther, and beyond that an impostor (a camera-facing
-// card showing the model photographed from 8 sides, 2 triangles); 'impo': impostor only. A map not listed keeps the procedural vegetation.
+// per map: which models it uses and how. 'hi': the detailed model everywhere; 'imp': the detailed model near the camera and, beyond, an impostor
+// (a camera-facing card showing that same model photographed from 8 sides, 2 triangles; VM.lodTick hands each copy to one or the other);
+// 'impo': impostor only. No decimated middle step: thinning the leaves further left holes and shards. A map not listed keeps the procedural vegetation.
 VM.SETS = {
-  opening:{P1:'lo', C7:'hi'},
-  downhill:{P1:'lod', P2:'imp', A4:'hi', A21:'imp', A17:'imp', A18:'imp', A19:'imp', A20:'imp', M1:'impo', B1:'hi', B2:'imp', C1:'lod', C2:'lod', C4:'hi', C6:'lod', C9:'hi', C10:'hi'},
-  rio:{P1:'lod', B1:'hi', B2:'hi', B3:'lod'},
-  amazon:{A15:'imp', A16:'imp', M2:'impo', B2:'lod', P1:'lod', P2:'lod', C1:'lod', C2:'lod', C4:'hi', C6:'hi'},
-  houston:{P4:'hi', A13:'lod', A14:'lod'},
-  barcelona:{A1:'lod', A3:'hi', A4:'hi', A5:'hi', P3:'lod', B3:'hi', C4:'hi', C9:'hi', C10:'hi'},
-  paris:{A1:'lod'},
-  ba:{A1:'lod', A2:'lod'},
-  delhi:{A10:'hi', A11:'lod', A12:'hi', P3:'hi', C8:'hi', C9:'hi', C10:'hi'},
-  china:{A4:'lod', A5:'lod', A6:'lod', A7:'lod', A8:'hi', A9:'hi'},
+  opening:{P1:'hi', C7:'hi'},
+  downhill:{P1:'imp', P2:'imp', A4:'hi', A21:'imp', A17:'imp', A18:'imp', A19:'imp', A20:'imp', M1:'impo', B1:'hi', B2:'imp', C1:'hi', C2:'hi', C4:'hi', C6:'hi', C9:'hi', C10:'hi'},
+  rio:{P1:'imp', B1:'hi', B2:'hi', B3:'imp'},
+  amazon:{A15:'imp', A16:'imp', M2:'impo', B2:'hi', P1:'hi', P2:'hi', C1:'hi', C2:'hi', C4:'hi', C6:'hi'},
+  houston:{P4:'hi', A13:'imp', A14:'imp'},
+  barcelona:{A1:'hi', A3:'hi', A4:'hi', A5:'hi', P3:'hi', B3:'hi', C4:'hi', C9:'hi', C10:'hi'},
+  paris:{A1:'hi'},
+  ba:{A1:'hi', A2:'hi'},
+  delhi:{A10:'hi', A11:'hi', A12:'hi', P3:'hi', C8:'hi', C9:'hi', C10:'hi'},
+  china:{A4:'hi', A5:'hi', A6:'hi', A7:'imp', A8:'hi', A9:'hi'},
   geneva:{C7:'hi', C10:'hi'}};
 // street trees whose crown starts low: the trunk is lengthened so the crown clears people and the camera ([foliage starts at, raise it to], in model heights)
 VM.LIFT = {A1:[0.31, 0.5]};
-VM.V = '20261218d';   // bump when the model files change
-VM.url = (code, size) => 'models/veg/' + VM.FILE[code] + (size === 'lo' ? '_lo' : '') + '.png';
-VM.urls = (code, mode) => mode === 'lod' || mode === 'imp' ? [VM.url(code, 'hi'), VM.url(code, 'lo')] : mode === 'impo' ? [] : [VM.url(code, mode)];
+VM.V = '20261218e';   // bump when the model files change
+VM.url = (code) => 'models/veg/' + VM.FILE[code] + '.png';
+VM.urls = (code, mode) => mode === 'impo' ? [] : [VM.url(code)];
 // impostor atlases, one per map: rows = models, 8 columns = views around the model; colour (JPEG) and cut-out (grayscale PNG) apart
-VM.IMPS = {downhill:{file:'models/veg/imp_downhill', rows:8, codes:{A20:{row:0, S:1.030}, A17:{row:1, S:1.030}, A18:{row:2, S:1.030}, A19:{row:3, S:1.030}, A21:{row:4, S:1.030}, P2:{row:5, S:1.030}, M1:{row:6, S:1.030}, B2:{row:7, S:1.164}}},
-  amazon:{file:'models/veg/imp_amazon', rows:3, codes:{A15:{row:0, S:1.030}, A16:{row:1, S:1.030}, M2:{row:2, S:1.294}}}};
-// switch distances ([a, b] -> a + b * height, in metres): detailed model inside the first, light model inside the second, impostor beyond
-VM.RANGE = {lod:[16, 2.6], imp1:[5, 1.0], imp2:[12, 2.2]};
+VM.IMPS = {downhill:{file:'models/veg/imp_downhill', rows:9, codes:{A20:{row:0, S:1.030}, A17:{row:1, S:1.030}, A18:{row:2, S:1.030}, A19:{row:3, S:1.030}, A21:{row:4, S:1.030}, P2:{row:5, S:1.030}, M1:{row:6, S:1.030}, B2:{row:7, S:1.164}, P1:{row:8, S:1.030}}},
+  amazon:{file:'models/veg/imp_amazon', rows:3, codes:{A15:{row:0, S:1.030}, A16:{row:1, S:1.030}, M2:{row:2, S:1.294}}},
+  rio:{file:'models/veg/imp_rio', rows:2, codes:{P1:{row:0, S:1.030}, B3:{row:1, S:1.035}}},
+  houston:{file:'models/veg/imp_houston', rows:2, codes:{A13:{row:0, S:1.246}, A14:{row:1, S:1.030}}},
+  china:{file:'models/veg/imp_china', rows:1, codes:{A7:{row:0, S:1.030}}}};
+// where the detailed model gives way to the impostor ([a, b] -> a + b * height, in metres)
+VM.RANGE = {imp:[14, 2.0]};
 // foliage is two-sided: back faces keep the front normal (no dark undersides from the double-side flip)
 VM.mat = (map) => { if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
   const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), side:THREE.DoubleSide, toneMapped:false});
@@ -71,7 +75,7 @@ VM.load1 = (url, done) => { if (VM.state[url]) return done(); VM.state[url] = 'w
   fetch(url + '?v=' + VM.V).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(ab => VM.unpng(new Uint8Array(ab))).then(buf => {
     new THREE.GLTFLoader().parse(buf, '', gl => { try { let me = null; gl.scene.traverse(o => { if (o.isMesh && !me) me = o; });
       if (me) { VM.deq(me);   // plain float attributes, node scale applied
-        const lf = VM.LIFT[Object.keys(VM.FILE).find(c => url.indexOf('/' + VM.FILE[c] + '.') > 0 || url.indexOf('/' + VM.FILE[c] + '_lo.') > 0)];
+        const lf = VM.LIFT[Object.keys(VM.FILE).find(c => url.indexOf('/' + VM.FILE[c] + '.') > 0)];
         if (lf) { const pa = me.geometry.attributes.position, [a0, b0] = lf; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); pa.setY(i, y < a0 ? y * b0 / a0 : y - a0 + b0); } pa.needsUpdate = true; }
         me.geometry.computeBoundingBox(); me.geometry.computeBoundingSphere(); const bb = me.geometry.boundingBox;
         VM.A[url] = {geo:me.geometry, mat:VM.mat(me.material.map), w:Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z)}; VM.state[url] = 'ok'; } } catch (e) { console.warn('veg', url, e); } end(); }, e => { console.warn('veg', url, e); end(); }); })
@@ -86,9 +90,8 @@ VM.use = (ctx, done) => { // load the models of this map (a small note on screen
   let sp = document.getElementById('vmLoad'); if (!sp) { sp = document.createElement('div'); sp.id = 'vmLoad'; sp.style.cssText = 'position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 15px system-ui,sans-serif'; sp.textContent = '⏳ 🌴 🌳 🌿 …'; document.body.appendChild(sp); }
   const one = () => { if (--left > 0) return; sp.remove(); VM.ready(ctx); done(); };
   list.forEach(u => VM.load1(u, one)); tex.forEach(u => VM.loadTex(u, one)); };
-// the model a call gets ('lod', 'imp' and 'hi': the detailed one, which lodTick trades for lighter forms away from the camera), and the light twin
-VM.get = (code) => { const S = VM.SETS[VM.ctx]; if (!S || !S[code] || S[code] === 'impo') return null; return VM.A[VM.url(code, S[code] === 'lo' ? 'lo' : 'hi')] || null; };
-VM.twin = (code) => { const S = VM.SETS[VM.ctx]; return S && (S[code] === 'lod' || S[code] === 'imp') ? VM.A[VM.url(code, 'lo')] || null : null; };
+// the model a call gets ('imp' and 'hi': the detailed one; lodTick trades it for the impostor away from the camera)
+VM.get = (code) => { const S = VM.SETS[VM.ctx]; if (!S || !S[code] || S[code] === 'impo') return null; return VM.A[VM.url(code)] || null; };
 // the impostor of a model on this map, if its atlas loaded
 VM.imp = (code) => { const S = VM.SETS[VM.ctx], I = VM.IMPS[VM.ctx]; if (!S || !I || !I.codes[code] || (S[code] !== 'imp' && S[code] !== 'impo')) return null;
   const [cu, au] = VM.impUrls(VM.ctx); return VM.T[cu] && VM.T[au] ? {col:VM.T[cu], alpha:VM.T[au], rows:I.rows, row:I.codes[code].row, S:I.codes[code].S} : null; };
@@ -106,20 +109,21 @@ VM.width = (code) => { const A = VM.get(code); return A ? A.w : 1; };
 VM.impGeo = null;
 VM.impMat = (I, near) => { const m = new THREE.ShaderMaterial({fog:true, toneMapped:false,
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {uCol:{value:null}, uAlpha:{value:null}, uRow:{value:0}, uRows:{value:1}, uS:{value:1}, uNear:{value:new THREE.Vector3()}}]),
-    vertexShader:`uniform float uRow, uRows, uS; uniform vec3 uNear; varying vec2 vUv;
+    vertexShader:`uniform float uRow, uRows, uS; uniform vec3 uNear; varying vec2 vUv0, vUv1; varying float vW;
 #include <fog_pars_vertex>
 void main() { vec3 ip = instanceMatrix[3].xyz, ax = instanceMatrix[0].xyz; float sx = length(ax), sy = length(instanceMatrix[1].xyz), yaw = atan(-ax.z, ax.x);
-  vec3 toCam = cameraPosition - ip; if (uNear.z > 0.5 && length(toCam) < uNear.x + uNear.y * sy) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vUv = vec2(0.0); return; }
+  vec3 toCam = cameraPosition - ip; if (uNear.z > 0.5 && length(toCam) < uNear.x + uNear.y * sy) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vUv0 = vUv1 = vec2(0.0); vW = 0.0; return; }
   vec2 d = normalize(toCam.xz + vec2(1e-4, 0.0)); vec3 right = vec3(d.y, 0.0, -d.x);
   vec3 wp = ip + right * (position.x * uS * sx) + vec3(0.0, position.y * uS * sy, 0.0);
-  float k = mod(floor((atan(d.x, d.y) - yaw) / 6.2831853 * 8.0 + 0.5), 8.0);
-  vUv = vec2((k + uv.x) / 8.0, (uRows - 1.0 - uRow + uv.y) / uRows);
+  float a = (atan(d.x, d.y) - yaw) / 6.2831853 * 8.0, k0 = floor(a); vW = a - k0; k0 = mod(k0, 8.0); float k1 = mod(k0 + 1.0, 8.0), v = (uRows - 1.0 - uRow + uv.y) / uRows;
+  vUv0 = vec2((k0 + uv.x) / 8.0, v); vUv1 = vec2((k1 + uv.x) / 8.0, v);   /* the two photographs either side of the view, blended: no jump from one to the next */
   vec4 mvPosition = viewMatrix * vec4(wp, 1.0); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader:`uniform sampler2D uCol, uAlpha; varying vec2 vUv;
+    fragmentShader:`uniform sampler2D uCol, uAlpha; varying vec2 vUv0, vUv1; varying float vW;
 #include <fog_pars_fragment>
-void main() { if (texture2D(uAlpha, vUv).r < 0.45) discard; gl_FragColor = vec4(sRGBToLinear(texture2D(uCol, vUv)).rgb, 1.0);
+void main() { float a0 = texture2D(uAlpha, vUv0).r * (1.0 - vW), a1 = texture2D(uAlpha, vUv1).r * vW; if (a0 + a1 < 0.45) discard;
+  vec3 c = (sRGBToLinear(texture2D(uCol, vUv0)).rgb * a0 + sRGBToLinear(texture2D(uCol, vUv1)).rgb * a1) / (a0 + a1); gl_FragColor = vec4(c, 1.0);
 #include <encodings_fragment>
 #include <fog_fragment>
 }`});
@@ -127,9 +131,9 @@ void main() { if (texture2D(uAlpha, vUv).r < 0.45) discard; gl_FragColor = vec4(
 VM.impBatch = (I, mats, n, near) => { if (!VM.impGeo) { VM.impGeo = new THREE.PlaneGeometry(1, 1); VM.impGeo.translate(0, 0.5, 0); }
   const im = new THREE.InstancedMesh(VM.impGeo, VM.impMat(I, near), n); im.instanceMatrix.array.set(mats.subarray(0, n * 16)); im.instanceMatrix.needsUpdate = true;
   im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.vmLod = true; return im; };
-// ---------------------------------------------------------------- detail near the camera, lighter forms beyond
-// After a map is built, every instanced batch of a 'lod'/'imp' model gets its light twin (and, for 'imp', an impostor batch); loose copies of any model
-// (scenes that merge their own props) and VM.place copies are gathered into instanced batches. lodTick then hands each copy to the right batch.
+// ---------------------------------------------------------------- detail near the camera, impostors beyond
+// After a map is built, every instanced batch of an 'imp' model gets an impostor batch holding all its copies; loose copies of any model (scenes that
+// merge their own props) and VM.place copies are gathered into instanced batches first. lodTick then keeps in the detailed batch only the copies near the camera.
 VM.L = [];
 VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'undefined' || !scene) return;
   VM.L = VM.L.filter(e => e.hi && e.hi.parent === scene);
@@ -142,22 +146,22 @@ VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'unde
     const im = new THREE.InstancedMesh(A.geo, A.mat, n); list.forEach((o, i) => { im.setMatrixAt(i, o.matrixWorld); o.parent.remove(o); }); im.instanceMatrix.array.set(P, list.length * 16);
     im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); ims.push(im); }
   VM.pend = {};
-  for (const hi of ims) { hi.userData.vmLod = true; const c = geoCode.get(hi.geometry), mode = S[c], T = VM.twin(c), I = mode === 'imp' ? VM.imp(c) : null; if (!T && !I) continue;
+  for (const hi of ims) { hi.userData.vmLod = true; const c = geoCode.get(hi.geometry), I = S[c] === 'imp' ? VM.imp(c) : null; if (!I) continue;
     const n = hi.count, mats = hi.instanceMatrix.array.slice(0, n * 16), H = new Float32Array(n);
     for (let i = 0; i < n; i++) H[i] = Math.hypot(mats[i * 16 + 4], mats[i * 16 + 5], mats[i * 16 + 6]);
-    const e = {hi, mats, H, n, near:new Uint8Array(n)};
-    if (I) { e.r1 = VM.RANGE.imp1; e.r2 = VM.RANGE.imp2; e.imp = VM.impBatch(I, mats, n, e.r2); scene.add(e.imp); } else { e.r1 = VM.RANGE.lod; e.r2 = null; }
-    if (T) { e.lo = new THREE.InstancedMesh(T.geo, T.mat, n); e.lo.castShadow = hi.castShadow; e.lo.receiveShadow = true; e.lo.frustumCulled = false; e.lo.count = 0; e.lo.userData.vmLod = true; scene.add(e.lo); }
-    VM.L.push(e); hi.onBeforeRender = (r, s, cam) => VM.lodTick(cam); if (e.lo) e.lo.onBeforeRender = hi.onBeforeRender; if (e.imp) e.imp.onBeforeRender = hi.onBeforeRender; }
-  VM.lodT = 0; };
-// near[i]: 2 = detailed, 1 = light, 0 = neither (a light model beyond 'lod' range, or the impostor, which hides itself inside its own range on the GPU)
-VM.lodTick = (cam) => { const t = performance.now(), p = cam.position; if (t - VM.lodT < 150 && VM.lodP && p.distanceToSquared(VM.lodP) < 2) return; VM.lodT = t; VM.lodP = (VM.lodP || new THREE.Vector3()).copy(p);
-  for (const e of VM.L) { const {mats, H, near, n, r1, r2} = e, HA = e.hi.instanceMatrix.array, LA = e.lo ? e.lo.instanceMatrix.array : null; let a = 0, b = 0;
-    for (let i = 0; i < n; i++) { const k = i * 16, dx = mats[k + 12] - p.x, dy = mats[k + 13] - p.y, dz = mats[k + 14] - p.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), h = H[i];
-      const R1 = (r1[0] + r1[1] * h) * (near[i] === 2 ? 1.15 : 1);   // a margin, so a copy at the edge does not flicker between two forms
-      let lv = d < R1 ? 2 : r2 ? (d < r2[0] + r2[1] * h ? 1 : 0) : 1; if (lv === 1 && !LA) lv = 2; near[i] = lv;
-      if (lv === 2) { for (let j = 0; j < 16; j++) HA[a * 16 + j] = mats[k + j]; a++; } else if (lv === 1) { for (let j = 0; j < 16; j++) LA[b * 16 + j] = mats[k + j]; b++; } }
-    e.hi.count = a; e.hi.instanceMatrix.needsUpdate = true; if (e.lo) { e.lo.count = b; e.lo.instanceMatrix.needsUpdate = true; } } };
+    const e = {hi, mats, H, n, near:new Uint8Array(n), r:VM.RANGE.imp}; e.imp = VM.impBatch(I, mats, n, e.r); scene.add(e.imp); VM.L.push(e); }
+  // the hand-over runs before three.js gathers and uploads the batches of a frame (scene.onBeforeRender), for the game camera only, so the copies and
+  // their count always reach the GPU together (from a mesh's own onBeforeRender, the count changed a frame before the matrices: a one-frame blink)
+  if (!scene.userData.vmTick) { scene.userData.vmTick = true; const prev = scene.onBeforeRender;
+    scene.onBeforeRender = function (r, s, cam) { prev.apply(this, arguments); if (VM.L.length && typeof camera !== 'undefined' && cam === camera) VM.lodTick(cam); }; }
+  VM.lodP = null; };
+// The impostor hides itself on the GPU, every frame, inside a + b·height; the detailed copy is kept out to that distance + 1.5 m (+6 % once it is near),
+// and the hand-over is redone every 0.8 m the camera moves: the two forms overlap for a moment at the edge, never leave a gap
+VM.lodTick = (cam) => { const p = cam.position; if (VM.lodP && p.distanceToSquared(VM.lodP) < 0.64) return; VM.lodP = (VM.lodP || new THREE.Vector3()).copy(p);
+  for (const e of VM.L) { const {mats, H, near, n, r} = e, HA = e.hi.instanceMatrix.array; let a = 0;
+    for (let i = 0; i < n; i++) { const k = i * 16, dx = mats[k + 12] - p.x, dy = mats[k + 13] - p.y, dz = mats[k + 14] - p.z, R = (r[0] + r[1] * H[i] + 1.5) * (near[i] ? 1.06 : 1);
+      near[i] = dx * dx + dy * dy + dz * dz < R * R ? 1 : 0; if (near[i]) { for (let j = 0; j < 16; j++) HA[a * 16 + j] = mats[k + j]; a++; } }
+    e.hi.count = a; e.hi.instanceMatrix.needsUpdate = true; } };
 // every batch of baked props goes through flushBake: the scan follows it
 if (typeof flushBake === 'function') { const FB = flushBake; flushBake = function () { FB.apply(this, arguments); try { VM.lodScan(); } catch (e) { console.warn('veg lod', e); } }; }
 // ---------------------------------------------------------------- which model a VEG call stands for, on the map being built
