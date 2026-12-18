@@ -1300,10 +1300,14 @@ const DOWNHILL = (() => {
     // near the trail, the plants a visitor to the Tijuca or the Urca trail would see: bananeiras, helicônias, bromélias on the rocks, tree ferns
     const near = (n, fn) => { for (let i = 0; i < n; i++) { const s = rand(s0 + 160, b - 10), sd = Math.random() < 0.5 ? -1 : 1; if (zoneAt(s) === 0 && sd > 0) continue; const d = sd * (widthAt(s) / 2 + rand(1.0, 5.5)), p = spot(s, d); if (!p || p[1] < 0.5) continue; const g = fn(); g.position.set(p[0], p[1], p[2]); g.rotation.y = Math.random() * 6; bin(s).add(g); } };
     const bins = {}, bin = s => { const k = Math.floor(s / 160); if (!bins[k]) { bins[k] = new THREE.Group(); scene.add(bins[k]); } return bins[k]; };
-    near(60, () => { const g = new THREE.Group(), h = rand(1.6, 2.6), st = mesh(CG.cyl, toon(0x7a8a4a, {roughness:0.9}), g, 0, h / 2, 0); st.scale.set(0.12, h, 0.12); VEG.rosette({into:g, kind:'broad', len:rand(1.6, 2.2), y:h, n:6}); return g; });   // bananeira
+    near(60, () => { const vb = typeof VM !== 'undefined' && VM.make('C6', rand(2.6, 3.4)); if (vb) return vb; const g = new THREE.Group(), h = rand(1.6, 2.6), st = mesh(CG.cyl, toon(0x7a8a4a, {roughness:0.9}), g, 0, h / 2, 0); st.scale.set(0.12, h, 0.12); VEG.rosette({into:g, kind:'broad', len:rand(1.6, 2.2), y:h, n:6}); return g; });   // bananeira
     near(80, () => { const g = new THREE.Group(); VEG.rosette({into:g, kind:'broad', len:rand(0.9, 1.4), up:true, n:6, flower:true}); if (Math.random() < 0.6) VEG.rosette({into:g, kind:'broad', len:rand(0.8, 1.2), up:true, n:4, flower:true, x:0.5, z:0.3}); return g; });   // helicônia
     near(110, () => { const g = new THREE.Group(); VEG.rosette({into:g, kind:'broad', len:rand(0.35, 0.55), n:9, color:pick([0x9ac860, 0xc8a050, 0x8ab070])}); const c = mesh(CG.cone, toon(pick([0xd8301a, 0xe8508a, 0xf2a010]), {roughness:0.6}), g, 0, 0.18, 0); c.scale.set(0.09, 0.32, 0.09); return g; });   // bromélia
     near(45, () => { const g = new THREE.Group(), h = rand(2.2, 3.6), st = mesh(CG.cyl, toon(0x3a2a1a, {roughness:1}), g, 0, h / 2, 0); st.scale.set(0.12, h, 0.12); VEG.rosette({into:g, len:rand(1.4, 1.9), y:h, n:11}); return g; });   // samambaiaçu
+    // a few whole trees of the Mata Atlântica a little back from the trail: embaúbas, ipês-amarelos and quaresmeiras in flower, broadleaf trees (Tripo models, when they loaded)
+    if (typeof VM !== 'undefined') for (const [k, n, h0, h1] of [['A17', 14, 8, 12], ['A18', 8, 8, 10], ['A19', 8, 6, 8], ['A20', 22, 8, 12]]) for (let i = 0; i < n && VM.has(k); i++) {
+      const s = rand(s0 + 160, b - 10), sd = Math.random() < 0.5 ? -1 : 1; if (zoneAt(s) === 0 && sd > 0) continue; const p = spot(s, sd * (widthAt(s) / 2 + rand(3.5, 9))); if (!p || p[1] < 0.5) continue;
+      const g = VM.make(k, rand(h0, h1)); g.position.set(p[0], p[1] - 0.15, p[2]); bin(s).add(g); }
     for (const k in bins) bake(bins[k]);
   }
   function polish() {

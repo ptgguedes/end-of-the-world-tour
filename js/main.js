@@ -97,6 +97,8 @@ function startPhase(i) {
   if (typeof VXG !== 'undefined' && !VXG.ready) {   // the vehicle models first (once), with a small spinner over the title
     let sp = document.getElementById('vxLoad'); if (!sp) { sp = document.createElement('div'); sp.id = 'vxLoad'; sp.style.cssText = 'position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:99;padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 15px system-ui,sans-serif'; sp.textContent = '⏳ 🚗 🚌 🛺 🚲 …'; document.body.appendChild(sp); }
     VXG.load(() => { sp.remove(); startPhase(i); }); return; }
+  { const dh = PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint, vc = !dh && PHASES[i] && PHASES[i].id;   // the map's vegetation models first (the downhill loads its own)
+    if (vc && typeof VM !== 'undefined' && !VM.ready(vc)) { VM.use(vc, () => startPhase(i)); return; } }
   if (PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint) {   // the Rio prologue: the downhill from the Pão de Açúcar to Copacabana, then the map
     E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); DOWNHILL.play(() => startPhase(i)); return; } catch (err) { console.error(err); } }
   E.run++; closeOvl(); closeDialog(true);
@@ -339,7 +341,7 @@ function loop() {
 // ------------------------------------------------ boot: title shows Copacabana live
 (function boot() {
   E.phase = PHASES[0]; E.phaseIdx = 0;
-  newScene(PHASES[0].sky); PHASES[0].build(); flushBake(); E.state = 'title';
+  if (typeof VM !== 'undefined') VM.ctx = null; newScene(PHASES[0].sky); PHASES[0].build(); flushBake(); E.state = 'title';   // the title backdrop keeps the light procedural plants
   applyLang();
   $('startBtn').onclick = () => begin(selected, true);
   // opening theme: loaded at once, started straight away when the browser allows it, otherwise at the first click, tap or key press

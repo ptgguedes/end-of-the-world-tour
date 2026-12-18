@@ -149,9 +149,11 @@
     for (const s of [-2.9, 2.9]) { [x, z] = at(s, 4.6); I.add('mulch', CG.box, M.mulch, x, 0.06, z, 2.4, 0.12, 0.8, R); if (!lite) for (let k = -1; k <= 1; k++) { [x, z] = at(s + k * 0.7, 4.6); I.add('hedge', LOW, M.leaf, x, 0.2, z, 0.34, 0.2, 0.3, R, 0x88a878); const fc = pick([0xe84a7a, 0xf2c400, 0xffffff, 0xc84ae8, 0xff7a2a]); for (const [fa, fb] of [[-0.14, 0.05], [0.12, -0.08], [0.02, 0.14]]) I.add('flower', CG.petals, M.flower, x + fa, 0.42 + fb * 0.3, z + fb, 0.13, 0.13, 0.13, R + fa * 9, fc); } }
     // live oak (or a pink crape myrtle): short trunk, wide low crown
     const [tx, tz] = at(-5.5, 5.5), myrtle = Math.random() < 0.3;
+    const vk = myrtle ? 'A14' : 'A13', VA = !lite && typeof VM !== 'undefined' && VM.get(vk);   // the Tripo live oak / crape myrtle when they loaded
+    if (VA) { const H = myrtle ? rand(4, 5) : rand(5, 6), sw = H * rand(0.92, 1.08); I.add('vm' + vk, VA.geo, VA.mat, tx, 0, tz, sw, H, sw, Math.random() * 6.283); } else {
     I.add('trunk', CG.trunk, M.bark, tx, 1.3, tz, myrtle ? 0.2 : 0.38, 2.6, myrtle ? 0.2 : 0.38);
     (myrtle ? [[0, 3.2, 0, 1.6], [0.8, 2.9, 0.4, 1.1], [-0.7, 3.0, -0.4, 1.2]] : [[0, 3.6, 0, 2.6], [1.8, 3.2, 0.8, 1.9], [-1.7, 3.3, -0.6, 2.0], [0.6, 3.1, -1.8, 1.7], [-0.8, 3.0, 1.7, 1.7], [0.2, 4.4, 0.2, 1.8]])
-      .forEach(([a, b, c, s]) => I.add('crown', lite ? LOW : CG.blob, M.leaf, tx + a, b, tz + c, s * 1.15, s * 0.7, s * 1.15, 0, myrtle ? pick([0xf0a0c0, 0xe890b8, 0xf8b8d0]) : pick([0xa8c890, 0x98b880, 0xb8d8a0])));
+      .forEach(([a, b, c, s]) => I.add('crown', lite ? LOW : CG.blob, M.leaf, tx + a, b, tz + c, s * 1.15, s * 0.7, s * 1.15, 0, myrtle ? pick([0xf0a0c0, 0xe890b8, 0xf8b8d0]) : pick([0xa8c890, 0x98b880, 0xb8d8a0]))); }
     for (let k = -7.5; k <= -3; k += 1.5) { [x, z] = at(k, 7.6); I.add('hedge', LOW, M.leaf, x, 0.45, z, 0.8, 0.5, 0.45, R, 0x88a878); }
     if (collide) {
       E.box(cx - 4.8, cx + 4.8, cz - 4.1, cz + 4.1, 7); E.circle(tx, tz, myrtle ? 0.3 : 0.5); E.circle(mbx, mbz, 0.2, 1.3); E.circle(bnx, bnz, 0.75, 1.0); E.circle(acx, acz, 0.6, 0.9);
