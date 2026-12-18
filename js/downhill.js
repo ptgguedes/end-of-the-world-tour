@@ -1137,7 +1137,9 @@ const DOWNHILL = (() => {
       const p1 = A.clone().lerp(B, t).add(V(0, sag(t), 0)), p2 = A.clone().lerp(B, t2).add(V(0, sag(t2), 0)), m = p1.clone().lerp(p2, 0.5).add(V(0, -0.45, 0)); pos.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, m.x, m.y, m.z); const c = cs[i % 4]; for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide}))); }
   function sagui(s, sd) {   // marmosets watch the race from the edge of the trail: scenery, never in the riders' way
-    const W = widthAt(s) / 2, m = P_.sagui(); m.scale.setScalar(1.6); scene.add(m); const d = sd * (W + 1.4); let ph = Math.random() * 6;
+    const W = widthAt(s) / 2, m = new THREE.Group(), ph0 = P_.sagui(); ph0.scale.setScalar(1.6); m.add(ph0); scene.add(m);
+    accLoad('models/sagui.glb', g => { g.scale.setScalar(0.75); m.remove(ph0); m.add(g); });   /* the modelled marmoset (Tripo, baked to 9k triangles) replaces the simple shapes once loaded */
+    const d = sd * (W + 1.0); let ph = Math.random() * 6;
     P(s, d, 0, m.position); m.position.y = Math.max(m.position.y, landAt(m.position.x, m.position.z).y); const face = headAt(s) + (sd > 0 ? Math.PI / 2 : -Math.PI / 2), y0 = m.position.y;   /* turned towards the trail */
     R.anim.push((dt) => { ph += dt; m.position.y = y0 + Math.max(0, Math.sin(ph * 2.2)) * 0.05; m.rotation.y = face + Math.sin(ph * 0.7) * 0.5; }); }
   function items() {   // ramps, speed and shield tokens along the course
