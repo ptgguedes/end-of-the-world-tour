@@ -3,7 +3,8 @@
    FASE 1 — RIO DE JANEIRO (Copacabana) · Outubro 2026 · stealth + diálogo
    ===================================================================== */
 (window.PHASES = window.PHASES || []).push((() => {
-  const ZMIN = -335, ZMAX = 28, MZ = -305, ZT = ZMIN - 62, ZF = ZMAX + 560; // ZT: the tunnel through Morro do Leme at the end of the avenue; ZF: how far the avenue goes on beyond the start
+  const ZMIN = -335, ZMAX = 28, MZ = -305, ZT = ZMIN - 62, ZF = ZMAX + 560, DX = -15.5;   // DX: the Avenida Atlântica has two carriageways; everything on the building side sits this far west of the beach-side carriageway (a 4 m median + 11.5 m of road)
+  /* the beach side (sea, sand, calçadão, the near carriageway) keeps its coordinates */ // ZT: the tunnel through Morro do Leme at the end of the avenue; ZF: how far the avenue goes on beyond the start
   const P = {
     npcRegion:'rio', // NPC models: this map's own cast first (npc_rio_<kind>_<f|m>), then the shared cast
     id:'rio', flag:'br', music:'sambaEnredo', callMode:'video', need:15, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'bike'}, touchLabels:{use:'bike'},
@@ -166,63 +167,71 @@
     g.position.set(x, y, z); g.scale.setScalar(s); scene.add(g);
   }
   // the end of the avenue at Morro do Leme: a stone-clad portal with an arched opening, a concrete arch ring, the tunnel name, lined walls and ceiling lights going deep into the hill
+  // the end of the avenue at Morro do Leme: a stone-clad portal with two arched openings, one for each carriageway (the near one goes in, the far one comes out),
+  // concrete arch rings, the tunnel name, lined walls and ceiling lights going deep into the hill
   function tunnel() {
-    const X0 = -46, X1 = 4, H = 17, A0 = -24.2, A1 = -9.3, AY = 5.4, AR = (A1 - A0) / 2, AC = (A0 + A1) / 2;
+    const X0 = -46 + DX, X1 = 4, H = 17, AY = 5.4, BORES = [[-24.2 + DX, -9.3 + DX], [-24.2, -9.3]], BW = BORES[0][0], BE = BORES[1][1], HT = AY + (BORES[1][1] - BORES[1][0]) / 2;
     const stone = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#a49c90'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = (y / 32 % 2) * 32 - 32; x < w; x += 64) { g.fillStyle = pick(['#b0a89a', '#9c9488', '#aaa294', '#948c80', '#b8b0a2']); g.fillRect(x + 2, y + 2, 60, 28); } g.fillStyle = 'rgba(40,36,30,.25)'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 2); noiseOverlay(g, w, h, 0.12, 1); for (let i = 0; i < 14; i++) { const x = rand(0, w), l = rand(30, 140), gr = g.createLinearGradient(0, 0, 0, l); gr.addColorStop(0, 'rgba(50,60,40,.3)'); gr.addColorStop(1, 'rgba(50,60,40,0)'); g.fillStyle = gr; g.fillRect(x, 0, rand(3, 8), l); } });
     const stoneM = texMat(stone, 1, 1, {roughness:0.9}); stoneM.map.repeat.set(1 / 6, 1 / 6);
-    // portal face with the arch cut out
-    const sh = new THREE.Shape(); sh.moveTo(X0, 0); sh.lineTo(A0, 0); sh.lineTo(A0, AY); sh.absarc(AC, AY, AR, Math.PI, 0, true); sh.lineTo(A1, 0); sh.lineTo(X1, 0); sh.lineTo(X1, H - 2); sh.lineTo(X1 - 6, H); sh.lineTo(X0 + 6, H); sh.lineTo(X0, H - 2); sh.lineTo(X0, 0);
+    // portal face with the arches cut out
+    const sh = new THREE.Shape(); sh.moveTo(X0, 0); for (const [A0, A1] of BORES) { const AR = (A1 - A0) / 2, AC = (A0 + A1) / 2; sh.lineTo(A0, 0); sh.lineTo(A0, AY); sh.absarc(AC, AY, AR, Math.PI, 0, true); sh.lineTo(A1, 0); }
+    sh.lineTo(X1, 0); sh.lineTo(X1, H - 2); sh.lineTo(X1 - 6, H); sh.lineTo(X0 + 6, H); sh.lineTo(X0, H - 2); sh.lineTo(X0, 0);
     const pg = new THREE.ExtrudeGeometry(sh, {depth:3, bevelEnabled:false, curveSegments:24}); const portal = new THREE.Mesh(pg, stoneM); portal.position.set(0, 0, ZT - 3); portal.castShadow = portal.receiveShadow = true; scene.add(portal);
-    // concrete arch ring standing proud of the face, and a coping along the top
-    const ring = new THREE.Shape(); ring.absarc(AC, AY, AR + 0.9, Math.PI, 0, true); ring.lineTo(A1, AY); ring.absarc(AC, AY, AR, 0, Math.PI, false); ring.lineTo(A0 - 0.9, AY);
-    const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, {depth:0.5, bevelEnabled:false, curveSegments:24}), toon(0xd8d4cc, {roughness:0.8})); rm.position.set(0, 0, ZT - 0.1); scene.add(rm);
-    for (const x of [A0 - 0.45, A1 + 0.45]) mesh(CG.box, toon(0xd8d4cc, {roughness:0.8}), scene, x, AY / 2, ZT + 0.15).scale.set(0.9, AY, 0.5);
     mesh(CG.box, toon(0xcac4b8, {roughness:0.8}), scene, (X0 + X1) / 2, H + 0.2, ZT - 1.5).scale.set(X1 - X0 - 12, 0.4, 3.4);
-    const nm = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('TÚNEL NOVO', {w:420, h:60, bg:'#a49c90', color:'#2a2622', size:40}), roughness:0.8})); nm.position.set(AC, AY + AR + 1.9, ZT + 0.02); scene.add(nm);
-    const gs = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), stdMat({map:textTex(['↑ BOTAFOGO · CENTRO', 'Túnel Novo  ·  Av. Princesa Isabel'], {w:420, h:132, bg:'#0f5a32', color:'#fff', size:28}), side:THREE.DoubleSide})); gs.position.set(AC, 9.6, ZT + 18); scene.add(gs);
-    for (const x of [-23.4, -10]) mesh(CG.box, toon(0x5a5e64, {metalness:0.5}), scene, x, 5, ZT + 18).scale.set(0.22, 10, 0.22); mesh(CG.box, toon(0x5a5e64, {metalness:0.5}), scene, AC, 9.6, ZT + 17.9).scale.set(14, 0.2, 0.2);
-    // the bore: a long straight tube lined with pale tiles above a dark dado and a yellow band; the light falls off with depth (vertex shading), the road and its lane markings run on inside, lamps in two lines, reflective studs, jet fans and green exit signs mark the distance, and the daylight of the far portal shines at the end
-    const L = 190, Z0 = ZT - 3, ZE = Z0 - L, HT = AY + AR;
+    const L = 190, Z0 = ZT - 3, ZE = Z0 - L;
     const lin2 = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#d8d4ca'; g.fillRect(0, 0, w, h); for (let y = 0; y < h * 0.88; y += 16) for (let x = (y / 16 % 2) * 16; x < w; x += 32) { g.fillStyle = pick(['#e2ded4', '#d0ccc2', '#dad6cc']); g.fillRect(x + 1, y + 1, 30, 14); }
       g.fillStyle = 'rgba(40,36,30,.18)'; for (let y = 0; y < h * 0.88; y += 16) g.fillRect(0, y, w, 1.5); const sg = g.createLinearGradient(0, 0, 0, h * 0.35); sg.addColorStop(0, 'rgba(30,28,26,.55)'); sg.addColorStop(1, 'rgba(30,28,26,0)'); g.fillStyle = sg; g.fillRect(0, 0, w, h * 0.35);
       g.fillStyle = '#e0b830'; g.fillRect(0, h * 0.88, w, h * 0.025); g.fillStyle = '#34363a'; g.fillRect(0, h * 0.905, w, h * 0.095); noiseOverlay(g, w, h, 0.08, 1); });
-    const inner = new THREE.Shape(); inner.moveTo(A0, -0.1); inner.lineTo(A0, AY); inner.absarc(AC, AY, AR, Math.PI, 0, true); inner.lineTo(A1, -0.1); inner.lineTo(A1 + 0.6, -0.1); inner.lineTo(A1 + 0.6, AY); inner.absarc(AC, AY, AR + 0.6, 0, Math.PI, false); inner.lineTo(A0 - 0.6, -0.1);
-    const bg = new THREE.ExtrudeGeometry(inner, {depth:L, bevelEnabled:false, curveSegments:24, steps:38});
     const fall = (z) => { const d = (Z0 - z) / L; return Math.max(0.16, 0.95 - d * 2.4) + Math.max(0, (d - 0.82) / 0.18) * 0.7; }; // bright at the entrance, dim in the middle, lit again by the far portal
-    { const uv = bg.attributes.uv, pos = bg.attributes.position, col = []; for (let i = 0; i < uv.count; i++) { const y = pos.getY(i), x = pos.getX(i), z = pos.getZ(i) + ZE; uv.setXY(i, (Z0 - z) / 8, Math.max(0, y) / HT); const f = fall(z); col.push(f, f, f * 0.98); }
-      uv.needsUpdate = true; bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
-    const boreM = stdMat({map:lin2, vertexColors:true, side:THREE.DoubleSide, roughness:0.7}); boreM.map.wrapS = THREE.RepeatWrapping;
-    const bore = new THREE.Mesh(bg, boreM); bore.position.set(0, 0, ZE); bore.castShadow = true; bore.receiveShadow = true; scene.add(bore);
-    // the road inside: its own strip with the same markings, shaded by the same fall-off, and a polished centre where the tyres run
-    { const rg = new THREE.PlaneGeometry(A1 - A0, L, 1, 38); rg.rotateX(-Math.PI / 2); const P3 = rg.attributes.position, U3 = rg.attributes.uv, col = []; for (let i = 0; i < P3.count; i++) { const z = P3.getZ(i) + (Z0 + ZE) / 2; U3.setXY(i, (P3.getX(i) + (A1 - A0) / 2) / (A1 - A0), (Z0 - z) / 9); const f = fall(z) * 0.9; col.push(f, f, f); }
-      rg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const rt = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#3a3a3e'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.16, 1); for (const x of [0.22, 0.34, 0.66, 0.78]) { const gr = g.createLinearGradient(w * (x - 0.05), 0, w * (x + 0.05), 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(10,10,12,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(w * (x - 0.05), 0, w * 0.1, h); }
-        g.fillStyle = '#f0eee4'; g.fillRect(w * 0.494, 0, w * 0.012, h * 0.5); g.fillStyle = '#e8c840'; g.fillRect(w * 0.035, 0, w * 0.012, h); g.fillRect(w * 0.953, 0, w * 0.012, h); for (let y = 0; y < h; y += 32) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(w * 0.47, y, w * 0.06, 3); } });
-      const rm2 = new THREE.Mesh(rg, stdMat({map:rt, vertexColors:true, roughness:0.45, metalness:0.15})); rm2.material.map.wrapT = THREE.RepeatWrapping; rm2.position.set(AC, 0.03, (Z0 + ZE) / 2); rm2.receiveShadow = true; scene.add(rm2); }
-    // the far portal: daylight framed by the arch, with a soft glow
-    { const ex = new THREE.Mesh(new THREE.ShapeGeometry((() => { const s2 = new THREE.Shape(); s2.moveTo(A0, 0); s2.lineTo(A0, AY); s2.absarc(AC, AY, AR, Math.PI, 0, true); s2.lineTo(A1, 0); s2.lineTo(A0, 0); return s2; })(), 20), new THREE.MeshBasicMaterial({color:0xf2f0e6, fog:false})); ex.position.set(0, 0, ZE + 0.3); scene.add(ex);
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,250,235,.85)'); gr.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }), transparent:true, depthWrite:false, fog:false})); glow.scale.set(26, 18, 1); glow.position.set(AC, HT * 0.45, ZE + 4); scene.add(glow); }
-    // lamps, studs, fans, exit signs, walkways
     const lampT = stdMat({color:0xfff0c8, emissive:0xffe0a0, emissiveIntensity:1.6, fog:false});
-    for (let z = Z0 - 4; z > ZE + 2; z -= 5) for (const s of [-1, 1]) { const q = mesh(CG.box, lampT, scene, AC + s * AR * 0.56, AY + AR * 0.8, z); q.scale.set(0.42, 0.1, 2.6); q.rotation.z = s * 0.5; q.castShadow = false; }
-    const stud = stdMat({color:0xff8a20, emissive:0xff7a10, emissiveIntensity:1.2, fog:false}); for (let z = Z0 - 3; z > ZE + 2; z -= 8) for (const x of [A0 + 0.9, A1 - 0.9]) { const q = mesh(CG.box, stud, scene, x, 0.95, z); q.scale.set(0.06, 0.12, 0.2); q.castShadow = false; }
-    for (let z = Z0 - 30; z > ZE + 20; z -= 48) for (const s of [-1, 1]) { const f = mesh(CG.cyl, toon(0x7a7e84, {metalness:0.5}), scene, AC + s * 2.2, HT - 1.3, z); f.scale.set(0.55, 3.2, 0.55); f.rotation.x = Math.PI / 2; f.castShadow = false; }
-    const ex2 = stdMat({map:textTex('🚶 SAÍDA →', {w:128, h:48, bg:'#0f7a3a', color:'#fff', size:26}), emissive:0x2aff7a, emissiveIntensity:0.5, fog:false}); for (let z = Z0 - 20; z > ZE + 10; z -= 40) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.34), ex2); sg.position.set(A0 + 0.02, 2.4, z); sg.rotation.y = Math.PI / 2; scene.add(sg); }
-    for (const x of [A0 + 0.45, A1 - 0.45]) mesh(CG.box, toon(0xb8b4ac), scene, x, 0.13, (Z0 + ZE) / 2).scale.set(0.9, 0.26, L);
+    const stud = stdMat({color:0xff8a20, emissive:0xff7a10, emissiveIntensity:1.2, fog:false}), ex2 = stdMat({map:textTex('🚶 SAÍDA →', {w:128, h:48, bg:'#0f7a3a', color:'#fff', size:26}), emissive:0x2aff7a, emissiveIntensity:0.5, fog:false}); 
+    BORES.forEach(([A0, A1], bi) => { const AR = (A1 - A0) / 2, AC = (A0 + A1) / 2;
+      // concrete arch ring standing proud of the face, and a coping along the top
+      const ring = new THREE.Shape(); ring.absarc(AC, AY, AR + 0.9, Math.PI, 0, true); ring.lineTo(A1, AY); ring.absarc(AC, AY, AR, 0, Math.PI, false); ring.lineTo(A0 - 0.9, AY);
+      const rm = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, {depth:0.5, bevelEnabled:false, curveSegments:24}), toon(0xd8d4cc, {roughness:0.8})); rm.position.set(0, 0, ZT - 0.1); scene.add(rm);
+      for (const x of [A0 - 0.45, A1 + 0.45]) mesh(CG.box, toon(0xd8d4cc, {roughness:0.8}), scene, x, AY / 2, ZT + 0.15).scale.set(0.9, AY, 0.5);
+      const nm = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('TÚNEL NOVO', {w:420, h:60, bg:'#a49c90', color:'#2a2622', size:40}), roughness:0.8})); nm.position.set(AC, AY + AR + 1.9, ZT + 0.02); scene.add(nm);
+      if (bi === 1) {   // the direction sign over the carriageway that goes in
+        const gs = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), stdMat({map:textTex(['↑ BOTAFOGO · CENTRO', 'Túnel Novo  ·  Av. Princesa Isabel'], {w:420, h:132, bg:'#0f5a32', color:'#fff', size:28}), side:THREE.DoubleSide})); gs.position.set(AC, 9.6, ZT + 18); scene.add(gs);
+        for (const x of [-23.4, -10]) mesh(CG.box, toon(0x5a5e64, {metalness:0.5}), scene, x, 5, ZT + 18).scale.set(0.22, 10, 0.22); mesh(CG.box, toon(0x5a5e64, {metalness:0.5}), scene, AC, 9.6, ZT + 17.9).scale.set(14, 0.2, 0.2);
+      }
+      // the bore: a long straight tube lined with pale tiles above a dark dado and a yellow band; the light falls off with depth (vertex shading), the road and its lane markings run on inside, lamps in two lines, reflective studs, jet fans and green exit signs mark the distance, and the daylight of the far portal shines at the end
+      const inner = new THREE.Shape(); inner.moveTo(A0, -0.1); inner.lineTo(A0, AY); inner.absarc(AC, AY, AR, Math.PI, 0, true); inner.lineTo(A1, -0.1); inner.lineTo(A1 + 0.6, -0.1); inner.lineTo(A1 + 0.6, AY); inner.absarc(AC, AY, AR + 0.6, 0, Math.PI, false); inner.lineTo(A0 - 0.6, -0.1);
+      const bg = new THREE.ExtrudeGeometry(inner, {depth:L, bevelEnabled:false, curveSegments:24, steps:38});
+      { const uv = bg.attributes.uv, pos = bg.attributes.position, col = []; for (let i = 0; i < uv.count; i++) { const y = pos.getY(i), x = pos.getX(i), z = pos.getZ(i) + ZE; uv.setXY(i, (Z0 - z) / 8, Math.max(0, y) / HT); const f = fall(z); col.push(f, f, f * 0.98); }
+        uv.needsUpdate = true; bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
+      const boreM = stdMat({map:lin2, vertexColors:true, side:THREE.DoubleSide, roughness:0.7}); boreM.map.wrapS = THREE.RepeatWrapping;
+      const bore = new THREE.Mesh(bg, boreM); bore.position.set(0, 0, ZE); bore.castShadow = true; bore.receiveShadow = true; scene.add(bore);
+      // the road inside: its own strip with the same markings, shaded by the same fall-off, and a polished centre where the tyres run
+      { const rg = new THREE.PlaneGeometry(A1 - A0, L, 1, 38); rg.rotateX(-Math.PI / 2); const P3 = rg.attributes.position, U3 = rg.attributes.uv, col = []; for (let i = 0; i < P3.count; i++) { const z = P3.getZ(i) + (Z0 + ZE) / 2; U3.setXY(i, (P3.getX(i) + (A1 - A0) / 2) / (A1 - A0), (Z0 - z) / 9); const f = fall(z) * 0.9; col.push(f, f, f); }
+        rg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const rt = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#3a3a3e'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.16, 1); for (const x of [0.22, 0.34, 0.66, 0.78]) { const gr = g.createLinearGradient(w * (x - 0.05), 0, w * (x + 0.05), 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(10,10,12,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(w * (x - 0.05), 0, w * 0.1, h); }
+          g.fillStyle = '#f0eee4'; g.fillRect(w * 0.494, 0, w * 0.012, h * 0.5); g.fillStyle = '#e8c840'; g.fillRect(w * 0.035, 0, w * 0.012, h); g.fillRect(w * 0.953, 0, w * 0.012, h); for (let y = 0; y < h; y += 32) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(w * 0.47, y, w * 0.06, 3); } });
+        const rm2 = new THREE.Mesh(rg, stdMat({map:rt, vertexColors:true, roughness:0.45, metalness:0.15})); rm2.material.map.wrapT = THREE.RepeatWrapping; rm2.position.set(AC, 0.03, (Z0 + ZE) / 2); rm2.receiveShadow = true; scene.add(rm2); }
+      // the far portal: daylight framed by the arch, with a soft glow
+      { const ex = new THREE.Mesh(new THREE.ShapeGeometry((() => { const s2 = new THREE.Shape(); s2.moveTo(A0, 0); s2.lineTo(A0, AY); s2.absarc(AC, AY, AR, Math.PI, 0, true); s2.lineTo(A1, 0); s2.lineTo(A0, 0); return s2; })(), 20), new THREE.MeshBasicMaterial({color:0xf2f0e6, fog:false})); ex.position.set(0, 0, ZE + 0.3); scene.add(ex);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,250,235,.85)'); gr.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }), transparent:true, depthWrite:false, fog:false})); glow.scale.set(26, 18, 1); glow.position.set(AC, HT * 0.45, ZE + 4); scene.add(glow); }
+      // lamps, studs, fans, exit signs, walkways
+      for (let z = Z0 - 4; z > ZE + 2; z -= 5) for (const s of [-1, 1]) { const q = mesh(CG.box, lampT, scene, AC + s * AR * 0.56, AY + AR * 0.8, z); q.scale.set(0.42, 0.1, 2.6); q.rotation.z = s * 0.5; q.castShadow = false; }
+      for (let z = Z0 - 3; z > ZE + 2; z -= 8) for (const x of [A0 + 0.9, A1 - 0.9]) { const q = mesh(CG.box, stud, scene, x, 0.95, z); q.scale.set(0.06, 0.12, 0.2); q.castShadow = false; }
+      for (let z = Z0 - 30; z > ZE + 20; z -= 48) for (const s of [-1, 1]) { const f = mesh(CG.cyl, toon(0x7a7e84, {metalness:0.5}), scene, AC + s * 2.2, HT - 1.3, z); f.scale.set(0.55, 3.2, 0.55); f.rotation.x = Math.PI / 2; f.castShadow = false; }
+      for (let z = Z0 - 20; z > ZE + 10; z -= 40) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.34), ex2); sg.position.set(A0 + 0.02, 2.4, z); sg.rotation.y = Math.PI / 2; scene.add(sg); }
+      for (const x of [A0 + 0.45, A1 - 0.45]) mesh(CG.box, toon(0xb8b4ac), scene, x, 0.13, (Z0 + ZE) / 2).scale.set(0.9, 0.26, L);
+    });
     // carve the bore out of the hill: the hill's materials are clipped inside the box of the tunnel; a cap of earth and grass covers the tube where the hillside is lower than its crown
     renderer.localClippingEnabled = true;
-    const cut = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), A0 - 0.7), new THREE.Plane(new THREE.Vector3(1, 0, 0), -(A1 + 0.7)), new THREE.Plane(new THREE.Vector3(0, 1, 0), -(HT + 0.7)), new THREE.Plane(new THREE.Vector3(0, -1, 0), -1), new THREE.Plane(new THREE.Vector3(0, 0, 1), -(ZT + 14)), new THREE.Plane(new THREE.Vector3(0, 0, -1), ZE - 6)];
+    const cut = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), BW - 0.7), new THREE.Plane(new THREE.Vector3(1, 0, 0), -(BE + 0.7)), new THREE.Plane(new THREE.Vector3(0, 1, 0), -(HT + 0.7)), new THREE.Plane(new THREE.Vector3(0, -1, 0), -1), new THREE.Plane(new THREE.Vector3(0, 0, 1), -(ZT + 14)), new THREE.Plane(new THREE.Vector3(0, 0, -1), ZE - 6)];
     const K = mtnKit(); for (const m of [K.forest, K.rock]) { m.clippingPlanes = cut; m.clipIntersection = true; m.clipShadows = true; }
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(A1 - A0 + 5, 5, 60), stdMat({map:K.forest.map, color:0x4e7a32, roughness:0.95})); cap.position.set(AC, HT + 3.1, ZT - 33); scene.add(cap);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(BE - BW + 5, 5, 60), stdMat({map:K.forest.map, color:0x4e7a32, roughness:0.95})); cap.position.set((BW + BE) / 2, HT + 3.1, ZT - 33); scene.add(cap);
     // creepers and shrubs growing over the top of the portal
     for (let i = 0; i < 14; i++) { const g = VEG.bush({r:rand(1.4, 2.4), lobes:5, sprigs:8, color:pick([0x5e8a3c, 0x4e7a32, 0x6e9a44])}); g.position.set(rand(X0 + 4, X1 - 4), H + rand(-0.3, 0.4), ZT - rand(1, 4)); bake(g); }
   }
   // the limits of the map on the avenue: a line of steel crowd barriers across the road and the pavements, cones, and a banner saying the avenue is reserved for the demonstration
   function roadBlock(z, face) {
     const G = new THREE.Group(), steel = toon(0xb8bcc2, {metalness:0.7, roughness:0.35});
-    for (let x = -27.5; x < 1.4; x += 2.3) { const b = new THREE.Group(); mesh(CG.box, steel, b, 0, 1.08, 0).scale.set(2.2, 0.06, 0.06); mesh(CG.box, steel, b, 0, 0.32, 0).scale.set(2.2, 0.05, 0.05); for (let k = -5; k <= 5; k++) mesh(CG.box, steel, b, k * 0.2, 0.7, 0).scale.set(0.025, 0.76, 0.025); for (const e of [-1, 1]) { mesh(CG.box, steel, b, e * 1.08, 0.55, 0).scale.set(0.05, 1.1, 0.05); const f = mesh(CG.box, steel, b, e * 1.08, 0.03, 0); f.scale.set(0.08, 0.05, 0.7); } b.position.set(x + 1.15, 0.03, z); G.add(b); }
-    for (let x = -22; x < -10.5; x += 1.7) { const c = mesh(CG.cone, toon(0xff6a10), G, x, 0.38, z + face * 1.4); c.scale.set(0.24, 0.76, 0.24); mesh(CG.cyl, toon(0xf4f4f4), G, x, 0.42, z + face * 1.4).scale.set(0.19, 0.1, 0.19); }
-    for (const x of [-23.2, -10.2]) mesh(CG.cyl, toon(0x3a3e44, {metalness:0.5}), G, x, 2.1, z - face * 0.4).scale.set(0.07, 4.2, 0.07);
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 1.5), stdMat({map:textTex(['AVENIDA RESERVADA PARA A MANIFESTAÇÃO', 'Trânsito interditado · Desvio pela Rua Barata Ribeiro'], {w:760, h:92, bg:'#c8203a', color:'#fff', size:30}), side:THREE.DoubleSide, roughness:0.8})); ban.position.set(-16.7, 3.4, z - face * 0.4); if (face > 0) ban.rotation.y = Math.PI; G.add(ban); // the text reads the right way from the playing area
+    for (let x = -27.5 + DX; x < 1.4; x += 2.3) { const b = new THREE.Group(); mesh(CG.box, steel, b, 0, 1.08, 0).scale.set(2.2, 0.06, 0.06); mesh(CG.box, steel, b, 0, 0.32, 0).scale.set(2.2, 0.05, 0.05); for (let k = -5; k <= 5; k++) mesh(CG.box, steel, b, k * 0.2, 0.7, 0).scale.set(0.025, 0.76, 0.025); for (const e of [-1, 1]) { mesh(CG.box, steel, b, e * 1.08, 0.55, 0).scale.set(0.05, 1.1, 0.05); const f = mesh(CG.box, steel, b, e * 1.08, 0.03, 0); f.scale.set(0.08, 0.05, 0.7); } b.position.set(x + 1.15, 0.03, z); G.add(b); }
+    for (const o of [0, DX]) for (let x = -22 + o; x < -10.5 + o; x += 1.7) { const c = mesh(CG.cone, toon(0xff6a10), G, x, 0.38, z + face * 1.4); c.scale.set(0.24, 0.76, 0.24); mesh(CG.cyl, toon(0xf4f4f4), G, x, 0.42, z + face * 1.4).scale.set(0.19, 0.1, 0.19); }
+    for (const x of [-23.2, -10.2, -23.2 + DX, -10.2 + DX]) mesh(CG.cyl, toon(0x3a3e44, {metalness:0.5}), G, x, 2.1, z - face * 0.4).scale.set(0.07, 4.2, 0.07);
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 1.5), stdMat({map:textTex(['AVENIDA RESERVADA PARA A MANIFESTAÇÃO', 'Trânsito interditado · Desvio pela Rua Barata Ribeiro'], {w:760, h:92, bg:'#c8203a', color:'#fff', size:30}), side:THREE.DoubleSide, roughness:0.8})); ban.position.set(-16.7, 3.4, z - face * 0.4); if (face > 0) ban.rotation.y = Math.PI; G.add(ban); const b2 = ban.clone(); b2.position.x += DX; G.add(b2); // the text reads the right way from the playing area
     bake(G);
   }
   // a trio elétrico parked in the middle of the avenue: a lorry cab and a long body covered in loudspeaker walls, LED panels and a top deck with railings, lights and flags
@@ -442,15 +451,15 @@
   }
   // one building front: ground-floor units and upper floors (style of bays and railings per building), its skin and core
   function rBuilding(z, w, h, d, sideMat, colHex, units, gfIdx, SHOPS, NAMES) {
-    const T = 0.25, F = RFace(-28, z - w / 2, Math.PI / 2), ops = [], A0 = -w / 2, A1 = w / 2, GF = 4.6, fh = 2.9, nf = Math.max(1, Math.floor((h - GF - 0.6) / fh));
+    const T = 0.25, F = RFace((-28 + DX), z - w / 2, Math.PI / 2), ops = [], A0 = -w / 2, A1 = w / 2, GF = 4.6, fh = 2.9, nf = Math.max(1, Math.floor((h - GF - 0.6) / fh));
     // the core: blank rendered gable walls (empenas) where the buildings stand apart, its front kept clear behind the dark rooms; the ground floor's core in the same render
     const pm = plasterMat(colHex), uvBox = (sx, sy, sz, k = 3) => { const g = new THREE.BoxGeometry(sx, sy, sz), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const f = i >> 2; uv.setXY(i, uv.getX(i) * (f < 2 ? sz : sx) / k, uv.getY(i) * (f === 2 || f === 3 ? sz : sy) / k); } return g; };
-    const core = new THREE.Mesh(uvBox(d - T - 0.03, h - GF, w), pm); core.position.set(-36 - (T + 0.03) / 2, GF + (h - GF) / 2, z - w / 2); core.castShadow = core.receiveShadow = true; scene.add(core);
-    const gcore = new THREE.Mesh(uvBox(d - 2.0, GF, w), pm); gcore.position.set(-36 - 1.0, GF / 2, z - w / 2); gcore.receiveShadow = true; scene.add(gcore);
-    for (const s of [-1, 1]) RI.add('plinth', CG.box, toon(0xd8d2c6, {roughness:0.86}), -36 - 0.2, 0.07, z - w / 2 + s * (w / 2 + 0.03), d - 0.4, 0.14, 0.06);   // a plinth along each gable
+    const core = new THREE.Mesh(uvBox(d - T - 0.03, h - GF, w), pm); core.position.set((-36 + DX) - (T + 0.03) / 2, GF + (h - GF) / 2, z - w / 2); core.castShadow = core.receiveShadow = true; scene.add(core);
+    const gcore = new THREE.Mesh(uvBox(d - 2.0, GF, w), pm); gcore.position.set((-36 + DX) - 1.0, GF / 2, z - w / 2); gcore.receiveShadow = true; scene.add(gcore);
+    for (const s of [-1, 1]) RI.add('plinth', CG.box, toon(0xd8d2c6, {roughness:0.86}), (-36 + DX) - 0.2, 0.07, z - w / 2 + s * (w / 2 + 0.03), d - 0.4, 0.14, 0.06);   // a plinth along each gable
     { const p = F.w(0, GF + (h - GF) / 2, -T + 0.002); RF.add('rcoreF', CG.box, rzM().core, p[0], p[1], p[2], w, h - GF, 0.002, F.ry); }   // the dark rooms behind the openings
-    E.box(-44, -28, z - w, z, h);
-    for (const ze of [z - 0.02, z - w + 0.02]) boxAt(1.8, GF, 0.04, -29.1, GF / 2, ze, pm);   // close the ground floor's recess at the building's ends
+    E.box((-44 + DX), (-28 + DX), z - w, z, h);
+    for (const ze of [z - 0.02, z - w + 0.02]) boxAt(1.8, GF, 0.04, (-29.1 + DX), GF / 2, ze, pm);   // close the ground floor's recess at the building's ends
     // ground floor (units listed from the high z end): their openings and what fills them
     let a = A0 + 0.3 + (w - 0.6 - units.reduce((s, u) => s + u[1], 0)) / 2;
     for (const [kind, uw] of units) { const a0 = a, a1 = a + uw; a = a1;
@@ -466,7 +475,7 @@
         const o = {k:t, a0:ac - ow / 2, a1:ac + ow / 2, y0, y1}; ops.push(o); rOpening(F, o, T, lookOf(seed + i * 3.1 + f * 7.7), rail, Math.abs(Math.sin(seed + i * 1.7 + f * 2.3)) < 0.42); });
       const p = F.w(0, fy - 0.07, 0.02); RI.add('rband', CG.box, rzM().stone, p[0], p[1], p[2], w + 0.02, 0.12, 0.04, F.ry); }
     const SH = RShell(plasterMat(colHex), 3); rSkin(SH, F, A0, A1, h, T, ops); SH.build();
-    boxAt(1.7, 0.2, w - 0.2, -27.15, 4.47, z - w / 2, toon(0xe6e2da, {roughness:0.8}));   // the concrete marquise along the front
+    boxAt(1.7, 0.2, w - 0.2, (-27.15 + DX), 4.47, z - w / 2, toon(0xe6e2da, {roughness:0.8}));   // the concrete marquise along the front
   }
   function world() {
     const LEN = ZMAX - ZMIN + 60;
@@ -481,9 +490,13 @@
       g.strokeStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < h; y += 9) for (let x = (y / 9 % 2) * 5; x < w; x += 10) { g.strokeRect(x, y, 10, 9); }
     });
     plane(-10, 1.5, ZT - 4, ZF, texMat(wave, 2, (ZF - ZT) / 7, {roughness:0.75}), 0.02);
-    plane(-28, -22.5, ZT - 4, ZF, texMat(wave, 0.8, (ZF - ZT) / 7, {roughness:0.75}), 0.02);
+    plane(-28 + DX, -22.5 + DX, ZT - 4, ZF, texMat(wave, 0.8, (ZF - ZT) / 7, {roughness:0.75}), 0.02);
     const road = canvasTex(256, 512, (g, w, h) => { g.drawImage(getTex('asphalt').image, 0, 0, w, h / 2); g.drawImage(getTex('asphalt').image, 0, h / 2, w, h / 2); g.fillStyle = 'rgba(240,240,240,.9)'; g.fillRect(w * 0.49, 0, w * 0.02, h * 0.55); g.fillStyle = '#e8b800'; g.fillRect(4, 0, 5, h); g.fillRect(w - 9, 0, 5, h); });
     plane(-22.5, -11, ZT - 3, ZF, texMat(road, 1, (ZF - ZT + 3) / 9, {roughness:0.92}), 0.015);
+    plane(-22.5 + DX, -11 + DX, ZT - 3, ZF, texMat(road, 1, (ZF - ZT + 3) / 9, {roughness:0.92}), 0.015);   // the far carriageway, on the building side
+    // the median between them: concrete kerbs and a strip of black-and-white stone mosaic, palms in raised beds
+    for (const x of [-11 + DX, -22.5]) plane(x === -22.5 ? x - 0.3 : x, x === -22.5 ? x : x + 0.3, ZT - 3, ZF, surf('concrete', 1, 160), 0.05);
+    plane(-11 + DX + 0.3, -22.8, ZT - 3, ZF, texMat(wave, 0.6, (ZF - ZT) / 7, {roughness:0.75}), 0.045);
     plane(-11, -10, ZT - 4, ZF, surf('concrete', 1, 160), 0.05);
     // dry sand: fine grain, wind ripples, footprints and raked lines; wet sand by the sea: darker, glossy, foam lines and shells
     const dryT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#ecd9a8'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.16, 1); noiseOverlay(g, w, h, 0.07, 6);
@@ -543,22 +556,22 @@
         const zc = zz - uw / 2, list = FT[kind], map = list[gfI++ % list.length];
         const m = stdMat({map, roughness:0.6, emissive:0xffe0a0, emissiveMap:map, emissiveIntensity:0});
         if (kind !== 'garage') gfMats.push(m);
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(uw, 4.2), m); pl.rotation.y = Math.PI / 2; pl.position.set(-27.92, 2.1, zc); pl.receiveShadow = true; scene.add(pl);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(uw, 4.2), m); pl.rotation.y = Math.PI / 2; pl.position.set((-27.92 + DX), 2.1, zc); pl.receiveShadow = true; scene.add(pl);
         if (kind === 'shop') { // fabric awning
-          const aw = mesh(CG.box, stdMat({map:getTex('cloth') || null, color:pick(awnCols), roughness:0.85}), scene, -27.35, 3.05, zc); aw.scale.set(1.2, 0.05, uw - 0.2); aw.rotation.z = -0.32;
-          const vl = mesh(CG.box, toon(0xf2f2f2, {roughness:0.85}), scene, -26.8, 2.78, zc); vl.scale.set(0.02, 0.26, uw - 0.2);
+          const aw = mesh(CG.box, stdMat({map:getTex('cloth') || null, color:pick(awnCols), roughness:0.85}), scene, (-27.35 + DX), 3.05, zc); aw.scale.set(1.2, 0.05, uw - 0.2); aw.rotation.z = -0.32;
+          const vl = mesh(CG.box, toon(0xf2f2f2, {roughness:0.85}), scene, (-26.8 + DX), 2.78, zc); vl.scale.set(0.02, 0.26, uw - 0.2);
         }
         if (kind === 'lobby') { // plants + marble step
-          for (const s2 of [-1, 1]) { planter(-27.5, zc + s2 * 1.45); E.circle(-27.5, zc + s2 * 1.45, 0.35); }
-          boxAt(0.9, 0.12, 2.4, -27.45, 0.06, zc, toon(0xe8e2d8, {roughness:0.3}));
+          for (const s2 of [-1, 1]) { planter((-27.5 + DX), zc + s2 * 1.45); E.circle((-27.5 + DX), zc + s2 * 1.45, 0.35); }
+          boxAt(0.9, 0.12, 2.4, (-27.45 + DX), 0.06, zc, toon(0xe8e2d8, {roughness:0.3}));
         }
-        if (kind === 'garage') { boxAt(1.4, 0.03, uw - 0.4, -27.2, 0.035, zc, toon(0x6e6c68, {roughness:0.9})); }
+        if (kind === 'garage') { boxAt(1.4, 0.03, uw - 0.4, (-27.2 + DX), 0.035, zc, toon(0x6e6c68, {roughness:0.9})); }
         zz -= uw;
       }
       // concrete marquise (canopy) running along the building
-      boxAt(1.7, 0.2, w - 0.2, -27.15, 4.3, z1 - w / 2, toon(0xe6e2da, {roughness:0.8}));
+      boxAt(1.7, 0.2, w - 0.2, (-27.15 + DX), 4.3, z1 - w / 2, toon(0xe6e2da, {roughness:0.8}));
       // street furniture in front: orange Comlurb bin, pole
-      if (Math.random() < 0.6) { const zb = z1 - rand(1, w - 1); litterBin(-23.1, zb); E.circle(-23.1, zb, 0.3, 1.2); }
+      if (Math.random() < 0.6) { const zb = z1 - rand(1, w - 1); litterBin((-23.1 + DX), zb); E.circle((-23.1 + DX), zb, 0.3, 1.2); }
     }
     // Copacabana apartment buildings
     const BCOL = ['#efe8da', '#ecd5c3', '#d9e2ea', '#efe0b8', '#e4dcea', '#d5e8db', '#f4f1ea'];
@@ -584,13 +597,13 @@
         const units = []; let rest = w - 0.6; units.push(['lobby', 3.6]); rest -= 3.6; if (rest > 6 && Math.random() < 0.5) { units.push(['garage', 3.4]); rest -= 3.4; }
         while (rest > 3.2) { const uw = Math.min(rest, rand(3.6, 5.2)); units.push(['shop', uw]); rest -= uw; } shuffle(units);
         rBuilding(z, w, h, d, m, BCOL2[bci], units, GFI, SHOPS, NAMES);
-        if (Math.random() < 0.6) { const zb = z - rand(1, w - 1); litterBin(-23.1, zb); E.circle(-23.1, zb, 0.3, 1.2); } }
+        if (Math.random() < 0.6) { const zb = z - rand(1, w - 1); litterBin((-23.1 + DX), zb); E.circle((-23.1 + DX), zb, 0.3, 1.2); } }
       else { const g = new THREE.BoxGeometry(d, h, w), uv = g.attributes.uv; for (let i = 16; i < 24; i++) uv.setX(i, uv.getX(i) * d / w);   // gable faces: windows at the same size as on the front
-        const b = new THREE.Mesh(g, m); b.position.set(-36, h / 2, z - w / 2); b.receiveShadow = true; scene.add(b); E.box(-36 - d / 2, -36 + d / 2, z - w, z, h); groundFloor(z, w); }
-      boxAt(d + 0.6, 0.8, w + 0.6, -36, h + 0.4, z - w / 2, toon(0x8f857c));
+        const b = new THREE.Mesh(g, m); b.position.set((-36 + DX), h / 2, z - w / 2); b.receiveShadow = true; scene.add(b); E.box((-36 + DX) - d / 2, (-36 + DX) + d / 2, z - w, z, h); groundFloor(z, w); }
+      boxAt(d + 0.6, 0.8, w + 0.6, (-36 + DX), h + 0.4, z - w / 2, toon(0x8f857c));
       // rooftop: water tank + antenna (very typical of Copacabana roofs)
-      if (Math.random() < 0.8) { boxAt(3.2, 2.4, 3.2, -38 + rand(-3, 3), h + 2, z - w / 2 + rand(-2, 2), toon(0xd8d4cc, {roughness:0.9})); }
-      if (Math.random() < 0.5) mesh(CG.cyl, toon(0x666666, {metalness:0.7}), scene, -33, h + 3, z - w * 0.3).scale.set(0.05, 4, 0.05);
+      if (Math.random() < 0.8) { boxAt(3.2, 2.4, 3.2, (-38 + DX) + rand(-3, 3), h + 2, z - w / 2 + rand(-2, 2), toon(0xd8d4cc, {roughness:0.9})); }
+      if (Math.random() < 0.5) mesh(CG.cyl, toon(0x666666, {metalness:0.7}), scene, (-33 + DX), h + 3, z - w * 0.3).scale.set(0.05, 4, 0.05);
       z -= w + 0.8;
     }
     RI.build(true); RF.build(false); bake(RS);
@@ -624,7 +637,7 @@
         for (let k = 0; k < 5; k++) { const l = mesh(CG.cone, bedM.grass, cl, 0, 0.1, 0); l.scale.set(0.025, 0.22, 0.025); l.rotation.set(Math.cos(k * 1.3) * 0.5, 0, Math.sin(k * 1.3) * 0.5); } } };
     const palm = (x, z) => { const g = VEG.palm({h:rand(7.4, 9.2)}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; palmBed(g); bake(g); E.circle(x, z, 0.95); }; // coconut palms: curved ringed trunk, arched fronds, coconuts
     for (let z = ZF - 6; z > ZT + 6; z -= 11) palm(-0.6, z + Math.random() * 2);
-    for (let z = ZF - 11; z > ZT + 10; z -= 22) palm(-24.8, z);
+    for (let z = ZF - 11; z > ZT + 10; z -= 22) palm(-24.5, z);   // on the median
     lampMat = stdMat({color:0xfff4c8, emissive:0xffd27a, emissiveIntensity:0});
     // the promenade lamps: a turned cast-iron column (stepped foot, a ribbed base drum with a service door, a slim tapering shaft with collars, a finial),
     // a swan-neck arm held by a scrolled bracket, and a lantern hung from it: a domed cap with a rim, an opal globe that lights at dusk, a drop finial
@@ -691,6 +704,11 @@
       E.box(x - 1.25, x + 1.25, z - L, z, type === 'bus' ? 3.2 : 1.9);
       z -= L + 4 + Math.random() * 14;
     }
+    for (let z = ZF - 30; z > ZT + 40;) {   // the far carriageway is closed too: a few cars left by the kerb
+      const type = Math.random() < 0.35 ? 'taxiRio' : pick(['sedan', 'sedan', 'suv']), col = type === 'taxiRio' ? 0xf2c400 : pick([0x8a1c1c, 0x2b4a8a, 0xdddddd, 0x222222, 0x6a6a6a, 0x2a6a4a]);
+      const v = makeVehicle(type, col, {lod:1}), L = 4.8, x = -20.6 + DX;
+      v.g.position.set(x, 0, z - L / 2); v.g.rotation.y = Math.PI; bake(v.g); E.box(x - 1.25, x + 1.25, z - L, z, 1.9);
+      z -= L + 10 + Math.random() * 26; }
     const bushM = [surf('leaves', 1.5, 1.5, {color:0x9ac88a, roughness:0.9}), surf('leaves', 1.5, 1.5, {color:0xb0d8a0, roughness:0.9})];
     const bush = (x, z) => { const g = VEG.bush({r:1.75, lobes:6, sprigs:14, color:0xa4d090, flowers:Math.random() < 0.5 ? [0xe84a7a, 0xff8c1a, 0xffffff] : null}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; bake(g); E.bushes.push({x, z, r:1.8}); };
     { const clear = (x, z, r) => !E.colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + r) && !E.boxes.some(b => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
@@ -701,13 +719,13 @@
   P.build = () => { MT = null; dissuaded = 0;
     militants = []; crowd = []; posts = []; endLights = [];
     world();
-    E.bounds = [-27.4, 39, ZMIN + 8, ZMAX];
+    E.bounds = [-27.4 + DX, 39, ZMIN + 8, ZMAX];
     const base = ['retiree', 'bather', 'uni', 'shopkeeper', 'bather', 'business', 'bather', 'grandma', 'student', 'bather', 'mason', 'bather', 'lawyer', 'artist', 'bather', 'grandpa', 'worker', 'engineer'];
     const nV = E.voterN(42);   // a busy Sunday: bathers all over the sand, walkers on the calçadão, the building side and the closed avenue
     for (let i = 0; i < nV; i++) {
       const t = base[i % base.length];
       const z = 10 - (i + 0.5) * (300 / nV) + rand(-3, 3);
-      const x = t === 'bather' ? rand(5, 36) : pick([rand(-8, 0), rand(-8, 0), rand(-26.5, -23.5), rand(-20, -13)]);
+      const x = t === 'bather' ? rand(5, 36) : pick([rand(-8, 0), rand(-8, 0), rand(-26.5 + DX, -23.5 + DX), rand(-20, -13), rand(-36, -29)]);
       const v = E.addVoter(makeChar(outfit(t)), x, z, {type:t}); v.wander = true; v.home = new THREE.Vector3(x, 0, z);
     }
     const camo = {tex:'camo', a:'#4b5a35', b:'#2f3a22', c:'#6b6b45'};
@@ -716,7 +734,7 @@
       const c = makeChar({npc:'enemy_rio_militia', skin:pick(SKINS), top:camo, legs:camo, longSleeve:true, hat:i % 3 ? 'beret' : 'military', hatColor:0x2f3a22, extras:['shades', 'armband', i % 2 ? 'baton' : 'pistol'], shoes:'boots', bootColor:0x111111, angry:true, style:'buzz', hair:0x111111});
       E.addEnemy(c, path, {lines:'rio.fake', kind:'militia'});
     });
-    E.enemyPaths([[[6, -4], [6, -16]], [[-24.5, -170], [-24.5, -265]], [[30, -112], [30, -146]]]).forEach((path) => {
+    E.enemyPaths([[[6, -4], [6, -16]], [[-24.5 + DX, -170], [-24.5 + DX, -265]], [[30, -112], [30, -146]]]).forEach((path) => {
       const c = makeChar({npc:'enemy_rio_preacher', skin:pick(SKINS), top:0xffffff, jacket:0x1a1a1f, sleeve:0x1a1a1f, longSleeve:true, legs:0x1a1a1f, extras:['tie', 'megaphone', 'bible'], tieColor:0x5a0f0f, angry:true, style:'short', hair:0x2b2016, shoes:0x111111});
       E.addEnemy(c, path, {lines:'rio.preach', kind:'preacher', patrol:1.5, chase:3.6, rangeMul:0.85});
     });
@@ -768,10 +786,12 @@
   };
   P.onLang = () => militants.forEach(m => m.el.innerHTML = '');
   P.titleCam = (dt, t) => { camera.position.set(26 + Math.sin(t * 0.08) * 9, 15 + Math.sin(t * 0.13) * 2, 36); camera.lookAt(-2, 9, -170); };
-  P.mini = {x0:-30, x1:46, z0:ZMIN - 5, z1:ZMAX + 5,
+  P.mini = {x0:-30 + DX, x1:46, z0:ZMIN - 5, z1:ZMAX + 5,
     bg(g, mx, mz) {
       g.fillStyle = '#6c6f78'; g.fillRect(0, 0, 200, 300);
-      g.fillStyle = '#e8e6df'; g.fillRect(mx(-28), 0, mx(-22.5) - mx(-28), 300);
+      g.fillStyle = '#e8e6df'; g.fillRect(mx(-28 + DX), 0, mx(-22.5 + DX) - mx(-28 + DX), 300);
+      g.fillStyle = '#3b3d44'; g.fillRect(mx(-22.5 + DX), 0, mx(-11 + DX) - mx(-22.5 + DX), 300);
+      g.fillStyle = '#9aa08a'; g.fillRect(mx(-11 + DX), 0, mx(-22.5) - mx(-11 + DX), 300);
       g.fillStyle = '#3b3d44'; g.fillRect(mx(-22.5), 0, mx(-11) - mx(-22.5), 300);
       g.fillStyle = '#e8e6df'; g.fillRect(mx(-10), 0, mx(1.5) - mx(-10), 300);
       g.fillStyle = '#e6cf9c'; g.fillRect(mx(1.5), 0, mx(40) - mx(1.5), 300);
