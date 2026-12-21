@@ -1498,24 +1498,8 @@ const DOWNHILL = (() => {
         R.anim.push((dt) => { s -= sp * dt; if (s < a - 30) s = b + 30; P(s, lane, 0.03, car.g.position); car.g.rotation.y = headAt(s) + Math.PI; try { vxRoll(car, sp * dt, dt); } catch (e) {} }); } }
   }
   // ---------------- the rally at the finish: the trio elétrico of the Rio phase, the people of the city's demonstration around it, a banner across the lane
-  function trio(s0, d0) {   // the same truck as in the Rio phase: a lorry cab, a body of loudspeaker walls under LED panels, a top deck with railings, lights and flags
-    const g = new THREE.Group(), body = toon(0x1a1c22, {roughness:0.4, metalness:0.3}), chrome = toon(0xd8dcdf, {metalness:0.8, roughness:0.25});
-    const spk = stdMat({map:canvasTex(128, 128, (c) => { c.fillStyle = '#16181c'; c.fillRect(0, 0, 128, 128); for (let y = 0; y < 2; y++) for (let x2 = 0; x2 < 2; x2++) { const cx = 32 + x2 * 64, cy = 32 + y * 64; const gr = c.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, 28); gr.addColorStop(0, '#5a5e66'); gr.addColorStop(0.35, '#2a2c32'); gr.addColorStop(0.75, '#0c0d10'); gr.addColorStop(1, '#3a3c42'); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, 28, 0, 7); c.fill(); c.fillStyle = '#8a8e96'; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill(); } c.strokeStyle = '#2e3036'; c.lineWidth = 2; c.strokeRect(1, 1, 126, 126); }), roughness:0.6});
-    spk.map.wrapS = spk.map.wrapT = THREE.RepeatWrapping; spk.map.repeat.set(6, 1.2);
-    const led = stdMat({map:textTex(['♪ BLOCO DA CIDADANIA ♪', 'VOTE · PARTICIPE · FISCALIZE'], {w:640, h:120, bg:'#0a0a14', color:'#ffd400', size:40}), emissive:0xffffff, emissiveIntensity:0.6, roughness:0.4});
-    mesh(CG.box, toon(0xf2f2f2, {roughness:0.4}), g, 0, 1.9, 6.6).scale.set(2.5, 2.6, 2.4); mesh(CG.box, toon(0x1a2430, {roughness:0.1, metalness:0.3}), g, 0, 2.5, 7.82).scale.set(2.2, 1.0, 0.06); mesh(CG.box, chrome, g, 0, 1.1, 7.82).scale.set(2.2, 0.6, 0.08); for (const x of [-0.85, 0.85]) mesh(CG.box, stdMat({color:0xfff4d0, emissive:0xfff0c0, emissiveIntensity:0.6}), g, x, 1.0, 7.87).scale.set(0.34, 0.18, 0.04);
-    mesh(CG.box, body, g, 0, 0.75, 0).scale.set(2.5, 0.5, 15.4); mesh(CG.box, body, g, 0, 2.7, -0.6).scale.set(2.6, 3.4, 12.4);
-    for (const sd of [-1, 1]) { const w2 = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 2.4), spk); w2.position.set(sd * 1.31, 2.2, -0.6); w2.rotation.y = sd * Math.PI / 2; g.add(w2); const lp = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 0.9), led); lp.position.set(sd * 1.312, 3.85, -0.6); lp.rotation.y = sd * Math.PI / 2; g.add(lp); }
-    const bk = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 3.2), spk); bk.position.set(0, 2.7, -6.81); bk.rotation.y = Math.PI; g.add(bk);
-    mesh(CG.box, toon(0x2a2c32, {metalness:0.4}), g, 0, 4.45, -0.6).scale.set(2.8, 0.1, 12.6);
-    for (const sd of [-1, 1]) { mesh(CG.box, chrome, g, sd * 1.36, 5.45, -0.6).scale.set(0.05, 0.05, 12.6); for (let k = -6; k <= 6; k++) mesh(CG.box, chrome, g, sd * 1.36, 4.95, -0.6 + k).scale.set(0.04, 1.0, 0.04); }
-    for (const zz of [-5.6, 4.4]) { mesh(CG.box, body, g, 0, 5.3, zz).scale.set(2.4, 1.6, 1.0); const fc = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.5), spk); fc.position.set(0, 5.3, zz + (zz > 0 ? 0.51 : -0.51)); if (zz < 0) fc.rotation.y = Math.PI; g.add(fc); }
-    for (const zz of [-3, 0, 3]) mesh(CG.box, toon(0x3a3c42, {metalness:0.5}), g, 0, 6.4, zz).scale.set(2.6, 0.1, 0.1);
-    for (let k = 0; k < 22; k++) { const c = [0xff3a5a, 0xffd400, 0x3ab0ff, 0x4aff7a][k % 4], b = mesh(CG.sph, stdMat({color:c, emissive:c, emissiveIntensity:0.8}), g, (k % 2 ? 1 : -1) * 1.36, 5.55, -6.5 + k * 0.56); b.scale.setScalar(0.07); b.castShadow = false; }
-    for (const [fx, fz, col] of [[-1.2, -6.3, 0x009c3b], [1.2, -6.3, 0xffdf00], [-1.2, 5.0, 0x002776], [1.2, 5.0, 0xf2f2f2]]) { mesh(CG.cyl, chrome, g, fx, 6.3, fz).scale.set(0.03, 1.8, 0.03); const fl = mesh(CG.box, toon(col, {side:THREE.DoubleSide}), g, fx, 6.9, fz - 0.45); fl.scale.set(0.02, 0.55, 0.85); }
-    for (const zz of [6.2, -3.4, -5.0]) for (const sd of [-1, 1]) { const w = mesh(CG.cyl, toon(0x141414, {roughness:0.9}), g, sd * 1.15, 0.52, zz); w.scale.set(0.52, 0.36, 0.52); w.rotation.z = Math.PI / 2; const hc = mesh(CG.cyl, chrome, g, sd * 1.34, 0.52, zz); hc.scale.set(0.24, 0.04, 0.24); hc.rotation.z = Math.PI / 2; }
-    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); place(g, s0, d0, 0.02); g.updateMatrixWorld(true);
-    const deck = [[-0.5, -3.2], [0.55, -0.4], [-0.45, 2.4]].map(([x, z]) => g.localToWorld(new THREE.Vector3(x, 4.5, z))); bake(g); return deck; }
+  function trio(s0, d0) {   // the rally's sound truck (js/trio.js, the same as in the Rio phase): a few merged meshes already, and moving lights, so it is not baked
+    const T = trioTruck(); place(T.root, s0, d0, 0.02); T.root.updateMatrixWorld(true); return T.deck.map(p => T.root.localToWorld(p.clone())); }
   function rally() {
     const F = C.FIN, W = widthAt(F) / 2, deck = trio(F + 60, W - 1.8), plac = TX('placards'), cols = ['#1d8a3a', '#f2c400', '#1d5fa8', '#d8302a'], kinds = ['student', 'uni', 'teacher', 'artist', 'worker', 'retiree', 'crowd', 'crowd'];
     const face = (c, x, z) => { c.root.rotation.y = Math.atan2(x - c.root.position.x, z - c.root.position.z); };
