@@ -2274,10 +2274,10 @@ I18N.en = {
    "A huge rally for democracy and the climate fills the Place de la République. The run-off is neck and neck.",
    "Win over 10 activists. Talking (E), they come round and walk to the monument. Playing the violin (R) near them, you answer a question about French music, art and museums; get it right and they take out an instrument and join the band. Each one is worth 1 point. The band needs 8 musicians.",
    "Win over 4 police officers by playing the violin (R) next to them and answering with polite words: they start protecting the demonstration.",
-   "Isolate 4 black blocs from the demonstration with the megaphone (Q). Then go to the centre of the square and climb the monument with the French flag."
+   "Isolate 4 black blocs from the demonstration with the megaphone (Q). Then go to the centre of the square and lead the band's show with your violin."
   ],
   "goal": "Activists: {n}/{need} · Band: {b}/{nb} · Police: {m}/{need2} · Black blocs: {d}/{nd}",
-  "goalDone": "Go to the centre of the square and join the demonstration at the monument 🇫🇷",
+  "goalDone": "Go to the centre of the square and start the show with the band 🎻",
   "counterA": "Activists",
   "counterB": "Police",
   "calm": "The officer joined the peaceful rally! 🕊️",
@@ -3051,7 +3051,7 @@ I18N.en = {
    ]
   ],
   "doneT": "All objectives complete! 🎉",
-  "doneB": "Lead the band to the centre of the square and join the demonstration at the Monument à la République. 🇫🇷",
+  "doneB": "Lead the band to the centre of the square: the show is about to begin! 🎻🎺",
   "talkOne": "+1 · heading to the monument",
   "blocOut": "Black bloc deterred!",
   "cmds": [
@@ -5369,4 +5369,68 @@ I18N.en = {
   ]
  },
  "wrap": {"wall": "MISSION ACCOMPLISHED", "special": "SPECIAL EDITION", "open": "Good evening! This is a special edition of World News. The story of the day, the week and maybe the century: the end of the world... has been postponed. Let's look back, city by city, at how nine ordinary people made it happen.", "rio": "In Rio de Janeiro, Thiago swapped rumours for facts, one conversation at a time. Democracy won, and Copacabana partied well into the night.", "amazon": "In the Amazon, Iara and the village put out the fires. The forest is breathing again, and the sky is blue once more.", "houston": "In Houston, Amanda knocked on door after door: checks and balances secured. And, reportedly, a great deal of pie served on porches.", "barcelona": "In Barcelona, Ahmele led the Rambla in a march for decent housing. Hate didn't stand a chance.", "paris": "In Paris, Jacques's violin brought the square together. Witnesses swear even the police hummed the chorus.", "ba": "In La Boca, Valentina and her neighbours saved the local club. Her ball hasn't touched the ground since.", "delhi": "In New Delhi, Rachana and Jaspal, in his auto-rickshaw, got the students to their exam. The voice of youth was heard.", "china": "In Tangshan, Lin Mei cleared the factories' sky and then took on a drone race over the city. The air? Good. The drone? Already a celebrity.", "geneva": "And in Geneva, Léa listened to every delegation, one by one. The result: peace was signed, and the end of the world, cancelled.", "cap": {"rio": "Copacabana celebrates: democracy wins", "amazon": "Active fires: zero", "houston": "Checks and balances secured", "barcelona": "The Rambla marches for housing", "paris": "The Republic's brass band", "ba": "The club belongs to its members", "delhi": "Clean exams, young voices", "china": "Clean factories, blue skies", "geneva": "Peace signed: the end of the world averted"}, "congrats": "Thiago, Iara, Amanda, Ahmele, Jacques, Valentina, Rachana, Lin Mei and Léa: congratulations! You proved that nobody saves the world alone, but everybody can save a little piece of it.", "act": "And now, a message for you, on the other side of the screen. It doesn't matter where you live, what language you speak or which passport you hold: the world is counting on you too.", "chips": ["🔎 Check before you share", "🗳️ Vote and take part", "♻️ Sort your waste", "🌳 Plant a tree", "🚲 Walk or cycle when you can", "💡 Switch off the light when you leave", "🤝 Talk with people who think differently", "🎻 Make art, make some good noise"], "wxTitle": "WEATHER FORECAST FOR THE PLANET", "weather": "And now the weather for the planet: clear skies over Tangshan, not a single fire in the Amazon, scattered violin showers in Paris and a one hundred per cent chance of hope all over the world.", "wx": [["🌙", "Rio de Janeiro", "Starry party night"], ["🌳", "Amazon", "Zero active fires"], ["🥧", "Houston", "Pie showers on the porches"], ["🏠", "Barcelona", "Warm front of decent housing"], ["🎻", "Paris", "Violin showers this afternoon"], ["⚽", "La Boca", "Gusts of keepy-uppies"], ["🛺", "New Delhi", "Clear roads for students"], ["☀️", "Tangshan", "Blue sky, good AQI"], ["🕊️", "Geneva", "100% chance of peace"]], "bye": "This has been World News. The end of the world never came, and the next mission... is yours. Good night, and see you soon!", "endTitle": "THE END", "endSub": "The end of the world never came. The next mission is yours.", "ticker": ["Geneva pigeons demand a seat at the UN", "Tangshan drone breaks world selfie record", "Valentina's ball still hasn't touched the ground since Tuesday", "Forecasters confirm: 100% chance of hope", "Jacques turns down a metro busking gig: “I only play for a cause”", "Iara voted the coolest person in the Amazon", "Houston: neighbours still arguing over who brings the next pie", "Breaking: the end of the world officially postponed"], "humor": "Joke headlines"}
+};
+I18N.en.concert = {
+ "title": "The République Brass Band",
+ "loading": "The band is tuning up…",
+ "howto": "Play each note as it reaches the circle.",
+ "keys": "Keys: ← ↓ ↑ → or D F J K · Gamepad: X A Y B · Sync adjust: [ and ]",
+ "keysTouch": "Tap the coloured buttons in time.",
+ "getReady": "Get your violin ready!",
+ "listen": "Listen…",
+ "yourTurn": "Your turn!",
+ "together": "Everyone together!",
+ "listenTheme": "Listen to the tune",
+ "perfect": "PERFECT!",
+ "good": "GOOD!",
+ "miss": "MISS",
+ "combo": "{n} in a row!",
+ "meter": "SQUARE ENERGY",
+ "people": "{n} people in the square",
+ "offset": "Sync: {ms} ms",
+ "names": {
+  "trumpet": "Trumpet",
+  "trombone": "Trombone",
+  "tuba": "Tuba",
+  "sax": "Saxophone",
+  "clarinet": "Clarinet",
+  "snare": "Snare drum",
+  "bd": "Bass drum",
+  "cym": "Cymbals",
+  "all": "Full drum line",
+  "drums": "Drums",
+  "band": "The whole band",
+  "tutti": "Chorus",
+  "final": "Grand finale"
+ },
+ "failT": "The square went quiet…",
+ "failB": "The rhythm slipped and the crowd drifted away. Take a breath, tune the violin and try again!",
+ "retry": "Try again",
+ "skip": "Skip the show",
+ "grades": [
+  "Encore! Encore!",
+  "The square went wild!",
+  "Lovely performance!",
+  "You got the square going"
+ ],
+ "resultB": "The whole Place de la République sang along with the band.",
+ "acc": "Accuracy",
+ "best": "Best streak",
+ "crowd": "People in the square",
+ "live": "LIVE",
+ "place": "PLACE DE LA RÉPUBLIQUE · PARIS",
+ "reporter": "Camille Aubert",
+ "reporterRole": "Reporter · Paris",
+ "headline": "Brass band turns the demonstration into a party at République",
+ "report": [
+  "We're live from Place de la République, where a street violinist and a brass band have turned the demonstration into a huge celebration.",
+  "Thousands of people are singing together, and the message is clear: true information, informed votes and respect on the streets.",
+  "From Paris, for WORLD NEWS: democracy is made with music too!"
+ ],
+ "ticker": [
+  "Brass band draws thousands to Place de la République",
+  "Police and organisers praise the peaceful mood of the rally",
+  "Fact check: 'riot in the square' video is from another year",
+  "Run-off: youth turnout expected to rise"
+ ]
 };

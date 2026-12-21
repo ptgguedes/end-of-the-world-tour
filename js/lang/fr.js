@@ -2274,10 +2274,10 @@ I18N.fr = {
    "Une grande manifestation pour la démocratie et le climat remplit la place de la République. Le second tour est très serré.",
    "Convainquez 10 militants. En discutant (E), ils vous rejoignent et marchent jusqu'au monument. En jouant du violon (R) près d'eux, vous répondez à une question sur la musique, l'art et les musées français ; bonne réponse, et ils sortent un instrument et entrent dans la fanfare. Chaque conversion vaut 1 point. La fanfare a besoin de 8 musiciens.",
    "Convainquez 4 policiers en jouant du violon (R) près d'eux et en répondant avec des mots polis : ils protègent alors la manifestation.",
-   "Isolez 4 black blocs de la manifestation au mégaphone (Q). Puis allez au centre de la place et montez sur le monument avec le drapeau français."
+   "Isolez 4 black blocs de la manifestation au mégaphone (Q). Puis allez au centre de la place et menez le concert de la fanfare avec votre violon."
   ],
   "goal": "Militants : {n}/{need} · Fanfare : {b}/{nb} · Policiers : {m}/{need2} · Black blocs : {d}/{nd}",
-  "goalDone": "Allez au centre de la place et rejoignez la manifestation au monument 🇫🇷",
+  "goalDone": "Allez au centre de la place et lancez le concert avec la fanfare 🎻",
   "counterA": "Militants",
   "counterB": "Policiers",
   "calm": "Le policier a rejoint la manifestation pacifique ! 🕊️",
@@ -3051,7 +3051,7 @@ I18N.fr = {
    ]
   ],
   "doneT": "Tous les objectifs sont atteints ! 🎉",
-  "doneB": "Menez la fanfare au centre de la place et rejoignez la manifestation au monument de la République. 🇫🇷",
+  "doneB": "Menez la fanfare au centre de la place : le concert va commencer ! 🎻🎺",
   "talkOne": "+1 · part vers le monument",
   "blocOut": "Black bloc dissuadé !",
   "cmds": [
@@ -5369,4 +5369,68 @@ I18N.fr = {
   ]
  },
  "wrap": {"wall": "MISSION ACCOMPLIE", "special": "ÉDITION SPÉCIALE", "open": "Bonsoir ! Voici une édition spéciale de World News. La nouvelle du jour, de la semaine et peut-être du siècle : la fin du monde... est reportée. Revoyons, ville par ville, comment neuf personnes ordinaires y sont parvenues.", "rio": "À Rio de Janeiro, Thiago a remplacé les rumeurs par des faits, une conversation après l'autre. La démocratie a gagné, et Copacabana a fait la fête tard dans la nuit.", "amazon": "En Amazonie, Iara et le village ont éteint les foyers d'incendie. La forêt respire à nouveau et le ciel est redevenu bleu.", "houston": "À Houston, Amanda a frappé à porte après porte : contre-pouvoirs garantis. Et, paraît-il, beaucoup de tartes servies sous les porches.", "barcelona": "À Barcelone, Ahmele a fait marcher la Rambla pour un logement digne. La haine n'a eu aucune chance.", "paris": "À Paris, le violon de Jacques a réuni la place. Des témoins jurent que même la police a fredonné le refrain.", "ba": "À La Boca, Valentina et ses voisins ont sauvé le club du quartier. Depuis, son ballon n'a plus touché le sol.", "delhi": "À New Delhi, Rachana et Jaspal, dans son auto-rickshaw, ont conduit les élèves jusqu'à l'examen. La voix de la jeunesse a été entendue.", "china": "À Tangshan, Lin Mei a nettoyé le ciel des usines puis s'est lancée dans une course de drones au-dessus de la ville. L'air ? Bon. Le drone ? Déjà une célébrité.", "geneva": "Et à Genève, Léa a écouté chaque délégation, une par une. Résultat : la paix a été signée, et la fin du monde, annulée.", "cap": {"rio": "Copacabana en fête : la démocratie gagne", "amazon": "Foyers d'incendie : zéro", "houston": "Contre-pouvoirs garantis", "barcelona": "La Rambla marche pour le logement", "paris": "La fanfare de la République", "ba": "Le club appartient à ses membres", "delhi": "Examens propres, jeunesse entendue", "china": "Usines propres, ciel bleu", "geneva": "Paix signée : la fin du monde évitée"}, "congrats": "Thiago, Iara, Amanda, Ahmele, Jacques, Valentina, Rachana, Lin Mei et Léa : bravo ! Vous avez prouvé que personne ne sauve le monde seul, mais que chacun peut en sauver un petit morceau.", "act": "Et maintenant, un message pour vous, de l'autre côté de l'écran. Peu importe où vous vivez, la langue que vous parlez ou votre passeport : le monde compte aussi sur vous.", "chips": ["🔎 Vérifiez avant de partager", "🗳️ Votez et participez", "♻️ Triez vos déchets", "🌳 Plantez un arbre", "🚲 À pied ou à vélo quand c'est possible", "💡 Éteignez la lumière en sortant", "🤝 Parlez avec ceux qui pensent autrement", "🎻 Faites de l'art, faites du bon bruit"], "wxTitle": "LA MÉTÉO DE LA PLANÈTE", "weather": "Et maintenant, la météo de la planète : ciel dégagé sur Tangshan, aucun foyer d'incendie en Amazonie, averses de violon sur Paris et cent pour cent de chances d'espoir partout dans le monde.", "wx": [["🌙", "Rio de Janeiro", "Nuit étoilée et festive"], ["🌳", "Amazonie", "Zéro foyer d'incendie"], ["🥧", "Houston", "Averses de tartes sous les porches"], ["🏠", "Barcelone", "Front chaud de logement digne"], ["🎻", "Paris", "Averses de violon l'après-midi"], ["⚽", "La Boca", "Rafales de jongles"], ["🛺", "New Delhi", "Circulation fluide pour les élèves"], ["☀️", "Tangshan", "Ciel bleu, IQA bon"], ["🕊️", "Genève", "100 % de chances de paix"]], "bye": "C'était World News. La fin du monde n'est pas arrivée, et la prochaine mission... c'est la vôtre. Bonne nuit et à bientôt !", "endTitle": "FIN", "endSub": "La fin du monde n'est pas arrivée. La prochaine mission est la vôtre.", "ticker": ["Les pigeons de Genève réclament un siège à l'ONU", "Un drone de Tangshan bat le record du monde de selfies", "Le ballon de Valentina n'a toujours pas touché le sol depuis mardi", "Les météorologues confirment : 100 % de chances d'espoir", "Jacques refuse de jouer dans le métro : « Je ne joue que pour une cause »", "Iara élue personne la plus rafraîchissante d'Amazonie", "Houston : les voisins se disputent encore pour la prochaine tarte", "Flash : la fin du monde officiellement reportée"], "humor": "Titres pour rire"}
+};
+I18N.fr.concert = {
+ "title": "La fanfare de la République",
+ "loading": "La fanfare s'accorde…",
+ "howto": "Jouez chaque note quand elle arrive dans le cercle.",
+ "keys": "Touches : ← ↓ ↑ → ou D F J K · Manette : X A Y B · Réglage de synchro : [ et ]",
+ "keysTouch": "Touchez les boutons de couleur en rythme.",
+ "getReady": "Sortez le violon !",
+ "listen": "Écoutez…",
+ "yourTurn": "À vous !",
+ "together": "Tous ensemble !",
+ "listenTheme": "Écoutez l'air",
+ "perfect": "PARFAIT !",
+ "good": "BIEN !",
+ "miss": "RATÉ",
+ "combo": "{n} d'affilée !",
+ "meter": "AMBIANCE SUR LA PLACE",
+ "people": "{n} personnes sur la place",
+ "offset": "Synchro : {ms} ms",
+ "names": {
+  "trumpet": "Trompette",
+  "trombone": "Trombone",
+  "tuba": "Tuba",
+  "sax": "Saxophone",
+  "clarinet": "Clarinette",
+  "snare": "Caisse claire",
+  "bd": "Grosse caisse",
+  "cym": "Cymbales",
+  "all": "Toute la batterie",
+  "drums": "Batterie",
+  "band": "Toute la fanfare",
+  "tutti": "Refrain",
+  "final": "Grand final"
+ },
+ "failT": "La place s'est refroidie…",
+ "failB": "Le rythme s'est perdu et la foule est partie. Respirez, accordez le violon et réessayez !",
+ "retry": "Réessayer",
+ "skip": "Passer le concert",
+ "grades": [
+  "Une autre ! Une autre !",
+  "La place a vibré !",
+  "Belle prestation !",
+  "Vous avez mis de l'ambiance"
+ ],
+ "resultB": "Toute la place de la République a chanté avec la fanfare.",
+ "acc": "Précision",
+ "best": "Meilleure série",
+ "crowd": "Personnes sur la place",
+ "live": "EN DIRECT",
+ "place": "PLACE DE LA RÉPUBLIQUE · PARIS",
+ "reporter": "Camille Aubert",
+ "reporterRole": "Reporter · Paris",
+ "headline": "Une fanfare transforme la manifestation en fête à République",
+ "report": [
+  "Nous sommes en direct de la place de la République, où un violoniste de rue et une fanfare ont transformé la manifestation en grande fête.",
+  "Des milliers de personnes chantent ensemble, et le message est clair : une information vraie, un vote éclairé et le respect dans la rue.",
+  "Depuis Paris, pour WORLD NEWS : la démocratie se fait aussi en musique !"
+ ],
+ "ticker": [
+  "Une fanfare rassemble des milliers de personnes place de la République",
+  "Police et organisateurs saluent le climat pacifique",
+  "Vérification : la vidéo d'« émeute sur la place » date d'une autre année",
+  "Second tour : la participation des jeunes devrait augmenter"
+ ]
 };

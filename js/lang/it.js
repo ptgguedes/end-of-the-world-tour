@@ -2274,10 +2274,10 @@ I18N.it = {
    "Una grande manifestazione per la democrazia e il clima riempie Place de la République. Il ballottaggio è testa a testa.",
    "Convinci 10 attivisti. Parlando (E), si uniscono e vanno verso il monumento. Suonando il violino (R) vicino a loro, rispondi a una domanda su musica, arte e musei francesi; se indovini, tirano fuori uno strumento ed entrano nella fanfara. Ogni conversione vale 1 punto. La fanfara ha bisogno di 8 musicisti.",
    "Convinci 4 poliziotti suonando il violino (R) vicino a loro e rispondendo con parole gentili: inizieranno a proteggere la manifestazione.",
-   "Isola 4 black bloc dalla manifestazione con il megafono (Q). Poi vai al centro della piazza e sali sul monumento con la bandiera francese."
+   "Isola 4 black bloc dalla manifestazione con il megafono (Q). Poi vai al centro della piazza e guida lo spettacolo della fanfara con il tuo violino."
   ],
   "goal": "Militanti: {n}/{need} · Banda: {b}/{nb} · Poliziotti: {m}/{need2} · Black bloc: {d}/{nd}",
-  "goalDone": "Vai al centro della piazza e unisciti alla manifestazione al monumento 🇫🇷",
+  "goalDone": "Vai al centro della piazza e comincia lo spettacolo con la fanfara 🎻",
   "counterA": "Militanti",
   "counterB": "Poliziotti",
   "calm": "Il poliziotto si è unito alla manifestazione pacifica! 🕊️",
@@ -3051,7 +3051,7 @@ I18N.it = {
    ]
   ],
   "doneT": "Tutti gli obiettivi raggiunti! 🎉",
-  "doneB": "Porta la fanfara al centro della piazza e unisciti alla manifestazione al monumento della République. 🇫🇷",
+  "doneB": "Porta la fanfara al centro della piazza: lo spettacolo sta per cominciare! 🎻🎺",
   "talkOne": "+1 · va verso il monumento",
   "blocOut": "Black bloc dissuaso!",
   "cmds": [
@@ -5369,4 +5369,68 @@ I18N.it = {
   ]
  },
  "wrap": {"wall": "MISSIONE COMPIUTA", "special": "EDIZIONE STRAORDINARIA", "open": "Buonasera! Questa è un'edizione straordinaria di World News. La notizia del giorno, della settimana e forse del secolo: la fine del mondo... è stata rinviata. Ripercorriamo, città per città, come nove persone comuni ci sono riuscite.", "rio": "A Rio de Janeiro, Thiago ha sostituito le voci con i fatti, una conversazione alla volta. Ha vinto la democrazia, e Copacabana ha festeggiato fino a notte fonda.", "amazon": "In Amazzonia, Iara e il villaggio hanno spento i focolai. La foresta torna a respirare e il cielo è di nuovo azzurro.", "houston": "A Houston, Amanda ha bussato a una porta dopo l'altra: pesi e contrappesi garantiti. E, si dice, tante torte servite sotto i portici.", "barcelona": "A Barcellona, Ahmele ha portato la Rambla a marciare per una casa dignitosa. L'odio non ha avuto spazio.", "paris": "A Parigi, il violino di Jacques ha unito la piazza. Alcuni testimoni giurano che perfino la polizia canticchiava il ritornello.", "ba": "A La Boca, Valentina e i vicini hanno salvato il club del quartiere. Da allora il suo pallone non ha più toccato terra.", "delhi": "A Nuova Delhi, Rachana e Jaspal, sul suo risciò a motore, hanno portato gli studenti all'esame. La voce dei giovani è stata ascoltata.", "china": "A Tangshan, Lin Mei ha ripulito il cielo dalle fabbriche e poi ha affrontato una gara di droni sopra la città. L'aria? Buona. Il drone? Ormai una celebrità.", "geneva": "E a Ginevra, Léa ha ascoltato ogni delegazione, una per una. Risultato: la pace è stata firmata e la fine del mondo, annullata.", "cap": {"rio": "Copacabana in festa: ha vinto la democrazia", "amazon": "Focolai attivi: zero", "houston": "Pesi e contrappesi garantiti", "barcelona": "La Rambla marcia per la casa", "paris": "La fanfara della Repubblica", "ba": "Il club è dei soci", "delhi": "Esami puliti, voce giovane", "china": "Fabbriche pulite, cielo azzurro", "geneva": "Pace firmata: la fine del mondo evitata"}, "congrats": "Thiago, Iara, Amanda, Ahmele, Jacques, Valentina, Rachana, Lin Mei e Léa: complimenti! Avete dimostrato che nessuno salva il mondo da solo, ma che tutti possono salvarne un pezzetto.", "act": "E ora, un messaggio per te, dall'altra parte dello schermo. Non importa dove vivi, che lingua parli o che passaporto hai: il mondo conta anche su di te.", "chips": ["🔎 Verifica prima di condividere", "🗳️ Vota e partecipa", "♻️ Fai la raccolta differenziata", "🌳 Pianta un albero", "🚲 A piedi o in bici quando puoi", "💡 Spegni la luce quando esci", "🤝 Parla con chi la pensa diversamente", "🎻 Fai arte, fai rumore buono"], "wxTitle": "PREVISIONI DEL TEMPO PER IL PIANETA", "weather": "E ora le previsioni per il pianeta: cielo sereno su Tangshan, nemmeno un focolaio in Amazzonia, rovesci di violino su Parigi e il cento per cento di probabilità di speranza in tutto il mondo.", "wx": [["🌙", "Rio de Janeiro", "Notte stellata di festa"], ["🌳", "Amazzonia", "Zero focolai"], ["🥧", "Houston", "Pioggia di torte sotto i portici"], ["🏠", "Barcellona", "Fronte caldo di case dignitose"], ["🎻", "Parigi", "Rovesci di violino nel pomeriggio"], ["⚽", "La Boca", "Raffiche di palleggi"], ["🛺", "Nuova Delhi", "Strada libera per gli studenti"], ["☀️", "Tangshan", "Cielo azzurro, IQA buono"], ["🕊️", "Ginevra", "100% di probabilità di pace"]], "bye": "Da World News è tutto. La fine del mondo non è arrivata, e la prossima missione... è la tua. Buonanotte e a presto!", "endTitle": "FINE", "endSub": "La fine del mondo non è arrivata. La prossima missione è la tua.", "ticker": ["I piccioni di Ginevra chiedono un seggio all'ONU", "Un drone di Tangshan batte il record mondiale di selfie", "Il pallone di Valentina non tocca terra da martedì", "I meteorologi confermano: 100% di probabilità di speranza", "Jacques rifiuta di suonare in metro: «Suono solo per una causa»", "Iara eletta la persona più rinfrescante dell'Amazzonia", "Houston: i vicini discutono ancora su chi porterà la prossima torta", "Ultim'ora: la fine del mondo ufficialmente rinviata"], "humor": "Titoli per ridere"}
+};
+I18N.it.concert = {
+ "title": "La fanfara della République",
+ "loading": "La fanfara accorda gli strumenti…",
+ "howto": "Suona ogni nota quando arriva al cerchio.",
+ "keys": "Tasti: ← ↓ ↑ → o D F J K · Controller: X A Y B · Regola sincronia: [ e ]",
+ "keysTouch": "Tocca i pulsanti colorati a tempo.",
+ "getReady": "Prepara il violino!",
+ "listen": "Ascolta…",
+ "yourTurn": "Tocca a te!",
+ "together": "Tutti insieme!",
+ "listenTheme": "Ascolta il tema",
+ "perfect": "PERFETTO!",
+ "good": "BENE!",
+ "miss": "MANCATA",
+ "combo": "{n} di fila!",
+ "meter": "ENERGIA DELLA PIAZZA",
+ "people": "{n} persone in piazza",
+ "offset": "Sincronia: {ms} ms",
+ "names": {
+  "trumpet": "Tromba",
+  "trombone": "Trombone",
+  "tuba": "Tuba",
+  "sax": "Sassofono",
+  "clarinet": "Clarinetto",
+  "snare": "Rullante",
+  "bd": "Grancassa",
+  "cym": "Piatti",
+  "all": "Tutta la batteria",
+  "drums": "Batteria",
+  "band": "Tutta la fanfara",
+  "tutti": "Ritornello",
+  "final": "Gran finale"
+ },
+ "failT": "La piazza si è raffreddata…",
+ "failB": "Il ritmo si è perso e la folla se n'è andata. Respira, accorda il violino e riprova!",
+ "retry": "Riprova",
+ "skip": "Salta il concerto",
+ "grades": [
+  "Bis! Bis! Bis!",
+  "La piazza è esplosa!",
+  "Bella esibizione!",
+  "Hai animato la piazza"
+ ],
+ "resultB": "Tutta Place de la République ha cantato con la fanfara.",
+ "acc": "Precisione",
+ "best": "Serie migliore",
+ "crowd": "Persone in piazza",
+ "live": "IN DIRETTA",
+ "place": "PLACE DE LA RÉPUBLIQUE · PARIGI",
+ "reporter": "Camille Aubert",
+ "reporterRole": "Inviata · Parigi",
+ "headline": "Una fanfara trasforma la manifestazione in festa a République",
+ "report": [
+  "Siamo in diretta da Place de la République, dove un violinista di strada e una fanfara hanno trasformato la manifestazione in una grande festa.",
+  "Migliaia di persone cantano insieme e il messaggio è chiaro: informazione vera, voto consapevole e rispetto nelle strade.",
+  "Da Parigi, per WORLD NEWS: la democrazia si fa anche con la musica!"
+ ],
+ "ticker": [
+  "Una fanfara riunisce migliaia di persone a Place de la République",
+  "Polizia e organizzatori lodano il clima pacifico",
+  "Verifica: il video degli «scontri in piazza» è di un altro anno",
+  "Ballottaggio: attesa più partecipazione dei giovani"
+ ]
 };

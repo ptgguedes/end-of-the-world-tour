@@ -2274,10 +2274,10 @@ I18N.es = {
    "Una gran manifestación por la democracia y el clima llena la Place de la République. La segunda vuelta está reñidísima.",
    "Convence a 10 activistas. Hablando (E), se suman y caminan hasta el monumento. Tocando el violín (R) cerca, respondes una pregunta sobre música, arte y museos de Francia; si aciertas, saca un instrumento y entra en la charanga. Cada conversión vale 1 punto. La charanga necesita 8 músicos.",
    "Convence a 4 policías tocando el violín (R) cerca de ellos y respondiendo con palabras educadas: pasan a proteger la manifestación.",
-   "Aísla a 4 black blocs de la manifestación con el megáfono (Q). Luego ve al centro de la plaza y sube al monumento con la bandera de Francia."
+   "Aísla a 4 black blocs de la manifestación con el megáfono (Q). Luego ve al centro de la plaza y dirige el concierto de la charanga con tu violín."
   ],
   "goal": "Militantes: {n}/{need} · Charanga: {b}/{nb} · Policías: {m}/{need2} · Black blocs: {d}/{nd}",
-  "goalDone": "Ve al centro de la plaza y únete a la manifestación en el monumento 🇫🇷",
+  "goalDone": "Ve al centro de la plaza y empieza el concierto con la charanga 🎻",
   "counterA": "Militantes",
   "counterB": "Policías",
   "calm": "¡El policía se unió a la manifestación pacífica! 🕊️",
@@ -3051,7 +3051,7 @@ I18N.es = {
    ]
   ],
   "doneT": "¡Todos los objetivos cumplidos! 🎉",
-  "doneB": "Lleva la charanga al centro de la plaza y únete a la manifestación en el monumento de la République. 🇫🇷",
+  "doneB": "Lleva la charanga al centro de la plaza: ¡empieza el concierto! 🎻🎺",
   "talkOne": "+1 · va hacia el monumento",
   "blocOut": "¡Black bloc disuadido!",
   "cmds": [
@@ -5369,4 +5369,68 @@ I18N.es = {
   ]
  },
  "wrap": {"wall": "MISIÓN CUMPLIDA", "special": "EDICIÓN ESPECIAL", "open": "¡Buenas noches! Esta es una edición especial de World News. La noticia del día, de la semana y quizá del siglo: el fin del mundo... ha sido aplazado. Repasemos, ciudad por ciudad, cómo nueve personas comunes lo hicieron posible.", "rio": "En Río de Janeiro, Thiago cambió bulos por hechos, conversación a conversación. Ganó la democracia, y Copacabana lo celebró hasta bien entrada la noche.", "amazon": "En la Amazonía, Iara y la aldea apagaron los focos de incendio. El bosque vuelve a respirar y el cielo vuelve a ser azul.", "houston": "En Houston, Amanda llamó a puerta tras puerta: frenos y contrapesos garantizados. Y, dicen, mucha tarta servida en los porches.", "barcelona": "En Barcelona, Ahmele llevó a la Rambla a marchar por una vivienda digna. El odio no tuvo cabida.", "paris": "En París, el violín de Jacques unió la plaza. Hay testigos que juran que hasta la policía tarareó el estribillo.", "ba": "En La Boca, Valentina y sus vecinos salvaron el club del barrio. Desde entonces, su pelota no ha vuelto a tocar el suelo.", "delhi": "En Nueva Delhi, Rachana y Jaspal, en su mototaxi, llevaron a los estudiantes hasta el examen. La voz de la juventud fue escuchada.", "china": "En Tangshan, Lin Mei limpió el cielo de las fábricas y encima se enfrentó a una carrera de drones sobre la ciudad. ¿El aire? Bueno. ¿El dron? Ya es una celebridad.", "geneva": "Y en Ginebra, Léa escuchó a cada delegación, una por una. Resultado: se firmó la paz y el fin del mundo quedó cancelado.", "cap": {"rio": "Copacabana de fiesta: ganó la democracia", "amazon": "Focos de incendio: cero", "houston": "Frenos y contrapesos garantizados", "barcelona": "La Rambla marcha por la vivienda", "paris": "La fanfarria de la República", "ba": "El club es de los socios", "delhi": "Exámenes limpios, voz joven", "china": "Fábricas limpias, cielo azul", "geneva": "Paz firmada: el fin del mundo, evitado"}, "congrats": "Thiago, Iara, Amanda, Ahmele, Jacques, Valentina, Rachana, Lin Mei y Léa: ¡enhorabuena! Demostrasteis que nadie salva el mundo en solitario, pero que todo el mundo puede salvar un pedacito.", "act": "Y ahora, un mensaje para ti, al otro lado de la pantalla. Da igual dónde vivas, qué idioma hables o qué pasaporte tengas: el mundo también cuenta contigo.", "chips": ["🔎 Comprueba antes de compartir", "🗳️ Vota y participa", "♻️ Separa la basura", "🌳 Planta un árbol", "🚲 Ve a pie o en bici cuando puedas", "💡 Apaga la luz al salir", "🤝 Habla con quien piensa distinto", "🎻 Haz arte, haz ruido del bueno"], "wxTitle": "EL TIEMPO PARA EL PLANETA", "weather": "Y ahora, el tiempo para el planeta: cielo despejado en Tangshan, ni un solo foco de incendio en la Amazonía, chubascos de violín en París y un cien por cien de probabilidad de esperanza en todo el mundo.", "wx": [["🌙", "Río de Janeiro", "Noche estrellada de fiesta"], ["🌳", "Amazonas", "Cero focos de incendio"], ["🥧", "Houston", "Lluvia de tartas en los porches"], ["🏠", "Barcelona", "Frente cálido de vivienda digna"], ["🎻", "París", "Chubascos de violín por la tarde"], ["⚽", "La Boca", "Ráfagas de jueguitos"], ["🛺", "Nueva Delhi", "Vía libre para los estudiantes"], ["☀️", "Tangshan", "Cielo azul, ICA bueno"], ["🕊️", "Ginebra", "100% de probabilidad de paz"]], "bye": "Esto ha sido World News. El fin del mundo no llegó, y la próxima misión... es la tuya. ¡Buenas noches y hasta pronto!", "endTitle": "FIN", "endSub": "El fin del mundo no llegó. La próxima misión es tuya.", "ticker": ["Las palomas de Ginebra piden un asiento en la ONU", "Un dron de Tangshan bate el récord mundial de selfis", "La pelota de Valentina sigue sin tocar el suelo desde el martes", "Los meteorólogos lo confirman: 100% de probabilidad de esperanza", "Jacques rechaza tocar en el metro: «Solo toco por una causa»", "Iara, elegida la persona más refrescante de la Amazonía", "Houston: los vecinos aún discuten quién lleva la próxima tarta", "Última hora: el fin del mundo, oficialmente aplazado"], "humor": "Titulares de humor"}
+};
+I18N.es.concert = {
+ "title": "La charanga de la République",
+ "loading": "La charanga afina los instrumentos…",
+ "howto": "Toca cada nota cuando llegue al círculo.",
+ "keys": "Teclas: ← ↓ ↑ → o D F J K · Mando: X A Y B · Ajuste de sincronía: [ y ]",
+ "keysTouch": "Pulsa los botones de colores a ritmo.",
+ "getReady": "¡Prepara el violín!",
+ "listen": "Escucha…",
+ "yourTurn": "¡Te toca!",
+ "together": "¡Todos juntos!",
+ "listenTheme": "Escucha el tema",
+ "perfect": "¡PERFECTO!",
+ "good": "¡BIEN!",
+ "miss": "FALLO",
+ "combo": "¡{n} seguidas!",
+ "meter": "ÁNIMO DE LA PLAZA",
+ "people": "{n} personas en la plaza",
+ "offset": "Sincronía: {ms} ms",
+ "names": {
+  "trumpet": "Trompeta",
+  "trombone": "Trombón",
+  "tuba": "Tuba",
+  "sax": "Saxofón",
+  "clarinet": "Clarinete",
+  "snare": "Caja",
+  "bd": "Bombo",
+  "cym": "Platillos",
+  "all": "Batería completa",
+  "drums": "Batería",
+  "band": "Toda la charanga",
+  "tutti": "Estribillo",
+  "final": "Gran final"
+ },
+ "failT": "La plaza se enfrió…",
+ "failB": "Se perdió el ritmo y la gente se fue. Respira, afina el violín y vuelve a intentarlo.",
+ "retry": "Intentar de nuevo",
+ "skip": "Saltar el concierto",
+ "grades": [
+  "¡Otra! ¡Otra!",
+  "¡La plaza vibró!",
+  "¡Bonita actuación!",
+  "Animaste la plaza"
+ ],
+ "resultB": "Toda la Place de la République cantó con la charanga.",
+ "acc": "Precisión",
+ "best": "Mejor racha",
+ "crowd": "Personas en la plaza",
+ "live": "EN DIRECTO",
+ "place": "PLACE DE LA RÉPUBLIQUE · PARÍS",
+ "reporter": "Camille Aubert",
+ "reporterRole": "Reportera · París",
+ "headline": "Una charanga convierte la manifestación en una fiesta en République",
+ "report": [
+  "Estamos en directo desde la Place de la République, donde un violinista callejero y una charanga han convertido la manifestación en una gran fiesta.",
+  "Miles de personas cantan juntas y el mensaje es claro: información veraz, voto consciente y respeto en las calles.",
+  "Desde París, para WORLD NEWS: ¡la democracia también se hace con música!"
+ ],
+ "ticker": [
+  "Una charanga reúne a miles en la Place de la République",
+  "Policía y organizadores elogian el ambiente pacífico",
+  "Verificación: el vídeo de 'disturbios en la plaza' es de otro año",
+  "Segunda vuelta: se espera más participación joven"
+ ]
 };

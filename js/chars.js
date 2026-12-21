@@ -555,7 +555,7 @@ function glbTemplate(url, done) {
     T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
 }
 // a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
-function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
+function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.userData.heldProp = 1; o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
 // NPC models: models/npc/<id>.glb listed in NPC_MODELS (models/npc/index.js). Lookup: explicit o.npc, then by outfit kind and sex (the map's cast P.npcRegion before the shared one)
 const NPC_ALIAS = {owner:'shopkeeper', grandpa:'grandparent', grandma:'grandparent'};
 function npcModelUrl(o) {
@@ -618,7 +618,7 @@ function attachGlb(c, url, npc) {
     for (const t of ['n', 'p']) { const AS = window.ARM_TEST || {}, twq = (q, ang) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, -1, 0), ang).multiply(q), fit = npc && AS.fit !== false && armFit('n') && armFit('p') ? armFit(t).mk(Math.max(armFit('n').a, armFit('p').a)) : null, ra0 = fit ? rTo('upperarm_' + t, 'forearm_' + t, fit.du) : r0('upperarm_' + t, 'forearm_' + t, npc ? (AS.npc ?? 0.02) : (AS.hero ?? c.armSpread ?? 0.2)), rf0 = fit ? rTo('forearm_' + t, 'hand_' + t, fit.df) : npc && AS.fore !== false ? r0('forearm_' + t, 'hand_' + t, AS.npcFore ?? 0.02) : ra0, tw = AS.tw !== undefined ? (t === 'n' ? -1 : 1) * AS.tw : (npc ? AS.auto !== false : AS.hauto === true) ? palmTwist(t, rf0) * (AS.k ?? 1) : 0, ra = twq(ra0, tw * (AS.fo === false ? 1 : (AS.split ?? 0))), rf = twq(rf0, tw),   /* the palm turns in the forearm (pronation), not at the shoulder: a twisted upper arm would make the elbow bend sideways */ lk = npc ? (() => { const d = wp('foot_' + t).sub(wp('thigh_' + t)); return Math.max(0, Math.abs(d.x) / Math.max(0.1, -d.y) - (AS.legKeep ?? 0.27)); })() : 0, rl = r0('thigh_' + t, 'shin_' + t, lk), rs = npc ? r0('shin_' + t, 'foot_' + t, lk) : rl;   /* a model built with its feet far apart keeps part of that stance: pulling such a leg all the way in pinches the crotch and bows the knees */ G.armFitA.push(fit ? +fit.a.toFixed(3) : null); G.Ra.push(ra); G.Rai.push(ra.clone().invert()); G.Raf.push(rf); G.Rafi.push(rf.clone().invert()); G.Rl.push(rl); G.Rli.push(rl.clone().invert()); G.Rs.push(rs); G.Rsi.push(rs.clone().invert());   /* the shin has its own rest: a model built with bent knees stands straight */ }
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
-      c.body.traverse(m => { if (m.isMesh) m.visible = false; });
+      c.body.traverse(m => { if (m.isMesh && !m.userData.instr) m.visible = false; });
       c.root.add(scn); c.glb = G; c.glbNpc = true; c.glbScene = scn; scn.visible = c.body.visible;
       props.forEach(([o, i]) => adoptProp(c, o, i));
       c.detail = []; c.mid = []; c.casters = [sk]; sk.castShadow = c.lodShadow !== false; syncGlb(c, 1); return;
@@ -907,6 +907,9 @@ function makeInstrument(type, c) { c.instr = type;
     const d = mesh(CG.cyl, toon(big ? 0xf0f0f0 : 0xb3001b, {roughness:0.5}), g, 0, 0, 0); d.scale.set(big ? 0.28 : 0.18, big ? 0.2 : 0.14, big ? 0.28 : 0.18); if (big) d.rotation.x = Math.PI / 2;
     const rim = mesh(CG.torus, toon(0xcccccc, {metalness:0.8, roughness:0.3}), g, 0, big ? 0 : 0.07, big ? 0.1 : 0); rim.scale.set(big ? 0.28 : 0.18, big ? 0.28 : 0.18, 0.05); rim.rotation.x = big ? 0 : Math.PI / 2;
     g.position.set(0, big ? 1.0 : 0.92, 0.22); c.body.add(g);
+    for (const k of [0, 1]) { const st = new THREE.Group(), wood = toon(big ? 0x5a3a20 : 0xe6d2a8, {roughness:0.5}); const sh = mesh(CG.cyl, wood, st, 0, 0, 0.13); sh.scale.set(0.009, 0.3, 0.009); sh.rotation.x = Math.PI / 2;   // sticks (a felt mallet for the bass drum)
+      if (big) mesh(CG.sph, toon(0xf2f2f2, {roughness:0.9}), st, 0, 0, 0.28).scale.setScalar(0.035); else mesh(CG.sph, wood, st, 0, 0, 0.28).scale.setScalar(0.012);
+      st.position.set(0, -0.07, 0.02); st.rotation.x = big ? 0.55 : 1.25; st.traverse(m => { if (m.isMesh) m.userData.instr = 1; }); st.userData.instr = 1; c.wrists[k].add(st); }
   } else if (type === 'violin') {
     const wood = stdMat({color:0x7a3010, roughness:0.28, metalness:0.05}), ebony = toon(0x111111, {roughness:0.3});
     const lo = mesh(CG.sph, wood, g, 0, 0, 0); lo.scale.set(0.105, 0.035, 0.085);
@@ -930,7 +933,7 @@ function makeInstrument(type, c) { c.instr = type;
     mesh(CG.box, toon(0xf5f5f5), g, -0.175, 0, 0.02).scale.set(0.025, 0.27, 0.11);
     g.position.set(0, 1.18, 0.2); c.body.add(g);
   } else if (type === 'cymbals') {
-    for (const k of [0, 1]) { const cy = mesh(CG.cyl, BR, null); cy.scale.set(0.15, 0.006, 0.15); cy.rotation.z = Math.PI / 2; cy.position.set(0, -0.06, 0.02); c.wrists[k].add(cy); }
+    for (const k of [0, 1]) { const cy = mesh(CG.cyl, BR, null); cy.scale.set(0.15, 0.006, 0.15); cy.rotation.z = Math.PI / 2; cy.position.set(0, -0.06, 0.02); cy.userData.instr = 1; c.wrists[k].add(cy); }
   } else if (type === 'guitar') {
     const wood = toon(0xa0581f, {roughness:0.45});
     mesh(CG.sph, wood, g, 0, 0, 0).scale.set(0.18, 0.2, 0.06);
@@ -939,6 +942,7 @@ function makeInstrument(type, c) { c.instr = type;
     mesh(CG.box, toon(0x4a2c14), g, 0, 0.52, 0).scale.set(0.045, 0.5, 0.025);
     g.position.set(0.03, 1.05, 0.15); g.rotation.z = -0.9; c.body.add(g);
   }
+  c.instrG = g; g.traverse(m => { if (m.isMesh) m.userData.instr = 1; });   /* an instrument given before the body model arrives must stay visible when the procedural body is hidden */
   return g;
 }
 
@@ -1216,6 +1220,8 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'aim': sh[1] = -1.32; el[1] = -0.22; shz[1] = -0.12; sh[0] = -1.15; el[0] = -0.75; shz[0] = 0.5; lean += 0.06; twist += 0.12; break; // two-handed: extinguisher nozzle / water pistol
     case 'megaphone': sh[1] = -1.45; el[1] = -0.15; shz[1] = -0.05; sh[0] = -0.3; el[0] = -0.4; lean += 0.05; break;
     case 'play': sh = [-0.85, -0.85]; el = [-1.45, -1.45]; shz = [0.3, -0.3]; break;
+    case 'drum': { const b = Math.sin(c.t * 12.6); sh = [-0.42 - b * 0.1, -0.42 + b * 0.1]; el = [-1.2 + b * 0.32, -1.2 - b * 0.32]; shz = [0.2, -0.2]; headX = 0.18; break; }   // sticks on the drum, left and right in turn
+    case 'hold': { const b = Math.sin(c.t * 4.2); sh = [-0.5, -0.5]; el = [-1.05 + b * 0.05, -1.05 - b * 0.05]; shz = [0.32, -0.32]; break; }   // both hands on a big instrument (tuba)
     case 'laptop': sh = [-0.6, -0.6]; el = [-1.2, -1.2]; shz = [0.2, -0.2]; headX = 0.3; break;
     case 'greet': { const k = Math.sin(c.t * 7); sh[1] = -1.8; shz[1] = 0.8 + k * 0.13; el[1] = -1.3 + k * 0.22; sh[0] = 0.05; headX = -0.04; break; } // a wave: the upper arm out to the side about level with the shoulder, the forearm up, the hand swinging side to side. Higher than that, the shirt under the arm has to stretch too far (with the arm raised, a positive z swings the right arm outwards)
     case 'cheer': { const j = Math.abs(Math.sin(c.t * 4.6)); by = j * 0.26; lift = by; const AV = (window.ARM_TEST || {}).v ?? -0.3, AU = (window.ARM_TEST || {}).up ?? 2.45; /* arms open in a wide V with the elbows a little bent: fully vertical, locked arms crush the shoulders of the models */ sh = [-AU - j * 0.15, -AU - j * 0.15]; shz = [AV, -AV]; el = [(window.ARM_TEST || {}).cel ?? -0.35, (window.ARM_TEST || {}).cel ?? -0.35]; hip = [-(1 - j) * 0.35, -(1 - j) * 0.35]; knee = [(1 - j) * 0.7, (1 - j) * 0.7]; lean = -0.05; break; }

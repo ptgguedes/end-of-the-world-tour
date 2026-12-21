@@ -2274,10 +2274,10 @@ I18N.pt = {
    "Uma grande manifestação pela democracia e pelo clima toma a Place de la République. O 2º turno está apertadíssimo.",
    "Convença 10 militantes. Na conversa (E) ele passa a apoiar e vai para perto do monumento. Tocando violino (R) perto dele, você responde a uma pergunta sobre música, arte e museus da França; se acertar, ele saca um instrumento e entra na fanfarra. Cada conversão vale 1 ponto. A fanfarra precisa de 8 músicos.",
    "Convença 4 policiais tocando o violino (R) perto deles e respondendo com palavras educadas: eles passam a proteger a manifestação.",
-   "Isole 4 black blocs da manifestação com o megafone (Q). Depois vá ao centro da praça e suba no monumento com a bandeira da França."
+   "Isole 4 black blocs da manifestação com o megafone (Q). Depois vá ao centro da praça e comande o show da fanfarra com o seu violino."
   ],
   "goal": "Militantes: {n}/{need} · Fanfarra: {b}/{nb} · Policiais: {m}/{need2} · Black blocs: {d}/{nd}",
-  "goalDone": "Vá ao centro da praça e una-se à manifestação no monumento 🇫🇷",
+  "goalDone": "Vá ao centro da praça e comece o show com a fanfarra 🎻",
   "counterA": "Militantes",
   "counterB": "Policiais",
   "calm": "O policial aderiu à manifestação pacífica! 🕊️",
@@ -3051,7 +3051,7 @@ I18N.pt = {
    ]
   ],
   "doneT": "Todos os objetivos cumpridos! 🎉",
-  "doneB": "Leve a fanfarra ao centro da praça e una-se à manifestação no monumento da République. 🇫🇷",
+  "doneB": "Leve a fanfarra ao centro da praça: o show vai começar! 🎻🎺",
   "talkOne": "+1 · vai para o monumento",
   "blocOut": "Black bloc dissuadido!",
   "cmds": [
@@ -5369,4 +5369,68 @@ I18N.pt = {
   ]
  },
  "wrap": {"wall": "MISSÃO CUMPRIDA", "special": "EDIÇÃO ESPECIAL", "open": "Boa noite! Esta é uma edição especial da World News. A notícia do dia, da semana e talvez do século: o fim do mundo... foi adiado. Vamos rever, cidade por cidade, como nove pessoas comuns fizeram isso acontecer.", "rio": "No Rio de Janeiro, Thiago trocou boatos por fatos, conversa por conversa. A democracia venceu, e Copacabana comemorou noite adentro.", "amazon": "Na Amazônia, Iara e a aldeia apagaram os focos de incêndio. A floresta voltou a respirar, e o céu voltou a ficar azul.", "houston": "Em Houston, Amanda bateu de porta em porta: freios e contrapesos garantidos. E, dizem, muita torta servida nas varandas.", "barcelona": "Em Barcelona, Ahmele levou a Rambla a marchar por moradia digna. O ódio não teve vez.", "paris": "Em Paris, o violino de Jacques uniu a praça. Testemunhas garantem que até a polícia cantarolou o refrão.", "ba": "Em La Boca, Valentina e os vizinhos salvaram o clube do bairro. Desde então, a bola dela não tocou mais o chão.", "delhi": "Em Nova Délhi, Rachana e Jaspal, de riquixá motorizado, levaram os estudantes até a prova. A voz da juventude foi ouvida.", "china": "Em Tangshan, Lin Mei limpou o céu das fábricas e ainda encarou uma corrida de drones sobre a cidade. O ar? Bom. O drone? Já virou celebridade.", "geneva": "E em Genebra, Léa ouviu delegação por delegação. Resultado: a paz foi assinada, e o fim do mundo, cancelado.", "cap": {"rio": "Copacabana em festa: a democracia venceu", "amazon": "Focos de incêndio: zero", "houston": "Freios e contrapesos garantidos", "barcelona": "A Rambla marcha pela moradia", "paris": "A fanfarra da República", "ba": "O clube é dos sócios", "delhi": "Provas limpas, voz jovem", "china": "Fábricas limpas, céu azul", "geneva": "Paz assinada: o fim do mundo foi evitado"}, "congrats": "Thiago, Iara, Amanda, Ahmele, Jacques, Valentina, Rachana, Lin Mei e Léa: parabéns! Vocês provaram que ninguém salva o mundo sozinho, mas todo mundo pode salvar um pedacinho dele.", "act": "E agora, um recado para você, aí do outro lado da tela. Não importa onde você mora, que língua fala ou qual é o seu passaporte: o mundo também conta com você.", "chips": ["🔎 Cheque antes de compartilhar", "🗳️ Vote e participe", "♻️ Separe o lixo", "🌳 Plante uma árvore", "🚲 Vá a pé ou de bike quando der", "💡 Apague a luz ao sair", "🤝 Converse com quem pensa diferente", "🎻 Faça arte, faça barulho do bem"], "wxTitle": "PREVISÃO DO TEMPO PARA O PLANETA", "weather": "Agora, a previsão do tempo para o planeta: céu limpo em Tangshan, nenhum foco de incêndio na Amazônia, pancadas de violino em Paris e cem por cento de chance de esperança no mundo inteiro.", "wx": [["🌙", "Rio de Janeiro", "Noite estrelada de festa"], ["🌳", "Amazonas", "Zero focos de incêndio"], ["🥧", "Houston", "Chuva de tortas nas varandas"], ["🏠", "Barcelona", "Frente quente de moradia digna"], ["🎻", "Paris", "Pancadas de violino à tarde"], ["⚽", "La Boca", "Rajadas de embaixadinhas"], ["🛺", "Nova Délhi", "Trânsito livre para os estudantes"], ["☀️", "Tangshan", "Céu azul, IQA bom"], ["🕊️", "Genebra", "100% de chance de paz"]], "bye": "Aqui é a World News. O fim do mundo não chegou, e a próxima missão... é a sua. Boa noite e até breve!", "endTitle": "FIM", "endSub": "O fim do mundo não chegou. A próxima missão é sua.", "ticker": ["Pombos de Genebra pedem uma cadeira na ONU", "Drone de Tangshan bate recorde mundial de selfies", "Bola de Valentina segue sem tocar o chão desde terça", "Meteorologistas confirmam: 100% de chance de esperança", "Jacques recusa convite para tocar no metrô: “Só toco por uma causa”", "Iara é eleita a pessoa mais refrescante da Amazônia", "Houston: vizinhos ainda discutem quem leva a próxima torta", "Plantão: o fim do mundo foi oficialmente adiado"], "humor": "Manchetes de humor"}
+};
+I18N.pt.concert = {
+ "title": "Fanfarra da République",
+ "loading": "A fanfarra afina os instrumentos…",
+ "howto": "Toque cada nota quando ela chegar ao círculo.",
+ "keys": "Teclas: ← ↓ ↑ → ou D F J K · Controle: X A Y B · Ajuste de sincronia: [ e ]",
+ "keysTouch": "Toque nos botões coloridos no ritmo.",
+ "getReady": "Prepare o violino!",
+ "listen": "Escute…",
+ "yourTurn": "Sua vez!",
+ "together": "Todos juntos!",
+ "listenTheme": "Escute o tema",
+ "perfect": "PERFEITO!",
+ "good": "BOM!",
+ "miss": "ERROU",
+ "combo": "{n} em sequência!",
+ "meter": "ANIMAÇÃO DA PRAÇA",
+ "people": "{n} pessoas na praça",
+ "offset": "Sincronia: {ms} ms",
+ "names": {
+  "trumpet": "Trompete",
+  "trombone": "Trombone",
+  "tuba": "Tuba",
+  "sax": "Saxofone",
+  "clarinet": "Clarinete",
+  "snare": "Caixa",
+  "bd": "Bumbo",
+  "cym": "Pratos",
+  "all": "Bateria completa",
+  "drums": "Bateria",
+  "band": "Fanfarra inteira",
+  "tutti": "Refrão",
+  "final": "Grande final"
+ },
+ "failT": "A praça esfriou…",
+ "failB": "O ritmo se perdeu e a multidão foi embora. Respire, afine o violino e tente de novo!",
+ "retry": "Tentar de novo",
+ "skip": "Pular o show",
+ "grades": [
+  "Bis! Bis! Bis!",
+  "A praça vibrou!",
+  "Bela apresentação!",
+  "Deu para animar a praça"
+ ],
+ "resultB": "A Place de la République inteira cantou com a fanfarra.",
+ "acc": "Precisão",
+ "best": "Maior sequência",
+ "crowd": "Pessoas na praça",
+ "live": "AO VIVO",
+ "place": "PLACE DE LA RÉPUBLIQUE · PARIS",
+ "reporter": "Camille Aubert",
+ "reporterRole": "Repórter · Paris",
+ "headline": "Fanfarra transforma a manifestação em festa na République",
+ "report": [
+  "Estamos ao vivo da Place de la République, onde um violinista de rua e uma fanfarra transformaram a manifestação numa grande festa.",
+  "Milhares de pessoas cantam juntas, e o recado é claro: informação verdadeira, voto consciente e respeito nas ruas.",
+  "Daqui de Paris, para a WORLD NEWS: a democracia também se faz com música!"
+ ],
+ "ticker": [
+  "Fanfarra reúne milhares na Place de la République",
+  "Polícia e organizadores elogiam o clima pacífico do ato",
+  "Checagem: vídeo de 'tumulto na praça' é de outro ano",
+  "2º turno: participação dos jovens deve crescer"
+ ]
 };
