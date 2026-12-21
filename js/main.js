@@ -63,9 +63,11 @@ $('mDiff').onclick = () => {
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
 $('mChap').onclick = () => {
-  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>' + (window.DRONERACE ? `<div class="chaps" style="margin-top:10px"><button data-dr="1" style="grid-column:1/-1"><b>🚁 ${esc(T('drone.testEntry'))}</b></button></div>` : ''), 620);
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>' + (window.DRONERACE ? `<div class="chaps" style="margin-top:10px"><button data-dr="1" style="grid-column:1/-1"><b>🚁 ${esc(T('drone.testEntry'))}</b></button></div>` : '') + (typeof CONCERT !== 'undefined' ? `<div class="chaps" style="margin-top:6px"><button data-ct="1" style="grid-column:1/-1"><b>🎻 ${esc(T('concert.testEntry'))}</b></button></div>` : ''), 620);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
   { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; DRONERACE.play(() => location.reload()); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
+  { const b = $('ovl').querySelector('[data-ct]'); if (b) b.onclick = () => { done(); const pi = PHASES.findIndex(p => p.id === 'paris'); E.testRun = 'concert'; E.quickStart = true; begin(pi);   // testing: Paris loads, the mission counts as done and the show starts at once; after the newspaper the game returns to the title screen
+      const w = setInterval(() => { if (E.state === 'play' && E.phase && E.phase.id === 'paris') { clearInterval(w); setTimeout(() => E.complete(true), 800); } }, 200); }; }
   setMenuFocus(menuButtons(), selected);
 };
 $('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4><div class="cmdHint">${esc(T('ui.cmdHint'))}</div><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
@@ -188,7 +190,7 @@ E.complete = (force) => {
   if (!force && E.ot) return;   // goal already met: the player decides when to stop
   if (!force && E.phase.overtime && E.timeLeft > 15) { E.ot = true; otBar(true); toast('🏆 ' + T('ui.score.otToast'), 3.5); jingle('ui_goal_met'); updHUD(); return; }
   otBar(false);
-  try { E.lastScore = SCORE.calc(); E.lastRec = SCORE.record(E.phaseIdx, E.lastScore); } catch (err) { console.error(err); E.lastScore = null; }
+  try { E.lastScore = SCORE.calc(); E.lastRec = E.testRun ? null : SCORE.record(E.phaseIdx, E.lastScore); }   /* a test run keeps no record */ catch (err) { console.error(err); E.lastScore = null; }
   { let L = E.lives, msg = ''; if (E.hits === 0) { L++; msg = T('ui.pw.flawless'); } if ((E.phaseIdx + 1) % 3 === 0) { L++; msg = msg || T('ui.pw.third'); } E.carryLives = clamp(L, 3, 5); if (msg && E.carryLives > E.lives) E.later(() => { toast('💚 ' + msg, 3.2); S('ui_life_up'); }, 1500); }
   E.state = 'outro'; E.outroT = 0; E.prompt.style.display = 'none'; S('ui_mission_complete', {duck:0.6, must:true}); S('crowd_cheer', {delay:0.7});
   $('detBox').classList.add('hidden'); $('timer').classList.add('hidden'); $('goal').classList.add('hidden'); $('mini').classList.add('hidden'); $('touch').classList.add('hidden'); $('cross').classList.add('hidden');
@@ -201,6 +203,7 @@ E.complete = (force) => {
   M.play(E.phase.music, 1);
 };
 function afterNews() {
+  if (E.testRun) { location.reload(); return; }   // a test entry from the chapter menu ends here
   const i = E.phaseIdx;
   if (i >= PHASES.length - 1) { if (window.CINE && CINE.finale) { try { const o = $('ovl'); o.classList.add('hidden'); o.innerHTML = ''; CINE.finale(() => { try { if (CINE.wrap) return CINE.wrap(showFinal); } catch (err) { console.error(err); CINE.end && CINE.end(); } showFinal(); }); return; }   /* the video call, then the closing broadcast, then the score card */ catch (err) { console.error(err); CINE.end && CINE.end(); } } showFinal(); return; }
   unlocked.add(i + 1);
