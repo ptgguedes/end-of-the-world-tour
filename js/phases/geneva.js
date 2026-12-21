@@ -128,7 +128,7 @@
       stanchion:() => get('stan', () => { const b = PROP.B(), br = 0xc8a040; b.cyl(0.16, 0.18, 0.04, 14, 0, 0.02, 0, br); b.cyl(0.025, 0.025, 0.95, 8, 0, 0.5, 0, br); b.sph(0.045, 0, 0.98, 0, br); return b.build(); }),
     }; })();
   const plateTex = (code) => { let name = code.toUpperCase(); try { name = new Intl.DisplayNames([(typeof lang !== 'undefined' && lang) || 'en'], {type:'region'}).of(code.toUpperCase()); } catch (e) {}
-    return textTex(name, {w:256, h:56, bg:'#f4f0e6', color:'#1a1a1a', size:name.length > 14 ? 20 : 26}); };
+    return canvasTex(384, 84, (g, w, h) => { SIGNART.panel(g, w, h, '#f4f0e6', {hi:0.12, lo:0.14}); g.fillStyle = '#1d3f7a'; g.fillRect(0, h - 6, w, 6); SIGNART.flag(g, code, 12, 14, 75, 50); SIGNART.text(g, name, (100 + w - 10) / 2, h / 2 - 2, w - 114, name.length > 14 ? 30 : 38, {color:'#1a1a1a', shadow:'rgba(0,0,0,.15)'}); }); };
   function hallDetail(woodM, walnut) {
     // the ceiling gets depth: suspended light rafts (glowing panels framed in wood) over the delegations, a lit cove around the edge, acoustic baffles in a gentle wave
     const glowM = new THREE.MeshBasicMaterial({color:0xe2d6bc}), frameM = toon(0x6a4a30, {roughness:0.6}), baffleM = toon(0xd8d0c0, {roughness:0.9});

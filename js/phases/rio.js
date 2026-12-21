@@ -343,7 +343,7 @@
     B('gl', Z.glass, aD, 1.36, dd, 1.16, 2.62, 0.006, undefined, RF); for (const [a, y, w, h] of [[aD - 0.6, 1.36, 0.08, 2.72], [aD + 0.6, 1.36, 0.08, 2.72], [aD, 2.67, 1.3, 0.1], [aD, 0.14, 1.3, 0.28]]) B('alu', Z.alu, a, y, dd, w, h, 0.07);
     B('steel', Z.steel, aD - 0.42, 1.1, dd + 0.09, 0.03, 0.75, 0.03); B('steel', Z.steel, aD, 0.14, dd + 0.04, 1.1, 0.22, 0.006);
     // sign: a raised panel with the name, over the opening
-    rPlane('sign' + name, () => stdMat({map:textTex(name, {w:360, h:58, bg, color:fg}), emissive:0xffffff, emissiveIntensity:0.12, emissiveMap:textTex(name, {w:360, h:58, bg:'#000', color:'#fff'})}), W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
+    rPlane('sign' + name, () => { const t = SIGNART.fascia(name, {w:640, h:116, bg, fg, sub:SIGNART.SUB[name], style:'modern'}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.14, emissiveMap:t, roughness:0.45}); }, W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
     rPlane('open', () => new THREE.MeshBasicMaterial({map:textTex('ABERTO', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false}), 0.62, 0.24, F.w(a0 + 0.6, 2.35, dg - 0.04), F.ry);
     rGoods(name, F, a0 + 0.15, aW1 - 0.1, db, A, B);
   }
@@ -504,7 +504,7 @@
         const gr = g.createLinearGradient(70, 50, 186, 190); gr.addColorStop(0, '#4a6a80'); gr.addColorStop(0.5, '#a9c4d4'); gr.addColorStop(1, '#2a3f4f'); g.fillStyle = gr; g.fillRect(70, 50, 56, 142); g.fillRect(130, 50, 56, 142);
         g.fillStyle = 'rgba(255,240,200,.25)'; g.fillRect(74, 120, 48, 70); g.fillRect(134, 120, 48, 70); // lit lobby interior
         g.fillStyle = '#c8b070'; g.fillRect(120, 110, 4, 22); g.fillRect(132, 110, 4, 22); // handles
-        g.fillStyle = '#b89a50'; g.fillRect(52, 12, 152, 22); g.fillStyle = '#2a2016'; g.font = 'bold 13px Inter, Arial'; g.textAlign = 'center'; g.fillText(NAMES[i % NAMES.length], 128, 28);
+        { const gb = g.createLinearGradient(0, 12, 0, 34); gb.addColorStop(0, '#e8d08a'); gb.addColorStop(0.5, '#b89a50'); gb.addColorStop(1, '#7a6230'); g.fillStyle = gb; SIGNART.rr(g, 50, 11, 156, 24, 3); g.fill(); g.strokeStyle = '#5a4620'; g.lineWidth = 1; g.stroke(); for (const sx of [56, 200]) SIGNART.circ(g, sx, 23, 2, '#5a4620'); SIGNART.text(g, NAMES[i % NAMES.length], 128, 24, 136, 13, {color:'#2a2016', font:'Georgia, serif', weight:700, shadow:'rgba(255,240,200,.6)'}); }
         g.fillStyle = '#2a2a2a'; g.fillRect(206, 90, 22, 34); g.fillStyle = '#7a7a7a'; for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 2; c2++) g.fillRect(209 + c2 * 9, 94 + r * 7, 6, 4); // intercom
         g.fillStyle = '#1a1a1a'; g.font = 'bold 16px Inter, Arial'; g.fillText('Nº ' + (1200 + i * 38), 30, 60);
       } else if (kind === 'garage') {
@@ -516,7 +516,7 @@
       } else {
         const [name, bg, fg] = SHOPS[i % SHOPS.length];
         stoneBase(pick(['#d9d4cc', '#c8c0b4', '#e2ddd2']), 'rgba(100,95,90,.3)');
-        g.fillStyle = bg; g.fillRect(0, 0, W, 40); g.fillStyle = fg; g.font = 'bold 22px Oswald, Inter, Arial'; g.textAlign = 'center'; g.fillText(name, W / 2, 29);
+        g.save(); SIGNART.fasciaDraw(g, name, {bg, fg, style:'modern'}, W, 40); g.restore();
         g.fillStyle = '#222'; g.fillRect(10, 52, 236, 140);
         const gr = g.createLinearGradient(0, 56, 0, 192); gr.addColorStop(0, '#6d8798'); gr.addColorStop(1, '#2e3e4a'); g.fillStyle = gr; g.fillRect(14, 56, 150, 136);
         for (let r = 0; r < 4; r++) { g.fillStyle = 'rgba(30,25,20,.55)'; g.fillRect(18, 74 + r * 30, 142, 4); for (let k = 0; k < 9; k++) { g.fillStyle = pick(['#c8203a', '#f2c400', '#2a8a4a', '#f2f2f2', '#1d6fb0', '#e06010', '#8a5a2a']); g.fillRect(22 + k * 15, 60 + r * 30, 10, 13); } }

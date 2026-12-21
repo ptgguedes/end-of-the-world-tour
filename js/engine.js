@@ -175,15 +175,26 @@ function boxAt(w, h, d, x, y, z, mat, opts = {}) {
   if (opts.collide) E.box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h / 2);
   return m;
 }
-function textTex(lines, o = {}) {
-  const w = o.w || 512, h = o.h || 128;
+function textTex(lines, o = {}) {   // a printed sign: a lit, bevelled panel; fitted text with a shadow; and, on a wide sign whose words say what it is, a pictogram badge (o.icon: a key, or false for none; o.plain: the flat old look)
+  const w = o.w || 512, h = o.h || 128, arr = Array.isArray(lines) ? lines : [lines], SA = typeof SIGNART !== 'undefined' ? SIGNART : null;
+  if (SA && o.art) return SA.billboard(arr, {w:Math.max(w, 768), h:Math.max(h, Math.round(Math.max(w, 768) * h / w)), bg:o.bg, fg:o.color, art:o.art, side:o.side, accent:o.accent});
   return canvasTex(w, h, (g) => {
-    g.fillStyle = o.bg || '#fff'; g.fillRect(0, 0, w, h);
-    if (o.border) { g.strokeStyle = o.border; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); }
-    g.fillStyle = o.color || '#111'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const arr = Array.isArray(lines) ? lines : [lines]; const fs = o.size || (h / (arr.length + 0.6));
-    g.font = `${o.weight || 800} ${fs}px ${o.font || 'Oswald, Impact, sans-serif'}`;
-    arr.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (arr.length - 1) / 2) * fs * 1.05));
+    const clear = /^rgba\(.*,\s*0\)$/.test(o.bg || '') || o.bg === 'transparent';
+    if (SA && !o.plain) SA.panel(g, w, h, o.bg || '#fff', {grain:!clear, bevel:!clear && !o.flat}); else { g.fillStyle = o.bg || '#fff'; g.fillRect(0, 0, w, h); }
+    let pad = 0; if (o.border) { g.strokeStyle = o.border; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); pad = 10; }
+    let key = !SA || o.plain || o.icon === false ? null : (o.icon || (w / h >= 2.6 && arr.join('').replace(/[^\p{L}]/gu, '').length > 2 ? SA.match(arr) : null)); if (key && key !== 'mark' && !SA.ICONS[key]) key = null;
+    // a tall sign (placard, poster, menu, notice) whose words say what it is carries the pictogram above its text instead
+    let top = null; if (!key && SA && !o.plain && o.icon !== false && h >= 96 && w / h < 2.6 && !clear) { top = o.icon || SA.match(arr); if (top && !SA.ICONS[top]) top = null; }
+    const R = Math.min(h * 0.36, (h - pad * 2) * 0.42), x0 = key ? pad + h * 0.1 + R * 2 + h * 0.08 : pad + h * 0.08, x1 = w - pad - h * 0.08, col = o.color || '#111';
+    const lines2 = (key || top) ? arr.map(l => String(l).replace(/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+/u, '')) : arr;
+    if (key === 'mark') SA.logo(g, arr[0], pad + h * 0.1 + R, h / 2, R * 0.92, col, o.bg || '#fff'); else if (key) SA.badge(g, key, pad + h * 0.1 + R, h / 2, R, clear ? '#ffffff' : col);
+    const tR = top ? Math.min(h * 0.17, w * 0.2) : 0, yc = top ? pad + h * 0.05 + tR * 2 + (h - pad - h * 0.05 - tR * 2 - pad) / 2 : h / 2;
+    if (top) SA.badge(g, top, w / 2, pad + h * 0.05 + tR, tR, col);
+    let fs = o.size || (h / (arr.length + 0.6)); if (top) fs = Math.min(fs, (h - tR * 2 - h * 0.1 - pad * 2) / (arr.length + 0.25));
+    const font = o.font || 'Oswald, Impact, sans-serif', wt = o.weight || 800;
+    lines2.forEach((l, i) => { const y = yc + (i - (arr.length - 1) / 2) * fs * 1.05;
+      if (SA && !o.plain) SA.text(g, String(l), (x0 + x1) / 2, y, x1 - x0, fs, {color:col, font, weight:wt, shadow:clear ? 'rgba(0,0,0,.5)' : (/^#(f|e|d)/i.test(o.bg || '#fff') ? 'rgba(0,0,0,.18)' : 'rgba(0,0,0,.4)')});
+      else { g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${wt} ${fs}px ${font}`; g.fillText(l, w / 2, y); } });
   });
 }
 // procedural material library (more realistic surfaces)

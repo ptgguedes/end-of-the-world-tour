@@ -701,7 +701,7 @@ const DOWNHILL = (() => {
     B('gl', Z.glass, aD, 1.36, dd, 1.16, 2.62, 0.006, undefined, RF); for (const [a, y, w, h] of [[aD - 0.6, 1.36, 0.08, 2.72], [aD + 0.6, 1.36, 0.08, 2.72], [aD, 2.67, 1.3, 0.1], [aD, 0.14, 1.3, 0.28]]) B('alu', Z.alu, a, y, dd, w, h, 0.07);
     B('steel', Z.steel, aD - 0.42, 1.1, dd + 0.09, 0.03, 0.75, 0.03); B('steel', Z.steel, aD, 0.14, dd + 0.04, 1.1, 0.22, 0.006);
     // sign: a raised panel with the name, over the opening
-    rPlane('sign' + name, () => stdMat({map:textTex(name, {w:360, h:58, bg, color:fg}), emissive:0xffffff, emissiveIntensity:0.12, emissiveMap:textTex(name, {w:360, h:58, bg:'#000', color:'#fff'})}), W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
+    rPlane('sign' + name, () => { const t = SIGNART.fascia(name, {w:640, h:116, bg, fg, sub:SIGNART.SUB[name], style:'modern'}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.14, emissiveMap:t, roughness:0.45}); }, W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
     rPlane('open', () => new THREE.MeshBasicMaterial({map:textTex('ABERTO', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false}), 0.62, 0.24, F.w(a0 + 0.6, 2.35, dg - 0.04), F.ry);
     rGoods(name, F, a0 + 0.15, aW1 - 0.1, db, A, B);
   }
@@ -1316,9 +1316,10 @@ const DOWNHILL = (() => {
   // ---------------- life and detail: shopfronts, trees, fishermen, butterflies and birds, kites, traffic, the rally at the finish
   function holdProp(c, obj) {   // a prop in the right hand; once the character's model has loaded it moves onto the model's hand
     c.handR.add(obj); let t = 0; R.anim.push((dt) => { if (obj.userData.done) return; t += dt; if (c.glb) { obj.userData.done = true; try { adoptProp(c, obj, 1); } catch (e) {} } else if (t > 8) obj.userData.done = true; }); }
-  function signTex(text, col) { return canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#fffdf4'; g.fillRect(0, 0, w, h); g.strokeStyle = col; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#14161c'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const words = String(text).split(' '), lines = []; let cur = ''; for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; g.font = 'bold 34px Oswald, sans-serif'; if (g.measureText(t).width > w - 36 && cur) { lines.push(cur); cur = wd; } else cur = t; } lines.push(cur);
-    const fs = lines.length > 2 ? 28 : 34; g.font = `bold ${fs}px Oswald, sans-serif`; lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * (fs + 4))); }); }
+  function signTex(text, col) { return canvasTex(320, 200, (g, w, h) => { SIGNART.panel(g, w, h, '#fffdf4', {hi:0.1, lo:0.12}); g.strokeStyle = col; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);   // a hand-made placard: card, a painted border, the pictogram its words call for, the slogan in marker capitals
+    const key = SIGNART.match(text) || 'megaphone'; SIGNART.badge(g, key, w / 2, 50, 32, col); g.fillStyle = '#14161c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const words = String(text).split(' '), lines = []; let cur = ''; for (const wd of words) { const t = cur ? cur + ' ' + wd : wd; g.font = 'bold 34px Oswald, sans-serif'; if (g.measureText(t).width > w - 44 && cur) { lines.push(cur); cur = wd; } else cur = t; } lines.push(cur);
+    const fs = lines.length > 2 ? 26 : 34; lines.forEach((l, i) => SIGNART.text(g, l, w / 2, 138 + (i - (lines.length - 1) / 2) * (fs + 3), w - 40, fs, {color:'#14161c', shadow:'rgba(0,0,0,.12)'})); }); }
   function placard(c, text, col) { const g = new THREE.Group(), pole = mesh(CG.stick, toon(0x8a6a40), g, 0, -0.62, 0); pole.scale.y = 1.4;
     const bd = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.44), new THREE.MeshBasicMaterial({map:signTex(text, col), side:THREE.DoubleSide})); bd.position.set(0, -1.35, 0); bd.rotation.x = Math.PI; g.add(bd); holdProp(c, g); c.cheerMode = 'flag'; }
   // static plant groups baked into one mesh per material: a garden of VEG plants costs a handful of draw calls instead of hundreds
@@ -1468,7 +1469,7 @@ const DOWNHILL = (() => {
     const shops = ['PADARIA', 'FARMÁCIA', 'LANCHONETE', 'SUCOS', 'SORVETERIA', 'PAPELARIA', 'BAR', 'RESTAURANTE', 'MERCADINHO', 'ÓTICA', 'LIVRARIA', 'AÇAÍ'], aw = [0x1d8a3a, 0xd8302a, 0x1d5fa8, 0xe86a10, 0xf2c400, 0x8a3ac8];
     R.blds.forEach((b, i) => { if (b.real || b.kind === 'house' || (b.z !== 3 && b.z !== 5)) return; const sd = b.side, ac = aw[i % aw.length];
       const a = mesh(CG.box, toon(ac, {roughness:0.7}), b.m, sd * (b.w / 2 + 0.8), 3.35, 0); a.scale.set(1.6, 0.12, b.dpt * 0.86); a.rotation.z = sd * 0.18;
-      const tx = canvasTex(256, 48, (g, w, h) => { g.fillStyle = '#' + new THREE.Color(ac).getHexString(); g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 30px Oswald, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shops[i % shops.length], w / 2, h / 2 + 2); });
+      const tx = SIGNART.fascia(shops[i % shops.length], {w:512, h:96, bg:'#' + new THREE.Color(ac).getHexString(), fg:ac === 0xf2c400 ? '#1a1a1a' : '#ffffff', style:'modern', accent:ac === 0xf2c400 ? '#d8302a' : '#f2c400'});
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(b.dpt * 0.6, b.dpt * 0.6 * 48 / 256), new THREE.MeshBasicMaterial({map:tx})); sg.position.set(sd * (b.w / 2 + 0.03), 4.1, 0); sg.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; b.m.add(sg);
       const gl = mesh(CG.box, stdMat({color:0x2a3a44, roughness:0.15, metalness:0.3}), b.m, sd * (b.w / 2 + 0.01), 1.6, 0); gl.scale.set(0.05, 2.4, b.dpt * 0.8); });
     // the summit: coin telescopes at the railing, flags on poles

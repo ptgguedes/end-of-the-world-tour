@@ -43,7 +43,7 @@
     const tex = canvasTex(256, 168, (g, w, h) => {
       g.fillStyle = hex; g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x < w; x += 8) g.fillRect(x, 0, 1, h);
-      g.fillStyle = '#e8d8a8'; g.font = 'bold 19px Georgia, serif'; g.textAlign = 'center'; g.fillText(name, w / 2, 24);
+      g.save(); SIGNART.fasciaDraw(g, name, {bg:hex, style:'enamel'}, w, 34); g.restore(); g.textAlign = 'center';
       const win = (x0, x1) => { const gr = g.createLinearGradient(0, 36, 0, 150); gr.addColorStop(0, '#f6e2b0'); gr.addColorStop(1, '#a8834e'); g.fillStyle = gr; g.fillRect(x0, 38, x1 - x0, 112);
         for (let r = 0; r < 3; r++) { g.fillStyle = '#6a4a2a'; g.fillRect(x0, 70 + r * 28, x1 - x0, 3); for (let k = x0 + 4; k < x1 - 8; k += 11) { g.fillStyle = pick(['#c8203a', '#f2c400', '#2a7a4a', '#f4f0e6', '#7a3a1a', '#d88a3a']); g.fillRect(k, 52 + r * 28, 8, 17); } }
         g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x0 + 10, 150); g.lineTo(x0 + 34, 38); g.lineTo(x0 + 46, 38); g.lineTo(x0 + 22, 150); g.fill();
@@ -215,7 +215,7 @@
     const SGp = new THREE.Group(); SGp.position.set(BK.cx, 0, BK.cz); SGp.rotation.y = BK.rot + (face < 0 ? Math.PI : 0); scene.add(SGp); const holes = [];
     for (let i = -w / 2 + 0.6; i < w / 2 - 5.4; i += 6) { const c = pick(shopCols), sx = x + i + 2.9, nm = SHOPN[shopK++ % SHOPN.length]; holes.push([sx - 2.45, sx + 2.45]);
       const sub = new THREE.Group(); sub.position.set(face * sx, 0, d / 2); SGp.add(sub); parisShop(sub, nm, c);   // the shop: a devanture and its sales room in the opening
-      const nmM = SHOPT['n' + nm + c] || (SHOPT['n' + nm + c] = Object.assign(stdMat({map:textTex(nm, {w:440, h:44, bg:'#' + new THREE.Color(c).getHexString(), color:'#e8cc78', size:30, font:'Georgia, serif', weight:700}), roughness:0.45}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+      const nmM = SHOPT['n' + nm + c] || (SHOPT['n' + nm + c] = Object.assign(stdMat({map:SIGNART.fascia(nm, {w:720, h:66, bg:'#' + new THREE.Color(c).getHexString(), style:'enamel'}), roughness:0.35, metalness:0.15}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
       pbx(sub, nmM, 0, 3.62, 0.356, 4.7, 0.42, 1, undefined, pB().pl);
       IA('pil', CG.box, toon(0xe2d6bc), sx - 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry); IA('pil', CG.box, toon(0xe2d6bc), sx + 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry);
       IA('fascia', CG.box, toon(0xffffff, {roughness:0.5}), sx, 3.62, F + o * 0.24, 5.1, 0.5, 0.22, ry, c);
@@ -387,7 +387,8 @@
     sign.position.set(x + 3.3, 3.6, z + face * 0.25); if (face < 0) sign.rotation.y = Math.PI; scene.add(sign);
   }
   function morris(x, z) {
-    const posters = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#1d4a3a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) { g.fillStyle = pick(['#f2e6c8', '#d9b040', '#c83030', '#2b4a8a', '#f4f4f4']); g.fillRect(8 + i * 62, 14, 54, 100); g.fillStyle = '#111'; g.font = 'bold 14px sans-serif'; g.fillText(pick(['CONCERT', 'THÉÂTRE', 'EXPO', 'OPÉRA']), 12 + i * 62, 40); } });
+    const posters = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#1d4a3a'; g.fillRect(0, 0, w, h); const P = [['music', 'CONCERT', '#2b4a8a', '#f2d060', 'SAMEDI · 20 H'], ['theatre', 'THÉÂTRE', '#c83030', '#fff3d0', 'LE MISANTHROPE'], ['bulb', 'EXPO', '#f2e6c8', '#1d2a5a', 'SCIENCE & CITOYENS'], ['music', 'OPÉRA', '#3a1a4a', '#e8c070', 'LA TRAVIATA']];
+      for (let i = 0; i < 4; i++) { const q = P[(i + Math.floor(Math.random() * 4)) % 4]; SIGNART.miniPoster(g, 24 + i * 250, 50, 216, 400, q[0], q[1], q[2], q[3], q[4]); } for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(x, 0, 1, h); } });
     mesh(CG.cyl, stdMat({map:posters, roughness:0.8}), scene, x, 1.6, z).scale.set(0.65, 3.2, 0.65);
     mesh(CG.cone, toon(0x1d4a3a, {metalness:0.4}), scene, x, 3.6, z).scale.set(0.8, 0.8, 0.8);
     E.circle(x, z, 0.75);
@@ -527,7 +528,7 @@
       const cx = rand(X0 + 10, X1 - 10), cz = rand(Z0 + 8, Z1 - 8); if (Math.hypot(cx, cz) < 13) continue;
       const a = makeChar(outfit('crowd')), b = makeChar(outfit('crowd'));
       a.root.position.set(cx - 1.6, 0, cz); b.root.position.set(cx + 1.6, 0, cz); a.root.rotation.y = b.root.rotation.y = rand(-0.6, 0.6) + (cz > 0 ? Math.PI : 0); scene.add(a.root, b.root);
-      const bm = stdMat({map:textTex(pick(BANNERS), {w:512, h:128, bg:pick(['#ffffff', '#f2e6c8', '#1d2a5a', '#e8e8e8']), color:'#111', size:44}), roughness:0.9});
+      const bbg = pick(['#ffffff', '#f2e6c8', '#1d2a5a', '#e8e8e8']), bm = stdMat({map:textTex(pick(BANNERS), {w:768, h:192, bg:bbg, color:bbg === '#1d2a5a' ? '#ffffff' : '#1d2a5a', size:66}), roughness:0.9});
       const g = new THREE.Group(); g.position.set(cx, 2.3, cz); g.rotation.y = a.root.rotation.y; scene.add(g);
       const f1 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.9), bm); f1.position.z = 0.31; g.add(f1);
       const f2 = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.9), bm); f2.position.z = 0.29; f2.rotation.y = Math.PI; g.add(f2);

@@ -26,7 +26,7 @@
   const FOE = ['ALQUILERES SIN LÍMITE', 'NO AL ALQUILER SOCIAL', 'CIERREN LAS FRONTERAS', 'DERECHOS SOLO PARA ALGUNOS', 'MÁS PISOS TURÍSTICOS', 'FUERA VECINOS', 'NO A LA VIVIENDA PÚBLICA', 'ELLOS NO SON DE AQUÍ'];
   const signMat = {};
   function signOn(c, text, foe, y = 0) { // placard on a pole, held up in the right fist (arm raised: c.signArm)
-    const k = text + foe, m = signMat[k] || (signMat[k] = stdMat({map:textTex(text.length > 14 ? text.split(' ').reduce((a, w) => { if ((a[a.length - 1] + ' ' + w).length > 12 && a[a.length - 1]) a.push(w); else a[a.length - 1] = (a[a.length - 1] + ' ' + w).trim(); return a; }, ['']) : text, {w:256, h:160, bg:foe ? '#141414' : '#fffdf2', color:foe ? '#ff4030' : '#b8141e', size:34}), roughness:0.8, side:THREE.DoubleSide}));
+    const k = text + foe, m = signMat[k] || (signMat[k] = stdMat({map:textTex(text.length > 14 ? text.split(' ').reduce((a, w) => { if ((a[a.length - 1] + ' ' + w).length > 12 && a[a.length - 1]) a.push(w); else a[a.length - 1] = (a[a.length - 1] + ' ' + w).trim(); return a; }, ['']) : text, {w:256, h:160, bg:foe ? '#141414' : '#fffdf2', color:foe ? '#ff4030' : '#b8141e', size:34, icon:foe ? false : undefined}), roughness:0.8, side:THREE.DoubleSide}));
     const g = new THREE.Group(); mesh(CG.cyl, toon(0x9a7a4a), g, 0, -0.45, 0).scale.set(0.024, 1.6, 0.024);   // pole: from just below the fist up past the board (the raised hand's -y points up)
     const b = mesh(CG.box, m, g, 0, -0.95, 0); b.scale.set(1.0, 0.64, 0.03); g.userData.y0 = 0;
     const hand = c.wrists && c.wrists[1]; if (!hand) { g.position.set(0.28, 2.55, 0.12); c.root.add(g); return g; }
@@ -42,7 +42,8 @@
         g.drawImage(getTex('window').image, x, y, 68, 72);
         if ((r * 3 + c + i) % 4 !== 0) { g.fillStyle = ['#3a5a4a', '#5a3a2a', '#2a3a5a'][i % 3]; g.fillRect(x, y, 16, 72); g.fillRect(x + 52, y, 16, 72); for (let k = 4; k < 72; k += 6) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + k, 16, 1.5); g.fillRect(x + 52, y + k, 16, 1.5); } }
         g.fillStyle = '#1c1c1c'; g.fillRect(x - 16, y + 50, 100, 3); g.fillRect(x - 16, y + 76, 100, 4); for (let k = 0; k <= 100; k += 7) g.fillRect(x - 16 + k, y + 50, 1.6, 28);
-        if ((r + c + i) % 5 === 0) { g.fillStyle = '#fffdf2'; g.fillRect(x - 6, y + 56, 80, 18); g.fillStyle = '#b8141e'; g.font = 'bold 9px Arial'; g.fillText('VIVIENDA DIGNA', x - 2, y + 69); } }
+        if ((r + c + i) % 5 === 0) { g.save(); g.translate(x - 8, y + 54); g.beginPath(); g.moveTo(0, 1); for (let k = 0; k <= 84; k += 6) g.lineTo(k, 1 + Math.sin(k * 0.2) * 1.2); for (let k = 84; k >= 0; k -= 6) g.lineTo(k, 22 + Math.sin(k * 0.2 + 1) * 1.2); g.closePath(); g.fillStyle = '#fffdf2'; g.fill(); g.fillStyle = 'rgba(0,0,0,.08)'; for (let k = 10; k < 84; k += 14) g.fillRect(k, 2, 3, 19);
+          SIGNART.icon(g, 'house', 11, 11.5, 8.5); SIGNART.text(g, 'VIVIENDA', 50, 7.5, 60, 9, {color:'#b8141e', shadow:false}); SIGNART.text(g, 'DIGNA', 50, 16.5, 60, 9, {color:'#b8141e', shadow:false}); g.restore(); } }
       for (let r = 1; r < 4; r++) { g.fillStyle = pal[1]; g.fillRect(0, r * 100 + 8, w, 5); }
       g.fillStyle = pal[1]; g.fillRect(0, 0, w, 10); g.fillStyle = '#3a3632'; g.fillRect(0, 412, w, 100); // shop floor band (drawn over by the shops)
     });
@@ -249,7 +250,7 @@
       if (j === portalJ) { portal(S, k); return; }
       const nm = SHOPN[(TX.sn = (TX.sn || 0) + 1) % SHOPN.length]; bcnShop(S, k, nm, nm.length % 3 === 0);
       bx(S, A.paint, k, 3.95, 0.04, 3.7, 0.7, 0.08, SHOPCOL[nm] || 0x3a3a3a); bx(S, A.brass, k, 3.95, 0.083, 3.74, 0.74, 0.004);
-      const sm = TX['sg' + nm] || (TX['sg' + nm] = Object.assign(stdMat({map:textTex(nm, {w:400, h:72, bg:'#' + new THREE.Color(SHOPCOL[nm] || 0x3a3a3a).getHexString(), color:'#f4e2b0', size:44, font:'Georgia, serif'}), roughness:0.5}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+      const sm = TX['sg' + nm] || (TX['sg' + nm] = Object.assign(stdMat({map:SIGNART.fascia(nm, {w:600, h:108, bg:'#' + new THREE.Color(SHOPCOL[nm] || 0x3a3a3a).getHexString(), style:'enamel', sub:{'FARMÀCIA':'FÓRMULES MAGISTRALS', 'FORN DE PA':'PA DE PAGÈS · DES DE 1924', 'TAPAS · BAR':'VERMUT · PINTXOS', LLIBRERIA:'LLIBRES · PREMSA', GELATS:'ARTESANS', CAFÈ:'ESMORZARS', FRUITERIA:'PRODUCTE DE PROXIMITAT', XURRERIA:'XOCOLATA DESFETA', FLORS:'RAMS · PLANTES', BODEGA:'VINS · CAVES', ESTANC:'SEGELLS · PREMSA'}[nm]}), roughness:0.45, metalness:0.1}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
       bx(S, sm, k, 3.95, 0.092, 3.5, 0.6, 1, undefined, A.pl); });
     // upper floors: balconeras with their balconies
     const out = [];

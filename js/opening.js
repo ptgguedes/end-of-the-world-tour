@@ -349,8 +349,7 @@ const OPENING = (() => {
       else for (let q = 0; q < 4; q++) { g.fillStyle = 'rgba(40,40,50,.8)'; g.fillRect(x + 18 + q * 60, y + 22, 44, 50); g.fillStyle = ['#e8402a', '#1d6a8a', '#f2b632', '#2a9a4a'][q]; g.fillRect(x + 22 + q * 60, y + 26, 36, 42); }
       if (emis) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y, w, h); } g.fillStyle = 'rgba(30,30,30,.9)'; for (let q = 1; q < 4; q++) g.fillRect(x + q * w / 4 - 2, y, 4, h); g.fillRect(x, y, w, 4); });
       if (emis) return; });
-    const sign = canvasTex(1024, 512, (g) => { SHOPS.forEach(([nm, col], i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * 64; g.fillStyle = col; g.fillRect(x, y, 512, 64); g.strokeStyle = 'rgba(255,240,210,.8)'; g.lineWidth = 3; g.strokeRect(x + 6, y + 6, 500, 52);
-      g.fillStyle = '#fff4dc'; g.font = `700 ${nm.length > 10 ? 36 : 42}px Oswald, Arial Narrow, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, x + 256, y + 34); }); });
+    const sign = canvasTex(1024, 512, (g) => { SHOPS.forEach(([nm, col], i) => { const x = (i % 2) * 512, y = Math.floor(i / 2) * 64; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, 512, 64); g.clip(); SIGNART.fasciaDraw(g, nm, {bg:col, fg:'#fff4dc', style:'painted', accent:'rgba(255,240,210,.85)'}, 512, 64); g.restore(); }); });
     // awnings: 4 striped canvases over 4 scalloped valances (alpha-tested)
     const awn = canvasTex(512, 256, (g) => { g.clearRect(0, 0, 512, 256); const sets = [['#c8402a', '#f6efe2'], ['#1d6a8a', '#f6efe2'], ['#2a7a4a', '#f2e8d0'], ['#d8902a', '#f6efe2']];
       sets.forEach((cs, i) => { for (let s = 0; s < 8; s++) { g.fillStyle = cs[s % 2]; g.fillRect(i * 128 + s * 16, 0, 16, 128); for (let q = 0; q < 2; q++) { g.beginPath(); g.moveTo(i * 128 + s * 16, 128); g.lineTo(i * 128 + s * 16 + 16, 128); g.lineTo(i * 128 + s * 16 + 16, 200); g.arc(i * 128 + s * 16 + 8, 200, 8, 0, Math.PI); g.closePath(); g.fill(); } } }); });

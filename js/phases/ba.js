@@ -53,8 +53,8 @@
       if ((r + c) % 2) { g.fillStyle = '#5a6a4a'; g.fillRect(x, y, 14, 80); g.fillRect(x + 46, y, 14, 80); for (let k = 0; k < 80; k += 5) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + k, 14, 1); g.fillRect(x + 46, y + k, 14, 1); } }
       g.fillStyle = '#3a3a3a'; g.fillRect(x - 14, y + 84, 88, 5); g.fillStyle = '#1a1a1a'; g.fillRect(x - 14, y + 58, 88, 3); for (let k = 0; k <= 88; k += 8) g.fillRect(x - 14 + k, y + 58, 2, 28); }
     for (let r = 0; r <= 2; r++) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, r * 128 - 2, w, 4); } });
-  const shopsT = () => btex('bgshops', 512, 64, (g, w, h) => { const names = ['KIOSCO', 'PIZZERÍA', 'FARMACIA', 'PANADERÍA', 'CAFÉ', 'ALMACÉN', 'LIBRERÍA', 'HELADOS'];
-    g.fillStyle = '#3a3630'; g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const x = i * 64; g.fillStyle = ['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000', '#5a2a6a'][i % 5]; g.fillRect(x + 2, 4, 60, 16); g.fillStyle = '#fff'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillText(names[i], x + 32, 16);
+  const shopsT = () => btex('bgshops', 1024, 128, (g, w, h) => { g.scale(2, 2); w = 512; h = 64; const names = ['KIOSCO', 'PIZZERÍA', 'FARMACIA', 'PANADERÍA', 'CAFÉ', 'ALMACÉN', 'LIBRERÍA', 'HELADOS'];
+    g.fillStyle = '#3a3630'; g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const x = i * 64; g.fillStyle = ['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000', '#5a2a6a'][i % 5]; g.save(); g.translate(x + 2, 3); SIGNART.fasciaDraw(g, names[i], {bg:g.fillStyle, fg:'#ffffff', style:'modern'}, 60, 18); g.restore();
       g.fillStyle = '#1c2a34'; g.fillRect(x + 4, 24, 36, 36); g.fillStyle = 'rgba(255,220,150,.35)'; g.fillRect(x + 6, 26, 32, 32); g.fillStyle = '#4a3020'; g.fillRect(x + 44, 24, 16, 40); } });
   // ------------------------------------------------------------------ building blocks
   let HB, PG, DV, BLK = [], scoreC = null, them = 0;
@@ -364,12 +364,12 @@
     shutter.position.set(0, 1.5, 0.08); g.add(shutter);
     const box = mesh(CG.box, toon(0x5a5a5a, {metalness:0.5}), g, 0, 3.1, 0.2); box.scale.set(4.5, 0.35, 0.4);
     const aw = mesh(CG.box, stdMat({map:btex('awning' + idx % 4, 64, 16, (gg) => { for (let x = 0; x < 64; x += 8) { gg.fillStyle = (x / 8) % 2 ? '#f4f0e6' : ['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000'][idx % 4]; gg.fillRect(x, 0, 8, 16); } }), roughness:0.8}), g, 0, 2.95, 0.75); aw.scale.set(4.5, 0.05, 1.2); aw.rotation.x = 0.28;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:textTex(name, {w:384, h:62, bg:'#3a3a3a', color:'#bbbbbb', size:36})})); sign.position.set(0, 3.7, 0.12); g.add(sign);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:SIGNART.fascia(name, {w:640, h:102, bg:'#3c3a38', fg:'#a8a49c', accent:'#6a6660', style:'fileteado', sub:'CERRADO'}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
     return {g, inside, shutter, sign, name, open:0, opening:false, x:cx, z:cz, nx:hs.nx, nz:hs.nz, idx};
   }
   function openShop(s) {
     if (s.opening) return; s.opening = true;
-    s.sign.material.map = textTex(s.name, {w:384, h:62, bg:pick(['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000']), color:'#ffffff', size:36}); s.sign.material.needsUpdate = true;
+    s.sign.material.map = SIGNART.fascia(s.name, {w:640, h:102, bg:pick(['#14141a', '#1d5a3a', '#7a1424', '#14306a']), fg:'#fff4d0', accent:'#f2b81a', style:'fileteado', sub:SIGNART.SUB[s.name] || '¡ABIERTO!'}); s.sign.material.needsUpdate = true;
     burst(E.confetti, s.x + s.nx * 1.5, 3, s.z + s.nz * 1.5, 50, 4, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]);
   }
   function Inst() { // instanced batches for the far city

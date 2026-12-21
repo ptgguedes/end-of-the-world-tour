@@ -1332,8 +1332,7 @@ const DRONERACE = (() => {
   // kerbs and pavements, street trees, lamps and signals, perimeter blocks with shops on the ground floor and towers behind, cars and buses driving
   const SHOPS = ['超市', '面馆', '药店', '茶馆', '书店', '咖啡', '便利店', '银行', '花店', '水果', '饺子', '电器'];
   function shopT(k) { const key = 'shop' + k; if (DX[key]) return DX[key]; const name = SHOPS[k % SHOPS.length], col = ['#b8221c', '#1d5fa8', '#2a7a4a', '#d89a10', '#6a2a8a', '#1a1a1a'][k % 6];
-    return (DX[key] = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#d8d2c6'; g.fillRect(0, 0, w, h); const sb = 58; g.fillStyle = col; g.fillRect(14, 8, w - 28, sb); g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(14, 8, w - 28, 6);
-      g.fillStyle = '#ffffff'; g.font = 'bold 44px "Noto Sans SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 8 + sb / 2 + 2);
+    return (DX[key] = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#d8d2c6'; g.fillRect(0, 0, w, h); const sb = 58; g.save(); g.translate(14, 8); SIGNART.fasciaDraw(g, name, k % 2 ? {bg:col, fg:'#ffffff', style:'modern', font:'"Noto Sans SC", "PingFang SC", sans-serif'} : {fg:SIGNART.shade(col, 0.55), style:'neon', font:'"Noto Sans SC", "PingFang SC", sans-serif'}, w - 28, sb); g.restore();
       const gy = sb + 20, gh = h - gy - 6, gr = g.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, '#5a6a74'); gr.addColorStop(1, '#1e2830'); g.fillStyle = gr; g.fillRect(14, gy, w - 28, gh);
       for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(${pick(['255,220,160', '220,240,255', '255,200,200', '200,255,210'])},${rand(0.12, 0.3).toFixed(2)})`; g.fillRect(rand(20, w - 80), gy + rand(10, gh - 40), rand(20, 60), rand(10, 30)); }   // shelves and lit displays
       g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(60, gy + gh); g.lineTo(120, gy); g.lineTo(150, gy); g.lineTo(90, gy + gh); g.fill();

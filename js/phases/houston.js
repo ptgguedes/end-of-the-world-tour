@@ -182,7 +182,17 @@
   function pl(x0, x1, z0, z1, mat, y = 0) { const m = mesh(UPLANE, mat, SB, (x0 + x1) / 2, y, (z0 + z1) / 2); m.scale.set(x1 - x0, 1, z1 - z0); m.castShadow = false; return m; }
   const SM = {}, storeMat = (n) => SM['s' + n] || (SM['s' + n] = stdMat({map:storeHQ(n), roughness:0.15, metalness:0.2}));
   const shopSign = (n) => SM['g' + n] || (SM['g' + n] = (() => { const bg = ['#a8131f', '#1d4f9f', '#e0a800', '#1d6f3a', '#5a2a8a'][[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
-    return stdMat({map:textTex(n, {w:256, h:52, bg, color:'#fff'}), emissive:0xffffff, emissiveIntensity:0.15, emissiveMap:textTex(n, {w:256, h:52, bg:'#000', color:'#fff'})}); })());
+    return stdMat({map:textTex(n, {w:512, h:104, bg, color:'#fff'}), emissive:0xffffff, emissiveIntensity:0.15, emissiveMap:textTex(n, {w:512, h:104, bg:'#000', color:'#fff'})}); })());
+  // the gas station's price pylon: brand band with the pump pictogram, then LED prices
+  const priceSign = () => canvasTex(256, 140, (g, w, h) => { SIGNART.panel(g, w, h, '#c81e2a'); SIGNART.badge(g, 'fuel', 30, 26, 19, '#ffffff'); SIGNART.text(g, 'GAS · FOOD', w / 2 + 22, 27, w - 80, 28, {color:'#fff'});
+    for (const [k, [lb, pr]] of [['REGULAR', '3.19'], ['PREMIUM', '3.79']].entries()) { const y = 56 + k * 40; SIGNART.rr(g, 8, y, w - 16, 34, 4); g.fillStyle = '#0c0c0e'; g.fill(); g.fillStyle = '#f4f4f0'; g.font = '700 13px Arial'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lb, 16, y + 17);
+      SIGNART.text(g, '$' + pr, w - 66, y + 18, 100, 30, {color:'#ff4a2a', glow:'#ff3a1a', font:'"Courier New", monospace', weight:700}); g.fillStyle = '#ff4a2a'; g.font = '700 11px Arial'; g.fillText('9', w - 16, y + 10); g.fillText('⁄10', w - 18, y + 22); } });
+  // the interstate guide sign: green, white border, the I-610 shield, the destination and its arrow
+  const guideSign = () => canvasTex(640, 192, (g, w, h) => { SIGNART.panel(g, w, h, '#14653a', {grain:true}); SIGNART.rr(g, 7, 7, w - 14, h - 14, 14); g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.stroke();
+    const sx = 92, sy = h / 2, sr = 60; g.beginPath(); g.moveTo(sx - sr, sy - sr * 0.75); g.quadraticCurveTo(sx - sr * 0.5, sy - sr * 1.05, sx, sy - sr * 0.8); g.quadraticCurveTo(sx + sr * 0.5, sy - sr * 1.05, sx + sr, sy - sr * 0.75); g.quadraticCurveTo(sx + sr * 1.05, sy + sr * 0.4, sx, sy + sr); g.quadraticCurveTo(sx - sr * 1.05, sy + sr * 0.4, sx - sr, sy - sr * 0.75); g.closePath(); g.fillStyle = '#ffffff'; g.fill();
+    g.save(); g.clip(); g.fillStyle = '#c8102e'; g.fillRect(sx - sr, sy - sr, sr * 2, sr * 0.48); g.fillStyle = '#1d3f8a'; g.fillRect(sx - sr, sy - sr * 0.46, sr * 2, sr * 2); g.restore(); g.fillStyle = '#fff'; g.font = '700 15px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('INTERSTATE', sx, sy - sr * 0.68);
+    SIGNART.text(g, '610', sx, sy + 8, sr * 1.5, 52, {color:'#ffffff', font:'Arial, sans-serif', weight:700, shadow:false}); SIGNART.text(g, 'LOOP', 380, 62, 360, 52, {color:'#ffffff', font:'Arial, sans-serif', weight:700, shadow:false}); SIGNART.text(g, 'Downtown', 360, 132, 300, 50, {color:'#ffffff', font:'Arial, sans-serif', weight:600, shadow:false});
+    g.save(); g.translate(568, 132); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-34, -8); g.lineTo(6, -8); g.lineTo(6, -24); g.lineTo(34, 0); g.lineTo(6, 24); g.lineTo(6, 8); g.lineTo(-34, 8); g.fill(); g.restore(); });
   const SHOPS = ['DONUTS', 'TACOS', 'BBQ', 'COMICS', 'GUITARS', 'HARDWARE', 'PHARMACY', 'LAUNDRY', 'SKATE SHOP', 'DINER', 'BOOTS', 'COFFEE', 'NAILS', 'PIZZA', 'GROCERY', 'PHO', 'KOLACHES', 'BOOKS'];
   const CARCOL = [0x8a1c1c, 0xeeeeee, 0x222222, 0x2b4a8a, 0x8a8a8a, 0x3a5a3a, 0xc8b8a0, 0x6a2a6a];
   function mall(cx, cz) {
@@ -203,7 +213,7 @@
     for (const [px, pz] of [[-3.8, -2.6], [3.8, -2.6], [-3.8, 2.6], [3.8, 2.6]]) { mesh(CG.cyl, can, SB, gx + px, 2.2, gz + pz).scale.set(0.18, 4.4, 0.18); E.circle(gx + px, gz + pz, 0.25); }
     for (const px of [-1.8, 1.8]) { bx(1.2, 0.2, 3.4, gx + px, 0.1, gz, M.conc, {collide:false}); const pm = new THREE.Mesh(PROP.pump(0xc81e2a), PROP.mat()); pm.position.set(gx + px, 0.2, gz); pm.castShadow = true; SB.add(pm); E.box(gx + px - 0.6, gx + px + 0.6, gz - 1.7, gz + 1.7, 2); }
     const pole = mesh(CG.cyl, toon(0x777777, {metalness:0.6}), SB, cx + 15.4, 4, cz + 15.4); pole.scale.set(0.15, 8, 0.15); E.circle(cx + 15.4, cz + 15.4, 0.2);
-    const big = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.2), stdMat({map:textTex(['GAS', '$3.19'], {w:256, h:140, bg:'#c81e2a', color:'#fff'}), side:THREE.DoubleSide})); big.position.set(cx + 15.4, 8.5, cz + 15.4); scene.add(big);
+    const big = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.2), (() => { const t = priceSign(); return stdMat({map:t, side:THREE.DoubleSide, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.25}); })()); big.position.set(cx + 15.4, 8.5, cz + 15.4); scene.add(big);
     for (const lx of [-14, -1]) { inst.add('lpole', CG.cyl, toon(0x6a6a6a, {metalness:0.6}), cx + lx, 3.5, cz + 14, 0.08, 7, 0.08); inst.add('lhead', CG.box, toon(0x3a3a3a), cx + lx, 7, cz + 14, 0.5, 0.15, 1.2); E.circle(cx + lx, cz + 14, 0.15); }
   }
   function foodTruck(x, z, rot) {   // box-body taco truck: painted panels, cab with glass and mirrors, grille and lights, serving hatch with counter and striped awning, roof gear, wheels with hubs
@@ -378,7 +388,7 @@
     for (const x of [-7, 7]) bx(1.0, 2.1, 0.1, cx + x, 1.05, cz - 16.04, toon(0x6a6a6a));
     for (let i = 0; i < 8; i++) bx(3, 1.4, 2.4, cx - 30 + i * 8.5, 13.6, cz - 6 + (i % 2) * 8, toon(0xc0c4c8, {metalness:0.4, roughness:0.5}));
     mallEntrance(cx, cz);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), stdMat({map:textTex(nm, {w:256, h:52, bg:'#1a1a1a', color:'#fff'})})); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), (() => { const t = textTex(nm, {w:512, h:104, bg:{SHOES:'#7a1c2a', CINEMA:'#1a1a2a', 'FOOD COURT':'#c8501a', BOOKS:'#1d3f7a', SPORTS:'#1d6a3a', TECH:'#22262c', FASHION:'#6a2a6a'}[nm] || '#1a1a1a', color:'#fff'}); return stdMat({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.3}); })()); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
     pl(cx - 40, cx + 40, cz + 10, cz + 16, surf('asphalt', 12, 2), 0.03);
     for (let i = 0; i < 12; i++) {
       const x = cx - 33 + i * 6, z = cz + 13.5; if (Math.random() < 0.3 || Math.abs(x - cx) < 8 || Math.abs(x + 30) < 5) continue;
@@ -704,9 +714,7 @@
         riser(0x1d3f7a); for (let k = 0; k < 4; k++) { const px = x - 2.1 + k * 0.95; A('plinth', CG.cyl, GM('g'), px, yw + 0.06, zw, 0.1, 0.12, 0.1, 0, 0xf4f4f0); ball(px, yw + 0.12, zw, k, 1.1); } } }
     else if (N === 'CINEMA') {
       const posters = [['STAR DRIFT', '#0a1a3a', '#7ad8ff'], ['THE LAST TIDE', '#3a1a0a', '#ffb060'], ['NIGHT CITY', '#1a0a2a', '#ff5ad8'], ['WILD SUN', '#2a2a0a', '#ffe060']];
-      posters.forEach(([t, bg, fg], k) => { const pm = FZ['poster' + k] || (FZ['poster' + k] = stdMat({map:tex('poster' + k, 128, 192, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-          g.fillStyle = fg; g.globalAlpha = 0.85; g.beginPath(); g.arc(w / 2, h * 0.42, 34, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#000'; g.beginPath(); g.moveTo(w / 2 - 22, h * 0.75); g.lineTo(w / 2 - 6, h * 0.4); g.lineTo(w / 2 + 6, h * 0.4); g.lineTo(w / 2 + 22, h * 0.75); g.fill(); g.beginPath(); g.arc(w / 2, h * 0.36, 8, 0, 7); g.fill();
-          g.fillStyle = fg; g.font = 'bold 15px Impact, sans-serif'; g.textAlign = 'center'; g.fillText(t, w / 2, h * 0.86); g.font = '8px Arial'; g.fillStyle = '#ccc'; g.fillText('NOW SHOWING', w / 2, h * 0.94); }), emissive:0xffffff, emissiveIntensity:0.25, emissiveMap:tex('poster' + k, 1, 1, () => 0)}));
+      posters.forEach(([t, bg, fg], k) => { const pm = FZ['poster' + k] || (FZ['poster' + k] = stdMat({map:SIGNART.moviePoster(['space', 'tide', 'city', 'sun'][k], t, fg, {glow:k === 2}), emissive:0xffffff, emissiveIntensity:0.22}));
         const p = new THREE.Mesh(FZ.posterG || (FZ.posterG = new THREE.PlaneGeometry(0.62, 0.93)), pm); p.position.set(x - 2.25 + k * 0.78, 1.95, zW + 0.03); SB.add(p); A('posterFr', CG.box, Mz.alu, x - 2.25 + k * 0.78, 1.95, zW + 0.02, 0.68, 0.99, 0.02);
         for (let j = 0; j < 10; j++) A('bulb', CG.sph, Mz.lampOn, x - 2.25 + k * 0.78 + (j < 5 ? -0.34 : 0.34), 1.55 + (j % 5) * 0.2, zW + 0.05, 0.012, 0.012, 0.012, 0, undefined, flat); });
       counter(x - 2.4, x + 0.1, 0x7a1418, 0x1a1a1a);
@@ -1212,7 +1220,7 @@
     }));
     // stop signs at every corner (they face the incoming lane), street-name blades, hydrants
     const NS = ['SHEPHERD DR', 'KIRBY DR', 'MONTROSE BLVD', 'MAIN ST', 'FANNIN ST', 'SAN FELIPE ST', 'HEIGHTS BLVD'], EW = ['MEMORIAL DR', 'GRAY ST', 'WESTHEIMER RD', 'RICHMOND AVE', 'ALABAMA ST', 'BELLAIRE BLVD', 'HOLMAN ST'];
-    const nameMat = {}, nm = (n) => nameMat[n] || (nameMat[n] = stdMat({map:textTex(n, {w:256, h:38, bg:'#1d6a3a', color:'#ffffff', size:22}), roughness:0.5}));
+    const nameMat = {}, nm = (n) => nameMat[n] || (nameMat[n] = stdMat({map:textTex(n, {w:256, h:38, bg:'#1d6a3a', color:'#ffffff', size:22, icon:false}), roughness:0.5}));
     const stopM = stdMat({map:tex('stop', 128, 128, (g, w, h) => { g.fillStyle = '#c8102e'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; g.lineTo(64 + Math.cos(a) * 58, 64 + Math.sin(a) * 58); } g.closePath(); g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 36px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STOP', 64, 66); }), roughness:0.4});
     const blade = new THREE.PlaneGeometry(2.2, 0.32), bladeG = new THREE.Group();
     S.forEach((a, i) => S.forEach((b, j) => {
@@ -1275,12 +1283,12 @@
       for (const o of [-8, 8]) { const Lr = o * s > 0 ? 516.4 : 483.6; bx(0.4, 1, Lr, s * 250 + o, 10, 0, toon(0xd0ccc2)); bx(Lr, 1, 0.4, 0, 10, s * 250 + o, toon(0xd0ccc2)); }
       { const G = new THREE.Group(); for (let k = -240; k < 240; k += 8) { mesh(CG.box, toon(0xf2f2ea), G, s * 250, 9.62, k).scale.set(0.15, 0.02, 3.5); mesh(CG.box, toon(0xf2f2ea), G, k, 9.62, s * 250).scale.set(3.5, 0.02, 0.15); } bake(G); }
     }
-    const hs = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), stdMat({map:textTex(['I-610 LOOP', 'DOWNTOWN →'], {w:512, h:150, bg:'#1d6a3a', color:'#fff'}), side:THREE.DoubleSide})); hs.position.set(-250, 15, -100); hs.rotation.y = Math.PI / 2; scene.add(hs);
-    const BB = [['SPACE CITY', 'HOUSTON ★ TEXAS', '#1d3f7a'], ['MIDTERMS · NOV 3', 'YOUR VOTE COUNTS', '#c8102e'], ['BBQ · NEXT EXIT', 'BRISKET · RIBS · PECAN PIE', '#5a2a1a'], ['BE HURRICANE READY', 'WATER · RADIO · PLAN', '#0f5a7a']];
+    const hs = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), stdMat({map:guideSign(), side:THREE.DoubleSide})); hs.position.set(-250, 15, -100); hs.rotation.y = Math.PI / 2; scene.add(hs);
+    const BB = [['SPACE CITY', 'HOUSTON ★ TEXAS', '#1d3f7a', 'space'], ['MIDTERMS · NOV 3', 'YOUR VOTE COUNTS', '#c8102e', 'vote'], ['BBQ · NEXT EXIT', 'BRISKET · RIBS · PECAN PIE', '#5a2a1a', 'bbq'], ['BE HURRICANE READY', 'WATER · RADIO · PLAN', '#0f5a7a', 'hurricane']];
     [[0, -266, 0], [266, 40, -Math.PI / 2], [-40, 266, Math.PI], [-266, -60, Math.PI / 2]].forEach(([x, z, ry], i) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
       for (const s of [-3, 3]) mesh(CG.cyl, toon(0x6a6a6a, {metalness:0.6}), g, s, 8, -0.3).scale.set(0.3, 16, 0.3);
       mesh(CG.box, toon(0x3a3a3a), g, 0, 17, -0.15).scale.set(14.4, 5.4, 0.2);
-      const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), stdMat({map:textTex([BB[i][0], BB[i][1]], {w:700, h:250, bg:BB[i][2], color:'#fff'})})); b.position.set(0, 17, 0); g.add(b); });
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), stdMat({map:textTex([BB[i][0], BB[i][1]], {w:1024, h:366, bg:BB[i][2], color:'#fff', art:BB[i][3], side:i % 2 ? 'right' : 'left'}), roughness:0.7})); b.position.set(0, 17, 0); g.add(b); });
     hwCars = [];
     for (let i = 0; i < 18; i++) { const v = makeVehicle(pick(['sedan', 'suv', 'pickup']), pick(CARCOL), {lod:1, solo:true}); scene.add(v.g); hwCars.push({v, t:Math.random(), sp:rand(0.02, 0.035) * (i % 2 ? 1 : -1)}); }
     // downtown skyline
