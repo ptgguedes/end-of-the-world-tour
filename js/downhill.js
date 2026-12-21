@@ -701,7 +701,7 @@ const DOWNHILL = (() => {
     B('gl', Z.glass, aD, 1.36, dd, 1.16, 2.62, 0.006, undefined, RF); for (const [a, y, w, h] of [[aD - 0.6, 1.36, 0.08, 2.72], [aD + 0.6, 1.36, 0.08, 2.72], [aD, 2.67, 1.3, 0.1], [aD, 0.14, 1.3, 0.28]]) B('alu', Z.alu, a, y, dd, w, h, 0.07);
     B('steel', Z.steel, aD - 0.42, 1.1, dd + 0.09, 0.03, 0.75, 0.03); B('steel', Z.steel, aD, 0.14, dd + 0.04, 1.1, 0.22, 0.006);
     // sign: a raised panel with the name, over the opening
-    rPlane('sign' + name, () => { const t = SIGNART.fascia(name, {w:640, h:116, bg, fg, sub:SIGNART.SUB[name], style:'modern'}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.14, emissiveMap:t, roughness:0.45}); }, W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
+    rPlane('sign' + name + (i % 3), () => { const t = BRAND.tex(name, {city:'downhill', seed:i % 3, w:640, h:116, bg, fg, sub:SIGNART.SUB[name]}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.14, emissiveMap:t, roughness:0.45}); }, W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
     rPlane('open', () => new THREE.MeshBasicMaterial({map:textTex('ABERTO', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false}), 0.62, 0.24, F.w(a0 + 0.6, 2.35, dg - 0.04), F.ry);
     rGoods(name, F, a0 + 0.15, aW1 - 0.1, db, A, B);
   }
@@ -1469,7 +1469,7 @@ const DOWNHILL = (() => {
     const shops = ['PADARIA', 'FARMÁCIA', 'LANCHONETE', 'SUCOS', 'SORVETERIA', 'PAPELARIA', 'BAR', 'RESTAURANTE', 'MERCADINHO', 'ÓTICA', 'LIVRARIA', 'AÇAÍ'], aw = [0x1d8a3a, 0xd8302a, 0x1d5fa8, 0xe86a10, 0xf2c400, 0x8a3ac8];
     R.blds.forEach((b, i) => { if (b.real || b.kind === 'house' || (b.z !== 3 && b.z !== 5)) return; const sd = b.side, ac = aw[i % aw.length];
       const a = mesh(CG.box, toon(ac, {roughness:0.7}), b.m, sd * (b.w / 2 + 0.8), 3.35, 0); a.scale.set(1.6, 0.12, b.dpt * 0.86); a.rotation.z = sd * 0.18;
-      const tx = SIGNART.fascia(shops[i % shops.length], {w:512, h:96, bg:'#' + new THREE.Color(ac).getHexString(), fg:ac === 0xf2c400 ? '#1a1a1a' : '#ffffff', style:'modern', accent:ac === 0xf2c400 ? '#d8302a' : '#f2c400'});
+      const tx = BRAND.tex(shops[i % shops.length], {city:'downhill', seed:i, w:512, h:96, sub:SIGNART.SUB[shops[i % shops.length]]});
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(b.dpt * 0.6, b.dpt * 0.6 * 48 / 256), new THREE.MeshBasicMaterial({map:tx})); sg.position.set(sd * (b.w / 2 + 0.03), 4.1, 0); sg.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; b.m.add(sg);
       const gl = mesh(CG.box, stdMat({color:0x2a3a44, roughness:0.15, metalness:0.3}), b.m, sd * (b.w / 2 + 0.01), 1.6, 0); gl.scale.set(0.05, 2.4, b.dpt * 0.8); });
     // the summit: coin telescopes at the railing, flags on poles

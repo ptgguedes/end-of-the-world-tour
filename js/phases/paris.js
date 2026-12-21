@@ -40,10 +40,10 @@
     const name = SHOPN[shopK++ % SHOPN.length], key = name + col;
     if (SHOPT[key]) return SHOPT[key];
     const hex = '#' + new THREE.Color(col).getHexString();
-    const tex = canvasTex(256, 168, (g, w, h) => {
+    const tex = canvasTex(512, 336, (g, w, h) => { g.scale(2, 2); w = 256; h = 168;
       g.fillStyle = hex; g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x < w; x += 8) g.fillRect(x, 0, 1, h);
-      g.save(); SIGNART.fasciaDraw(g, name, {bg:hex, style:'enamel'}, w, 34); g.restore(); g.textAlign = 'center';
+      g.save(); BRAND.draw(g, name, {city:'paris', seed:shopK + 7, bg:hex, noGloss:true}, w, 34); g.restore(); g.textAlign = 'center';
       const win = (x0, x1) => { const gr = g.createLinearGradient(0, 36, 0, 150); gr.addColorStop(0, '#f6e2b0'); gr.addColorStop(1, '#a8834e'); g.fillStyle = gr; g.fillRect(x0, 38, x1 - x0, 112);
         for (let r = 0; r < 3; r++) { g.fillStyle = '#6a4a2a'; g.fillRect(x0, 70 + r * 28, x1 - x0, 3); for (let k = x0 + 4; k < x1 - 8; k += 11) { g.fillStyle = pick(['#c8203a', '#f2c400', '#2a7a4a', '#f4f0e6', '#7a3a1a', '#d88a3a']); g.fillRect(k, 52 + r * 28, 8, 17); } }
         g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x0 + 10, 150); g.lineTo(x0 + 34, 38); g.lineTo(x0 + 46, 38); g.lineTo(x0 + 22, 150); g.fill();
@@ -215,7 +215,7 @@
     const SGp = new THREE.Group(); SGp.position.set(BK.cx, 0, BK.cz); SGp.rotation.y = BK.rot + (face < 0 ? Math.PI : 0); scene.add(SGp); const holes = [];
     for (let i = -w / 2 + 0.6; i < w / 2 - 5.4; i += 6) { const c = pick(shopCols), sx = x + i + 2.9, nm = SHOPN[shopK++ % SHOPN.length]; holes.push([sx - 2.45, sx + 2.45]);
       const sub = new THREE.Group(); sub.position.set(face * sx, 0, d / 2); SGp.add(sub); parisShop(sub, nm, c);   // the shop: a devanture and its sales room in the opening
-      const nmM = SHOPT['n' + nm + c] || (SHOPT['n' + nm + c] = Object.assign(stdMat({map:SIGNART.fascia(nm, {w:720, h:66, bg:'#' + new THREE.Color(c).getHexString(), style:'enamel'}), roughness:0.35, metalness:0.15}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+      const nmM = SHOPT['n' + nm + c] || (SHOPT['n' + nm + c] = Object.assign(stdMat({map:BRAND.tex(nm, {city:'paris', seed:shopK, w:880, h:80, bg:'#' + new THREE.Color(c).getHexString()}), roughness:0.35, metalness:0.15}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
       pbx(sub, nmM, 0, 3.62, 0.356, 4.7, 0.42, 1, undefined, pB().pl);
       IA('pil', CG.box, toon(0xe2d6bc), sx - 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry); IA('pil', CG.box, toon(0xe2d6bc), sx + 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry);
       IA('fascia', CG.box, toon(0xffffff, {roughness:0.5}), sx, 3.62, F + o * 0.24, 5.1, 0.5, 0.22, ry, c);

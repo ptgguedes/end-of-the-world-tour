@@ -181,8 +181,8 @@
   function bx(w, h, d, x, y, z, mat, o = {}) { const m = mesh(CG.box, mat, SB, x, y, z); m.scale.set(w, h, d); m.castShadow = !!o.cast; if (o.collide) E.box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h / 2); return m; }
   function pl(x0, x1, z0, z1, mat, y = 0) { const m = mesh(UPLANE, mat, SB, (x0 + x1) / 2, y, (z0 + z1) / 2); m.scale.set(x1 - x0, 1, z1 - z0); m.castShadow = false; return m; }
   const SM = {}, storeMat = (n) => SM['s' + n] || (SM['s' + n] = stdMat({map:storeHQ(n), roughness:0.15, metalness:0.2}));
-  const shopSign = (n) => SM['g' + n] || (SM['g' + n] = (() => { const bg = ['#a8131f', '#1d4f9f', '#e0a800', '#1d6f3a', '#5a2a8a'][[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
-    return stdMat({map:textTex(n, {w:512, h:104, bg, color:'#fff'}), emissive:0xffffff, emissiveIntensity:0.15, emissiveMap:textTex(n, {w:512, h:104, bg:'#000', color:'#fff'})}); })());
+  let signN = 0; const shopSign = (n) => { const v = signN++ % 2; return SM['g' + n + v] || (SM['g' + n + v] = (() => { const bg = ['#a8131f', '#1d4f9f', '#e0a800', '#1d6f3a', '#5a2a8a'][[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
+    const t = BRAND.tex(n, {city:'houston', seed:v, w:640, h:116, bg}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.22, emissiveMap:t, roughness:0.45}); })()); };
   // the gas station's price pylon: brand band with the pump pictogram, then LED prices
   const priceSign = () => canvasTex(256, 140, (g, w, h) => { SIGNART.panel(g, w, h, '#c81e2a'); SIGNART.badge(g, 'fuel', 30, 26, 19, '#ffffff'); SIGNART.text(g, 'GAS · FOOD', w / 2 + 22, 27, w - 80, 28, {color:'#fff'});
     for (const [k, [lb, pr]] of [['REGULAR', '3.19'], ['PREMIUM', '3.79']].entries()) { const y = 56 + k * 40; SIGNART.rr(g, 8, y, w - 16, 34, 4); g.fillStyle = '#0c0c0e'; g.fill(); g.fillStyle = '#f4f4f0'; g.font = '700 13px Arial'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lb, 16, y + 17);
@@ -388,7 +388,7 @@
     for (const x of [-7, 7]) bx(1.0, 2.1, 0.1, cx + x, 1.05, cz - 16.04, toon(0x6a6a6a));
     for (let i = 0; i < 8; i++) bx(3, 1.4, 2.4, cx - 30 + i * 8.5, 13.6, cz - 6 + (i % 2) * 8, toon(0xc0c4c8, {metalness:0.4, roughness:0.5}));
     mallEntrance(cx, cz);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), (() => { const t = textTex(nm, {w:512, h:104, bg:{SHOES:'#7a1c2a', CINEMA:'#1a1a2a', 'FOOD COURT':'#c8501a', BOOKS:'#1d3f7a', SPORTS:'#1d6a3a', TECH:'#22262c', FASHION:'#6a2a6a'}[nm] || '#1a1a1a', color:'#fff'}); return stdMat({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.3}); })()); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), (() => { const t = BRAND.tex(nm, {city:'houston', seed:i + s, w:640, h:128, layout:nm === 'CINEMA' ? 'marquee' : nm === 'FOOD COURT' ? 'neon' : undefined, icon:{SPORTS:'football', FASHION:'clothes', 'FOOD COURT':'restaurant'}[nm]}); return stdMat({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.3}); })()); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
     pl(cx - 40, cx + 40, cz + 10, cz + 16, surf('asphalt', 12, 2), 0.03);
     for (let i = 0; i < 12; i++) {
       const x = cx - 33 + i * 6, z = cz + 13.5; if (Math.random() < 0.3 || Math.abs(x - cx) < 8 || Math.abs(x + 30) < 5) continue;

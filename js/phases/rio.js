@@ -343,7 +343,7 @@
     B('gl', Z.glass, aD, 1.36, dd, 1.16, 2.62, 0.006, undefined, RF); for (const [a, y, w, h] of [[aD - 0.6, 1.36, 0.08, 2.72], [aD + 0.6, 1.36, 0.08, 2.72], [aD, 2.67, 1.3, 0.1], [aD, 0.14, 1.3, 0.28]]) B('alu', Z.alu, a, y, dd, w, h, 0.07);
     B('steel', Z.steel, aD - 0.42, 1.1, dd + 0.09, 0.03, 0.75, 0.03); B('steel', Z.steel, aD, 0.14, dd + 0.04, 1.1, 0.22, 0.006);
     // sign: a raised panel with the name, over the opening
-    rPlane('sign' + name, () => { const t = SIGNART.fascia(name, {w:640, h:116, bg, fg, sub:SIGNART.SUB[name], style:'modern'}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.14, emissiveMap:t, roughness:0.45}); }, W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
+    rPlane('sign' + name + (i % 3), () => { const t = BRAND.tex(name, {city:'rio', seed:i % 3, w:640, h:116, bg, fg, sub:SIGNART.SUB[name]}); return stdMat({map:t, emissive:0xffffff, emissiveIntensity:0.14, emissiveMap:t, roughness:0.45}); }, W - 0.4, 0.72, F.w(ac, 4.0, 0.085), F.ry); B('signBk', Z.dark, ac, 4.0, 0.035, W - 0.3, 0.8, 0.07);
     rPlane('open', () => new THREE.MeshBasicMaterial({map:textTex('ABERTO', {w:128, h:48, bg:'#14060a', color:'#ff3a4a'}), toneMapped:false}), 0.62, 0.24, F.w(a0 + 0.6, 2.35, dg - 0.04), F.ry);
     rGoods(name, F, a0 + 0.15, aW1 - 0.1, db, A, B);
   }
@@ -495,7 +495,7 @@
     // ---- ground floors: building lobbies (portarias), garages and street shops
     const SHOPS = [['PADARIA', '#7a3b1a', '#f2c46a'], ['FARMÁCIA', '#1d6f4a', '#ffffff'], ['BAR DO ZÉ', '#8a1c1c', '#ffe08a'], ['LANCHONETE', '#c84a10', '#ffffff'], ['HORTIFRUTI', '#2f7a2a', '#fff4c8'], ['SALÃO', '#6a2a6a', '#ffffff'], ['ÓTICA', '#1d3f7a', '#ffffff'], ['SORVETERIA', '#e05090', '#ffffff'], ['LIVRARIA', '#2a2a2a', '#f2c400'], ['PAPELARIA', '#1d5fa8', '#ffffff']];
     const NAMES = ['EDIFÍCIO ATLÂNTICO', 'EDIFÍCIO COPACABANA', 'EDIFÍCIO IPANEMA', 'EDIFÍCIO GUANABARA', 'EDIFÍCIO LEME', 'EDIFÍCIO TAMOIOS', 'EDIFÍCIO MAR AZUL', 'EDIFÍCIO SOLAR'];
-    const facadeTex = (kind, i) => canvasTex(256, 192, (g, W, H) => {
+    const facadeTex = (kind, i) => canvasTex(512, 384, (g) => { g.scale(2, 2); const W = 256, H = 192;
       const stoneBase = (c1, c2) => { g.fillStyle = c1; g.fillRect(0, 0, W, H); g.strokeStyle = c2; g.lineWidth = 1; for (let y = 0; y < H; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = (y / 24 % 2) * 32; x < W; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 24); g.stroke(); } } noiseOverlay(g, W, H, 0.06, 2); };
       if (kind === 'lobby') {
         stoneBase(pick(['#e9e4dc', '#d8d2c8', '#cfc6b8']), 'rgba(120,110,100,.35)');
@@ -516,7 +516,7 @@
       } else {
         const [name, bg, fg] = SHOPS[i % SHOPS.length];
         stoneBase(pick(['#d9d4cc', '#c8c0b4', '#e2ddd2']), 'rgba(100,95,90,.3)');
-        g.save(); SIGNART.fasciaDraw(g, name, {bg, fg, style:'modern'}, W, 40); g.restore();
+        g.save(); BRAND.draw(g, name, {city:'rio', seed:10 + i, bg, fg}, W, 40); g.restore();
         g.fillStyle = '#222'; g.fillRect(10, 52, 236, 140);
         const gr = g.createLinearGradient(0, 56, 0, 192); gr.addColorStop(0, '#6d8798'); gr.addColorStop(1, '#2e3e4a'); g.fillStyle = gr; g.fillRect(14, 56, 150, 136);
         for (let r = 0; r < 4; r++) { g.fillStyle = 'rgba(30,25,20,.55)'; g.fillRect(18, 74 + r * 30, 142, 4); for (let k = 0; k < 9; k++) { g.fillStyle = pick(['#c8203a', '#f2c400', '#2a8a4a', '#f2f2f2', '#1d6fb0', '#e06010', '#8a5a2a']); g.fillRect(22 + k * 15, 60 + r * 30, 10, 13); } }

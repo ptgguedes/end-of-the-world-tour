@@ -364,12 +364,12 @@
     shutter.position.set(0, 1.5, 0.08); g.add(shutter);
     const box = mesh(CG.box, toon(0x5a5a5a, {metalness:0.5}), g, 0, 3.1, 0.2); box.scale.set(4.5, 0.35, 0.4);
     const aw = mesh(CG.box, stdMat({map:btex('awning' + idx % 4, 64, 16, (gg) => { for (let x = 0; x < 64; x += 8) { gg.fillStyle = (x / 8) % 2 ? '#f4f0e6' : ['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000'][idx % 4]; gg.fillRect(x, 0, 8, 16); } }), roughness:0.8}), g, 0, 2.95, 0.75); aw.scale.set(4.5, 0.05, 1.2); aw.rotation.x = 0.28;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:SIGNART.fascia(name, {w:640, h:102, bg:'#3c3a38', fg:'#a8a49c', accent:'#6a6660', style:'fileteado', sub:'CERRADO'}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:BRAND.tex(name, {city:'ba', seed:idx, w:640, h:102, closed:true, sub:'CERRADO'}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
     return {g, inside, shutter, sign, name, open:0, opening:false, x:cx, z:cz, nx:hs.nx, nz:hs.nz, idx};
   }
   function openShop(s) {
     if (s.opening) return; s.opening = true;
-    s.sign.material.map = SIGNART.fascia(s.name, {w:640, h:102, bg:pick(['#14141a', '#1d5a3a', '#7a1424', '#14306a']), fg:'#fff4d0', accent:'#f2b81a', style:'fileteado', sub:SIGNART.SUB[s.name] || '¡ABIERTO!'}); s.sign.material.needsUpdate = true;
+    s.sign.material.map = BRAND.tex(s.name, {city:'ba', seed:s.idx, w:640, h:102, sub:SIGNART.SUB[s.name] || '¡ABIERTO!'}); s.sign.material.needsUpdate = true;
     burst(E.confetti, s.x + s.nx * 1.5, 3, s.z + s.nz * 1.5, 50, 4, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]);
   }
   function Inst() { // instanced batches for the far city

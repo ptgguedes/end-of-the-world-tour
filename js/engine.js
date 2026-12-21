@@ -107,7 +107,7 @@ const bronzeTone = (p, n, f) => { const o = [p[0] + n[0] * 0.07, p[1] + n[1] * 0
   const r = 0.04 + 0.11 * c, g = 0.048 + 0.09 * c, b = 0.035 + 0.05 * c; return [r + (0.06 - r) * v, g + (0.13 - g) * v, b + (0.1 - b) * v]; };
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+  const t = new THREE.CanvasTexture(c); if (typeof BRAND !== 'undefined') BRAND.track(c, draw, t);   // a sign painted before its typefaces arrived is repainted when they do t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
 }
 function texMat(tex, rx = 1, ry = 1, extra) {

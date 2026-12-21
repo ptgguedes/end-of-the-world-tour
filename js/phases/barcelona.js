@@ -250,7 +250,7 @@
       if (j === portalJ) { portal(S, k); return; }
       const nm = SHOPN[(TX.sn = (TX.sn || 0) + 1) % SHOPN.length]; bcnShop(S, k, nm, nm.length % 3 === 0);
       bx(S, A.paint, k, 3.95, 0.04, 3.7, 0.7, 0.08, SHOPCOL[nm] || 0x3a3a3a); bx(S, A.brass, k, 3.95, 0.083, 3.74, 0.74, 0.004);
-      const sm = TX['sg' + nm] || (TX['sg' + nm] = Object.assign(stdMat({map:SIGNART.fascia(nm, {w:600, h:108, bg:'#' + new THREE.Color(SHOPCOL[nm] || 0x3a3a3a).getHexString(), style:'enamel', sub:{'FARMÀCIA':'FÓRMULES MAGISTRALS', 'FORN DE PA':'PA DE PAGÈS · DES DE 1924', 'TAPAS · BAR':'VERMUT · PINTXOS', LLIBRERIA:'LLIBRES · PREMSA', GELATS:'ARTESANS', CAFÈ:'ESMORZARS', FRUITERIA:'PRODUCTE DE PROXIMITAT', XURRERIA:'XOCOLATA DESFETA', FLORS:'RAMS · PLANTES', BODEGA:'VINS · CAVES', ESTANC:'SEGELLS · PREMSA'}[nm]}), roughness:0.45, metalness:0.1}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
+      const sm = TX['sg' + nm] || (TX['sg' + nm] = Object.assign(stdMat({map:BRAND.tex(nm, {city:'barcelona', seed:nm.length, w:600, h:108, bg:'#' + new THREE.Color(SHOPCOL[nm] || 0x3a3a3a).getHexString(), sub:{'FARMÀCIA':'FÓRMULES MAGISTRALS', 'FORN DE PA':'PA DE PAGÈS · DES DE 1924', 'TAPAS · BAR':'VERMUT · PINTXOS', LLIBRERIA:'LLIBRES · PREMSA', GELATS:'ARTESANS', CAFÈ:'ESMORZARS', FRUITERIA:'PRODUCTE DE PROXIMITAT', XURRERIA:'XOCOLATA DESFETA', FLORS:'RAMS · PLANTES', BODEGA:'VINS · CAVES', ESTANC:'SEGELLS · PREMSA'}[nm]}), roughness:0.45, metalness:0.1}), {polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4}));
       bx(S, sm, k, 3.95, 0.092, 3.5, 0.6, 1, undefined, A.pl); });
     // upper floors: balconeras with their balconies
     const out = [];
