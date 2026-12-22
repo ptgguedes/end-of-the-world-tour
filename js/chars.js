@@ -260,7 +260,7 @@ const MOUTH_GLSL = `uniform float uMouth; uniform float uMW; uniform vec3 uMC; u
 `;
 function glbMouthMat(c) {
   const T = c.glbT, M = T.mouth, P = glbMouthPatch(T, c.glbSk), m = c.glbMat.clone(), mu = {value:0}, mw = {value:0}; m.userData.mu = mu; m.userData.mw = mw;
-  m.onBeforeCompile = sh => { T.ink(sh);
+  m.onBeforeCompile = sh => { T.ink(sh); if (c.vary) varyShader(sh, c.vary, T);
     Object.assign(sh.uniforms, {uMouth:mu, uMW:mw, uMC:{value:M.c}, uMX:{value:new THREE.Vector4(M.xl, M.xr, M.k, M.a)}, uML:{value:new THREE.Vector4(M.tu, M.tl, M.s, M.teeth)},
       uPatch:{value:P.rt.texture}, uPB:{value:P.box}});
     sh.vertexShader = MOUTH_GLSL + 'varying vec3 vObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -328,7 +328,7 @@ function glbMouthMat(c) {
         float fold = (1.0 - smoothstep(0.0, 0.0016, abs(dy - (U - D) * 0.5) - 0.5 * (U + D))) * (1.0 - smoothstep(0.85, 1.15, abs(xs - mc) / hw)) * front * smoothstep(0.02, 0.25, uMouth) * (1.0 - inner.a);
         diffuseColor.rgb *= 1.0 - 0.18 * fold;
       }`); };
-  m.customProgramCacheKey = () => 'glbMouth4';
+  m.customProgramCacheKey = () => 'glbMouth4' + (c.vary ? 'v' : '');
   return m;
 }
 // visemes: a line becomes mouth keys [open, wide, seconds], one jaw cycle per syllable (wide > 0: lips spread, e/i; wide < 0: rounded, o/u).
@@ -541,12 +541,14 @@ function armWeights(sk) {
   }
   SI.needsUpdate = true; SW.needsUpdate = true;
 }
+E.preloadNpc = (id) => glbTemplate('models/npc/' + id + '.glb', () => {});
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
     shoulderPivot(sk); armWeights(sk); hipUnbind(sk); shoulderHelpers(sk);
-    const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
+    const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
+      if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
     const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
     T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; return m; });   // three shades so a crowd of the same model does not look stamped
@@ -554,6 +556,32 @@ function glbTemplate(url, done) {
     T.ink = ink;   // T.mouth is found the first time someone with this model speaks
     T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
 }
+// ------------------------------------------------ no two people alike: each member of a varied crowd (P.npcCast) wears the shared model with its own colours.
+// The shader tells skin (warm, medium saturation), hair (dark, on the head, away from the face) and clothes apart in the model's texture: skin takes another complexion,
+// hair another colour, the top a new dye (plain greys and whites) or a turned hue (coloured cloth), trousers and skirts a smaller change
+const VARY_TOP = [[1, 1, 1], [0.78, 0.2, 0.22], [0.2, 0.36, 0.72], [0.18, 0.5, 0.36], [0.95, 0.76, 0.3], [0.5, 0.3, 0.6], [0.92, 0.5, 0.3], [0.32, 0.62, 0.7], [0.93, 0.62, 0.7], [0.5, 0.42, 0.34], [0.86, 0.84, 0.76], [0.28, 0.3, 0.36], [0.62, 0.7, 0.45], [0.55, 0.16, 0.26]];
+const VARY_HAIR = [[0.42, 0.26, 0.15], [0.58, 0.36, 0.18], [0.86, 0.66, 0.36], [0.62, 0.24, 0.12], [0.66, 0.64, 0.62], [0.3, 0.2, 0.14], [0.95, 0.8, 0.52]], VARY_DYED = [[0.95, 0.35, 0.6], [0.3, 0.55, 0.95], [0.35, 0.75, 0.5]];
+const VARY_SKIN = [[1, 1, 1], [1.04, 1.03, 1.04], [0.9, 0.85, 0.8], [0.78, 0.7, 0.64], [0.64, 0.54, 0.48], [0.52, 0.42, 0.37], [0.42, 0.33, 0.29]];
+function randomVary(o = {}) {
+  const old = /retiree|grand/.test(o.kind || ''), young = /student|skater|artist|rocker|uni/.test(o.kind || ''), sk = pick(VARY_SKIN);
+  return {skin:o.keepSkin ? VARY_SKIN[0] : sk, hair:old || Math.random() < 0.34 ? null : young && Math.random() < 0.1 ? pick(VARY_DYED) : pick(sk[0] < 0.7 ? [VARY_HAIR[0], VARY_HAIR[5]] : VARY_HAIR), top:Math.random() < 0.16 ? null : pick(VARY_TOP), hue:Math.random() * 6.283, white:Math.random() < 0.45, leg:pick([[1, 1, 1], [1, 1, 1], [0.7, 0.72, 0.8], [1.15, 1.08, 0.95], [0.55, 0.55, 0.6], [1.0, 0.86, 0.7], [0.75, 0.9, 0.8]]), h:0.93 + Math.random() * 0.13, w:0.94 + Math.random() * 0.13};
+}
+function varyShader(sh, v, T) {
+  const id = String(T.url).split('/').pop().replace('.glb', ''), mo = MOUTH_AT[id], my = mo ? mo[0] : 1.4;
+  Object.assign(sh.uniforms, {vSkin:{value:new THREE.Vector3(...v.skin)}, vHair:{value:new THREE.Vector4(...(v.hair || [1, 1, 1]), v.hair ? 1 : 0)}, vTop:{value:new THREE.Vector4(...(v.top || [1, 1, 1]), v.top ? 1 : 0)}, vLeg:{value:new THREE.Vector3(...v.leg)}, vHue:{value:v.top ? v.hue : 0}, vWhite:{value:v.white ? 1 : 0}, vY:{value:new THREE.Vector3(my - 0.1, my + 0.115, 0.86)}});
+  sh.vertexShader = 'varying vec3 vVp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vVp = position;');
+  sh.fragmentShader = 'varying vec3 vVp; uniform vec3 vSkin; uniform vec4 vHair; uniform vec4 vTop; uniform vec3 vLeg; uniform float vHue; uniform float vWhite; uniform vec3 vY;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    { vec3 q = sqrt(max(diffuseColor.rgb, 0.0)); float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)), st = (mx - mn) / max(mx, 0.01), hu = (q.g - q.b) / max(mx - mn, 0.01), lu = dot(q, vec3(0.3, 0.59, 0.11));
+      float skin = step(q.g, q.r) * step(q.b, q.g + 0.02) * smoothstep(0.12, 0.24, hu) * (1.0 - smoothstep(0.72, 0.84, hu)) * smoothstep(0.17, 0.25, st) * (1.0 - smoothstep(0.7, 0.78, st)) * smoothstep(0.3, 0.42, mx);
+      float headA = smoothstep(vY.x - 0.01, vY.x + 0.02, vVp.y) * (1.0 - smoothstep(0.0, 0.03, abs(vVp.x) - mix(0.04, 0.2, smoothstep(vY.x + 0.035, vY.x + 0.075, vVp.y)))), face = smoothstep(0.045, 0.07, vVp.z) * (1.0 - smoothstep(vY.y - 0.012, vY.y + 0.012, vVp.y));
+      float hair = headA * (1.0 - face) * (1.0 - skin) * (1.0 - smoothstep(0.36, 0.5, lu)) * vHair.w;
+      float arms = smoothstep(0.17, 0.2, abs(vVp.x)) * step(vY.z - 0.1, vVp.y), up = max(smoothstep(vY.z - 0.015, vY.z + 0.015, vVp.y), arms) * (1.0 - headA), lo = (1.0 - up) * (1.0 - headA) * smoothstep(0.12, 0.16, vVp.y);
+      vec3 c = q; float ch = cos(vHue), shh = sin(vHue); vec3 k = vec3(0.57735); vec3 rotd = clamp(c * ch + cross(k, c) * shh + k * dot(k, c) * (1.0 - ch), 0.0, 1.0);
+      float neutral = 1.0 - smoothstep(0.12, 0.3, st) * smoothstep(0.22, 0.4, mx), white = vWhite * neutral * smoothstep(0.62, 0.74, lu); vec3 dye = vTop.rgb * (lu * 0.92 + 0.1) * mix(1.0, 1.25, 1.0 - smoothstep(0.2, 0.5, lu)); vec3 topC = mix(rotd, dye, neutral);
+      c = mix(c, topC, up * vTop.w * (1.0 - skin) * (1.0 - white)); c = mix(c, clamp(c * vLeg, 0.0, 1.0), lo * (1.0 - skin)); c = mix(c, vHair.rgb * (lu * 1.7 + 0.12), hair); c = mix(c, c * mix(vec3(1.0), vSkin, smoothstep(0.35, 0.75, mx)), skin);
+      diffuseColor.rgb = c * c; }`);
+}
+function varyMat(T, v) { const m = T.mats[0].clone(); m.onBeforeCompile = sh => { T.ink(sh); varyShader(sh, v, T); }; m.customProgramCacheKey = () => 'npcVary1'; return m; }
 // a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
 function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.userData.heldProp = 1; o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
 // NPC models: models/npc/<id>.glb listed in NPC_MODELS (models/npc/index.js). Lookup: explicit o.npc, then by outfit kind and sex (the map's cast P.npcRegion before the shared one)
@@ -561,6 +589,7 @@ const NPC_ALIAS = {owner:'shopkeeper', grandpa:'grandparent', grandma:'grandpare
 function npcModelUrl(o) {
   const have = window.NPC_MODELS || {}, P = E.phase || {}, g = o.female ? 'f' : 'm', reg = P.npcRegion, ids = [];
   if (o.npc === false || o.glb) return null;
+  if (P.npcCast && !o.npc && o.kind) { const id = P.npcCast(o); if (id && have[id]) return 'models/npc/' + id + '.glb'; }   // a map with its own varied casting
   if (o.npc) ids.push(o.npc + '_' + g, o.npc);
   else if (o.kind) { const k = NPC_ALIAS[o.kind] || o.kind; const gen = !reg || P.npcGeneric !== false; if (reg) ids.push(`npc_${reg}_${k}_${g}`, `npc_${reg}_${k}`); if (gen) ids.push(`npc_${k}_${g}`); if (k !== 'bather') { if (reg) ids.push(`npc_${reg}_crowd_${g}`); if (gen) ids.push(`npc_crowd_${g}`); } }   // own kind first (map, then shared), then the map's crowd, then the shared crowd: a street never mixes the two styles
   for (const id of ids) { const n = have[id]; if (n) return 'models/npc/' + id + (n > 1 ? '_' + (o.variant ? (o.variant - 1) % n + 1 : 1 + (Math.random() * n | 0)) : '') + '.glb'; }   // o.variant picks a given variant (1…n), else one at random   // n > 1: variants id_1 … id_n
@@ -572,7 +601,7 @@ function attachGlb(c, url, npc) {
     if (npc && !THREE.SkeletonUtils) return;
     const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
     let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; }); driveHelpers(sk);
-    sk.material = T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
+    sk.material = npc && c.vary ? varyMat(T, c.vary) : T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
     const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
@@ -680,6 +709,7 @@ function syncGlb(c, snap) {
     const lq = _qb.setFromEuler(_e.set(0.24, 0, 0)); B.spine.quaternion.multiply(lq); B.chest.quaternion.multiply(lq);   // lean over the bars so the hands reach the grips
     B.neck.quaternion.multiply(_qb.setFromEuler(_e.set(-0.22, 0, 0))); B.head.quaternion.multiply(_qb.setFromEuler(_e.set(-0.2, 0, 0)));   // eyes stay on the road
     pedalIK(c, G, B); }
+  if (c.mic && typeof BAND !== 'undefined') BAND.micIK(c, G, B);
   if (c.band && typeof BAND !== 'undefined') BAND.ik(c, G, B);   // a fanfare instrument held in both hands (js/band.js)
 }
 // procedural rig on a bike: hip and knee angles solved every frame from the real pedal positions (no smoothing lag)
@@ -1154,7 +1184,7 @@ function makeChar(o) {
   if (F) root.scale.setScalar(0.95);
   E.chars.push(c);
   if (o.glb) { c.armSpread = o.armSpread; attachGlb(c, o.glb); }
-  else { const u = npcModelUrl(o); if (u) { c.handBase = handBase; c.tint = Math.random() * 3 | 0; Promise.resolve().then(() => attachGlb(c, u, true)); } }   // after the caller has added its flags and placards
+  else { const u = npcModelUrl(o); if (u) { c.handBase = handBase; c.tint = Math.random() * 3 | 0; if (o.vary || ((E.phase || {}).npcCast && o.kind && !o.npc)) { c.vary = o.vary || randomVary(o); c.t = Math.random() * 40; root.scale.set((F ? 0.95 : 1) * c.vary.h * c.vary.w, (F ? 0.95 : 1) * c.vary.h, (F ? 0.95 : 1) * c.vary.h * c.vary.w); } Promise.resolve().then(() => attachGlb(c, u, true)); } }   // after the caller has added its flags and placards
   return c;
 }
 

@@ -415,6 +415,19 @@
     E.bounds = [X0, X1, Z0 + 1, Z1 - 1];
   }
   const BANNERS = ['DÉMOCRATIE', 'LIBERTÉ · ÉGALITÉ · FRATERNITÉ', 'CLIMAT : 1,5 °C', 'LA RÉPUBLIQUE EST À NOUS', 'NON À LA HAINE', 'ACCORD CLIMAT MAINTENANT', 'VOTEZ !'];
+  // the people of the square: every model of the shared cast that could live in Paris takes its turn (the least seen first, never one of the last few), each with its own colours and build (chars.js: randomVary)
+  const CAST = {f:'artist business crowd geek grandparent lawyer retiree rocker shopkeeper skater student teacher uni worker bcn_tourist chn_business chn_crowd chn_grandparent chn_student chn_uni del_crowd del_uni del_worker engineer'.split(' '),
+    m:'artist business crowd geek grandparent lawyer mason retiree rocker shopkeeper skater student teacher uni worker bcn_tourist bcn_crowd hou_crowd ba_crowd chn_business chn_crowd chn_grandparent chn_student chn_uni del_crowd del_uni del_worker engineer'.split(' ')};
+  const KIN = {student:['student', 'uni', 'geek', 'skater', 'chn_student', 'chn_uni', 'del_uni'], uni:['uni', 'student', 'geek', 'chn_uni', 'del_uni', 'skater', 'crowd'], worker:['worker', 'mason', 'ba_crowd', 'del_worker', 'shopkeeper'], artist:['artist', 'rocker', 'skater', 'hou_crowd', 'chn_uni'], retiree:['retiree', 'grandparent', 'chn_grandparent'], grandma:['grandparent', 'retiree', 'chn_grandparent'], grandpa:['grandparent', 'retiree', 'chn_grandparent'],
+    shopkeeper:['shopkeeper', 'crowd', 'chn_crowd', 'ba_crowd'], lawyer:['lawyer', 'business', 'chn_business', 'teacher'], engineer:['engineer', 'geek', 'teacher', 'worker'], teacher:['teacher', 'geek', 'crowd', 'chn_crowd', 'del_crowd']};
+  let castN = {}, castLast = []; const LITE = isTouch ? {bcn_tourist:1, chn_business:1, chn_crowd:1, del_crowd:1, del_worker:1, engineer:1, hou_crowd:1, business:1, chn_student:1, mason:1} : {};   // a phone keeps fewer models in memory; colours and builds still vary
+  P.npcCast = (o) => { const g = o.female ? 'f' : 'm', all = CAST[g].filter(k => !LITE[k]), kin = KIN[o.kind], L = (kin ? kin.filter(k => all.includes(k)) : all).map(k => 'npc_' + k + '_' + g); if (!L.length) return null;
+    const cost = (id) => (castN[id] || 0) + (castLast.includes(id) ? 3 : 0) + (/tourist|engineer|worker|mason/.test(id) && !kin ? 1.2 : 0) + Math.random() * 0.9; L.sort(); let best = L[0], bc = 1e9; for (const id of L) { const c = cost(id); if (c < bc) { bc = c; best = id; } } castN[best] = (castN[best] || 0) + 1; castLast.push(best); if (castLast.length > 7) castLast.shift(); return best; };
+  const SLOGANS = [['LIBERTÉ'], ['ÉGALITÉ'], ['FRATERNITÉ'], ['VOTEZ !'], ['PLUS DE', 'MUSIQUE !'], ['CLIMAT', 'JUSTICE'], ['NON À', 'LA HAINE'], ['PAIX'], ['LA RUE', 'CHANTE'], ['VÉRITÉ', 'D\'ABORD'], ['ON EST', 'LÀ !'], ['VIVE LA', 'FANFARE'], ['DÉMOCRATIE'], ['SOLIDARITÉ']];
+  function cardboard(c, i) {   // a home-made sign: painted letters on cardboard or coloured card, held high in the right fist
+    const L = SLOGANS[i % SLOGANS.length], bg = pick(['#c9a26b', '#b98f58', '#f5f1e4', '#ffe14d', '#ff9ac2', '#9fe0c0', '#bcd6ff']), ink = bg === '#f5f1e4' || Math.random() < 0.4 ? pick(['#0055a4', '#d3122c', '#111111', '#1d7a3a']) : '#151515', w = rand(0.62, 0.82), h = w * rand(0.62, 0.8);
+    const t = canvasTex(384, Math.round(384 * h / w), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},.05)`; g.fillRect(0, Math.random() * H, W, 1 + Math.random() * 3); } g.save(); g.translate(W / 2, H / 2); g.rotate(rand(-0.05, 0.05)); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = L.length > 1 ? H * 0.38 : H * 0.5; g.font = `400 ${fs}px "Permanent Marker", cMarker, "Comic Sans MS", cursive`; const mw = Math.max(...L.map(l => g.measureText(l).width)); if (mw > W * 0.88) { fs *= W * 0.88 / mw; g.font = `400 ${fs}px "Permanent Marker", cMarker, "Comic Sans MS", cursive`; } L.forEach((l, j) => g.fillText(l, 0, (j - (L.length - 1) / 2) * fs * 1.12)); if (L.length < 2) { g.strokeStyle = ink; g.lineWidth = 7; g.beginPath(); g.moveTo(-W * 0.36, fs * 0.62); g.quadraticCurveTo(0, fs * 0.8, W * 0.38, fs * 0.55); g.stroke(); } g.restore(); });
+    const g = new THREE.Group(), hand = c.wrists[1], pole = mesh(CG.cyl, toon(0xb08a58), g, 0, -0.42, 0); pole.scale.set(0.012, 0.95, 0.012); const m = stdMat({map:t, roughness:0.95, side:THREE.DoubleSide}), b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); b.position.set(0, -0.95, 0.018); b.rotation.set(0, 0, Math.PI); g.add(b); const b2 = b.clone(); b2.position.z = -0.018; b2.rotation.set(Math.PI, 0, 0); g.add(b2); g.rotation.x = rand(-0.12, 0.12); hand.add(g); if (c.glbNpc && c.glb) adoptProp(c, g, 1); c.signArm = true; }
   function protesters() {
     crowd = [];
     for (let i = 0; i < 10; i++) {
@@ -430,6 +443,7 @@
     for (let i = 0; i < 34; i++) { const x = rand(X0 + 6, X1 - 6), z = rand(Z0 + 6, Z1 - 6); if (Math.hypot(x, z) < 12) continue; const c = makeChar(outfit('crowd')); c.root.position.set(x, 0, z); c.root.rotation.y = rand(0, 6.28); scene.add(c.root); crowd.push({c, mode:Math.random() < 0.3 ? 'talk' : 'idle'}); E.circle(x, z, 0.4); }
   }
   P.build = () => {
+    castN = {}; castLast = [];
     doneShown = false; if (P._doneCard) { P._doneCard.remove(); P._doneCard = null; } band = []; gathered = []; trail = []; calmed = 0; blocs = 0; heroFlag = null; shotDone = false;
     world(); protesters();
     const types = ['student', 'retiree', 'worker', 'uni', 'artist', 'grandma', 'shopkeeper', 'lawyer', 'engineer', 'grandpa'];
@@ -547,7 +561,8 @@
   const KINDS = ['trumpet', 'trombone', 'tuba', 'sax', 'clarinet', 'drum', 'bassdrum', 'cymbals'];
   const WHO_INSTR = {trumpet:'trumpet', trombone:'trombone', tuba:'tuba', sax:'sax', clarinet:'clarinet', snare:'drum', bd:'bassdrum', cym:'cymbals'};
   let SH = null;   // the show: musicians, audience, spotlight, TV crew
-  P.preloadShow = () => { try { CONCERT.preload(); } catch (e) {} };
+  P.preloadShow = () => { try { CONCERT.preload(); } catch (e) {}
+    const q = ['npc_journalist_f'].concat(...['f', 'm'].map(g => CAST[g].filter(k => !LITE[k]).map(k => 'npc_' + k + '_' + g))); let i = 0; const next = () => { if (i >= q.length || !E.phase || E.phase !== P) return; E.preloadNpc(q[i++]); setTimeout(next, 350); }; setTimeout(next, 4000); };   // the whole cast arrives quietly during the mission, so nobody pops in when the show starts
   P.callChar = () => null;   // the video call starts from Jacques where he stands
   P.callRy = null;
   function freeHands(c) {   // a musician puts down the leaflets or the book they were carrying: both hands are for the instrument
@@ -560,18 +575,13 @@
     if (m.instr !== 'tuba' && m.instr !== 'sax') return; const b = c.glb.B.chest || c.glb.B.spine_02 || c.glb.B.spine; if (!b) return;
     c.root.updateMatrixWorld(true); const v = b.getWorldPosition(new THREE.Vector3()); c.body.worldToLocal(v); c.instrG.position.y = Math.min(c.instrG.position.y, v.y + (m.instr === 'tuba' ? -0.04 : -0.12));
   }
-  function newMusician(instr) { const c = makeChar(outfit(pick(['student', 'artist', 'worker', 'uni']))); freeHands(c); makeInstrument(instr, c); scene.add(c.root); return c; }
+  function newMusician(instr) { const c = makeChar(outfit(pick(['student', 'artist', 'worker', 'uni', 'teacher', 'retiree', 'crowd']))); freeHands(c); makeInstrument(instr, c); scene.add(c.root); return c; }
   function spotlight() {   // a warm light cone and a glowing ring on the ground for whoever is in the duet
     const g = new THREE.Group(), tex = canvasTex(64, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.7, 'rgba(255,236,190,.35)'); gr.addColorStop(1, 'rgba(255,230,170,.6)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 1.25, 7, 24, 1, true), new THREE.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, opacity:0.32})); cone.position.y = 3.5; g.add(cone);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.15, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color:0xffe08a, transparent:true, opacity:0.55, depthWrite:false, blending:THREE.AdditiveBlending})); ring.position.y = 0.03; g.add(ring);
     const disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color:0xfff0c0, transparent:true, opacity:0.18, depthWrite:false, blending:THREE.AdditiveBlending})); disc.position.y = 0.025; g.add(disc);
     g.visible = false; scene.add(g); return g;
-  }
-  function micProp(c) {   // a handheld microphone with a WORLD NEWS flag, held at the mouth like the brass instruments are
-    const g = new THREE.Group(), dark = toon(0x1a1a1a, {roughness:0.4}), red = toon(0xd6001c, {roughness:0.5});
-    const h = mesh(CG.cyl, dark, g, 0, -0.12, 0); h.scale.set(0.018, 0.2, 0.018); const hd = mesh(CG.sph, toon(0x555a60, {metalness:0.6, roughness:0.4}), g, 0, 0.0, 0); hd.scale.setScalar(0.035);
-    const f = mesh(CG.box, red, g, 0, -0.06, 0); f.scale.set(0.06, 0.05, 0.06); g.position.set(0.1, -0.1, 0.17); g.rotation.x = -0.5; c.headAnchor.add(g); return g;
   }
   function tvCamProp(c) {   // a shoulder TV camera
     const g = new THREE.Group(), dark = toon(0x202226, {roughness:0.5}), gl = stdMat({color:0x0a1420, roughness:0.05, metalness:0.6});
@@ -597,21 +607,28 @@
     // the audience: rows in front of the band and a half-ring behind it, round the monument. The square is already lively when the show starts.
     // "base" people always stay; the "pool" is counted every 15 seconds of the song: more people come, the same stay, or some leave (crowdStep)
     const lite = isTouch ? 0.62 : 1, FB = Math.round(58 * lite), BB = Math.round(26 * lite), FP = Math.round(44 * lite), BP = Math.round(32 * lite), aud = [];
-    const front = []; for (let row = 0; front.length < FB + FP; row++) { const n = 14 + row * 2; for (let k = 0; k < n && front.length < FB + FP; k++) front.push(new THREE.Vector3((k - (n - 1) / 2) * 2.05 + (row % 2) * 0.9 + rand(-0.35, 0.35), 0, 24.5 + row * 2.2 + rand(-0.35, 0.35))); }
-    const back = []; for (let row = 0; back.length < BB + BP && row < 14; row++) { const R = 8.2 + row * 2.0, L = []; for (let a = 1.75; a < Math.PI * 2 - 1.75; a += 1.9 / R) { const x = JX + Math.sin(a) * R + rand(-0.4, 0.4), z = JZ + Math.cos(a) * R + rand(-0.4, 0.4); if (Math.hypot(x, z) > 10.4 && Math.abs(x) < 27 && z > -24) L.push(new THREE.Vector3(x, 0, z)); } for (const v of L) if (back.length < BB + BP) back.push(v); }   // clear of the steps, the café and the fountain
+    // places scattered like a real crowd: people keep their distance, stand closer near the band, gather in small groups; the nearest places are the ones that always stay
+    const scatter = (n, at, ok) => { const L = []; for (let k = 0, md = 1.45; L.length < n && k < 9000; k++) { if (k % 1500 === 1499) md *= 0.88; let q; if (L.length > 6 && Math.random() < 0.42) { const o = pick(L), a = Math.random() * 6.283, d = rand(0.95, 1.3); q = new THREE.Vector3(o.x + Math.cos(a) * d, 0, o.z + Math.sin(a) * d); if (ok(q) && !L.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.92)) L.push(q); continue; } q = at(); if (ok(q) && !L.some(p => Math.hypot(p.x - q.x, p.z - q.z) < md)) L.push(q); } return L; };
+    const front = scatter(FB + FP, () => { const a = rand(-1.12, 1.12), r = 7 + 19 * Math.pow(Math.random(), 1.35); return new THREE.Vector3(JX + Math.sin(a) * r * 1.15, 0, JZ + Math.cos(a) * r * 0.95); }, q => q.z > 23.6 + 0.012 * q.x * q.x * 0.4 && q.z < 40.5 && Math.abs(q.x) < 24).sort((a, b) => Math.hypot(a.x, (a.z - JZ) * 1.1) - Math.hypot(b.x, (b.z - JZ) * 1.1));
+    const back = scatter(BB + BP, () => { const a = rand(1.7, Math.PI * 2 - 1.7), r = 7.6 + 21 * Math.pow(Math.random(), 1.2); return new THREE.Vector3(JX + Math.sin(a) * r, 0, JZ + Math.cos(a) * r); }, q => Math.hypot(q.x, q.z) > 10.4 && Math.abs(q.x) < 27 && q.z > -22 && Math.hypot(q.x - JX, q.z - JZ) > 7.4).sort((a, b) => Math.hypot(a.x, a.z - JZ) - Math.hypot(b.x, b.z - JZ));   // clear of the band, the steps, the café and the fountain
     const slots = [].concat(front.slice(0, FB).map(p => [p, 'base']), back.slice(0, BB).map(p => [p, 'base'])); { const f = front.slice(FB), b = back.slice(BB); while (f.length || b.length) { if (f.length) slots.push([f.shift(), 'pool']); if (b.length) slots.push([b.shift(), 'pool']); } }
     const inPool = Math.round((slots.length - FB - back.slice(0, BB).length) * 0.42), nIn = FB + Math.min(BB, back.length) + inPool;   // how many of the pool are there at the start
-    const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)), (crowd || []).map(p => ({c:p.c, crowdRef:p}))).slice(0, nIn), kinds = ['crowd', 'crowd', 'student', 'worker', 'teacher', 'uni', 'artist'];
-    slots.forEach(([tgt, role], i) => { const o = core[i], here = i < nIn, c = o ? o.c : makeChar(outfit(kinds[i % kinds.length], Math.random() < 0.5)); if (!o) scene.add(c.root); const side = tgt.x + rand(-8, 8) >= 0 ? 1 : -1, exit = tgt.z > 20 && i % 3 === 0 ? new THREE.Vector3(tgt.x * 1.5, 0, Z1 + 4) : new THREE.Vector3(side * 62, 0, tgt.z + rand(-6, 6));
-      const p0 = !here ? exit.clone() : tgt.clone().add(new THREE.Vector3(rand(-0.8, 0.8), 0, rand(-0.6, 1.2))); c.root.position.copy(p0); if (o && o.crowdRef) o.crowdRef.mode = 'skip'; const v = o && o.data ? o : null; if (v) v.follow = false; aud.push({c, v, tgt, pos:p0, exit, h:Math.atan2(JX - p0.x, JZ - p0.z), role, inside:here, wait:0}); c.root.visible = here; });
+    const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)), (crowd || []).map(p => ({c:p.c, crowdRef:p}))).slice(0, nIn), kinds = ['crowd', 'crowd', 'crowd', 'crowd', 'crowd', 'student', 'retiree', 'teacher', 'uni', 'artist'];
+    const crowdOutfit = (i) => { const o = outfit(pick(kinds), Math.random() < 0.5); o.extras = [...(o.extras || [])].filter(e => /glasses|shades|scarf|backpack|hat|cap|headphones/.test(e)); if (i % 9 === 4) o.extras.push('phone'); return o; }; let signs = 0;
+    slots.forEach(([tgt, role], i) => { const o = core[i], here = i < nIn, c = o ? o.c : makeChar(crowdOutfit(i)); if (o) freeHands(c); if (!o) scene.add(c.root); const side = tgt.x + rand(-8, 8) >= 0 ? 1 : -1, exit = tgt.z > 20 && i % 3 === 0 ? new THREE.Vector3(tgt.x * 1.5, 0, Z1 + 4) : new THREE.Vector3(side * 62, 0, tgt.z + rand(-6, 6));
+      const p0 = !here ? exit.clone() : tgt.clone().add(new THREE.Vector3(rand(-0.8, 0.8), 0, rand(-0.6, 1.2))); c.root.position.copy(p0); if (o && o.crowdRef) o.crowdRef.mode = 'skip'; const v = o && o.data ? o : null; if (v) v.follow = false; aud.push({c, v, tgt, pos:p0, exit, h:Math.atan2(JX - p0.x, JZ - p0.z), role, inside:here, wait:0, act:'cheer', actT:Math.random() * 6, tempo:rand(0.82, 1.2), turn:rand(-0.4, 0.4), film:!o && i % 9 === 4, flag:false, sign:false}); c.root.visible = here;
+      const A = aud[aud.length - 1]; if (!o && !A.film) { if (i % 11 === 2) { freeHands(c); giveFlag(c, 'fr'); A.flag = true; } else if (i % 8 === 5 && tgt.z < 34) { freeHands(c); cardboard(c, signs++); A.sign = true; } } });
     POOL = aud.filter(a => a.role === 'pool'); POOL_IN = POOL_0 = inPool; POOL_AT = 0; BASE_N = aud.length - POOL.length;
     E.voters.forEach(v => { v.custom = true; v.wander = false; if (v.heart) v.heart.m.visible = false; }); crowd = [];
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
-    const rep = makeChar(outfit('lawyer', true)), cam = makeChar(outfit('worker', false)); micProp(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
+    const rep = makeChar({kind:'journalist', npc:'npc_journalist', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a, vary:{skin:[1, 1, 1], hair:[0.42, 0.26, 0.15], top:[0.16, 0.34, 0.74], hue:0, white:true, leg:[0.8, 0.85, 1.05], h:1, w:1}}), cam = makeChar(outfit('worker', false)); BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
     CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
+  function crowdAct(a, warm, hot) {   // what someone in the crowd does for the next few seconds
+    const r = Math.random(); if (a.flag) return warm ? 'flag' : 'idle'; if (a.film) return r < 0.75 ? 'film' : warm ? 'cheer' : 'phone'; if (a.sign) return warm && r < 0.12 ? 'cheer' : 'idle';
+    if (!warm) return r < 0.55 ? 'idle' : r < 0.8 ? 'talk' : 'phone'; return r < (hot ? 0.62 : 0.4) ? 'cheer' : r < (hot ? 0.8 : 0.58) ? 'greet' : r < 0.84 ? 'idle' : 'talk'; }
   const instrOf = (who) => WHO_INSTR[who];
   function playing(m, sec) {   // which musicians play in this part of the song
     if (!sec) return false; const drum = ['drum', 'bassdrum', 'cymbals'].includes(m.instr);
@@ -623,7 +640,7 @@
   function stepTo(o, tgt, dt, v) { const dx = tgt.x - o.pos.x, dz = tgt.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.15) return 0; const s = Math.min(d, v * dt); o.pos.x += dx / d * s; o.pos.z += dz / d * s; o.h = turnTo(o.h || 0, Math.atan2(dx, dz), dt * 6); return v; }
   function startLive() {   // WORLD NEWS goes live from the square
     CONCERT.liveCss(); const R = SH.res || {};
-    try { CONCERT.encore(86 * CONCERT.BAR, 18); } catch (e) {}
+    try { CONCERT.encore(86 * CONCERT.BAR, 22); } catch (e) {}
     S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true;
     SH.rep.root.position.set(12.6, 0, 18.9); SH.rep.root.rotation.set(0, 1.65, 0); SH.cam.root.position.set(16.9, 0, 18.4); SH.cam.root.rotation.set(0, -1.45, 0);   /* the crew stands in the gap between the band and the crowd: both are in the shot */
   }
@@ -657,8 +674,9 @@
     if (SH.phase === 'live' && !SH.full) { SH.full = true; POOL_IN = Math.max(POOL_IN, Math.round(POOL.length * 0.85)); POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 2; }); }
     SH.aud.forEach(a => { if (a.wait > 0) { a.wait -= dt; if (!a.c.root.visible) return; } const tgt = a.inside === (a.wait > 0) ? a.exit : a.tgt; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 3.4 : 2.4);
       if (!a.inside && !sp && !(a.wait > 0)) a.c.root.visible = false;
-      if (!sp && a.inside) a.h = turnTo(a.h, Math.atan2(JX - a.pos.x, JZ - a.pos.z), dt * 4);
-      a.c.root.position.copy(a.pos); a.c.root.rotation.set(0, a.h, 0); if (a.c.root.visible) animChar(a.c, dt, sp, sp ? 'walk' : meter > 45 || SH.phase === 'live' ? 'cheer' : 'idle'); });
+      if (!sp && a.inside) a.h = turnTo(a.h, Math.atan2(JX - a.pos.x, JZ - a.pos.z) + a.turn, dt * 4);
+      if ((a.actT -= dt * (0.6 + a.tempo * 0.4)) <= 0) { a.actT = rand(3.5, 11); a.act = crowdAct(a, meter > 45 || SH.phase === 'live', meter > 72); a.turn = rand(-0.4, 0.4); if (a.act === 'talk') a.turn += pick([-0.9, 0.9]); }
+      a.c.root.position.copy(a.pos); a.c.root.rotation.set(0, a.h, 0); if (a.c.root.visible) animChar(a.c, dt * (sp ? 1 : a.tempo), sp, sp ? 'walk' : a.act); });
     E.enemies.forEach(e => { if (e.c.root.visible) { e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(JX - e.pos.x, JZ - e.pos.z); animChar(e.c, dt, 0, meter > 45 ? 'cheer' : 'idle'); } });
     if (meter > 70 && Math.random() < dt * 0.8) burst(E.confetti, rand(-10, 10), rand(6, 10), rand(16, 30), 30, 3, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
     // the camera: wide while the band plays together, a two-shot for each duet, low on the drum line
@@ -676,18 +694,18 @@
   };
   function liveUpdate(dt, camAt, look) {
     SH.liveT += dt; const t = SH.liveT, rep = SH.rep, cam = SH.cam;
-    animChar(rep, dt, 0, t > 2.2 ? 'talk' : 'idle'); animChar(cam, dt, 0, 'idle');
+    animChar(rep, dt, 0, t > 2.2 && !SH.endT ? 'talk' : 'idle'); animChar(cam, dt, 0, 'idle');
     if (t < 2.4) { camAt.set(23, 3.6, 13.5); look.set(8, 1.5, 21); }   // establishing: the cameraman films the reporter, the band and the crowd behind her
     else {   // the broadcast itself: the TV camera's view, handheld
       if (!SH.ovl) { SH.ovl = liveOverlay(); SH.lines = T('concert.report'); SH.li = -1; SH.camInit = false; }
       const sx = 0.03 * Math.sin(t * 1.7) + 0.015 * Math.sin(t * 4.3), sy = 0.02 * Math.sin(t * 2.3);
-      camAt.set(16.5 + sx * 0.4, 1.64 + sy, 18.6 + sx); look.set(6 + sx * 0.4, 1.45 + sy, 21.2 + sx);
+      { const z = 1 - Math.min(1, (t - 2.4) / 14), D = 2.05 + 0.5 * (1 - z); camAt.set(12.6 + D + sx * 0.4, 1.56 + sy, 18.75 - 0.1 * D + sx); look.set(12.6 - 4 + sx * 0.4, 1.4 + sy - 0.12 * z, 20.15 + sx); }   // close enough to see her speak, easing back to let the square in
       const tc = SH.ovl.querySelector('.tc'); const sec = Math.floor(t); tc.textContent = '20:4' + Math.floor(sec / 10) % 10 + ':' + String(sec % 60).padStart(2, '0');
-      const li = Math.min(SH.lines.length - 1, Math.floor((t - 2.4) / 3.9));
-      if (li !== SH.li) { SH.li = li; SH.typed = 0; }
-      const txt = SH.lines[li]; SH.typed = Math.min(txt.length, SH.typed + dt * 42); SH.ovl.querySelector('.say').textContent = txt.slice(0, Math.floor(SH.typed));
+      const li = Math.min(SH.lines.length - 1, Math.floor((t - 2.4) / 4.8));
+      if (li !== SH.li) { SH.li = li; SH.typed = 0; E.say(rep, SH.lines[li], 4.5); }
+      const txt = SH.lines[li]; SH.typed = Math.min(txt.length, SH.typed + dt * 34); SH.ovl.querySelector('.say').textContent = txt.slice(0, Math.floor(SH.typed));
       if (Math.random() < dt * 2) burst(E.confetti, rand(0, 12), rand(5, 9), rand(14, 22), 26, 3, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
-      if (t > 2.4 + SH.lines.length * 3.9 + 1.2 && !SH.endT) { SH.endT = true; CONCERT.fadeOut(1.6); CONCERT.restoreHud(); const o = SH.ovl; setTimeout(() => o.remove(), 900); P.outroDur = E.outroT + 1.0; if (!SH.shot) E.wantShot = true; }
+      if (t > 2.4 + SH.lines.length * 4.8 + 1.2 && !SH.endT) { SH.endT = true; CONCERT.fadeOut(1.6); CONCERT.restoreHud(); const o = SH.ovl; setTimeout(() => o.remove(), 900); P.outroDur = E.outroT + 1.0; if (!SH.shot) E.wantShot = true; }
     }
   }
   P.news = () => ({kicker:T('paris.news.kicker'), title:T('paris.news.title'), line:T('paris.news.line'), photo:E.shot, caption:T('paris.news.photo'),

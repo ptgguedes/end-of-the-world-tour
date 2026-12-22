@@ -212,5 +212,52 @@ const BAND = (() => {
       B.chest.getWorldPosition(_a);   // _a reused above: restore the chest point for the other hand
     }
   }
+  // ---------------------------------------------------------------- the reporter's microphone: a black interview mic with a steel grille, a satin barrel and the WORLD NEWS cube on its neck.
+  // Local axis: +y up through the head of the mic; the origin is the middle of the grille
+  function micModel() {
+    const g = new THREE.Group(), e = env(), S = (o) => new THREE.MeshStandardMaterial(Object.assign({envMap:e, envMapIntensity:1.1}, o, {color:new THREE.Color(o.color).convertSRGBToLinear()}));
+    const mesh2 = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#23262b'; c.fillRect(0, 0, w, h); for (let y = 0; y < 22; y++) for (let x = 0; x < 45; x++) { const X = (x + (y % 2) * 0.5) * w / 44, Y = y * h / 21; c.fillStyle = '#8d949e'; c.beginPath(); c.arc(X, Y, 2.5, 0, 7); c.fill(); c.fillStyle = '#0b0c0e'; c.beginPath(); c.arc(X, Y, 1.7, 0, 7); c.fill(); } });
+    const grille = S({color:0xffffff, map:mesh2, bumpMap:mesh2, bumpScale:0.002, metalness:0.75, roughness:0.38}), steel = S({color:0xd7dce2, metalness:0.95, roughness:0.16}), satin = S({color:0x17191d, metalness:0.45, roughness:0.42}), rubber = S({color:0x0b0c0e, metalness:0.05, roughness:0.85});
+    const turnY = (pts, m, seg = 32) => { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), m); o.castShadow = true; g.add(o); return o; };
+    { const p = []; for (let i = 0; i <= 14; i++) { const a = -0.95 + i / 14 * (Math.PI / 2 + 0.95); p.push([Math.cos(a) * 0.0265, Math.sin(a) * 0.03]); } turnY(p, grille); }
+    turnY([[0.0268, -0.0035], [0.0285, -0.0025], [0.029, 0], [0.0285, 0.0025], [0.0268, 0.0035]], steel); turnY([[0.0155, -0.0245], [0.02, -0.027], [0.0205, -0.034], [0.0175, -0.037]], steel);
+    turnY([[0.0172, -0.036], [0.0168, -0.12], [0.0158, -0.2], [0.0148, -0.262], [0.0155, -0.268], [0.0155, -0.274], [0, -0.276]], satin); for (const y of [-0.128, -0.262]) turnY([[0.0166, y + 0.0022], [0.0176, y + 0.001], [0.0176, y - 0.001], [0.0166, y - 0.0022]], steel);
+    turnY([[0.006, -0.274], [0.0066, -0.29], [0.005, -0.3], [0, -0.3]], rubber, 12); { const sw = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.02, 0.004), steel); sw.position.set(0, -0.145, 0.0172); g.add(sw); const led = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 6), new THREE.MeshBasicMaterial({color:0x35ff6a})); led.position.set(0, -0.131, 0.0168); g.add(led); }
+    // the cube: a soft-edged block, each side printed with the channel's mark
+    const w = 0.066, h = 0.056, r = 0.008, sh = new THREE.Shape(), a = w / 2 - r; sh.moveTo(-a, -w / 2); sh.lineTo(a, -w / 2); sh.absarc(a, -a, r, -Math.PI / 2, 0, false); sh.lineTo(w / 2, a); sh.absarc(a, a, r, 0, Math.PI / 2, false); sh.lineTo(-a, w / 2); sh.absarc(-a, a, r, Math.PI / 2, Math.PI, false); sh.lineTo(-w / 2, -a); sh.absarc(-a, -a, r, Math.PI, Math.PI * 1.5, false);
+    const cg = new THREE.ExtrudeGeometry(sh, {depth:h - 0.006, bevelEnabled:true, bevelThickness:0.003, bevelSize:0.003, bevelSegments:3, curveSegments:6}); cg.rotateX(-Math.PI / 2); const cube = new THREE.Mesh(cg, S({color:0xc4001a, metalness:0.05, roughness:0.28})); cube.position.y = -0.099; cube.castShadow = true; g.add(cube);
+    const art = canvasTex(512, 432, (c, W, H) => { c.fillStyle = '#d4001c'; c.fillRect(0, 0, W, H); const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(60,0,8,.3)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      c.strokeStyle = '#fff'; c.lineWidth = 9; c.beginPath(); c.arc(W / 2, 92, 62, 0, 7); c.stroke(); c.lineWidth = 6; for (const k of [0.36, 0.75]) { c.beginPath(); c.ellipse(W / 2, 92, 62 * k, 62, 0, 0, 7); c.stroke(); } for (const y of [-30, 0, 30]) { const q = Math.sqrt(62 * 62 - y * y); c.beginPath(); c.moveTo(W / 2 - q, 92 + y); c.lineTo(W / 2 + q, 92 + y); c.stroke(); }
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '700 128px Oswald, "Arial Narrow", sans-serif'; c.fillText('WORLD', W / 2, 232, W - 50); c.fillStyle = '#fff'; c.fillRect(26, 304, W - 52, 106); c.fillStyle = '#14161a'; c.font = '700 104px Oswald, "Arial Narrow", sans-serif'; c.fillText('NEWS', W / 2, 362, W - 90); });
+    const am = S({color:0xffffff, map:art, roughness:0.26, metalness:0.05}); for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.0506), am); const t = k * Math.PI / 2; f.position.set(Math.sin(t) * (w / 2 + 0.0034), -0.0735, Math.cos(t) * (w / 2 + 0.0034)); f.rotation.y = t; g.add(f); }
+    return g;
+  }
+  B_.giveMic = (c) => { const g = micModel(); g.visible = false; c.root.add(g); c.mic = {g, k:1}; return g; };
+  // the model's hand is flat (no finger bones): in a copy of its mesh the fingers are rolled round a bar held across the palm. Bind pose: arm out along -x, thumb up (+y), palm forward (+z)
+  function grip(c, B, m) {
+    const sk = c.glbSk, S = sk.skeleton, bi = S.bones.indexOf(B.hand_n), M = S.boneInverses[bi].clone().invert(), H = V(0, 0, 0).setFromMatrixPosition(M), g = sk.geometry.clone(), p = g.attributes.position, nr = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, T0 = 0.068, R0 = 0.03;
+    { const sh = V(0, 0, 0).setFromMatrixPosition(S.boneInverses[S.bones.indexOf(B.upperarm_n)].clone().invert()), sx = Math.abs(sh.x), hx = Math.abs(H.x), st = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };   // tailored sleeves: this model's are ballooned
+      for (let i = 0; i < p.count; i++) { const x = Math.abs(p.getX(i)); if (x < sx - 0.03 || Math.abs(p.getY(i) - sh.y) > 0.16) continue; const k = 1 - 0.24 * st(sx - 0.03, sx + 0.08, x) * (1 - st(hx - 0.1, hx - 0.01, x)); p.setY(i, sh.y + (p.getY(i) - sh.y) * k); p.setZ(i, sh.z + (p.getZ(i) - sh.z) * k); } }
+    for (let i = 0; i < p.count; i++) { let w = 0; for (const k of ['getX', 'getY', 'getZ', 'getW']) if (si[k](i) === bi) w += sw[k](i); if (w < 0.5) continue; const t = H.x - p.getX(i), y = p.getY(i) - H.y, e = p.getZ(i) - H.z;
+      if (y > 0.027 && t > 0.028 && t < 0.1) { p.setZ(i, p.getZ(i) + 0.016 * Math.min(1, (y - 0.027) / 0.02)); continue; } if (t <= T0) continue;
+      const a = Math.min(3.6, (t - T0) / R0), q = R0 - e * 0.75, sn = Math.sin(a), cs = Math.cos(a), nx = -nr.getX(i), nz = nr.getZ(i); p.setX(i, H.x - (T0 + sn * q)); p.setZ(i, H.z + R0 - cs * q); nr.setX(i, -(nx * cs - nz * sn)); nr.setZ(i, nx * sn + nz * cs); }
+    for (const [n, k] of [['upperarm_n', 1], ['upperarm_p', -1]]) { const b = B[n], pi = S.bones.indexOf(b.parent); if (pi >= 0) b.position.add(V(0.032 * k, -0.012, 0).applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(S.boneInverses[pi]))); }   // and its shoulders too wide
+    sk.geometry = g; const q0 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(-1, 0, 0), V(0, 0, 1), V(0, 1, 0))).invert(); m.bind = q0.multiply(new THREE.Quaternion().setFromRotationMatrix(M));
+  }
+  const _mx = V(0, 0, 0), _my = V(0, 0, 0), _mz = V(0, 0, 0);
+  B_.micIK = (c, G, B) => {   // held in the right hand just below the lips, tilted out so the cube faces the camera; it follows the head
+    const m = c.mic; if (!B.head || !B.chest) return; c.root.updateMatrixWorld(true); const s = B.hips.getWorldScale(_ik.r).y; _ik.s = s;
+    B.head.getWorldQuaternion(_q); _f.set(0, 0, 1).applyQuaternion(_q); _f.y *= 0.4; _f.normalize(); _u.set(0, 1, 0); _l.crossVectors(_u, _f).normalize(); B.head.getWorldPosition(_h);
+    const at = (x, y, z, out) => out.copy(_h).addScaledVector(_l, x * s).addScaledVector(_u, y * s).addScaledVector(_f, z * s), id = String(c.glbT && c.glbT.url).split('/').pop().replace('.glb', ''), mo = typeof MOUTH_AT !== 'undefined' && MOUTH_AT[id];
+    const my = mo && m.hy === undefined ? (m.hy = mo[0] - (c.glbSk.skeleton.boneInverses[c.glbSk.skeleton.bones.indexOf(B.head)].clone().invert().elements[13])) : m.hy !== undefined ? m.hy : 0.03, mz = mo ? mo[1] : 0.12;
+    at(-0.03, my - 0.058, mz + 0.062, _o); const bob = 0.004 * Math.sin(c.t * 2.3); _o.y += bob * s;   // the grille: a few centimetres in front of the chin, the mouth stays in view
+    _my.copy(_u).multiplyScalar(0.9).addScaledVector(_f, -0.3).addScaledVector(_l, 0.22).normalize(); _mz.copy(_f).addScaledVector(_l, -0.12).addScaledVector(_my, -_f.dot(_my)).normalize(); _mz.addScaledVector(_my, -_mz.dot(_my)).normalize(); _mx.crossVectors(_my, _mz).normalize(); _m.makeBasis(_mx, _my, _mz); _q2.setFromRotationMatrix(_m);
+    const z = s * 1.12; m.g.visible = true; m.g.scale.setScalar(z / c.root.scale.y); place(m.g, c, _o, _q2);
+if (!m.bind) grip(c, B, m);
+    // the palm closes on the barrel under the cube: fingers run round the front, knuckles out, thumb up along it
+    const d = _a.copy(_l).multiplyScalar(0.7).addScaledVector(_f, 0.6); d.addScaledVector(_my, -d.dot(_my)).normalize(); const n = _b.crossVectors(_my, d).normalize();
+    _t.copy(_o).addScaledVector(_my, -0.182 * z).addScaledVector(d, -0.068 * s).addScaledVector(n, -0.03 * s); _ikP.copy(_l).multiplyScalar(-0.35).addScaledVector(_u, -0.9).addScaledVector(_f, -0.15).normalize(); armIK(G, B, 0, _t, _ikP);
+    const hd = B.hand_n; _q2.setFromRotationMatrix(_m.makeBasis(d, n, _my)).multiply(m.bind); hd.parent.getWorldQuaternion(_hp); hd.quaternion.copy(_hp.invert().multiply(_q2)); hd.updateMatrixWorld(true);
+  };
   return B_;
 })();
