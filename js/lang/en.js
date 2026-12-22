@@ -5373,7 +5373,7 @@ I18N.en = {
 I18N.en.concert = {"testEntry": "Paris fanfare show (test)", 
  "title": "The République Brass Band",
  "loading": "The band is tuning up…",
- "howto": "Play each note as it reaches the circle.",
+ "ranks": ["AWESOME!", "NICE!", "MEH…", "OUCH…"], "howto": "Listen to the musician's phrase. Then repeat it: press each button when Jacques' head passes over it.",
  "keys": "Keyboard: {arrows} or {wasd} · Controller: {pad} — same colours as the buttons · Sync: {sync}",
  "keysTouch": "Tap the coloured buttons in time (arrows and letters do the same).", "pauseT": "Paused", "resume": "Resume", "restartSong": "Restart the song",
  "getReady": "Get your violin ready!",

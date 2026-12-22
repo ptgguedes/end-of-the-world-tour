@@ -5373,7 +5373,7 @@ I18N.it = {
 I18N.it.concert = {"testEntry": "Concerto della fanfara a Parigi (prova)", 
  "title": "La fanfara della République",
  "loading": "La fanfara accorda gli strumenti…",
- "howto": "Suona ogni nota quando arriva al cerchio.",
+ "ranks": ["GRANDE!", "BENE!", "COSÌ COSÌ", "AHIA…"], "howto": "Ascolta la frase del musicista. Poi ripetila: premi ogni pulsante quando la testa di Jacques ci passa sopra.",
  "keys": "Tastiera: {arrows} o {wasd} · Controller: {pad} — i colori sono quelli dei pulsanti · Sincronia: {sync}",
  "keysTouch": "Tocca i pulsanti colorati a tempo (frecce e lettere fanno lo stesso).", "pauseT": "Pausa", "resume": "Riprendi", "restartSong": "Ricomincia il brano",
  "getReady": "Prepara il violino!",

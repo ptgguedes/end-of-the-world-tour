@@ -5373,7 +5373,7 @@ I18N.pt = {
 I18N.pt.concert = {"testEntry": "Show da fanfarra em Paris (teste)", 
  "title": "Fanfarra da République",
  "loading": "A fanfarra afina os instrumentos…",
- "howto": "Toque cada nota quando ela chegar ao círculo.",
+ "ranks": ["DEMAIS!", "BOA!", "MORNO…", "XIII…"], "howto": "Escute a frase do músico. Depois repita: aperte cada botão quando a cabeça de Jacques passar por cima dele.",
  "keys": "Teclado: {arrows} ou {wasd} · Controle: {pad} — as cores são as dos botões · Sincronia: {sync}",
  "keysTouch": "Toque os botões coloridos no ritmo (as setas e as letras fazem o mesmo).", "pauseT": "Pausa", "resume": "Continuar", "restartSong": "Recomeçar a música",
  "getReady": "Prepare o violino!",

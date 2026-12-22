@@ -227,10 +227,6 @@
         if (!q) IA('base', CG.box, rust, m, 2.25, F - o * PFT / 2, b - a, 4.5, PFT, ry); else IA('baseL', CG.box, rustL, m, POT + (4.5 - POT) / 2, F - o * PFT / 2, b - a, 4.5 - POT, PFT, ry); }
       for (const sgn of [-1, 1]) IA('base', CG.box, rust, sgn * (w / 2 - 0.06), 2.25, F - o * (PSD + PFT) / 2, 0.12, 4.5, PSD - PFT, ry); }
     bake(SGp);
-    // the blue enamel street plaque at the corner, and the building number over the door
-    { const pm = FM.plaque || (FM.plaque = stdMat({map:textTex(['PLACE DE LA', 'RÉPUBLIQUE'], {w:256, h:110, bg:'#1d3f8a', color:'#ffffff', size:30}), roughness:0.3, metalness:0.1}));
-      const pq = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.5), pm); pq.position.set(x - w / 2 + 1.0, 5.0, F + o * 0.17); pq.rotation.y = ry; ADD(pq);
-      const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.6), toon(0x1d6a3a)); fr.position.set(x - w / 2 + 1.0, 5.0, F + o * 0.165); fr.rotation.y = ry; ADD(fr); }
     // upper floors
     const LV = [[5.4, 2.7, 'noble'], [8.5, 2.5, ''], [11.3, 2.4, ''], [14.0, 2.3, 'balc'], [16.6, 2.0, '']].filter(l => l[0] + l[1] < h - 0.6);
     const step = w / Math.max(3, Math.round(w / 3.1)), glass = FM.glass || (FM.glass = stdMat({color:0x26323e, roughness:0.08, metalness:0.6})), cream = toon(0xe8dcc2), shade = toon(0xd2c5a6);
@@ -248,118 +244,8 @@
   }
   const br = () => toon(0x7d775c, {metalness:0.35, roughness:0.42});
   function bronzeChar(o, s) { const c = makeChar(o); const m = br(); c.root.traverse(x => { if (x.isMesh) x.material = m; }); c.root.scale.setScalar(s); return c; }
-  function monument() { // Monument à la République: granite steps, a stone pedestal with a bronze relief frieze and the dedication, a fluted column with a capital, Marianne on top
-    const st = surf('stone', 2, 2, {roughness:0.75}), gran = toon(0x7a7670, {roughness:0.6}), granD = toon(0x5e5a55, {roughness:0.5}), bronze = toon(0x4a5a3a, {metalness:0.55, roughness:0.45}), gold = toon(0xc8a040, {metalness:0.8, roughness:0.3});
-    for (const [r, y, hgt, m] of [[9.2, 0.18, 0.36, gran], [8.4, 0.54, 0.36, granD], [7.6, 0.9, 0.36, gran], [6.8, 1.26, 0.36, granD]]) { const c = mesh(new THREE.CylinderGeometry(1, 1, 1, 48), m, scene, 0, y, 0); c.scale.set(r, hgt, r); c.receiveShadow = true; }
-    mesh(new THREE.CylinderGeometry(1, 1.04, 1, 48), st, scene, 0, 2.2, 0).scale.set(5.4, 1.5, 5.4);   // drum
-    mesh(new THREE.CylinderGeometry(1, 1, 1, 48), granD, scene, 0, 3.0, 0).scale.set(5.6, 0.16, 5.6);
-    // pedestal: stone block with a bronze relief frieze all round (scenes from the history of the Republic, as low relief) and the dedication in gilt letters
-    mesh(CG.box, st, scene, 0, 5.4, 0).scale.set(4.6, 4.6, 4.6);
-    const frieze = canvasTex(512, 96, (g, w, h) => { g.fillStyle = '#3e4c30'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = 10 + i * 19.5 + Math.random() * 6, hh = 52 + Math.random() * 18; g.fillStyle = 'rgba(160,190,120,.35)'; g.beginPath(); g.ellipse(x, h - hh, 5, 6, 0, 0, 7); g.fill(); g.fillRect(x - 5, h - hh + 5, 10, hh - 14); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x + 4, h - hh + 6, 3, hh - 14); }
-      g.strokeStyle = 'rgba(200,220,160,.4)'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4); });
-    const fm = stdMat({map:frieze, metalness:0.5, roughness:0.45});
-    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, f = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 0.8), fm); f.position.set(Math.sin(a) * 2.32, 6.9, Math.cos(a) * 2.32); f.rotation.y = a; scene.add(f);
-      const ins = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), stdMat({map:textTex(k % 2 ? ['LIBERTÉ', 'ÉGALITÉ · FRATERNITÉ'] : ['À LA GLOIRE DE LA', 'RÉPUBLIQUE FRANÇAISE'], {w:384, h:96, bg:'rgba(0,0,0,0)', color:'#c8a040', size:28}), transparent:true, metalness:0.6, roughness:0.35}));
-      ins.position.set(Math.sin(a) * 2.31, 4.6, Math.cos(a) * 2.31); ins.rotation.y = a; scene.add(ins);
-      const wr = mesh(new THREE.TorusGeometry(0.42, 0.08, 6, 18), bronze, scene, Math.sin(a) * 2.35, 5.6, Math.cos(a) * 2.35); wr.rotation.y = a; }   // bronze wreaths
-    mesh(CG.box, st, scene, 0, 7.85, 0).scale.set(5.2, 0.35, 5.2); mesh(CG.box, st, scene, 0, 8.25, 0).scale.set(4.4, 0.45, 4.4); mesh(CG.box, st, scene, 0, 8.75, 0).scale.set(3.6, 0.55, 3.6);
-    // fluted column, torus at the base, a capital
-    { const g = new THREE.CylinderGeometry(1, 1, 1, 48, 1, false), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 - 0.035 * Math.max(0, Math.cos(a * 24)); p.setX(i, x * k); p.setZ(i, z * k); } g.computeVertexNormals();
-      const col = mesh(g, st, scene, 0, 12.4, 0); col.scale.set(1.25, 6.4, 1.25); col.castShadow = true; }
-    mesh(new THREE.TorusGeometry(1.3, 0.16, 8, 32), st, scene, 0, 9.2, 0).rotation.x = Math.PI / 2;
-    mesh(new THREE.CylinderGeometry(1, 0.8, 1, 32), st, scene, 0, 15.8, 0).scale.set(1.6, 0.6, 1.6); mesh(CG.box, st, scene, 0, 16.2, 0).scale.set(2.5, 0.3, 2.5);
-    mesh(new THREE.TorusGeometry(1.22, 0.07, 6, 32), gold, scene, 0, 15.45, 0).rotation.x = Math.PI / 2;
-    // a ring of bronze bollards with chains around the steps
-    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, x = Math.cos(a) * 9.6, z = Math.sin(a) * 9.6; mesh(CG.cyl, bronze, scene, x, 0.4, z).scale.set(0.12, 0.8, 0.12); mesh(CG.sph, bronze, scene, x, 0.82, z).scale.setScalar(0.14);
-      const a2 = (k + 0.5) / 16 * Math.PI * 2, c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, 0.72, z), new THREE.Vector3(Math.cos(a2) * 9.55, 0.45, Math.sin(a2) * 9.55), new THREE.Vector3(Math.cos(a + Math.PI / 8) * 9.6, 0.72, Math.sin(a + Math.PI / 8) * 9.6)), 8, 0.025, 4), bronze); scene.add(c); }
-    E.circle(0, 0, 4.4);
-    // ---- the bronzes. Figures are posed characters cast in bronze; their drapery, attributes and the lion are sculpted as distance fields (sdfMesh) with patina in the hollows
-    const bz = stdMat({color:0xffffff, vertexColors:true, metalness:0.35, roughness:0.42}), gild = toon(0xc8a040, {metalness:0.85, roughness:0.28});
-    const cast = (key, f, mn, mx, step, parent, x = 0, y = 0, z = 0, ry = 0) => { const m = new THREE.Mesh(sdfCached('paris.' + key, f, mn, mx, step, bronzeTone), bz); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-    const { sph, ell, cap, box, u, sub } = SDF;
-    const fold = (x, y, z, a, f2) => a * Math.sin(x * f2 + Math.sin(y * 3.1 + z * 2) * 1.4);   // hanging folds: mostly vertical ridges, wandering a little
-    const sculpt = (c, P) => { c.pose = P; for (let i = 0; i < 40; i++) animChar(c, 0.05, 0, 'pose'); };
-    // Marianne, 2.6x: standing, the olive branch raised in her right hand, the tablet of the Rights of Man against her left hip, a long peplos to her feet
-    statue = bronzeChar({female:true, style:'bun', bottom:'dress', longDress:true, top:0, legs:0, hair:0}, 2.6);
-    statue.root.position.set(0, 16.1, 0); scene.add(statue.root);
-    sculpt(statue, {sh:[-0.12, -2.85], el:[-0.3, -0.12], shz:[0.14, -0.08], headX:-0.12, headY:0.15});
-    { const g = new THREE.Group(); g.position.set(0, 16.35, 0); scene.add(g);   // her robe: from the waist to the capital, flaring, deep vertical folds, a hem on the stone
-      cast('robe', p => { const y = p[1], t = Math.max(0, Math.min(1, 1 - y / 2.25)), rx = 0.34 + 0.2 * t, rz = 0.27 + 0.16 * t, a = Math.atan2(p[2], p[0]);
-        let d = Math.hypot(p[0] / rx, p[2] / rz) - 1; d *= Math.min(rx, rz); d = Math.max(d, y - 2.3, -y);
-        d += (0.012 + 0.03 * t) * Math.sin(a * 11 + Math.sin(y * 2.2) * 0.8) + 0.01 * Math.sin(a * 23 + y * 4); return u(d, ell(p, [0, 2.2, 0.02], [0.36, 0.22, 0.29]), 0.12); },
-        [-0.8, -0.05, -0.7], [0.8, 2.5, 0.75], 0.04, g);
-      const tab = new THREE.Mesh(sdfCached('paris.tablet', p => { let g2 = 9; for (const yy of [0.1, 0.04, -0.02, -0.08, -0.14]) g2 = Math.min(g2, box(p, [-0.04, yy, 0], [0.01, 0.005, 0.11])); return sub(box(p, [0, 0, 0], [0.035, 0.22, 0.16], 0.022), g2, 0.004); }, [-0.08, -0.27, -0.21], [0.08, 0.27, 0.21], 0.012, bronzeTone), bz);
-      tab.position.set(0.02, -0.2, 0.03); statue.wrists[0].add(tab); }   // held at its top edge, flat against her side
-    { const br2 = new THREE.Group(); br2.position.set(0, -0.12, 0); statue.wrists[1].add(br2);   // the olive branch: a forked stem and pairs of narrow leaves
-      const lm = toon(0x3e4a30, {metalness:0.55, roughness:0.4}); mesh(CG.cyl, lm, br2, 0, -0.32, 0).scale.set(0.012, 0.7, 0.012);
-      for (let k = 0; k < 9; k++) { const y = -0.1 - k * 0.075, sd = k % 2 ? 1 : -1, lf = mesh(CG.sph, lm, br2, sd * 0.05, y, 0.01); lf.scale.set(0.022, 0.075, 0.008); lf.rotation.z = sd * 0.75; } }
-    // the three seated allegories at the foot of the pedestal: Liberty with her torch and a broken chain, Equality with the level, Fraternity with a sheaf of wheat
-    const seatM = surf('stone', 1, 1, {roughness:0.7}), drape = (p) => {   // the robe: over the thighs, then falling from the knees to the stone in a flared, folded curtain with an uneven hem
-      const y = p[1], t = Math.max(0, Math.min(1, 1 - y / 0.8)), w = 0.27 + 0.17 * t, zc = 0.72 + 0.1 * t, th = 0.11 + 0.07 * t;
-      let fall = Math.hypot(p[0] / w, (p[2] - zc) / th) - 1; fall = Math.max(fall * Math.min(w, th), y - 0.84, 0.015 + 0.025 * (0.5 + 0.5 * Math.sin(p[0] * 19 + 1.3)) - y); fall += fold(p[0], y, p[2], 0.01 + 0.024 * t, 18);
-      const lap = u(cap(p, [-0.11, 0.8, -0.08], [-0.09, 0.79, 0.72], 0.15, 0.14), cap(p, [0.11, 0.8, -0.08], [0.09, 0.79, 0.72], 0.15, 0.14), 0.12) + fold(p[0] * 0.7 + p[2] * 0.7, p[2], y, 0.008, 16);
-      const hip = ell(p, [0, 0.96, -0.04], [0.32, 0.22, 0.27]), spill = box(p, [0, 0.62, -0.02], [0.44, 0.05, 0.3], 0.05) + fold(p[0], p[2], y, 0.01, 13);   // where the robe spreads on the seat
-      return u(u(u(fall, lap, 0.16), hip, 0.12), spill, 0.08); };
-    const DRB = [[-0.75, -0.05, -0.5], [0.75, 1.25, 1.05]];
-    const ALG = [
-      {x:3.4, z:0, r:Math.PI / 2, P:{seat:true, by:-0.4, hip:[-1.5, -1.45], knee:[1.5, 1.6], hipz:[0.06, -0.08], sh:[-0.3, -2.7], el:[-1.05, -0.2], shz:[0.08, -0.12], headX:-0.12, headY:-0.1}, k:'lib'},
-      {x:-3.4, z:0, r:-Math.PI / 2, P:{seat:true, by:-0.4, hip:[-1.5, -1.5], knee:[1.55, 1.5], hipz:[0.08, -0.06], sh:[-0.7, -1.35], el:[-0.7, -0.75], shz:[0.12, -0.22], headX:0.05, headY:0.12}, k:'ega'},
-      {x:0, z:-3.4, r:Math.PI, P:{seat:true, by:-0.4, hip:[-1.45, -1.5], knee:[1.55, 1.55], hipz:[0.08, -0.08], sh:[-0.85, -0.85], el:[-0.5, -0.5], shz:[0.42, -0.42], headX:0.22}, k:'fra'}];
-    for (const A of ALG) {
-      const g = new THREE.Group(); g.position.set(A.x, 3.08, A.z); g.rotation.y = A.r; scene.add(g);
-      mesh(CG.box, seatM, g, 0, 0.27, -0.12).scale.set(1.05, 0.54, 0.86); mesh(CG.box, seatM, g, 0, 0.56, -0.12).scale.set(1.12, 0.06, 0.92);   // the stone seat with a moulded top
-      const c = bronzeChar({female:true, style:'long', bottom:'dress', longDress:true, top:0, legs:0, hair:0}, 1.55); c.root.position.set(0, -0.08, 0); g.add(c.root); sculpt(c, A.P);
-      { const m = new THREE.Mesh(sdfCached('paris.drape', drape, DRB[0], DRB[1], 0.033, bronzeTone), bz); m.castShadow = m.receiveShadow = true; g.add(m); }   // one casting serves all three
-      if (A.k === 'lib') {   // torch: a fluted grip, a cup, a gilded flame; a broken chain on the step
-        const tc = new THREE.Group(); tc.position.set(0, -0.08, 0); c.wrists[1].add(tc); mesh(CG.cyl, toon(0x4a4636, {metalness:0.6, roughness:0.4}), tc, 0, -0.18, 0).scale.set(0.028, 0.42, 0.028);
-        mesh(new THREE.CylinderGeometry(1, 0.45, 1, 12), toon(0x4a4636, {metalness:0.6, roughness:0.4}), tc, 0, -0.42, 0).scale.set(0.08, 0.1, 0.08);
-        const fl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.07, 0.02], [0.08, 0.08], [0.05, 0.16], [0.025, 0.24], [0, 0.3]].map(([a, b]) => new THREE.Vector2(a, b)), 10), gild); fl.position.set(0, -0.47, 0); fl.rotation.x = Math.PI; tc.add(fl);
-        for (let k = 0; k < 4; k++) { const l = mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), toon(0x3e4434, {metalness:0.55, roughness:0.45}), g, -0.25 + k * 0.11, 0.03 + (k % 2) * 0.01, 1.0 + (k % 2) * 0.04); l.rotation.set(k % 2 ? 0 : Math.PI / 2, k * 0.4, 0.3); l.scale.set(1, 1.4, 1); }
-      } else if (A.k === 'ega') {   // the level: a triangle of flat bars with a plumb line and bob; a tablet against her left knee
-        cast('level', p => { const T = [[0, 0.3, 0], [-0.26, -0.15, 0], [0.26, -0.15, 0]]; let d = 9; for (let k = 0; k < 3; k++) d = Math.min(d, cap(p, T[k], T[(k + 1) % 3], 0.022)); d = Math.min(d, cap(p, [0, 0.3, 0], [0, -0.05, 0], 0.006), sph(p, [0, -0.08, 0], 0.035)); return d; }, [-0.32, -0.2, -0.05], [0.32, 0.36, 0.05], 0.012, c.wrists[1], 0, -0.1, 0.04).scale.setScalar(0.55);
-        cast('law', p => { let g2 = 9; for (const yy of [0.11, 0.04, -0.03, -0.1]) g2 = Math.min(g2, box(p, [0, yy, 0.035], [0.1, 0.007, 0.01])); return sub(box(p, [0, 0, 0], [0.15, 0.21, 0.03], 0.02), g2, 0.004); }, [-0.2, -0.26, -0.05], [0.2, 0.26, 0.07], 0.012, g, -0.42, 0.24, 0.95, 0.35).rotation.x = -0.25;   // the tablet of the law, leaning on the step
-      } else {   // a sheaf of wheat across her lap, bound in the middle
-        cast('sheaf', p => { let d = 9; for (let k = 0; k < 9; k++) { const a = k * 2.4, o = 0.035 * Math.sqrt(k), sx = Math.cos(a) * o, sy = Math.sin(a) * o, sp = 0.05 * (k % 3 - 1);
-            d = Math.min(d, cap(p, [-0.38, sy - sp, sx], [0.3, sy + sp * 0.4, sx], 0.008)); d = Math.min(d, ell(p, [0.36 + 0.03 * (k % 2), sy + sp * 0.6, sx], [0.08, 0.022, 0.022])); }
-          return u(d, ell(p, [-0.02, 0, 0], [0.03, 0.075, 0.075]), 0.01); }, [-0.45, -0.18, -0.18], [0.5, 0.18, 0.18], 0.015, g, 0.05, 0.98, 0.42, 0.25);
-      }
-    }
-    // the lion of universal suffrage: couchant on a granite plinth, head raised, a paw beside the ballot urn
-    const lion = new THREE.Group(); lion.position.set(0, 0, 7.4); scene.add(lion); E.circle(0, 7.4, 1.9);
-    mesh(CG.box, granD, lion, 0, 0.14, 0).scale.set(2.7, 0.28, 3.95); mesh(CG.box, st, lion, 0, 0.78, 0).scale.set(2.4, 1.0, 3.7); mesh(CG.box, st, lion, 0, 1.36, 0).scale.set(2.6, 0.16, 3.9); mesh(CG.box, gran, lion, 0, 1.3, 0).scale.set(2.5, 0.05, 3.8);
-    { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.5), stdMat({map:textTex(['SUFFRAGE', 'UNIVERSEL'], {w:300, h:100, bg:'#3a4630', color:'#c8a040', size:30}), metalness:0.5, roughness:0.4})); pl.position.set(0, 0.8, 1.852); lion.add(pl); }
-    const L = new THREE.Group(); L.position.set(0, 1.44, -0.1); lion.add(L);
-    const mane = (p) => { const q = [p[0], p[1] - 1.3, p[2] - 1.12], a = Math.atan2(q[1], q[0]), rr = Math.hypot(q[0], q[1]);   // locks fan out round the face
-      let d = ell(p, [0, 1.22, 0.98], [0.56, 0.62, 0.5]) - 0.045 * Math.sin(a * 13 + rr * 6) * Math.min(1, rr * 2) + 0.018 * Math.sin(a * 29 + q[2] * 12);
-      return Math.max(d, p[2] - 1.36 - 0.18 * (p[1] - 1.3)); };   // the face stays clear of the mane
-    const lionF = (p) => { const X = Math.abs(p[0]), s = [X, p[1], p[2]];   // parts are gated by region, so each sample only weighs what is near it
-      let d = cap(p, [0, 0.6, -0.95], [0, 0.76, 0.5], 0.45, 0.5);                           // body
-      d = u(d, ell(p, [0, 0.88, 0.72], [0.46, 0.55, 0.46]), 0.2);                             // chest, upright
-      if (p[2] < 0.35) { d = u(d, ell(s, [0.35, 0.5, -0.82], [0.28, 0.4, 0.5]), 0.16);       // haunches
-        if (p[1] < 0.45) { d = u(d, cap(s, [0.42, 0.15, -0.6], [0.43, 0.12, -0.08], 0.14, 0.11), 0.12); d = u(d, ell(s, [0.44, 0.09, 0.0], [0.14, 0.09, 0.19]), 0.06); }   // hind legs and paws
-        if (p[1] < 0.4 && p[0] > 0.1) { d = u(d, cap(p, [0.3, 0.22, -1.32], [0.62, 0.14, -0.85], 0.07, 0.06), 0.08); d = u(d, cap(p, [0.62, 0.14, -0.85], [0.66, 0.1, -0.35], 0.06, 0.05), 0.04);   // tail round the haunch...
-          d = u(d, ell(p, [0.66, 0.11, -0.28], [0.09, 0.08, 0.12]) + 0.012 * Math.sin(p[2] * 60 + p[0] * 40), 0.04); } }   // ...and its tuft
-      if (p[2] > 0.35 && p[1] < 1.15) { d = u(d, cap(s, [0.29, 0.72, 0.86], [0.3, 0.2, 0.78], 0.2, 0.15), 0.14);   // upper forelegs
-        d = u(d, cap(s, [0.3, 0.17, 0.78], [0.3, 0.12, 1.52], 0.14, 0.115), 0.08); d = u(d, ell(s, [0.3, 0.1, 1.64], [0.15, 0.1, 0.18]), 0.06);   // forearms on the stone, paws
-        if (p[2] > 1.6) for (const tz of [-0.09, -0.03, 0.03, 0.09]) d = sub(d, cap(s, [0.3 + tz, 0.16, 1.7], [0.3 + tz, 0.05, 1.83], 0.011), 0.01); }   // toes
-      if (p[1] > 0.35 && p[2] > 0.2) { d = u(d, mane(p), 0.14);
-        if (p[2] > 0.85 && p[1] > 0.95) { d = u(d, ell(p, [0, 1.43, 1.27], [0.25, 0.24, 0.27]), 0.08);   // skull
-          d = u(d, ell(s, [0.19, 1.3, 1.36], [0.1, 0.15, 0.12]) + 0.012 * Math.sin(p[1] * 50 + p[2] * 20), 0.06);   // cheek ruff
-          d = u(d, cap(p, [0, 1.56, 1.36], [0, 1.43, 1.62], 0.07, 0.065), 0.08);                  // the long bridge of the nose
-          d = u(d, box(p, [0, 1.3, 1.53], [0.13, 0.1, 0.12], 0.07), 0.07);                          // muzzle
-          d = u(d, ell(p, [0, 1.39, 1.68], [0.075, 0.05, 0.045]), 0.03);                          // nose
-          d = u(d, ell(s, [0.075, 1.27, 1.62], [0.085, 0.075, 0.075]), 0.04);                     // whisker pads
-          d = u(d, ell(p, [0, 1.15, 1.5], [0.1, 0.06, 0.1]), 0.05);                               // chin
-          d = u(d, cap(s, [0.03, 1.57, 1.47], [0.17, 1.54, 1.42], 0.055), 0.05);                  // heavy brow
-          d = sub(d, sph(s, [0.125, 1.475, 1.535], 0.055), 0.02); d = u(d, sph(s, [0.12, 1.47, 1.5], 0.04), 0.01);   // deep-set eyes
-          d = sub(d, cap(p, [-0.11, 1.22, 1.6], [0.11, 1.22, 1.6], 0.01), 0.015);                // mouth
-          d = u(d, ell(s, [0.21, 1.66, 1.2], [0.08, 0.08, 0.04]), 0.05); } }                      // ears in the mane
-      return Math.max(d, -p[1]); };
-    cast('lion', lionF, [-0.85, -0.05, -1.55], [0.85, 1.95, 1.95], 0.024, L);
-    cast('urn', p => { const r = Math.hypot(p[0], p[2]), y = p[1], prof = y < 0.14 ? 0.17 - 0.07 * Math.min(1, Math.max(0, (y - 0.04) / 0.1)) : 0.1 + 0.19 * Math.sin(Math.min(1, (y - 0.14) / 0.62) * Math.PI) - 0.05 * Math.min(1, Math.max(0, (y - 0.7) / 0.04));   // the urn: a footed vase with a lid and two loop handles
-        let d = Math.max(r - prof, y - 0.86, -y); d = u(d, sph(p, [0, 0.9, 0], 0.07), 0.03);
-        for (const sx of [-1, 1]) d = Math.min(d, Math.hypot(Math.hypot(p[0] - sx * 0.3, p[1] - 0.55) - 0.1, p[2]) - 0.025); return d; },
-      [-0.48, -0.02, -0.32], [0.48, 1.0, 0.32], 0.02, L, 0.92, 0, 1.15);
+  function monument() {   // the Monument à la République: js/monument.js (architecture) and models/monument.bin (sculptures)
+    MONUMENT.build(scene); E.circle(0, 0, 8.0); E.circle(-2.2, 7.4, 1.1); E.circle(2.2, 7.4, 1.1);   // the bench steps, and the lion's plinth
   }
   function planeTree(x, z) {
     const g = new THREE.Group();
@@ -476,11 +362,7 @@
     const setts = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#9a948a'; g.fillRect(0, 0, w, h); for (let r = 20; r < 256; r += 14) { const n = Math.round(2 * Math.PI * r / 14); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + r * 0.1; g.save(); g.translate(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); g.rotate(a); g.fillStyle = `rgb(${130 + Math.random() * 40 | 0},${125 + Math.random() * 36 | 0},${115 + Math.random() * 30 | 0})`; g.fillRect(-6, -6, 12, 12); g.restore(); } } });
     const disc = new THREE.Mesh(new THREE.CircleGeometry(12.5, 64), stdMat({map:setts, roughness:0.85})); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.019; disc.receiveShadow = true; scene.add(disc);
     // water mirror on the east side: a thin sheet of water on dark granite, with low jets that rise and fall
-    const wm = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), stdMat({color:0x9ab6c8, roughness:0.02, metalness:0.35, transparent:true, opacity:0.85, emissive:0x2a4050, emissiveIntensity:0.35})); wm.rotation.x = -Math.PI / 2; wm.position.set(40, 0.03, 0); wm.receiveShadow = true; scene.add(wm);
-    plane(28.6, 51.4, -6.4, 6.4, toon(0x4a4640, {roughness:0.6}), 0.022);
-    { const geo = new THREE.BufferGeometry(), N = 36 * 14, pos = new Float32Array(N * 3); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const pts = new THREE.Points(geo, new THREE.PointsMaterial({color:0xf2f8ff, size:0.22, transparent:true, opacity:0.85, depthWrite:false})); pts.frustumCulled = false; scene.add(pts);
-      JETS = {pos, geo, src:Array.from({length:36}, (_, i) => [31 + (i % 9) * 2.25, -4.5 + (i / 9 | 0) * 3]), t:0}; }
+    JETS = JetsWater.build(scene, {x:40, z:0, w:22, d:12, cols:isTouch ? 7 : 9, rows:isTouch ? 3 : 4, max:2.7, drops:isTouch ? 36 : 64});   // js/jets.js
     // tree grates around the plane trees
     const grate = canvasTex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#2a2a2a'; g.lineWidth = 5; for (let r = 18; r < 64; r += 10) { g.beginPath(); g.arc(64, 64, r, 0, 7); g.stroke(); } for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.beginPath(); g.moveTo(64 + Math.cos(a) * 18, 64 + Math.sin(a) * 18); g.lineTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62); g.stroke(); } });
     const gm = stdMat({map:grate, transparent:true, alphaTest:0.4, roughness:0.5, metalness:0.5});
@@ -494,6 +376,16 @@
       { const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.42), stdMat({map:textTex('CAFÉ DE LA RÉPUBLIQUE', {w:512, h:48, bg:'#1d3a2a', color:'#e8c050', size:30})})); sg.position.set(cx, 3.05, cz + 3.11); scene.add(sg); }
       E.box(cx - 5, cx + 5, cz - 3, cz + 3, 3.5);
       for (const [x, z] of [[cx - 3, cz + 6], [cx + 2.5, cz + 6.3], [cx - 3, cz - 6], [cx + 2.5, cz - 6.3]]) { const pt = new THREE.Mesh(PROP.patio(pick([0xc8102e, 0x1d3a5a, 0xe8dcc0])), PROP.mat()); pt.position.set(x, 0, z); pt.rotation.y = rand(0, 1.5); pt.scale.setScalar(0.85); pt.castShadow = true; scene.add(pt); E.circle(x, z, 1.0, 0.75); } }
+  }
+  // PLACE DE LA RÉPUBLIQUE: the blue enamel plaque of Paris, once on each street that borders the square, hung clear of the façade between the awnings and the balcony so it can be read from the square
+  function streetPlaques() {
+    const mk = (arr) => canvasTex(1024, 512, (g, w, h) => { const R = (x, y, W, H, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + W, y, x + W, y + H, r); g.arcTo(x + W, y + H, x, y + H, r); g.arcTo(x, y + H, x, y, r); g.arcTo(x, y, x + W, y, r); g.closePath(); g.fill(); };
+      g.clearRect(0, 0, w, h); g.fillStyle = '#0e5a3c'; g.beginPath(); g.moveTo(8, 100); g.lineTo(330, 100); g.quadraticCurveTo(512, -78, 694, 100); g.lineTo(1016, 100); g.lineTo(1016, 504); g.lineTo(8, 504); g.closePath(); g.fill(); g.strokeStyle = '#083524'; g.lineWidth = 6; g.stroke();
+      g.fillStyle = '#17408f'; g.beginPath(); g.moveTo(34, 126); g.lineTo(346, 126); g.quadraticCurveTo(512, -44, 678, 126); g.lineTo(990, 126); g.lineTo(990, 478); g.lineTo(34, 478); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5; g.stroke(); { const gr = g.createLinearGradient(0, 40, w * 0.6, h); gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(0.35, 'rgba(255,255,255,.03)'); gr.addColorStop(1, 'rgba(0,0,30,.18)'); g.fillStyle = gr; g.fillRect(36, 128, 952, 348); }
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 48px Oswald, "Arial Narrow", sans-serif'; g.fillText(arr, 512, 108); g.font = '700 104px Oswald, "Arial Narrow", sans-serif'; g.fillText('PLACE DE LA', 512, 230); g.font = '700 150px Oswald, "Arial Narrow", sans-serif'; g.fillText('RÉPUBLIQUE', 512, 378, 900); for (const [x, y] of [[62, 154], [962, 154], [62, 450], [962, 450]]) { g.fillStyle = '#c9ced6'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.fillStyle = '#5a6270'; g.fillRect(x - 7, y - 1.5, 14, 3); } });
+    const iron = toon(0x1c1f22, {metalness:0.6, roughness:0.45});
+    for (const [x, z, r, arr] of [[4, Z0 - 12.95, 0, '10e Arrt'], [-4, Z1 + 12.95, Math.PI, '3e Arrt'], [X0 - 11.45, 6, Math.PI / 2, '3e Arrt'], [X1 + 11.45, -6, -Math.PI / 2, '11e Arrt']]) { const g = new THREE.Group(); g.position.set(x, 4.78, z); g.rotation.y = r; g.scale.setScalar(1.35); scene.add(g);
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.25), stdMat({map:mk(arr), transparent:true, alphaTest:0.5, roughness:0.22, metalness:0.05, emissive:0xffffff, emissiveIntensity:0.12})); p.material.emissiveMap = p.material.map; p.position.z = 0.03; p.castShadow = true; g.add(p); const b = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.94, 0.035), iron); b.position.set(0, -0.12, 0); g.add(b); for (const s of [-0.9, 0.9]) mesh(CG.box, iron, g, s, -0.1, -0.5).scale.set(0.05, 0.05, 1.0); }
   }
   function world() {
     holed(-900, 900, -900, 900, surf('asphalt', 120, 120), -0.05);
@@ -517,6 +409,7 @@
     cafe(-70, Z0 - 2, 1); cafe(40, Z0 - 2, 1); cafe(-20, Z1 + 2, -1); cafe(55, Z1 + 2, -1);
     FI = InstBatch(); for (let x = X0 - 20; x < X1 + 20;) { const w = rand(16, 22); block(x + w / 2, Z0 - 21, w, 14, 1); block(x + w / 2, Z1 + 21, w, 14, -1); x += w + 0.4; } FI.build(true);
     FI = InstBatch(); for (const sg of [-1, 1]) for (let z = Z0 + 5; z < Z1 - 2; z += 17) block(sg > 0 ? X1 + 20 : X0 - 20, z + 7, 16.4, 15, 1, sg > 0 ? -Math.PI / 2 : Math.PI / 2); FI.build(true);   // the short sides of the square get the same façades
+    streetPlaques();
     for (let i = 0; i < 10; i++) { const x = 62 + (i % 5) * 1.0, z = -36 + (i / 5 | 0) * 2; const b = makeVehicle('bike', pick([0x6a8a3a, 0x3a6aa0]), {share:true}); b.g.position.set(x, 0, z); b.g.rotation.y = Math.PI / 2; scene.add(b.g); }
     flushBake();
     E.bounds = [X0, X1, Z0 + 1, Z1 - 1];
@@ -636,7 +529,7 @@
     }
   };
   P.always = (dt) => { if (crowd) crowd.forEach(p => animChar(p.c, dt * 0.8, 0, p.mode));
-    if (JETS) { JETS.t += dt; const P2 = JETS.pos; JETS.src.forEach(([x, z], i) => { const hgt = 0.6 + 0.9 * (0.5 + 0.5 * Math.sin(JETS.t * 0.9 + i * 0.7)); for (let k = 0; k < 14; k++) { const f = ((JETS.t * 1.6 + k / 14 + i * 0.13) % 1), j = (i * 14 + k) * 3; P2[j] = x + Math.sin(i + k) * 0.04; P2[j + 1] = 0.04 + hgt * 4 * f * (1 - f); P2[j + 2] = z + Math.cos(i * 3 + k) * 0.04; } }); JETS.geo.attributes.position.needsUpdate = true; } };
+    MONUMENT.update(dt); if (JETS) JETS.update(dt); };
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.07) * 30, 9, 30); camera.lookAt(0, 9, 0); };
   P.mini = {x0:X0, x1:X1, z0:Z0, z1:Z1,
     bg(g, mx, mz, s) { g.fillStyle = '#d8d0bf'; g.fillRect(mx(X0), mz(Z0), (X1 - X0) * s, (Z1 - Z0) * s); g.fillStyle = '#4f5a48'; g.beginPath(); g.arc(mx(0), mz(0), 4, 0, 7); g.fill(); },
@@ -646,7 +539,11 @@
   P.outroDur = 1e9;   // set when the live report ends
   // ------------------------------------------------------------------ the finale: the band's show at the centre of the square (concert.js), then WORLD NEWS live
   const JX = 0, JZ = 17, CROWD_C = [0, 27];
-  let SH_AUD_COUNTS = {mid:[], bonus:[]};   // Jacques stands in front of the monument, facing the crowd
+  let POOL = [], POOL_IN = 0, POOL_AT = 0, BASE_N = 0;
+  const heads = () => (BASE_N + POOL_IN) * (isTouch ? 15 : 9);   // the placard speaks for the whole square, not only the people we can draw
+  function crowdStep(meter) {   // every 15 seconds: the mood decides who comes, or who goes home
+    const r = CONCERT.rank(meter), d = Math.round([10, 5, meter < 33 ? -5 : 0, -10][r] * (isTouch ? 0.62 : 1)), n = Math.max(0, Math.min(POOL.length, POOL_IN + d)), dir = Math.sign(n - POOL_IN); POOL_IN = n;
+    POOL.forEach((a, i) => { const on = i < POOL_IN; if (on !== a.inside) { a.inside = on; a.wait = Math.random() * 4; } }); CONCERT.setCrowd(heads(), dir); if (dir > 0) S('crowd_cheer'); else if (dir < 0) S('crowd_boo'); }   // Jacques stands in front of the monument, facing the crowd
   const KINDS = ['trumpet', 'trombone', 'tuba', 'sax', 'clarinet', 'drum', 'bassdrum', 'cymbals'];
   const WHO_INSTR = {trumpet:'trumpet', trombone:'trombone', tuba:'tuba', sax:'sax', clarinet:'clarinet', snare:'drum', bd:'bassdrum', cym:'cymbals'};
   let SH = null;   // the show: musicians, audience, spotlight, TV crew
@@ -685,7 +582,7 @@
     g.position.set(-0.17, 0.0, 0.08); c.headAnchor.add(g); return g;
   }
   P.outroStart = () => { if (P._doneCard) { P._doneCard.remove(); P._doneCard = null; }
-    beacon.style.display = 'none'; P.outroDur = 1e9; P._camT = 0;
+    beacon.style.display = 'none'; P.outroDur = 1e9; P._camT = 0; (E.powers || []).forEach(o => { o.sp.visible = o.ring.visible = false; });   /* no bonus tokens on the stage */
     const pl = E.player, J = pl.c; pl.pos.set(JX, 0, JZ); pl.h = 0; J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, 0, 0);
     const TL = giveTools(J); for (const n in TL) { TL[n].visible = n === 'violin'; if (TL[n].userData.mate) TL[n].userData.mate.visible = n === 'violin'; } if (J.bow) J.bow.visible = false;
     // the band: the eight who joined, anyone missing for a part, and six more who came for the show (second trumpet and horn, bass trombone, second snare and tenors, surdo)
@@ -697,26 +594,23 @@
     const arc = (list, R, span) => list.forEach((m, i) => { const th = (list.length === 1 ? 0 : (i / (list.length - 1) - 0.5) * span); m.home = new THREE.Vector3(JX + Math.sin(th) * R, 0, JZ - Math.cos(th) * R); m.pos = m.home.clone(); m.h = Math.atan2(CROWD_C[0] - m.home.x, CROWD_C[1] - m.home.z); });
     arc(winds, 3.3, 2.7); arc(drums, 5.6, 2.2);   /* the drum line stays outside the bollards around the steps (r 9.6) */
     mus.forEach(m => { if (!m.extra) freeHands(m.c); m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); m.c.root.visible = true; if (m.v) { m.v.follow = false; m.v.custom = true; if (m.v.heart) m.v.heart.m.visible = false; } });
-    // the audience, in a fan of rows in front of the band. The square is already full when the show starts:
-    // the front rows (base) always stay; the middle rows (mid) leave if the show goes badly and come back when it picks up; more people (bonus) come in from the streets around when it goes well
-    const aud = [], NB = 76, NM = 34, NN = 44, TOTAL = NB + NM + NN;
-    const spots = []; for (let row = 0; spots.length < TOTAL; row++) { const n = 14 + row * 2; for (let k = 0; k < n && spots.length < TOTAL; k++) spots.push(new THREE.Vector3((k - (n - 1) / 2) * 2.05 + (row % 2) * 0.9 + rand(-0.35, 0.35), 0, 24.5 + row * 2.2 + rand(-0.35, 0.35))); }
-    const role = (i) => i < NB ? 'base' : i < NB + NM ? 'mid' : 'bonus';
-    const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)).map(v => v), (crowd || []).map(p => ({c:p.c, crowdRef:p}))).slice(0, NB + NM);
-    core.forEach((o, i) => { const tgt = spots[i], p0 = o.c.root.position.clone(); if (p0.distanceTo(tgt) > 7) p0.copy(tgt).add(new THREE.Vector3(rand(-3, 3), 0, rand(2, 5)));   /* the square has already gathered: everyone starts a few steps from their place */
-      const a = {c:o.c, v:o.v || (o.data ? o : null), tgt, pos:p0, h:0, role:role(i)}; if (o.crowdRef) o.crowdRef.mode = 'skip'; aud.push(a); });
-    const kinds = ['crowd', 'crowd', 'student', 'worker', 'teacher', 'uni', 'artist'];
-    for (let i = core.length; i < TOTAL; i++) { const c = makeChar(outfit(kinds[i % kinds.length], Math.random() < 0.5)); scene.add(c.root); const r = role(i), tgt = spots[i];
-      if (r === 'bonus') { const side = i % 3, from = side === 0 ? new THREE.Vector3(rand(-30, 30), 0, Z1 + 4) : new THREE.Vector3(side === 1 ? X0 - 4 : X1 + 4, 0, rand(12, 38)); c.root.position.copy(from); aud.push({c, tgt, pos:from.clone(), exit:from.clone(), h:0, role:r, fresh:true}); }
-      else { const p0 = tgt.clone().add(new THREE.Vector3(rand(-0.6, 0.6), 0, rand(-0.6, 0.6))); c.root.position.copy(p0); aud.push({c, tgt, pos:p0, h:Math.atan2(JX - p0.x, JZ - p0.z), role:r}); } }
-    aud.forEach(a => { if (!a.exit) { const a2 = Math.atan2(a.pos.z - 22, a.pos.x); a.exit = new THREE.Vector3(Math.cos(a2) * 90, 0, 22 + Math.sin(a2) * 40); } a.inside = !a.fresh; a.c.root.visible = !a.fresh; if (a.v) { a.v.custom = true; a.v.follow = false; } });
-    SH_AUD_COUNTS = {mid:aud.filter(a => a.role === 'mid'), bonus:aud.filter(a => a.role === 'bonus')};
+    // the audience: rows in front of the band and a half-ring behind it, round the monument. The square is already lively when the show starts.
+    // "base" people always stay; the "pool" is counted every 15 seconds of the song: more people come, the same stay, or some leave (crowdStep)
+    const lite = isTouch ? 0.62 : 1, FB = Math.round(58 * lite), BB = Math.round(26 * lite), FP = Math.round(44 * lite), BP = Math.round(32 * lite), aud = [];
+    const front = []; for (let row = 0; front.length < FB + FP; row++) { const n = 14 + row * 2; for (let k = 0; k < n && front.length < FB + FP; k++) front.push(new THREE.Vector3((k - (n - 1) / 2) * 2.05 + (row % 2) * 0.9 + rand(-0.35, 0.35), 0, 24.5 + row * 2.2 + rand(-0.35, 0.35))); }
+    const back = []; for (let row = 0; back.length < BB + BP && row < 14; row++) { const R = 8.2 + row * 2.0, L = []; for (let a = 1.75; a < Math.PI * 2 - 1.75; a += 1.9 / R) { const x = JX + Math.sin(a) * R + rand(-0.4, 0.4), z = JZ + Math.cos(a) * R + rand(-0.4, 0.4); if (Math.hypot(x, z) > 10.4 && Math.abs(x) < 27 && z > -24) L.push(new THREE.Vector3(x, 0, z)); } for (const v of L) if (back.length < BB + BP) back.push(v); }   // clear of the steps, the café and the fountain
+    const slots = [].concat(front.slice(0, FB).map(p => [p, 'base']), back.slice(0, BB).map(p => [p, 'base'])); { const f = front.slice(FB), b = back.slice(BB); while (f.length || b.length) { if (f.length) slots.push([f.shift(), 'pool']); if (b.length) slots.push([b.shift(), 'pool']); } }
+    const inPool = Math.round((slots.length - FB - back.slice(0, BB).length) * 0.42), nIn = FB + Math.min(BB, back.length) + inPool;   // how many of the pool are there at the start
+    const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)), (crowd || []).map(p => ({c:p.c, crowdRef:p}))).slice(0, nIn), kinds = ['crowd', 'crowd', 'student', 'worker', 'teacher', 'uni', 'artist'];
+    slots.forEach(([tgt, role], i) => { const o = core[i], here = i < nIn, c = o ? o.c : makeChar(outfit(kinds[i % kinds.length], Math.random() < 0.5)); if (!o) scene.add(c.root); const side = tgt.x + rand(-8, 8) >= 0 ? 1 : -1, exit = tgt.z > 20 && i % 3 === 0 ? new THREE.Vector3(tgt.x * 1.5, 0, Z1 + 4) : new THREE.Vector3(side * 62, 0, tgt.z + rand(-6, 6));
+      const p0 = !here ? exit.clone() : tgt.clone().add(new THREE.Vector3(rand(-0.8, 0.8), 0, rand(-0.6, 1.2))); c.root.position.copy(p0); if (o && o.crowdRef) o.crowdRef.mode = 'skip'; const v = o && o.data ? o : null; if (v) v.follow = false; aud.push({c, v, tgt, pos:p0, exit, h:Math.atan2(JX - p0.x, JZ - p0.z), role, inside:here, wait:0}); c.root.visible = here; });
+    POOL = aud.filter(a => a.role === 'pool'); POOL_IN = inPool; POOL_AT = 0; BASE_N = aud.length - POOL.length;
     E.voters.forEach(v => { v.custom = true; v.wander = false; if (v.heart) v.heart.m.visible = false; }); crowd = [];
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
     const rep = makeChar(outfit('lawyer', true)), cam = makeChar(outfit('worker', false)); micProp(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
-    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => {}});
+    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => {}}); CONCERT.setCrowd(heads());
   };
   const instrOf = (who) => WHO_INSTR[who];
   function playing(m, sec) {   // which musicians play in this part of the song
@@ -759,10 +653,10 @@
     pl.h = turnTo(pl.h || 0, duo ? Math.atan2(duo.pos.x - JX, duo.pos.z - JZ) * 0.35 : 0, dt * 4); J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, pl.h, 0); pl.pos.set(JX, 0, JZ);
     animChar(J, dt, 0, jPlay ? 'violin' : 'idle');
     // the audience: as the square warms up more people come in, as it cools down they leave
-    { const G = SH_AUD_COUNTS, cl = (x) => Math.max(0, Math.min(1, x)), wm = Math.round(G.mid.length * cl((meter - 8) / 52)), wb = Math.round(G.bonus.length * (SH.phase === 'live' ? 1 : cl((meter - 66) / 28)));
-      G.mid.forEach((a, i) => { a.inside = i < wm; }); G.bonus.forEach((a, i) => { a.inside = i < wb; }); }   // the back of each group leaves first
-    SH.aud.forEach(a => { const tgt = a.inside ? a.tgt : a.exit; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 2.6 : 2.2);
-      if (!a.inside && !sp) a.c.root.visible = false;
+    if (ts >= 0) { const k = Math.floor(ts / 15); if (k > POOL_AT) { POOL_AT = k; crowdStep(meter); } else if (k < POOL_AT) POOL_AT = k; }   // (after a retry the clock goes back)
+    if (SH.phase === 'live' && !SH.full) { SH.full = true; POOL_IN = Math.max(POOL_IN, Math.round(POOL.length * 0.85)); POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 2; }); }
+    SH.aud.forEach(a => { if (a.wait > 0) { a.wait -= dt; if (!a.c.root.visible) return; } const tgt = a.inside === (a.wait > 0) ? a.exit : a.tgt; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 3.4 : 2.4);
+      if (!a.inside && !sp && !(a.wait > 0)) a.c.root.visible = false;
       if (!sp && a.inside) a.h = turnTo(a.h, Math.atan2(JX - a.pos.x, JZ - a.pos.z), dt * 4);
       a.c.root.position.copy(a.pos); a.c.root.rotation.set(0, a.h, 0); if (a.c.root.visible) animChar(a.c, dt, sp, sp ? 'walk' : meter > 45 || SH.phase === 'live' ? 'cheer' : 'idle'); });
     E.enemies.forEach(e => { if (e.c.root.visible) { e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(JX - e.pos.x, JZ - e.pos.z); animChar(e.c, dt, 0, meter > 45 ? 'cheer' : 'idle'); } });

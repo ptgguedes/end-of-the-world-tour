@@ -5373,7 +5373,7 @@ I18N.es = {
 I18N.es.concert = {"testEntry": "Concierto de la charanga en París (prueba)", 
  "title": "La charanga de la République",
  "loading": "La charanga afina los instrumentos…",
- "howto": "Toca cada nota cuando llegue al círculo.",
+ "ranks": ["¡GENIAL!", "¡BIEN!", "REGULAR…", "¡UF…!"], "howto": "Escucha la frase del músico. Luego repítela: pulsa cada botón cuando la cabeza de Jacques pase por encima.",
  "keys": "Teclado: {arrows} o {wasd} · Mando: {pad} — los colores son los de los botones · Sincronía: {sync}",
  "keysTouch": "Toca los botones de colores al ritmo (flechas y letras hacen lo mismo).", "pauseT": "Pausa", "resume": "Continuar", "restartSong": "Reiniciar la canción",
  "getReady": "¡Prepara el violín!",
