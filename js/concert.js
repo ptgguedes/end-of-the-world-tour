@@ -57,7 +57,7 @@ const CONCERT = (() => {
     const CH = window.CONCERT_CHART; secs = CH.sections; const easy = E.diff === 'easy';
     notes = CH.notes.map(([t, d, l, who]) => ({t, d, l, who, j:null}));
     const m = E.diff; if (m !== 'hard') { const keep = []; let last = -9, run = 0; for (const n of notes) { const g = n.t - last; if (g < (easy ? 0.85 : 0.43) * BEAT) continue; if (!easy && g < 0.64 * BEAT) { if (run) continue; run = 1; } else run = 0; keep.push(n); last = n.t; } notes = keep; }   // easy: no quavers in a row; normal: pairs, never longer runs
-    paginate();
+    paginate(); if (E.diff !== 'hard') { finger(easy ? 4 : 2, easy ? 2 : 3); paginate(); }   // (the second pass copies the new buttons to the partner's lines)
   }
   function judge(l, ts) {
     const W = WIN[E.diff] || WIN.normal; let best = null, bd = 9;
@@ -194,6 +194,16 @@ body.touch #cHud .pz{display:block}
   function paginate() { pages = []; const L = secs.filter(s => s.kind !== 'duet'), end = window.CONCERT_CHART.end; L.forEach((s, i) => { const e = i + 1 < L.length ? L[i + 1].t : end; for (let t = s.t; t < e - 0.3; t += PAGE) pages.push({t0:t, t1:Math.min(e, t + PAGE), who:s.who, kind:s.kind, notes:[]}); });
     for (const n of notes) { let p = pages[0]; for (const q of pages) { if (q.t0 > n.t + 0.03) break; p = q; } p.notes.push(n); }
     pages.forEach((p, i) => { p.ghost = p.kind === 'call' && !p.notes.length && pages[i + 1] ? pages[i + 1].notes.map(n => ({t:n.t - pages[i + 1].t0 + p.t0, d:n.d, l:n.l})) : []; }); }
+  // simple fingering (hard keeps the note-by-note one): one button for each group of `span` beats, so quick notes are repeated taps and the hand only moves on a strong beat;
+  // the groups still go up and down with the tune, on at most `most` different buttons in a line
+  function finger(span, most) {
+    for (const p of pages) { if (!p.notes.length) continue; const G = []; for (const n of p.notes) { const k = Math.floor((n.t - p.t0 + 0.04) / (BEAT * span)); (G[k] = G[k] || []).push(n); }
+      const L = G.filter(Boolean).map(g => ({g, m:g.reduce((a, n) => a + n.l, 0) / g.length})); let V = [...new Set(L.map(x => x.m))].sort((a, b) => a - b).map(v => [v]);
+      while (V.length > most || V.some((c, i) => i && c[0] - V[i - 1][V[i - 1].length - 1] < 0.3)) { let b = 1, bd = 9; for (let i = 1; i < V.length; i++) { const d = V[i][0] - V[i - 1][V[i - 1].length - 1]; if (d < bd) { bd = d; b = i; } } V[b - 1].push(...V.splice(b, 1)[0]); }   // close heights share a button
+      const used = []; V.forEach((c, i) => { let l = Math.round(c.reduce((a, v) => a + v, 0) / c.length); if (i) l = Math.max(l, used[i - 1] + 1); used.push(Math.min(l, 4 - V.length + i)); });
+      for (const x of L) { const l = used[V.findIndex(c => c.includes(x.m))]; for (const n of x.g) n.l = l; } }
+    notes = notes.filter((n, i) => { const q = notes[i + 1]; return !q || q.l === n.l || q.t - n.t > 0.6 * BEAT; });   // never change button between two quick notes: the first of the two is left to the band
+  }
   const pageAt = (ts) => { let k = 0; for (let i = 0; i < pages.length; i++) { if (pages[i].t0 > ts + 0.001) break; k = i; } return k; };
   function hitX(n) { const p = pages.find(q => q.notes.includes(n)); return p ? X0_ + (n.t - p.t0) / PAGE * (X1_ - X0_) : X0_; }
   function pop(kind, l, n) { if (!H) return; const x = n ? hitX(n) : H.headX || X0_; H.pops = []; H.pops.push({kind, l, x, t:0}); H.bump = kind === 'miss' ? -1 : 1;
@@ -249,6 +259,7 @@ body.touch #cHud .pz{display:block}
     side(ts); if (H.msgT != null && performance.now() > H.msgT) { H.msg.style.opacity = 0; H.msgT = null; }
     if (st.offMsg > 0) { st.offMsg -= dt; H.off.style.display = ''; H.off.textContent = fmt(T('concert.offset'), {ms:Math.round(userOff * 1000)}); } else H.off.style.display = 'none';
   }
+  C._pages = (d) => { const k = E.diff; E.diff = d; prepare(); const r = pages.filter(p => p.notes.length).map(p => p.notes.map(n => 'AXBY'[n.l] + n.t / BEAT)); E.diff = k; return r; };   /* for tests */
   C.rank = (m) => m >= RANK[0] ? 0 : m >= RANK[1] ? 1 : m >= RANK[2] ? 2 : 3;
   function side(ts) {   // the mood sign and the placard
     const m = Math.max(0, Math.min(100, st.meter)), r = C.rank(m); if (H.r !== r) { H.r = r; H.moods.forEach((e, i) => e.classList.toggle('on', i === r)); }
