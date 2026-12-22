@@ -322,7 +322,7 @@ body.touch #cHud .pz{display:block}
   };
   const cbtn = (k, l, label, hint) => `<button class="cb" data-k="${k}"><i style="background:${LANE_COL[l]}">${GP_LBL[l]}</i>${esc(label)}<small>${isTouch ? '' : hint}</small></button>`;
   function fail() {
-    st.over = true; st.failAt = C.songTime(); C.tries++; stopAudio(1.2); try { S('crowd_boo') || S('ui_quiz_wrong'); } catch (e) {}
+    st.over = true; C.tries++; stopAudio(1.2); try { S('crowd_boo') || S('ui_quiz_wrong'); } catch (e) {}
     const canSkip = C.tries >= 2;
     E.later(() => card(`<h3>${esc(T('concert.failT'))}</h3><p>${esc(T('concert.failB'))}</p><div class="btns">${cbtn('a', 0, T('concert.retry'), 'Enter')}${canSkip ? cbtn('b', 2, T('concert.skip'), 'Esc') : ''}</div>`, (c) => {
       c.querySelector('[data-k="a"]').onclick = () => { c.remove(); C.opts.onRetry && C.opts.onRetry(); restart(); };
@@ -344,13 +344,9 @@ body.touch #cHud .pz{display:block}
   };
   function countIn(done) { let n = 3; const step = () => { if (!C.active) return; if (n === 0) { say('', 0.01); done(); return; } say(`<div class="t" style="font-size:72px">${n}</div>`, 0.9); try { S('ui_click'); } catch (e) {} n--; setTimeout(step, 600); }; step(); }
   addEventListener('visibilitychange', () => { if (document.hidden && C.active) C.pause(); });
-  function restart() {   // back to the start of the part that went wrong (a duet, a refrain), with one bar to get in: the parts already played stay played
-    const ts = st.failAt || 0; let cp = 0; for (const x of secs) { if (x.t > ts) break; if (['duet', 'tutti', 'build', 'listen'].includes(x.kind)) cp = x.t; }
-    const from = Math.max(0, cp - BAR);
-    notes.forEach(n => { if (n.t >= cp) n.j = null; });
-    const kept = notes.filter(n => n.j), hits = kept.filter(n => n.j === 'p' || n.j === 'g').length;
-    Object.assign(st, {first:0, meter:START, hits, perfect:kept.filter(n => n.j === 'p').length, miss:kept.length - hits, combo:0, over:false, started:false});
-    say(esc(T('concert.getReady')), 2.5); setTimeout(() => { if (!C.active) return; st.started = true; startAudio(from); }, 1500);
+  function restart() {   // the song starts again from the top, with a clean score
+    prepare(); Object.assign(st, {first:0, meter:START, hits:0, perfect:0, miss:0, combo:0, maxCombo:0, over:false, started:false}); if (H) { H.pops = []; H.bits = []; }
+    say(`<div class="t">${esc(T('concert.getReady'))}</div>`, 2.5); setTimeout(() => { if (!C.active) return; st.started = true; startAudio(0); }, 1500);
   }
   function card(html, wire) { const c = document.createElement('div'); c.id = 'cCard'; c.innerHTML = html; document.body.appendChild(c); wire && wire(c); return c; }
   function finishSong() {

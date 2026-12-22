@@ -539,7 +539,7 @@
   P.outroDur = 1e9;   // set when the live report ends
   // ------------------------------------------------------------------ the finale: the band's show at the centre of the square (concert.js), then WORLD NEWS live
   const JX = 0, JZ = 17, CROWD_C = [0, 27];
-  let POOL = [], POOL_IN = 0, POOL_AT = 0, BASE_N = 0;
+  let POOL = [], POOL_IN = 0, POOL_0 = 0, POOL_AT = 0, BASE_N = 0;
   const heads = () => (BASE_N + POOL_IN) * (isTouch ? 15 : 9);   // the placard speaks for the whole square, not only the people we can draw
   function crowdStep(meter) {   // every 15 seconds: the mood decides who comes, or who goes home
     const r = CONCERT.rank(meter), d = Math.round([10, 5, meter < 33 ? -5 : 0, -10][r] * (isTouch ? 0.62 : 1)), n = Math.max(0, Math.min(POOL.length, POOL_IN + d)), dir = Math.sign(n - POOL_IN); POOL_IN = n;
@@ -604,13 +604,13 @@
     const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)), (crowd || []).map(p => ({c:p.c, crowdRef:p}))).slice(0, nIn), kinds = ['crowd', 'crowd', 'student', 'worker', 'teacher', 'uni', 'artist'];
     slots.forEach(([tgt, role], i) => { const o = core[i], here = i < nIn, c = o ? o.c : makeChar(outfit(kinds[i % kinds.length], Math.random() < 0.5)); if (!o) scene.add(c.root); const side = tgt.x + rand(-8, 8) >= 0 ? 1 : -1, exit = tgt.z > 20 && i % 3 === 0 ? new THREE.Vector3(tgt.x * 1.5, 0, Z1 + 4) : new THREE.Vector3(side * 62, 0, tgt.z + rand(-6, 6));
       const p0 = !here ? exit.clone() : tgt.clone().add(new THREE.Vector3(rand(-0.8, 0.8), 0, rand(-0.6, 1.2))); c.root.position.copy(p0); if (o && o.crowdRef) o.crowdRef.mode = 'skip'; const v = o && o.data ? o : null; if (v) v.follow = false; aud.push({c, v, tgt, pos:p0, exit, h:Math.atan2(JX - p0.x, JZ - p0.z), role, inside:here, wait:0}); c.root.visible = here; });
-    POOL = aud.filter(a => a.role === 'pool'); POOL_IN = inPool; POOL_AT = 0; BASE_N = aud.length - POOL.length;
+    POOL = aud.filter(a => a.role === 'pool'); POOL_IN = POOL_0 = inPool; POOL_AT = 0; BASE_N = aud.length - POOL.length;
     E.voters.forEach(v => { v.custom = true; v.wander = false; if (v.heart) v.heart.m.visible = false; }); crowd = [];
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
     const rep = makeChar(outfit('lawyer', true)), cam = makeChar(outfit('worker', false)); micProp(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
-    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => {}}); CONCERT.setCrowd(heads());
+    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
   const instrOf = (who) => WHO_INSTR[who];
   function playing(m, sec) {   // which musicians play in this part of the song
