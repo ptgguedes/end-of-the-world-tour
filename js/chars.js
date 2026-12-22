@@ -680,6 +680,7 @@ function syncGlb(c, snap) {
     const lq = _qb.setFromEuler(_e.set(0.24, 0, 0)); B.spine.quaternion.multiply(lq); B.chest.quaternion.multiply(lq);   // lean over the bars so the hands reach the grips
     B.neck.quaternion.multiply(_qb.setFromEuler(_e.set(-0.22, 0, 0))); B.head.quaternion.multiply(_qb.setFromEuler(_e.set(-0.2, 0, 0)));   // eyes stay on the road
     pedalIK(c, G, B); }
+  if (c.band && typeof BAND !== 'undefined') BAND.ik(c, G, B);   // a fanfare instrument held in both hands (js/band.js)
 }
 // procedural rig on a bike: hip and knee angles solved every frame from the real pedal positions (no smoothing lag)
 function rideLegsIK(c) {

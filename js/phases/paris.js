@@ -602,7 +602,7 @@
   P.qKey = 'paris.q';
   P.question = (v) => { const q = T('paris.q')[v.data.qi]; return {who:T('paris.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
   P.onConvert = (v) => {
-    if (v.viaViolin) { v.custom = true; v.follow = true; makeInstrument(v.data.instr, v.c); band.push(v); S('band_join', {pos:v.pos}); E.later(() => SFX.phrase(BAND_SND[v.data.instr] || 'band_trumpet_loop', v.pos, 4.2), 700); }   // won over by the music: joins the band and plays two bars
+    if (v.viaViolin) { v.custom = true; v.follow = true; freeHands(v.c); makeInstrument(v.data.instr, v.c); band.push(v); S('band_join', {pos:v.pos}); E.later(() => SFX.phrase(BAND_SND[v.data.instr] || 'band_trumpet_loop', v.pos, 4.2), 700); }   // won over by the music: joins the band and plays two bars
     else { v.custom = true; const a = rand(0, Math.PI * 2), r = rand(10.8, 13.5); v.gather = {x:Math.cos(a) * r, z:Math.sin(a) * r}; gathered.push(v); E.later(() => toast(T('paris.talkOne'), 1.6), 300); }   // won over in conversation: walks to the monument and joins the gathering there
     M.I = 0.25 + Math.min(1, band.length / NEED_BAND) * 0.75;
     checkDone();
@@ -620,7 +620,8 @@
       const idx = trail.length - 1 - (k + 1) * 3; const tgt = trail[Math.max(0, idx)];
       const d = v.pos.distanceTo(tgt); let sp = 0;
       if (d > 0.3) { sp = Math.min(7, d * 2.5); v.pos.x += (tgt.x - v.pos.x) / d * sp * dt; v.pos.z += (tgt.z - v.pos.z) / d * sp * dt; v.h = turnTo(v.h, Math.atan2(tgt.x - v.pos.x, tgt.z - v.pos.z), dt * 6); }
-      v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, sp, 'play');
+      if (!v.c.band && v.c.glb && typeof BAND !== 'undefined') BAND.give(v.c, v.data.instr); v.c.bandPlay = 1;   // marching and playing
+      v.c.root.position.copy(v.pos); v.c.root.rotation.y = v.h; animChar(v.c, dt, sp, v.c.band ? (sp > 0.2 ? 'walk' : 'idle') : 'play');
     });
     gathered.forEach(v => { const g = v.gather, dx = g.x - v.pos.x, dz = g.z - v.pos.z, d = Math.hypot(dx, dz); let sp = 0;   // converted by talking: walk to the monument, then cheer facing it
       if (d > 0.25) { sp = Math.min(2.4, d * 1.5); const q = {x:v.pos.x + dx / d * sp * dt, y:0, z:v.pos.z + dz / d * sp * dt}; resolve(q, 0.35); v.pos.x = q.x; v.pos.z = q.z; v.h = turnTo(v.h, Math.atan2(dx, dz), dt * 6); }
@@ -644,7 +645,8 @@
   P.focus = new THREE.Vector3(0, 0, 0);
   P.outroDur = 1e9;   // set when the live report ends
   // ------------------------------------------------------------------ the finale: the band's show at the centre of the square (concert.js), then WORLD NEWS live
-  const JX = 0, JZ = 17, CROWD_C = [0, 27];   // Jacques stands in front of the monument, facing the crowd
+  const JX = 0, JZ = 17, CROWD_C = [0, 27];
+  let SH_AUD_COUNTS = {mid:[], bonus:[]};   // Jacques stands in front of the monument, facing the crowd
   const KINDS = ['trumpet', 'trombone', 'tuba', 'sax', 'clarinet', 'drum', 'bassdrum', 'cymbals'];
   const WHO_INSTR = {trumpet:'trumpet', trombone:'trombone', tuba:'tuba', sax:'sax', clarinet:'clarinet', snare:'drum', bd:'bassdrum', cym:'cymbals'};
   let SH = null;   // the show: musicians, audience, spotlight, TV crew
@@ -695,20 +697,26 @@
     const arc = (list, R, span) => list.forEach((m, i) => { const th = (list.length === 1 ? 0 : (i / (list.length - 1) - 0.5) * span); m.home = new THREE.Vector3(JX + Math.sin(th) * R, 0, JZ - Math.cos(th) * R); m.pos = m.home.clone(); m.h = Math.atan2(CROWD_C[0] - m.home.x, CROWD_C[1] - m.home.z); });
     arc(winds, 3.3, 2.7); arc(drums, 5.6, 2.2);   /* the drum line stays outside the bollards around the steps (r 9.6) */
     mus.forEach(m => { if (!m.extra) freeHands(m.c); m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); m.c.root.visible = true; if (m.v) { m.v.follow = false; m.v.custom = true; if (m.v.heart) m.v.heart.m.visible = false; } });
-    // the audience: everyone in the square gathers in front; some of them (and newcomers) come and go with the show
-    const aud = [];
-    const spot = (i) => { const row = Math.floor(i / 14), k = i % 14; return new THREE.Vector3((k - 6.5) * 2.3 + (row % 2) * 1.1 + rand(-0.4, 0.4), 0, 24.5 + row * 2.4 + rand(-0.4, 0.4)); };
-    const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)).map(v => v), (crowd || []).map(p => ({c:p.c, crowdRef:p})));
-    core.forEach((o, i) => { const tgt = spot(i), p0 = o.c.root.position.clone(); if (p0.distanceTo(tgt) > 7) p0.copy(tgt).add(new THREE.Vector3(rand(-3, 3), 0, rand(2, 5)));   /* the square has already gathered: everyone starts a few steps from their place */
-    const a = {c:o.c, v:o.v || (o.data ? o : null), tgt, pos:p0, h:0, dyn:i % 3 === 0}; if (o.crowdRef) o.crowdRef.mode = 'skip'; aud.push(a); });
-    for (let i = 0; i < 26; i++) { const c = makeChar(outfit('crowd')); scene.add(c.root); const side = i % 3, from = side === 0 ? new THREE.Vector3(rand(-30, 30), 0, Z1 + 4) : new THREE.Vector3(side === 1 ? X0 - 4 : X1 + 4, 0, rand(10, 38)); c.root.position.copy(from); aud.push({c, tgt:spot(core.length + i), pos:from.clone(), exit:from.clone(), h:0, dyn:true, fresh:true}); }
-    aud.forEach(a => { if (!a.exit) { const a2 = Math.atan2(a.pos.z - 22, a.pos.x); a.exit = new THREE.Vector3(Math.cos(a2) * 90, 0, 22 + Math.sin(a2) * 40); } a.inside = !a.fresh; a.c.root.visible = !a.fresh || false; if (a.v) { a.v.custom = true; a.v.follow = false; } });
+    // the audience, in a fan of rows in front of the band. The square is already full when the show starts:
+    // the front rows (base) always stay; the middle rows (mid) leave if the show goes badly and come back when it picks up; more people (bonus) come in from the streets around when it goes well
+    const aud = [], NB = 76, NM = 34, NN = 44, TOTAL = NB + NM + NN;
+    const spots = []; for (let row = 0; spots.length < TOTAL; row++) { const n = 14 + row * 2; for (let k = 0; k < n && spots.length < TOTAL; k++) spots.push(new THREE.Vector3((k - (n - 1) / 2) * 2.05 + (row % 2) * 0.9 + rand(-0.35, 0.35), 0, 24.5 + row * 2.2 + rand(-0.35, 0.35))); }
+    const role = (i) => i < NB ? 'base' : i < NB + NM ? 'mid' : 'bonus';
+    const core = [].concat(gathered.filter(v => v.c), E.voters.filter(v => v.c && !band.includes(v) && !gathered.includes(v)).map(v => v), (crowd || []).map(p => ({c:p.c, crowdRef:p}))).slice(0, NB + NM);
+    core.forEach((o, i) => { const tgt = spots[i], p0 = o.c.root.position.clone(); if (p0.distanceTo(tgt) > 7) p0.copy(tgt).add(new THREE.Vector3(rand(-3, 3), 0, rand(2, 5)));   /* the square has already gathered: everyone starts a few steps from their place */
+      const a = {c:o.c, v:o.v || (o.data ? o : null), tgt, pos:p0, h:0, role:role(i)}; if (o.crowdRef) o.crowdRef.mode = 'skip'; aud.push(a); });
+    const kinds = ['crowd', 'crowd', 'student', 'worker', 'teacher', 'uni', 'artist'];
+    for (let i = core.length; i < TOTAL; i++) { const c = makeChar(outfit(kinds[i % kinds.length], Math.random() < 0.5)); scene.add(c.root); const r = role(i), tgt = spots[i];
+      if (r === 'bonus') { const side = i % 3, from = side === 0 ? new THREE.Vector3(rand(-30, 30), 0, Z1 + 4) : new THREE.Vector3(side === 1 ? X0 - 4 : X1 + 4, 0, rand(12, 38)); c.root.position.copy(from); aud.push({c, tgt, pos:from.clone(), exit:from.clone(), h:0, role:r, fresh:true}); }
+      else { const p0 = tgt.clone().add(new THREE.Vector3(rand(-0.6, 0.6), 0, rand(-0.6, 0.6))); c.root.position.copy(p0); aud.push({c, tgt, pos:p0, h:Math.atan2(JX - p0.x, JZ - p0.z), role:r}); } }
+    aud.forEach(a => { if (!a.exit) { const a2 = Math.atan2(a.pos.z - 22, a.pos.x); a.exit = new THREE.Vector3(Math.cos(a2) * 90, 0, 22 + Math.sin(a2) * 40); } a.inside = !a.fresh; a.c.root.visible = !a.fresh; if (a.v) { a.v.custom = true; a.v.follow = false; } });
+    SH_AUD_COUNTS = {mid:aud.filter(a => a.role === 'mid'), bonus:aud.filter(a => a.role === 'bonus')};
     E.voters.forEach(v => { v.custom = true; v.wander = false; if (v.heart) v.heart.m.visible = false; }); crowd = [];
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
     const rep = makeChar(outfit('lawyer', true)), cam = makeChar(outfit('worker', false)); micProp(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
-    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { SH.aud.forEach(a => { if (a.dyn) a.leave = false; }); }});
+    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => {}});
   };
   const instrOf = (who) => WHO_INSTR[who];
   function playing(m, sec) {   // which musicians play in this part of the song
@@ -723,7 +731,7 @@
     CONCERT.liveCss(); const R = SH.res || {};
     try { CONCERT.encore(161.25, 18); } catch (e) {}
     S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true;
-    SH.rep.root.position.set(6.4, 0, 20.6); SH.rep.root.rotation.set(0, 0.28, 0); SH.cam.root.position.set(7.3, 0, 23.7); SH.cam.root.rotation.set(0, Math.PI + 0.28, 0);
+    SH.rep.root.position.set(12.6, 0, 18.9); SH.rep.root.rotation.set(0, 1.65, 0); SH.cam.root.position.set(16.9, 0, 18.4); SH.cam.root.rotation.set(0, -1.45, 0);   /* the crew stands in the gap between the band and the crowd: both are in the shot */
   }
   function liveOverlay() {
     const o = document.createElement('div'); o.id = 'cLive'; const tick = T('concert.ticker').join('   •   ');
@@ -735,21 +743,24 @@
   P.outroUpdate = (dt, t) => {
     if (!SH) return;
     if (SH.firstFrame) { SH.firstFrame = false; try { M.stop(); } catch (e) {} }
-    const st = CONCERT.active ? CONCERT.update(dt) : null, ts = CONCERT.active && st && st.started ? CONCERT.songTime() : -1, sec = ts >= 0 ? CONCERT.section(ts) : null;
+    const st = CONCERT.active ? CONCERT.update(dt) : null; if (st && st.paused) return;   // paused: the square holds still
+    const ts = CONCERT.active && st && st.started ? CONCERT.songTime() : -1, sec = ts >= 0 ? CONCERT.section(ts) : null;
     const meter = st ? st.meter : 70, J = SH.J, pl = E.player;
     if (ts > 166.5 && !SH.shot) { SH.shot = true; E.wantShot = true; }   /* the newspaper photo: the crane shot over the final refrain, Jacques and the whole band */
     // the duet partner steps forward next to Jacques, in the spotlight
     let duo = null; if (sec && (sec.kind === 'call' || sec.kind === 'answer') && sec.who !== 'band') { const ins = sec.who === 'all' ? 'drum' : instrOf(sec.who); duo = SH.mus.find(m => m.instr === ins && !m.extra) || SH.mus.find(m => m.instr === ins); }
-    SH.mus.forEach(m => { fitInstr(m); const tgt = m === duo ? new THREE.Vector3(JX + (m.home.x >= 0 ? 1.7 : -1.7), 0, JZ - 0.5) : m.home; const sp = stepTo(m, tgt, dt, 3.2);
+    const beat = ts >= 0 ? ts * 128 / 60 : undefined;
+    SH.mus.forEach(m => { fitInstr(m); if (!m.c.band && m.c.glb && typeof BAND !== 'undefined') BAND.give(m.c, m.instr); const tgt = m === duo ? new THREE.Vector3(JX + (m.home.x >= 0 ? 1.7 : -1.7), 0, JZ - 0.5) : m.home; const sp = stepTo(m, tgt, dt, 3.2);
       if (!sp) m.h = turnTo(m.h, m === duo ? Math.atan2(JX - m.pos.x, JZ + 1.2 - m.pos.z) : Math.atan2(CROWD_C[0] - m.pos.x, CROWD_C[1] - m.pos.z), dt * 4);
-      m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); animChar(m.c, dt, sp, sp ? 'walk' : (SH.phase === 'live' || playing(m, sec)) ? PLAY_POSE[m.instr] || 'play' : 'idle'); });
+      m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); const on = SH.phase === 'live' || playing(m, sec); m.c.bandPlay = on; m.c.bandBeat = SH.phase === 'live' ? (m.c.bandBeat || 0) + dt * 128 / 60 : beat;
+      animChar(m.c, dt, sp, sp ? 'walk' : m.c.band ? 'idle' : on ? PLAY_POSE[m.instr] || 'play' : 'idle'); });
     SH.light.visible = !!duo; if (duo) { SH.light.position.set(duo.pos.x, 0, duo.pos.z); SH.light.children[1].material.opacity = 0.45 + 0.15 * Math.sin(E.outroT * 6); }
     const jPlay = SH.phase === 'live' || (sec && (sec.kind === 'answer' || sec.kind === 'tutti' || sec.kind === 'tag'));
     pl.h = turnTo(pl.h || 0, duo ? Math.atan2(duo.pos.x - JX, duo.pos.z - JZ) * 0.35 : 0, dt * 4); J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, pl.h, 0); pl.pos.set(JX, 0, JZ);
     animChar(J, dt, 0, jPlay ? 'violin' : 'idle');
     // the audience: as the square warms up more people come in, as it cools down they leave
-    const dyn = SH.aud.filter(a => a.dyn), want = Math.round(dyn.length * Math.min(1, Math.max(0, (meter - 15) / 70)));
-    dyn.forEach((a, i) => { a.inside = i < want; });
+    { const G = SH_AUD_COUNTS, cl = (x) => Math.max(0, Math.min(1, x)), wm = Math.round(G.mid.length * cl((meter - 8) / 52)), wb = Math.round(G.bonus.length * (SH.phase === 'live' ? 1 : cl((meter - 66) / 28)));
+      G.mid.forEach((a, i) => { a.inside = i < wm; }); G.bonus.forEach((a, i) => { a.inside = i < wb; }); }   // the back of each group leaves first
     SH.aud.forEach(a => { const tgt = a.inside ? a.tgt : a.exit; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 2.6 : 2.2);
       if (!a.inside && !sp) a.c.root.visible = false;
       if (!sp && a.inside) a.h = turnTo(a.h, Math.atan2(JX - a.pos.x, JZ - a.pos.z), dt * 4);
@@ -772,11 +783,11 @@
   function liveUpdate(dt, camAt, look) {
     SH.liveT += dt; const t = SH.liveT, rep = SH.rep, cam = SH.cam;
     animChar(rep, dt, 0, t > 2.2 ? 'talk' : 'idle'); animChar(cam, dt, 0, 'idle');
-    if (t < 2.4) { camAt.set(13, 3.4, 26.5); look.set(5.2, 1.5, 20); }   // establishing: the cameraman films the reporter, the band and the crowd behind her
+    if (t < 2.4) { camAt.set(23, 3.6, 13.5); look.set(8, 1.5, 21); }   // establishing: the cameraman films the reporter, the band and the crowd behind her
     else {   // the broadcast itself: the TV camera's view, handheld
       if (!SH.ovl) { SH.ovl = liveOverlay(); SH.lines = T('concert.report'); SH.li = -1; SH.camInit = false; }
       const sx = 0.03 * Math.sin(t * 1.7) + 0.015 * Math.sin(t * 4.3), sy = 0.02 * Math.sin(t * 2.3);
-      camAt.set(7.2 + sx, 1.62 + sy, 23.4); look.set(5.4 + sx, 1.48 + sy, 19.9);
+      camAt.set(16.5 + sx * 0.4, 1.64 + sy, 18.6 + sx); look.set(6 + sx * 0.4, 1.45 + sy, 21.2 + sx);
       const tc = SH.ovl.querySelector('.tc'); const sec = Math.floor(t); tc.textContent = '20:4' + Math.floor(sec / 10) % 10 + ':' + String(sec % 60).padStart(2, '0');
       const li = Math.min(SH.lines.length - 1, Math.floor((t - 2.4) / 3.9));
       if (li !== SH.li) { SH.li = li; SH.typed = 0; }
