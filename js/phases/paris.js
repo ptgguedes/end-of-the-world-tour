@@ -622,7 +622,7 @@
     E.voters.forEach(v => { v.custom = true; v.wander = false; if (v.heart) v.heart.m.visible = false; }); crowd = [];
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
-    const rep = makeChar({kind:'journalist', npc:'npc_journalist', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a, vary:{skin:[1, 1, 1], hair:[0.42, 0.26, 0.15], top:[0.16, 0.34, 0.74], hue:0, white:true, leg:[0.8, 0.85, 1.05], h:1, w:1}}), cam = makeChar(outfit('worker', false)); BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
+    const rep = makeChar({kind:'journalist', npc:'npc_journalist', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a, vary:{skin:[1, 1, 1], hair:[0.42, 0.26, 0.15], top:[0.16, 0.34, 0.74], hue:0, white:true, leg:[0.8, 0.85, 1.05], h:1, w:1}}), cam = makeChar(outfit('worker', false)); rep.movePool = {all:['explain1', 'present', 'chop', 'explain1', 'heartHand']}; BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
     CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
@@ -651,7 +651,9 @@
       <div class="tick"><b>${esc(T('concert.place'))}</b><span>${esc(tick)}</span></div>`;
     document.body.appendChild(o); return o;
   }
+  const showClock = () => CONCERT.active ? CONCERT.songTime() * CONCERT.BPM / 60 : null;
   P.outroUpdate = (dt, t) => {
+    MOVES.clock = showClock; if (SH && SH.J && !SH.J.movePool) SH.J.movePool = {idle:['bandGroove', 'bandStep', 'bandLift']};   // the square moves to the music that is playing; Jules keeps the beat while he waits
     if (!SH) return;
     if (SH.firstFrame) { SH.firstFrame = false; try { M.stop(); } catch (e) {} }
     const st = CONCERT.active ? CONCERT.update(dt) : null; if (st && st.paused) return;   // paused: the square holds still

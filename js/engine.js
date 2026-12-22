@@ -1143,11 +1143,11 @@ E.tryTalk = () => {
   const q = E.phase.question(v); if (!q) return;
   E.quiz(Object.assign(q, {onResult:ok => {
     if (ok) { if (!(E.phase.customConvert && E.phase.customConvert(v))) E.convert(v); }
-    else { v.cool = 6; if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.25); S('npc_no', {pos:v.pos, delay:0.25}); S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140); }
+    else { v.cool = 6; E.react(v.c, 'reject', 3.6); E.react(E.player.c, 'sad', 2.6, 0.9); if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.25); S('npc_no', {pos:v.pos, delay:0.25}); S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140); }
   }}));
 };
 E.convert = (v) => {
-  v.converted = true; v.hop = 1.2; E.count++;
+  v.converted = true; v.hop = 3.2; E.count++; v.c.re = null; E.react(E.player.c, 'victory', 2.2, 0.15); for (const o of E.voters) if (o !== v && o.converted && o.pos.distanceTo(v.pos) < 9) E.react(o.c, 'applaud', 2.8, Math.random() * 0.7);
   if (E.fx.boca) { E.fx.boca = 0; let b = null, bd = 18; for (const o of E.voters) { if (o === v || o.converted || o.noTalk || o.custom) continue; const d = o.pos.distanceTo(v.pos); if (d < bd) { bd = d; b = o; } } if (b) E.later(() => { if (!b.converted && E.state === 'play') { E.convert(b); toast('🗣️ ' + T('ui.pw.bocaDone'), 2.2); } }, 900); }
   v.heart = {m:makeHeart(), t:0};
   burst(E.confetti, v.pos.x, 2.1, v.pos.z, 90, 5, CC.slice(0, 3));
@@ -1237,7 +1237,7 @@ E.addEnemy = (c, path, o = {}) => {
   const e = Object.assign({c, path, wp:1 % path.length, pos:new THREE.Vector3(path[0][0], 0, path[0][1]), h:0, state:'patrol', wait:0, lostT:0, cone, coneMat, holder, el, bubbleT:2 + Math.random() * 6, bubbleShow:0, last:new THREE.Vector3(), speed:0, atkCD:0, converted:false,
     patrol:1.9, chase:4.2, rangeMul:1, lines:null, mode:'hold', stun:0, pushT:0}, o);
   e.chase *= cf.chase; e.patrol *= cf.chase;
-  E.enemies.push(e); return e;
+  c.villain = true; E.enemies.push(e); return e;
 };
 function updEnemies(dt) {
   const p = E.player, pp = p.pos;
@@ -1247,7 +1247,7 @@ function updEnemies(dt) {
   for (const e of E.enemies) {
     if (e.atkCD > 0) e.atkCD -= dt;
     if (e.converted) {
-      e.holder.visible = false;
+      e.holder.visible = false; if (e.c.villain) { e.c.villain = false; E.react(e.c, 'defeat', 4); }
       let spd = 0;
       if (e.post) { // keeps order at the edge of the square: walks to a post there and takes along any troublemaker met on the way
         const vx = e.post[0] - e.pos.x, vz = e.post[1] - e.pos.z, vl = Math.hypot(vx, vz), there = vl <= 0.6;
@@ -1285,7 +1285,7 @@ function updEnemies(dt) {
       if (e.pushT > 0) { e.pushT -= dt; e.pos.x += e.push.x * 4.2 * dt; if (!E.phase.npcGround) e.pos.y = 0; e.pos.z += e.push.y * 4.2 * dt; e.h = turnTo(e.h, Math.atan2(e.push.x, e.push.y), dt * 8); spd = 4.2; }
       else { e.h += Math.sin(E.time * 3) * dt * 1.5; }
       resolve(e.pos, 0.35);
-      if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h; animChar(e.c, dt, spd, spd > 0.3 ? 'walk' : 'idle');
+      if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h; if (!e.c.re) E.react(e.c, e.calmT > 0 ? 'think' : Math.random() < 0.5 ? 'scared' : 'angry', 2.4); animChar(e.c, dt, spd, spd > 0.3 ? 'walk' : 'idle');
       e.holder.visible = false;
       if (e.calmT > 0 && e.bubbleShow <= 0) { const n = Math.ceil(e.calmT); if (n !== e.calmShown) { e.calmShown = n; e.el.innerHTML = '<div class="bubble">📵 ' + n + 's</div>'; } E.place(e.el, e.pos.x, 2.35, e.pos.z); }
       else if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
@@ -1391,7 +1391,7 @@ function updPowers(dt) {
 // ------------------------------------------------ hearts / lives
 E.hit = (src) => {
   if (E.grace > 0 || E.state !== 'play') return;
-  E.hearts--; E.hits++; E.grace = 1.8; E.cam.shake = 0.35;
+  E.hearts--; E.hits++; E.grace = 1.8; E.cam.shake = 0.35; E.react(E.player.c, 'scared', 1.6); if (src && src.c) E.react(src.c, 'laugh', 2.4);
   flash(); S(E.hearts <= 0 ? 'ui_life_lost' : 'char_hurt', {must:true}) || sfx(160, 0.4, 'sawtooth', 0.07, 70);
   const p = E.player;
   if (src && src.pos && !p.vehicle) { const dx = p.pos.x - src.pos.x, dz = p.pos.z - src.pos.z, d = Math.hypot(dx, dz) || 1; p.vel.set(dx / d * 6, 0, dz / d * 6); }

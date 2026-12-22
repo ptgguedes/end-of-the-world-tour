@@ -239,7 +239,7 @@ E.gameOver = (reason) => {
   if (E.state === 'over') return;
   if (E.state === 'play' && (E.ot || E.goalMet())) { E.complete(true); return; }   // the goal was already met: the mission is won, the losses only cost points
   otBar(false);
-  E.state = 'over'; closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
+  E.state = 'over'; if (E.player.c) E.react(E.player.c, 'defeat', 600); for (const v of E.voters || []) if (v.c) E.react(v.c, 'sad', 600, Math.random()); closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
   S('ui_game_over', {duck:0.7, must:true}) || sfx(300, 0.6, 'sawtooth', 0.06, 80);
   const P = E.phase, ck = P && P.retryCheckpoint && P.retryCheckpoint();   // a map can offer to start again from a checkpoint
   ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>WORLD NEWS</span></div>
@@ -293,6 +293,8 @@ function update(dt) {
     E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
   } else if (E.state === 'cine') {
     CINE.update(dt);
+  } else if (E.state === 'over') {   // behind the card: the hero takes the defeat, the people around too
+    updVoters(dt); if (E.player.c && !E.player.vehicle) { E.player.c.root.position.copy(E.player.pos); animChar(E.player.c, dt, 0, 'idle'); }
   } else if (E.state === 'dialog' || E.state === 'intro') {
     if (E.state === 'dialog') E.updDlgLock(dt);
     updVoters(dt); for (const e of E.enemies) animChar(e.c, dt, 0, e.converted ? 'idle' : e.mode);

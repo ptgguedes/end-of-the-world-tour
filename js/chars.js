@@ -546,7 +546,7 @@ function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
-    shoulderPivot(sk); armWeights(sk); hipUnbind(sk); shoulderHelpers(sk);
+    shoulderPivot(sk); armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
       if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
@@ -610,8 +610,8 @@ function attachGlb(c, url, npc) {
     // palm normal of each hand at rest (smallest axis of the vertices skinned to the hand bone): used to turn the arm so the palms face the thighs, not the front
     const GC = (a, k, j) => j === 0 ? a.getX(k) : j === 1 ? a.getY(k) : j === 2 ? a.getZ(k) : a.getW(k);
     const palmN = (t) => { const cache = (T.palm = T.palm || {}); if (cache[t] !== undefined) return cache[t];
-      const bi = sk.skeleton.bones.indexOf(B['hand_' + t]), pos = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight, P = [], v = new THREE.Vector3();
-      if (bi >= 0 && si && sw) for (let k = 0; k < pos.count; k++) { let w = 0; for (let j = 0; j < 4; j++) if (GC(si, k, j) === bi) w += GC(sw, k, j); if (w > 0.5) P.push(v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld).clone()); }
+      const bi = sk.skeleton.bones.indexOf(B['hand_' + t]), hset = typeof MOVES !== 'undefined' ? MOVES.handIdx(sk, t) : new Set([bi]), pos = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight, P = [], v = new THREE.Vector3();
+      if (bi >= 0 && si && sw) for (let k = 0; k < pos.count; k++) { let w = 0; for (let j = 0; j < 4; j++) if (hset.has(GC(si, k, j))) w += GC(sw, k, j); if (w > 0.5) P.push(v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld).clone()); }
       if (P.length < 12) return cache[t] = null;
       const m = new THREE.Vector3(); P.forEach(p => m.add(p)); m.multiplyScalar(1 / P.length); const C = [0, 0, 0, 0, 0, 0];
       P.forEach(p => { const x = p.x - m.x, y = p.y - m.y, z = p.z - m.z; C[0] += x * x; C[1] += x * y; C[2] += x * z; C[3] += y * y; C[4] += y * z; C[5] += z * z; });
@@ -625,10 +625,10 @@ function attachGlb(c, url, npc) {
     // with the upper arm a little forward and a relaxed elbow, so the hands rest beside the thighs instead of behind them
     const armFit = (t) => { const cache = (T.armFit = T.armFit || {}); if (cache[t] !== undefined) return cache[t];
       const bones = sk.skeleton.bones, pos = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight; if (!si || !sw) return cache[t] = null;
-      const idx = n => bones.indexOf(B[n]), torsoB = new Set(['hips', 'spine', 'chest', 'thigh_n', 'thigh_p'].map(idx).filter(i => i >= 0)), uaI = idx('upperarm_' + t), faI = idx('forearm_' + t), hdI = idx('hand_' + t);
+      const idx = n => bones.indexOf(B[n]), torsoB = new Set(['hips', 'spine', 'chest', 'thigh_n', 'thigh_p'].map(idx).filter(i => i >= 0)), uaI = idx('upperarm_' + t), faI = idx('forearm_' + t), hdI = idx('hand_' + t), hset = typeof MOVES !== 'undefined' ? MOVES.handIdx(sk, t) : new Set([hdI]);
       const torso = [], ua = [], fa = [], v = new THREE.Vector3();
       for (let k = 0; k < pos.count; k++) { let bi = -1, bw = 0; for (let j = 0; j < 4; j++) { const w = GC(sw, k, j); if (w > bw) { bw = w; bi = GC(si, k, j); } }
-        if (torsoB.has(bi)) { v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld); torso.push(v.x, v.y, v.z); } else if (bi === uaI || bi === faI || bi === hdI) { v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld); (bi === uaI ? ua : fa).push(v.clone()); } }
+        if (torsoB.has(bi)) { v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld); torso.push(v.x, v.y, v.z); } else if (bi === uaI || bi === faI || hset.has(bi)) { v.fromBufferAttribute(pos, k).applyMatrix4(sk.matrixWorld); (bi === uaI ? ua : fa).push(v.clone()); } }
       if (torso.length < 300 || ua.length < 20 || fa.length < 20) return cache[t] = null;
       const S = wp('upperarm_' + t), Eb = wp('forearm_' + t), Hb = wp('hand_' + t), La = S.distanceTo(Eb), Lf = Eb.distanceTo(Hb);
       const rad = (P, a, b) => { const d = b.clone().sub(a).normalize(), r = P.map(p => { const q = p.clone().sub(a); return q.addScaledVector(d, -q.dot(d)).length(); }).sort((x, y) => x - y); return r[Math.floor(r.length * 0.7)]; };
@@ -670,6 +670,7 @@ function syncGlb(c, snap) {
   const moving = spd > 0.15, w = Math.min(1.5, c.gait !== undefined ? c.gait : spd / 4.6), run = Math.max(0, Math.min(1, (spd - 5) / 3)), ph = c.phase, sn = Math.sin(ph);
   const loco = moving && (mode === 'walk' || mode === 'idle' || mode === 'run' || mode === 'hold' || mode === 'megaphone' || mode === 'phone' || mode === 'film');
   const T = (name, q, rate) => { const cur = G.cur[name] || (G.cur[name] = q.clone()); if (snap) cur.copy(q); else cur.slerp(q, 1 - Math.exp(-dt * rate)); B[name].quaternion.copy(cur); };
+  const acting = typeof MOVES !== 'undefined' && MOVES.begin(c, snap); if (acting) MOVES.pose(c, dt); else {   // js/moves.js plays the standing moves and the walks; what follows is for everything else (driving, sport, jumps, held poses)
   // torso
   _e.setFromQuaternion(c.upper.quaternion, 'YXZ'); const lean = _e.x, twist = _e.y, roll = _e.z;
   const pyaw = loco ? -twist * 0.9 : 0, pdrop = loco ? sn * 0.055 * Math.min(1, w) * (1 - run * 0.4) : 0;
@@ -701,6 +702,8 @@ function syncGlb(c, snap) {
     dy = rm - L + (by - (rp - 0.905)); }
   const sx = loco ? -sn * 0.018 * Math.min(1, w) : 0;
   B.hips.position.set(G.hipsRest.x + c.body.position.x + sx, G.hipsRest.y + dy, G.hipsRest.z + c.body.position.z);
+  if (typeof MOVES !== 'undefined') for (let i = 0; i < 2; i++) MOVES.curl(c, i, c.mvH && c.mvH[i] ? 0.7 : ['ride', 'scooter', 'drive', 'aim', 'violin', 'megaphone', 'drum'].includes(mode) ? 0.75 : mode[0] === 'g' && mode[1] === 'k' ? 0.12 : 0.3); }
+  if (typeof MOVES !== 'undefined') MOVES.finish(c, dt);
   if (mode === 'scooter' && c.scoot) scootIK(c, G, B);
   if (c.tools && c.tools.violin && c.tools.violin.userData.mate) {   // violin: up to the chin while playing, back to the hand before it goes into the backpack
     c.vioW = Math.max(0, Math.min(1, (c.vioW || 0) + (mode === 'violin' ? dt * 2.6 : -dt * 3.2)));
@@ -1200,7 +1203,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   const moving = speed > 0.15;
   const ext = c.ext || 0;
   // stride length grows with speed (walk ~1.5 m per cycle, sprint ~3.2 m), so the cadence stays natural instead of the legs spinning faster and faster
-  const stride = 0.95 + 0.34 * Math.min(speed, 7);   // a slow stroll takes short quick steps (~1.9 steps/s at 1.3 m/s), so the feet do not skate
+  const stride = c.glb && typeof MOVES !== 'undefined' && MOVES.on && MOVES.GAIT.has(mode) ? MOVES.stride(c, speed) : 0.95 + 0.34 * Math.min(speed, 7);   // a slow stroll takes short quick steps (~1.9 steps/s at 1.3 m/s), so the feet do not skate
   c.phase += moving ? dt * speed * (Math.PI * 2) / stride : dt * 1.2;
   // gait amplitude saturates early: a stroll (1-1.5 m/s) already swings hips ~±19°, knees ~40° and arms ~±17°; only a shuffle below ~0.5 m/s is small
   const wRaw = clamp(speed / 4.6, 0, 1.5), rmp = clamp((speed - 0.15) / 0.75, 0, 1), gait = moving ? (0.35 + 0.65 * Math.pow(Math.min(wRaw, 1), 0.6)) * rmp * rmp * (3 - 2 * rmp) : 0;
@@ -1374,7 +1377,7 @@ function animChar(c, dt, speed, mode = 'walk') {
     c.body.position.y = reach - 0.905 + lift;
   } else c.body.position.y += (by - c.body.position.y) * Math.min(1, dt * 16);
   if (mode === 'ride' && c.pedalPts && !c.glb) rideLegsIK(c);
-  c.mode = mode;
+  c.mode = mode; if (typeof MOVES !== 'undefined') MOVES.direct(c, dt, speed, mode);
   if (c.glb && (!c.glbScene || c.glbScene.visible)) syncGlb(c);
 }
 
