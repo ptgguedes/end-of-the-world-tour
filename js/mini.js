@@ -8,7 +8,7 @@ const SFX_PLAY = (n, o) => S(n, o);   // the shared sound player, reachable wher
    the HUD, keyboard / gamepad / touch input, pause, win and lose, and hands the map back to the news.
    ===================================================================== */
 const MINI = (() => {
-  const defs = {}, OF = {amazon:'front', houston:'orbit', barcelona:'gegant'}, cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+  const defs = {}, OF = {amazon:'front', houston:'orbit', barcelona:'castell'}, cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
   let S = null, onDone = null; const PV = {prev:[]}, AD = {};
   const TX = (k, o) => { const v = T('mini.' + (S ? S.id : '') + '.' + k); return o ? fmt(v, o) : v; }, TC = (k) => T('mini.' + k), $m = (i) => S && S.ui && S.ui.querySelector('#' + i);
   const HINT = () => isTouch ? 'touch' : GP.connected ? 'pad' : 'keys';

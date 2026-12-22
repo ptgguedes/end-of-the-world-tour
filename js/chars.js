@@ -328,7 +328,7 @@ function glbMouthMat(c) {
         float fold = (1.0 - smoothstep(0.0, 0.0016, abs(dy - (U - D) * 0.5) - 0.5 * (U + D))) * (1.0 - smoothstep(0.85, 1.15, abs(xs - mc) / hw)) * front * smoothstep(0.02, 0.25, uMouth) * (1.0 - inner.a);
         diffuseColor.rgb *= 1.0 - 0.18 * fold;
       }`); };
-  m.customProgramCacheKey = () => 'glbMouth4' + (c.vary ? 'v' : '');
+  m.customProgramCacheKey = () => 'glbMouth4' + (c.vary ? 'v2' : '');
   return m;
 }
 // visemes: a line becomes mouth keys [open, wide, seconds], one jaw cycle per syllable (wide > 0: lips spread, e/i; wide < 0: rounded, o/u).
@@ -568,9 +568,9 @@ function randomVary(o = {}) {
 }
 function varyShader(sh, v, T) {
   const id = String(T.url).split('/').pop().replace('.glb', ''), mo = MOUTH_AT[id], my = mo ? mo[0] : 1.4;
-  Object.assign(sh.uniforms, {vSkin:{value:new THREE.Vector3(...v.skin)}, vHair:{value:new THREE.Vector4(...(v.hair || [1, 1, 1]), v.hair ? 1 : 0)}, vTop:{value:new THREE.Vector4(...(v.top || [1, 1, 1]), v.top ? 1 : 0)}, vLeg:{value:new THREE.Vector3(...v.leg)}, vHue:{value:v.top ? v.hue : 0}, vWhite:{value:v.white ? 1 : 0}, vY:{value:new THREE.Vector3(my - 0.1, my + 0.115, 0.86)}});
+  Object.assign(sh.uniforms, {vSkin:{value:new THREE.Vector3(...v.skin)}, vHair:{value:new THREE.Vector4(...(v.hair || [1, 1, 1]), v.hair ? 1 : 0)}, vTop:{value:new THREE.Vector4(...(v.top || [1, 1, 1]), v.top ? 1 : 0)}, vLeg:{value:new THREE.Vector3(...v.leg)}, vHue:{value:v.top ? v.hue : 0}, vWhite:{value:v.white ? 1 : 0}, vCast:{value:new THREE.Vector4(...(v.cast || [0, 0, 0]), v.cast ? 1 : 0)}, vY:{value:new THREE.Vector3(my - 0.1, my + 0.115, 0.86)}});
   sh.vertexShader = 'varying vec3 vVp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vVp = position;');
-  sh.fragmentShader = 'varying vec3 vVp; uniform vec3 vSkin; uniform vec4 vHair; uniform vec4 vTop; uniform vec3 vLeg; uniform float vHue; uniform float vWhite; uniform vec3 vY;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  sh.fragmentShader = 'varying vec3 vVp; uniform vec3 vSkin; uniform vec4 vHair; uniform vec4 vTop; uniform vec3 vLeg; uniform float vHue; uniform float vWhite; uniform vec4 vCast; uniform vec3 vY;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     { vec3 q = sqrt(max(diffuseColor.rgb, 0.0)); float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)), st = (mx - mn) / max(mx, 0.01), hu = (q.g - q.b) / max(mx - mn, 0.01), lu = dot(q, vec3(0.3, 0.59, 0.11));
       float skin = step(q.g, q.r) * step(q.b, q.g + 0.02) * smoothstep(0.12, 0.24, hu) * (1.0 - smoothstep(0.72, 0.84, hu)) * smoothstep(0.17, 0.25, st) * (1.0 - smoothstep(0.7, 0.78, st)) * smoothstep(0.3, 0.42, mx);
       float headA = smoothstep(vY.x - 0.01, vY.x + 0.02, vVp.y) * (1.0 - smoothstep(0.0, 0.03, abs(vVp.x) - mix(0.04, 0.2, smoothstep(vY.x + 0.035, vY.x + 0.075, vVp.y)))), face = smoothstep(0.045, 0.07, vVp.z) * (1.0 - smoothstep(vY.y - 0.012, vY.y + 0.012, vVp.y));
@@ -579,9 +579,11 @@ function varyShader(sh, v, T) {
       vec3 c = q; float ch = cos(vHue), shh = sin(vHue); vec3 k = vec3(0.57735); vec3 rotd = clamp(c * ch + cross(k, c) * shh + k * dot(k, c) * (1.0 - ch), 0.0, 1.0);
       float neutral = 1.0 - smoothstep(0.12, 0.3, st) * smoothstep(0.22, 0.4, mx), white = vWhite * neutral * smoothstep(0.62, 0.74, lu); vec3 dye = vTop.rgb * (lu * 0.92 + 0.1) * mix(1.0, 1.25, 1.0 - smoothstep(0.2, 0.5, lu)); vec3 topC = mix(rotd, dye, neutral);
       c = mix(c, topC, up * vTop.w * (1.0 - skin) * (1.0 - white)); c = mix(c, clamp(c * vLeg, 0.0, 1.0), lo * (1.0 - skin)); c = mix(c, vHair.rgb * (lu * 1.7 + 0.12), hair); c = mix(c, c * mix(vec3(1.0), vSkin, smoothstep(0.35, 0.75, mx)), skin);
+      if (vCast.w > 0.5) { float cl = (1.0 - skin) * (1.0 - headA), fold = 0.78 + 0.34 * smoothstep(0.08, 0.7, lu); c = mix(c, vCast.rgb * fold, cl * up); c = mix(c, vec3(0.93, 0.92, 0.88) * (0.8 + 0.22 * smoothstep(0.05, 0.6, lu)), cl * lo);   /* castellers: coloured shirt, white trousers, black sash wound round the waist */
+        float sash = smoothstep(vY.z + 0.0, vY.z + 0.012, vVp.y) * (1.0 - smoothstep(vY.z + 0.17, vY.z + 0.182, vVp.y)) * (1.0 - smoothstep(0.17, 0.19, abs(vVp.x))); c = mix(c, vec3(0.11, 0.1, 0.13) * (0.8 + 0.5 * step(0.5, fract(vVp.y * 24.0 + vVp.x * 1.5))), sash); }
       diffuseColor.rgb = c * c; }`);
 }
-function varyMat(T, v) { const m = T.mats[0].clone(); m.onBeforeCompile = sh => { T.ink(sh); varyShader(sh, v, T); }; m.customProgramCacheKey = () => 'npcVary1'; return m; }
+function varyMat(T, v) { const m = T.mats[0].clone(); m.onBeforeCompile = sh => { T.ink(sh); varyShader(sh, v, T); }; m.customProgramCacheKey = () => 'npcVary2'; return m; }
 // a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
 function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.userData.heldProp = 1; o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
 // NPC models: models/npc/<id>.glb listed in NPC_MODELS (models/npc/index.js). Lookup: explicit o.npc, then by outfit kind and sex (the map's cast P.npcRegion before the shared one)

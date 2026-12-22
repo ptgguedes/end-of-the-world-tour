@@ -268,7 +268,7 @@
         else { const a = rand(1.0, 1.45); leaf(S, k - ww / 2 + 0.01, cy, -0.03, -a, lw, lh, sh); leaf(S, k + ww / 2 - 0.01, cy, -0.03, Math.PI + rand(1.0, 1.45), lw, lh, sh); }
         if (f === 0) { balcony(S, k, fy + 0.03, 3.0, 1.4, 0); out.push([s * 14.45, s * k, s]); }
         else balcony(S, k, fy + 0.03, 1.9, 0.6, 2);
-        if (Math.random() < 0.16) { const bm = TX.viv || (TX.viv = stdMat({map:textTex('VIVIENDA DIGNA', {w:256, h:64, bg:'#fffdf2', color:'#b8141e', size:30}), roughness:0.95, side:THREE.DoubleSide})); const bd = f === 0 ? 1.4 : 0.6;
+        if (Math.random() < 0.16 && !(s > 0 && Math.abs(k - 30) < 3)) { const bm = TX.viv || (TX.viv = stdMat({map:textTex('VIVIENDA DIGNA', {w:256, h:64, bg:'#fffdf2', color:'#b8141e', size:30}), roughness:0.95, side:THREE.DoubleSide})); const bd = f === 0 ? 1.4 : 0.6;
           bx(S, bm, k, fy + 0.55, bd + 0.02, f === 0 ? 2.2 : 1.5, 0.55, 1, undefined, A.pl); }
         if (f > 0 && Math.random() < 0.25) for (let q = 0; q < 2; q++) { const px = k + (q ? 0.55 : -0.6); bx(S, A.paint, px, fy + 0.15, 0.35, 0.13, 0.22, 0.13, 0xb8603a, A.cyl); bx(S, A.goods, px, fy + 0.36, 0.35, 0.16, 0.13, 0.16, pick([0x3a7a2a, 0x4a8a3a]), A.sph); if (Math.random() < 0.5) bx(S, A.goods, px, fy + 0.45, 0.4, 0.04, 0.04, 0.04, pick([0xc8203a, 0xf28aa0, 0xf2c400]), A.sph); } // geraniums
       }); }
@@ -390,7 +390,7 @@
     { const z = 78, iron = toon(0x1c1c1c, {metalness:0.6, roughness:0.4}); mesh(CG.cyl, iron, G, 0, 0.5, z).scale.set(0.7, 1.0, 0.7); mesh(CG.cyl, iron, G, 0, 1.6, z).scale.set(0.3, 1.4, 0.3); mesh(CG.sph, iron, G, 0, 2.4, z).scale.set(0.42, 0.3, 0.42); mesh(CG.cyl, iron, G, 0, 3.2, z).scale.set(0.06, 1.6, 0.06);
       for (let k = 0; k < 4; k++) { const a = k * 1.57; mesh(CG.sph, stdMat({color:0xfff2c8, emissive:0xffe0a0, emissiveIntensity:0.5}), G, Math.cos(a) * 0.5, 3.7, z + Math.sin(a) * 0.5).scale.set(0.16, 0.2, 0.16); } E.circle(0, z, 0.8); }
     // rows of plane trees, lamps, benches, stalls
-    for (let z = ZS + 6; z < ZN; z += 9) for (const s of [-1, 1]) { if (Math.abs(z + 18) < 5) continue; plane_tree(s * 5.6, z + (s > 0 ? 3 : 0), G); if ((z + 96) % 18 < 9) lamp(s * 6.6, z + 4.5, G); }
+    for (let z = ZS + 6; z < ZN; z += 9) for (const s of [-1, 1]) { if (Math.abs(z + 18) < 5) continue; if (s > 0 && Math.abs(z + 3 - 30) < 14) { const g = new THREE.Group(); plane_tree(5.6, z + 3, g); g.position.y = Hgt(z + 3); g.traverse(o => { delete o.userData.vm; }); scene.add(g); (P._ctrees || (P._ctrees = [])).push(g); } else plane_tree(s * 5.6, z + (s > 0 ? 3 : 0), G);   /* the trees in front of Carme's house stand apart: the human tower (js/mini_castell.js) needs a clear view */ if ((z + 96) % 18 < 9) lamp(s * 6.6, z + 4.5, G); }
     [[-3.3, 62, 1], [3.3, 44, 0], [-3.3, 22, 1], [3.3, 2, 1], [-3.3, -38, 0], [3.3, -56, 1], [-3.3, -74, 1]].forEach(([x, z, f]) => kiosk(x, z, G, f));
     for (let z = ZS + 12; z < ZN; z += 21) for (const s of [-1, 1]) { const bx = s * 4.4; mesh(CG.box, toon(0xa8793f, {roughness:0.8}), G, bx, 0.45, z).scale.set(0.5, 0.08, 1.8); mesh(CG.box, toon(0x2a2a2a), G, bx, 0.22, z).scale.set(0.4, 0.44, 0.1); E.box(bx - 0.25, bx + 0.25, z - 0.9, z + 0.9, 0.5); }
     // the two walls of the Rambla: houses of different heights; openings for the market (west) and the palm-tree square (east)
@@ -398,7 +398,7 @@
     for (const s of [-1, 1]) { let z = ZS; let n = s > 0 ? 3 : 0;
       while (z < ZN) { const w = rand(11, 17), z1 = Math.min(ZN, z + w), gap = s < 0 ? (z < 14 && z1 > -4) : (z < -30 && z1 > -58);
         if (gap) { z = s < 0 ? 14 : -29.94; continue; }
-        ramblaHouse(s, z, z1, rand(15, 21), n, G).forEach(([x, k, s2]) => { E.box(s > 0 ? 13.8 : -15.2, s > 0 ? 15.2 : -13.8, k - 1.5, k + 1.5, 4.63); balc.push([x, k, s2]); });
+        ramblaHouse(s, z, z1, s > 0 && z < 38 && z1 > 22 ? rand(17.5, 20) : rand(15, 21), n, G).forEach(([x, k, s2]) => { E.box(s > 0 ? 13.8 : -15.2, s > 0 ? 15.2 : -13.8, k - 1.5, k + 1.5, 4.63); balc.push([x, k, s2]); });
         z = z1 + 0.02; n++; } }
     { const geos = vxMerge(BHB); for (const k in geos) { const m = new THREE.Mesh(geos[k], k === 'base' ? stdMat({map:baseT(), color:0xdccfb6, roughness:0.9}) : stdMat({map:stuccoT(), color:BMAT[k], roughness:0.88})); m.castShadow = m.receiveShadow = true; m.userData.shear = true; scene.add(m); } BHB = []; }
     // west opening: the iron-and-glass market gate
@@ -421,7 +421,7 @@
       mesh(CG.cyl, toon(0xd8d8d8), G, x, 1.2, z + dz).scale.set(0.025, 2.4, 0.025); const pr = mesh(CG.cone, toon(dz < 0 ? 0xf4e8c8 : 0xc8392a, {roughness:0.8}), G, x, 2.45, z + dz); pr.scale.set(1.35, 0.4, 1.35); E.circle(x, z + dz, 0.95, 0.76); }
     for (const [x, z] of [[-1.9, 34], [1.9, -4], [-1.9, -60]]) { mesh(CG.box, toon(0x8a8a86), G, x, 0.25, z).scale.set(0.9, 0.5, 0.9); E.box(x - 0.45, x + 0.45, z - 0.45, z + 0.45, 0.5); } // plinths of the living statues
     for (let k = 0; k < 6; k++) { const b = makeVehicle('bike', 0xd6001c, {share:true, lod:true}); b.g.position.set(-11.3, 0, 46 + k * 0.8); b.g.rotation.y = Math.PI / 2 - 0.3; G.add(b.g); } mesh(CG.box, toon(0x3a3a3a), G, -11.75, 0.45, 48).scale.set(0.12, 0.9, 5.4); E.box(-12, -10.4, 45.4, 50.6, 1.0);
-    for (const [x, z, ry] of [[10.7, 24, 0], [10.7, 18.4, 0], [-10.7, -44, Math.PI], [10.7, -76, 0]]) { const t = makeVehicle('taxiBA', 0x141414, {lod:true, region:'paris'}); t.g.position.set(x, 0, z); t.g.rotation.y = ry; G.add(t.g); E.box(x - 1, x + 1, z - 2.3, z + 2.3, 1.5); }
+    for (const [x, z, ry] of [[10.7, 12.6, 0], [10.7, 7.0, 0], [-10.7, -44, Math.PI], [10.7, -76, 0]]) { const t = makeVehicle('taxiBA', 0x141414, {lod:true, region:'paris'}); t.g.position.set(x, 0, z); t.g.rotation.y = ry; G.add(t.g); E.box(x - 1, x + 1, z - 2.3, z + 2.3, 1.5); }
     { metro(G, 13.4, -8); E.box(13.4 - 0.95, 13.4 + 0.95, -8 - 2.15, -8 + 2.15, 1.0); E.circle(13.4, -8 + 2.4, 0.12); }
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('GRAN TEATRE', {w:512, h:74, bg:'#3a2a1a', color:'#f2d27a', size:48}), roughness:0.6})); sg.position.set(-15.12, 5.6, -22); sg.rotation.y = Math.PI / 2; G.add(sg); }
     // a small stage for the assembly (steps you can climb) and banners across the street
@@ -593,7 +593,7 @@
   const TOUR = () => ({npc:'npc_bcn_tourist', female:Math.random() < 0.5, skin:pick([0xf3d3b8, 0xe9c09c, 0xf0c8a8]), hair:pick([0xd9b26a, 0x8a5a2a, 0xc8c8c8]), style:'short', top:{tex:'plaid', a:pick(['#ff5a8a', '#2ad0c0', '#ffb020', '#7a5aff']), b:'#ffffff', c:pick(['#2a8a4a', '#ff7a10'])}, legs:pick([0xe8dcc0, 0xd8c8a0]), hat:'cowboy', hatColor:0xe8d8a8, shoes:0xc8a060, extras:['phone']});
   const FOEC = () => ({npc:'enemy_bcn_extremist', skin:pick(SKINS), hair:0x111111, style:'buzz', top:pick([0x1b1b1b, 0x2b2b33, 0x3a2a2a]), longSleeve:true, legs:0x2b2b33, extras:['shades'], angry:true, shoes:'boots', bootColor:0x111111});
   function addTarget(owner, kind, text) { const t = {kind, owner, alive:true, pos:new THREE.Vector3(), g:kind === 'sign' ? signOn(owner.c, text, true) : null}; targets.push(t); owner.target = t; return t; }
-  P.build = () => {
+  P.build = () => { P._ctrees = [];
     targets = []; hits = 0; joined = 0; shotCD = 0; jets = []; crowd = []; tourists = []; done = false;
     world();
     E.bounds = [-48, 48, ZS, ZN];
@@ -745,7 +745,7 @@
     bg(g, mx, mz, s) { g.fillStyle = '#8a8880'; g.fillRect(mx(-50), mz(ZS), 100 * s, (ZN - ZS) * s); g.fillStyle = '#c8c2b4'; g.fillRect(mx(-7), mz(ZS), 14 * s, (ZN - ZS) * s); g.fillStyle = '#b08a5a'; for (const b of E.boxes) if (b.h > 8) g.fillRect(mx(b.x0), mz(b.z0), (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); },
     marks(g, mx, mz) { for (const t of targets) if (t.alive) { g.fillStyle = t.kind === 'sign' ? '#ff3020' : '#30c0ff'; g.beginPath(); g.arc(mx(t.pos.x), mz(t.pos.z), 2.6, 0, 7); g.fill(); } } };
   P.focus = new THREE.Vector3(0, 0, 60);
-  P._kit = {crowd:() => crowd, tourists:() => tourists, H:Hgt};   // for the epilogue (js/mini_gegant.js)
+  P._kit = {balc:() => balc, ctrees:() => P._ctrees || [], crowd:() => crowd, tourists:() => tourists, H:Hgt};   // for the epilogue (js/mini_gegant.js)
   P.outroDur = 9;
   P.outroStart = () => {
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.el.style.display = 'none'; e.converted = true; }); targets.forEach(t => { if (t.kind === 'sign' && t.owner.balcony) t.owner.c.root.visible = false; });
