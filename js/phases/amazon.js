@@ -50,7 +50,7 @@
     fires.push(f); return f;
   }
   function tree(x, z, big) { // emergent tree (samaúma) or understory tree: trunk + layered crowns, baked
-    { const vg = typeof VM !== 'undefined' && VM.make(big ? 'A15' : 'A16', big ? rand(17, 24) : rand(7.5, 12)); if (vg) { vg.position.set(x, 0, z); bake(vg); E.circle(x, z, big ? 0.9 : 0.4); return; } }   // the Tripo model when it loaded
+    { const th = big ? rand(17, 24) : rand(7.5, 12); (P._trees || (P._trees = [])).push([x, z, th]); const vg = typeof VM !== 'undefined' && VM.make(big ? 'A15' : 'A16', th); if (vg) { vg.position.set(x, 0, z); bake(vg); E.circle(x, z, big ? 0.9 : 0.4); return; } }   // the Tripo model when it loaded
     const g = new THREE.Group(); const h = big ? rand(16, 24) : rand(7, 12);
     mesh(CG.trunk, barkM, g, 0, h / 2, 0).scale.set(big ? 0.62 : 0.26, h, big ? 0.62 : 0.26);
     if (big) for (let i = 0; i < 4; i++) { const b = mesh(CG.box, barkM, g, 0, 0.9, 0); b.scale.set(0.12, 1.8, 1.6); b.rotation.y = i * Math.PI / 4; } // buttress roots
@@ -526,7 +526,7 @@
     if (birds) { if (birds.U) birds.U.value += dt; } if (birds) for (const b of birds) { if (b.g) { b.a += b.sp * dt; b.g.position.set(b.cx + Math.cos(b.a) * b.r, b.y + Math.sin(b.a * 3) * 2, b.cz + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a + (b.sp > 0 ? 0 : Math.PI); } else { b.ph += dt * 9; const w = Math.sin(b.ph) * 0.7; b.wl.rotation.z = -w; b.wr.rotation.z = w; } }
   };
   const far = [];
-  P.build = () => {
+  P.build = () => { P._trees = [];
     rain = null; quenchT = -1; SPR = null; fires = []; put = 0; trucks = []; sprayT = 0; crowd = []; skyK = 0; far.length = 0;
     dis = 0; done = false; natives = [];
     world(); aldeia();
@@ -775,7 +775,7 @@
   };
   P.focus = new THREE.Vector3(AX, 0, AZ);
   // what the epilogue (js/mini_fire.js) needs from this map
-  P._kit = {AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); trucks.forEach(t => t.v.g.visible = false); }};
+  P._kit = {wave:dt => { if (waterM) waterM.uniforms.uTime.value += dt; }, trees:() => P._trees || [], AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); trucks.forEach(t => t.v.g.visible = false); }};
   P.outroDur = 9;
   P.outroStart = () => {
     fires.forEach(f => { f.alive = false; f.flames.forEach(fl => fl.s.visible = false); if (f.glow) f.glow.visible = false; if (f.emb) f.emb.forEach(e => e.s.visible = false); });

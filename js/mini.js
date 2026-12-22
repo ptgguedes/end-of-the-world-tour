@@ -9,7 +9,7 @@ const SFX_PLAY = (n, o) => S(n, o);   // the shared sound player, reachable wher
    ===================================================================== */
 const MINI = (() => {
   const defs = {}, OF = {amazon:'front', houston:'orbit', barcelona:'gegant'}, cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
-  let S = null, onDone = null; const PV = {prev:[]};
+  let S = null, onDone = null; const PV = {prev:[]}, AD = {};
   const TX = (k, o) => { const v = T('mini.' + (S ? S.id : '') + '.' + k); return o ? fmt(v, o) : v; }, TC = (k) => T('mini.' + k), $m = (i) => S && S.ui && S.ui.querySelector('#' + i);
   const HINT = () => isTouch ? 'touch' : GP.connected ? 'pad' : 'keys';
   // ---------------------------------------------------------------- the HUD: a broadcast look in the map's own colour
@@ -42,7 +42,8 @@ const MINI = (() => {
       #mgBtns .hk{padding:7px 13px 7px 9px;font:600 13px Inter;display:flex;align-items:center;gap:4px}#mgBtns .hk.on{box-shadow:inset 0 0 0 2px var(--ac2)}
       #mgBtns .tb{pointer-events:auto;width:clamp(62px,16vh,84px);height:clamp(62px,16vh,84px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Inter;text-align:center;border:3px solid rgba(255,255,255,.75);background:rgba(20,24,34,.55);user-select:none;-webkit-user-select:none;touch-action:none}#mgBtns .tb i{font:normal 26px/1.1 system-ui}#mgBtns .tb.on{background:var(--ac);transform:scale(.94)}
       #mgPause{pointer-events:auto;position:absolute;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(clamp(62px,16vh,84px) + 34px + env(safe-area-inset-bottom,0px));width:36px;height:36px;border-radius:50%;display:${isTouch ? 'flex' : 'none'};align-items:center;justify-content:center;background:rgba(10,14,24,.6);font-size:15px}
-      body.touch #mgUI .mgL{bottom:auto!important;top:62px}body.touch #mgUI .mgL.lo{top:94px}body.touch #mgUI #moTune{bottom:10px!important}
+      body.touch #mgUI .mgL{bottom:auto!important;top:68px}body.touch #mgUI .mgL.lo{top:104px}body.touch #mgMsg{top:36%;max-width:52vw}body.touch #mgUI:not(.film) #mgLine{max-width:44vw}body.touch #mgUI #moTune{bottom:10px!important}
+      @keyframes mgPop{0%{transform:scale(.1) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
       #mgVig{position:absolute;inset:0;opacity:0;transition:opacity .2s;background:radial-gradient(ellipse at center,transparent 52%,var(--vg,rgba(200,20,20,.6)))}
       @media (max-height:460px){#mgAct b{font-size:12px}#mgTop{max-width:32vw}#mgLine{bottom:7vh;max-width:56vw;padding:7px 14px}#mgCard h2{margin-top:8px;font-size:22px}#mgCard p{margin-bottom:8px;font-size:12px}#mgCard .st div{padding:6px}#mgCard .st i{font-size:20px}#mgGo{margin-top:10px;padding:8px 24px}}
       </style>
@@ -64,6 +65,7 @@ const MINI = (() => {
   const KM = {Space:'a', KeyE:'b', ShiftLeft:'b', ShiftRight:'b', KeyQ:'l'};
   const onKey = e => { if (!S || E.state !== 'mini') return; const c = e.code;
     if (S.mode === 'film' || S.mode === 'after') { if (!e.repeat) S.skipReq = true; e.preventDefault(); e.stopPropagation(); return; }
+    if (S.mode === 'result') { if (!e.repeat && S.rt0 > 0.5 && (c === 'Enter' || c === 'Space' || c === 'NumpadEnter')) leave2(); e.preventDefault(); e.stopPropagation(); return; }
     if (S.mode === 'card') { if (!e.repeat && (c === 'Enter' || c === 'Space' || c === 'NumpadEnter')) go(); e.preventDefault(); e.stopPropagation(); return; }
     if (S.mode === 'run' || S.mode === 'count') { if (c === 'Escape' || c === 'KeyP' || c === 'Enter' || c === 'NumpadEnter') { if (!S.paused) pause(); e.preventDefault(); e.stopPropagation(); return; } if (!S.paused) { if (KM[c] && !e.repeat) S.tap[KM[c]] = 1; if (c === 'KeyE' && !e.repeat) S.tap.r = 1; if (c === 'Space') e.preventDefault(); } } };
   const onTap = () => { if (S && (S.mode === 'film' || S.mode === 'after')) S.skipReq = true; };
@@ -88,9 +90,14 @@ const MINI = (() => {
     c.innerHTML = `<div class="hd"><span>${esc(TX('kicker'))}</span><span>WORLD NEWS</span></div><h2 class="os">${esc(TX('title'))}</h2><p>${esc(TX('goal'))}</p><div class="st">${st.map((s, i) => `<div><i>${ic[i]}</i>${esc(s)}</div>`).join('')}</div>
       <div class="ks"><span>${K.move}${esc(TX('ctl_move'))}</span>${S.def.buttons.map(([k, i]) => `<span>${K[k] || i + ' '}${esc(TX('ctl_' + k))}</span>`).join('')}</div><button id="mgGo">${esc(TC('go'))}</button>`; c.classList.add('on'); S.ui.classList.add('mgcd'); $m('mgGo').onclick = go; }
   function go() { if (!S || S.mode !== 'card') return; if (isTouch) $('touch').style.opacity = 1; $m('mgCard').classList.remove('on'); S.ui.classList.remove('mgcd'); S.def.reset(S, 0); S.mode = 'count'; S.ct = 0; S.cn = 4; S.t = 0; }
-  function lose(text) { if (S.mode !== 'run') return; S.mode = 'lose'; vig(0); playS('ui_game_over', {duck:0.6}); ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(TX('title'))}</span><span>WORLD NEWS</span></div><div class="bd"><h2 class="osw" style="margin:0 0 8px">${esc(TX('loseTitle'))}</h2><p>${esc(text || TX('loseText'))}</p></div><div class="ft"><button class="btn alt" id="mgSk">${esc(TC('skip'))}</button><button class="btn" id="mgRe">${esc(TC('retry'))}</button></div></div>`);
+  function lose(text) { if (S.mode !== 'run') return; S.mode = 'lose'; vig(0); AD[S.id] = Math.max(0.66, (AD[S.id] || 1) * 0.87);   /* each defeat makes the next try a little gentler */ playS('ui_game_over', {duck:0.6}); ovl(`<div class="card" style="max-width:520px"><div class="hd"><span>${esc(TX('title'))}</span><span>WORLD NEWS</span></div><div class="bd"><h2 class="osw" style="margin:0 0 8px">${esc(TX('loseTitle'))}</h2><p>${esc(text || TX('loseText'))}</p></div><div class="ft"><button class="btn alt" id="mgSk">${esc(TC('skip'))}</button><button class="btn" id="mgRe">${esc(TC('retry'))}</button></div></div>`);
     $('mgRe').onclick = () => { closeOvl(); again(); }; $('mgSk').onclick = () => { closeOvl(); end(); }; }
-  function again() { S.def.reset(S, 0); S.rad = null; $m('mgLine').style.display = 'none'; S.mode = 'count'; S.ct = 0; S.cn = 4; S.t = 0; }
+  // the closing card: a medal and the figures of the round; the best medal is kept on this device
+  function leave() { $m('mgFade').style.opacity = 1; S.mode = 'load'; setTimeout(end, 650); }
+  function result(r) { S.mode = 'result'; S.rt0 = 0; const c = $m('mgCard'), md = r.k >= 0.84 ? 2 : r.k >= 0.62 ? 1 : 0; try { const b = JSON.parse(localStorage.getItem('eowtMini') || '{}'); if (b[S.id] === undefined || md > b[S.id]) { b[S.id] = md; localStorage.setItem('eowtMini', JSON.stringify(b)); } } catch (e) {}
+    c.innerHTML = `<div class="hd"><span>${esc(TX('title'))}</span><span>WORLD NEWS</span></div><div style="display:flex;gap:22px;align-items:center;margin:16px 24px 4px"><div style="font-size:clamp(54px,11vw,92px);line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));animation:mgPop .7s cubic-bezier(.2,1.6,.4,1)">${['🥉', '🥈', '🥇'][md]}</div><div style="flex:1"><h2 class="os" style="margin:0 0 6px">${esc(TC('medal' + md))}</h2>${r.rows.map(([i, l, v]) => `<div style="display:flex;justify-content:space-between;gap:14px;font:600 clamp(12px,1.6vw,15px)/1.9 Inter;border-bottom:1px solid rgba(255,255,255,.1)"><span>${i} ${esc(l)}</span><b style="color:var(--ac2)">${esc(String(v))}</b></div>`).join('')}</div></div><button id="mgGo">${esc(TC('resume'))}</button>`; c.classList.add('on'); S.ui.classList.add('mgcd'); $m('mgGo').onclick = leave2; playS(md ? 'ui_star' : 'ui_goal_met', {must:true}); }
+  const leave2 = () => { if (S && S.mode === 'result') { $m('mgCard').classList.remove('on'); leave(); } };
+  function again() { S.ad = AD[S.id] || 1; S.def.reset(S, 0); S.rad = null; $m('mgLine').style.display = 'none'; S.mode = 'count'; S.ct = 0; S.cn = 4; S.t = 0; }
   function pause() { if (!S || S.paused) return; S.paused = true; try { M.track && M.track.pause && M.track.pause(); } catch (e) {} if (S.def.pause) S.def.pause(S, true);
     ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(TX('title'))}</span><span>⏸</span></div><div class="bd"><p>${esc(TC('paused'))}</p></div><div class="ft" style="flex-wrap:wrap;gap:8px"><button class="btn alt" id="mgPs">${esc(TC('skip'))}</button><button class="btn alt" id="mgPr">${esc(TC('restart'))}</button><button class="btn" id="mgPc">${esc(TC('resume'))}</button></div></div>`);
     const off = () => { S.paused = false; closeOvl(); try { M.track && M.track.play && M.track.play().catch(() => {}); } catch (e) {} if (S.def.pause) S.def.pause(S, false); };
@@ -99,26 +106,27 @@ const MINI = (() => {
   // ---------------------------------------------------------------- entry and exit
   function start(id, done) {
     const def = defs[id]; if (!def) { done && done(); return; } closeOvl(); try { closeDialog(true); } catch (e) {} $('title').classList.add('hidden'); if (E.player.vehicle) { E.player.vehicle = null; } E.player.anim = null;
-    onDone = done; S = {id, def, t:0, T:0, mode:'load', tap:{}, touch:{}, phase:E.phase, fov:camera.fov, near:camera.near}; E.state = 'mini'; S.was = CINE._k.hideHud(); E.prompt.style.display = 'none'; $('labels').style.display = 'none';
+    onDone = done; S = {id, def, t:0, T:0, mode:'load', tap:{}, touch:{}, ad:AD[id] || 1, phase:E.phase, fov:camera.fov, near:camera.near}; E.state = 'mini'; S.was = CINE._k.hideHud(); E.prompt.style.display = 'none'; $('labels').style.display = 'none';
     if (isTouch) { const tch = $('touch'); tch.classList.remove('hidden'); S.tHid = [...tch.querySelectorAll('button,[id^=t]')].filter(b => /^t[A-Z]/.test(b.id) && !b.classList.contains('hidden')); S.tHid.forEach(b => b.classList.add('hidden')); }
     hud(); addEventListener('keydown', onKey, true); canvas.addEventListener('pointerdown', onTap); S.ui.addEventListener('pointerdown', onTap); document.addEventListener('visibilitychange', onVis);
     (E.powers || []).forEach(o => { o.sp.visible = o.ring.visible = false; }); E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; });   // tokens and opponents of the map are out of the picture
     try { def.build(S); } catch (e) { console.error(e); }
-    M.play(def.music, 1); const w = () => { if (!S) return; if ((def.ready && !def.ready(S)) && (S.lw = (S.lw || 0) + 1) < 120) { setTimeout(w, 100); return; } film(def.story(S), 'film', card); $m('mgFade').style.opacity = 0; }; setTimeout(w, 350);
+    if (window.MPOST) MPOST.reset(); M.play(def.music, 1); const w = () => { if (!S) return; if ((def.ready && !def.ready(S)) && (S.lw = (S.lw || 0) + 1) < 120) { setTimeout(w, 100); return; } film(def.story(S), 'film', card); $m('mgFade').style.opacity = 0; }; setTimeout(w, 350);
   }
   function end() { if (!S) return; const d = onDone, s = S; onDone = null; removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap); document.removeEventListener('visibilitychange', onVis); closeOvl();
-    try { s.def.end && s.def.end(s); } catch (e) { console.error(e); } s.ui.remove(); $('labels').style.display = ''; try { CINE._k.restoreHud(s.was); } catch (e) {} if (s.tHid) { s.tHid.forEach(b => b.classList.remove('hidden')); $('touch').classList.add('hidden'); $('touch').style.opacity = ''; }
+    try { s.def.end && s.def.end(s); } catch (e) { console.error(e); } s.ui.remove(); if (window.MPOST) MPOST.free(); $('labels').style.display = ''; try { CINE._k.restoreHud(s.was); } catch (e) {} if (s.tHid) { s.tHid.forEach(b => b.classList.remove('hidden')); $('touch').classList.add('hidden'); $('touch').style.opacity = ''; }
     camera.fov = s.fov; camera.near = s.near; camera.up.set(0, 1, 0); camera.updateProjectionMatrix(); S = null; if (d) d(s.won); }
   // ---------------------------------------------------------------- one frame
   function update(dt) { if (!S || S.paused) return; S.T += dt; const D = S.def;
     if (S.mode === 'load') return;
     const I = input(); if (S.hint !== HINT() && S.mode !== 'film') buttons(); tickText(dt);
     if (S.mode === 'film' || S.mode === 'after') { if (I.any) S.skipReq = true; S.st += dt; const o = S.shots[S.si]; if (S.skipReq) { S.skipReq = false; if (S.st > 0.35) { S.st = 1e9; if (S.mode === 'film' && S.shots.length > 1 && S.T > 1) { /* one press moves on by one shot */ } } } if (S.st >= o.d) { nextShot(); if (!S || (S.mode !== 'film' && S.mode !== 'after')) return; } const q = S.shots[S.si]; if (q && q.cam) q.cam(cl(S.st / q.d, 0, 1), S.st, dt); D.ambient(S, dt, S.mode); return; }
+    if (S.mode === 'result') { S.rt0 += dt; if (S.rt0 > 0.5 && I.any && I.a) { leave2(); return; } D.ambient(S, dt, 'after'); return; }
     if (S.mode === 'card') { if (I.aP || (I.any && I.a)) { go(); return; } D.ambient(S, dt, 'card'); return; }
     if (I.pause && (S.mode === 'run' || S.mode === 'count')) { pause(); return; }
     if (S.mode === 'count') { S.ct += dt; const n = 3 - Math.floor(S.ct / 0.75), c = $m('mgCount'); if (n !== S.cn) { S.cn = n; if (n > 0) { c.textContent = n; sfx(520, 0.12, 'triangle', 0.06); } else { c.textContent = TC('start'); sfx(880, 0.3, 'triangle', 0.07); } c.style.opacity = 1; } const f = (S.ct % 0.75) / 0.75; c.style.transform = 'translate(-50%,-50%) scale(' + (1.25 - 0.25 * sm(f * 2)) + ')'; if (n > 0) c.style.opacity = 1 - Math.max(0, f - 0.7) * 2; D.ambient(S, dt, 'count'); if (S.ct > 2.25 + 0.6) { c.style.opacity = 0; } if (S.ct > 2.25) { S.mode = 'run'; setTimeout(() => S && $m('mgCount') && ($m('mgCount').style.opacity = 0), 500); if (D.begin) D.begin(S); } return; }
     if (S.mode === 'run') { S.t += dt; D.run(S, dt, I); return; }
-    if (S.mode === 'wait') { S.waitT += dt; D.ambient(S, dt, 'won'); if (S.waitT > (D.winHold || 1.2)) film(D.after(S), 'after', () => { $m('mgFade').style.opacity = 1; S.mode = 'load'; setTimeout(end, 650); }); return; }
+    if (S.mode === 'wait') { S.waitT += dt; D.ambient(S, dt, 'won'); if (S.waitT > (D.winHold || 1.2)) film(D.after(S), 'after', () => { if (D.result) result(D.result(S)); else leave(); }); return; }
     D.ambient(S, dt, S.mode); }
   const M_ = {defs, OF, start, update, end, pause, get S() { return S; }, get active() { return !!S; }, TX, TC, $m, msg, radio, act, lives, vig, clock, lose, cl, sm, snd:playS,
     win:(hold) => { if (!S || S.mode !== 'run') return; S.won = true; S.mode = 'wait'; S.waitT = 0; vig(0); playS('ui_mission_complete', {duck:0.5, must:true}); },

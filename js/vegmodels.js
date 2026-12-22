@@ -46,18 +46,23 @@ VM.RANGE = {imp:[8, 5, 0.2], far:[20, 90, 0.3]};
 // foliage is two-sided: back faces keep the front normal (no dark undersides from the double-side flip). Copies of a model that has an impostor fade
 // out pixel by pixel (a fixed screen pattern) across the hand-over band while the impostor fades in on the complementary pixels: no pop, no gap.
 VM.DITHER = 'float vmDither(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }';
+// a map of burnt ground (red: charred, green: burning) laid over the woods: crowns standing on it scorch, thin out and glow (js/mini_fire.js)
+VM.burn = {t:{value:null}, r:{value:new THREE.Vector4(0, 0, 0, 0)}};
 VM.mat = (map) => { if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
   const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), side:THREE.DoubleSide, toneMapped:false}); m.userData.uLod = {value:new THREE.Vector3(-1, 0, 0)};
-  m.onBeforeCompile = sh => { sh.uniforms.uLod = m.userData.uLod;
-    sh.vertexShader = 'uniform vec3 uLod; varying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-  vFade = 0.0;
+  m.onBeforeCompile = sh => { sh.uniforms.uLod = m.userData.uLod; sh.uniforms.uBt = VM.burn.t; sh.uniforms.uBr = VM.burn.r;
+    sh.vertexShader = 'uniform vec3 uLod; uniform sampler2D uBt; uniform vec4 uBr; varying float vFade; varying vec3 vBn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vFade = 0.0; vBn = vec3(0.0);
 #ifdef USE_INSTANCING
+  if (uBr.z > 0.0) { vec2 bq = ((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz - uBr.xy) * uBr.zw; if (bq.x > 0.0 && bq.y > 0.0 && bq.x < 1.0 && bq.y < 1.0) vBn = vec3(texture2D(uBt, bq).rg, position.y); }
   if (uLod.x >= 0.0) { vec3 ip_ = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float h_ = length((modelMatrix * instanceMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), r_ = uLod.x + uLod.y * h_;
     vFade = clamp((distance(cameraPosition, ip_) - r_) / (uLod.z * r_), 0.0, 1.0); }
 #endif`);
-    sh.fragmentShader = 'varying float vFade;\n' + VM.DITHER + '\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vFade > 0.0 && vmDither(gl_FragCoord.xy) < vFade) discard;')
+    sh.fragmentShader = 'varying float vFade; varying vec3 vBn;\n' + VM.DITHER + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  if (vBn.x > 0.02 || vBn.y > 0.02) { float bk_ = clamp(vBn.x * 1.25, 0.0, 1.0); vec2 bc_ = floor(vUv * 90.0); float bh_ = fract(sin(dot(bc_, vec2(12.9898, 78.233))) * 43758.5453);
+    if (vBn.z > 0.42 && bh_ < bk_ * 0.72) discard; float bl_ = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.043, 0.038) + bl_ * 0.12, bk_ * 0.93); bEm_ = vec3(2.4, 0.42, 0.03) * vBn.y * smoothstep(0.55, 1.0, bh_) * 0.9; }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += bEm_;').replace('void main() {', 'vec3 bEm_ = vec3(0.0);\nvoid main() {').replace('void main() {', 'void main() {\n  if (vFade > 0.0 && vmDither(gl_FragCoord.xy) < vFade) discard;')
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', '')); };
-  m.customProgramCacheKey = () => 'vegfol2'; return m; };
+  m.customProgramCacheKey = () => 'vegfol3'; return m; };
 // the files store quantized vertices (KHR_mesh_quantization: int16 positions, int8 normals, uint16 UVs); unpack them once into floats
 VM.deq = (me) => { const geo = me.geometry;
   for (const k of ['position', 'normal', 'uv']) { const a = geo.attributes[k]; if (!a) continue; const arr = a.isInterleavedBufferAttribute ? a.data.array : a.array; if (arr instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
@@ -125,11 +130,12 @@ VM.width = (code) => { const A = VM.get(code); return A ? A.w : 1; };
 VM.impGeo = null;
 VM.impMat = (I) => { const m = new THREE.ShaderMaterial({fog:true, lights:true, toneMapped:false,
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, {uCol:{value:null}, uNor:{value:null}, uAlpha:{value:null}, uGrad:{value:null}, uRow:{value:0}, uRows:{value:1}, uR:{value:0.5}, uCy:{value:0.5}, uLod:{value:new THREE.Vector3()}}]),
-    vertexShader:`uniform float uRow, uRows, uR, uCy; uniform vec3 uLod; varying vec2 vA, vB, vC, vD; varying vec4 vW; varying float vFade; varying mat3 vRot;
+    vertexShader:`uniform float uRow, uRows, uR, uCy; uniform vec3 uLod; varying vec2 vA, vB, vC, vD; varying vec4 vW; varying float vFade; varying mat3 vRot; uniform sampler2D uBt; uniform vec4 uBr; varying vec2 vBn;
 #include <fog_pars_vertex>
 void main() { vec3 ip = instanceMatrix[3].xyz, c0 = instanceMatrix[0].xyz, c1 = instanceMatrix[1].xyz, c2 = instanceMatrix[2].xyz; float sx = length(c0), sy = length(c1);
   vec3 toCam = cameraPosition - ip; float d = length(toCam), rs = uLod.x + uLod.y * sy; vFade = clamp((d - rs) / (uLod.z * rs), 0.0, 1.0);
   if (vFade <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }   /* inside the hand-over distance the 3D model alone is drawn */
+  vBn = vec2(0.0); if (uBr.z > 0.0) { vec2 bq = (ip.xz - uBr.xy) * uBr.zw; if (bq.x > 0.0 && bq.y > 0.0 && bq.x < 1.0 && bq.y < 1.0) vBn = texture2D(uBt, bq).rg; }
   vRot = mat3(c0 / sx, c1 / sy, c2 / length(c2)); vec3 ctr = ip + c1 * uCy;
   vec3 w = cameraPosition - ctr, o = normalize(vec3(dot(vRot[0], w), dot(vRot[1], w), dot(vRot[2], w)));   /* the camera direction in the model's own frame */
   float a = atan(o.x, o.z) / 6.2831853 * 8.0, k0 = floor(a), f = a - k0; k0 = mod(k0, 8.0); float k1 = mod(k0 + 1.0, 8.0);
@@ -139,7 +145,7 @@ void main() { vec3 ip = instanceMatrix[3].xyz, c0 = instanceMatrix[0].xyz, c1 = 
   vec4 mvPosition = viewMatrix * vec4(ctr, 1.0); mvPosition.xy += position.xy * vec2(2.0 * uR * sx, 2.0 * uR * sy); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader:`uniform sampler2D uCol, uNor, uAlpha, uGrad; varying vec2 vA, vB, vC, vD; varying vec4 vW; varying float vFade; varying mat3 vRot;
+    fragmentShader:`uniform sampler2D uCol, uNor, uAlpha, uGrad; varying vec2 vA, vB, vC, vD; varying vec4 vW; varying float vFade; varying mat3 vRot; varying vec2 vBn;
 #include <common>
 #include <bsdfs>
 #include <lights_pars_begin>
@@ -157,11 +163,12 @@ void main() { if (vmDither(gl_FragCoord.xy) >= vFade) discard;
 #if NUM_DIR_LIGHTS > 0
   for (int i = 0; i < NUM_DIR_LIGHTS; i++) irr += texture2D(uGrad, vec2(dot(n, directionalLights[i].direction) * 0.5 + 0.5, 0.0)).r * directionalLights[i].color;
 #endif
-  gl_FragColor = vec4(col * irr, 1.0);
+  if (vBn.x > 0.02) col = mix(col, vec3(0.05, 0.043, 0.038), clamp(vBn.x * 1.2, 0.0, 0.93));
+  gl_FragColor = vec4(col * irr + vec3(1.1, 0.2, 0.015) * vBn.y * 0.35, 1.0);
 #include <encodings_fragment>
 #include <fog_fragment>
 }`});
-  const u = m.uniforms; u.uCol.value = I.col; u.uNor.value = I.nor; u.uAlpha.value = I.alpha; u.uGrad.value = celGrad2(); u.uRow.value = I.row; u.uRows.value = I.rows; u.uR.value = I.R; u.uCy.value = I.cy;
+  const u = m.uniforms; u.uBt = VM.burn.t; u.uBr = VM.burn.r; u.uCol.value = I.col; u.uNor.value = I.nor; u.uAlpha.value = I.alpha; u.uGrad.value = celGrad2(); u.uRow.value = I.row; u.uRows.value = I.rows; u.uR.value = I.R; u.uCy.value = I.cy;
   u.uLod.value.set(VM.RANGE.imp[0], VM.RANGE.imp[1], VM.RANGE.imp[2]); return m; };
 VM.impBatch = (I, mats, n) => { if (!VM.impGeo) VM.impGeo = new THREE.PlaneGeometry(1, 1);
   const im = new THREE.InstancedMesh(VM.impGeo, VM.impMat(I), n); im.instanceMatrix.array.set(mats.subarray(0, n * 16)); im.instanceMatrix.needsUpdate = true;
