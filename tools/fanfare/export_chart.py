@@ -1,10 +1,10 @@
 # the note chart for the game: each player note gets a lane (0-3, low to high pitch within its phrase), the sections drive the staging
 import json
-c = json.load(open('out/chart.json')); notes = c['notes']; secs = c['sections']
+c = json.load(open('out/chart.json')); K = 128 / c['bpm']; notes = c['notes']; secs = c['sections']
 # phrases: notes of the same answer (or refrain bar pair) that follow each other closely
 ph = []; cur = []
 for n in notes:
-    if cur and (n['who'] != cur[-1]['who'] or n['t'] - (cur[-1]['t'] + cur[-1]['d']) > 0.6 or n['t'] - cur[0]['t'] > 3.7): ph.append(cur); cur = []
+    if cur and (n['who'] != cur[-1]['who'] or n['t'] - (cur[-1]['t'] + cur[-1]['d']) > 0.6 * K or n['t'] - cur[0]['t'] > 3.7 * K): ph.append(cur); cur = []
     cur.append(n)
 if cur: ph.append(cur)
 for p in ph:

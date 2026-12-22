@@ -623,7 +623,7 @@
   function stepTo(o, tgt, dt, v) { const dx = tgt.x - o.pos.x, dz = tgt.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.15) return 0; const s = Math.min(d, v * dt); o.pos.x += dx / d * s; o.pos.z += dz / d * s; o.h = turnTo(o.h || 0, Math.atan2(dx, dz), dt * 6); return v; }
   function startLive() {   // WORLD NEWS goes live from the square
     CONCERT.liveCss(); const R = SH.res || {};
-    try { CONCERT.encore(161.25, 18); } catch (e) {}
+    try { CONCERT.encore(86 * CONCERT.BAR, 18); } catch (e) {}
     S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true;
     SH.rep.root.position.set(12.6, 0, 18.9); SH.rep.root.rotation.set(0, 1.65, 0); SH.cam.root.position.set(16.9, 0, 18.4); SH.cam.root.rotation.set(0, -1.45, 0);   /* the crew stands in the gap between the band and the crowd: both are in the shot */
   }
@@ -640,20 +640,20 @@
     const st = CONCERT.active ? CONCERT.update(dt) : null; if (st && st.paused) return;   // paused: the square holds still
     const ts = CONCERT.active && st && st.started ? CONCERT.songTime() : -1, sec = ts >= 0 ? CONCERT.section(ts) : null;
     const meter = st ? st.meter : 70, J = SH.J, pl = E.player;
-    if (ts > 166.5 && !SH.shot) { SH.shot = true; E.wantShot = true; }   /* the newspaper photo: the crane shot over the final refrain, Jacques and the whole band */
+    if (ts > 88.8 * CONCERT.BAR && !SH.shot) { SH.shot = true; E.wantShot = true; }   /* the newspaper photo: the crane shot over the final refrain, Jacques and the whole band */
     // the duet partner steps forward next to Jacques, in the spotlight
     let duo = null; if (sec && (sec.kind === 'call' || sec.kind === 'answer') && sec.who !== 'band') { const ins = sec.who === 'all' ? 'drum' : instrOf(sec.who); duo = SH.mus.find(m => m.instr === ins && !m.extra) || SH.mus.find(m => m.instr === ins); }
-    const beat = ts >= 0 ? ts * 128 / 60 : undefined;
+    const beat = ts >= 0 ? ts * CONCERT.BPM / 60 : undefined;
     SH.mus.forEach(m => { fitInstr(m); if (!m.c.band && m.c.glb && typeof BAND !== 'undefined') BAND.give(m.c, m.instr); const tgt = m === duo ? new THREE.Vector3(JX + (m.home.x >= 0 ? 1.7 : -1.7), 0, JZ - 0.5) : m.home; const sp = stepTo(m, tgt, dt, 3.2);
       if (!sp) m.h = turnTo(m.h, m === duo ? Math.atan2(JX - m.pos.x, JZ + 1.2 - m.pos.z) : Math.atan2(CROWD_C[0] - m.pos.x, CROWD_C[1] - m.pos.z), dt * 4);
-      m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); const on = SH.phase === 'live' || playing(m, sec); m.c.bandPlay = on; m.c.bandBeat = SH.phase === 'live' ? (m.c.bandBeat || 0) + dt * 128 / 60 : beat;
+      m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); const on = SH.phase === 'live' || playing(m, sec); m.c.bandPlay = on; m.c.bandBeat = SH.phase === 'live' ? (m.c.bandBeat || 0) + dt * CONCERT.BPM / 60 : beat;
       animChar(m.c, dt, sp, sp ? 'walk' : m.c.band ? 'idle' : on ? PLAY_POSE[m.instr] || 'play' : 'idle'); });
     SH.light.visible = !!duo; if (duo) { SH.light.position.set(duo.pos.x, 0, duo.pos.z); SH.light.children[1].material.opacity = 0.45 + 0.15 * Math.sin(E.outroT * 6); }
     const jPlay = SH.phase === 'live' || (sec && (sec.kind === 'answer' || sec.kind === 'tutti' || sec.kind === 'tag'));
     pl.h = turnTo(pl.h || 0, duo ? Math.atan2(duo.pos.x - JX, duo.pos.z - JZ) * 0.35 : 0, dt * 4); J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, pl.h, 0); pl.pos.set(JX, 0, JZ);
     animChar(J, dt, 0, jPlay ? 'violin' : 'idle');
     // the audience: as the square warms up more people come in, as it cools down they leave
-    if (ts >= 0) { const k = Math.floor(ts / 15); if (k > POOL_AT) { POOL_AT = k; crowdStep(meter); } else if (k < POOL_AT) POOL_AT = k; }   // (after a retry the clock goes back)
+    if (ts >= 0 && !st.tut) { const k = Math.floor(ts / 15); if (k > POOL_AT) { POOL_AT = k; crowdStep(meter); } else if (k < POOL_AT) POOL_AT = k; }   // (after a retry the clock goes back)
     if (SH.phase === 'live' && !SH.full) { SH.full = true; POOL_IN = Math.max(POOL_IN, Math.round(POOL.length * 0.85)); POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 2; }); }
     SH.aud.forEach(a => { if (a.wait > 0) { a.wait -= dt; if (!a.c.root.visible) return; } const tgt = a.inside === (a.wait > 0) ? a.exit : a.tgt; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 3.4 : 2.4);
       if (!a.inside && !sp && !(a.wait > 0)) a.c.root.visible = false;

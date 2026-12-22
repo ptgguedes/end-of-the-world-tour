@@ -7,7 +7,8 @@
    song stops: try again (or, after two tries, skip). On success, WORLD NEWS goes live from the square.
    ===================================================================== */
 const CONCERT = (() => {
-  const C = {active:false};
+  const C = {active:false}, BPM = window.CONCERT_CHART.bpm, BEAT = 60 / BPM, BAR = BEAT * 4;   // the score's tempo drives everything below
+  C.BPM = BPM; C.BAR = BAR;
   // lanes from low to high pitch, coloured and placed like the pad's face buttons: A (green, down), X (blue, left), B (red, right), Y (yellow, up);
   // the arrow keys (and W A S D) sit where those buttons sit on the pad
   const LANE_COL = ['#3fbf1f', '#2a7fe8', '#e8333b', '#f5c518'], KEYS = [['ArrowDown', 'KeyS'], ['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD'], ['ArrowUp', 'KeyW']];
@@ -22,7 +23,7 @@ const CONCERT = (() => {
     if (BUF) return Promise.resolve(BUF);
     if (loading || typeof M === 'undefined' || !M.ctx) return loading;
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }).then(ab => new Promise((ok, no) => M.ctx.decodeAudioData(ab, ok, no)));
-    loading = Promise.all([get('audio/concert/band.mp3'), get('audio/concert/violin.mp3')]).then(([b, v]) => { BUF = {band:b, violin:v}; return BUF; }).catch(e => { console.error(e); loading = null; throw e; });
+    loading = Promise.all([get('audio/concert/band.mp3?v=108'), get('audio/concert/violin.mp3?v=108')]).then(([b, v]) => { BUF = {band:b, violin:v}; return BUF; }).catch(e => { console.error(e); loading = null; throw e; });
     return loading;
   };
   let src = [], vGain = null, out = null, t0 = 0, songOff = 0;
@@ -55,7 +56,7 @@ const CONCERT = (() => {
   function prepare() {
     const CH = window.CONCERT_CHART; secs = CH.sections; const easy = E.diff === 'easy';
     notes = CH.notes.map(([t, d, l, who]) => ({t, d, l, who, j:null}));
-    const m = E.diff; if (m !== 'hard') { const keep = []; let last = -9, run = 0; for (const n of notes) { const g = n.t - last; if (g < (easy ? 0.4 : 0.2)) continue; if (!easy && g < 0.3) { if (run) continue; run = 1; } else run = 0; keep.push(n); last = n.t; } notes = keep; }   // easy: no quavers in a row; normal: pairs, never longer runs
+    const m = E.diff; if (m !== 'hard') { const keep = []; let last = -9, run = 0; for (const n of notes) { const g = n.t - last; if (g < (easy ? 0.85 : 0.43) * BEAT) continue; if (!easy && g < 0.64 * BEAT) { if (run) continue; run = 1; } else run = 0; keep.push(n); last = n.t; } notes = keep; }   // easy: no quavers in a row; normal: pairs, never longer runs
     paginate();
   }
   function judge(l, ts) {
@@ -80,6 +81,7 @@ const CONCERT = (() => {
   function onKey(e) {
     if (!C.active) return;
     if (e.code === 'BracketLeft' || e.code === 'BracketRight') { userOff += e.code === 'BracketLeft' ? -0.01 : 0.01; userOff = Math.round(userOff * 100) / 100; try { localStorage.setItem('eowt_avoff', userOff); } catch (er) {} if (st) st.offMsg = 2; e.preventDefault(); e.stopPropagation(); return; }
+    if (st && st.tut && ['Escape', 'Enter', 'NumpadEnter', 'KeyP'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.skipTut(); return; }
     if (document.getElementById('cCard') && ['Enter', 'Space', 'Escape', 'KeyP', 'KeyR'].includes(e.code)) { if (!e.repeat && cardKey(e.code === 'KeyR' ? 'x' : e.code === 'Escape' || e.code === 'KeyP' ? (st && st.paused ? 'a' : 'b') : 'a')) { e.preventDefault(); e.stopPropagation(); } return; }
     if (['Escape', 'KeyP', 'Enter', 'NumpadEnter'].includes(e.code) && st && st.started && !st.over) {   /* the game's own pause key (Enter) works here too */ e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.pause(); return; }
     const l = KEYS.findIndex(k => k.includes(e.code)); if (l < 0) return;
@@ -89,7 +91,7 @@ const CONCERT = (() => {
   function pollPad() { const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const p of pads) if (p && p.connected) { gp = p; break; } if (!gp) return;
     const btn = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
     GP_BTN.forEach((b, l) => { const on = btn(b) || btn(GP_DPAD[l]); if (on && !gpPrev[l]) { padSeen = true; press(l); } gpPrev[l] = on; });
-    const start = btn(9); if (start && !gpPrev[9] && st && st.started && !st.over && !st.paused) C.pause(); else if (start && !gpPrev[9] && st && st.paused) cardKey('a'); gpPrev[9] = start; }
+    const start = btn(9); if (start && !gpPrev[9] && st && st.tut) C.skipTut(); else if (start && !gpPrev[9] && st && st.started && !st.over && !st.paused) C.pause(); else if (start && !gpPrev[9] && st && st.paused) cardKey('a'); gpPrev[9] = start; }
   // ---------------------------------------------------------------- HUD
   let H = null;
   // the look: a call-and-response rhythm game made of cut paper. The partner's head runs along the line and plays the phrase; the same
@@ -101,8 +103,8 @@ const CONCERT = (() => {
 #cHud .top{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(980px,94vw);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:stretch}
 #cHud .who{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0 2px 5px;min-width:0}
 #cHud .wn{font:400 18px/1 cBungee,Oswald,sans-serif;background:#fff;border:3px solid var(--k);border-radius:10px;padding:6px 12px 5px;box-shadow:3px 3px 0 var(--k);transform:rotate(-1.2deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#cHud .ws{font:400 18px/1 cBungee,Oswald,sans-serif;background:#d8d4c8;border:3px solid var(--k);border-radius:999px;padding:6px 14px 5px;white-space:nowrap}
-#cHud .ws.turn{background:#ffd91f;box-shadow:3px 3px 0 var(--k);animation:cPulse .234s infinite alternate ease-in-out}
+#cHud .ws{font:400 18px/1 cBungee,Oswald,sans-serif;background:#8fc0ff;border:3px solid var(--k);border-radius:999px;padding:6px 14px 5px;white-space:nowrap}
+#cHud .ws.turn{background:#ffd91f;box-shadow:3px 3px 0 var(--k);animation:cPulse .278s infinite alternate ease-in-out}
 @keyframes cPulse{from{transform:scale(1) rotate(-1deg)}to{transform:scale(1.07) rotate(1deg)}}
 #cHud .sp{flex:1}
 #cHud .people{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--k);border-radius:8px;padding:3px 10px 2px;box-shadow:3px 3px 0 var(--k);transform:rotate(1.2deg);white-space:nowrap;position:relative;overflow:hidden}
@@ -113,7 +115,7 @@ const CONCERT = (() => {
 #cHud canvas{grid-column:1;width:100%;height:auto;display:block;filter:drop-shadow(4px 5px 0 #0007)}
 #cHud .mood{grid-column:2;display:flex;flex-direction:column;justify-content:space-between;gap:4px;width:138px;background:#fff7df;border:4px solid var(--k);border-radius:14px;padding:7px 7px 6px;box-shadow:4px 5px 0 #0007;transform:rotate(.8deg);position:relative}
 #cHud .mood span{flex:1;display:grid;place-items:center;font:400 17px/1 cBungee,Oswald,sans-serif;border-radius:8px;border:3px solid transparent;color:#b9b3a2;padding:2px 3px 0;text-align:center}
-#cHud .mood span.on{color:#161616;border-color:var(--k);animation:cMood .47s infinite alternate ease-in-out}
+#cHud .mood span.on{color:#161616;border-color:var(--k);animation:cMood .556s infinite alternate ease-in-out}
 #cHud .mood .m0.on{background:#ff5fb0}#cHud .mood .m1.on{background:#ffd91f}#cHud .mood .m2.on{background:#6fc3ff}#cHud .mood .m3.on{background:#a49bd6}
 #cHud .mood span.wn1{animation:cWarn .3s infinite alternate}@keyframes cWarn{to{border-color:#e0202f;color:#e0202f}}
 @keyframes cMood{from{transform:rotate(-2deg) scale(1)}to{transform:rotate(2deg) scale(1.05)}}
@@ -135,6 +137,10 @@ body.touch #cHud .pz{display:block}
  #cHud .mood{width:78px;padding:4px;border-width:3px;border-radius:10px;gap:1px}#cHud .mood span{font-size:10px;border-width:2px;border-radius:6px}#cHud .mood u{border-width:6px;border-left-width:9px;left:-9px;margin-top:-6px}#cHud .msg{top:62%}}
 @media (max-height:520px){#cHud .top{width:min(94vw,calc((100vh - 60px) * 1.95))}#cHud .msg{top:66%;max-width:52vw}}
 @media (max-width:560px){#cHud .people small{display:none}#cHud .mood{width:64px}#cHud .mood span{font-size:8.5px}#cHud .msg{top:56%}}
+#cHud .tutB{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;pointer-events:auto;cursor:pointer;background:#fff;color:#161616;border:3px solid #161616;border-radius:999px;padding:9px 18px;font:700 15px/1 Oswald,sans-serif;letter-spacing:.4px;box-shadow:3px 4px 0 #0009;white-space:nowrap}
+#cHud .tutB small{font:600 11px/1 Inter,sans-serif;opacity:.65}#cHud .tutB:hover{background:#ffd91f}#cHud .tutB i{position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:2px;background:linear-gradient(90deg,#0055a4 var(--p,0%),#0002 0)}
+#cHud .who,#cHud .mood,#cHud .people{transition:box-shadow .2s}#cHud .hl{box-shadow:0 0 0 5px #ff5fb0,4px 5px 0 #0007!important;z-index:2}
+@media (max-width:560px){#cHud .tutB{bottom:calc(min(40vw,190px) + 26px)}}
 #cHud .off{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font:600 14px Inter,sans-serif;background:#fff7df;border:3px solid #161616;padding:4px 10px;border-radius:8px}
 #cCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-.6deg);z-index:41;background:#fff7df;color:#161616;border-radius:18px;box-shadow:8px 9px 0 #000a;padding:24px 26px 18px;width:max-content;max-width:min(480px,92vw);max-height:94vh;overflow:auto;text-align:center;font:600 15px/1.5 Inter,system-ui,sans-serif;border:5px solid #161616}
 #cCard:before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,#0055a4 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%);border-bottom:3px solid #161616}
@@ -175,15 +181,16 @@ body.touch #cHud .pz{display:block}
     const r = document.createElement('div'); r.id = 'cHud'; const dpr = Math.min(2, window.devicePixelRatio || 1), R4 = T('concert.ranks');
     const dia = (k) => `<div class="dia">${[[3, 'u'], [1, 'l'], [2, 'r'], [0, 'd']].map(([l, p]) => `<button class="${p}" data-l="${l}" style="background:${LANE_COL[l]}">${k ? KEYLBL[l] : GP_LBL[l]}</button>`).join('')}</div>`;
     r.innerHTML = `<div class="top"><div class="who">${isTouch ? '<button class="pz" aria-label="pause">❚❚</button>' : ''}<span class="wn"></span><span class="ws"></span><span class="sp"></span><span class="people"><b></b><small></small><em class="eq">=</em><i></i></span></div><canvas width="${W_ * dpr}" height="${H_ * dpr}"></canvas>
-      <div class="mood">${R4.map((t, i) => `<span class="m${i}">${esc(t)}</span>`).join('')}<u></u></div></div><div class="msg"></div>${isTouch ? `<div class="pad">${dia(1)}${dia(0)}</div>` : ''}<div class="off" style="display:none"></div>`;
+      <div class="mood">${R4.map((t, i) => `<span class="m${i}">${esc(t)}</span>`).join('')}<u></u></div></div><div class="msg"></div>${isTouch ? `<div class="pad">${dia(1)}${dia(0)}</div>` : ''}<button class="tutB">${esc(T('concert.tutSkip'))}<small>${isTouch ? '' : 'Esc · Start'}</small><i></i></button><div class="off" style="display:none"></div>`;
     document.body.appendChild(r); const q = (s) => r.querySelector(s);
-    H = {root:r, cv:q('canvas'), wn:q('.wn'), ws:q('.ws'), ic:{}, moods:[...r.querySelectorAll('.mood span')], ptr:q('.mood u'), pp:q('.people'), pb:q('.people b'), ps:q('.people small'), pe:q('.people em'), pi:q('.people i'), msg:q('.msg'), off:q('.off'), pops:[], bits:[], down:[0, 0, 0, 0], bump:0};
+    H = {root:r, cv:q('canvas'), wn:q('.wn'), ws:q('.ws'), ic:{}, moods:[...r.querySelectorAll('.mood span')], ptr:q('.mood u'), pp:q('.people'), pb:q('.people b'), ps:q('.people small'), pe:q('.people em'), pi:q('.people i'), msg:q('.msg'), off:q('.off'), tb:q('.tutB'), top:q('.top'), md:q('.mood'), pops:[], bits:[], down:[0, 0, 0, 0], bump:0};
     H.g = H.cv.getContext('2d'); H.g.setTransform(dpr, 0, 0, dpr, 0, 0);
     r.querySelectorAll('.dia button').forEach(b => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('dn'); press(+b.dataset.l); }); const up = () => b.classList.remove('dn'); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up); });
-    const pz = q('.pz'); if (pz) pz.addEventListener('pointerdown', (e) => { e.preventDefault(); C.pause(); });
+    H.tb.addEventListener('click', (e) => { e.preventDefault(); C.skipTut(); });
+    const pz = q('.pz'); if (pz) pz.addEventListener('pointerdown', (e) => { e.preventDefault(); if (st && st.tut) C.skipTut(); else C.pause(); });
   }
   // the lines: two bars each. pages[i] = {t0, t1, who, kind, notes}
-  const PAGE = 3.75, W_ = 860, H_ = 196, X0_ = 96, X1_ = 826, ROW = 94, R_ = 23; let pages = [];
+  const PAGE = BAR * 2, W_ = 860, H_ = 196, X0_ = 108, X1_ = 826, ROW = 94, R_ = 23; let pages = [];
   function paginate() { pages = []; const L = secs.filter(s => s.kind !== 'duet'), end = window.CONCERT_CHART.end; L.forEach((s, i) => { const e = i + 1 < L.length ? L[i + 1].t : end; for (let t = s.t; t < e - 0.3; t += PAGE) pages.push({t0:t, t1:Math.min(e, t + PAGE), who:s.who, kind:s.kind, notes:[]}); });
     for (const n of notes) { let p = pages[0]; for (const q of pages) { if (q.t0 > n.t + 0.03) break; p = q; } p.notes.push(n); }
     pages.forEach((p, i) => { p.ghost = p.kind === 'call' && !p.notes.length && pages[i + 1] ? pages[i + 1].notes.map(n => ({t:n.t - pages[i + 1].t0 + p.t0, d:n.d, l:n.l})) : []; }); }
@@ -215,23 +222,23 @@ body.touch #cHud .pz{display:block}
     g.restore();
     if (!J) { g.font = `${Math.round(r * 0.95)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TOOL[who] || '🎶', x + r * 0.95, y + bob + r * 0.62); }
   }
-  function sheet(g, y, col, tilt) { g.save(); g.translate(W_ / 2, y + ROW / 2 - 4); g.rotate(tilt); rrect(g, -W_ / 2 + 6, -ROW / 2 + 6, W_ - 12, ROW - 12, 16); g.fillStyle = col; g.fill(); g.lineWidth = 4; g.strokeStyle = '#161616'; g.stroke(); g.restore(); }
+  function sheet(g, y, [col, tab], cur) { const x = 6, w = W_ - 12, h = ROW - 12, Y = y + 2; rrect(g, x, Y, w, h, 16); g.fillStyle = col; g.fill(); g.save(); g.clip(); g.fillStyle = tab; g.fillRect(x, Y, 68, h); if (!cur) { g.fillStyle = 'rgba(40,40,60,.13)'; g.fillRect(x, Y, w, h); } g.fillStyle = '#161616'; g.fillRect(x + 68, Y, 4, h); g.restore(); rrect(g, x, Y, w, h, 16); g.lineWidth = cur ? 5 : 4; g.strokeStyle = '#161616'; g.stroke(); }
   function drawRow(g, p, y, ts, cur, dt) {
     const yours = p.notes.length > 0, cy = y + ROW - 38, xAt = (t) => X0_ + (t - p.t0) / PAGE * (X1_ - X0_), mine = yours || ['answer', 'tutti', 'tag'].includes(p.kind);
-    sheet(g, y, cur ? (yours ? '#fff2a8' : '#fff7df') : '#efe9d6', cur ? 0 : 0); g.globalAlpha = cur ? 1 : 0.8;
+    sheet(g, y, mine ? ['#ffe680', '#f7a800'] : ['#cfe4ff', '#2a6fd6'], cur); g.globalAlpha = cur ? 1 : 0.85;   // Jacques' lines are yellow with an orange tab, the musicians' are blue
     // the line and its beats
-    g.strokeStyle = '#161616'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(X0_ - 8, cy); g.lineTo(xAt(p.t1), cy); g.stroke(); for (let k = 0; k <= 8; k++) { const x = xAt(p.t0 + k * 60 / 128); if (p.t0 + k * 60 / 128 > p.t1 + 0.01) break; g.lineWidth = k % 4 ? 2.5 : 4; const h = k % 4 ? 5 : 11; g.beginPath(); g.moveTo(x, cy - h); g.lineTo(x, cy + h); g.stroke(); }
+    g.strokeStyle = '#161616'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(X0_ - 8, cy); g.lineTo(xAt(p.t1), cy); g.stroke(); for (let k = 0; k <= 8; k++) { const x = xAt(p.t0 + k * BEAT); if (p.t0 + k * BEAT > p.t1 + 0.01) break; g.lineWidth = k % 4 ? 2.5 : 4; const h = k % 4 ? 5 : 11; g.beginPath(); g.moveTo(x, cy - h); g.lineTo(x, cy + h); g.stroke(); }
     const L = yours ? p.notes : p.ghost; for (const n of L) { const x = xAt(n.t), len = Math.max(0, n.d - 0.2) / PAGE * (X1_ - X0_); if (len > 16) { g.lineWidth = 13; g.strokeStyle = '#161616'; g.beginPath(); g.moveTo(x, cy); g.lineTo(Math.min(x + len, X1_), cy); g.stroke(); g.lineWidth = 6; g.strokeStyle = yours && n.j === 'm' ? '#cfcabb' : yours ? LANE_COL[n.l] : '#fff'; g.beginPath(); g.moveTo(x, cy); g.lineTo(Math.min(x + len, X1_), cy); g.stroke(); } }
     for (const n of L) { const x = xAt(n.t), near = cur && Math.abs(n.t - ts) < 0.09; button(g, x, cy, R_ * (yours ? 1 : 0.8) * (near && !n.j ? 1.13 : 1), n.l, !yours ? 'ghost' : n.j === 'm' ? 'miss' : n.j ? 'hit' : 'on'); }
     if (!L.length && cur) { g.fillStyle = '#8a8578'; g.font = '400 15px cBungee, Oswald, sans-serif'; }
     // who is on the line: a small portrait at its left end, waiting for the turn
-    g.globalAlpha = 1; const who = mine ? 'jacques' : p.who, on = cur && ts >= p.t0 - 0.01 && ts < p.t1 + 0.2; if (!on) headArt(g, who, 42, y + ROW / 2 - 2, 23, 0, 0);
+    g.globalAlpha = 1; const who = mine ? 'jacques' : p.who, on = cur && ts >= p.t0 - 0.01 && ts < p.t1 + 0.2; if (on) { g.fillStyle = '#fff'; g.strokeStyle = '#161616'; g.lineWidth = 3.5; g.lineJoin = 'round'; const py = y + ROW / 2 - 4; g.beginPath(); g.moveTo(30, py - 14); g.lineTo(56, py); g.lineTo(30, py + 14); g.closePath(); g.fill(); g.stroke(); } else headArt(g, who, 40, y + ROW / 2 - 2, 23, 0, 0);
     return {cy, who, xAt};
   }
   function drawHud(dt, ts) {
     if (!H) return; const g = H.g; g.clearRect(0, 0, W_, H_); const k = pageAt(ts), p = pages[k], nx = pages[k + 1]; for (let l = 0; l < 4; l++) H.down[l] = Math.max(0, H.down[l] - dt * 6);
     if (p) { const sl = Math.max(0, 1 - (ts - p.t0) / 0.16) * (k ? 1 : 0), oy = 4 + sl * sl * ROW;   // the next line slides up when its turn comes
-      if (nx && !sl) drawRow(g, nx, ROW + 6, ts, false, dt); const R = drawRow(g, p, oy, ts, true, dt), bt = ts * 128 / 60, ph = bt - Math.floor(bt), bob = -7 * Math.abs(Math.sin(Math.PI * bt)); H.bump *= Math.exp(-dt * 7); H.headX = R.xAt(ts);
+      if (nx && !sl) drawRow(g, nx, ROW + 6, ts, false, dt); const R = drawRow(g, p, oy, ts, true, dt), bt = ts / BEAT, ph = bt - Math.floor(bt), bob = -7 * Math.abs(Math.sin(Math.PI * bt)); H.bump *= Math.exp(-dt * 7); H.headX = R.xAt(ts);
       const L = p.notes.length ? p.notes : p.ghost, sing = L.some(n => ts > n.t - 0.03 && ts < n.t + Math.min(0.3, n.d) && (R.who !== 'jacques' || n.j === 'p' || n.j === 'g')) || (!L.length && R.who !== 'jacques' && ph < 0.4);
       // the running head, on a stalk over the line, with a marker that points at the exact spot
       g.fillStyle = '#161616'; g.beginPath(); g.moveTo(H.headX - 7, R.cy - 14); g.lineTo(H.headX + 7, R.cy - 14); g.lineTo(H.headX, R.cy - 3); g.closePath(); g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = '#e0202f'; g.beginPath(); g.moveTo(H.headX, R.cy - 14); g.lineTo(H.headX, R.cy + 27); g.stroke();
@@ -251,6 +258,24 @@ body.touch #cHud .pz{display:block}
     H.pi.style.width = (ts > 0 ? (ts % 15) / 15 * 100 : 0).toFixed(1) + '%';
   }
   // the stage tells how many people are in the square (every 15 seconds): dir +1 more came, 0 the same, -1 some left
+  // ---------------------------------------------------------------- the tutorial (about 20 s, skippable at any time)
+  // 1. the two kinds of line; 2. the first duet for real: the musician plays, the player tries the answer (nothing counts); 3. what the mood and the crowd do
+  function tutorial(done) {
+    if (!C.active || !H) return; const k = pages.findIndex(p => p.ghost.length); if (k < 0) { done(); return; }
+    st.tut = {k, step:0, t:0, done, len:4 + pages[k + 1].t1 - pages[k].t0 + 0.9 + 6}; st.all = 0; H.tb.style.display = 'flex'; H.wn.textContent = T('concert.title'); H.ws.textContent = T('concert.listen'); tutSay(1);
+  }
+  const tutSay = (n) => say(`<div class="t" style="font-size:clamp(20px,3.4vw,34px)">${esc(T('concert.tut' + n + 't'))}</div><small>${n === 3 ? keysHelp().split(' · ').slice(0, 2).join(' · ') : esc(T('concert.tut' + n))}</small>`, 60);
+  function tutStep(dt) {
+    const U = st.tut, a = pages[U.k], b = pages[U.k + 1]; const now = performance.now(), wd = Math.min(1, (now - (U.at || now)) / 1000); U.at = now; U.t += wd; st.all += wd;   /* wall clock: about 20 s on any machine */ if (H) H.tb.style.setProperty('--p', Math.min(100, st.all / U.len * 100).toFixed(0) + '%');
+    if (U.step === 0) { drawTut(a, b); if (U.t > 4) { U.step = 1; U.t = 0; tutSay(2); st.started = true; startAudio(a.t0 - 0.05); } }
+    else if (U.step === 1) { const ts = C.songTime(), keep = st.meter; if (window.CONCERT_AUTO) for (const n of b.notes) if (!n.j && n.t <= ts) judge(n.l, n.t); autoMiss(ts); st.meter = keep; if (!U.b && ts > b.t0 - 0.25) { U.b = true; tutSay(3); }
+      const [wn, ws, turn] = whoLine(Math.max(ts, a.t0)); if (H) { H.wn.textContent = wn; H.ws.textContent = ws; H.ws.className = 'ws' + (turn ? ' turn' : ''); H._wn = null; } drawHud(dt, Math.max(ts, a.t0)); if (ts > b.t1 + 0.1) { U.step = 2; U.t = 0; st.started = false; stopAudio(0.5); tutSay(4); if (H) { H.md.classList.add('hl'); H.pp.classList.add('hl'); } } }
+    else { const f = U.t / 6, p0 = st.people; st.meter = f < 0.45 ? 55 + 40 * Math.min(1, f / 0.35) : f < 0.85 ? Math.max(12, 95 - 83 * (f - 0.45) / 0.3) : 12 + 43 * (f - 0.85) / 0.15; st.people = (st.peopleT || 1000) * (1 + (st.meter - 55) / 220); drawTut(a, b); st.people = p0; if (U.t > 6) endTut(); }
+  }
+  function drawTut(a, b) { if (!H) return; const g = H.g; g.clearRect(0, 0, W_, H_); drawRow(g, a, 4, -9, true, 0); drawRow(g, b, ROW + 6, -9, true, 0); side(-1); }
+  function endTut() { const U = st.tut; if (!U) return; if (st.started) stopAudio(0.4); prepare(); const n = st.people, nT = st.peopleT; st = {first:0, meter:START, hits:0, perfect:0, miss:0, combo:0, maxCombo:0, people:nT || n, peopleT:nT, over:false, started:false, paused:false, waitT:0};
+    if (H) { H.tb.style.display = 'none'; H.md.classList.remove('hl'); H.pp.classList.remove('hl'); H.pops = []; H.bits = []; } say(`<div class="t">${esc(T('concert.getReady'))}</div>`, 1.2); setTimeout(() => { if (C.active && !st.started) U.done(); }, 900); }
+  C.skipTut = () => { if (st && st.tut) endTut(); };
   C.setCrowd = (n, dir) => { if (!st) return; st.peopleT = n; if (dir === undefined) { st.people = n; return; } if (!H) return; H.pe.className = dir > 0 ? 'up' : dir < 0 ? 'dn' : 'eq'; H.pe.textContent = dir > 0 ? '▲' : dir < 0 ? '▼' : '='; H.pp.classList.remove('hit'); void H.pp.offsetWidth; H.pp.classList.add('hit'); };
   function drawIdle() { if (!H) return; const g = H.g; g.clearRect(0, 0, W_, H_); for (let i = 0; i < 2; i++) if (pages[i]) drawRow(g, pages[i], i ? ROW + 6 : 4, -9, false, 0); side(-1);
     if (H.msgT != null && performance.now() > H.msgT) { H.msg.style.opacity = 0; H.msgT = null; } }
@@ -276,11 +301,12 @@ body.touch #cHud .pz{display:block}
     st = {first:0, meter:START, hits:0, perfect:0, miss:0, combo:0, maxCombo:0, people:400, peopleT:0, over:false, started:false, paused:false, waitT:0};
     say(`<div class="t">${esc(T('concert.loading'))}</div><small>${esc(T('concert.howto'))}<br>${keysHelp()}</small>`, 99);
     const go = () => { if (!C.active) return; st.started = true; const from = window.CONCERT_FROM || 0; if (from) notes.forEach(n => { if (n.t < from) n.j = 'p'; }); startAudio(from);   /* CONCERT_FROM: tests start part-way through */ say(`<div class="t">${esc(T('concert.getReady'))}</div><small>${keysHelp()}</small>`, 7); };
-    try { const p = C.preload(); if (!p) throw new Error('no audio'); p.then(() => setTimeout(go, 1400)).catch(() => C.finish(true)); } catch (e) { console.error(e); C.finish(true); }
+    try { const p = C.preload(); if (!p) throw new Error('no audio'); p.then(() => setTimeout(window.CONCERT_FROM === undefined ? () => tutorial(go) : go, 1400)).catch(() => C.finish(true)); } catch (e) { console.error(e); C.finish(true); }
   };
   C.update = (dt) => {
     if (!C.active || !st) return null;
     pollPad();
+    if (st.tut) { tutStep(dt); return st; }
     if (!st.started || st.over || st.paused) { if (H && !st.paused) drawIdle(dt); return st; }
     const ts = C.songTime();
     if (window.CONCERT_AUTO) for (let i = st.first; i < notes.length; i++) { const n = notes[i]; if (n.t > ts) break; if (!n.j) judge(n.l, n.t); }
@@ -307,7 +333,7 @@ body.touch #cHud .pz{display:block}
   C._say = (h, sec) => say(h, sec);   /* for tests */
   C.isPaused = () => !!(st && st.paused); C.isPlaying = () => !!(st && st.started && !st.over);
   C.pause = () => {
-    if (!C.active || !st || !st.started || st.over || st.paused) return; st.paused = true; try { M.ctx.suspend(); } catch (e) {} if (H) { H.msg.style.opacity = 0; H.msgT = null; }
+    if (!C.active || !st || st.tut || !st.started || st.over || st.paused) return; st.paused = true; try { M.ctx.suspend(); } catch (e) {} if (H) { H.msg.style.opacity = 0; H.msgT = null; }
     card(`<h3>${esc(T('concert.pauseT'))}</h3><p>${esc(fmt(T('concert.offset'), {ms:Math.round(userOff * 1000)}))}${isTouch ? '' : ' · <b>[</b> <b>]</b>'}</p><div class="btns">${cbtn('a', 0, T('concert.resume'), 'Enter · Esc')}${cbtn('x', 1, T('concert.restartSong'), 'R')}${cbtn('b', 2, T('concert.skip'), '')}</div>`, (c) => {
       c.querySelector('[data-k="a"]').onclick = () => { c.remove(); countIn(() => { try { M.ctx.resume(); } catch (e) {} st.paused = false; }); };
       c.querySelector('[data-k="x"]').onclick = () => { c.remove(); stopAudio(); try { M.ctx.resume(); } catch (e) {} prepare(); Object.assign(st, {first:0, meter:START, hits:0, perfect:0, miss:0, combo:0, maxCombo:0, over:false, started:false, paused:false}); C.opts.onRetry && C.opts.onRetry();
@@ -320,7 +346,7 @@ body.touch #cHud .pz{display:block}
   addEventListener('visibilitychange', () => { if (document.hidden && C.active) C.pause(); });
   function restart() {   // back to the start of the part that went wrong (a duet, a refrain), with one bar to get in: the parts already played stay played
     const ts = st.failAt || 0; let cp = 0; for (const x of secs) { if (x.t > ts) break; if (['duet', 'tutti', 'build', 'listen'].includes(x.kind)) cp = x.t; }
-    const from = Math.max(0, cp - 1.875);
+    const from = Math.max(0, cp - BAR);
     notes.forEach(n => { if (n.t >= cp) n.j = null; });
     const kept = notes.filter(n => n.j), hits = kept.filter(n => n.j === 'p' || n.j === 'g').length;
     Object.assign(st, {first:0, meter:START, hits, perfect:kept.filter(n => n.j === 'p').length, miss:kept.length - hits, combo:0, over:false, started:false});
@@ -339,7 +365,7 @@ body.touch #cHud .pz{display:block}
     C.opts && C.opts.onEnd && C.opts.onEnd(Object.assign({skipped:!!skipped}, C.result || {}));
   };
   // after the song: the band keeps playing the final refrain under the live report
-  C.encore = (from = 161.25, len = 16) => { if (!BUF) return; stopAudio(); const ctx = M.ctx; out = ctx.createGain(); out.gain.value = 0.0001; out.connect(M.master); out.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
+  C.encore = (from = 86 * BAR, len = 16) => { if (!BUF) return; stopAudio(); const ctx = M.ctx; out = ctx.createGain(); out.gain.value = 0.0001; out.connect(M.master); out.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
     const s = ctx.createBufferSource(); s.buffer = BUF.band; s.connect(out); s.start(ctx.currentTime + 0.05, from, len); src.push(s); };
   C.fadeOut = (sec = 1.5) => stopAudio(sec);
   C.restoreHud = () => { document.body.classList.remove('cOn'); if (C.wasHud && typeof CINE !== 'undefined') CINE._k.restoreHud(C.wasHud); C.wasHud = null; };

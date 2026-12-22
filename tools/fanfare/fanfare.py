@@ -2,7 +2,7 @@
 # Renders stems (band, violin) from CC0 samples (VSCO 2 CE, VCSL) and writes the note chart the rhythm game plays from.
 import numpy as np, soundfile as sf, glob, re, os, json, random, sys
 from scipy.signal import fftconvolve, resample_poly
-SR = 44100; BPM = 128; BEAT = 60 / BPM; E8 = BEAT / 2; BAR = 4 * BEAT
+SR = 44100; BPM = 108; BEAT = 60 / BPM; E8 = BEAT / 2; BAR = 4 * BEAT
 random.seed(7); np.random.seed(7)
 V = '/home/claude/sgossner/vsco-2-ce/'; C = '/home/claude/sgossner/vcsl/'
 NOTE = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
@@ -85,7 +85,7 @@ DR = {
   'cymS': sorted(glob.glob(C + 'Idiophones/Struck Idiophones/Clash Cymbals 1/*mp*.wav')) + sorted(glob.glob(C + 'Idiophones/Struck Idiophones/Clash Cymbals 1/*mf*.wav')),
 }
 # ------------------------------------------------------------------ the mix buses
-LEN = int(SR * 190)
+LEN = int(SR * (190 * 128 / BPM + 4))
 BUS = {k: np.zeros((LEN, 2), np.float32) for k in ['band', 'violin']}
 CHART = []; SECTIONS = []
 GAIN = {'trumpet': 0.75, 'trumpet2': 0.55, 'mtrumpet': 0.6, 'horn': 0.5, 'horn2': 0.45, 'trombone': 0.8, 'btrombone': 0.7, 'tuba': 0.95, 'clarinet': 0.7, 'sax': 0.8, 'violin': 1.75}
