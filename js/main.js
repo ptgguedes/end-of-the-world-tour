@@ -63,9 +63,10 @@ $('mDiff').onclick = () => {
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
 $('mChap').onclick = () => {
-  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>' + (window.DRONERACE ? `<div class="chaps" style="margin-top:10px"><button data-dr="1" style="grid-column:1/-1"><b>🚁 ${esc(T('drone.testEntry'))}</b></button></div>` : '') + (typeof CONCERT !== 'undefined' ? `<div class="chaps" style="margin-top:6px"><button data-ct="1" style="grid-column:1/-1"><b>🎻 ${esc(T('concert.testEntry'))}</b></button></div>` : ''), 620);
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>' + (window.DRONERACE ? `<div class="chaps" style="margin-top:10px"><button data-dr="1" style="grid-column:1/-1"><b>🚁 ${esc(T('drone.testEntry'))}</b></button></div>` : '') + (typeof CONCERT !== 'undefined' ? `<div class="chaps" style="margin-top:6px"><button data-ct="1" style="grid-column:1/-1"><b>🎻 ${esc(T('concert.testEntry'))}</b></button></div>` : '') + (window.MINI ? '<div class="chaps" style="margin-top:6px;grid-template-columns:1fr">' + [['front', '🚁'], ['orbit', '🛰️'], ['gegant', '💃']].filter(([k]) => MINI.defs[k]).map(([k, i]) => `<button data-mg="${k}"><b>${i} ${esc(T('mini.' + k + '.testEntry'))}</b></button>`).join('') + '</div>' : ''), 620);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
   { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; DRONERACE.play(() => location.reload()); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
+  $('ovl').querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { done(); MINI.test(b.dataset.mg); });   // testing: the map loads, its mission counts as done and the epilogue starts at once
   { const b = $('ovl').querySelector('[data-ct]'); if (b) b.onclick = () => { done(); const pi = PHASES.findIndex(p => p.id === 'paris'); E.testRun = 'concert'; E.quickStart = true; begin(pi);   // testing: Paris loads, the mission counts as done and the show starts at once; after the newspaper the game returns to the title screen
       const w = setInterval(() => { if (E.state === 'play' && E.phase && E.phase.id === 'paris') { clearInterval(w); setTimeout(() => E.complete(true), 800); } }, 200); }; }
   setMenuFocus(menuButtons(), selected);
@@ -91,7 +92,7 @@ function tickClock() { try { $('clock').textContent = 'RIO ' + new Date().toLoca
 tickClock(); setInterval(tickClock, 15000);
 
 // ------------------------------------------------ phases
-function begin(i, fresh) { E.dhPassed = false; E.drPassed = false; E.drWon = false; ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
+function begin(i, fresh) { E.dhPassed = false; E.drPassed = false; E.mgPassed = false; E.drWon = false; ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); if (M.muted) $('muteBtn').textContent = '🔇';
   if (fresh && i === 0 && window.OPENING) {   // New Game: the Cape Town opening first, then Rio
     try { $('title').classList.add('hidden'); closeOvl(); OPENING.play(() => startPhase(0)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
   startPhase(i); }
@@ -289,6 +290,8 @@ function update(dt) {
     DOWNHILL.update(dt);
   } else if (E.state === 'dronerace') {
     DRONERACE.update(dt);
+  } else if (E.state === 'mini') {
+    MINI.update(dt);
   } else if (E.state === 'opening') {
     E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
   } else if (E.state === 'cine') {
@@ -303,12 +306,15 @@ function update(dt) {
   } else if (E.state === 'outro' || E.state === 'news' || E.state === 'call' || E.state === 'final') {
     E.outroT += dt; updVoters(dt);
     P.outroUpdate && P.outroUpdate(dt, E.outroT);
-    if (E.state === 'outro' && E.outroT > (P.outroDur || 7) && !E.newsShown) { E.newsShown = true;
+    if (E.state === 'outro' && E.outroT > (E.testRun === 'mini' ? 1.2 : P.outroDur || 7) && !E.newsShown) { E.newsShown = true;
+      const mg = window.MINI && MINI.OF[P.id], toNews = () => { E.state = 'outro'; E.showNews(P.news(), afterNews); };
+      if (mg && MINI.defs[mg] && !E.mgPassed) { E.mgPassed = true; try { MINI.start(mg, toNews); } catch (err) { console.error(err); toNews(); } }   // the epilogue played inside the map (js/mini.js), then the news
+      else
       if (P.id === 'china' && window.DRONERACE && !E.drPassed) {   // the Tangshan epilogue: Zhao Feng's drone race, then the news
         E.drPassed = true; const CP = P; try { DRONERACE.play(() => { const ll = DRONERACE.lastLin; E.phase = Object.assign({}, CP, {outroUpdate:null}, ll ? {focus:ll.root.position.clone()} : {}); E.state = 'outro'; E.showNews(CP.news(), afterNews); }); } catch (err) { console.error(err); ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); E.showNews(CP.news(), afterNews); } }
       else { ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); E.showNews(P.news(), afterNews); } }
   }
-  const f = ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
+  const f = E.state === 'mini' && MINI.S && MINI.S.focus ? MINI.S.focus : ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
   if (E.sky) {   // the shadow camera follows the player in whole shadow-map texels (84 m / 2048 px), so the shadows of the still world don't swim as she moves
     const L = E._sunL || (E._sunL = (() => { const m = new THREE.Matrix4().lookAt(new THREE.Vector3(40, 80, -50), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)); return {X:new THREE.Vector3().setFromMatrixColumn(m, 0), Y:new THREE.Vector3().setFromMatrixColumn(m, 1), p:new THREE.Vector3()}; })());
     const tx = 84 / 2048, p = L.p.set(f.x, 0, f.z), a = p.dot(L.X), b = p.dot(L.Y); p.addScaledVector(L.X, Math.round(a / tx) * tx - a).addScaledVector(L.Y, Math.round(b / tx) * tx - b);
@@ -337,7 +343,7 @@ function loop() {
   }
   { const pv = E.player && E.player.vehicle, fast = pv && Math.abs(pv.vF || 0) > 0.4;   // shadows refresh every other frame; every frame while she drives, or the car's own shadow lags a frame behind it and shudders
     if ((shadowTick++ & 1) === 0 || fast) renderer.shadowMap.needsUpdate = true; }
-  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen())) renderer.render(scene, camera);
+  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen()) && !(E.state === 'mini' && MINI.render())) renderer.render(scene, camera);
   if (window.CINE && CINE.active()) CINE.render();
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
   } catch (err) { console.error(err); }

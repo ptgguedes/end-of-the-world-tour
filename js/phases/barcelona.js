@@ -28,7 +28,7 @@
   function signOn(c, text, foe, y = 0) { // placard on a pole, held up in the right fist (arm raised: c.signArm)
     const k = text + foe, m = signMat[k] || (signMat[k] = stdMat({map:textTex(text.length > 14 ? text.split(' ').reduce((a, w) => { if ((a[a.length - 1] + ' ' + w).length > 12 && a[a.length - 1]) a.push(w); else a[a.length - 1] = (a[a.length - 1] + ' ' + w).trim(); return a; }, ['']) : text, {w:256, h:160, bg:foe ? '#141414' : '#fffdf2', color:foe ? '#ff4030' : '#b8141e', size:34, icon:foe ? false : undefined}), roughness:0.8, side:THREE.DoubleSide}));
     const g = new THREE.Group(); mesh(CG.cyl, toon(0x9a7a4a), g, 0, -0.45, 0).scale.set(0.024, 1.6, 0.024);   // pole: from just below the fist up past the board (the raised hand's -y points up)
-    const b = mesh(CG.box, m, g, 0, -0.95, 0); b.scale.set(1.0, 0.64, 0.03); g.userData.y0 = 0;
+    const b = mesh(CG.box, m, g, 0, -0.95, 0); b.scale.set(1.0, 0.64, 0.03); b.rotation.z = Math.PI;   /* the raised hand turns the placard over: the text is set the other way up so it reads right */ g.userData.y0 = 0;
     const hand = c.wrists && c.wrists[1]; if (!hand) { g.position.set(0.28, 2.55, 0.12); c.root.add(g); return g; }
     hand.add(g); if (c.glbNpc && c.glb) adoptProp(c, g, 1); c.signArm = true; return g;
   }
@@ -426,7 +426,7 @@
     { const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('GRAN TEATRE', {w:512, h:74, bg:'#3a2a1a', color:'#f2d27a', size:48}), roughness:0.6})); sg.position.set(-15.12, 5.6, -22); sg.rotation.y = Math.PI / 2; G.add(sg); }
     // a small stage for the assembly (steps you can climb) and banners across the street
     { stage(); E.box(-3.5, 3.5, 86, 90, 1.0); for (let k = 0; k < 2; k++) E.box(-1.2, 1.2, 84.8 + k * 0.6, 85.4 + k * 0.6, 0.33 * (k + 1));
-      for (const [z, t] of [[58, 'LA VIVIENDA ES UN DERECHO'], [10, "L'HABITATGE ÉS UN DRET · VAGA GENERAL"], [-46, 'BAJEMOS LOS ALQUILERES']]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(22, 1.5), stdMat({map:textTex(t, {w:1024, h:70, bg:'#fffdf2', color:'#b8141e', size:44}), side:THREE.DoubleSide, roughness:0.9})); b.position.set(0, 8.2, z); G.add(b); for (const s of [-1, 1]) mesh(CG.cyl, toon(0x2a2a2a), G, s * 13.2, 8.6, z).scale.set(0.01, 0.01, 0.01); } }
+      for (const [z, t] of [[58, 'LA VIVIENDA ES UN DERECHO'], [10, "L'HABITATGE ÉS UN DRET · VAGA GENERAL"], [-46, 'BAJEMOS LOS ALQUILERES']]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(22, 1.5), stdMat({map:textTex(t, {w:1024, h:70, bg:'#fffdf2', color:'#b8141e', size:44}), roughness:0.9})); b.position.set(0, 8.2, z); G.add(b); const bk = new THREE.Mesh(b.geometry, b.material); bk.position.set(0, 8.2, z - 0.02); bk.rotation.y = Math.PI; G.add(bk);   /* printed on both sides, so it never reads mirrored */ for (const s of [-1, 1]) mesh(CG.cyl, toon(0x2a2a2a), G, s * 13.2, 8.6, z).scale.set(0.01, 0.01, 0.01); } }
     // south end: the port monument (column with a statue), then the harbour, the beach and the sail-shaped hotel
     { const gr = surf('granite', 3, 1), bz0 = toon(0x3e4a44, {metalness:0.55, roughness:0.45}), MG = new THREE.Group();
       boxAt(13, 0.6, 13, 0, 0.3, -104, gr, {collide:true}); boxAt(10.5, 0.6, 10.5, 0, 0.9, -104, gr, {collide:true}); boxAt(8, 3.2, 8, 0, 2.8, -104, gr, {cast:true, collide:true}); E.box(-4, 4, -108, -100, 99);
@@ -745,6 +745,7 @@
     bg(g, mx, mz, s) { g.fillStyle = '#8a8880'; g.fillRect(mx(-50), mz(ZS), 100 * s, (ZN - ZS) * s); g.fillStyle = '#c8c2b4'; g.fillRect(mx(-7), mz(ZS), 14 * s, (ZN - ZS) * s); g.fillStyle = '#b08a5a'; for (const b of E.boxes) if (b.h > 8) g.fillRect(mx(b.x0), mz(b.z0), (b.x1 - b.x0) * s, (b.z1 - b.z0) * s); },
     marks(g, mx, mz) { for (const t of targets) if (t.alive) { g.fillStyle = t.kind === 'sign' ? '#ff3020' : '#30c0ff'; g.beginPath(); g.arc(mx(t.pos.x), mz(t.pos.z), 2.6, 0, 7); g.fill(); } } };
   P.focus = new THREE.Vector3(0, 0, 60);
+  P._kit = {crowd:() => crowd, tourists:() => tourists, H:Hgt};   // for the epilogue (js/mini_gegant.js)
   P.outroDur = 9;
   P.outroStart = () => {
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.el.style.display = 'none'; e.converted = true; }); targets.forEach(t => { if (t.kind === 'sign' && t.owner.balcony) t.owner.c.root.visible = false; });

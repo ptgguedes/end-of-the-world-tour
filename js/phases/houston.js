@@ -1701,6 +1701,7 @@
     }
   };
   P.focus = HOME;
+  P._kit = {people:() => crowd.concat(E.voters.filter(v => v.converted).map(v => v.c)), traffic:() => traffic, walkers:() => walkers};   // for the epilogue (js/mini_orbit.js)
   P.outroDur = 9;
   P.outroStart = () => {
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.el.style.display = 'none'; e.converted = true; });

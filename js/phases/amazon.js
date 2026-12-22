@@ -774,6 +774,8 @@
     marks(g, mx, mz) { fires.forEach(f => { if (f.alive) { g.fillStyle = '#ff5010'; g.beginPath(); g.arc(mx(f.x), mz(f.z), 2.5 + f.k * 1.5, 0, 7); g.fill(); } }); trucks.forEach(t => { g.fillStyle = '#ff3b5c'; g.fillRect(mx(t.v.g.position.x) - 2, mz(t.v.g.position.z) - 2, 4, 4); }); }
   };
   P.focus = new THREE.Vector3(AX, 0, AZ);
+  // what the epilogue (js/mini_fire.js) needs from this map
+  P._kit = {AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); trucks.forEach(t => t.v.g.visible = false); }};
   P.outroDur = 9;
   P.outroStart = () => {
     fires.forEach(f => { f.alive = false; f.flames.forEach(fl => fl.s.visible = false); if (f.glow) f.glow.visible = false; if (f.emb) f.emb.forEach(e => e.s.visible = false); });
