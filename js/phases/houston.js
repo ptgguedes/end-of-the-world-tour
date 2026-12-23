@@ -969,7 +969,7 @@
     fzBuilding({x:cx, z:cz - 6, W:30, D:9, H:6.4, fh:3.2, look:sl, hide:[[cx - 15, cx - 6, cz - 2, cz + 8]],
       faces:{'+z':[['S', 'S', 'S', 'S', 'S', '-', '-', 'S', 'S', 'S'], ['S', 'S', 'S', '-', '-', '-', '-', '-', 'S', 'S']], '-z':[S10, S10], '+x':[S3, S3], '-x':[S3, S3]}});
     fzBuilding({x:cx - 10.5, z:cz + 3, W:9, D:10, H:6.4, fh:3.2, look:sl, faces:{'+z':[S3, S3], '+x':[S3, S3], '-x':[S3, S3]}});
-    { const co = toon(0xd8d2c4, {roughness:0.8}); bx(30.6, 0.42, 9.6, cx, 6.6, cz - 6, co, {cast:true}); bx(9.6, 0.42, 10.6, cx - 10.5, 6.6, cz + 3, co, {cast:true}); roofKit(cx, 6.8, cz - 6, 30.4, 9.4, 1); roofKit(cx - 10.5, 6.8, cz + 3.5, 9.4, 9.4, -1, {bare:true}); }
+    { const co = toon(0xd8d2c4, {roughness:0.8}); bx(30.6, 0.42, 9.6, cx, 6.6, cz - 6, co, {cast:true}); bx(9.6, 0.42, 10.6, cx - 10.5, 6.6, cz + 3, co, {cast:true}); roofKit(cx - 8.6, 6.8, cz - 6, 12.6, 9.4, 1); /* the east half stays clear: the radio club's antenna stands there */ roofKit(cx - 10.5, 6.8, cz + 3.5, 9.4, 9.4, -1, {bare:true}); }
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.4), stdMat({map:textTex('SPACE CITY ELEMENTARY', {w:768, h:76, bg:'#7a1c1c', color:'#fff'})})); sg.position.set(cx + 2, 5.4, cz - 1.45); scene.add(sg);
     { const en = HOMES.entry({w:4.6, h:2.86, d:1.25, stone:0xd8d0c0, frame:0x5a1a1c, canopy:0}); en.position.set(cx + 2, 0.18, cz - 1.5); scene.add(en); P._schoolDoor = en; }
     bx(5, 0.2, 2.4, cx + 2, 0.1, cz - 0.3, M.conc, {collide:true});
@@ -1721,7 +1721,7 @@
     }
   };
   P.focus = HOME;
-  P._kit = {people:() => crowd.concat(E.voters.filter(v => v.converted).map(v => v.c)), traffic:() => traffic, walkers:() => walkers};   // for the epilogue (js/mini_orbit.js)
+  P._kit = {people:() => crowd.concat(E.voters.filter(v => v.converted).map(v => v.c)), traffic:() => traffic, walkers:() => walkers, voters:() => E.voters.filter(v => v.converted).map(v => v.c)};   // for the epilogue (js/mini_orbit.js)
   P.outroDur = 9;
   P.outroStart = () => {
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.el.style.display = 'none'; e.converted = true; });
