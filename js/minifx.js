@@ -36,19 +36,19 @@ float f=smoothstep(uFn,uFf,vD);if(uKind<1.5)gl_FragColor.rgb=mix(gl_FragColor.rg
   // ---- flames: upright quads that turn to the camera, the fire itself drawn by noise rising through a teardrop. set(i, x,y,z, w,h, k, phase)
   function flames(n) {
     const g = quad(), A = new Float32Array(n * 3), B = new Float32Array(n * 4), aA = new THREE.InstancedBufferAttribute(A, 3), aB = new THREE.InstancedBufferAttribute(B, 4); aA.setUsage(THREE.DynamicDrawUsage); aB.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iP', aA); g.setAttribute('iS', aB);
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({uniforms:Object.assign({uWind:{value:new THREE.Vector2(0.3, 0)}}, FOG), transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({uniforms:Object.assign({uWind:{value:new THREE.Vector2(0.3, 0)}, uG:{value:1}}, FOG), transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
       vertexShader:`attribute vec3 iP;attribute vec4 iS;uniform vec2 uWind;varying vec2 vU;varying float vK,vP,vD;void main(){vU=position.xy+0.5;vK=iS.z;vP=iS.w;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 w=iP+r*position.x*iS.x+vec3(0.,vU.y*iS.y,0.);w.xz+=uWind*vU.y*vU.y*iS.y;vec4 m=viewMatrix*vec4(w,1.);vD=-m.z;gl_Position=projectionMatrix*m;}`,
-      fragmentShader:`precision highp float;uniform float uT,uTh,uFn,uFf;varying vec2 vU;varying float vK,vP,vD;
+      fragmentShader:`precision highp float;uniform float uT,uTh,uFn,uFf,uG;varying vec2 vU;varying float vK,vP,vD;
 #include <common>
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 u=vU;float t=uT*1.5+vP*9.;vec2 q=vec2(u.x*3.2+vP*13.,u.y*2.6-t*1.5);float n=ns(q)*0.55+ns(q*2.1+vec2(3.1,-t*0.9))*0.3+ns(q*4.3+vec2(1.7,-t*1.9))*0.15;
 float x=(u.x-0.5)*2.+(n-0.5)*0.9*u.y;float w=mix(0.78,0.1,pow(u.y,0.75));float b=1.-smoothstep(w*0.35,w,abs(x));float v=b*(1.15-u.y*1.1)+(n-0.55)*(0.65+0.9*u.y);
 float a=smoothstep(0.16,0.42,v)*smoothstep(0.,0.07,u.y);float k=clamp((v-0.2)*1.5,0.,1.)*mix(0.75,1.05,vK);
 vec3 c=mix(vec3(0.75,0.07,0.005),vec3(1.35,0.24,0.012),smoothstep(0.05,0.55,k));c=mix(c,vec3(1.9,0.72,0.07),smoothstep(0.55,0.86,k));c=mix(c,vec3(2.4,1.5,0.5),smoothstep(0.9,1.05,k));
-a*=smoothstep(0.,0.25,vK)*(1.-smoothstep(.7,1.,abs(u.x-.5)*2.))*(1.-smoothstep(.8,1.,u.y));c=mix(c,vec3(9.),uTh);gl_FragColor=vec4(c*a,a*mix(0.55,0.95,uTh));if(a<0.01)discard;
+a*=smoothstep(0.,0.25,vK)*(1.-smoothstep(.7,1.,abs(u.x-.5)*2.))*(1.-smoothstep(.8,1.,u.y));c=mix(c,vec3(9.),uTh);c*=uG;gl_FragColor=vec4(c*a,a*mix(mix(0.96,0.55,uG),0.95,uTh));if(a<0.01)discard;
 #include <tonemapping_fragment>
 #include <encodings_fragment>
-gl_FragColor.rgb*=1.-0.35*smoothstep(uFn,uFf,vD);}`}));
+gl_FragColor.rgb*=1.-0.35*smoothstep(uFn,uFf,vD);}`}));   /* uG < 1: a fire seen from close by keeps its orange (the flames cover one another instead of adding up to white) */
     m.frustumCulled = false; m.renderOrder = 5; g.instanceCount = 0;
     return {mesh:m, n, set(i, x, y, z, w, h, k, ph) { A[i * 3] = x; A[i * 3 + 1] = y; A[i * 3 + 2] = z; B[i * 4] = w; B[i * 4 + 1] = h; B[i * 4 + 2] = k; B[i * 4 + 3] = ph; }, flush(c) { g.instanceCount = c; aA.needsUpdate = aB.needsUpdate = true; }}; }
   // ---- a hull lofted through cross sections along z: [z, centre y, half width, half height, squareness 2 (ellipse) … 5 (box), flatness of the belly 0…1]
