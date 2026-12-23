@@ -580,8 +580,8 @@
         const b = new THREE.Mesh(g, m); b.position.set((-36 + DX), h / 2, z - w / 2); b.receiveShadow = true; scene.add(b); E.box((-36 + DX) - d / 2, (-36 + DX) + d / 2, z - w, z, h); groundFloor(z, w); }
       boxAt(d + 0.6, 0.8, w + 0.6, (-36 + DX), h + 0.4, z - w / 2, toon(0x8f857c));
       // rooftop: water tank + antenna (very typical of Copacabana roofs)
-      if (Math.random() < 0.8) { boxAt(3.2, 2.4, 3.2, (-38 + DX) + rand(-3, 3), h + 2, z - w / 2 + rand(-2, 2), toon(0xd8d4cc, {roughness:0.9})); }
-      if (Math.random() < 0.5) mesh(CG.cyl, toon(0x666666, {metalness:0.7}), scene, (-33 + DX), h + 3, z - w * 0.3).scale.set(0.05, 4, 0.05);
+      if (Math.random() < 0.85) { const q = OBJ.put(scene, OBJ.roofTank(Math.random() < 0.55 ? 0 : 1), (-38 + DX) + rand(-3, 3), h + 2, z - w / 2 + rand(-2, 2), Math.PI / 2 * (Math.random() * 4 | 0)); bake(q); }
+      if (Math.random() < 0.6) bake(OBJ.put(scene, OBJ.antenna(), (-33 + DX), h + 0.8, z - w * 0.3, rand(0, 6)));
       z -= w + 0.8;
     }
     RI.build(true); RF.build(false); bake(RS);
@@ -607,12 +607,8 @@
     // each palm grows from a raised bed: a granite kerb, dark soil with sand, low ground cover (snake plants and grass tufts) round the trunk
     const soilT = canvasTex(64, 64, (g) => { g.fillStyle = '#5a4232'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 160; i++) { g.fillStyle = pick(['#6a5038', '#4a3426', '#c8b48a', '#3a2a1e', '#7a6040']); g.fillRect(rand(0, 64), rand(0, 64), rand(1, 3), rand(1, 3)); } });
     const bedM = {soil:stdMat({map:soilT, roughness:1}), kerb:toon(0xbfb8aa, {roughness:0.75}), cap:toon(0xd6d0c4, {roughness:0.6}), g:[toon(0x3d7232, {roughness:0.85}), toon(0x4f8a3a, {roughness:0.85}), toon(0x6a9a40, {roughness:0.85})], grass:toon(0x5a8e3a, {roughness:0.9})};
-    const palmBed = (g) => { const b = new THREE.Group(); b.rotation.y = -g.rotation.y; g.add(b); const S = 1.9, W = 0.16;
-      mesh(CG.box, bedM.soil, b, 0, 0.07, 0).scale.set(S - 2 * W, 0.1, S - 2 * W);
-      for (const [px, pz, w, d] of [[0, (S - W) / 2, S, W], [0, -(S - W) / 2, S, W], [(S - W) / 2, 0, W, S - 2 * W], [-(S - W) / 2, 0, W, S - 2 * W]]) { mesh(CG.box, bedM.kerb, b, px, 0.08, pz).scale.set(w, 0.16, d); mesh(CG.box, bedM.cap, b, px, 0.17, pz).scale.set(w + 0.02, 0.025, d + 0.02); }
-      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + rand(-0.3, 0.3), r = rand(0.5, 0.62); const m = mesh(CG.blob, pick(bedM.g), b, Math.cos(a) * r, 0.14, Math.sin(a) * r); m.scale.set(rand(0.2, 0.28), rand(0.13, 0.2), rand(0.2, 0.28)); }
-      for (let i = 0; i < 7; i++) { const a = rand(0, 6.283), r = rand(0.3, 0.7), cl = new THREE.Group(); cl.position.set(Math.cos(a) * r, 0.12, Math.sin(a) * r); b.add(cl);
-        for (let k = 0; k < 5; k++) { const l = mesh(CG.cone, bedM.grass, cl, 0, 0.1, 0); l.scale.set(0.025, 0.22, 0.025); l.rotation.set(Math.cos(k * 1.3) * 0.5, 0, Math.sin(k * 1.3) * 0.5); } } };
+    let bedI = 0; const plants = (b, R0, R1, n, y) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rand(-0.25, 0.25), r = rand(R0, R1); if (i % 4 === 3) OBJ.put(b, OBJ.agave(i % 3), Math.cos(a) * r, y - 0.02, Math.sin(a) * r, rand(0, 6), rand(0.55, 0.8)); else OBJ.put(b, OBJ.cover(i % 4), Math.cos(a) * r, y - 0.03, Math.sin(a) * r, rand(0, 6), rand(1.0, 1.5)); } };
+    const palmBed = (g) => { const b = new THREE.Group(); b.rotation.y = -g.rotation.y; g.add(b); OBJ.put(b, OBJ.palmBed(bedI++ % 3)); plants(b, 0.46, 0.68, 10, 0.14); };
     const palm = (x, z) => { const g = VEG.palm({h:rand(7.4, 9.2)}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; palmBed(g); bake(g); E.circle(x, z, 0.95); }; // coconut palms: curved ringed trunk, arched fronds, coconuts
     for (let z = ZF - 6; z > ZT + 6; z -= 11) palm(-0.6, z + Math.random() * 2);
     lampMat = stdMat({color:0xfff4c8, emissive:0xffd27a, emissiveIntensity:0});
@@ -639,40 +635,20 @@
       g.position.set(-9.6, 0, z); bake(g); E.circle(-9.6, z, 0.26);
     }
     const KT = {};
-    const kiosk = (x, z, roof) => {
-      const g = new THREE.Group();
-      mesh(CG.cyl, toon(0x1f7a4a, {roughness:0.5}), g, 0, 1.15, 0).scale.set(1.5, 2.3, 1.5);
-      mesh(CG.cyl, stdMat({color:0x9fd3ff, roughness:0.1, metalness:0.2, transparent:true, opacity:0.6}), g, 0, 1.7, 0).scale.set(1.52, 0.8, 1.52);
-      mesh(CG.cyl, toon(0xffffff), g, 0, 2.2, 0).scale.set(1.55, 0.3, 1.55);
-      { const rc = roof || 0xf2f2f2, key = 'kroof' + rc; const rt = KT[key] || (KT[key] = canvasTex(256, 64, (c, w, h) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#ffffff' : '#' + rc.toString(16).padStart(6, '0'); c.fillRect(i * 16, 0, 16, h); } c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, h - 10, w, 10); noiseOverlay(c, w, h, 0.06, 1); }));
-        const rm = KT[key + 'm'] || (KT[key + 'm'] = stdMat({map:rt, roughness:0.75})); const cone = new THREE.Mesh(KT.geo || (KT.geo = new THREE.ConeGeometry(1, 1, 16, 1, true)), rm); cone.position.set(0, 2.95, 0); cone.scale.set(2.5, 1.2, 2.5); cone.castShadow = true; g.add(cone);
-        mesh(CG.cyl, toon(0xffffff), g, 0, 2.36, 0).scale.set(2.5, 0.1, 2.5); mesh(CG.sph, toon(0xf2c400), g, 0, 3.6, 0).scale.set(0.12, 0.12, 0.12);
-        mesh(CG.cyl, toon(0xc89a62, {roughness:0.6}), g, 0, 1.12, 0).scale.set(1.72, 0.07, 1.72); // counter
-        for (let i = 0; i < 5; i++) { const a = i * 1.25; mesh(CG.sph, toon(0x4a8a2a, {roughness:0.7}), g, Math.cos(a) * 1.55, 1.27, Math.sin(a) * 1.55).scale.set(0.12, 0.13, 0.12); }
-        const sg = new THREE.Mesh(KT.sg || (KT.sg = new THREE.PlaneGeometry(1.5, 0.36)), KT.sm || (KT.sm = stdMat({map:textTex('ÁGUA DE COCO · AÇAÍ', {w:256, h:60, bg:'#1f7a4a', color:'#ffe98a', size:24}), side:THREE.DoubleSide}))); sg.position.set(0, 2.2, 1.57); g.add(sg); const sg2 = sg.clone(); sg2.position.set(0, 2.2, -1.57); sg2.rotation.y = Math.PI; g.add(sg2); }
-      for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; mesh(CG.cyl, toon(0xffffff), g, Math.cos(a) * 2.6, 0.38, Math.sin(a) * 2.6).scale.set(0.35, 0.04, 0.35); mesh(CG.cyl, toon(0x888888), g, Math.cos(a) * 2.6, 0.19, Math.sin(a) * 2.6).scale.set(0.04, 0.38, 0.04); }
-      g.position.set(x, 0, z); bake(g); E.circle(x, z, 1.8);
-    };
+    const kiosk = (x, z, roof) => { const g = new THREE.Group(); OBJ.put(g, OBJ.quiosque(roof || 0));
+      const sg = KT.sg || (KT.sg = new THREE.PlaneGeometry(1.7, 0.4)), sm = KT.sm || (KT.sm = stdMat({map:textTex('ÁGUA DE COCO · AÇAÍ', {w:512, h:120, bg:'#1f7a4a', color:'#ffe98a', size:46}), side:THREE.DoubleSide}));
+      for (const s of [0, Math.PI]) { const q = new THREE.Mesh(sg, sm); q.position.set(Math.sin(s) * 2.02, 2.3, Math.cos(s) * 2.02); q.rotation.y = s; g.add(q); }
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.25; OBJ.put(g, OBJ.stoolWood(), Math.cos(a) * 2.55, 0, Math.sin(a) * 2.55, a, [1, 1.25, 1]); }
+      g.position.set(x, 0, z); g.rotation.y = rand(0, 0.5); bake(g); E.circle(x, z, 1.8); };
     for (let z = ZF - 20; z > ZT + 20; z -= 38) kiosk(3.6, z);
     for (let z = ZMAX - 40; z > ZMIN + 20; z -= 45) kiosk(22 + Math.random() * 10, z + Math.random() * 10, pick([0xf2c400, 0x2a8a4a, 0x2a6fb0]));
-    const umbCols = [0xc8203a, 0xf2c400, 0x1d6fb0, 0xe06010, 0x2a8a4a, 0xffffff, 0xe05090];
-    const chairTex = umbCols.map(c => canvasTex(32, 32, (g) => { g.fillStyle = '#' + c.toString(16).padStart(6, '0'); g.fillRect(0, 0, 32, 32); g.fillStyle = '#fff'; for (let x = 0; x < 32; x += 8) g.fillRect(x, 0, 4, 32); }));
-    const chairM = chairTex.map(t => stdMat({map:t, roughness:0.8, side:THREE.DoubleSide}));
-    const umbGeo = new THREE.ConeGeometry(1.5, 0.55, 16, 1, true), umbM = umbCols.map((c, i) => stdMat({map:canvasTex(256, 64, (g, w, h) => { const a = '#' + c.toString(16).padStart(6, '0'), b = i % 2 ? '#ffffff' : a; for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? b : a; g.fillRect(k * 32, 0, 32, h); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(k * 32, 0, 1.5, h); } g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 0, w, 5); g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 5, w, 3); noiseOverlay(g, w, h, 0.05, 1); }), side:THREE.DoubleSide, roughness:0.8}));
-    for (let i = 0; i < 150; i++) {
-      const x = 8 + Math.random() * 28, z = ZF - Math.random() * (ZF - ZT - 30);
-      const g = new THREE.Group();
-      mesh(CG.cyl, toon(0xdddddd, {metalness:0.5, roughness:0.3}), g, 0, 1.2, 0).scale.set(0.035, 2.4, 0.035);
-      const c = mesh(umbGeo, umbM[Math.random() * umbM.length | 0], g, 0, 2.35, 0); c.rotation.z = (Math.random() - 0.5) * 0.3;
-      if (Math.random() < 0.65) for (let k = 0; k < 2; k++) {
-        const ch = new THREE.Group(); const m = pick(chairM);
-        const seat = mesh(CG.box, m, ch, 0, 0.3, 0); seat.scale.set(0.55, 0.03, 0.9);
-        const back = mesh(CG.box, m, ch, 0, 0.52, -0.55); back.scale.set(0.55, 0.03, 0.72); back.rotation.x = 1.0;
-        for (const s of [-1, 1]) { mesh(CG.box, toon(0xcccccc, {metalness:0.6, roughness:0.3}), ch, 0.27 * s, 0.15, 0.35).scale.set(0.03, 0.3, 0.03); }
-        ch.position.set(-0.7 + k * 1.4, 0, 1.4); ch.rotation.y = Math.PI + (Math.random() - 0.5) * 0.4; g.add(ch);
-      } else { const tw = mesh(CG.box, toon(pick(umbCols), {roughness:1}), g, 0.8, 0.02, 0.5); tw.scale.set(0.9, 0.02, 1.8); }
-      g.position.set(x, 0, z); g.rotation.y = Math.random() * 0.6 - 0.3; bake(g); E.circle(x, z, 0.1);
-    }
+    const SC = [[0xd8303a, 0xffffff], [0xf2b820, 0xffffff], [0x2470c0, 0xffffff], [0xe86a1c, 0xfff2dc], [0x2a8f56, 0xffffff], [0xf2ede0], [0xe0568e, 0xffffff], [0x1f9aa8, 0xf6e2a0], [0x2470c0], [0xd8303a], [0x7a3fa0, 0xf2c030]];
+    for (let i = 0; i < 150; i++) { const x = 8 + Math.random() * 28, z = ZF - Math.random() * (ZF - ZT - 30), g = new THREE.Group(), c = pick(SC), tilt = pick([0, 0.14, -0.14, 0.2]);
+      OBJ.put(g, OBJ.beach(c[0], c[1], tilt), 0, 0, 0, pick([0, 1.6, 3.1]));
+      const c2 = pick(SC); if (Math.random() < 0.68) { for (let k = 0; k < 2; k++) { const lo = Math.random() < 0.3, q = OBJ.put(g, lo ? OBJ.lounger(c2[0], c2[1] || 0xffffff) : OBJ.beachChair(c2[0], c2[1] || 0xffffff), -0.62 + k * 1.24 + rand(-0.08, 0.08), 0, 1.25 + rand(-0.1, 0.2), rand(-0.25, 0.25)); } if (Math.random() < 0.55) OBJ.put(g, OBJ.cooler(pick([0x2470c0, 0xd8303a, 0x2a8f56])), 0, 0, 0.95, rand(-0.5, 0.5)); }
+      else { OBJ.put(g, OBJ.towel(c2[0], c2[1] || 0xf2b820), 0.85, 0.004, 0.5, rand(-0.3, 0.3)); if (Math.random() < 0.5) OBJ.put(g, OBJ.ballB(), 1.5, 0, -0.2, rand(0, 3)); }
+      if (Math.random() < 0.16) { const bd = OBJ.put(g, OBJ.board(...pick([[0xf4f2ea, 0xd8303a], [0xf6d868, 0x1f7a8a], [0x8ad0d8, 0xffffff], [0xf4f2ea, 0x2a8f56]])), -1.5, -0.22, 0.2, rand(0, 6)); bd.rotation.z = rand(-0.12, 0.12); }
+      g.position.set(x, 0, z); g.rotation.y = Math.random() * 0.6 - 0.3; bake(g); E.circle(x, z, 0.1); }
     for (let z = ZF - 4; z > ZT + 30;) {
       const r = Math.random(); const type = r < 0.15 ? 'bus' : r < 0.45 ? 'taxiRio' : pick(['sedan', 'sedan', 'suv']);
       const col = type === 'bus' ? pick([0xf2f2f2, 0x1d5fa8, 0xe8a400]) : type === 'taxiRio' ? 0xf2c400 : pick([0x8a1c1c, 0x2b4a8a, 0xdddddd, 0x222222, 0x6a6a6a, 0x2a6a4a]);
@@ -689,9 +665,7 @@
     const bushM = [surf('leaves', 1.5, 1.5, {color:0x9ac88a, roughness:0.9}), surf('leaves', 1.5, 1.5, {color:0xb0d8a0, roughness:0.9})];
     // flowering shrubs on the central median, each in a round planter: a stone kerb with a rounded cap, dark soil, a few low plants round the rim
     const ringG = new THREE.TorusGeometry(1, 0.07, 6, 32), cyl32 = new THREE.CylinderGeometry(1, 1, 1, 32); ringG.rotateX(Math.PI / 2);
-    const roundBed = (g, R) => { mesh(cyl32, bedM.kerb, g, 0, 0.09, 0).scale.set(R, 0.18, R); mesh(ringG, bedM.cap, g, 0, 0.18, 0).scale.set(R - 0.05, 1, R - 0.05);
-      mesh(cyl32, bedM.soil, g, 0, 0.19, 0).scale.set(R - 0.12, 0.02, R - 0.12);
-      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rand(-0.2, 0.2), r = R - rand(0.28, 0.4), m = mesh(CG.blob, pick(bedM.g), g, Math.cos(a) * r, 0.24, Math.sin(a) * r); m.scale.set(rand(0.16, 0.24), rand(0.1, 0.16), rand(0.16, 0.24)); m.castShadow = false; } };
+    const roundBed = (g, R) => { OBJ.put(g, OBJ.roundBed(bedI++ % 3, R)); plants(g, R - 0.55, R - 0.32, 16, 0.2); };
     const MX = (-11 + DX + 0.3 - 22.8) / 2;   // the middle of the median
     const bush = (x, z) => { const g = new THREE.Group(), b = VEG.bush({r:1.3, lobes:6, sprigs:14, color:0xa4d090, flowers:Math.random() < 0.5 ? [0xe84a7a, 0xff8c1a, 0xffffff] : null}); b.position.y = 0.17; b.rotation.y = Math.random() * 6; g.add(b); roundBed(g, 1.3);
       g.position.set(x, 0, z); bake(g); E.bushes.push({x, z, r:1.4}); };

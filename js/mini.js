@@ -30,7 +30,7 @@ const MINI = (() => {
       #mgCount{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(80px,15vw,180px);text-shadow:0 8px 34px rgba(0,0,0,.6);opacity:0}
       #mgUI .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.3,.8,.3,1)}#mgUI.film .lb{height:9vh}#mgUI.film #mgTop,#mgUI.film #mgRight,#mgUI.film #mgMid,#mgUI.film #mgBtns,#mgUI.film #mgPause,#mgUI.film .own{opacity:0!important}#mgUI.mgcd #mgTop,#mgUI.mgcd #mgRight,#mgUI.mgcd #mgMid,#mgUI.mgcd #mgBtns,#mgUI.mgcd .own{opacity:0!important}
       #mgTitle{position:absolute;left:0;right:0;top:24%;text-align:center;opacity:0;transition:opacity .9s}#mgTitle .k{font:700 clamp(11px,1.5vw,15px) Inter;letter-spacing:.36em;color:var(--ac2)}#mgTitle .t{font-size:clamp(34px,6.6vw,80px);line-height:1.05;margin-top:8px;text-shadow:0 6px 28px rgba(0,0,0,.65)}
-      #mgFade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s}#mgSkip{position:absolute;right:18px;bottom:14px;padding:6px 13px;border-radius:14px;background:rgba(0,0,0,.5);font:600 13px system-ui,sans-serif;display:none}
+      #mgFade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s}#mgSkip{position:absolute;right:18px;bottom:14px;padding:7px 20px 7px 16px;background:var(--pan,rgba(10,14,24,.86));clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);font:600 12.5px Inter,sans-serif;display:none}
       #mgCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);width:min(92vw,680px);max-height:92vh;overflow:auto;opacity:0;transition:opacity .4s,transform .4s;padding:0 0 18px;pointer-events:none}#mgCard.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
       #mgCard .hd{display:flex;justify-content:space-between;padding:9px 18px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,var(--ac),var(--ac2));font:700 11px Inter;letter-spacing:.18em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
       #mgCard h2{margin:14px 22px 2px;font-size:clamp(24px,4vw,38px);line-height:1.1}#mgCard p{margin:4px 22px 12px;font:500 clamp(13px,1.6vw,16px)/1.45 Inter;color:#dfe6f2}
@@ -53,7 +53,7 @@ const MINI = (() => {
       <div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div>
       <div id="mgTitle"><div class="k">${esc(TX('kicker'))}</div><div class="t os">${esc(TX('title'))}</div></div>
       <div id="mgLine" class="gl"></div>
-      <div id="mgCard" class="gl"></div><div id="mgFade"></div><div id="mgSkip">⏭ ${esc(T('ui.skipCine'))}</div>`;
+      <div id="mgCard" class="gl"></div><div id="mgFade"></div><div id="mgSkip">${UI.icon('play')} ${esc(T('ui.skipCine'))}</div>`;
     document.body.appendChild(el); S.ui = el; buttons();
     $m('mgPause').addEventListener('pointerdown', e => { e.stopPropagation(); if (S.mode === 'run') pause(); });
   }

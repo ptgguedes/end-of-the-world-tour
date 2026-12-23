@@ -30,9 +30,7 @@
   function lantern(x, y, z, cord) { // red silk lantern: body, gold caps, cord and tassel (baked)
     LM = LM || {red:stdMat({color:0xd8201a, emissive:0xff3010, emissiveIntensity:0.45, roughness:0.6}), gold:toon(0xc8a040, {metalness:0.6, roughness:0.35}), dark:toon(0x2a2a2a)};
     const g = new THREE.Group(); g.position.set(x, y, z);
-    mesh(CG.sph, LM.red, g, 0, 0, 0).scale.set(0.34, 0.3, 0.34);
-    for (const k of [-1, 1]) mesh(CG.cyl, LM.gold, g, 0, k * 0.27, 0).scale.set(0.17, 0.06, 0.17);
-    mesh(CG.box, LM.red, g, 0, -0.45, 0).scale.set(0.05, 0.3, 0.05);
+    OBJ.put(g, OBJ.lantern(0.35));
     mesh(CG.box, LM.dark, g, 0, 0.3 + cord / 2, 0).scale.set(0.015, cord, 0.015);
     bake(g); lanterns.push(LM.red);
   }
@@ -120,7 +118,7 @@
       const bar = mesh(CG.box, SM.casing2, pump, fx, fy, Dd / 2 + 0.02); bar.scale.set(0.02, fr * 2 - 0.04, 0.012);
       for (const [yy, rr, m] of [[0.58, 0.032, SM.foam], [0.42, 0.024, SM.foam]]) { const p1 = mesh(CG.cyl, m, pump, W / 2 + 0.06, yy + 0.2, -0.05); p1.scale.set(rr, 0.42, rr); const p2 = mesh(CG.cyl, m, pump, W / 2 + 0.06, yy + 0.41, -0.32); p2.scale.set(rr, 0.55, rr); p2.rotation.x = Math.PI / 2; mesh(CG.cyl, SM.copper, pump, W / 2 + 0.06, yy + 0.41, -0.6).scale.set(rr * 0.6, 0.06, rr * 0.6); }
       const cond = mesh(CG.cyl, SM.dkgrey, pump, -W / 2 + 0.1, 0.17, Dd / 2 - 0.05); cond.scale.set(0.015, 0.1, 0.015);
-      const smokeT = smokeTex; const smoke = []; for (let i = 0; i < 5; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT, depthWrite:false, transparent:true, color:0x403c38})); g.add(s); smoke.push({s, t:i / 5}); }
+      const smokeT = smokeTex; const smoke = []; for (let i = 0; i < 5; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:EFX.smokeTex(i), rotation:rand(-0.6, 0.6), depthWrite:false, transparent:true, color:0x403c38})); g.add(s); smoke.push({s, t:i / 5}); }
       E.circle(sx, sz, 0.75, 1.2);
       stoves.push({x:sx, z:sz, g, old, coal, pump, smoke, fan, done:false, p:0, pipeTop:new THREE.Vector3(-0.2, 3.7, -0.22)});
     }
@@ -211,7 +209,7 @@
       for (const e of [-0.22, 0.22]) mesh(CG.box, M2.steel, cg, chx + e, H * 0.5, chz + 1.0 * face).scale.set(0.04, H * 0.92, 0.04); for (let y = 1; y < H - 1; y += 0.6) mesh(CG.box, M2.steel, cg, chx, y, chz + 1.0 * face).scale.set(0.44, 0.03, 0.03);
       const duct = mesh(CG.cyl, M2.rust, cg, chx - 2.6, 3.2, chz); duct.scale.set(0.45, 4.6, 0.45); duct.rotation.z = Math.PI / 2; bake(cg); E.circle(chx, chz, 1.15);
       const sc = new THREE.Group(); sc.visible = false; scene.add(sc); mesh(new THREE.CylinderGeometry(1.1, 1.1, 9, 18), M2.white, sc, chx - 3.2, 4.5, chz); for (const y of [3, 6]) mesh(new THREE.TorusGeometry(1.12, 0.06, 4, 18), M2.green, sc, chx - 3.2, y, chz).rotation.x = Math.PI / 2; mesh(CG.box, M2.green, sc, chx - 3.2, 9.2, chz).scale.set(1.6, 0.4, 1.6); const dp = mesh(CG.cyl, M2.steel, sc, chx - 1.6, 7.5, chz); dp.scale.set(0.25, 3.0, 0.25); dp.rotation.z = Math.PI / 2; f.g.scrub = sc;
-      for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex, depthWrite:false, transparent:true, color:F.smoke})); scene.add(s); f.smoke.push({s, t:i / 9}); }
+      for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:EFX.smokeTex(Math.random() * 4 | 0), rotation:rand(-0.6, 0.6), depthWrite:false, transparent:true, color:F.smoke})); scene.add(s); f.smoke.push({s, t:i / 9}); }
       f.top = new THREE.Vector3(chx, H + 0.3, chz); f.col = new THREE.Color(F.smoke); area = {x0:chx - 5, x1:chx + 3, z0:chz - 4, z1:chz + 4, nx:3, nz:3, y:0.15};
     }
     if (F.kind === 'pipe') { // a rusty outfall through a concrete culvert into the lake / canal behind the back wall, a dark trail and a coloured stain; after: a treatment plant with two round tanks
@@ -244,10 +242,10 @@
   function pile(x, z) {
     const M2 = factoryMats(), g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     for (let i = 0; i < 7; i++) { const b = mesh(CG.box, M2.box, g, rand(-0.8, 0.8), 0.25 + (i > 4 ? 0.45 : 0), rand(-0.5, 0.5)); b.scale.set(rand(0.5, 0.8), rand(0.35, 0.5), rand(0.4, 0.6)); b.rotation.y = rand(0, 3); }
-    for (let i = 0; i < 4; i++) { const b = mesh(CG.sph, M2.bag, g, rand(-1, 1), 0.3, rand(-0.6, 0.6)); b.scale.set(0.42, 0.36, 0.4); }
-    for (let i = 0; i < 8; i++) { const b = mesh(CG.cyl, pick([M2.bottle, M2.can, M2.canR]), g, rand(-1.1, 1.1), 0.08, rand(-0.8, 0.8)); b.scale.set(0.06, 0.25, 0.06); b.rotation.z = Math.PI / 2; b.rotation.y = rand(0, 3); }
+    for (let i = 0; i < 4; i++) { OBJ.put(g, OBJ.sack(i % 4, i % 3 === 2 ? 0x2a4a6a : 0x17181b), rand(-1, 1), i === 3 ? 0.35 : -0.02, rand(-0.6, 0.6), rand(0, 6), rand(0.9, 1.2)); }
+    for (let i = 0; i < 8; i++) { for (let q = 0; q < 2; q++) { const b = OBJ.put(g, (i + q) % 2 ? OBJ.bottle(pick([0x9fd0e0, 0x8fc8a0])) : OBJ.can(pick([0xc82a2a, 0x2a6ab8, 0x2f8a4a])), rand(-1.25, 1.25), 0.05, rand(-0.95, 0.95), 0, 1.35); b.rotation.set(Math.PI / 2, 0, rand(0, 6)); } }
     { const st = mesh(new THREE.CircleGeometry(1.4, 16), new THREE.MeshBasicMaterial({color:0x2a2018, transparent:true, opacity:0.3, depthWrite:false}), g, 0, 0.02, 0); st.rotation.x = -Math.PI / 2; }
-    const sg = new THREE.Group(); sg.visible = false; sg.position.set(x, 0, z); scene.add(sg); M2.bins.forEach((m, k) => { mesh(CG.box, m, sg, -1.05 + k * 0.7, 0.5, 0).scale.set(0.6, 1.0, 0.6); mesh(CG.box, toon(0x2a2a2a), sg, -1.05 + k * 0.7, 1.03, 0).scale.set(0.64, 0.06, 0.64); });
+    const sg = new THREE.Group(); sg.visible = false; sg.position.set(x, 0, z); scene.add(sg); M2.bins.forEach((m, k) => { const wc = '#' + (m.color ? m.color.clone().convertLinearToSRGB().getHexString() : '2a5a2a'), wb = new THREE.Mesh(PROP.wheelieBin(new THREE.Color(wc).getHex(), OBJ.dk(new THREE.Color(wc).getHex(), 0.8)), PROP.mat()); wb.position.set(-1.05 + k * 0.7, 0, 0); wb.castShadow = true; sg.add(wb); { const lb = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), m); lb.position.set(-1.05 + k * 0.7, 0.6, 0.345); sg.add(lb); } });
     E.circle(x, z, 1.0);
     let f = null, bd = 1e9; for (const o of factories) { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; f = o; } }
     piles.push({x, z, g, sg, done:false, f});
@@ -670,9 +668,9 @@
       for (const [x, z] of [[-280, -800], [260, -800], [330, -720]]) add('ct', conc, hyp, x, 0, z, 0, 34, 80, 34);
       const tops = []; for (let k = 0; k < 7; k++) { const x = -270 + k * 90, z = -680 + (k % 2) * 30, h = rand(80, 110); add('chim', band, new THREE.CylinderGeometry(0.7, 1, 1, 16), x, h / 2, z, 0, 3.4, h, 3.4); tops.push([x, h, z]); }
       for (let k = 0; k < 5; k++) add('shed', sh, tbox(110, 22, 34, 10, 8), -240 + k * 120, 11, -640, 0); for (let k = 0; k < 4; k++) add('conv', rust, BX, -200 + k * 130, 18, -700, 0, 2.4, 1.6, 70, -0.25);
-      for (const [x, h, z] of tops) for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex, transparent:true, depthWrite:false, color:0x5a5048, opacity:0.6})); const w = 26 + i * 12; s.scale.set(w, w, 1); s.position.set(x + i * 14, h + 8 + i * 12, z); scene.add(s); bgSmoke.push({s, o:0.62 - i * 0.1, x, y:h, z, i}); }
-      for (const [x, z] of [[-130, ZS], [0, ZS], [130, ZS]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex, transparent:true, depthWrite:false, color:0x6a5a48, opacity:0.5})); s.scale.set(60, 40, 1); s.position.set(x, 78, z); scene.add(s); bgSmoke.push({s, o:0.5, x, y:70, z, i:0}); }
-      for (const [x, z] of [[-280, -800], [260, -800], [330, -720]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex, transparent:true, depthWrite:false, color:0xffffff, opacity:0.55})); s.scale.set(70, 45, 1); s.position.set(x, 96, z); scene.add(s); } }
+      for (const [x, h, z] of tops) for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:EFX.smokeTex(Math.random() * 4 | 0), rotation:rand(-0.6, 0.6), transparent:true, depthWrite:false, color:0x5a5048, opacity:0.6})); const w = 26 + i * 12; s.scale.set(w, w, 1); s.position.set(x + i * 14, h + 8 + i * 12, z); scene.add(s); bgSmoke.push({s, o:0.62 - i * 0.1, x, y:h, z, i}); }
+      for (const [x, z] of [[-130, ZS], [0, ZS], [130, ZS]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:EFX.smokeTex(Math.random() * 4 | 0), rotation:rand(-0.6, 0.6), transparent:true, depthWrite:false, color:0x6a5a48, opacity:0.5})); s.scale.set(60, 40, 1); s.position.set(x, 78, z); scene.add(s); bgSmoke.push({s, o:0.5, x, y:70, z, i:0}); }
+      for (const [x, z] of [[-280, -800], [260, -800], [330, -720]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:EFX.smokeTex(Math.random() * 4 | 0), rotation:rand(-0.6, 0.6), transparent:true, depthWrite:false, color:0xffffff, opacity:0.55})); s.scale.set(70, 45, 1); s.position.set(x, 96, z); scene.add(s); } }
     // ---------- wind turbines along the western hills, turning
     { const wt = toon(0xf2f4f4, {roughness:0.4}); for (let k = 0; k < 11; k++) { const x = -760 - (k % 2) * 60, z = -520 + k * 100; add('wtt', wt, new THREE.CylinderGeometry(0.6, 1.4, 1, 12), x, 40, z, 0, 1, 80, 1); add('wtn', wt, BX, x + 1, 81, z, 0, 7, 3, 3);
         const r = new THREE.Group(); r.position.set(x + 4.8, 81, z); for (let b = 0; b < 3; b++) { const bl = new THREE.Mesh(CG.box, wt); bl.scale.set(1.6, 38, 0.4); bl.position.y = 19; const arm = new THREE.Group(); arm.rotation.z = b * Math.PI * 2 / 3; arm.add(bl); r.add(arm); } r.rotation.y = Math.PI / 2; scene.add(r); turbines.push(r); } }
@@ -681,7 +679,7 @@
     flush();
   }
   function world() {
-    smokeTex = smokeTex || canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    smokeTex = EFX.smokeTex(0);
     { const bm = surf('asphalt', 1, 1); for (const [a0, a1, b0, b1] of [[-900, 900, -900, -150], [-900, -82, -150, -80], [4, 900, -150, -80], [-900, -78, -80, -68], [-2, 900, -80, -68], [-900, 900, -68, 66], [-900, -78, 66, 73], [24, 900, 66, 73], [-900, 900, 73, 900]]) pavePiece(bm, a0, a1, b0, b1, -0.05, 15); }
     { // grey concrete pavers laid in a running bond, each a slightly different shade, worn paths, oil spots, a few cracked and sunken ones
       const pv = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#6e6c66'; g.fillRect(0, 0, w, h); const bw = 32, bh = 16;
@@ -726,7 +724,7 @@
   }
   P.build = () => {
     SMAT = null; FM = null; stoves = []; fixed = 0; aqi = AQI0; crowd = []; holdT = 0; lanterns = []; gates = []; YARDS = []; factories = []; piles = []; photos = 0; homes = []; solar = 0; waterMats = []; bgSmoke = []; turbines = [];
-    smokeTex = smokeTex || canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    smokeTex = EFX.smokeTex(0);
     world(); drone = makeDrone(); if (droneHud) droneHud.style.display = 'none';
     // residents: elders playing xiangqi, delivery riders, students, shop owners
     const types = ['grandpa', 'grandma', 'uni', 'worker', 'shopkeeper', 'engineer', 'student', 'artist'];

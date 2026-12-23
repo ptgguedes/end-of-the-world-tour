@@ -219,8 +219,7 @@
       pbx(sub, nmM, 0, 3.62, 0.356, 4.7, 0.42, 1, undefined, pB().pl);
       IA('pil', CG.box, toon(0xe2d6bc), sx - 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry); IA('pil', CG.box, toon(0xe2d6bc), sx + 2.75, 2.2, F + o * 0.28, 0.45, 4.4, 0.4, ry);
       IA('fascia', CG.box, toon(0xffffff, {roughness:0.5}), sx, 3.62, F + o * 0.24, 5.1, 0.5, 0.22, ry, c);
-      const aw = BOX(5.2, 0.08, 1.7, sx, 3.9, F + o * 1.05, toon(c, {roughness:0.85})); aw.rotation.x = o * 0.32;
-      for (let k = -2.4; k <= 2.4; k += 0.4) IA('scallop', CG.cyl, toon(0xffffff, {roughness:0.85}), sx + k, 3.6, F + o * 1.85, 0.2, 0.04, 0.2, 0, c);
+      IA('awn' + c, OBJ.awning(5.2, 1.7, c, i % 12 < 6 ? 0xf0e8d6 : c, 0.55), KIT.mat(), sx, 4.1, F + o * 0.36, 1, 1, 1, ry);
       IA('lantern', CG.box, toon(0x1a1a1a, {metalness:0.5}), sx - 2.75, 3.1, F + o * 0.55, 0.12, 0.3, 0.12); }
     { const xs = [-w / 2, w / 2]; holes.forEach(q => xs.push(q[0], q[1])); xs.sort((a, b) => a - b);   // the wall layer of the base, piers and lintels, and its returns at the ends of the block
       for (let k = 0; k < xs.length - 1; k++) { const a = xs[k], b = xs[k + 1], m = (a + b) / 2; if (b - a < 0.005) continue; const q = holes.find(q => m > q[0] && m < q[1]);
@@ -264,28 +263,22 @@
     const red = toon(0x8a1020, {roughness:0.8});
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
       const tx = x + i * 2.2, tz = z + face * (1.5 + j * 1.8);
-      mesh(CG.cyl, toon(0x333333, {metalness:0.6}), scene, tx, 0.37, tz).scale.set(0.04, 0.74, 0.04);
-      mesh(CG.cyl, toon(0xe8e2d0, {roughness:0.4}), scene, tx, 0.75, tz).scale.set(0.35, 0.03, 0.35); E.circle(tx, tz, 0.35, 0.8);
-      for (const s of [-1, 1]) { const ch = new THREE.Group(); mesh(CG.box, toon(0xa07040, {roughness:0.6}), ch, 0, 0.45, 0).scale.set(0.42, 0.04, 0.42); mesh(CG.box, toon(0xa07040, {roughness:0.6}), ch, 0, 0.75, -0.2).scale.set(0.42, 0.55, 0.04); ch.position.set(tx + s * 0.6, 0, tz); ch.rotation.y = s * Math.PI / 2; scene.add(ch); }
+      bake(OBJ.put(scene, OBJ.bistroTable(), tx, 0, tz, i + j)); E.circle(tx, tz, 0.35, 0.8); const rc = pick([[0x1d3f7a, 0xf0e8d6], [0x8a1a28, 0xf0e8d6], [0x2a5a3a, 0xf0e8d6]]);
+      for (const s of [-1, 1]) bake(OBJ.put(scene, OBJ.rattan(...rc), tx + s * 0.62, 0, tz + rand(-0.06, 0.06), -s * Math.PI / 2 + rand(-0.25, 0.25)));
     }
-    const aw = boxAt(10, 0.12, 4.2, x + 3.3, 3.2, z + face * 2.4, red); aw.rotation.x = face * 0.12;
+    bake(OBJ.put(scene, OBJ.awning(10, 4.0, 0x8a1020, 0xf2ead8, 0.62), x + 3.3, 3.42, z + face * 0.3, face > 0 ? 0 : Math.PI));
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.8), stdMat({map:textTex(pick(['CAFÉ DE LA RÉPUBLIQUE', 'LE BISTROT', 'BRASSERIE DU MARCHÉ']), {w:512, h:100, bg:'#1d2a1d', color:'#e8d090', size:40})}));
     sign.position.set(x + 3.3, 3.6, z + face * 0.25); if (face < 0) sign.rotation.y = Math.PI; scene.add(sign);
   }
   function morris(x, z) {
     const posters = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#1d4a3a'; g.fillRect(0, 0, w, h); const P = [['music', 'CONCERT', '#2b4a8a', '#f2d060', 'SAMEDI · 20 H'], ['theatre', 'THÉÂTRE', '#c83030', '#fff3d0', 'LE MISANTHROPE'], ['bulb', 'EXPO', '#f2e6c8', '#1d2a5a', 'SCIENCE & CITOYENS'], ['music', 'OPÉRA', '#3a1a4a', '#e8c070', 'LA TRAVIATA']];
       for (let i = 0; i < 4; i++) { const q = P[(i + Math.floor(Math.random() * 4)) % 4]; SIGNART.miniPoster(g, 24 + i * 250, 50, 216, 400, q[0], q[1], q[2], q[3], q[4]); } for (let x = 0; x < w; x += 4) { g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(x, 0, 1, h); } });
-    mesh(CG.cyl, stdMat({map:posters, roughness:0.8}), scene, x, 1.6, z).scale.set(0.65, 3.2, 0.65);
-    mesh(CG.cone, toon(0x1d4a3a, {metalness:0.4}), scene, x, 3.6, z).scale.set(0.8, 0.8, 0.8);
+    mesh(CG.cyl, stdMat({map:posters, roughness:0.8}), scene, x, 1.8, z).scale.set(0.65, 2.42, 0.65);
+    bake(OBJ.put(scene, OBJ.morris(), x, 0, z));
     E.circle(x, z, 0.75);
   }
   function lamp(x, z) { // classic Paris lantern on a fluted cast-iron post
-    const g = new THREE.Group(); const m = toon(0x1d2a1d, {metalness:0.6, roughness:0.4});
-    mesh(CG.cyl, m, g, 0, 0.35, 0).scale.set(0.2, 0.7, 0.2); mesh(CG.cyl, m, g, 0, 2.3, 0).scale.set(0.07, 3.6, 0.07);
-    for (let k = 0; k < 3; k++) { const r = mesh(CG.torus, m, g, 0, 0.9 + k * 1.2, 0); r.scale.set(0.1, 0.1, 0.1); r.rotation.x = Math.PI / 2; }
-    mesh(CG.cyl, m, g, 0, 4.15, 0).scale.set(0.12, 0.1, 0.12);
-    const gl = mesh(CG.cone, lamp.gm || (lamp.gm = stdMat({color:0xfff2c8, emissive:0xffe0a0, emissiveIntensity:0.35, roughness:0.2, transparent:true, opacity:0.92})), g, 0, 4.45, 0); gl.scale.set(0.3, 0.55, 0.3); gl.rotation.x = Math.PI;
-    mesh(CG.cone, m, g, 0, 4.85, 0).scale.set(0.34, 0.28, 0.34); mesh(CG.sph, m, g, 0, 5.0, 0).scale.setScalar(0.06);
+    const g = new THREE.Group(); OBJ.put(g, OBJ.lampParis());
     g.position.set(x, 0, z); bake(g); E.circle(x, z, 0.22);
   }
   // Métro République entrances: opening in the pavement, stairs going down, tiled walls, iron balustrade, totem
@@ -336,20 +329,14 @@
   }
   function kiosque(x, z) { // Parisian newspaper kiosk
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); const gr = toon(0x1d3a2a, {metalness:0.35, roughness:0.5});
-    mesh(CG.box, gr, g, 0, 1.2, 0).scale.set(2.4, 2.4, 1.6);
-    const mags = canvasTex(256, 128, (gg, w, h) => { gg.fillStyle = '#20302a'; gg.fillRect(0, 0, w, h); for (let r = 0; r < 3; r++) for (let k = 0; k < 7; k++) { gg.fillStyle = pick(['#c83030', '#f2e6c8', '#2b4a8a', '#f4f4f4', '#e0a800', '#2a8a4a']); gg.fillRect(6 + k * 35, 8 + r * 40, 30, 34); gg.fillStyle = '#111'; gg.fillRect(9 + k * 35, 12 + r * 40, 24, 5); } });
-    for (const s2 of [-1, 1]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), stdMat({map:mags, roughness:0.8})); f.position.set(0, 1.2, s2 * 0.81); if (s2 < 0) f.rotation.y = Math.PI; g.add(f); }
-    const roof = mesh(CG.cone, gr, g, 0, 2.9, 0); roof.scale.set(1.8, 0.9, 1.4); roof.rotation.y = Math.PI / 4;
-    mesh(CG.sph, gr, g, 0, 3.4, 0).scale.setScalar(0.15);
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.3), stdMat({map:textTex('JOURNAUX', {w:256, h:42, bg:'#1d3a2a', color:'#f2c400', size:26}), side:THREE.DoubleSide})); sg.position.set(0, 2.55, 0.82); g.add(sg);
+    bake(OBJ.put(g, OBJ.kiosk('press', 0x1f4a38, 0x1f4a38), 0, 0, 0, 0, [0.95, 1, 0.92]));
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.3), stdMat({map:textTex('JOURNAUX', {w:256, h:42, bg:'#1d3a2a', color:'#f2c400', size:26}), side:THREE.DoubleSide})); sg.position.set(0, 2.5, 0.98); g.add(sg);
     E.obb(x, z, 2.4, 1.6, 0, 3);
   }
   function bench(x, z, rot) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
     const wood = toon(0x6a4a2a, {roughness:0.7}), iron = toon(0x1d2a1d, {metalness:0.6});
-    for (let k = 0; k < 3; k++) mesh(CG.box, wood, g, 0, 0.45, -0.18 + k * 0.17).scale.set(1.8, 0.04, 0.12);
-    for (let k = 0; k < 2; k++) { const b2 = mesh(CG.box, wood, g, 0, 0.7 + k * 0.17, -0.3); b2.scale.set(1.8, 0.1, 0.03); }
-    for (const sx of [-0.8, 0.8]) mesh(CG.box, iron, g, sx, 0.35, -0.05).scale.set(0.05, 0.7, 0.55);
+    OBJ.put(g, OBJ.bench(1.9, 0x5a7a4a, 0x26382e));
     bake(g); E.obb(x, z, 1.9, 0.7, rot, 0.75);
   }
   let JETS = null;
@@ -405,7 +392,7 @@
     for (let x = X0 + 4; x <= X1 - 4; x += 8) for (const z of [Z0 + 3, Z1 - 3]) planeTree(x, z);
     for (let x = X0 + 8; x <= X1 - 8; x += 16) { lamp(x, Z0 + 6); lamp(x, Z1 - 6); }
     for (const [x, z] of [[-60, -30], [55, 30], [-25, 32], [30, -32]]) morris(x, z);
-    for (const [x, z] of [[-40, -33], [45, 33], [70, -20]]) { const g = new THREE.Group(); const m = toon(0x1d3a2a, {metalness:0.5}); mesh(CG.cyl, m, g, 0, 1.2, 0).scale.set(0.25, 2.4, 0.25); mesh(CG.cone, m, g, 0, 2.7, 0).scale.set(0.45, 0.6, 0.45); g.position.set(x, 0, z); scene.add(g); E.circle(x, z, 0.4); }
+    for (const [x, z] of [[-40, -33], [45, 33], [70, -20]]) { bake(OBJ.put(scene, OBJ.bin(0x1f4a38, 0xc8a048), x, 0, z)); E.circle(x, z, 0.4); }
     cafe(-70, Z0 - 2, 1); cafe(40, Z0 - 2, 1); cafe(-20, Z1 + 2, -1); cafe(55, Z1 + 2, -1);
     FI = InstBatch(); for (let x = X0 - 20; x < X1 + 20;) { const w = rand(16, 22); block(x + w / 2, Z0 - 21, w, 14, 1); block(x + w / 2, Z1 + 21, w, 14, -1); x += w + 0.4; } FI.build(true);
     FI = InstBatch(); for (const sg of [-1, 1]) for (let z = Z0 + 5; z < Z1 - 2; z += 17) block(sg > 0 ? X1 + 20 : X0 - 20, z + 7, 16.4, 15, 1, sg > 0 ? -Math.PI / 2 : Math.PI / 2); FI.build(true);   // the short sides of the square get the same façades

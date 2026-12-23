@@ -2,31 +2,7 @@
 // origin at the ground, centred, facing +z. PROPM / PROPMM: shared materials (painted / metallic).
 const PROP = (() => {
   const cache = {}, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
-  function B() {
-    const parts = [];
-    const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
-    const b = {
-      add(geo, col, m) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m); if (!g.attributes.normal) g.computeVertexNormals();
-        const c = lin(col), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-        g.setAttribute('color', new THREE.BufferAttribute(a, 3)); for (const k in g.attributes) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); parts.push(g); return b; },
-      box(w, h, d, x, y, z, col, rx = 0, ry = 0, rz = 0) { return b.add(new THREE.BoxGeometry(w, h, d), col, M(x, y, z, rx, ry, rz)); },
-      rbox(w, h, d, r, x, y, z, col, rx = 0, ry = 0, rz = 0) { // rounded box: a rounded rectangle extruded with a bevel
-        r = Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3); const s = new THREE.Shape(), W = w / 2 - r, H = h / 2 - r;
-        s.moveTo(-W, -H); s.lineTo(W, -H); s.lineTo(W, H); s.lineTo(-W, H); s.lineTo(-W, -H);
-        const g = new THREE.ExtrudeGeometry(s, {depth:Math.max(1e-3, d - 2 * r), bevelEnabled:true, bevelThickness:r, bevelSize:r, bevelSegments:2, curveSegments:2}); g.translate(0, 0, -(d - 2 * r) / 2);
-        return b.add(g, col, M(x, y, z, rx, ry, rz)); },
-      cyl(r0, r1, h, seg, x, y, z, col, rx = 0, ry = 0, rz = 0, open = false) { return b.add(new THREE.CylinderGeometry(r0, r1, h, seg, 1, open), col, M(x, y, z, rx, ry, rz)); },
-      sph(r, x, y, z, col, sx = 1, sy = 1, sz = 1, ws = 10, hs = 6, t0 = 0, tl = Math.PI) { return b.add(new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, t0, tl), col, M(x, y, z, 0, 0, 0, sx, sy, sz)); },
-      tor(R, r, x, y, z, col, rx = 0, ry = 0, rz = 0, arc = Math.PI * 2, seg = 12) { return b.add(new THREE.TorusGeometry(R, r, 5, seg, arc), col, M(x, y, z, rx, ry, rz)); },
-      lathe(pts, seg, x, y, z, col) { return b.add(new THREE.LatheGeometry(pts.map(([u, v]) => new THREE.Vector2(u, v)), seg), col, M(x, y, z)); },
-      tube(pts, r, col, seg = 12, rs = 5) { return b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, rs, false), col); },
-      ext(shape, depth, x, y, z, col, rx = 0, ry = 0, rz = 0, bevel = 0) { return b.add(new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled:bevel > 0, bevelThickness:bevel, bevelSize:bevel, bevelSegments:1, curveSegments:8}), col, M(x, y, z, rx, ry, rz)); },
-      build() { let n = 0; parts.forEach(g => n += g.attributes.position.count); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0;
-        parts.forEach(g => { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); C.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; g.dispose(); });
-        const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3)); out.computeBoundingSphere(); return out; }
-    };
-    return b;
-  }
+  const B = () => KIT.B();
   const get = (key, fn) => cache[key] || (cache[key] = fn());
 
   // fire hydrant (US dry-barrel): flanged foot, ribbed barrel, bonnet dome with the pentagon operating nut, two hose nozzles and the big pumper nozzle with chained caps
@@ -114,19 +90,7 @@ const PROP = (() => {
     return b.build(); });
 
   // patio set: round glass-top table with an umbrella, four slatted chairs
-  const patio = (canopy = 0x1d5fb0) => get('patio' + canopy, () => { const b = B(), frame = 0x2a2a2a, glass = 0x8aa8b0, wood = 0x8a5a34;
-    b.cyl(0.55, 0.55, 0.02, 24, 0, 0.73, 0, glass); b.tor(0.55, 0.012, 0, 0.73, 0, frame, Math.PI / 2, 0, 0, Math.PI * 2, 24);
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; b.tube([[Math.cos(a) * 0.5, 0.72, Math.sin(a) * 0.5], [Math.cos(a) * 0.46, 0.35, Math.sin(a) * 0.46], [Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5]], 0.014, frame, 6, 4); }
-    b.cyl(0.02, 0.02, 2.3, 8, 0, 1.15, 0, 0xd8d8d0);   // umbrella pole
-    const can = new THREE.ConeGeometry(1.25, 0.42, 8, 1, true); b.add(can, canopy, new THREE.Matrix4().makeTranslation(0, 2.1, 0)); b.add(new THREE.ConeGeometry(1.25, 0.42, 8, 1, true).scale(1, -1, 1), new THREE.Color(canopy).multiplyScalar(0.7).getHex(), new THREE.Matrix4().makeTranslation(0, 2.1, 0));
-    b.sph(0.04, 0, 2.33, 0, 0xd8d8d0); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; b.box(0.04, 0.12, 0.02, Math.cos(a) * 1.24, 1.84, Math.sin(a) * 1.24, canopy, 0, -a); }   // valance
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, cx = Math.sin(a) * 0.95, cz = Math.cos(a) * 0.95, ry = a + Math.PI, fx = Math.sin(ry), fz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry);
-      const P = (u, v) => [cx + rx * u + fx * v, cz + rz * u + fz * v];
-      for (const u of [-0.22, 0.22]) for (const v of [-0.2, 0.2]) { const [x, z] = P(u, v); b.cyl(0.014, 0.014, 0.44, 6, x, 0.22, z, frame); }
-      for (let k = 0; k < 4; k++) { const [x, z] = P(0, -0.18 + k * 0.12); b.box(0.48, 0.022, 0.09, x, 0.45, z, wood, 0, ry); }   // seat slats
-      for (const u of [-0.22, 0.22]) { const [x, z] = P(u, -0.21); b.box(0.025, 0.5, 0.025, x, 0.68, z, frame, -0.12, ry); }
-      for (let k = 0; k < 3; k++) { const [x, z] = P(0, -0.24 - k * 0.02); b.box(0.46, 0.08, 0.02, x, 0.6 + k * 0.13, z, wood, -0.12, ry); }   // back slats
-      for (const u of [-0.24, 0.24]) { const [x, z] = P(u, 0); b.box(0.04, 0.025, 0.4, x, 0.64, z, frame, 0, ry); } }   // armrests
+  const patio = (canopy = 0x1d5fb0) => get('patio' + canopy, () => { const b = B(); b.merge(OBJ.bistroTable('wood')); b.merge(OBJ.cafe(canopy, 0xf4efe2, {nobase:1, R:1.32}), b.M(0, -0.12, 0)); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; b.merge(OBJ.slatChair(0x2a2e32, 0x9a6236), b.M(Math.sin(a) * 0.78, 0, Math.cos(a) * 0.78, 0, a + Math.PI + (i - 1.5) * 0.1, 0)); }
     return b.build(); });
 
   // public litter basket: perforated steel cylinder with rim bands on a pedestal foot, domed lid with an opening

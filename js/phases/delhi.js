@@ -321,8 +321,8 @@
       holesOf(len, base, top, 3, bay, (r, c) => r < 7 ? (((r % 3) + (c % 2)) % 2 === 0 ? [12 / 128, 116 / 128, 0.61, 2.39] : [28 / 128, 100 / 128, 0.7, 2.06]) : null, (s0, s1, ya, yb, r, c) => winFill(B, s0, s1, ya, yb, ox * 0.31 + oz * 0.17 + c * 3.7 + r * 1.3, ((r % 3) + (c % 2)) % 2 === 0 ? 'door' : 'win'));
       for (let r = 0, y = top; y - 3 > base && r < 7; r++, y -= 3) { B(N, len / 2, y - 2.93, 0.26, len, 0.14, 0.12, 0, 0xd8d0c0);
         for (let c = 0; c < uw * 2; c++) { const s = (c + 0.5) * bay;
-          if (((r % 3) + (c % 2)) % 2 === 0) { B(C, s, y - 2.44, 0.6, bay * 0.875, 0.14, 1.1, 1, 0xe2dccc); B(N, s, y - 1.97, 1.12, bay * 0.875, 0.8, 0.06, 0, 0xeae4d6); for (const e of [-1, 1]) B(N, s + e * (bay * 0.4375 - 0.03), y - 1.97, 0.66, 0.06, 0.8, 0.94, 0, 0xeae4d6); }
-          else { B(C, s, y - 0.6, 0.42, bay * 0.66, 0.08, 0.52, 1, 0xd0c8b8); B(N, s, y - 2.1, 0.28, bay * 0.6, 0.08, 0.2, 0, 0xd8d0c0); B(N, s, y - 1.38, 0.06, 0.06, 1.36, 0.08, 0, 0xe6e0d2); if ((c * 7 + r * 13) % 5 < 2) B(N, s + bay * 0.2, y - 2.42, 0.4, 0.7, 0.42, 0.4, 0, 0xe8e8e4); } } } }
+          if (((r % 3) + (c % 2)) % 2 === 0) { OBJ.put(G, OBJ.balcony(((Math.round(ox * 3 + oz * 5) + c * 5 + r * 7) % 12 + 12) % 12), ox + dx * s + nx * 0.02, y - 2.44, oz + dz * s + nz * 0.02, Math.atan2(nx, nz), [bay * 0.875 / 2.6, 1, 1]); }
+          else { B(C, s, y - 0.6, 0.42, bay * 0.66, 0.08, 0.52, 1, 0xd0c8b8); B(N, s, y - 2.1, 0.28, bay * 0.6, 0.08, 0.2, 0, 0xd8d0c0); B(N, s, y - 1.38, 0.06, 0.06, 1.36, 0.08, 0, 0xe6e0d2); if ((c * 7 + r * 13) % 5 < 2) OBJ.put(G, OBJ.wallAC(), ox + dx * (s + bay * 0.2) + nx * 0.1, y - 2.46, oz + dz * (s + bay * 0.2) + nz * 0.1, Math.atan2(nx, nz)); } } } }
     else if (type === 'bazaar') { const bay = tl / 2, jh = MC.jh || (MC.jh = texMat(tex('jharokha', 128, 128, (g) => { g.fillStyle = '#6e4c2a'; g.fillRect(0, 0, 128, 128); noiseOverlay(g, 128, 128, 0.14, 2); g.fillStyle = '#8a6a3a'; g.fillRect(0, 0, 128, 12); g.fillRect(0, 112, 128, 16); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 12, 128, 3); for (let k = 0; k < 3; k++) { const x = 22 + k * 42; g.fillStyle = '#3a2814'; g.beginPath(); g.arc(x, 48, 16, Math.PI, 0); g.fill(); g.fillRect(x - 16, 48, 32, 56); g.fillStyle = '#20262c'; g.beginPath(); g.arc(x, 50, 12, Math.PI, 0); g.fill(); g.fillRect(x - 12, 50, 24, 50); g.fillStyle = 'rgba(160,190,200,.35)'; g.fillRect(x - 10, 54, 8, 44); g.fillStyle = 'rgba(0,0,0,.4)'; for (let j = 0; j < 5; j++) g.fillRect(x - 12, 86 + j * 3, 24, 1); } }), 1, 1, {roughness:0.8}));
       skin(ox, oz, dx, dz, nx, nz, len, base, top, 3.2, bay, (r, c) => r < 5 && !(((r % 2) + (c % 2)) % 2) ? [36 / 128, 92 / 128, 0.55, 2.6] : null, col, false);
       holesOf(len, base, top, 3.2, bay, (r, c) => r < 5 && !(((r % 2) + (c % 2)) % 2) ? [36 / 128, 92 / 128, 0.55, 2.6] : null, (s0, s1, ya, yb, r, c) => winFill(B, s0, s1, ya, yb, ox * 0.29 + oz * 0.13 + c * 2.9 + r * 1.7, 'arch'));
@@ -363,8 +363,8 @@
       const sw = Math.min(w - 1, 11); for (const [ax, out, on] of [['x', 1, sides.zp], ['x', -1, sides.zm], ['z', 1, sides.xp], ['z', -1, sides.xm]]) { if (!on) continue; const s = new THREE.Mesh(new THREE.PlaneGeometry(ax === 'x' ? sw : Math.min(d - 1, 11), 2.4), st); s.position.set(ax === 'x' ? cx : cx + out * (w / 2 + 0.08), top - 2.2, ax === 'x' ? cz + out * (d / 2 + 0.08) : cz); s.rotation.y = ax === 'x' ? (out > 0 ? 0 : Math.PI) : (out > 0 ? Math.PI / 2 : -Math.PI / 2); scene.add(s); } }
     } else if (type === 'sand') { if (lvl) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) chhatri(G, cx + a * (w / 2 - 1.6), top, cz + b * (d / 2 - 1.6)); mesh(CG.box, toon(0xead9b8), G, cx, top + 0.25, cz).scale.set(w + 0.4, 0.5, d + 0.4); }
     else { // rooftops: black water tanks, a stair head, sometimes a satellite dish; shops on the street sides
-      for (let i = 0, n = lvl ? 1 + (Math.random() * 3 | 0) : 1; i < n; i++) { const tx = cx + rand(-w / 2 + 1.5, w / 2 - 1.5), tz = cz + rand(-d / 2 + 1.5, d / 2 - 1.5); mesh(CG.cyl, toon(0x16181a, {roughness:0.6}), G, tx, top + 1.1, tz).scale.set(0.75, 1.5, 0.75); mesh(CG.box, toon(0x6a6a66), G, tx, top + 0.2, tz).scale.set(1.5, 0.4, 1.5); }
-      mesh(CG.box, toon(0xd8d0c0), G, cx - w / 4, top + 1.3, cz + d / 4).scale.set(3, 2.6, 3); for (const s of [-1, 1]) { mesh(CG.box, toon(0xcfc8b8), G, cx, top + 0.45, cz + s * d / 2).scale.set(w, 0.9, 0.2); mesh(CG.box, toon(0xcfc8b8), G, cx + s * w / 2, top + 0.45, cz).scale.set(0.2, 0.9, d); }
+      for (let i = 0, n = lvl ? 1 + (Math.random() * 3 | 0) : 1; i < n; i++) { const tx = cx + rand(-w / 2 + 1.5, w / 2 - 1.5), tz = cz + rand(-d / 2 + 1.5, d / 2 - 1.5); OBJ.put(G, OBJ.sintex(i % 3), tx, top, tz, rand(0, 6), rand(0.9, 1.1)); }
+      OBJ.put(G, OBJ.stairHead(Math.random() * 4 | 0), cx - w / 4, top + 1.25, cz + d / 4, pick([0, Math.PI, Math.PI / 2, -Math.PI / 2])); for (const s of [-1, 1]) { mesh(CG.box, toon(0xcfc8b8), G, cx, top + 0.45, cz + s * d / 2).scale.set(w, 0.9, 0.2); mesh(CG.box, toon(0xcfc8b8), G, cx + s * w / 2, top + 0.45, cz).scale.set(0.2, 0.9, d); }
       if (lvl) { if (sides.zp) shopFront(G, cx, cz + d / 2, w, 'x', 1, lvl); if (sides.zm) shopFront(G, cx, cz - d / 2, w, 'x', -1, lvl); if (sides.xp) shopFront(G, cx + w / 2, cz, d, 'z', 1, lvl); if (sides.xm) shopFront(G, cx - w / 2, cz, d, 'z', -1, lvl); }
       if (near && Math.random() < 0.16 && (sides.zp || sides.zm || sides.xp || sides.xm)) billboard(cx, top + 0.9, cz, sides.xp ? Math.PI / 2 : sides.xm ? -Math.PI / 2 : sides.zp ? 0 : Math.PI, Math.min(8, w - 2));
     }
@@ -664,8 +664,8 @@
         const pq = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.5), MC.jmPlq || (MC.jmPlq = stdMat({map:textTex(['JANTAR MANTAR', 'जंतर मंतर · 1724'], {w:384, h:180, bg:'#1d3f7a', color:'#fff', size:44}), side:THREE.DoubleSide}))); pq.position.set(s * 26, yv(s * 26, -119.4) + 1.6, -119.4); scene.add(pq); for (const e of [-1.4, 1.4]) mesh(CG.cyl, iron, G, s * 26 + e, yv(s * 26, -119.4) + 1.2, -119.4).scale.set(0.05, 2.4, 0.05); }
       // a band of lighter stone leads from the street to the instruments
       bake(G); ground(-17, 17, -127, -118, texMat(tex('pave'), 8.5, 2.2, {color:0xf2dcc4, roughness:0.95}), 0.035, 2, 2); }
-    destRing = new THREE.Mesh(new THREE.RingGeometry(7, 8, 40), new THREE.MeshBasicMaterial({color:0xffd400, transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false}));
-    destRing.rotation.x = -Math.PI / 2; destRing.position.set(DEST.x, JY + 0.12, DEST.z); scene.add(destRing);
+    destRing = new THREE.Mesh(EFX.fxGeo(true), EFX.fxMat('#ffd400', 0)); destRing.material.uniforms.uO.value = 0.45; destRing.renderOrder = 3;
+    destRing.scale.setScalar(8.6); destRing.position.set(DEST.x, JY + 0.12, DEST.z); scene.add(destRing);
     destEl = E.label('', '<div class="beacon">🪳✊</div>');
     // India Gate at the end of the avenue (background)
     const ig = surf('stucco', 2, 4, {color:0xd8a878, roughness:0.85}), IY = 5.5;
@@ -1000,7 +1000,7 @@
       }
     });
     // delivering at Jantar Mantar: the peaceful protest grows
-    destRing.material.color.setHex(aboard.length ? 0x00ff88 : 0xffd400); destRing.scale.setScalar(1 + Math.sin(E.time * 4) * 0.05);
+    destRing.material.uniforms.uC.value.setHex(aboard.length ? 0x00ff88 : 0xffd400).convertSRGBToLinear();
     E.place(destEl, DEST.x, H(DEST.x, DEST.z) + 8, DEST.z);
     if (aboard.length && slow && Math.hypot(bp.x - DEST.x, bp.z - DEST.z) < 9) {
       const n = aboard.length; aboard.length = 0; if (stage === 2) jCount += n; else E.count += n;

@@ -158,7 +158,7 @@ function bake(obj) {
   obj.parent.remove(obj);
 }
 function flushBake() {
-  for (const b of BAKE.values()) { const im = new THREE.InstancedMesh(b.geo, b.mat, b.mats.length); b.mats.forEach((mm, i) => im.setMatrixAt(i, mm)); if (b.cols.some(c => c !== undefined)) { const w = new THREE.Color(1, 1, 1); b.cols.forEach((c, i) => im.setColorAt(i, c !== undefined ? lin(c) : w)); im.instanceColor.needsUpdate = true; } im.castShadow = b.cast; im.receiveShadow = true; im.frustumCulled = false; if (b.mat.userData && b.mat.userData.depth) im.customDepthMaterial = b.mat.userData.depth; scene.add(im); }
+  for (const b of BAKE.values()) { const im = new THREE.InstancedMesh(b.geo, b.mat, b.mats.length); b.mats.forEach((mm, i) => im.setMatrixAt(i, mm)); if (b.cols.some(c => c !== undefined)) { const w = new THREE.Color(1, 1, 1); b.cols.forEach((c, i) => im.setColorAt(i, c !== undefined ? lin(c) : w)); im.instanceColor.needsUpdate = true; } im.userData.still = 1; im.castShadow = b.cast; im.receiveShadow = true; im.frustumCulled = false; if (b.mat.userData && b.mat.userData.depth) im.customDepthMaterial = b.mat.userData.depth; scene.add(im); }
   BAKE.clear();
 }
 // instanced batches built by hand: add(key, geo, mat, x, y, z, sx, sy, sz, ry, color) then build(castShadow)
@@ -168,7 +168,7 @@ function InstBatch() {
     build(cast = false) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
       for (const k in parts) { const p = parts[k], im = new THREE.InstancedMesh(p.geo, p.mat, p.items.length), tinted = p.items.some(it => it[7] !== undefined);
         p.items.forEach((it, i) => { e.set(0, it[6], 0); q.setFromEuler(e); m.compose(v.set(it[0], it[1], it[2]), q, s.set(it[3], it[4], it[5])); im.setMatrixAt(i, m); if (tinted) im.setColorAt(i, it[7] !== undefined ? lin(it[7]) : white); });
-        im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); } }};
+        im.userData.still = 1; im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); } }};
 }
 // many identical small parts (balusters, railing bars) in one draw call
 function instRow(geo, mat, parent, pts, sx, sy, sz) {
@@ -346,14 +346,12 @@ function newScene(cfg) {
       scene.fog.color.copy(day.fog).lerp(night.fog, k);
       hemi.intensity = hemiI * (1 - 0.6 * k); sun.intensity = sunI * (1 - 0.82 * k);
       sun.color.copy(lin(k > 0.5 ? 0x9fb4ff : (cfg.sunColor || 0xfff0d8)));
-      if (window.FXP) FXP.setEnv(k); sunSprite.material.opacity = 1 - k; moon.material.opacity = k; cloudMats.forEach(m => { m.opacity = m.userData.op * (1 - 0.8 * k); m.color.setScalar(1 - 0.55 * k); });
+      if (window.FXP) FXP.setEnv(k); sunSprite.material.opacity = 1 - k; moon.material.opacity = k; cloudMats.forEach(m => { m.opacity = m.userData.op * (1 - 0.9 * k); m.color.setScalar(1 - 0.72 * k); });
       E.nightHooks.forEach(f => f(k));
     }};
-  E.confetti = pool(900, 0.12, 6);
-  E.fw = pool(3200, 1.5, 5, true); E.smoke = pool(260, 2.2, -0.9, true); E.skid = null;
-  E.wave = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), new THREE.MeshBasicMaterial({color:0xffd400, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false}));
-  E.wave.rotation.x = -Math.PI / 2; E.wave.position.y = 0.08; scene.add(E.wave); E.waveT = 9;
-  E.cone = new THREE.Mesh(new THREE.RingGeometry(0.78, 1, 24, 1, Math.PI / 2 - PHONE_HALF, PHONE_HALF * 2), new THREE.MeshBasicMaterial({color:0x3ad1ff, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false}));
+  E.confetti = pool(900, 0.12, 6, 'paper'); E.fw = pool(3200, 0.5, 5, 'spark'); E.glint = pool(400, 0.09, 5, 'spark'); E.ember = pool(400, 0.045, -0.5, 'spark'); E.smoke = pool(320, 1.5, -0.9, 'smoke'); E.skid = null;
+  E.wave = EFX.wave('wave'); E.wave.rotation.x = -Math.PI / 2; E.wave.position.y = 0.08; scene.add(E.wave); E.waveT = 9;
+  E.cone = EFX.wave('cone', PHONE_HALF);
   E.cone.rotation.order = 'YXZ'; E.cone.rotation.x = Math.PI / 2; scene.add(E.cone); E.coneT = 9;
 }
 
@@ -381,40 +379,20 @@ function factCard(a, aTag, b, bTag, sec = 5, center) {
 function flash(color = '#d6001c', o = 0.5) { const f = $('flash'); f.style.background = color; f.style.opacity = o; setTimeout(() => f.style.opacity = 0, 200); }
 
 // ------------------------------------------------ particles
-function pool(n, size, grav, soft) {
-  const geo = new THREE.BufferGeometry();
-  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const mat = new THREE.PointsMaterial({size, vertexColors:true, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, fog:false});
-  if (soft) { mat.map = pool.dot || (pool.dot = canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); })); }
-  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
-  const vel = new Float32Array(n * 3), life = new Float32Array(n); for (let i = 0; i < n; i++) pos[i * 3 + 1] = -999;
-  const p = {n, pos, col, vel, life, geo, i:0, grav}; E.pools.push(p); return p;
-}
+function pool(n, size, grav, kind) { const p = EFX.pool(n, size, grav, kind); E.pools.push(p); return p; }   // paper, spark or smoke: see js/effects.js
 const CC = [new THREE.Color(0x00c060), new THREE.Color(0xffd400), new THREE.Color(0xffffff), new THREE.Color(0x3aa0ff), new THREE.Color(0xff3b5c)];
 function burst(p, x, y, z, count, speed, colors) {
+  const gy = p.kind === 'paper' ? Math.min(y, E.groundAt ? E.groundAt(x, z, y) : 0) : -1e3;
   for (let k = 0; k < count; k++) {
     const i = p.i = (p.i + 1) % p.n;
     p.pos[i * 3] = x; p.pos[i * 3 + 1] = y; p.pos[i * 3 + 2] = z;
     const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), s = speed * (0.6 + Math.random() * 0.4);
     p.vel[i * 3] = Math.sin(ph) * Math.cos(th) * s; p.vel[i * 3 + 1] = Math.cos(ph) * s + speed * 0.4; p.vel[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * s;
     const c = colors[Math.random() * colors.length | 0]; p.col[i * 3] = c.r; p.col[i * 3 + 1] = c.g; p.col[i * 3 + 2] = c.b;
-    p.life[i] = 1.2 + Math.random() * 0.8;
+    p.life[i] = (1.2 + Math.random() * 0.8) * (p.kind === 'paper' ? 2.4 : p.kind === 'spark' && p !== E.fw ? 0.55 : 1); p.was[i] = 0; p.gy[i] = gy;
   }
 }
-function updPools(dt) {
-  for (const p of E.pools) {
-    for (let i = 0; i < p.n; i++) {
-      if (p.life[i] <= 0) continue;
-      p.life[i] -= dt;
-      if (p.life[i] <= 0) { p.pos[i * 3 + 1] = -999; continue; }
-      p.vel[i * 3 + 1] -= p.grav * dt; p.vel[i * 3] *= 0.985; p.vel[i * 3 + 2] *= 0.985;
-      p.pos[i * 3] += p.vel[i * 3] * dt; p.pos[i * 3 + 1] += p.vel[i * 3 + 1] * dt; p.pos[i * 3 + 2] += p.vel[i * 3 + 2] * dt;
-      if (p.life[i] < 0.5) { p.col[i * 3] *= 0.96; p.col[i * 3 + 1] *= 0.96; p.col[i * 3 + 2] *= 0.96; }
-    }
-    p.geo.attributes.position.needsUpdate = true; p.geo.attributes.color.needsUpdate = true;
-  }
-}
+function updPools(dt) { EFX.update(dt); for (const p of E.pools) p.upd(dt); }
 
 // ------------------------------------------------ audio fx
 function sfx(f, d = 0.15, type = 'sine', v = 0.08, f2) {
@@ -1238,7 +1216,7 @@ function cleanPath(path) {
 }
 E.addEnemy = (c, path, o = {}) => {
   path = cleanPath(path);
-  const coneMat = new THREE.MeshBasicMaterial({color:0xffd400, transparent:true, opacity:0.2, depthWrite:false, side:THREE.DoubleSide});
+  const coneMat = EFX.vision(0.5);
   const cone = new THREE.Mesh(coneGeo, coneMat); cone.rotation.x = -Math.PI / 2; cone.position.y = 0.06;
   const holder = new THREE.Group(); holder.add(cone); scene.add(holder);
   c.root.position.set(path[0][0], 0, path[0][1]); scene.add(c.root);
@@ -1330,7 +1308,7 @@ function updEnemies(dt) {
     if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h;
     animChar(e.c, dt, e.speed, e.mode);
     e.holder.visible = true; e.holder.position.copy(e.pos); e.holder.rotation.y = e.h; e.cone.scale.setScalar(range);
-    e.coneMat.color.setHex(e.state === 'chase' ? 0xff2030 : 0xffd400); e.coneMat.opacity = e.state === 'chase' ? 0.28 : 0.15;
+    e.coneMat.color.setHex(e.state === 'chase' ? 0xff2030 : 0xffd400); e.coneMat.opacity = e.state === 'chase' ? 0.28 : 0.15; EFX.visionSync(e.coneMat);
     e.bubbleT -= dt;
     if (e.bubbleT <= 0 && e.state === 'patrol' && e.lines) { e.bubbleT = 6 + Math.random() * 6; if (d < 40) { e.bubbleShow = 3; e.el.innerHTML = '<div class="bubble bad">' + esc(pick(T(e.lines))) + '</div>'; } }
     if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
@@ -1350,21 +1328,18 @@ const PW = {
   rain:{i:'🌧️', c:'#6ab8ff'}, boost:{i:'⚡', c:'#4ae0ff', dur:10}, fuel:{i:'⛽', c:'#ff9a3c', dur:20}, range:{i:'💦', c:'#6ab8ff', dur:20}, bis:{i:'🎻', c:'#ffb070', dur:15}, crowd:{i:'🥁', c:'#7ab8e8', dur:20}, clear:{i:'🚧', c:'#ffd400', dur:20},
 };
 const PW_THEME = {rio:'coco', amazon:'rain', houston:'boost', barcelona:'range', paris:'bis', ba:'crowd', delhi:'clear', china:'cloak', geneva:'check'}, PW_BOCA = ['rio', 'houston', 'ba', 'amazon'];
-E.fx = {}; E.powers = []; let PWTX = {};
+E.fx = {}; E.powers = [];
 E.givePower = (kind, quiet) => {
   const d = PW[kind]; if (!d) return; if (d.dur) E.fx[kind] = d.dur; if (d.use) d.use(); if (E.phase.onPower) E.phase.onPower(kind);
   if (!quiet) toast(d.i + ' ' + T('ui.pw.' + kind), 2.6); if (!S(kind === 'heart' || kind === 'coco' ? 'ui_heart_up' : 'ui_powerup')) { sfx(880, 0.09, 'triangle', 0.05, 1320); E.later(() => sfx(1320, 0.14, 'triangle', 0.05, 1760), 90); } updHUD();
 };
 E.addPower = (kind, x, z, y) => {
   const d = PW[kind]; if (!d) return null;
-  const t = PWTX[kind] || (PWTX[kind] = canvasTex(128, 128, (g) => { g.clearRect(0, 0, 128, 128); const gr = g.createRadialGradient(64, 64, 20, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.62, d.c); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill();
-    g.fillStyle = 'rgba(16,18,26,.82)'; g.beginPath(); g.arc(64, 64, 40, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.font = '46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.i, 64, 68); }));
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false})); sp.scale.set(1.25, 1.25, 1);
-  const gy = y !== undefined ? y : E.groundAt(x, z, 0), ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.66, 24), new THREE.MeshBasicMaterial({color:d.c, transparent:true, opacity:0.7, depthWrite:false, side:THREE.DoubleSide})); ring.rotation.x = -Math.PI / 2; ring.position.set(x, gy + 0.07, z);
-  sp.position.set(x, gy + 1.25, z); scene.add(sp); scene.add(ring); const o = {kind, x, z, y:gy, sp, ring, t:Math.random() * 6}; E.powers.push(o); return o;
+  const {sp, ring} = EFX.pickup(kind, d.c), gy = y !== undefined ? y : E.groundAt(x, z, 0); ring.position.set(x, gy + 0.06, z);
+  sp.position.set(x, gy + 1.25, z); scene.add(sp); scene.add(ring); const o = {kind, x, z, y:gy, sp, ring, color:d.c, t:Math.random() * 6}; E.powers.push(o); return o;
 };
 function scatterPowers() { // tokens go to reachable spots away from the start, preferably tucked beside walls and corners
-  E.powers = []; E.fx = {}; PWTX = {}; E.msDone = false; E.pwTaken = 0;
+  E.powers = []; E.fx = {}; E.msDone = false; E.pwTaken = 0;
   if (E.phase.roadPowers) E.phase.roadPowers().forEach(([k, x, z]) => E.addPower(k, x, z));   // time-attack trails laid along the streets
   const P = E.phase, B = E.bounds || (P.mini ? [P.mini.x0 + 3, P.mini.x1 - 3, P.mini.z0 + 3, P.mini.z1 - 3] : null); if (!B || P.noPowers) return;
   const cs = 2, R = P.keepVehicle ? 2.1 : 0.7, nx = Math.floor((B[1] - B[0]) / cs) + 1, nz = Math.floor((B[3] - B[2]) / cs) + 1; if (nx * nz > 60000) return;
@@ -1384,14 +1359,14 @@ function scatterPowers() { // tokens go to reachable spots away from the start, 
   if (ths) for (const [x, z] of ths) E.addPower(th, x, z, gy(x, z));
 }
 E.takePower = (o, i) => { // pick a token up (safe against any effect failing, so the token always disappears)
-  const k = E.powers.indexOf(o); if (k < 0) return; E.powers.splice(k, 1); E.pwTaken = (E.pwTaken || 0) + 1; scene.remove(o.sp); scene.remove(o.ring);
-  try { burst(E.confetti, o.x, o.y + 1.3, o.z, 40, 4, CC.slice(0, 3)); } catch (err) { console.error(err); }
+  const k = E.powers.indexOf(o); if (k < 0) return; E.powers.splice(k, 1); E.pwTaken = (E.pwTaken || 0) + 1; 
+  try { EFX.take(o, () => { const p = E.player, v = p.vehicle; return {x:p.pos.x, y:p.pos.y + (v ? 1.3 : 1.05), z:p.pos.z}; }); } catch (err) { console.error(err); }
   try { E.givePower(o.kind); } catch (err) { console.error(err); } };
 function updPowers(dt) {
   if (E.state !== 'play') return; const p = E.player, P = E.phase, reach = p.vehicle ? (p.vehicle.radius || 1.5) + 1.6 : 1.5;
-  for (let i = E.powers.length - 1; i >= 0; i--) { const o = E.powers[i]; o.t += dt; o.sp.position.y = o.y + 1.25 + Math.sin(o.t * 2.4) * 0.14; o.ring.scale.setScalar(1 + Math.sin(o.t * 3) * 0.12); o.sp.material.rotation = Math.sin(o.t * 1.3) * 0.12;
+  for (let i = E.powers.length - 1; i >= 0; i--) { const o = E.powers[i]; o.t += dt; o.sp.position.y = o.y + 1.25 + Math.sin(o.t * 2.4) * 0.14; EFX.spin(o, o.t);
     if (Math.hypot(o.x - p.pos.x, o.z - p.pos.z) < reach && Math.abs(p.pos.y - o.y) < 2.5) E.takePower(o, i); }
-  let chips = ''; for (const k in E.fx) { if (!PW[k]) continue; if (PW[k].dur) { if (E.fx[k] > 0) { E.fx[k] -= dt; if (E.fx[k] > 0) chips += '<span>' + UI.rich(PW[k].i + ' ' + Math.ceil(E.fx[k]) + 's') + '</span>'; else if (P.onPowerEnd) P.onPowerEnd(k); } } else if (E.fx[k]) chips += '<span>' + UI.rich(PW[k].i + ' ') + '</span>'; }
+  let chips = '', act = null; for (const k in E.fx) if (PW[k] && PW[k].dur && E.fx[k] > 0) act = PW[k].c; EFX.hold(act); for (const k in E.fx) { if (!PW[k]) continue; if (PW[k].dur) { if (E.fx[k] > 0) { E.fx[k] -= dt; if (E.fx[k] > 0) chips += '<span>' + UI.rich(PW[k].i + ' ' + Math.ceil(E.fx[k]) + 's') + '</span>'; else if (P.onPowerEnd) P.onPowerEnd(k); } } else if (E.fx[k]) chips += '<span>' + UI.rich(PW[k].i + ' ') + '</span>'; }
   let el = E.fxEl; if (!el) { el = E.fxEl = document.createElement('div'); el.id = 'pwfx'; el.style.cssText = 'position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;pointer-events:none;z-index:6;font:700 14px/1 Oswald,Arial,sans-serif;color:#fff'; document.body.appendChild(el); const stl = document.createElement('style'); stl.textContent = '#pwfx span{background:rgba(10,12,18,.66);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:5px 9px}'; document.head.appendChild(stl); }
   if (el._h !== chips) { el._h = chips; el.innerHTML = chips; }
   if (E.fx.mega > 0) E.megaCD = 0;

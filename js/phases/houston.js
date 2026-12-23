@@ -16,7 +16,7 @@
   const P = {
     npcRegion:'hou', // NPC models: this map's own cast first (npc_hou_<kind>_<f|m>), then the shared cast
     id:'houston', cine:true, flag:'us', music:'country', callMode:'email', need:12, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
-    sky:{top:0x2a78d6, bot:0xd6e8f4, fog:0xd0e2f0, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1300, hemi:0.6, sun:2.3},
+    sky:{top:0x2a78d6, bot:0xd6e8f4, fog:0xd0e2f0, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1800, hemi:0.6, sun:2.3},
     hero:{glb:'models/hero_houston.glb', female:true, skin:0xf0cdb4, eye:0x4a2e18, hair:0x2a1a10, style:'longer', top:0x121212, bottom:'dress', dressLen:0.74, shoes:0x111111, extras:['megaphone']},
   };
   const _lv = new THREE.Vector3();
@@ -29,7 +29,7 @@
       add(key, geo, mat, x, y, z, sx, sy, sz, ry = 0, color) { (parts[key] = parts[key] || {geo, mat, items:[]}).items.push([x, y, z, sx, sy, sz, ry, color]); },
       build(cast = true) {
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
-        for (const k in parts) { const p = parts[k]; const im = new THREE.InstancedMesh(p.geo, p.mat, p.items.length); const tinted = p.items.some(it => it[7] !== undefined);
+        for (const k in parts) { const p = parts[k]; const im = new THREE.InstancedMesh(p.geo, p.mat, p.items.length); im.userData.still = 1; const tinted = p.items.some(it => it[7] !== undefined);
           p.items.forEach((it, i) => { e.set(0, it[6], 0); q.setFromEuler(e); m.compose(v.set(it[0], it[1], it[2]), q, s.set(it[3], it[4], it[5])); im.setMatrixAt(i, m); if (tinted) im.setColorAt(i, it[7] !== undefined ? lin(it[7]) : white); });
           im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
       }
@@ -45,7 +45,9 @@
   const HIP = (() => { const r = 0.14, A = [-0.5, 0, -0.5], B = [0.5, 0, -0.5], C = [0.5, 0, 0.5], D = [-0.5, 0, 0.5], R1 = [-r, 1, 0], R2 = [r, 1, 0]; return triGeo([[D, C, R2], [D, R2, R1], [B, A, R1], [B, R1, R2], [C, B, R2], [A, D, R1]]); })();
   const GABLE = (() => { const F = [-0.5, 0, 0.5], G = [0.5, 0, 0.5], H = [0.5, 1, 0], I = [-0.5, 1, 0], J = [0.5, 0, -0.5], K = [-0.5, 0, -0.5]; return triGeo([[F, G, H], [F, H, I], [J, K, I], [J, I, H]]); })();
   const GEND = triGeo([[[0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 1, 0]], [[-0.5, 0, -0.5], [-0.5, 0, 0.5], [-0.5, 1, 0]]]);
-  const LOW = new THREE.SphereGeometry(1, 7, 5);
+  const LOW = (() => { const g = new THREE.SphereGeometry(1, 14, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.22 * (KIT.noise(x * 2.4 + 9, y * 2.4, z * 2.4) - 0.5) + 0.1 * (KIT.noise(x * 6, y * 6, z * 6 + 5) - 0.5); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; })();
+  // a living plant when its model is there, else the plain clump: width w, height h
+  const green = (I, code, x, y, z, w, h, R = 0, col) => { const A = typeof VM !== 'undefined' && VM.get(code); if (A) { const s = w / (A.w || 1); I.add('vm' + code, A.geo, A.mat, x, y, z, s, h, s, R); return true; } return false; };
   const OCT = new THREE.CircleGeometry(0.42, 8, Math.PI / 8);
 
   // ------------------------------------------------------------------ high-resolution procedural materials
@@ -120,7 +122,7 @@
     I.add('eave', CG.box, M.white, x, H + 0.05, z, 10.3, 0.18, 8.8, R);
     if (gable) { I.add('gable', GABLE, M.roof, x, H + 0.12, z, 10.7, 2.3, 9.0, R, roofCol); I.add('gend' + wk, GEND, wall, x, H + 0.12, z, 9.5, 2.3, 9.0, R, wcol); }
     else I.add('hip', HIP, M.roof, x, H + 0.12, z, 10.5, 2.0, 8.9, R, roofCol);
-    if (Math.random() < 0.4) { [x, z] = at(-3.2, -1.5); I.add('chim', CG.box, brick ? M.brick : M.stone, x, H + 1.3, z, 0.9, 2.8, 0.9, R, 0xf0e8e0); I.add('chimcap', CG.box, toon(0x3a3a3a), x, H + 2.75, z, 1.05, 0.12, 1.05, R); }
+    if (Math.random() < 0.4) { [x, z] = at(-3.2, -1.5); I.add('chim', CG.box, M.brick, x, H + 1.3, z, 0.9, 2.8, 0.9, R, 0xf0e8e0); I.add('chimt', KIT.geo('chimtop', b => { b.mat('stone', 0.9, 0); b.rbox(1.02, 0.1, 1.02, 0.02, 0, 0, 0, 0x8a4a38); b.rbox(1.12, 0.12, 1.12, 0.025, 0, 0.11, 0, 0xa8a296); b.turn([[0.17, 0.16], [0.18, 0.2], [0.15, 0.24], [0.14, 0.52], [0.17, 0.55], [0.17, 0.59], [0.13, 0.59], [0.12, 0.3]], 20, 0xa85a3a); b.mat('metal', 0.45, 0.7); for (let k = 0; k < 4; k++) b.line([Math.cos(k * 1.57) * 0.15, 0.57, Math.sin(k * 1.57) * 0.15], [Math.cos(k * 1.57) * 0.15, 0.74, Math.sin(k * 1.57) * 0.15], 0.01, 0x4a4e52, 5); b.turn([[0.24, 0.73], [0.12, 0.8], [0, 0.83]], 18, 0x4a4e52); return b; }), KIT.mat(), x, H + 2.7, z, 1, 1, 1, R); }
     [x, z] = at(0, 4.06); I.add('door', CG.box, M.door, x, 1.05, z, 1.0, 2.1, 0.08, R, pick([0x7a2c1c, 0x1d2f4a, 0x2a4a2a, 0x8a1c1c, 0xf4f4f0, 0x3a3a3a]));
     [x, z] = at(0, 4.9); I.add('porch', CG.box, M.conc, x, 0.12, z, 3.2, 0.24, 1.8, R);
     for (const s of [-1.4, 1.4]) { [x, z] = at(s, 5.6); I.add('col', CG.cyl, M.column, x, 1.6, z, 0.12, 3.0, 0.12, R); }
@@ -142,15 +144,16 @@
     const [bnx, bnz] = at(7.7, 6.6); for (const k of [-0.35, 0.35]) { const [ox, oz] = [Math.cos(R) * k * 1.9, -Math.sin(R) * k * 1.9]; I.add(k < 0 ? 'binG' : 'binB', k < 0 ? PROP.wheelieBin(0x2a5a2a, 0x24502a) : PROP.wheelieBin(0x22406e, 0x1d3a66), PROP.mat(), bnx + ox, 0, bnz + oz, 1, 1, 1, R + rand(-0.15, 0.15)); }
     const [acx, acz] = at(-5.25, -1); I.add('ac', PROP.acUnit(), PROP.mat(), acx, 0, acz, 1, 1, 1, R - Math.PI / 2);
     [x, z] = at(0, 1); I.add('lawn', CG.box, M.lawn, x, 0.015, z, 16, 0.02, 14, R);
-    for (const s of [-2.9, 2.9]) { [x, z] = at(s, 4.6); I.add('mulch', CG.box, M.mulch, x, 0.06, z, 2.4, 0.12, 0.8, R); if (!lite) for (let k = -1; k <= 1; k++) { [x, z] = at(s + k * 0.7, 4.6); I.add('hedge', LOW, M.leaf, x, 0.2, z, 0.34, 0.2, 0.3, R, 0x88a878); const fc = pick([0xe84a7a, 0xf2c400, 0xffffff, 0xc84ae8, 0xff7a2a]); for (const [fa, fb] of [[-0.14, 0.05], [0.12, -0.08], [0.02, 0.14]]) I.add('flower', CG.petals, M.flower, x + fa, 0.42 + fb * 0.3, z + fb, 0.13, 0.13, 0.13, R + fa * 9, fc); } }
+    for (const s of [-2.9, 2.9]) { [x, z] = at(s, 4.6); if (lite) I.add('mulch', CG.box, M.mulch, x, 0.06, z, 2.4, 0.12, 0.8, R); else { I.add('bedk', OBJ.bed(2.4, 0.8, brick ? 0x9a5a42 : 0xb0a898), KIT.mat(), x, 0, z, 1, 1, 1, R); for (let k = -1; k <= 1; k++) { [x, z] = at(s + k * 0.72, 4.52); if (!green(I, 'B5', x, 0.1, z, rand(0.72, 0.86), rand(0.55, 0.75), rand(0, 6))) I.add('hedge', LOW, M.leaf, x, 0.2, z, 0.34, 0.2, 0.3, R, 0x88a878); }
+        for (let k = 0; k < 4; k++) { [x, z] = at(s - 0.9 + k * 0.6, 4.86); const fc = pick([0xe84a7a, 0xf2c400, 0xffffff, 0xc84ae8, 0xff7a2a]); I.add('fl' + fc, OBJ.flowerClump(fc, k % 3), KIT.mat(), x, 0.1, z, 1, 1, 1, rand(0, 6)); } } }
     // live oak (or a pink crape myrtle): short trunk, wide low crown
     const [tx, tz] = at(-5.5, 5.5), myrtle = Math.random() < 0.3;
-    const vk = myrtle ? 'A14' : 'A13', VA = !lite && typeof VM !== 'undefined' && VM.get(vk);   // the Tripo live oak / crape myrtle when they loaded
+    const vk = myrtle ? 'A14' : 'A13', VA = typeof VM !== 'undefined' && VM.get(vk);   // the Tripo live oak / crape myrtle when they loaded
     if (VA) { const H = myrtle ? rand(4, 5) : rand(5, 6), sw = H * rand(0.92, 1.08); I.add('vm' + vk, VA.geo, VA.mat, tx, 0, tz, sw, H, sw, Math.random() * 6.283); } else {
     I.add('trunk', CG.trunk, M.bark, tx, 1.3, tz, myrtle ? 0.2 : 0.38, 2.6, myrtle ? 0.2 : 0.38);
     (myrtle ? [[0, 3.2, 0, 1.6], [0.8, 2.9, 0.4, 1.1], [-0.7, 3.0, -0.4, 1.2]] : [[0, 3.6, 0, 2.6], [1.8, 3.2, 0.8, 1.9], [-1.7, 3.3, -0.6, 2.0], [0.6, 3.1, -1.8, 1.7], [-0.8, 3.0, 1.7, 1.7], [0.2, 4.4, 0.2, 1.8]])
       .forEach(([a, b, c, s]) => I.add('crown', lite ? LOW : CG.blob, M.leaf, tx + a, b, tz + c, s * 1.15, s * 0.7, s * 1.15, 0, myrtle ? pick([0xf0a0c0, 0xe890b8, 0xf8b8d0]) : pick([0xa8c890, 0x98b880, 0xb8d8a0]))); }
-    for (let k = -7.5; k <= -3; k += 1.5) { [x, z] = at(k, 7.6); I.add('hedge', LOW, M.leaf, x, 0.45, z, 0.8, 0.5, 0.45, R, 0x88a878); }
+    for (let k = -7.5; k <= -3; k += 1.5) { [x, z] = at(k, 7.6); if (lite || !green(I, k % 3 ? 'B5' : 'B3', x, 0, z, rand(1.25, 1.45), rand(0.9, 1.05), rand(0, 6))) I.add('hedge', LOW, M.leaf, x, 0.45, z, 0.8, 0.5, 0.45, R, 0x88a878); }
     if (collide) {
       E.box(cx - 4.8, cx + 4.8, cz - 4.1, cz + 4.1, 7); E.circle(tx, tz, myrtle ? 0.3 : 0.5); E.circle(mbx, mbz, 0.2, 1.3); E.circle(bnx, bnz, 0.75, 1.0); E.circle(acx, acz, 0.6, 0.9);
       { const [px2, pz2] = at(0, 4.9); E.box(px2 - 1.6, px2 + 1.6, pz2 - 0.9, pz2 + 0.9, 0.24); }
@@ -164,9 +167,9 @@
     for (const s of [-1, 1]) I.add('fenceS', CG.box, M.fenceS, cx, 0.9, cz + s * 2.05, 0.1, 1.8, 4.1, 0);
     if (collide) { E.box(cx - 15.8, cx + 15.8, cz - 0.1, cz + 0.1, 1.8); E.box(cx - 0.1, cx + 0.1, cz - 4.1, cz + 4.1, 1.8); }
     for (const [ox, oz] of [[-8, -2], [8, -2], [-8, 2], [8, 2]]) { const r = Math.random(), x = cx + ox + rand(-3, 3), z = cz + oz;
-      if (r < 0.3) { I.add('tramp', CG.cyl, toon(0x1a1a1a), x, 0.835, z, 1.5, 0.05, 1.5); I.add('trampR', CG.cyl, toon(0x1d5fb0), x, 0.78, z, 1.6, 0.1, 1.6); for (const [a, b] of [[1.2, 1.2], [-1.2, 1.2], [1.2, -1.2], [-1.2, -1.2]]) I.add('trampL', CG.cyl, toon(0x3a3a3a, {metalness:0.5}), x + a, 0.4, z + b * 0.6, 0.04, 0.8, 0.04); if (collide) E.circle(x, z, 1.6, 0.85); }
+      if (r < 0.3) { I.add('tramp', OBJ.trampoline(), KIT.mat(), x, 0, z, 1, 1, 1, rand(0, 1)); if (collide) E.circle(x, z, 1.6, 0.85); }
       else if (r < 0.55) { const uc = pick([0x1d5fb0, 0xc81e2a, 0x2a7a4a, 0xe8dcc0]); I.add('grill', PROP.grill(), PROP.mat(), x, 0, z, 1, 1, 1, rand(-0.4, 0.4) + (oz < 0 ? Math.PI : 0)); I.add('patio' + uc, PROP.patio(uc), PROP.mat(), x + 2.2, 0, z, 1, 1, 1, rand(0, 1.5)); if (collide) { E.circle(x, z, 0.45, 1); E.circle(x + 2.2, z, 1.15, 0.75); } }
-      else if (r < 0.7) { I.add('shed', CG.box, M.siding, x, 1.1, z, 2.2, 2.2, 1.8, 0, pick([0xd8d0b8, 0xa8b8a0, 0xc8b0a0])); I.add('shedR', GABLE, M.roof, x, 2.2, z, 2.4, 0.8, 2.2, 0, 0x6a5a4a); if (collide) E.box(x - 1.1, x + 1.1, z - 0.9, z + 0.9, 2.2); }
+      else if (r < 0.7) { const sc = pick([0xd8d0b8, 0xa8b8a0, 0xc8b0a0]); I.add('shed' + sc, OBJ.shed(sc), KIT.mat(), x, 0, z, 1, 1, 1, oz < 0 ? Math.PI : 0); if (collide) E.box(x - 1.1, x + 1.1, z - 0.9, z + 0.9, 2.2); }
     }
   }
 
@@ -376,13 +379,16 @@
       for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const a = s * (16 + i * 8); ops.push({a0:a - 2.8, a1:a + 2.8, y0:0, y1:3.6}); } ops.push({a0:-9, a1:9, y0:0, y1:12});
       skin(SH, F, -38, 38, 12, 1.8, ops, true); SH.build(SB, true); }
     bx(78, 1, 28, cx, 12.4, cz - 3, toon(0x7a6a5a));
+    { const pl = toon(0xc4b69e, {roughness:0.9}), bd = toon(0x8a7a66, {roughness:0.85}), ds = toon(0x9aa0a4, {metalness:0.5, roughness:0.5});   // the sides and the back: pilasters, courses, a plinth, downpipes and wall lights
+      for (const s of [-1, 1]) { for (let i = 0; i <= 4; i++) bx(0.36, 11.6, 0.9, cx + s * 38.15, 5.9, cz - 15.6 + i * 6.2, pl, {cast:true}); for (const [y, h, c] of [[0.45, 0.9, bd], [4.4, 0.24, pl], [8.2, 0.24, pl], [11.3, 0.5, bd]]) bx(0.26, h, 25.8, cx + s * 38.12, y, cz - 3.1, c); for (const z of [-12.6, 0]) { bx(0.16, 11.4, 0.16, cx + s * 38.3, 5.9, cz + z, ds); bx(0.34, 0.4, 0.34, cx + s * 38.3, 11.5, cz + z, ds); } for (const z of [-9.5, 3]) { bx(0.3, 0.36, 0.55, cx + s * 38.3, 5.4, cz + z, toon(0x2a2c30)); bx(0.06, 0.2, 0.42, cx + s * 38.46, 5.32, cz + z, stdMat({color:0xfff0cc, emissive:0xffd890, emissiveIntensity:0.6})); } }
+      for (let i = 0; i <= 9; i++) bx(0.9, 11.6, 0.36, cx - 37.6 + i * 8.36, 5.9, cz - 16.1, pl, {cast:true}); for (const [y, h, c] of [[0.45, 0.9, bd], [4.7, 0.24, pl], [8.2, 0.24, pl], [11.3, 0.5, bd]]) bx(76.2, h, 0.22, cx, y, cz - 16.06, c); }
     const roll = stdMat({map:tex('rollup', 64, 64, (g, w, h) => { g.fillStyle = '#b8bcc0'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, y, w, 1); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, y + 1, w, 1); } }), roughness:0.5, metalness:0.4});
     for (const x of [-26, -14, 14, 26]) { bx(4, 4, 0.1, cx + x, 2, cz - 16.04, roll); bx(4.6, 0.25, 0.5, cx + x, 4.2, cz - 16.3, toon(0x5a5a5a)); }
     for (const s of [-1, 1]) for (const z of [-8, 2]) dumpster(cx + s * 38.35, cz + z, s * Math.PI / 2, s < 0 ? 0x2f6a44 : 0x2a4f86, s < 0);
     { const cb = toon(0xb8925a, {roughness:0.9}); for (let k = 0; k < 3; k++) { const m = mesh(CG.box, cb, SB, cx + 38.08 + k * 0.05, 0.55, cz - 5.6 + k * 0.35); m.scale.set(0.03, 1.1 - k * 0.15, 0.8); m.rotation.z = -0.12 - k * 0.04; }   // flattened boxes against the wall, a bag on the ground
-      const bag = mesh(CG.sph, toon(0x151515, {roughness:0.3}), SB, cx - 39.6, 0.27, cz - 5.2); bag.scale.set(0.3, 0.3, 0.27); const knot = mesh(CG.cone, toon(0x151515, {roughness:0.3}), SB, cx - 39.6, 0.62, cz - 5.2); knot.scale.set(0.07, 0.14, 0.07); for (const sd of [-1, 1]) { const ear = mesh(CG.sph, toon(0x151515, {roughness:0.3}), SB, cx - 39.6 + sd * 0.06, 0.7, cz - 5.2); ear.scale.set(0.05, 0.03, 0.03); } }
+      bake(OBJ.put(SB, OBJ.sack(1), cx - 39.6, 0, cz - 5.2, 0.4)); }
     for (const x of [-7, 7]) bx(1.0, 2.1, 0.1, cx + x, 1.05, cz - 16.04, toon(0x6a6a6a));
-    for (let i = 0; i < 8; i++) bx(3, 1.4, 2.4, cx - 30 + i * 8.5, 13.6, cz - 6 + (i % 2) * 8, toon(0xc0c4c8, {metalness:0.4, roughness:0.5}));
+    for (let i = 0; i < 8; i++) bake(OBJ.put(scene, OBJ.condenser(), cx - 30 + i * 8.5, 12.9, cz - 6 + (i % 2) * 8));
     mallEntrance(cx, cz);
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = cx + s * (16 + i * 8); const nm = ['SHOES', 'CINEMA', 'FOOD COURT', 'BOOKS', 'SPORTS', 'TECH', 'FASHION'][(i + (s > 0 ? 3 : 0)) % 7]; const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), (() => { const t = BRAND.tex(nm, {city:'houston', seed:i + s, w:640, h:128, layout:nm === 'CINEMA' ? 'marquee' : nm === 'FOOD COURT' ? 'neon' : undefined, icon:{SPORTS:'football', FASHION:'clothes', 'FOOD COURT':'restaurant'}[nm]}); return stdMat({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.3}); })()); b.position.set(x, 9, cz + 10.05); scene.add(b); shopFront(x, cz + 15, nm, i + (s > 0 ? 3 : 0), {noSign:true}); }
     pl(cx - 40, cx + 40, cz + 10, cz + 16, surf('asphalt', 12, 2), 0.03);
@@ -937,7 +943,7 @@
     mesh(CG.cone, steel, SB, wx, 24.2, wz).scale.set(4.4, 2.4, 4.4); mesh(CG.cyl, steel, SB, wx, 17.8, wz).scale.set(4.3, 0.4, 4.3);
     for (let i = 0; i < 26; i++) { const x = cx + rand(-15, 15), z = cz + rand(-15, 15), r = Math.hypot(x - cx, z - cz);
       if (r < 11.5 || Math.abs(x - cx) < 2 || Math.abs(z - cz) < 2 || Math.hypot(x - wx, z - wz) < 5.5 || Math.hypot(x - px, z - pz) < 5 || (z > cz + 12 && x < cx - 1)) continue;
-      inst.add('trunk', CG.trunk, M.bark, x, 1.6, z, 0.26, 3.2, 0.26); inst.add('crown', CG.blob, M.leaf, x, 4.2, z, 2.4, 2.1, 2.4, 0, pick([0x7db06a, 0x8aba70, 0x98c47c])); E.circle(x, z, 0.5); E.bushes.push({x, z, r:1.6}); }
+      if (!VM.place(Math.random() < 0.6 ? 'A13' : 'A4', x, 0, z, rand(5.5, 7))) { inst.add('trunk', CG.trunk, M.bark, x, 1.6, z, 0.26, 3.2, 0.26); inst.add('crown', CG.blob, M.leaf, x, 4.2, z, 2.4, 2.1, 2.4, 0, pick([0x7db06a, 0x8aba70, 0x98c47c])); } E.circle(x, z, 0.5); E.bushes.push({x, z, r:1.6}); }
   }
   function school(cx, cz) { P._school = [cx, cz];
     pl(cx - 16, cx + 16, cz - 16, cz + 16, M.lawnBig, 0.02);
@@ -969,10 +975,8 @@
     const brickS = toon(0x9a4a32, {roughness:0.85}); bx(4.2, 1.1, 0.6, cx + 9, 0.55, cz + 9.4, brickS, {cast:true, collide:true}); bx(4.4, 0.12, 0.7, cx + 9, 1.16, cz + 9.4, toon(0xd8d0c0));
     { const ms = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.7), stdMat({map:textTex(['SPACE CITY', 'ELEMENTARY'], {w:256, h:56, bg:'#f2ece0', color:'#7a1c1c'}), roughness:0.6})); ms.position.set(cx + 9, 0.6, cz + 9.71); SB.add(ms); }
     // planters with young trees and shrubs, benches between them
-    const planter = (x, z) => { bx(1.8, 0.5, 1.8, x, 0.25, z, toon(0xb8b0a0, {roughness:0.8}), {cast:true, collide:true}); bx(1.6, 0.05, 1.6, x, 0.5, z, toon(0x4a3a2a));
-      const t = mesh(CG.cyl, toon(0x5a4232), SB, x, 1.6, z); t.scale.set(0.09, 2.3, 0.09);
-      for (const [a, b, c, r] of [[0, 3.0, 0, 0.95], [0.4, 2.7, 0.3, 0.7], [-0.4, 2.8, -0.2, 0.7]]) mesh(CG.blob || CG.sph, toon(pick([0x6a9a52, 0x5a8a48, 0x7aa85a])), SB, x + a, b, z + c).scale.set(r, r * 0.8, r);
-      for (let k = 0; k < 4; k++) mesh(CG.sph, toon(0x4a7a3a), SB, x + (k % 2 ? 0.5 : -0.5), 0.62, z + (k < 2 ? 0.5 : -0.5)).scale.set(0.3, 0.22, 0.3); };
+    const planter = (x, z) => { const q = OBJ.put(scene, KIT.geo('brplanter', b => { KIT.seed(3); b.mat('stone', 0.88, 0); for (let r = 0; r < 5; r++) for (let sd = 0; sd < 4; sd++) for (let i = 0; i < 8; i++) { const a = sd * Math.PI / 2, t = -0.79 + (i + (r % 2) * 0.5) * 0.222; if (t > 0.9) continue; b.box(0.212, 0.075, 0.1, Math.cos(a) * t + Math.sin(a) * 0.85, 0.045 + r * 0.085, -Math.sin(a) * t + Math.cos(a) * 0.85, OBJ.dk(0x9a5038, KIT.rr(0.8, 1.15)), 0, a, 0, 0.005); } b.rbox(1.72, 0.4, 1.72, 0.01, 0, 0.21, 0, 0xa89c8e); for (let sd = 0; sd < 4; sd++) { const a = sd * Math.PI / 2; b.rbox(1.94, 0.07, 0.24, 0.018, Math.sin(a) * 0.86, 0.465, Math.cos(a) * 0.86, 0xc8c0b0, 0, a); } b.mat('stone', 1, 0).sheet((u, v) => { const X = (u - 0.5) * 1.5, Z = (v - 0.5) * 1.5; return [X, 0.44 + 0.05 * KIT.noise(X * 6, 1, Z * 6), Z]; }, 12, 12, 0x3c281a); return b; }), x, 0, z); bake(q); E.box(x - 0.95, x + 0.95, z - 0.95, z + 0.95, 0.5);
+      VM.place('A4', x, 0.42, z, 3.4) || 0; for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.4; bake(OBJ.put(scene, k % 2 ? OBJ.flowerClump(pick([0xf2c400, 0xffffff, 0xe84a7a]), k % 3) : OBJ.cover(k % 4), x + Math.cos(a) * 0.52, 0.45, z + Math.sin(a) * 0.52, a, k % 2 ? 1 : 1.4)); } };
     for (const [x, z] of [[cx - 2.2, cz + 4.2], [cx + 6.2, cz + 4.2], [cx - 2.2, cz + 8.4], [cx + 6.2, cz + 8.4]]) planter(x, z);
     const bench = (x, z, ry) => { parkBench(x, z, ry); E.obb(x, z, 1.9, 0.6, ry, 0.5); };
     bench(cx - 2.2, cz + 6.3, Math.PI / 2); bench(cx + 6.2, cz + 6.3, -Math.PI / 2);
@@ -1108,8 +1112,8 @@
     SH.build(SB, true);
     // walk to the street, foundation shrubs, and a proper sign: brick base and piers, a white board with changeable letters, a little gable cap
     pl(x0 - 1.1, x0 + 1.1, tz + TD / 2 + 1.0, cz + 17, M.walk, 0.026);
-    for (const s of [-1, 1]) for (let k = 0; k < 7; k++) inst.add('chShrub', CG.blob, M.leaf, x0 + s * 5.75, 0.45, z0 - 6.6 + k * 2.2, 0.62, 0.5, 0.75, 0, pick([0x4a7a3a, 0x3f6e34, 0x5a8a44]));
-    for (const s of [-1, 1]) inst.add('chShrub', CG.blob, M.leaf, x0 + s * 3.5, 0.45, z0 + 8.6, 0.8, 0.5, 0.5, 0, 0x4a7a3a);
+    for (const s of [-1, 1]) for (let k = 0; k < 7; k++) green(inst, pick(['B3', 'B5']), x0 + s * 5.75, 0, z0 - 6.6 + k * 2.2, 1.35, 1.0, rand(0, 6)) || inst.add('chShrub', CG.blob, M.leaf, x0 + s * 5.75, 0.45, z0 - 6.6 + k * 2.2, 0.62, 0.5, 0.75, 0, 0x4a7a3a);
+    for (const s of [-1, 1]) green(inst, 'B3', x0 + s * 3.5, 0, z0 + 8.6, 1.5, 1.0, s) || inst.add('chShrub', CG.blob, M.leaf, x0 + s * 3.5, 0.45, z0 + 8.6, 0.8, 0.5, 0.5, 0, 0x4a7a3a);
     { const sx = x0 + 7, sz = cz + 15, brick = texMat(brickHQ(), 1, 0.6, {roughness:0.9});
       bx(4.2, 0.45, 0.5, sx, 0.225, sz, brick, {cast:true, collide:true}); for (const s of [-1, 1]) bx(0.5, 1.9, 0.5, sx + s * 2.1, 0.95, sz, brick, {cast:true}); for (const s of [-1, 1]) bx(0.6, 0.1, 0.6, sx + s * 2.1, 1.95, sz, toon(0xd8d2c4));
       const bd = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.3), stdMat({map:textTex(['COMMUNITY CHURCH', 'SUNDAY 10 AM', 'ALL ARE WELCOME'], {w:384, h:140, bg:'#f8f6ee', color:'#1d3f7a', size:26}), side:THREE.DoubleSide})); bd.position.set(sx, 1.15, sz + 0.04); SB.add(bd); const bd2 = bd.clone(); bd2.position.z = sz - 0.04; bd2.rotation.y = Math.PI; SB.add(bd2);
@@ -1181,8 +1185,8 @@
       for (let k = -LIM; k <= LIM; k += 32) {
         const px = hz ? k : s + 7.8, pz = hz ? s - 7.8 : k;
         if (S.some(q => Math.abs((hz ? px : pz) - q) < 9) || (Math.abs(px) < 42 && pz > 0 && pz < 48)) { prev = null; continue; }
-        inst.add('upole', CG.cyl, M.bark, px, 5.5, pz, 0.14, 11, 0.14); inst.add('uarm', CG.box, toon(0x5a4a3a), px, 10.4, pz, hz ? 0.12 : 2.6, 0.14, hz ? 2.6 : 0.12);
-        inst.add('xfmr', CG.cyl, toon(0x8a9096, {metalness:0.5}), px + (hz ? 0 : 0.35), 9.2, pz + (hz ? 0.35 : 0), 0.3, 0.8, 0.3);
+        inst.add('upole', OBJ.utilityPole(), KIT.mat(), px, 0, pz, 1, 1, 1, hz ? Math.PI / 2 : 0);
+        inst.add('xfmr', OBJ.transformer(), KIT.mat(), px + (hz ? 0 : 0.52), 9.1, pz + (hz ? 0.52 : 0), 1, 1, 1, hz ? 0 : Math.PI / 2);
         E.circle(px, pz, 0.2);
         if (prev) for (const o of [-1.1, 0, 1.1]) { const a = [prev[0] + (hz ? 0 : o), 10.5, prev[1] + (hz ? o : 0)], b = [px + (hz ? 0 : o), 10.5, pz + (hz ? o : 0)]; let last = a; for (let j = 1; j <= 4; j++) { const t = j / 4, y = 10.5 - Math.sin(t * Math.PI) * 0.6; const pt = [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t]; wires.push(...last, ...pt); last = pt; } }
         prev = [px, pz];
@@ -1261,7 +1265,7 @@
       for (const ox of [-9, 9]) for (const oz of [-1, 1]) { const x = cx + ox, z = cz + oz * 9.5, R = oz > 0 ? 0 : Math.PI, H = Math.random() < 0.3 ? 5.8 : 3.4;
         far.add('eHouse', CG.box, M.edge, x, H / 2, z, 12, H, 9, R, pick(HC));
         far.add('eRoof', HIP, M.roof, x, H + 0.05, z, 13, 2.2, 10, R, pick(RC));
-        const tx = x + rand(-5, 5), tz = z + oz * 6.2; far.add('eTrunk', CG.cyl, M.bark, tx, 1.4, tz, 0.35, 2.8, 0.35); far.add('eCrown', LOW, M.leaf, tx, 3.8, tz, 2.6, 1.9, 2.6, 0, pick([0xa8c890, 0x98b880, 0xb8d8a0])); }
+        const tx = x + rand(-5, 5), tz = z + oz * 6.2; if (!VM.place('A13', tx, 0, tz, rand(5, 6.4))) { far.add('eTrunk', CG.cyl, M.bark, tx, 1.4, tz, 0.35, 2.8, 0.35); far.add('eCrown', LOW, M.leaf, tx, 3.8, tz, 2.6, 1.9, 2.6, 0, pick([0xa8c890, 0x98b880, 0xb8d8a0])); } }
     }));
     // beyond the highway: textured low-rise houses and some office towers
     for (let i = 0; i < 420; i++) {
@@ -1289,7 +1293,7 @@
     for (let i = 0; i < 18; i++) { const v = makeVehicle(pick(['sedan', 'suv', 'pickup']), pick(CARCOL), {lod:1, solo:true}); scene.add(v.g); hwCars.push({v, t:Math.random(), sp:rand(0.02, 0.035) * (i % 2 ? 1 : -1)}); }
     // downtown skyline
     const gt = glassTex(), ot = officeHQ();
-    for (let i = 0; i < 16; i++) { const h = rand(60, 200), base = i % 2 ? gt : ot; boxAt(rand(18, 34), h, rand(18, 34), 420 + rand(-90, 90), h / 2, 520 + rand(-70, 70), stdMat({map:(() => { const t = base.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, h / (i % 2 ? 20 : 40)); return t; })(), roughness:0.12, metalness:0.6})); }
+    for (let i = 0; i < 16; i++) { const h = rand(60, 200), base = i % 2 ? gt : ot; boxAt(rand(18, 34), h, rand(18, 34), 420 + rand(-90, 90), h / 2, 520 + rand(-70, 70), stdMat({map:(() => { const t = base.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, h / (i % 2 ? 20 : 40)); return t; })(), roughness:0.22, metalness:0.35, color:i % 2 ? 0x9ab4cc : 0xd8dce0})); }
     // prairie, oil field, mesas on the horizon
     pumps = [];
     for (let i = 0; i < 400; i++) { const a = rand(0, 6.28), r = rand(460, 900); const x = Math.cos(a) * r, z = Math.sin(a) * r;

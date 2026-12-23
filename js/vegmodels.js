@@ -21,9 +21,10 @@ VM.FILE = {A1:'A1_platano', A2:'A2_jacaranda', A3:'A3_laranjeira', A4:'A4_arvore
 VM.SETS = {
   opening:{P1:'hi', C7:'hi'},
   downhill:{P1:'imp', P2:'imp', A4:'hi', A21:'imp', A17:'imp', A18:'imp', A19:'imp', A20:'imp', M1:'imp', B1:'hi', B2:'imp', C1:'hi', C2:'hi', C4:'hi', C6:'hi', C9:'hi', C10:'hi'},
+  dronerace:{A21:'imp', A20:'imp', A9:'hi', A8:'hi'},
   rio:{P1:'hi', B1:'hi', B2:'hi', B3:'hi'},
   amazon:{A15:'imp', A16:'imp', M2:'imp', B2:'hi', P1:'hi', P2:'hi', C1:'hi', C2:'hi', C4:'hi', C6:'hi'},
-  houston:{P4:'hi', A13:'hi', A14:'hi'},
+  houston:{P4:'hi', A13:'hi', A14:'hi', A4:'hi', B5:'hi', B3:'hi'},
   barcelona:{A1:'hi', A3:'hi', A4:'hi', A5:'hi', P3:'hi', B3:'hi', C4:'hi', C9:'hi', C10:'hi'},
   paris:{A1:'hi'},
   ba:{A1:'hi', A2:'hi'},
@@ -38,7 +39,8 @@ VM.urls = (code, mode) => mode === 'impo' ? [] : [VM.url(code)];
 // impostor atlases, one per map: rows = models, 16 columns = the model photographed from 8 directions level and 8 from 35° above; three images:
 // colour without light (JPEG), the surface normal (JPEG, half size) and the cut-out (PNG). The game lights the normals itself, like the 3D model.
 // R: radius of the bounding sphere around the crown centre (height cy), in model heights.
-VM.IMPS = {downhill:{file:'models/veg/imp_downhill', rows:9, codes:{A20:{row:0, R:0.515, cy:0.499}, A17:{row:1, R:0.536, cy:0.5}, A18:{row:2, R:0.539, cy:0.5}, A19:{row:3, R:0.528, cy:0.496}, A21:{row:4, R:0.518, cy:0.5}, P2:{row:5, R:0.527, cy:0.5}, M1:{row:6, R:0.57, cy:0.5}, B2:{row:7, R:0.632, cy:0.501}, P1:{row:8, R:0.543, cy:0.5}}},
+VM.IMPS = {dronerace:{file:'models/veg/imp_downhill', rows:9, codes:{A20:{row:0, R:0.515, cy:0.499}, A21:{row:4, R:0.518, cy:0.5}}},
+  downhill:{file:'models/veg/imp_downhill', rows:9, codes:{A20:{row:0, R:0.515, cy:0.499}, A17:{row:1, R:0.536, cy:0.5}, A18:{row:2, R:0.539, cy:0.5}, A19:{row:3, R:0.528, cy:0.496}, A21:{row:4, R:0.518, cy:0.5}, P2:{row:5, R:0.527, cy:0.5}, M1:{row:6, R:0.57, cy:0.5}, B2:{row:7, R:0.632, cy:0.501}, P1:{row:8, R:0.543, cy:0.5}}},
   amazon:{file:'models/veg/imp_amazon', rows:3, codes:{A15:{row:0, R:0.604, cy:0.499}, A16:{row:1, R:0.517, cy:0.495}, M2:{row:2, R:1.011, cy:0.5}}}};
 // imp: where the 3D model hands over to its impostor, a + b·height metres (about 165 px tall on a 1080p screen), cross-faded over the next 20 %;
 // far: a model without an impostor fades out past a + b·height (a 1.5 m plant at 155 m, under 10 px), over the next 30 %
@@ -204,11 +206,20 @@ VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'unde
     for (let i = 0; i < n; i++) { const k = i * 16; H[i] = Math.hypot(mats[k + 4], mats[k + 5], mats[k + 6]); W[i] = Math.max(Math.hypot(mats[k], mats[k + 1], mats[k + 2]), Math.hypot(mats[k + 8], mats[k + 9], mats[k + 10])); }
     const e = {hi, mats, cols, H, W, n, A:VM.get(c)}; if (I) { e.imp = VM.impBatch(I, mats, n); scene.add(e.imp); }
     // copies past the area the sun's shadow map covers go to a twin batch that casts no shadow (they could not cast one into view anyway)
-    e.mid = new THREE.InstancedMesh(hi.geometry, hi.material, n); e.mid.castShadow = false; e.mid.receiveShadow = true; e.mid.frustumCulled = false; e.mid.userData.vmLod = true; e.mid.count = 0;
-    if (cols) e.mid.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); scene.add(e.mid); VM.L.push(e); }
+    for (const [key, geo] of [['mid', VM.lite(e.A, 34)], ['far', e.imp ? null : VM.lite(e.A, 15)]]) { if (!geo) continue; const t = e[key] = new THREE.InstancedMesh(geo, hi.material, n); t.castShadow = false; t.receiveShadow = true; t.frustumCulled = false; t.userData.vmLod = true; t.count = 0; if (cols) t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); scene.add(t); } VM.L.push(e); }
   if (!scene.userData.vmTick) { scene.userData.vmTick = true; const prev = scene.onBeforeRender;
     scene.onBeforeRender = function (r, s, cam) { prev.apply(this, arguments); if (VM.L.length && typeof camera !== 'undefined' && cam === camera) VM.lodTick(cam); }; }
   VM.lodM = null; };
+// lighter twins of a model for the distance: corners that fall in the same cell (and look the same way) become one; small triangles vanish, the outline stays
+VM.lite = (A, cells) => { const k = 'l' + cells; if (A[k]) return A[k]; const g = A.geo, p = g.attributes.position, nr = g.attributes.normal, uv = g.attributes.uv, ix = g.index, n = ix ? ix.count : p.count; if (n / 3 < 3500) return A[k] = g;
+  const id = new Map(), rep = new Int32Array(p.count).fill(-1), P = [], N = [], I = [], C = [], T = [], seen = new Set();
+  const at = i => { if (rep[i] >= 0) return rep[i]; const o = nr.getY(i) > 0 ? 1 : 0, q = Math.round(p.getX(i) * cells) + ',' + Math.round(p.getY(i) * cells) + ',' + Math.round(p.getZ(i) * cells) + ',' + o; let j = id.get(q);
+    if (j === undefined) { j = C.length; id.set(q, j); C.push(0); P.push(0, 0, 0); N.push(0, 0, 0); } C[j]++; P[j * 3] += p.getX(i); P[j * 3 + 1] += p.getY(i); P[j * 3 + 2] += p.getZ(i); N[j * 3] += nr.getX(i); N[j * 3 + 1] += nr.getY(i); N[j * 3 + 2] += nr.getZ(i); return rep[i] = j; };
+  for (let i = 0; i < n; i += 3) { const a = at(ix ? ix.getX(i) : i), b = at(ix ? ix.getX(i + 1) : i + 1), c = at(ix ? ix.getX(i + 2) : i + 2); if (a === b || b === c || a === c) continue; const m = Math.min(a, b, c), M = Math.max(a, b, c), key = m * 4294967296 + (a + b + c - m - M) * 65536 + M; if (seen.has(key)) continue; seen.add(key); I.push(a, b, c); let u = 0, v = 0; for (let q = 0; q < 3; q++) { const w = ix ? ix.getX(i + q) : i + q; u += uv.getX(w) / 3; v += uv.getY(w) / 3; } T.push(u, v); }   // every facet keeps the colour at its own middle: no smears across the seams of the texture
+  for (let j = 0; j < C.length; j++) { for (let q = 0; q < 3; q++) P[j * 3 + q] /= C[j]; const l = Math.hypot(N[j * 3], N[j * 3 + 1], N[j * 3 + 2]) || 1; N[j * 3] /= l; N[j * 3 + 1] /= l; N[j * 3 + 2] /= l; }
+  const m = I.length, P2 = new Float32Array(m * 3), N2 = new Float32Array(m * 3), U2 = new Float32Array(m * 2); for (let i = 0; i < m; i++) { const j = I[i] * 3, t = (i / 3 | 0) * 2; for (let q = 0; q < 3; q++) { P2[i * 3 + q] = P[j + q]; N2[i * 3 + q] = N[j + q]; } U2[i * 2] = T[t]; U2[i * 2 + 1] = T[t + 1]; }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P2, 3)); o.setAttribute('normal', new THREE.BufferAttribute(N2, 3)); o.setAttribute('uv', new THREE.BufferAttribute(U2, 2)); o.computeBoundingSphere(); return A[k] = o; };
+VM.FAR2 = 150;   // metres beyond which the lightest twin takes over
 VM._fr = new THREE.Frustum(); VM._pm = new THREE.Matrix4(); VM._sp = new THREE.Sphere();
 VM.SHADOW = 62;   // metres from the camera within which copies cast shadows (the sun's shadow map spans 84 m around the player)
 VM.lodTick = (cam) => { cam.updateMatrixWorld(); VM._pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -217,20 +228,20 @@ VM.lodTick = (cam) => { cam.updateMatrixWorld(); VM._pm.multiplyMatrices(cam.pro
   const put = (B, CA, cols, mats, k, i, j) => { const A = B.instanceMatrix.array; for (let q = 0; q < 16; q++) A[j * 16 + q] = mats[k + q]; if (CA) { CA[j * 3] = cols[i * 3]; CA[j * 3 + 1] = cols[i * 3 + 1]; CA[j * 3 + 2] = cols[i * 3 + 2]; } };
   const done = (B, a, CA) => { B.count = a; const at = B.instanceMatrix; at.updateRange.offset = 0; at.updateRange.count = Math.max(a, 1) * 16; at.needsUpdate = true;
     if (CA) { const ac = B.instanceColor; ac.updateRange.offset = 0; ac.updateRange.count = Math.max(a, 1) * 3; ac.needsUpdate = true; } };
-  for (const e of VM.L) { const {mats, cols, H, W, n} = e, CH = cols ? e.hi.instanceColor.array : null, CM = cols ? e.mid.instanceColor.array : null, [ra, rb, rz] = e.imp ? VM.RANGE.imp : VM.RANGE.far; let a = 0, b = 0;
+  for (const e of VM.L) { const {mats, cols, H, W, n} = e, CH = cols ? e.hi.instanceColor.array : null, CM = cols ? e.mid.instanceColor.array : null, CF = cols && e.far ? e.far.instanceColor.array : null, F2 = VM.FAR2 * VM.FAR2, [ra, rb, rz] = e.imp ? VM.RANGE.imp : VM.RANGE.far; let a = 0, b = 0, c = 0;
     for (let i = 0; i < n; i++) { const k = i * 16, h = H[i], x = mats[k + 12], y = mats[k + 13], z = mats[k + 14], dx = x - p.x, dy = y - p.y, dz = z - p.z, d2 = dx * dx + dy * dy + dz * dz, cr = Math.max(h, W[i]) * 0.75;
       const rs = (ra + rb * h) * (1 + rz) + 1; if (d2 > rs * rs) continue;   // past the hand-over band (impostor) or the fade-out
       sp.center.set(x, y + h * 0.5, z);
       if (d2 < (SH + cr) * (SH + cr)) { sp.radius = cr + h * 1.5; if (fr.intersectsSphere(sp)) put(e.hi, CH, cols, mats, k, i, a++); }   // the crown, and the shadow it may cast into view
-      else { sp.radius = cr; if (fr.intersectsSphere(sp)) put(e.mid, CM, cols, mats, k, i, b++); } }
-    done(e.hi, a, CH); done(e.mid, b, CM); } };
+      else { sp.radius = cr; if (fr.intersectsSphere(sp)) { if (e.far && d2 > F2) put(e.far, CF, cols, mats, k, i, c++); else put(e.mid, CM, cols, mats, k, i, b++); } } }
+    done(e.hi, a, CH); done(e.mid, b, CM); if (e.far) done(e.far, c, CF); } };
 // every batch of baked props goes through flushBake: the scan follows it
 if (typeof flushBake === 'function') { const FB = flushBake; flushBake = function () { FB.apply(this, arguments); try { VM.lodScan(); } catch (e) { console.warn('veg lod', e); } }; }
 // ---------------------------------------------------------------- which model a VEG call stands for, on the map being built
 (() => {
   const bl = (c) => VEG.m['bl' + c], is = (m, c) => m && m === bl(c), ctx = () => VM.ctx;
   const treeCode = (o) => { const c = ctx();
-    if (o.weep) return 'A9';
+    if (o.weep) return 'A9'; if (c === 'dronerace') return o.kind === 'tall' ? 'A8' : 'A21';
     if (c === 'paris') return 'A1';
     if (c === 'ba') return is(o.mat, 0xb890f0) ? 'A2' : 'A1';
     if (c === 'barcelona') return o.fruit ? 'A3' : o.kind === 'tall' ? 'A1' : o.kind === 'wide' ? 'A5' : 'A4';
@@ -253,7 +264,7 @@ if (typeof flushBake === 'function') { const FB = flushBake; flushBake = functio
     if (!o.into) return g; g.position.set(o.x || 0, o.y || 0, o.z || 0); o.into.add(g); return o.into; };
   // the drone race, the downhill and the opening build their own scenes: each loads its models first
   for (const [name, c] of [['DOWNHILL', 'downhill'], ['DRONERACE', 'dronerace'], ['OPENING', 'opening']]) { const O = window[name]; if (!O || !O.play) continue; const f = O.play;
-    const run = (self, a) => { const r = f.apply(self, a); if (c === 'downhill') try { VM.lodScan(); } catch (e) { console.warn('veg lod', e); } return r; };   // the downhill merges its own props: gather its models after
+    const run = (self, a) => { const r = f.apply(self, a); if (c !== 'opening') try { VM.lodScan(); } catch (e) { console.warn('veg lod', e); } return r; };   // the downhill merges its own props: gather its models after
     O.play = function (...a) { if (VM.ready(c)) return run(this, a);
       VM.use(c, () => { try { run(this, a); } catch (err) { console.error(err); if (typeof a[0] === 'function') a[0](); } }); }; }
 })();

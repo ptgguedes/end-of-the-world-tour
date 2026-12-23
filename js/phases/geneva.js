@@ -14,7 +14,7 @@
     sky:{top:0x2f6fb0, bot:0xcfe0f0, fog:0xdfe6ee, fogNear:400, fogFar:900, indoor:true, hemi:0.62, sun:0.55, sunPos:[100, 300, 200]},
     hero:{glb:'models/hero_geneva.glb', armSpread:0.1, noPack:true, female:true, skin:0x6a3f27, eye:0x2b1d14, hair:0x111111, style:'afro', top:0x1d2a5a, longSleeve:true, legs:0x1d2a5a, bottom:'skirt', shoes:0x111111, extras:['glasses']},
   };
-  let dels, screen, screenMat, delegates;
+  const FMG = {}; let dels, screen, screenMat, delegates;
   // the public exit at the back of the hall: a deep stone-and-walnut surround, a pair of walnut doors set back in the reveal, tall frosted vision panels lit from the corridor behind, stainless push bars and kick plates, a lit EXIT sign above
   function exitDoor(woodM) {
     const Z = RZ, W = 3.6, H = 3.0, g = new THREE.Group(); scene.add(g);
@@ -85,12 +85,12 @@
       g.fillStyle = '#5a4030'; g.fillRect(0, 100, w, 28); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(20, h); g.lineTo(80, 0); g.lineTo(110, 0); g.lineTo(50, h); g.fill();
       g.strokeStyle = '#3a3a3a'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); });
     const boothM = stdMat({map:booth, emissive:0xfff0d0, emissiveMap:booth, emissiveIntensity:0.5, roughness:0.2});
-    for (const sx of [-1, 1]) for (let z = -18; z <= 18; z += 9) { const b = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), boothM); b.position.set(sx * (RX - 0.02), 9.2, z); b.rotation.y = -sx * Math.PI / 2; scene.add(b);
+    for (const sx of [-1, 1]) for (let z = -18; z <= 18; z += 9) { const b = OBJ.put(scene, OBJ.booth((z + 18) / 9 % 3 + (sx > 0 ? 1 : 0)), sx * (RX - 0.16), 9.2, z, -sx * Math.PI / 2); b.castShadow = false; { const gl = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.8), FMG.glass || (FMG.glass = stdMat({color:0xd8e8f0, roughness:0.05, metalness:0.3, transparent:true, opacity:0.12, depthWrite:false}))); gl.position.set(sx * (RX - 0.24), 9.2, z); gl.rotation.y = -sx * Math.PI / 2; scene.add(gl); }
       const sill = mesh(CG.box, woodM, scene, sx * (RX - 0.25), 7.55, z); sill.scale.set(0.5, 0.15, 6.4); }
     // public gallery: rows of seats at the back of the hall
     { const G = new THREE.Group(), seat = toon(0x1d3f7a, {roughness:0.8}), leg = toon(0x2a2a2a, {metalness:0.5});
       for (let r = 0; r < 3; r++) for (let x = -34; x <= 34; x += 1.1) { if (Math.abs(x) < 4) continue; const z = RZ - 2.2 - r * 1.3;
-        mesh(CG.box, seat, G, x, 0.48, z).scale.set(0.9, 0.12, 0.8); mesh(CG.box, seat, G, x, 0.95, z + 0.36).scale.set(0.9, 0.85, 0.1); mesh(CG.box, leg, G, x, 0.22, z).scale.set(0.08, 0.44, 0.08); }
+        OBJ.put(G, OBJ.theatre(), x, 0, z, Math.PI); }
       bake(G); for (let r = 0; r < 3; r++) { const z = RZ - 2.2 - r * 1.3; E.box(-34.5, -3.5, z - 0.45, z + 0.45, 1.3); E.box(3.5, 34.5, z - 0.45, z + 0.45, 1.3); } }
     plane(-2, 2, -RZ + 8, RZ, stdMat({color:0x8a1c22, roughness:0.95}), 0.015); // red aisle runner
     // (the old round ceiling lamps are replaced by the light rafts in hallDetail)

@@ -168,7 +168,7 @@
     // eaves: painted fascia with a scalloped valance (cenefa), gutter, downpipe
     if (!o.plain) { bx(G, A.paint, 0, h - 0.24, f + 0.03, w, 0.16, 0.04, shH); for (let k = -w / 2 + 0.14; k < w / 2 - 0.05; k += 0.24) bx(G, A.paint, k, h - 0.36, f + 0.03, 0.12, 0.1, 0.03, shH); }
     B(toon(0x6a6e72, {metalness:0.6, roughness:0.4}), 0, h - 0.1, f + 0.12, w, 0.12, 0.18); const dp = mesh(CG.cyl, toon(0x6a6e72, {metalness:0.6, roughness:0.4}), G, -w / 2 + 0.2, h / 2, f + 0.12); dp.scale.set(0.06, h, 0.06); dp.castShadow = false;
-    if (Math.random() < 0.3) { const t = mesh(CG.cyl, toon(0x8a8e92, {metalness:0.5}), G, rand(-1, 1), h + 0.9, rand(-2, 2)); t.scale.set(0.7, 1.3, 0.7); } // roof water tank
+    if (Math.random() < 0.3) { OBJ.put(G, OBJ.cylTank(), rand(-1, 1), h + 0.24, rand(-2, 2), rand(0, 6)); } // roof water tank
     bake(G);
     if (!o.noCollide) E.obb(x, z, w, d, ry, 99);
     const nx = Math.round(Math.sin(ry)), nz = Math.round(Math.cos(ry));
@@ -376,7 +376,7 @@
     const parts = {};
     return {add(key, geo, mat, x, y, z, sx, sy, sz, ry = 0, color) { (parts[key] = parts[key] || {geo, mat, items:[]}).items.push([x, y, z, sx, sy, sz, ry, color]); },
       build() { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
-        for (const k in parts) { const p = parts[k], im = new THREE.InstancedMesh(p.geo, p.mat, p.items.length), tinted = p.items.some(it => it[7] !== undefined);
+        for (const k in parts) { const p = parts[k], im = Object.assign(new THREE.InstancedMesh(p.geo, p.mat, p.items.length), {userData:{still:1}}), tinted = p.items.some(it => it[7] !== undefined);
           p.items.forEach((it, i) => { e.set(0, it[6], 0); q.setFromEuler(e); m.compose(v.set(it[0], it[1], it[2]), q, s.set(it[3], it[4], it[5])); im.setMatrixAt(i, m); if (tinted) im.setColorAt(i, it[7] !== undefined ? lin(it[7]) : white); });
           im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); } }};
   }
@@ -687,8 +687,8 @@
     keeper = mk(Object.assign(outfit('crowd', false), rivKit, {top:0xf2c400, gloves:0x111111, npc:'npc_ba_gkser'}), 1, 'gk', FC.x + FW - 0.7, FC.z);
     H = {isHero:true, team:0, role:'out', home:new THREE.Vector3(FC.x - 2.5, 0, FC.z), get pos() { return E.player.pos; }, get h() { return E.player.h; }, set h(v) { E.player.h = v; }, get vel() { return E.player.vel || (E.player.vel = new THREE.Vector3()); }, get c() { return E.player.c; }, speed:0, noTouch:0, stun:0, tackleT:0, think:0, holdT:0};
     squad = [H, ...mates, ourGK, ...rivals, keeper]; owner = null; ctl = H;
-    cursor = new THREE.Group(); { const cm = new THREE.MeshBasicMaterial({color:0xffd400}); const cn = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), cm); cn.rotation.x = Math.PI; cn.position.y = 2.25; cursor.add(cn); const rg = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 24), new THREE.MeshBasicMaterial({color:0xffd400, transparent:true, opacity:0.8, side:THREE.DoubleSide, depthWrite:false})); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; cursor.add(rg); } cursor.visible = false; scene.add(cursor);
-    tgtCur = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({color:0x4ad0ff}); const cn = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.34, 4), m); cn.rotation.x = Math.PI; cn.position.y = 2.1; tgtCur.add(cn); const rg = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24), new THREE.MeshBasicMaterial({color:0x4ad0ff, transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false})); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; tgtCur.add(rg); } tgtCur.visible = false; scene.add(tgtCur);
+    cursor = EFX.cursor('#ffd400'); cursor.visible = false; scene.add(cursor);
+    tgtCur = EFX.cursor('#4ad0ff', 2.1, 0.85); tgtCur.visible = false; scene.add(tgtCur);
     { const slots = []; for (const sx of [-1, 1]) for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) slots.push([sx * (5.2 + k * 1.4 + (r % 2) * 0.7), 0.8 + r, FC.z + FD + 3.2 + r * 0.8]); // one fan per slot, standing on the tier top: no two overlap
       shuffle(slots).slice(0, 30).forEach(([x, y, z]) => { const o = outfit(pick(['crowd', 'grandpa', 'grandma', 'uni', 'worker'])); if (Math.random() < 0.35) o.flag = 'ar'; const c = makeChar(o); c.root.position.set(x, y, z); c.root.rotation.y = Math.PI; scene.add(c.root); crowd.push({c, flag:!!o.flag}); }); }
     clubEl = E.label('', '<div class="beacon">⚽</div>'); clubEl.style.display = 'none';
