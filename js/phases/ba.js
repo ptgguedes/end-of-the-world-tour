@@ -360,11 +360,11 @@
     for (const s of [-1, 1]) bx(SG, toon(0x6a6e72, {metalness:0.6, roughness:0.4}), s * 2.18, 1.5, 0.05, 0.07, 2.95, 0.1); // rolling-shutter guides
     bake(SG);
     // rolling shutter (closed until the owner is convinced), its box, the awning and the sign
-    const shutter = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.9), stdMat({map:btex('shutter', 64, 64, (gg) => { gg.fillStyle = '#8a8e94'; gg.fillRect(0, 0, 64, 64); for (let y = 0; y < 64; y += 4) { gg.fillStyle = 'rgba(0,0,0,.25)'; gg.fillRect(0, y, 64, 1); } gg.fillStyle = 'rgba(30,30,30,.7)'; gg.font = 'bold 9px sans-serif'; gg.fillText('SE VENDE', 8, 30); gg.fillText('CERRADO', 10, 44); }), metalness:0.5, roughness:0.4}));
+    const shutter = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.9), stdMat({map:btex('shutter', 64, 64, (gg) => { gg.fillStyle = '#8a8e94'; gg.fillRect(0, 0, 64, 64); for (let y = 0; y < 64; y += 4) { gg.fillStyle = 'rgba(0,0,0,.25)'; gg.fillRect(0, y, 64, 1); } gg.fillStyle = 'rgba(30,30,30,.7)'; gg.font = 'bold 9px sans-serif'; gg.fillText('SE VENDE', 8, 35); }), metalness:0.5, roughness:0.4}));
     shutter.position.set(0, 1.5, 0.08); g.add(shutter);
     const box = mesh(CG.box, toon(0x5a5a5a, {metalness:0.5}), g, 0, 3.1, 0.2); box.scale.set(4.5, 0.35, 0.4);
     const aw = mesh(CG.box, stdMat({map:btex('awning' + idx % 4, 64, 16, (gg) => { for (let x = 0; x < 64; x += 8) { gg.fillStyle = (x / 8) % 2 ? '#f4f0e6' : ['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000'][idx % 4]; gg.fillRect(x, 0, 8, 16); } }), roughness:0.8}), g, 0, 2.95, 0.75); aw.scale.set(4.5, 0.05, 1.2); aw.rotation.x = 0.28;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:BRAND.tex(name, {city:'ba', seed:idx, w:640, h:102, closed:true, sub:'CERRADO'}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:BRAND.tex(name, {city:'ba', seed:idx, w:640, h:102, closed:true, sub:SIGNART.SUB[name] || ''}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
     return {g, inside, shutter, sign, name, open:0, opening:false, x:cx, z:cz, nx:hs.nx, nz:hs.nz, idx};
   }
   function openShop(s) {
@@ -648,8 +648,9 @@
     // street level: turnstiles wall with murals, kiosks
     for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.6), stdMat({map:mural(i), roughness:0.85})); m.position.set(cx - W / 2 + 12 + i * 14.2, 2.0, zf + 0.06); scene.add(m); }
   }
+  const NF = 6; let filmed = 0; const street = () => E.count >= P.need && filmed >= NF;   // the street part is done: neighbours won over, agents filmed
   P.build = () => {
-    goals = 0; match = null; crowd = [];
+    goals = 0; match = null; crowd = []; filmed = 0;
     world();
     // neighbours and shopkeepers: each convinced shopkeeper reopens the shop
     const types = ['shopkeeper', 'grandpa', 'grandma', 'worker', 'uni', 'artist', 'shopkeeper', 'mason', 'lawyer', 'retiree', 'shopkeeper', 'engineer'];
@@ -697,7 +698,9 @@
   };
   P.qKey = 'ba.q';
   P.question = (v) => { const q = T('ba.q')[v.data.qi]; return {who:typeName(v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.onConvert = (v) => { if (v.data.shop) openShop(v.data.shop); else { const s = shops.find(s => !s.opening); if (s) openShop(s); } if (E.count === P.need) E.later(() => toast(T('ba.toClub'), 3.5), 1200); };
+  P.onConvert = (v) => { if (v.data.shop) openShop(v.data.shop); else { const s = shops.find(s => !s.opening); if (s) openShop(s); } if (E.count === P.need) E.later(() => toast(street() ? T('ba.toClub') : P.goal(), 3.5), 1200); };
+  // the fund's agents: filmed with the phone, on the record, they give up the hard sell. Six of the ten, each counted once
+  P.onMegaphone = (kind) => { if (kind !== 'phone' || match) return; const was = street(), n = E.disHit(18); if (!n) return; filmed += n; E.timeLeft += 6 * n; toast('📱 ' + fmt(T('ui.disOk'), {d:Math.min(filmed, NF), nd:NF}) + ' · +' + 6 * n + ' s', 2.4); jingle(); updHUD(); if (!was && street()) E.later(() => toast(T('ba.toClub'), 3.5), 1500); };
   // ---------------- the match: five-a-side, broadcast side camera, controls in the style of the classic football sims
   // pass (Space / A): ground pass towards the stick · shoot (E, R or click / X, RT): hold for power, stick picks the corner · through ball (F / Y) · lob or slide tackle (C / B) · switch player (Q / LB) · sprint (Shift / RB)
   function startMatch() {
@@ -873,7 +876,7 @@
     if (a === 'mega') switchPlayer();
     return true;
   };
-  P.prompt = () => (!match && E.count >= P.need) ? {text:'⚽ ' + T('ba.enterPitch'), x:0, y:3, z:FC.z + FD + 1} : null;
+  P.prompt = () => (!match && street()) ? {text:'⚽ ' + T('ba.enterPitch'), x:0, y:3, z:FC.z + FD + 1} : null;
   P._dbg = () => ({st:match && match.st, match, ctl, owner, ball, goals, them, squad, startMatch, tackle, keeper, ourGK, setOwner:(o) => { owner = o; }, gkGain});
   P.drivePlayer = () => !!match;                                   // during the match the phase moves every player, the hero included
   P.camera = (dt) => { // TV camera high in the stand, panning with the ball
@@ -1164,11 +1167,11 @@
   P.update = (dt) => {
     const pp = E.player.pos;
     if (P._fromCheckpoint) { P._fromCheckpoint = false;   // fresh map: the neighbours already won over, their shops open, then straight to kick-off
-      for (const v of E.voters) { if (E.count >= P.need) break; if (v.converted || v.noTalk || v.custom) continue; v.converted = true; E.count++; if (v.el) v.el.style.display = 'none'; openShop(v.data.shop || shops.find(s => !s.opening) || shops[0]); }
+      for (const v of E.voters) { if (E.count >= P.need) break; if (v.converted || v.noTalk || v.custom) continue; v.converted = true; E.count++; if (v.el) v.el.style.display = 'none'; openShop(v.data.shop || shops.find(s => !s.opening) || shops[0]); } filmed = NF;
       pp.set(0, pp.y, FC.z + FD + 1); E.checkpoint.copy(pp); E.timeLeft = 180; startMatch(); updHUD(); return; }
     shops.forEach(s => { if (s.opening && s.open < 1) { s.open = Math.min(1, s.open + dt * 0.8); s.shutter.position.y = 1.5 + s.open * 2.6; s.shutter.scale.y = 1 - s.open * 0.9; s.inside.material.emissiveIntensity = s.open * 0.55; } });
     if (!match) {
-      if (E.count >= P.need) { E.place(clubEl, 0, 6, FC.z + FD + 1); if (Math.abs(pp.x) < 3 && Math.abs(pp.z - (FC.z + FD + 1)) < 2.5) startMatch(); }
+      if (street()) { E.place(clubEl, 0, 6, FC.z + FD + 1); if (Math.abs(pp.x) < 3 && Math.abs(pp.z - (FC.z + FD + 1)) < 2.5) startMatch(); }
       M.I = 0.3 + Math.min(1, E.count / P.need) * 0.4;
       return;
     }
@@ -1177,10 +1180,10 @@
     matchStep(dt);
   };
   P.always = (dt) => { if (RIVER && RIVER.material.normalMap) { const o = RIVER.material.normalMap.offset; o.x = (o.x + dt * 0.012) % 1; o.y = (o.y + dt * 0.004) % 1; } if (match || hudEl) hud(); if (tgtCur && (!match || E.state !== 'play')) tgtCur.visible = false; if (cursor && E.state !== 'play') cursor.visible = false; else if (cursor && match) cursor.visible = true; if (squad && !match && E.state !== 'outro') squad.forEach(e => { if (!e.isHero) { e.c.root.rotation.y = e.h; animChar(e.c, dt, 0, 'idle'); } }); if (crowd) crowd.forEach(p => { if (p.hop > 0) p.hop -= dt; animChar(p.c, dt, 0, p.hop > 0 ? 'cheer' : p.flag ? 'flag' : 'idle'); }); };
-  P.counters = () => match ? [['🤝 ' + T('ba.counter'), E.count, P.need], ['⚽ ' + T('ba.counterB'), goals || 0, NEED2]] : [['🤝 ' + T('ba.counter'), E.count, P.need]];   // the 3-goal objective appears once the team is on the pitch
+  P.counters = () => match ? [['🤝 ' + T('ba.counter'), E.count, P.need], ['⚽ ' + T('ba.counterB'), goals || 0, NEED2]] : [['🤝 ' + T('ba.counter'), E.count, P.need], ['📱 ' + T('ui.disCounter'), filmed, NF]];   // the 3-goal objective appears once the team is on the pitch
   P.onTimeUp = () => { if (match && goals === them && !match.ot) { match.ot = true; E.timeLeft = 60; whistle('start'); toast('⏱ ' + T('ba.otTime'), 3); sfx(900, 0.4, 'sine', 0.05); return true; }   // level at full time: one minute of extra time
     if (match) whistle('end'); if (match && goals > them) { toast('⏱ ' + goals + ' × ' + them, 2.5); jingle(); E.timeLeft = 0.01; E.complete(); return true; } return false; }; // full time with the lead = victory
-  P.goal = () => match ? fmt(T('ba.goalMatch'), {n:goals, need:NEED2}) + ' · ' + goals + ' × ' + them + (goals > them ? ' ✔' : '') : (E.count >= P.need ? T('ba.toClub') : fmt(T('ba.goalStreet'), {n:E.count, need:P.need}));
+  P.goal = () => match ? fmt(T('ba.goalMatch'), {n:goals, need:NEED2}) + ' · ' + goals + ' × ' + them + (goals > them ? ' ✔' : '') : street() ? T('ba.toClub') : [E.count < P.need ? fmt(T('ba.goalStreet'), {n:E.count, need:P.need}) : '', filmed < NF ? '📱 ' + fmt(T('ba.goalFilm'), {d:filmed, nd:NF}) : ''].filter(Boolean).join(' · ');
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 30, 12, 30 + Math.cos(t * 0.06) * 10); camera.lookAt(0, 4, 0); };
   P.themeSpots = () => [[-(FW - 1.6), FC.z - (FD - 1.6)], [FW - 1.6, FC.z - (FD - 1.6)], [-(FW - 1.6), FC.z + (FD - 1.6)], [FW - 1.6, FC.z + (FD - 1.6)]]; // the cheering-section tokens sit in the pitch corners
   P.mini = {x0:X0, x1:X1, z0:Z0, z1:Z1,

@@ -14,6 +14,7 @@
     sky:{top:0x2f6fb0, bot:0xcfe0f0, fog:0xdfe6ee, fogNear:400, fogFar:900, indoor:true, hemi:0.62, sun:0.55, sunPos:[100, 300, 200]},
     hero:{glb:'models/hero_geneva.glb', armSpread:0.1, noPack:true, female:true, skin:0x6a3f27, eye:0x2b1d14, hair:0x111111, style:'afro', top:0x1d2a5a, longSleeve:true, legs:0x1d2a5a, bottom:'skirt', shoes:0x111111, extras:['glasses']},
   };
+  const LANGS = ['Français', 'English', 'Español', 'العربية', '中文', 'Русский'];   // the six languages the interpreters work in
   const FMG = {}; let dels, screen, screenMat, delegates;
   // the public exit at the back of the hall: a deep stone-and-walnut surround, a pair of walnut doors set back in the reveal, tall frosted vision panels lit from the corridor behind, stainless push bars and kick plates, a lit EXIT sign above
   function exitDoor(woodM) {
@@ -44,18 +45,7 @@
     const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.4), new THREE.MeshBasicMaterial({map:textTex('🚪 EXIT · SORTIE', {w:320, h:92, bg:'#1d8a3a', color:'#fff', size:34})})); ex.position.set(0, H + 1.25, Z - 0.37); ex.rotation.y = Math.PI; g.add(ex);
     E.boxes.push({x0:-W / 2 - 0.5, x1:W / 2 + 0.5, z0:Z - 0.6, z1:Z + 1, h:5});
   }
-  function screenTex(lines, bg = '#0b3d7a') {
-    return canvasTex(1024, 384, (g, w, h) => {
-      g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; const cx = 150, cy = 190;
-      g.beginPath(); g.arc(cx, cy, 95, 0, 7); g.stroke(); g.beginPath(); g.ellipse(cx, cy, 45, 95, 0, 0, 7); g.stroke();
-      g.beginPath(); g.moveTo(cx - 95, cy); g.lineTo(cx + 95, cy); g.moveTo(cx - 82, cy - 48); g.lineTo(cx + 82, cy - 48); g.moveTo(cx - 82, cy + 48); g.lineTo(cx + 82, cy + 48); g.stroke();
-      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
-      lines.forEach((l, i) => { const max = w - 330; let fs = i === 0 ? 58 : 40; g.font = (i === 0 ? '700 ' : '600 ') + fs + 'px Oswald, Impact, sans-serif';
-        if (i > 0 && g.measureText(l).width > max && l.includes(' ')) { const ws = l.split(' '); let best = 1, bd = 1e9; for (let k = 1; k < ws.length; k++) { const d = Math.abs(ws.slice(0, k).join(' ').length - ws.slice(k).join(' ').length); if (d < bd) { bd = d; best = k; } } const ls = [ws.slice(0, best).join(' '), ws.slice(best).join(' ')]; fs = 38; do { g.font = '600 ' + fs + 'px Oswald, Impact, sans-serif'; fs -= 2; } while (Math.max(...ls.map(x => g.measureText(x).width)) > max && fs > 16); ls.forEach((x, k) => g.fillText(x, 300, 180 + k * 48)); return; }
-        while (g.measureText(l).width > max && fs > 16) { fs -= 2; g.font = (i === 0 ? '700 ' : '600 ') + fs + 'px Oswald, Impact, sans-serif'; } g.fillText(l, 300, 110 + i * 82); });
-    });
-  }
+  const screenTex = (lines, o) => ASM.tex(lines, Object.assign({kick:T('geneva.city').toUpperCase() + ' · 2027', codes:CODES}, o));
   function world() {
     E.sky.sky.visible = false; E.sky.sunSprite.visible = false; E.sky.moon.visible = false;
     scene.background = new THREE.Color(0x1a2233);
@@ -73,19 +63,16 @@
     const wallM = texMat(acoustic, 30, 2, {color:0xe2d6c2}), woodM = texMat(walnut, 4, 1, {roughness:0.5});
     const wainL = texMat(walnut, 16, 1, {roughness:0.5}), wainS = texMat(walnut, 12, 1, {roughness:0.5});
     boxAt(2 * RX + 2, HGT, 1, 0, HGT / 2, -RZ - 0.5, wallM); boxAt(2 * RX + 2, HGT, 1, 0, HGT / 2, RZ + 0.5, wallM);
-    boxAt(1, HGT, 2 * RZ, -RX - 0.5, HGT / 2, 0, wallM); boxAt(1, HGT, 2 * RZ, RX + 0.5, HGT / 2, 0, wallM);
+    // the side walls are cut open where the interpreters sit: each booth is a room behind its window
+    for (const sx of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(-RZ, 0); sh.lineTo(RZ, 0); sh.lineTo(RZ, HGT); sh.lineTo(-RZ, HGT); for (let z = -18; z <= 18; z += 9) { const p = new THREE.Path(); p.moveTo(z - 3, 7.7); p.lineTo(z - 3, 10.7); p.lineTo(z + 3, 10.7); p.lineTo(z + 3, 7.7); sh.holes.push(p); } const g = new THREE.ShapeGeometry(sh), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) + RZ) / (2 * RZ), u.getY(i) / HGT); const m = new THREE.Mesh(g, wallM); m.position.x = sx * RX; m.rotation.y = -sx * Math.PI / 2; m.receiveShadow = true; scene.add(m); }
     boxAt(2 * RX + 2, 3, 0.4, 0, 1.5, -RZ + 0.2, wainL); for (const sx of [-1, 1]) boxAt(RX - 1.4, 3, 0.4, sx * (RX + 3.4) / 2, 1.5, RZ - 0.2, texMat(walnut, 8, 1, {roughness:0.5}));
     boxAt(0.4, 3, 2 * RZ, -RX + 0.2, 1.5, 0, wainS); boxAt(0.4, 3, 2 * RZ, RX - 0.2, 1.5, 0, wainS);
     const coffer = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#b8ad98'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8cfbc'; g.fillRect(10, 10, w - 20, h - 20); g.fillStyle = '#cfc5b0'; g.fillRect(18, 18, w - 36, h - 36); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(10, 10, w - 20, 3); g.fillRect(10, 10, 3, h - 20); });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * RX + 2, 2 * RZ + 2), texMat(coffer, 14, 10, {color:0x8a8478})); ceil.rotation.x = Math.PI / 2; ceil.position.y = HGT; scene.add(ceil);
     hallDetail(woodM, walnut);
     // interpreter booths along the side walls: lit glass windows high up, interpreters with headsets behind them
-    const booth = canvasTex(256, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f2e6c8'); gr.addColorStop(1, '#b89a6a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (const x of [60, 170]) { g.fillStyle = '#2a2a30'; g.beginPath(); g.arc(x, 62, 16, 0, 7); g.fill(); g.fillRect(x - 24, 78, 48, 50); g.strokeStyle = '#111'; g.lineWidth = 4; g.beginPath(); g.arc(x, 60, 19, Math.PI, 0); g.stroke(); }
-      g.fillStyle = '#5a4030'; g.fillRect(0, 100, w, 28); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(20, h); g.lineTo(80, 0); g.lineTo(110, 0); g.lineTo(50, h); g.fill();
-      g.strokeStyle = '#3a3a3a'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); });
-    const boothM = stdMat({map:booth, emissive:0xfff0d0, emissiveMap:booth, emissiveIntensity:0.5, roughness:0.2});
-    for (const sx of [-1, 1]) for (let z = -18; z <= 18; z += 9) { const b = OBJ.put(scene, OBJ.booth((z + 18) / 9 % 3 + (sx > 0 ? 1 : 0)), sx * (RX - 0.16), 9.2, z, -sx * Math.PI / 2); b.castShadow = false; { const gl = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.8), FMG.glass || (FMG.glass = stdMat({color:0xd8e8f0, roughness:0.05, metalness:0.3, transparent:true, opacity:0.12, depthWrite:false}))); gl.position.set(sx * (RX - 0.24), 9.2, z); gl.rotation.y = -sx * Math.PI / 2; scene.add(gl); }
+    for (const sx of [-1, 1]) for (let z = -18; z <= 18; z += 9) { const b = OBJ.put(scene, OBJ.booth((z + 18) / 9 % 3 + (sx > 0 ? 1 : 0)), sx * (RX - 0.16), 9.2, z, -sx * Math.PI / 2); b.castShadow = false; { const G = new THREE.Group(); G.position.set(sx * (RX - 0.3), 9.2, z); G.rotation.y = -sx * Math.PI / 2; scene.add(G); const gl = new THREE.Mesh(new THREE.PlaneGeometry(5.84, 2.84), ASM.glass()); gl.renderOrder = 4; G.add(gl); KIT.put(ASM.clips(), G).castShadow = false; const n = (z + 18) / 9 + (sx > 0 ? 5 : 0), pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.32), stdMat({map:ASM.plate(n + 1, LANGS[n % 6]), roughness:0.3, metalness:0.55})); pl.position.set(0, -1.98, 0.02); G.add(pl); const bk = mesh(CG.box, toon(0x5a3c22), G, 0, -1.98, -0.02); bk.scale.set(1.82, 0.42, 0.05);
+        const wl = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), FMG.boothGlow || (FMG.boothGlow = new THREE.MeshBasicMaterial({color:0xffdca6, transparent:true, opacity:0.16, depthWrite:false, blending:THREE.AdditiveBlending}))); wl.position.z = -1.55; G.add(wl); }
       const sill = mesh(CG.box, woodM, scene, sx * (RX - 0.25), 7.55, z); sill.scale.set(0.5, 0.15, 6.4); }
     // public gallery: rows of seats at the back of the hall
     { const G = new THREE.Group(), seat = toon(0x1d3f7a, {roughness:0.8}), leg = toon(0x2a2a2a, {metalness:0.5});
@@ -97,8 +84,12 @@
     [[-20, 10, -10], [20, 10, -10], [0, 10, 15]].forEach(([x, y, z]) => { const p = new THREE.PointLight(0xfff2d8, 0.35, 70); p.position.set(x, y, z); scene.add(p); });
     // podium (stepped dais with a marble front), the presidency table and the lectern, the screen behind
     dais(woodM);
-    screenMat = new THREE.MeshBasicMaterial({map:screenTex([T('geneva.screen1'), T('geneva.screen2')])});
-    screen = new THREE.Mesh(new THREE.PlaneGeometry(26, 9.75), screenMat); screen.position.set(0, 8.5, -RZ + 0.05); scene.add(screen);
+    screenMat = ASM.wall(screenTex([T('geneva.screen1'), T('geneva.screen2')]));
+    { const W = 23.2, H = 8.7, G = new THREE.Group(); G.position.set(0, 8.75, -RZ); scene.add(G); KIT.put(ASM.surround(W, H), G).castShadow = false; screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), screenMat.m); screen.position.z = 0.2; G.add(screen);
+      // light that spills from the screen: a halo on the stone and a cool wash over the dais
+      const hl = new THREE.Mesh(new THREE.PlaneGeometry(W + 3.4, H + 2.4), new THREE.MeshBasicMaterial({map:canvasTex(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.filter = 'blur(7px)'; g.strokeStyle = 'rgba(150,195,255,.85)'; g.lineWidth = 9; g.strokeRect(17, 15, w - 34, h - 30); }), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0.55})); hl.position.z = 0.135; G.add(hl); const pl = new THREE.PointLight(0x8ab8ff, 0.55, 26, 1.5); pl.position.set(0, 6.5, -RZ + 5.5); scene.add(pl); }
+    // the delegations' flags in a row on the dais, hanging from their poles
+    CODES.slice(0, 10).forEach((c, i) => { const s = i % 2 ? 1 : -1, x = s * (6.1 + (i >> 1) * 1.5), g = new THREE.Group(); g.position.set(x, 1.2, -RZ + 1.35); g.rotation.y = s > 0 ? 0.15 : -0.15; scene.add(g); KIT.put(ASM.pole(), g); const f = new THREE.Mesh(ASM.drape(i * 1.7), stdMat({map:flagTex(c), side:THREE.DoubleSide, roughness:0.75})); f.position.y = 3.3; f.castShadow = true; g.add(f); });
     // flags along the side walls
     CODES.forEach((c, i) => {
       const side = i % 2 ? 1 : -1, z = -22 + (i >> 1) * 6.5;
@@ -147,6 +138,7 @@
     const finM = texMat(walnut, 1, 3, {roughness:0.5}), washM = new THREE.MeshBasicMaterial({color:0xffe6c0, transparent:true, opacity:0.22, depthWrite:false});
     for (const sx of [-1, 1]) for (let z = -RZ + 2; z <= RZ - 2; z += 3) { if (Math.abs(z - 9.2) < 0 ) continue; const fin = mesh(CG.box, finM, scene, sx * (RX - 0.3), 5.0, z); fin.scale.set(0.5, 4.0, 0.22);
       const wsh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.2), washM); wsh.position.set(sx * (RX - 0.04), 5.0, z + 1.5); wsh.rotation.y = -sx * Math.PI / 2; scene.add(wsh); }
+    for (const sx of [-1, 1]) for (let x = 19; x <= 38; x += 2.7) { const fin = mesh(CG.box, finM, scene, sx * x, 6.5, -RZ + 0.2); fin.scale.set(0.22, 7.0, 0.4); if (x < 36) { const wsh = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 7.2), washM); wsh.position.set(sx * (x + 1.35), 6.5, -RZ + 0.03); scene.add(wsh); } }   // the same rhythm on both sides of the great screen
     for (const sx of [-1, 1]) { const st = new THREE.Mesh(CG.box, glowM); st.scale.set(0.06, 0.05, 2 * RZ - 2); st.position.set(sx * (RX - 0.45), 3.05, 0); scene.add(st); }   // light line on top of the wainscot
     // back wall: tall walnut slat screen with the public gallery entrance
     for (let x = -RX + 1; x <= RX - 1; x += 0.6) { if (Math.abs(x) < 2.6) continue; const sl = mesh(CG.box, woodM, scene, x, 6.5, RZ - 0.15); sl.scale.set(0.14, 7, 0.12); sl.castShadow = false; }
@@ -173,7 +165,7 @@
     for (const x of [-3, 0, 3]) { const ch = new THREE.Mesh(PROP_G.chair(), PROP.mat()); ch.position.set(x, 1.2, -RZ + 2.0); ch.scale.setScalar(1.08); scene.add(ch);
       const mic = new THREE.Mesh(PROP_G.desk(), PROP.mat()); mic.visible = false; }
     const lec = new THREE.Group(); mesh(CG.box, woodM, lec, 0, 0.6, 0).scale.set(1.3, 1.2, 0.7); mesh(CG.box, toon(0x3a2416), lec, 0, 1.24, -0.05).scale.set(1.45, 0.06, 0.85); mesh(CG.box, toon(0x1d3f7a, {roughness:0.5}), lec, 0, 0.75, 0.36).scale.set(0.9, 0.6, 0.02);
-    const em = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshBasicMaterial({map:screenTex([''], '#1d3f7a')})); em.position.set(0, 0.75, 0.375); lec.add(em);
+    const em = new THREE.Mesh(new THREE.CircleGeometry(0.27, 40), new THREE.MeshBasicMaterial({map:ASM.emblem()})); em.position.set(0, 0.75, 0.375); lec.add(em);
     lec.position.set(0, 1.2, -RZ + 5.6); scene.add(lec);
   }
   P.build = () => {
@@ -249,7 +241,7 @@
     });
     M.I = 0.3 + Math.min(1, E.count / P.need) * 0.7;
   };
-  P.always = () => {};
+  P.always = (dt) => { if (screenMat) screenMat.tick(dt || 0.016); };
   P.onLang = () => { if (screenMat && E.state !== 'outro') { screenMat.map = screenTex([T('geneva.screen1'), T('geneva.screen2')]); screenMat.needsUpdate = true; } };
   P.counters = () => [['🌐 ' + T('geneva.counter'), E.count, P.need]];   // no cap: extras score
   P.overtime = true;
@@ -265,7 +257,7 @@
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.el.style.display = 'none'; e.converted = true; });
     dels.forEach(d => d.el.style.display = 'none');
     const yes = 141 + E.count, no = 6, ab = 193 - yes - no;
-    screenMat.map = screenTex([T('geneva.vote'), `${T('geneva.yes')}: ${yes}   ${T('geneva.no')}: ${no}   ${T('geneva.abst')}: ${ab}`], '#0b6b3a'); screenMat.needsUpdate = true;
+    screenMat.map = screenTex([T('geneva.vote'), ''], {vote:[[T('geneva.yes'), yes, '#38d07a'], [T('geneva.no'), no, '#e8604a'], [T('geneva.abst'), ab, '#c9d2dc']]}); screenMat.needsUpdate = true;
     if (!S('cine_finale_applause', {duck:0.3})) { sfx(523, 0.3, 'triangle', 0.07); setTimeout(() => sfx(659, 0.3, 'triangle', 0.07), 200); setTimeout(() => sfx(784, 0.6, 'triangle', 0.07), 400); }   // the vote passes: the hall applauds
   };
   P.outroUpdate = (dt, t) => {
