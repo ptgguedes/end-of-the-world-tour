@@ -198,8 +198,8 @@
     { const m = texMat(getTex('ruts'), 1, 16, {roughness:0.92}); m.map.center.set(0.5, 0.5); m.map.rotation = Math.PI / 2; m.map.repeat.set(16, 0.6); edge(plane(-20.4, -13.6, Z0 - 120, -4, m, 0.011), 1.1); }
     edge(plane(-84, -26, 16, 74, texMat(getTex('ash'), 11, 11, {roughness:1}), 0.008), 3);
     // the igarapé: a shallow stream running to the river, with a plank bridge on the ramal
-    plane(X0 - 200, RX - 3, -54.5, -49.5, mm('creek', () => { const m = stdMat({map:rippleT(), color:0x9ab8a8, roughness:0.08, metalness:0.3, transparent:true, opacity:0.85}); return m; }), 0.016);
-    for (const z of [-55.4, -48.6]) edge(plane(X0 - 200, RX - 3, z - 1.2, z + 1.2, surf('sand', 80, 1, {color:0xb89c74}), 0.013), 0.9);
+    plane(X0 - 200, RX - 3, -54.6, -49.4, stdMat({color:0x4a4226, roughness:1}), 0.0145); plane(X0 - 200, RX - 3, -54.5, -49.5, DRESS.water(0x6a7a52, {alpha:0.8}), 0.018);
+    for (const z of [-55.3, -48.7]) edge(plane(X0 - 200, RX - 3, z - 1.5, z + 1.5, surf('sand', 80, 1, {color:0xb89c74}), 0.022), 1.1);
     PB(deck, -17, 0.22, -52, 6.6, 0.16, 8.6); E.box(-20.3, -13.7, -56.3, -47.7, 0.3); for (const s of [-1, 1]) { PB(wood, -17 + s * 3.2, 0.75, -52, 0.1, 0.1, 8.6); for (let z = -56; z <= -48; z += 2) PB(wood, -17 + s * 3.2, 0.5, z, 0.1, 0.9, 0.1); E.box(-17 + s * 3.2 - 0.08, -17 + s * 3.2 + 0.08, -56.3, -47.7, 1.1); }
     for (let i = 0; i < 26; i++) { const x = rand(X0, RX - 8), z = -52 + pick([-1, 1]) * rand(2.6, 3.6); if (Math.abs(x + 17) < 5) continue; const r = rand(0.35, 0.9); OBJ.put(PGA, OBJ.mossy(OBJ.rock(i % 5), 0.5), x, r * 0.2, z, rand(0, 6), [r, r * 0.65, r * rand(0.85, 1.2)]); E.circle(x, z, r * 0.8, r * 0.75); }
     // burnt stumps, charred trunks and fences in the cleared pasture; the loggers' yard: log piles to climb, a sawmill shed, a skidder

@@ -792,7 +792,9 @@ VXG.prep = (k, gl) => {   // body + wheel<i> nodes (each wheel mesh centred on i
   if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 8; } for (const t of [mask, mask2]) if (t) { t.encoding = THREE.LinearEncoding; t.anisotropy = 4; }
   if (map && map.image && VXG.REARGLASS[k]) try { VXG.darkGlass(map, body.geometry, VXG.REARGLASS[k]); } catch (e) { console.warn('rear glass', k, e); }
   // a model without masks is a Tripo model exactly as generated: its own material, only given the scene's reflections
-  let mat0 = null; if (!mask) { mat0 = body.material.clone(); const env = vxEnv(); if (env) { mat0.envMap = env; mat0.envMapIntensity = 1.0; } mat0.needsUpdate = true; }
+  // (their pictures carry baked light, which washed the paint out in the sun: the tones are deepened once, and the shine comes from a smoother lacquer that mirrors the sky)
+  let mat0 = null; if (!mask) { if (map && map.image) try { const I = map.image, c = document.createElement('canvas'); c.width = I.width; c.height = I.height; const g = c.getContext('2d'); g.drawImage(I, 0, 0); g.globalCompositeOperation = 'multiply'; g.globalAlpha = /white|silver|police|yellow/.test(k) ? 0.34 : 0.72; g.drawImage(I, 0, 0); map.image = c; map.needsUpdate = true; } catch (e) { console.warn('paint', k, e); }
+    mat0 = body.material.clone(); const env = vxEnv(); if (env) { mat0.envMap = env; mat0.envMapIntensity = 0.62; } if (!/bike|scooter|tuktuk/.test(k)) { mat0.roughness = 0.3; mat0.color.setScalar(0.94); } mat0.needsUpdate = true; }
   const pw = (window.VXG_WH || {})[k];   // bikes and scooters: their wheels are drawn (round, with spokes), at the Tripo wheels' axles
   const wtD = (window.VXG_WT || {})[k]; let wt = null;   // cars: the Tripo wheel faces, baked into tiles, worn by drawn tyres
   if (wtD) { wt = new THREE.TextureLoader().load(wtD.img); wt.encoding = THREE.sRGBEncoding; wt.anisotropy = 8; wt.n = wtD.n; }
@@ -909,8 +911,8 @@ VXG.finish = (color, type, C, fixed) => {
 };
 VXG.mat = (T, k, f, soft) => {   // soft: the Tripo variants' bodies are not perfectly fair, so their reflections are kept softer   // one physical material per model and finish: clear-coated paint (+ roof colour) where mask 1 says paint, glossy dark glass, glowing lamps; mask 2 = roof, satin trim/rubber, bright metal
   const key = [k, f.col, f.roof, f.kind, soft ? 1 : 0].join('|'); if (VXG.mats[key]) return VXG.mats[key];
-  const m = new THREE.MeshPhysicalMaterial({map:T.map, vertexColors:true, metalness:0.0, roughness:0.6, clearcoat:soft ? 0.55 : 1, clearcoatRoughness:soft ? 0.14 : 0.035, reflectivity:soft ? 0.45 : 0.6});
-  const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = soft ? 0.85 : 1.35; }
+  const m = new THREE.MeshPhysicalMaterial({map:T.map, vertexColors:true, metalness:0.0, roughness:0.6, clearcoat:soft ? 0.42 : 0.62, clearcoatRoughness:soft ? 0.14 : 0.05, reflectivity:soft ? 0.32 : 0.42});
+  const env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = soft ? 0.5 : 0.72; }
   const U = {uPaint:{value:lin(f.col)}, uRoof:{value:lin(f.roof)}, uMask:{value:T.mask}, uMask2:{value:T.mask2 || T.mask}, uPM:{value:f.metal}, uPR:{value:f.rough}, uHas2:{value:T.mask2 ? 1 : 0}, uGR:{value:soft ? 0.06 : 0.07}, uPRmin:{value:soft ? 0.3 : 0.0}};
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
     sh.fragmentShader = 'uniform float uGR;\nuniform float uPRmin;\nuniform vec3 uPaint;\nuniform vec3 uRoof;\nuniform sampler2D uMask;\nuniform sampler2D uMask2;\nuniform float uPM;\nuniform float uPR;\nuniform float uHas2;\nvec3 vxMk;\nvec3 vxM2;\n' + sh.fragmentShader

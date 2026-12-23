@@ -180,7 +180,7 @@ function plane(x0, x1, z0, z1, mat, y = 0, shadow = true) {
   m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = shadow; scene.add(m); return m;
 }
 function boxAt(w, h, d, x, y, z, mat, opts = {}) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+  const ar = mat && mat.userData && mat.userData.arch && !(mat.defines && mat.defines.FA), m = new THREE.Mesh(ar ? CG.box : new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); if (ar) m.scale.set(w, h, d);   // a façade with depth reads its size from the scale of the box
   m.castShadow = !!opts.cast; m.receiveShadow = opts.receive !== false; (opts.parent || scene).add(m);
   if (opts.collide) E.box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h / 2);
   return m;
