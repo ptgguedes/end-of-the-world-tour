@@ -23,15 +23,17 @@
   let pumps, homeEl, crowd, traffic, eCars, walkers, hwCars;
 
   // ------------------------------------------------------------------ instanced batches
+  // small joinery: dropped beyond this distance, 1 = throws no shadow of its own
+  const FINE = [['case', 95, 1], ['shut', 120, 1], ['leaf', 110, 1], ['dcase', 95, 1], ['gvent', 90, 1], ['dpipe', 80, 1], ['cboard', 90, 1], ['quoin', 90, 1], ['stack', 70, 1], ['whirly', 90], ['dish', 80], ['gdoor', 120, 1], ['plinth', 110, 1], ['ridge', 110, 1], ['hipcap', 90, 1], ['hflag', 110], ['porch', 140], ['arch', 200], ['eaves', 130, 1], ['rake', 130, 1], ['wrake', 120, 1], ['grake', 120, 1], ['pane', 260, 1]];
   function Inst() {
     const parts = {};
     return {
       add(key, geo, mat, x, y, z, sx, sy, sz, ry = 0, color) { (parts[key] = parts[key] || {geo, mat, items:[]}).items.push([x, y, z, sx, sy, sz, ry, color]); },
       build(cast = true) {
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
-        for (const k in parts) { const p = parts[k]; const im = new THREE.InstancedMesh(p.geo, p.mat, p.items.length); im.userData.still = 1; const tinted = p.items.some(it => it[7] !== undefined);
+        for (const k in parts) { const p = parts[k]; const tinted = p.items.some(it => it[7] !== undefined); const im = new THREE.InstancedMesh(p.geo, tinted && p.mat.userData.kit ? KIT.tint() : p.mat, p.items.length); im.userData.still = 1;
           p.items.forEach((it, i) => { e.set(0, it[6], 0); q.setFromEuler(e); m.compose(v.set(it[0], it[1], it[2]), q, s.set(it[3], it[4], it[5])); im.setMatrixAt(i, m); if (tinted) im.setColorAt(i, it[7] !== undefined ? lin(it[7]) : white); });
-          im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
+          const fd = FINE.find(q => k.startsWith(q[0])); if (fd) im.userData.far = fd[1]; im.frustumCulled = false; im.castShadow = cast && !(fd && fd[2]); im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
       }
     };
   }
@@ -45,6 +47,12 @@
   const HIP = (() => { const r = 0.14, A = [-0.5, 0, -0.5], B = [0.5, 0, -0.5], C = [0.5, 0, 0.5], D = [-0.5, 0, 0.5], R1 = [-r, 1, 0], R2 = [r, 1, 0]; return triGeo([[D, C, R2], [D, R2, R1], [B, A, R1], [B, R1, R2], [C, B, R2], [A, D, R1]]); })();
   const GABLE = (() => { const F = [-0.5, 0, 0.5], G = [0.5, 0, 0.5], H = [0.5, 1, 0], I = [-0.5, 1, 0], J = [0.5, 0, -0.5], K = [-0.5, 0, -0.5]; return triGeo([[F, G, H], [F, H, I], [J, K, I], [J, I, H]]); })();
   const GEND = triGeo([[[0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 1, 0]], [[-0.5, 0, -0.5], [-0.5, 0, 0.5], [-0.5, 1, 0]]]);
+  // boards along the sloping edges of the roofs and caps along the hips (cached; q = side)
+  const slope = (key, L, a, ax, c, deep) => KIT.geo('slp' + key, b => { b.mat('paint', 0.5, 0); if (ax === 'x') b.rbox(L, deep, 0.05, 0.008, 0, 0, 0, c, 0, 0, a); else b.rbox(0.05, deep, L, 0.008, 0, 0, 0, c, a, 0, 0); return b; });
+  const RAKE = q => slope('r' + q, Math.hypot(4.5, 2.3) + 0.05, q * Math.atan2(2.3, 4.5), 'z', 0xf6f4ee, 0.2), WRAKE = q => slope('w' + q, Math.hypot(2.05, 1.55), -q * Math.atan2(1.55, 2.05), 'x', 0xf6f4ee, 0.17), GRAKE = q => slope('g' + q, Math.hypot(2.25, 1.15), -q * Math.atan2(1.15, 2.25), 'x', 0xf6f4ee, 0.16);
+  const HIPCAP = (a, c) => KIT.geo('hpc' + a + c, b => { const A = [a * 1.89, -1.0, c * 2.225], B = [-a * 1.89, 1.0, -c * 2.225], n = 16; b.mat('stone', 0.95, 0); KIT.seed(4); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, q = new THREE.Color(0xffffff).multiplyScalar(0.76 + KIT.rnd() * 0.16).getHex(), m = new THREE.Matrix4().lookAt(new THREE.Vector3(...A), new THREE.Vector3(...B), new THREE.Vector3(0, 1, 0)).setPosition(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + 0.035, A[2] + (B[2] - A[2]) * t); b.raw(KIT.chamfer(0.24, 0.022, Math.hypot(3.78, 2, 4.45) / n + 0.03, 0.004), q, m); } return b; });
+  const CHIMTOP = b => { b.mat('stone', 0.9, 0); b.rbox(1.02, 0.1, 1.02, 0.02, 0, 0, 0, 0x8a4a38); b.rbox(1.12, 0.12, 1.12, 0.025, 0, 0.11, 0, 0xa8a296); b.turn([[0.17, 0.16], [0.18, 0.2], [0.15, 0.24], [0.14, 0.52], [0.17, 0.55], [0.17, 0.59], [0.13, 0.59], [0.12, 0.3]], 20, 0xa85a3a); b.mat('metal', 0.45, 0.7); for (let k = 0; k < 4; k++) b.line([Math.cos(k * 1.57) * 0.13, 0.58, Math.sin(k * 1.57) * 0.13], [Math.cos(k * 1.57) * 0.13, 0.72, Math.sin(k * 1.57) * 0.13], 0.01, 0x3a3c3e, 5); b.rbox(0.4, 0.025, 0.4, 0.008, 0, 0.73, 0, 0x3a3c3e); return b; };
+  const GLP = (nx, ny) => ARCH.glass({nx, ny, fw:0.03, depth:0.05, frame:0xf4f2ea});
   const LOW = (() => { const g = new THREE.SphereGeometry(1, 14, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.22 * (KIT.noise(x * 2.4 + 9, y * 2.4, z * 2.4) - 0.5) + 0.1 * (KIT.noise(x * 6, y * 6, z * 6 + 5) - 0.5); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; })();
   // a living plant when its model is there, else the plain clump: width w, height h
   const green = (I, code, x, y, z, w, h, R = 0, col) => { const A = typeof VM !== 'undefined' && VM.get(code); if (A) { const s = w / (A.w || 1); I.add('vm' + code, A.geo, A.mat, x, y, z, s, h, s, R); return true; } return false; };
@@ -113,39 +121,48 @@
   // ------------------------------------------------------------------ Houston houses: ranch or two-storey, brick or siding, hip or gable roof
   function house(cx, cz, face, col, roofCol, I = inst, collide = true) {
     const lite = I === far; // houses outside the playable area: same look, lighter foliage
+    if (!lite) (P._homes = P._homes || []).push([cx, cz, face > 0 ? 1 : -1]);
     const R = face > 0 ? 0 : Math.PI, f = face > 0 ? 1 : -1;
     const at = (lx, lz) => [cx + lx * f, cz + lz * f];
     let [x, z] = at(0, 0);
     const brick = col !== 0xffffff && Math.random() < 0.5, two = Math.random() < 0.3, H = two ? 5.8 : 3.2, gable = Math.random() < 0.45;
     const wall = brick ? (two ? M.brick2 : M.brick) : (two ? M.siding2 : M.siding), wk = (brick ? 'B' : 'S') + (two ? 2 : 1), wcol = brick ? pick([0xffffff, 0xf4e8dc, 0xe8dcd4, 0xfff4e8]) : col;
-    I.add('body' + wk, CG.box, wall, x, H / 2, z, 9.5, H, 8, R, wcol);
-    I.add('eave', CG.box, M.white, x, H + 0.05, z, 10.3, 0.18, 8.8, R);
-    if (gable) { I.add('gable', GABLE, M.roof, x, H + 0.12, z, 10.7, 2.3, 9.0, R, roofCol); I.add('gend' + wk, GEND, wall, x, H + 0.12, z, 9.5, 2.3, 9.0, R, wcol); }
-    else I.add('hip', HIP, M.roof, x, H + 0.12, z, 10.5, 2.0, 8.9, R, roofCol);
-    if (Math.random() < 0.4) { [x, z] = at(-3.2, -1.5); I.add('chim', CG.box, M.brick, x, H + 1.3, z, 0.9, 2.8, 0.9, R, 0xf0e8e0); I.add('chimt', KIT.geo('chimtop', b => { b.mat('stone', 0.9, 0); b.rbox(1.02, 0.1, 1.02, 0.02, 0, 0, 0, 0x8a4a38); b.rbox(1.12, 0.12, 1.12, 0.025, 0, 0.11, 0, 0xa8a296); b.turn([[0.17, 0.16], [0.18, 0.2], [0.15, 0.24], [0.14, 0.52], [0.17, 0.55], [0.17, 0.59], [0.13, 0.59], [0.12, 0.3]], 20, 0xa85a3a); b.mat('metal', 0.45, 0.7); for (let k = 0; k < 4; k++) b.line([Math.cos(k * 1.57) * 0.15, 0.57, Math.sin(k * 1.57) * 0.15], [Math.cos(k * 1.57) * 0.15, 0.74, Math.sin(k * 1.57) * 0.15], 0.01, 0x4a4e52, 5); b.turn([[0.24, 0.73], [0.12, 0.8], [0, 0.83]], 18, 0x4a4e52); return b; }), KIT.mat(), x, H + 2.7, z, 1, 1, 1, R); }
-    [x, z] = at(0, 4.06); I.add('door', CG.box, M.door, x, 1.05, z, 1.0, 2.1, 0.08, R, pick([0x7a2c1c, 0x1d2f4a, 0x2a4a2a, 0x8a1c1c, 0xf4f4f0, 0x3a3a3a]));
-    [x, z] = at(0, 4.9); I.add('porch', CG.box, M.conc, x, 0.12, z, 3.2, 0.24, 1.8, R);
-    for (const s of [-1.4, 1.4]) { [x, z] = at(s, 5.6); I.add('col', CG.cyl, M.column, x, 1.6, z, 0.12, 3.0, 0.12, R); }
-    [x, z] = at(0, 4.9); I.add('pcanopy', CG.box, M.white, x, 3.15, z, 3.4, 0.14, 2.0, R);
-    [x, z] = at(0, 6.9); I.add('walk', CG.box, M.walk, x, 0.03, z, 1.2, 0.02, 2.2, R);
-    for (const wy of two ? [1.75, 4.35] : [1.75]) for (const s of (wy > 3 ? [-2.9, 0, 2.9] : [-2.9, 2.9])) {
-      [x, z] = at(s, 4.05); I.add('win', CG.box, M.win, x, wy, z, 1.5, 1.35, 0.08, R);
-      [x, z] = at(s, 4.1); I.add('trim', CG.box, M.white, x, wy - 0.73, z, 1.75, 0.1, 0.14, R); I.add('mull', CG.box, M.white, x, wy, z, 0.06, 1.35, 0.1, R);
-      for (const k of [-0.95, 0.95]) { [x, z] = at(s + k, 4.08); I.add('shut', CG.box, M.shutter, x, wy, z, 0.38, 1.45, 0.06, R, pick([0x1d2a1d, 0x1d2a3a, 0x2a2a2a, 0x5a1c1c])); }
-    }
-    for (const s of [-1, 1]) { [x, z] = at(s * 4.78, -2); I.add('wins', CG.box, M.win, x, 1.75, z, 0.08, 1.3, 1.4, R); }
+    const K = KIT.mat(), HM = HOMES, k2 = (key, geo, lx, y, lz, ry = 0, sx = 1, sy = 1, sz = 1, c) => { const [px, pz] = at(lx, lz); I.add(key, geo, K, px, y, pz, sx, sy, sz, R + ry, c); };
+    const frost = brick ? 0 : 1, stucco = !brick && Math.random() < 0.3 && !lite, wst = stucco ? 2 : frost, tile = stucco && Math.random() < 0.7, wmat = stucco ? M.stuccoW : wall, wkk = stucco ? 'T' + (two ? 2 : 1) : wk, wc2 = stucco ? pick([0xf0e4cc, 0xe8d4b4, 0xf4ece0, 0xe6dcc8]) : wcol, rc = tile ? 0xb8704e : roofCol;
+    const pv = lite ? pick([0, 0, 1]) : stucco ? 3 : brick ? pick([0, 1, 1]) : pick([0, 2, 2]), wing = !lite && pv !== 2 && Math.random() < 0.62, WZ = wing ? 1.35 : 0;
+    I.add('body' + wkk, CG.box, wmat, x, H / 2, z, 9.5, H, 8, R, wc2); k2('plinth', HM.plinth(), 0, 0, 0); k2('eaves', HM.eaves(), 0, H + 0.1, 0);
+    if (gable) { I.add('gable', GABLE, M.roof, x, H + 0.12, z, 10.7, 2.3, 9.0, R, rc); I.add('gend' + wkk, GEND, wmat, x, H + 0.12, z, 9.5, 2.3, 9.0, R, wc2); k2('ridgeG', HM.ridge(10.7), 0, H + 2.43, 0, 0, 1, 1, 1, rc); for (const s of [-1, 1]) { k2('gvent', HM.gableVent(), s * 4.77, H + 1.15, 0, s * Math.PI / 2, 0.8, 0.8, 1); for (const q of [-1, 1]) { const [px, pz] = at(s * 5.36, q * 2.25); I.add('rake' + q, RAKE(q), K, px, H + 1.24, pz, 1, 1, 1, R); } } }
+    else { I.add('hip', HIP, M.roof, x, H + 0.12, z, 10.5, 2.0, 8.9, R, rc); k2('ridgeH', HM.ridge(3), 0, H + 2.13, 0, 0, 1, 1, 1, rc); for (const a of [-1, 1]) for (const b of [-1, 1]) { const [px, pz] = at(a * 3.36, b * 2.225); I.add('hipcap' + a + '_' + b, HIPCAP(a, b), K, px, H + 1.14, pz, 1, 1, 1, R, rc); } }
+    for (const s of [-1, 1]) for (const q of [-1, 1]) if (!lite || s * q > 0) k2('dpipe' + (two ? 2 : 1), HM.downpipe(two ? 5.8 : 3.2), s * 4.5, 0, q * 4.0, q > 0 ? 0 : Math.PI);
+    if (!lite) { if (wst === 1) for (const s of [-1, 1]) { k2('cboard' + H, HM.cornerBoard(H - 0.3), s * 4.75, 0.3, s > 0 ? 4.0 : 4.0, s > 0 ? 0 : -Math.PI / 2); } else if (brick && two) for (const s of [-1, 1]) k2('quoin' + H, HM.quoins(5.4), s * 4.75, 0.32, 4.0, s > 0 ? 0 : -Math.PI / 2); if (two) { const [px, pz] = at(0, 0); I.add('belt', CG.box, M.white, px, 3.02, pz, 9.66, 0.2, 8.16, R); }
+      k2('whirly', HM.whirly(), pick([-2, 2]), H + (gable ? 1.65 : 1.35), -1.6); k2('stack', HM.stack(), rand(-1, 1), H + (gable ? 1.35 : 1.1), -2.2); k2('stack', HM.stack(), 2.6, H + (gable ? 1.1 : 0.75), -2.8); if (Math.random() < 0.35) k2('dish', HM.dish(), 3.4, H + (gable ? 0.95 : 0.65), 2.9); }
+    if (Math.random() < 0.4) { [x, z] = at(-3.2, -1.5); I.add('chim', CG.box, M.brick, x, H + 1.3, z, 0.9, 2.8, 0.9, R, 0xf0e8e0); I.add('chimt', KIT.geo('chimtop', CHIMTOP), K, x, H + 2.72, z, 1, 1, 1, R); }
+    // the entrance: porch, case, leaf in the owner's colour, panes beside and over it
+    const dv = pv === 2 || pv === 3 ? 0 : two || Math.random() < 0.5 ? 1 : 0, dcol = pick([0x7a2c1c, 0x1d2f4a, 0x2a4a2a, 0x8a1c1c, 0xe8e6dc, 0x2a2c2e, 0x4a6a78, 0xc8982a]), GL1 = GLP(1, 1), GL2 = GLP(2, 2), GL3 = GLP(1, 3);
+    const pane = (key, m, lx, y, lz, w, h, ry = 0) => { const [px, pz] = at(lx, lz); I.add('pane' + key, CG.box, m, px, y, pz, w, h, 0.02, R + ry); };
+    k2('leaf' + dv, HM.leaf(dv), 0, 0.27, 4.03, 0, 1, 1, 1, dcol); k2('dcase' + dv, HM.doorcase(dv), 0, 0.24, 4.0); pane('t', GLP(3, 1), 0, 0.24 + 2.34, 4.025, dv ? 1.86 : 1.02, 0.34); if (dv) for (const s of [-1, 1]) pane('s', GL3, s * 0.73, 0.24 + 1.26, 4.025, 0.32, 1.66);
+    if (pv === 0 || pv === 2) { k2('porch' + pv, HM.porch(pv), 0, 0, 4.0, 0, 1, 1, 1); if (pv === 2) k2('porchroof', HM.porchRoof(), 0, 0, 4.0, 0, 1, 1, 1, rc); } else { k2('porch' + pv, HM.porch(pv), 0, 0, 4.0); const [px, pz] = at(0, 4.0); I.add('arch' + pv + wkk[0], pv === 1 ? HM.arch(0) : HM.arch(1), K, px, 0, pz, 1, two ? 1 : pv === 3 ? 0.9 : 0.86, 1, R, brick ? 0xf2e6d4 : wc2); k2('archr' + pv, pv === 1 ? HM.archRoof(0) : HM.archRoof(1), 0, 0, 4.0, 0, 1, two ? 1 : pv === 3 ? 0.9 : 0.86, 1, pv === 1 ? rc : undefined); }
+    if (!lite && Math.random() < 0.16) k2('hflag', HM.flagHouse(), pv === 2 ? 3.0 : -1.42, 2.0, pv === 2 ? 6.0 : 5.7);
+    [x, z] = at(0, 7.2); I.add('walk', CG.box, M.walk, x, 0.03, z, 1.4, 0.02, 1.8, R);
+    // a gabled wing in front of the left half breaks the box
+    if (wing) { const wH = two ? 5.8 : 3.2; [x, z] = at(-2.95, 4 + WZ / 2); I.add('wing' + wkk, CG.box, stucco ? M.stuccoW : brick ? M.brickW : M.sidingW, x, wH / 2, z, 3.5, wH, WZ, R, wc2); [x, z] = at(-2.95, 4 + WZ / 2 - 1.1); I.add('wgable', GABLE, M.roof, x, wH + 0.12, z, 4.3 - 0.0, 1.55, 4.1, R + Math.PI / 2, rc); [x, z] = at(-2.95, 4 + WZ / 2 - 0.02); I.add('wgend' + wkk[0], GEND, stucco ? M.stuccoW : brick ? M.brickW : M.sidingW, x, wH + 0.12, z, WZ + 0.02, 1.4, 3.6, R + Math.PI / 2, wc2); k2('ridgeW', HM.ridge(3.4), -2.95, wH + 1.68, 3.2, Math.PI / 2, 1, 1, 1, rc); k2('gvent', HM.gableVent(), -2.95, wH + 0.72, 4 + WZ + 0.02, 0, 0.72, 0.72, 1); for (const q of [-1, 1]) { const [px, pz] = at(-2.95 + q * 1.03, 4 + WZ + 0.32); I.add('wrake' + q, WRAKE(q), K, px, wH + 0.86, pz, 1, 1, 1, R); } { const [px, pz] = at(-2.95, 4 + WZ / 2); I.add('wplinth', CG.box, M.conc, px, 0.16, pz, 3.6, 0.32, WZ + 0.1, R); } if (wst === 1) for (const s of [-1, 1]) k2('cboard' + H, HM.cornerBoard(H - 0.3), -2.95 + s * 1.75, 0.3, 4 + WZ, s > 0 ? 0 : -Math.PI / 2); }
+    const scol = pick([0x1d2a1d, 0x1d2a3a, 0x2a2a2a, 0x5a1c1c, 0x3a5a6a, 0xe8e6de]), shut = Math.random() < 0.75;
+    const window_ = (lx, wy, lz, w, h, ry = 0, sh = shut) => { k2('case' + [w, h, wst], HM.casing(w, h, wst), lx, wy, lz, ry); pane('w', GL2, lx + Math.sin(ry) * 0.012, wy, lz + Math.cos(ry) * 0.012, w, h, ry); if (sh) for (const s of [-1, 1]) k2('shut' + h, HM.shutter(+(h + 0.12).toFixed(2)), lx + s * (w / 2 + 0.31) * Math.cos(ry), wy, lz - s * (w / 2 + 0.31) * Math.sin(ry), ry, 1, 1, 1, scol); };
+    for (const wy of two ? [1.78, 4.4] : [1.78]) { if (wy > 3) window_(0, wy + (pv === 0 ? 0.42 : 0.1), 4.0, 1.0, pv === 0 ? 0.95 : 1.2, 0, false); for (const s of [-1, 1]) { if (s < 0 && wing) { for (const e of [-1, 0, 1]) window_(-2.95 + e * 0.98, wy, 4 + WZ, 0.76, 1.45, 0, false); continue; } if (pv === 2 && wy < 3) { window_(s * 2.35, wy, 4.0, 1.5, 1.35, 0, shut); continue; } window_(s * 2.95, wy, 4.0, 1.5, 1.35); } }
+    for (const s of [-1, 1]) for (const wy of two ? [1.78, 4.4] : [1.78]) for (const lz of lite ? [-2] : [-2.2, 1.6]) if (!(s > 0 && lz > 0 && wy < 3)) window_(s * 4.75, wy, lz, 1.2, 1.2, s * Math.PI / 2, false);
+    if (!lite) { for (const lx of [-3, 0.2, 3]) window_(lx, 1.78, -4.0, 1.2, 1.2, Math.PI, false); if (two) for (const lx of [-3, 0, 3]) window_(lx, 4.4, -4.0, 1.2, 1.2, Math.PI, false); }
     // attached garage, driveway down to the kerb, mailbox, wheelie bins, AC unit
-    [x, z] = at(5.6, 2); I.add('gar' + wk[0], CG.box, brick ? M.brick : M.siding, x, 1.3, z, 3.4, 2.6, 4, R, wcol);
-    [x, z] = at(5.6, 4.02); I.add('gdoor', CG.box, M.garage, x, 1.05, z, 2.8, 2.1, 0.08, R);
-    [x, z] = at(5.6, 2); I.add('groof', CG.box, M.roof, x, 2.75, z, 3.8, 0.3, 4.6, R, roofCol);
-    if (Math.random() < 0.18) I.add('solar', CG.box, M.solar, x, 2.95, z, 3.0, 0.08, 3.6, R);
+    [x, z] = at(5.6, 2); I.add('gar' + wkk[0], CG.box, stucco ? M.stuccoW : brick ? M.brick : M.siding, x, 1.3, z, 3.9, 2.6, 4, R, wc2);
+    k2('gdoor', HM.garage(), 5.75, 0.02, 4.0, 0, 0.98, 0.98, 1);
+    [x, z] = at(5.7, 1.9); I.add('ggable', GABLE, M.roof, x, 2.68, z, 4.9, 1.15, 4.5, R + Math.PI / 2, rc); I.add('ggend' + wkk[0], GEND, stucco ? M.stuccoW : brick ? M.brickW : M.sidingW, x, 2.62, z + 0.1 * f, 4.02, 1.02, 3.9, R + Math.PI / 2, wc2); k2('ridgeGa', HM.ridge(4.7), 5.7, 3.84, 1.9, Math.PI / 2, 1, 1, 1, rc); k2('gvent', HM.gableVent(), 5.7, 3.12, 4.02, 0, 0.55, 0.55, 1); for (const q of [-1, 1]) { const [px, pz] = at(5.7 + q * 1.13, 4.36); I.add('grake' + q, GRAKE(q), K, px, 3.2, pz, 1, 1, 1, R); }
+    
     [x, z] = at(5.6, 7.1); I.add('drive', CG.box, M.drive, x, 0.03, z, 3.2, 0.02, 6.2, R);
     const [mbx, mbz] = at(3.6, 7.4), mbc = pick([0x1e1e1e, 0x1e1e1e, 0x2a3a5a, 0x5a1e1e]); I.add('mbox' + mbc, PROP.mailbox(mbc), PROP.mat(), mbx, 0, mbz, 1, 1, 1, R);
     const [bnx, bnz] = at(7.7, 6.6); for (const k of [-0.35, 0.35]) { const [ox, oz] = [Math.cos(R) * k * 1.9, -Math.sin(R) * k * 1.9]; I.add(k < 0 ? 'binG' : 'binB', k < 0 ? PROP.wheelieBin(0x2a5a2a, 0x24502a) : PROP.wheelieBin(0x22406e, 0x1d3a66), PROP.mat(), bnx + ox, 0, bnz + oz, 1, 1, 1, R + rand(-0.15, 0.15)); }
     const [acx, acz] = at(-5.25, -1); I.add('ac', PROP.acUnit(), PROP.mat(), acx, 0, acz, 1, 1, 1, R - Math.PI / 2);
     [x, z] = at(0, 1); I.add('lawn', CG.box, M.lawn, x, 0.015, z, 16, 0.02, 14, R);
-    for (const s of [-2.9, 2.9]) { [x, z] = at(s, 4.6); if (lite) I.add('mulch', CG.box, M.mulch, x, 0.06, z, 2.4, 0.12, 0.8, R); else { I.add('bedk', OBJ.bed(2.4, 0.8, brick ? 0x9a5a42 : 0xb0a898), KIT.mat(), x, 0, z, 1, 1, 1, R); for (let k = -1; k <= 1; k++) { [x, z] = at(s + k * 0.72, 4.52); if (!green(I, 'B5', x, 0.1, z, rand(0.72, 0.86), rand(0.55, 0.75), rand(0, 6))) I.add('hedge', LOW, M.leaf, x, 0.2, z, 0.34, 0.2, 0.3, R, 0x88a878); }
-        for (let k = 0; k < 4; k++) { [x, z] = at(s - 0.9 + k * 0.6, 4.86); const fc = pick([0xe84a7a, 0xf2c400, 0xffffff, 0xc84ae8, 0xff7a2a]); I.add('fl' + fc, OBJ.flowerClump(fc, k % 3), KIT.mat(), x, 0.1, z, 1, 1, 1, rand(0, 6)); } } }
+    for (const s of [-2.9, 2.9]) { const bz = s < 0 ? WZ : 0; if (pv === 2) continue; [x, z] = at(s, 4.6 + bz); if (lite) I.add('mulch', CG.box, M.mulch, x, 0.06, z, 2.4, 0.12, 0.8, R); else { I.add('bedk', OBJ.bed(2.4, 0.8, brick ? 0x9a5a42 : 0xb0a898), KIT.mat(), x, 0, z, 1, 1, 1, R); for (let k = -1; k <= 1; k++) { [x, z] = at(s + k * 0.72, 4.52 + bz); if (!green(I, 'B5', x, 0.1, z, rand(0.72, 0.86), rand(0.55, 0.75), rand(0, 6))) I.add('hedge', LOW, M.leaf, x, 0.2, z, 0.34, 0.2, 0.3, R, 0x88a878); }
+        for (let k = 0; k < 4; k++) { [x, z] = at(s - 0.9 + k * 0.6, 4.86 + bz); const fc = pick([0xe84a7a, 0xf2c400, 0xffffff, 0xc84ae8, 0xff7a2a]); I.add('fl' + fc, OBJ.flowerClump(fc, k % 3), KIT.mat(), x, 0.1, z, 1, 1, 1, rand(0, 6)); } } }
     // live oak (or a pink crape myrtle): short trunk, wide low crown
     const [tx, tz] = at(-5.5, 5.5), myrtle = Math.random() < 0.3;
     const vk = myrtle ? 'A14' : 'A13', VA = typeof VM !== 'undefined' && VM.get(vk);   // the Tripo live oak / crape myrtle when they loaded
@@ -156,7 +173,7 @@
     for (let k = -7.5; k <= -3; k += 1.5) { [x, z] = at(k, 7.6); if (lite || !green(I, k % 3 ? 'B5' : 'B3', x, 0, z, rand(1.25, 1.45), rand(0.9, 1.05), rand(0, 6))) I.add('hedge', LOW, M.leaf, x, 0.45, z, 0.8, 0.5, 0.45, R, 0x88a878); }
     if (collide) {
       E.box(cx - 4.8, cx + 4.8, cz - 4.1, cz + 4.1, 7); E.circle(tx, tz, myrtle ? 0.3 : 0.5); E.circle(mbx, mbz, 0.2, 1.3); E.circle(bnx, bnz, 0.75, 1.0); E.circle(acx, acz, 0.6, 0.9);
-      { const [px2, pz2] = at(0, 4.9); E.box(px2 - 1.6, px2 + 1.6, pz2 - 0.9, pz2 + 0.9, 0.24); }
+      { const [px2, pz2] = at(0, 4.95), pw = pv === 2 ? 3.15 : 1.6; E.box(px2 - pw, px2 + pw, pz2 - 0.95, pz2 + 0.95, 0.24); if (wing) { const [wx, wz] = at(-2.95, 4 + WZ / 2); E.box(wx - 1.8, wx + 1.8, wz - WZ / 2, wz + WZ / 2, 7); } }
       { const [gx, gz] = at(5.6, 2); E.box(gx - 1.7, gx + 1.7, gz - 2.1, gz + 2.1, 2.7); }
     }
     return {carSpot:at(5.6, 6.4), R};
@@ -198,7 +215,7 @@
     bx(32, 6, 8.2, cx, 3, cz - 10.9, M.stucco, {cast:true}); E.box(cx - 16, cx + 16, cz - 15, cz - 5, 6);   // the shops' back rooms; their fronts are set back under the fascia
     bx(32, 2.4, 1.85, cx, 4.8, cz - 5.875, M.stucco, {cast:true});
     for (let k = 0; k <= 5; k++) { const px = k === 0 ? cx - 15.6 : k === 5 ? cx + 15.6 : cx - 16 + k * 6.4; bx(0.8, 3.6, 1.9, px, 1.8, cz - 5.85, M.stucco, {cast:true}); bx(0.86, 0.45, 0.06, px, 0.225, cz - 4.88, fzM().tile); bx(0.86, 0.08, 0.06, px, 3.55, cz - 4.88, fzM().stone); }
-    bx(33, 0.6, 11, cx, 6.3, cz - 10, toon(0x8a6a4a)); bx(33, 1.4, 0.4, cx, 6.2, cz - 4.8, toon(0xc8a878));
+    bx(33, 0.6, 11, cx, 6.3, cz - 10, M.stucco); roofKit(cx, 6.6, cz - 10.2, 33, 10.6, cx > 0 ? 1 : -1, {par:M.stucco}); bx(33, 1.4, 0.4, cx, 6.2, cz - 4.8, toon(0xc8a878));
     for (let i = 0; i < 5; i++) {
       const x = cx - 12.8 + i * 6.4, name = SHOPS[((Math.abs(cx * 3 + cz) / 8 | 0) + i) % SHOPS.length];
       shopFront(x, cz, name, i);
@@ -378,7 +395,7 @@
     { const SH = Shell(stdMat({map:TX.mallwall, roughness:0.7}), 6.3), F = Face(cx, cz + 10, 0, 3.1), ops = [];
       for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const a = s * (16 + i * 8); ops.push({a0:a - 2.8, a1:a + 2.8, y0:0, y1:3.6}); } ops.push({a0:-9, a1:9, y0:0, y1:12});
       skin(SH, F, -38, 38, 12, 1.8, ops, true); SH.build(SB, true); }
-    bx(78, 1, 28, cx, 12.4, cz - 3, toon(0x7a6a5a));
+    bx(78, 1, 28, cx, 12.4, cz - 3, toon(0x7a6a5a)); roofKit(cx, 12.86, cz - 3, 78, 28, 1, {par:toon(0xc4b69e, {roughness:0.9}), bare:true});
     { const pl = toon(0xc4b69e, {roughness:0.9}), bd = toon(0x8a7a66, {roughness:0.85}), ds = toon(0x9aa0a4, {metalness:0.5, roughness:0.5});   // the sides and the back: pilasters, courses, a plinth, downpipes and wall lights
       for (const s of [-1, 1]) { for (let i = 0; i <= 4; i++) bx(0.36, 11.6, 0.9, cx + s * 38.15, 5.9, cz - 15.6 + i * 6.2, pl, {cast:true}); for (const [y, h, c] of [[0.45, 0.9, bd], [4.4, 0.24, pl], [8.2, 0.24, pl], [11.3, 0.5, bd]]) bx(0.26, h, 25.8, cx + s * 38.12, y, cz - 3.1, c); for (const z of [-12.6, 0]) { bx(0.16, 11.4, 0.16, cx + s * 38.3, 5.9, cz + z, ds); bx(0.34, 0.4, 0.34, cx + s * 38.3, 11.5, cz + z, ds); } for (const z of [-9.5, 3]) { bx(0.3, 0.36, 0.55, cx + s * 38.3, 5.4, cz + z, toon(0x2a2c30)); bx(0.06, 0.2, 0.42, cx + s * 38.46, 5.32, cz + z, stdMat({color:0xfff0cc, emissive:0xffd890, emissiveIntensity:0.6})); } }
       for (let i = 0; i <= 9; i++) bx(0.9, 11.6, 0.36, cx - 37.6 + i * 8.36, 5.9, cz - 16.1, pl, {cast:true}); for (const [y, h, c] of [[0.45, 0.9, bd], [4.7, 0.24, pl], [8.2, 0.24, pl], [11.3, 0.5, bd]]) bx(76.2, h, 0.22, cx, y, cz - 16.06, c); }
@@ -798,7 +815,7 @@
   function palm(x, z, h) { const g = VEG.palm({kind:'fan', h}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; bake(g); E.circle(x, z, 0.35); } // fan palms
   // flat roof of a mid-rise: membrane with seams and drains, brick parapet with metal coping, two packaged A/C units on curbs (louvred casing, fan grilles, duct drop),
   // mushroom exhaust fans, vent stacks and an access hatch
-  function roofKit(x, y, z, W, D, s) {
+  function roofKit(x, y, z, W, D, s, o = {}) {
     const R = M.roofKit || (M.roofKit = (() => {
       const mem = texMat(tex('roofMem', 256, 256, (g, w, h) => { g.fillStyle = '#c9c6bf'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.08, 2);
         for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(90,85,78,.35)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 2, 0, 1, h); }
@@ -818,8 +835,9 @@
     })());
     const yt = y + 0.02, hw = W / 2, hd = D / 2;
     bx(W, 0.12, D, x, y + 0.06, z, R.curb); pl(x - hw + 0.25, x + hw - 0.25, z - hd + 0.25, z + hd - 0.25, R.mem, y + 0.15);
-    for (const [px, pz, w, d] of [[x, z - hd + 0.125, W, 0.25], [x, z + hd - 0.125, W, 0.25], [x - hw + 0.125, z, 0.25, D - 0.5], [x + hw - 0.125, z, 0.25, D - 0.5]]) { bx(w, 0.75, d, px, yt + 0.375, pz, R.brick, {cast:true}); bx(w + 0.08, 0.06, d + 0.08, px, yt + 0.78, pz, R.cope); }
-    for (const [ux, uz] of [[x + s * 2.6, z - 1.8], [x - s * 1.6, z + 2.0]]) { const yb = y + 0.15;
+    for (const [px, pz, w, d] of [[x, z - hd + 0.125, W, 0.25], [x, z + hd - 0.125, W, 0.25], [x - hw + 0.125, z, 0.25, D - 0.5], [x + hw - 0.125, z, 0.25, D - 0.5]]) { bx(w, 0.75, d, px, yt + 0.375, pz, o.par || R.brick, {cast:true}); bx(w + 0.08, 0.06, d + 0.08, px, yt + 0.78, pz, R.cope); }
+    if (o.bare) return;
+    for (const [ux, uz] of [[x + s * 2.6, z - 1.8], [x - s * 1.6, z + 2.0], ...(W > 20 ? [[x + s * W * 0.34, z + 1], [x - s * W * 0.33, z - 1]] : [])]) { const yb = y + 0.15;
       bx(2.5, 0.2, 1.6, ux, yb + 0.1, uz, R.curb); bx(2.3, 1.15, 1.4, ux, yb + 0.2 + 0.575, uz, R.casing, {cast:true});
       const top = pl(ux - 1.15, ux + 1.15, uz - 0.7, uz + 0.7, R.fan, yb + 1.355); top.castShadow = false;
       bx(0.7, 0.5, 0.5, ux - 1.5, yb + 0.25 + 0.2, uz, R.duct); bx(0.12, 0.12, 0.9, ux + 1.0, yb + 0.15, uz + 1.1, R.pipe); }
@@ -951,15 +969,15 @@
     fzBuilding({x:cx, z:cz - 6, W:30, D:9, H:6.4, fh:3.2, look:sl, hide:[[cx - 15, cx - 6, cz - 2, cz + 8]],
       faces:{'+z':[['S', 'S', 'S', 'S', 'S', '-', '-', 'S', 'S', 'S'], ['S', 'S', 'S', '-', '-', '-', '-', '-', 'S', 'S']], '-z':[S10, S10], '+x':[S3, S3], '-x':[S3, S3]}});
     fzBuilding({x:cx - 10.5, z:cz + 3, W:9, D:10, H:6.4, fh:3.2, look:sl, faces:{'+z':[S3, S3], '+x':[S3, S3], '-x':[S3, S3]}});
-    bx(30.6, 0.5, 9.6, cx, 6.6, cz - 6, toon(0x6a5a4a)); bx(9.6, 0.5, 10.6, cx - 10.5, 6.6, cz + 3, toon(0x6a5a4a));
+    { const co = toon(0xd8d2c4, {roughness:0.8}); bx(30.6, 0.42, 9.6, cx, 6.6, cz - 6, co, {cast:true}); bx(9.6, 0.42, 10.6, cx - 10.5, 6.6, cz + 3, co, {cast:true}); roofKit(cx, 6.8, cz - 6, 30.4, 9.4, 1); roofKit(cx - 10.5, 6.8, cz + 3.5, 9.4, 9.4, -1, {bare:true}); }
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.4), stdMat({map:textTex('SPACE CITY ELEMENTARY', {w:768, h:76, bg:'#7a1c1c', color:'#fff'})})); sg.position.set(cx + 2, 5.4, cz - 1.45); scene.add(sg);
-    bx(3.2, 2.6, 0.1, cx + 2, 1.3, cz - 1.48, stdMat({map:glassTex(), roughness:0.08, metalness:0.4}));
+    { const en = HOMES.entry({w:4.6, h:2.86, d:1.25, stone:0xd8d0c0, frame:0x5a1a1c, canopy:0}); en.position.set(cx + 2, 0.18, cz - 1.5); scene.add(en); P._schoolDoor = en; }
     bx(5, 0.2, 2.4, cx + 2, 0.1, cz - 0.3, M.conc, {collide:true});
     const fx = cx + 12, fz = cz + 0.4;
     const fp = mesh(CG.cyl, toon(0xdddddd, {metalness:0.7}), SB, fx, 4, fz); fp.scale.set(0.07, 8, 0.07); E.circle(fx, fz, 0.15);
     for (const [c, y] of [['us', 7.3], ['tx', 6.2]]) { const fl = flagMesh(c, 1.6, 1); fl.position.set(fx + 0.85, y, fz); scene.add(fl); }
     // the yellow school bus by the kerb and a small sports field
-    const bus = makeVehicle('bus', 0xf2b800, {sign:'SCHOOL BUS', stripe:0x111111, band:0x111111, noAC:true}); bus.g.position.set(cx + 6, 0, cz + 12.8); bus.g.rotation.y = Math.PI / 2; bake(bus.g); E.obb(cx + 6, cz + 12.8, 2.6, 11.6, Math.PI / 2, 3.4);
+    { const bg = new THREE.Group(), bm = KIT.put(HOMES.schoolBus(), bg); bm.userData.keep = 1; const tx = (t, w, h, x, y, z, ry, o) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), stdMat({map:textTex(t, Object.assign({w:512, h:Math.round(512 * h / w), bg:'#f5a800', color:'#141414'}, o)), roughness:0.4})); q.position.set(x, y, z); q.rotation.y = ry; bg.add(q); }; tx('SCHOOL BUS', 1.0, 0.22, 0, 2.66, 3.142, 0); tx('SCHOOL BUS', 1.0, 0.22, 0, 2.66, -5.345, Math.PI); for (const s of [-1, 1]) tx('SPACE CITY I.S.D.', 3.2, 0.2, s * 1.245, 1.04, -0.9, s * Math.PI / 2); tx('STOP', 0.34, 0.14, 1.305, 1.38, 2.3, Math.PI / 2, {bg:'#c81818', color:'#ffffff'}); bg.position.set(cx + 6, 0, cz + 14.6); bg.rotation.y = Math.PI / 2; scene.add(bg); E.obb(cx + 6, cz + 14.6, 2.6, 10.4, Math.PI / 2, 3.0); pl(cx - 1.5, cx + 13.5, cz + 12.9, cz + 16.2, M.walk, 0.035); }
     // the entrance yard: paved forecourt with a central walk to the doors, a covered entry, a brick monument sign, planters with trees, benches, bike rack, bollards along the drop-off kerb
     const paveM = stdMat({map:tex('schoolPave', 256, 256, (g, w, h) => { g.fillStyle = '#c9c2b4'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = (y / 32 % 2) * 32; x < w + 64; x += 64) { g.fillStyle = `rgb(${190 + Math.random() * 22 | 0},${182 + Math.random() * 20 | 0},${168 + Math.random() * 18 | 0})`; g.fillRect(x - 64 + 1, y + 1, 62, 30); }
       g.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 300; i++) g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }), roughness:0.9});
@@ -969,8 +987,8 @@
     walkM.map.wrapS = walkM.map.wrapT = THREE.RepeatWrapping; walkM.map.repeat.set(1, 4);
     pl(cx + 0.6, cx + 3.4, cz + 0.9, cz + 10.6, walkM, 0.05);
     // covered entry: a flat canopy on four columns over the doors
-    const colM = toon(0xe8e4dc, {roughness:0.6}); bx(6.4, 0.3, 3.2, cx + 2, 3.3, cz + 0.6, toon(0x7a1c1c, {roughness:0.6}), {cast:true}); bx(6.6, 0.08, 3.4, cx + 2, 3.48, cz + 0.6, toon(0xe8e4dc));
-    for (const ox of [-2.9, 2.9]) { const m = mesh(CG.cyl, colM, SB, cx + 2 + ox, 1.6, cz + 2.0); m.scale.set(0.16, 3.2, 0.16); E.circle(cx + 2 + ox, cz + 2.0, 0.18); }
+    const colM = toon(0xe8e4dc, {roughness:0.6}); bx(6.9, 0.3, 3.4, cx + 2, 3.78, cz + 0.6, toon(0x7a1c1c, {roughness:0.6}), {cast:true}); bx(7.1, 0.08, 3.6, cx + 2, 3.96, cz + 0.6, toon(0xe8e4dc)); { const wd = toon(0x9a6a3c, {roughness:0.6}); for (let k = 0; k < 12; k++) bx(6.7, 0.03, 0.2, cx + 2, 3.61, cz - 0.95 + k * 0.28, wd); }
+    for (const ox of [-2.9, 2.9]) { const m = mesh(CG.cyl, colM, SB, cx + 2 + ox, 1.82, cz + 2.0); m.scale.set(0.16, 3.64, 0.16); bx(0.5, 0.5, 0.5, cx + 2 + ox, 0.25, cz + 2.0, toon(0x9a4a32, {roughness:0.85}), {cast:true}); bx(0.4, 0.1, 0.4, cx + 2 + ox, 3.6, cz + 2.0, colM); E.circle(cx + 2 + ox, cz + 2.0, 0.18); }
     // low brick monument sign at the walk
     const brickS = toon(0x9a4a32, {roughness:0.85}); bx(4.2, 1.1, 0.6, cx + 9, 0.55, cz + 9.4, brickS, {cast:true, collide:true}); bx(4.4, 0.12, 0.7, cx + 9, 1.16, cz + 9.4, toon(0xd8d0c0));
     { const ms = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.7), stdMat({map:textTex(['SPACE CITY', 'ELEMENTARY'], {w:256, h:56, bg:'#f2ece0', color:'#7a1c1c'}), roughness:0.6})); ms.position.set(cx + 9, 0.6, cz + 9.71); SB.add(ms); }
@@ -1163,8 +1181,9 @@
     M = {
       siding:texMat(sidingHQ(), 2.5, 1, {roughness:0.75}), siding2:texMat(sidingHQ(), 2.5, 1.8, {roughness:0.75}),
       brick:texMat(brickHQ(), 5, 2.2, {roughness:0.9}), brick2:texMat(brickHQ(), 5, 4, {roughness:0.9}),
-      roof:texMat(shingleHQ(), 2, 2, {roughness:0.92}), stone:surf('granite', 1, 2, {roughness:0.9}),
+      roof:texMat(shingleHQ(), 2, 2, {roughness:0.92, side:THREE.DoubleSide}), stone:surf('granite', 1, 2, {roughness:0.9}),
       win:stdMat({map:getTex('window'), roughness:0.12, metalness:0.05}), door:stdMat({map:doorHQ(), roughness:0.5}),
+      brickW:texMat(brickHQ(), 1.9, 2.2, {roughness:0.9}), sidingW:texMat(sidingHQ(), 1, 1, {roughness:0.75}), stuccoW:texMat(getTex('stucco'), 3, 1.4, {roughness:0.92}), archB:texMat(brickHQ(), 0.52, 0.55, {roughness:0.9}),
       garage:stdMat({map:tex('garage', 128, 96, (g, w, h) => { g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w, h); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(4 + c * 31, 4 + r * 23, 28, 19); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(4 + c * 31, 4 + r * 23, 28, 2); } g.fillStyle = 'rgba(0,0,0,.25)'; for (let r = 1; r < 4; r++) g.fillRect(0, r * 24 - 1, w, 2); for (let c = 0; c < 4; c++) { g.fillStyle = 'rgba(90,120,140,.6)'; g.fillRect(6 + c * 31, 6, 24, 12); } }), roughness:0.55}),
       fence:texMat(fenceHQ(), 8, 1, {roughness:0.9}), fenceS:texMat(fenceHQ(), 1, 1, {roughness:0.9}),
       bark:surf('bark', 1, 1), leaf:surf('leaves', 2, 2, {roughness:0.9}),
@@ -1172,7 +1191,8 @@
       lot:surf('asphalt', 6, 4), stucco:texMat(tex('stucco2', 256, 256, (g, w, h) => { g.fillStyle = '#e6d6bc'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.1, 1); noiseOverlay(g, w, h, 0.05, 4); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 0, w, 3); g.fillRect(0, 128, w, 2); }), 6, 1.5, {roughness:0.85}),
       white:toon(0xf4f4f0), column:toon(0xf4f4f0, {roughness:0.6}), shutter:toon(0xffffff, {roughness:0.6}), flower:stdMat({color:0xffffff, roughness:0.8, side:THREE.DoubleSide}), mulch:toon(0x4a2e1e, {roughness:1}),
       solar:stdMat({color:0x1a2a4a, roughness:0.15, metalness:0.6}), ac:toon(0xb8bcc0, {metalness:0.4, roughness:0.4}), bin:toon(0xffffff, {roughness:0.6}),
-      edge:stdMat({map:edgeHouseHQ(), roughness:0.8}), office:stdMat({map:officeHQ(), roughness:0.2, metalness:0.4}),
+      edge:ARCH.facade({style:'punched', wall:0xffffff, trim:0xf4f2ea, frame:0xf4f2ea, roof:0x8a8680, bay:3, floor:2.85, ground:0, margin:0.6, w:1.3, h:1.35, sill:0.95, depth:0.12, fw:0.05, nx:2, ny:2, parapet:0.3, sills:1, tex:'stucco', tile:3}),
+      office:ARCH.facade({style:'curtain', wall:0xc8ccd0, trim:0xd8dce0, frame:0x3a4248, glass:0xd8eaf2, span:0x7a92a4, roof:0x9a9a96, bay:1.5, floor:3.9, ground:5, margin:0.4, depth:0.1, fw:0.05, parapet:0.8, refl:0.62, lobby:1, room:'office', fin:0.18}),
       swV:surf('concrete', 0.5, 9), swH:surf('concrete', 9, 0.5), zebra:toon(0xf0f0ea, {roughness:0.7}),
       patch:texMat(roadTex('x'), 1, 1, {roughness:0.92}), roadV:texMat(roadTex('v'), 1, 41, {roughness:0.92}), roadH:texMat(roadTex('h'), 41, 1, {roughness:0.92}),
     };
@@ -1292,8 +1312,8 @@
     hwCars = [];
     for (let i = 0; i < 18; i++) { const v = makeVehicle(pick(['sedan', 'suv', 'pickup']), pick(CARCOL), {lod:1, solo:true}); scene.add(v.g); hwCars.push({v, t:Math.random(), sp:rand(0.02, 0.035) * (i % 2 ? 1 : -1)}); }
     // downtown skyline
-    const gt = glassTex(), ot = officeHQ();
-    for (let i = 0; i < 16; i++) { const h = rand(60, 200), base = i % 2 ? gt : ot; boxAt(rand(18, 34), h, rand(18, 34), 420 + rand(-90, 90), h / 2, 520 + rand(-70, 70), stdMat({map:(() => { const t = base.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, h / (i % 2 ? 20 : 40)); return t; })(), roughness:0.22, metalness:0.35, color:i % 2 ? 0x9ab4cc : 0xd8dce0})); }
+    { const SK = [{wall:0xb8c0c8, trim:0xc8d0d8, glass:0xb8d4e4, span:0x5a7890, style:'curtain', bay:6, floor:9, refl:0.7, fin:0.8}, {wall:0xd8c8b0, trim:0xe8dcc8, glass:0xc8d4d8, span:0x8a7a66, style:'punched', bay:6, floor:8, w:3.8, h:5, sill:1.6, depth:1.2, refl:0.5, bands:1}, {wall:0xc4c8cc, trim:0xd8dce0, glass:0xa8c4d0, span:0x3a4a58, style:'ribbon', bay:8, floor:9, refl:0.65}, {wall:0x9a5a48, trim:0xc8a890, glass:0xc0ccd0, span:0x6a4034, style:'punched', bay:6, floor:9, w:3.4, h:5.6, sill:1.6, depth:1, refl:0.5}].map(o => ARCH.facade(Object.assign({frame:0x3a4248, roof:0x9a9a96, ground:8, margin:0.8, fw:0.08, parapet:1.6, lobby:1, room:'office'}, o)));
+      for (let i = 0; i < 16; i++) { const h = rand(60, 200), w = rand(20, 34), d = rand(20, 34), x = 420 + rand(-90, 90), z = 520 + rand(-70, 70), m = SK[i % 4], k = rand(0.55, 0.8); boxAt(w, h * k, d, x, h * k / 2, z, m); boxAt(w * 0.8, h * (1 - k) * 0.75, d * 0.8, x, h * k + h * (1 - k) * 0.375, z, m); boxAt(w * 0.55, h * (1 - k) * 0.25, d * 0.55, x, h - h * (1 - k) * 0.125, z, m); if (h > 130) { const sp = mesh(CG.cyl, toon(0xc8ccd0, {metalness:0.6}), scene, x, h + 9, z); sp.scale.set(0.5, 18, 0.5); } } }
     // prairie, oil field, mesas on the horizon
     pumps = [];
     for (let i = 0; i < 400; i++) { const a = rand(0, 6.28), r = rand(460, 900); const x = Math.cos(a) * r, z = Math.sin(a) * r;

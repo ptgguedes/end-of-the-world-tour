@@ -993,6 +993,12 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
       pane(10.9, 1.14, 1.535, 2.01, 0, Math.PI / 2); pane(10.9, 1.14, -1.535, 2.01, 0, -Math.PI / 2); pane(2.9, 1.75, 0, 1.95, 5.62, 0); pane(2.7, 1.0, 0, 2.1, -5.74, Math.PI); }
     g.userData.tripo = true;
   }
+  if (type === 'auto' && window.RICKSHA && !vo.proc) {   // the auto-rickshaw is modelled whole (js/ricksha.js): clear windscreen, canvas hood, seats, handlebar
+    for (const k in meshes) { body.remove(meshes[k]); delete meshes[k]; } wheels.forEach(w => g.remove(w.parent)); wheels.length = 0; front.length = 0;
+    const R = RICKSHA.make(vo.rick || 0x1f8a3c), bm = new THREE.Mesh(R.body, KIT.mat()); bm.castShadow = bm.receiveShadow = true; bm.name = 'paint'; body.add(bm); meshes.paint = bm; const gl = new THREE.Mesh(R.glass, R.glassMat); gl.name = 'glass'; gl.renderOrder = 2; body.add(gl); meshes.glass = gl;
+    for (const [geo, x, y, z, r] of R.wheels) { const pivot = new THREE.Group(); pivot.position.set(x, y, z); g.add(pivot); const wm = new THREE.Mesh(geo, KIT.mat()); wm.castShadow = true; wm.userData.r = r; pivot.add(wm); wheels.push(wm); if (z > 0) front.push(pivot); }
+    g.userData.tripo = true;
+  }
   { const lk = TN ? VP.k : TG ? VXG.map[type] : null; LP = lk && (window.VXG_LAMP || {})[lk] || null; if (LP && LP.drawn) VXG.lampLens(LP, body); }
   if (!vo.lod) { const fine = [], cast = []; for (const k in meshes) { if (VFINE.has(k) || k.startsWith('sign:') || k.startsWith('c:')) fine.push(meshes[k]); if (meshes[k].castShadow) cast.push(meshes[k]); } wheels.forEach(w => cast.push(w)); VX.live.push({g, fine, cast, near:true, sh:true}); }
   if (VSPEC[type] && VSPEC[type].ev && !vo.lod && !g.userData.tripo) evFinish(meshes);

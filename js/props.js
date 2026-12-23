@@ -20,18 +20,18 @@ const PROP = (() => {
     return b.build(); });
 
   // 96-gallon wheelie bin: tapered body with ribs and a recessed panel, overhanging lid with a hinge bar and handle, wheels and axle at the back, lifting lip at the front
-  const wheelieBin = (col, lid) => get('bin' + col + '|' + lid, () => { const b = B(), dk = new THREE.Color(col).multiplyScalar(0.6).getHex(), tyre = 0x1a1a1a, hub = 0x6a6a6a;
-    const s = new THREE.Shape(); s.moveTo(-0.27, 0.06); s.lineTo(0.27, 0.06); s.lineTo(0.31, 1.0); s.lineTo(-0.31, 1.0); s.lineTo(-0.27, 0.06);
-    const g = new THREE.ExtrudeGeometry(s, {depth:0.6, bevelEnabled:true, bevelThickness:0.025, bevelSize:0.025, bevelSegments:2}); g.translate(0, 0, -0.3);
-    g.rotateY(Math.PI / 2); b.add(g, col);   // tapered in depth: the profile is front-back
-    for (const x of [-0.29, 0.29]) b.box(0.02, 0.8, 0.5, x * 1.04, 0.55, 0, dk);   // side ribs/recess shadow
-    b.box(0.46, 0.5, 0.012, 0, 0.52, 0.322, dk); b.box(0.42, 0.46, 0.014, 0, 0.52, 0.322, col);   // recessed front panel
-    b.rbox(0.66, 0.05, 0.78, 0.02, 0, 1.055, -0.01, lid); b.box(0.6, 0.03, 0.04, 0, 1.03, 0.36, lid);   // lid + front lip
-    b.cyl(0.022, 0.022, 0.62, 8, 0, 1.06, -0.4, dk, 0, 0, Math.PI / 2); b.box(0.5, 0.06, 0.06, 0, 1.0, -0.36, dk);   // handle bar at the back
-    b.box(0.5, 0.06, 0.05, 0, 0.92, 0.33, dk);   // lifting lip
-    b.cyl(0.015, 0.015, 0.62, 6, 0, 0.1, -0.31, hub, 0, 0, Math.PI / 2);
-    for (const x of [-0.3, 0.3]) { b.cyl(0.1, 0.1, 0.05, 14, x, 0.1, -0.31, tyre, 0, 0, Math.PI / 2); b.cyl(0.05, 0.05, 0.055, 10, x, 0.1, -0.31, hub, 0, 0, Math.PI / 2); }
-    b.box(0.08, 0.06, 0.04, 0, 0.03, 0.27, dk);   // front foot
+  const wheelieBin = (col, lid) => get('bin' + col + '|' + lid, () => { const b = B(), C = new THREE.Color(col), dk = C.clone().multiplyScalar(0.62).getHex(), lt = C.clone().lerp(new THREE.Color(0xffffff), 0.1).getHex(), sin = Math.sin, cos = Math.cos, PI = Math.PI;
+    // hollow-moulded body: rounded rectangle that widens upwards, vertical flutes low down, a band under the rim
+    b.mat('wax', 0.52, 0); const rr = (t, W, D, r) => { const a = t * PI * 2, c = cos(a), s = sin(a), e = 0.28; return [Math.sign(c) * Math.pow(Math.abs(c), e) * W, Math.sign(s) * Math.pow(Math.abs(s), e) * D]; };
+    const wall = (y0, y1, k0, k1, c, nv = 6) => b.sheet((u, v) => { const y = y0 + (y1 - y0) * v, q = k0 + (k1 - k0) * v, p = rr(u, 0.3 * q, 0.335 * q); return [p[0], y, p[1]]; }, 40, nv, c);
+    wall(0.05, 0.9, 0.86, 1.0, col, 8); wall(0.9, 0.915, 1.0, 1.06, dk, 1); wall(0.915, 1.0, 1.06, 1.065, col, 1); wall(1.0, 1.004, 1.065, 0.9, dk, 1); wall(0.05, 0.05, 0.86, 0.01, dk, 1);
+    for (const x of [-0.17, -0.085, 0, 0.085, 0.17]) b.rbox(0.035, 0.24, 0.02, 0.008, x, 0.22, 0.298, col, -0.055); for (const s of [-1, 1]) for (const z of [-0.16, -0.05, 0.06, 0.17]) b.rbox(0.02, 0.6, 0.04, 0.008, s * 0.283, 0.46, z, lt, 0, 0, -s * 0.05);
+    b.rbox(0.42, 0.055, 0.075, 0.016, 0, 0.93, 0.37, dk); for (const s of [-1, 1]) b.rbox(0.03, 0.11, 0.07, 0.01, s * 0.17, 0.885, 0.36, dk);   // comb the truck lifts it by
+    // lid: shallow dome with two moulded channels, an overhang and a finger grip
+    b.sheet((u, v) => { const k = v < 0.12 ? 1 : 1 - (v - 0.12) / 0.88, p = rr(u, 0.335 * k, 0.385 * k), h = v < 0.12 ? 1.0 + v / 0.12 * 0.045 : 1.045 + 0.05 * (1 - Math.pow(k, 2.4)); return [p[0], h, p[1] + 0.0]; }, 40, 10, lid); for (const s of [-1, 1]) b.rbox(0.05, 0.022, 0.5, 0.01, s * 0.14, 1.083, 0.0, lid); b.rbox(0.3, 0.03, 0.06, 0.012, 0, 1.018, 0.4, lid);
+    b.cyl(0.02, 0.02, 0.5, 12, 0, 1.02, -0.45, dk, 0, 0, PI / 2); for (const s of [-1, 1]) b.rbox(0.045, 0.07, 0.13, 0.014, s * 0.22, 1.0, -0.4, dk);
+    b.mat('metal', 0.4, 0.8).cyl(0.014, 0.014, 0.66, 10, 0, 0.12, -0.3, 0x8a8e92, 0, 0, PI / 2); for (const s of [-1, 1]) { b.mat('wax', 0.85, 0).turn([[0.05, -0.028], [0.105, -0.028], [0.122, -0.016], [0.122, 0.016], [0.105, 0.028], [0.05, 0.028]], 28, 0x17181a, b.M(s * 0.315, 0.122, -0.3, 0, 0, PI / 2)); b.mat('wax', 0.5, 0).turn([[0, 0.034], [0.05, 0.026], [0.055, 0.0], [0.05, -0.026], [0, -0.034]].reverse(), 20, 0x4a4e52, b.M(s * 0.315, 0.122, -0.3, 0, 0, PI / 2)); for (let k = 0; k < 5; k++) { const a = k / 5 * PI * 2; b.box(0.062, 0.05, 0.014, s * 0.315, 0.122 + cos(a) * 0.05, -0.3 + sin(a) * 0.05, 0x4a4e52, a); } }
+    b.mat('wax', 0.6, 0).rbox(0.34, 0.05, 0.07, 0.012, 0, 0.028, 0.22, dk);
     return b.build(); });
 
   // split-system AC condenser on a concrete pad: louvred sides, corner posts, top grille with fan, service panel, copper line set and disconnect box on the wall behind (-z)
@@ -68,7 +68,7 @@ const PROP = (() => {
     b.rbox(0.56, 1.5, 1.2, 0.05, 0, 0.87, 0, body);
     b.rbox(0.6, 0.34, 1.26, 0.04, 0, 1.78, 0, brand); b.box(0.62, 0.05, 1.28, 0, 1.6, 0, 0xf2f2f2);
     for (const s of [-1, 1]) { const x = s * 0.285;
-      b.box(0.01, 0.3, 0.5, x, 1.32, -0.25, dk); b.box(0.012, 0.22, 0.42, x * 1.01, 1.32, -0.25, glass);   // display
+      b.box(0.01, 0.3, 0.5, x, 1.32, -0.25, dk); b.box(0.02, 0.22, 0.42, x * 1.02, 1.32, -0.25, glass);   // display
       b.box(0.012, 0.1, 0.42, x * 1.01, 1.08, -0.25, 0x0a0a0a); for (let k = 0; k < 3; k++) b.box(0.016, 0.07, 0.11, x * 1.02, 0.92, -0.39 + k * 0.14, [0x2a8a3a, 0x1d5fb0, 0xc8a01e][k]);   // grade buttons
       b.box(0.012, 0.16, 0.14, x * 1.01, 1.25, 0.3, 0x3a3a3a); b.box(0.014, 0.05, 0.1, x * 1.02, 1.32, 0.3, 0x111111);   // card reader + keypad
       for (const z of [0.1, 0.42]) { b.box(0.1, 0.22, 0.1, x + s * 0.05, 0.95, z, steel);   // holster
