@@ -646,7 +646,7 @@ function updPlayer(dt) {
     if (!p.air) { p.air = true; p.airT = 0; }   // stepped off an edge: the fall is timed from here, so a short drop is not a hard landing
     p.airT += dt; p.vy -= 17 * dt; p.pos.y += p.vy * dt;
     if (p.pos.y <= g) { p.pos.y = g; if (p.airT > 0.12) { p.land = Math.min(0.22, 0.06 + Math.max(0, -p.vy) * 0.02); if (p.vy < -5) sfx(110, 0.07, 'sine', 0.05); } p.vy = 0; p.air = false; }
-  } else if (g > p.pos.y) p.pos.y += Math.min(g - p.pos.y, dt * 5.5); // climb a step smoothly
+  } else if (g - p.pos.y > 1.6) p.pos.y = g; else if (g > p.pos.y) p.pos.y += Math.min(g - p.pos.y, dt * 5.5); // climb a step smoothly
   if (p.land > 0) p.land -= dt;
   if (p.jumpT > 0) p.jumpT -= dt;
   const wasHid = p.hidden; p.hidden = p.crouch && E.bushes.some(b => Math.hypot(b.x - p.pos.x, b.z - p.pos.z) < b.r);
@@ -1018,7 +1018,7 @@ function updVehFx(dt) {
   }
 }
 // NPCs follow the terrain and climb steps like the player (phases with relief set P.npcGround)
-function npcGround(o, dt) { const g = E.groundAt(o.pos.x, o.pos.z, o.pos.y); if (g > o.pos.y) o.pos.y += Math.min(g - o.pos.y, dt * 5.5); else if (g < o.pos.y) o.pos.y = Math.max(g, o.pos.y - dt * 8); }
+function npcGround(o, dt) { const g = E.groundAt(o.pos.x, o.pos.z, o.pos.y); if (g - o.pos.y > 1.1) o.pos.y = g; /* placed below the ground (a map opening on a slope): straight up to it */ else if (g > o.pos.y) o.pos.y += Math.min(g - o.pos.y, dt * 5.5); else if (g < o.pos.y) o.pos.y = Math.max(g, o.pos.y - dt * 8); }
 function pushOut(pos, from, r, c) {
   const dx = pos.x - from.x, dz = pos.z - from.z, d = Math.hypot(dx, dz);
   if (d < r && d > 0.01) { pos.x = from.x + dx / d * r; pos.z = from.z + dz / d * r; if (c) c.root.position.copy(pos); }
@@ -1075,7 +1075,7 @@ function updMegaFx(dt) {
   UI.tick();
   if (E.waveT < 0.8) { E.waveT += dt; const k = E.waveT / 0.8; E.wave.scale.setScalar(0.5 + k * (MEGA_R - 0.5)); E.wave.material.opacity = 0.7 * (1 - k); } else E.wave.material.opacity = 0;
   if (E.coneT < 0.9) { E.coneT += dt; const k = E.coneT / 0.9; E.cone.scale.setScalar(0.6 + k * (PHONE_R - 0.6)); E.cone.material.opacity = 0.75 * (1 - k); } else E.cone.material.opacity = 0;
-  if (E.pBubbleT > 0) { E.pBubbleT -= dt; if (E.pBubbleT > 0.7 && E.player.c) bubTalk(E.player.c, E.pBubble, E.pBubbleT); const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, v && !v.rider ? 3.2 : 2.3, p.pos.z); } else E.pBubble.style.display = 'none';
+  if (E.pBubbleT > 0) { E.pBubbleT -= dt; if (E.pBubbleT > 0.7 && E.player.c) bubTalk(E.player.c, E.pBubble, E.pBubbleT); const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, (p.pos.y || 0) + (v && !v.rider ? 3.2 : 2.3), p.pos.z); } else E.pBubble.style.display = 'none';
 }
 
 // ------------------------------------------------ green & yellow hearts
@@ -1183,7 +1183,7 @@ function updVoters(dt) {
       hh.m.position.set(v.c.root.position.x, y, v.c.root.position.z); hh.m.scale.setScalar(Math.max(0.01, s)); hh.m.rotation.y += dt * 2.2;
     }
     if (!v.converted && !v.noTalk && E.state === 'play') {
-      if (d < 34) { const q = v.el.firstChild; q.className = 'q' + (v.cool > 0 ? ' cool' : ''); q.textContent = v.cool > 0 ? '…' : '?'; E.place(v.el, v.pos.x, 2.15, v.pos.z); }
+      if (d < 34) { const q = v.el.firstChild; q.className = 'q' + (v.cool > 0 ? ' cool' : ''); q.textContent = v.cool > 0 ? '…' : '?'; E.place(v.el, v.pos.x, v.c.root.position.y + 2.15, v.pos.z);   /* over the head, also on a street that climbs */ }
       else v.el.style.display = 'none';
     } else v.el.style.display = 'none';
   }
@@ -1261,7 +1261,7 @@ function updEnemies(dt) {
       } else e.h = turnTo(e.h, Math.atan2(pp.x - e.pos.x, pp.z - e.pos.z), dt * 2);
       if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h;
       animChar(e.c, dt, spd, spd > 0.3 ? 'walk' : (e.calmMode || 'idle'));
-      if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
+      if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, e.c.root.position.y + 2.35, e.pos.z); } else e.el.style.display = 'none';
       continue;
     }
     const range = baseRange * e.rangeMul;
@@ -1275,8 +1275,8 @@ function updEnemies(dt) {
       resolve(e.pos, 0.35);
       if (E.phase.npcGround) npcGround(e, dt); e.c.root.position.copy(e.pos); e.c.root.rotation.y = e.h; if (!e.c.re) E.react(e.c, e.calmT > 0 ? 'think' : Math.random() < 0.5 ? 'scared' : 'angry', 2.4); animChar(e.c, dt, spd, spd > 0.3 ? 'walk' : 'idle');
       e.holder.visible = false;
-      if (e.calmT > 0 && e.bubbleShow <= 0) { const n = Math.ceil(e.calmT); if (n !== e.calmShown) { e.calmShown = n; e.el.innerHTML = '<div class="bubble">📵 ' + n + 's</div>'; } E.place(e.el, e.pos.x, 2.35, e.pos.z); }
-      else if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
+      if (e.calmT > 0 && e.bubbleShow <= 0) { const n = Math.ceil(e.calmT); if (n !== e.calmShown) { e.calmShown = n; e.el.innerHTML = '<div class="bubble">📵 ' + n + 's</div>'; } E.place(e.el, e.pos.x, e.c.root.position.y + 2.35, e.pos.z); }
+      else if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, e.c.root.position.y + 2.35, e.pos.z); } else e.el.style.display = 'none';
       continue;
     }
     let sees = false;
@@ -1311,7 +1311,7 @@ function updEnemies(dt) {
     e.coneMat.color.setHex(e.state === 'chase' ? 0xff2030 : 0xffd400); e.coneMat.opacity = e.state === 'chase' ? 0.28 : 0.15; EFX.visionSync(e.coneMat);
     e.bubbleT -= dt;
     if (e.bubbleT <= 0 && e.state === 'patrol' && e.lines) { e.bubbleT = 6 + Math.random() * 6; if (d < 40) { e.bubbleShow = 3; e.el.innerHTML = '<div class="bubble bad">' + esc(pick(T(e.lines))) + '</div>'; } }
-    if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, 2.35, e.pos.z); } else e.el.style.display = 'none';
+    if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, e.c.root.position.y + 2.35, e.pos.z); } else e.el.style.display = 'none';
   }
   if (E.state === 'play' && E.enemies.some(e => e.state === 'chase' && !e.converted)) SFX.loop('chase', 'enemy_chase_loop', {fade:0.4});   // tension under a chase
   if (seeing) E.det = Math.min(1, E.det + dt * (0.5 + (1 - closest) * 1.1));

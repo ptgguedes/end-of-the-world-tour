@@ -277,9 +277,9 @@ function update(dt) {
     else if (custom) { { if (pr._t !== custom.text) { pr._t = custom.text; pr.innerHTML = UI.prompt(custom.text); } } E.place(pr, custom.x, custom.y, custom.z); }
     else {
       const pv = E.player.vehicle, v = E.nearestVoter(pv ? pv.radius + 3.4 : 2.9);
-      if (v && v.cool <= 0) { const tx = (GP.connected ? 'Ⓧ ' : isTouch ? '💬 ' : '[E] ') + T('ui.talk') + (v.data.type ? ' · ' + typeName(v.data.type) : ''); if (pr._t !== tx) { pr._t = tx; pr.innerHTML = UI.prompt(tx); } E.place(pr, v.pos.x, 2.6, v.pos.z); }
+      if (v && v.cool <= 0) { const tx = (GP.connected ? 'Ⓧ ' : isTouch ? '💬 ' : '[E] ') + T('ui.talk') + (v.data.type ? ' · ' + typeName(v.data.type) : ''); if (pr._t !== tx) { pr._t = tx; pr.innerHTML = UI.prompt(tx); } E.place(pr, v.pos.x, v.c.root.position.y + 2.6, v.pos.z); }
       else if (!pv && E.vehicles.length) {
-        for (const veh of E.vehicles) if (!veh.noEnter && veh.pos.distanceTo(E.player.pos) < 4.2) { const tx = (GP.connected ? 'Ⓨ ' : isTouch ? '🚲 ' : '[F] ') + T(veh.rider ? 'ui.ride' : 'ui.enter'); if (pr._t !== tx) { pr._t = tx; pr.innerHTML = UI.prompt(tx); } E.place(pr, veh.pos.x, 2.4, veh.pos.z); break; }
+        for (const veh of E.vehicles) if (!veh.noEnter && veh.pos.distanceTo(E.player.pos) < 4.2) { const tx = (GP.connected ? 'Ⓨ ' : isTouch ? '🚲 ' : '[F] ') + T(veh.rider ? 'ui.ride' : 'ui.enter'); if (pr._t !== tx) { pr._t = tx; pr.innerHTML = UI.prompt(tx); } E.place(pr, veh.pos.x, (veh.g ? veh.g.position.y : 0) + 2.4, veh.pos.z); break; }
       }
     }
     if (!E.player.anim) placeCamera(dt);
