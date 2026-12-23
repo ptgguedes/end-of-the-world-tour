@@ -181,12 +181,11 @@
     plane(-1400, RX - 4.4, -1400, 1400, surf('forest', 95, 180), -0.05); plane(428, 1400, -1400, 1400, surf('forest', 62, 180), -0.05); // forest floor on both banks (not under the river)
     plane(RX - 4.6, 432, -1400, 1400, stdMat({color:0x3a3222, roughness:1}), -1.6);                                           // river bed
     // forest floor: leaf litter, roots and moss; sand and short grass in the village clearing
-    const litter = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#4a4a26'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.2, 2);
-      for (let i = 0; i < 900; i++) { g.fillStyle = pick(['#6a5a2a', '#7a6a32', '#5a6a2a', '#3a5a22', '#8a6a3a', '#4a3a1e']); g.save(); g.translate(Math.random() * w, Math.random() * h); g.rotate(Math.random() * 6.3); g.beginPath(); g.ellipse(0, 0, rand(2, 5), rand(1, 2), 0, 0, 7); g.fill(); g.restore(); }
-      for (let i = 0; i < 12; i++) { g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = rand(1.5, 3); g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += rand(-16, 16); y += rand(-16, 16); g.lineTo(x, y); } g.stroke(); } });
-    plane(X0 - 30, RX - 4, Z0 - 30, Z1 + 30, texMat(litter, 44, 44, {roughness:1}), 0.004);
-    plane(25, RX - 4, -39, 48, xmat(grass2(), 10, 22, {roughness:0.95, color:0xd8e8c0}), 0.006);
-    plane(37, 47.5, -34, 44, xmat(sand2(), 3, 24, {roughness:0.95, color:0xf0e0c8}), 0.009);                                         // the sandy village street
+    const litter = getTex('litter'), floorM = texMat(litter, 40, 44, {roughness:1}); floorM.userData.litter = 1;
+    plane(X0 - 30, RX - 4, Z0 - 30, Z1 + 30, floorM, 0.004).userData.soft = 9;
+    const edge = (m, w) => { m.userData.soft = w; return m; }, turf = surf('grass', 13, 24, {roughness:0.95, color:0xd0d8a8}); turf.userData.lawn = true;
+    edge(plane(24, RX - 4, -40, 49, turf, 0.006), 2.2);
+    edge(plane(36.4, 48.1, -34.6, 44.6, surf('sand', 3, 20, {roughness:0.95, color:0xe8d0b0}), 0.009), 1.1);                                         // the sandy village street
     // the river: wide brown-green water with slow ripples, a beach sloping into it, giant water lilies by the bank
     waterM = makeRiver();
     plane(RX - 3, 432, -1400, 1400, waterM, -0.22, false);
@@ -196,12 +195,12 @@
       for (let i = 0; i < 70; i++) { const x = RX + rand(5, 22), z = rand(-90, 90); if (z > -2 && z < 10) continue; const r = rand(0.5, 1.1); I.add('pad', CG.cyl, padM, x, -0.19, z, r, 0.03, r); I.add('rim', CG.cyl, rimM, x, -0.2, z, r * 1.07, 0.035, r * 1.07); if (i % 5 === 0) I.add('lily', CG.sph, flM, x + r * 1.3, -0.1, z, 0.22, 0.14, 0.22, 0, i % 2 ? 0xf6e8f0 : 0xf0a8c8); }
       I.build(false); }
     // dirt road with wheel ruts and puddles, the ramal to the north, the burnt pasture
-    plane(X0 - 200, RX - 4, -5, 5, texMat(rutsT(), 60, 1, {roughness:0.95}), 0.012);
-    { const m = texMat(rutsT(), 1, 16, {roughness:0.95}); m.map.center.set(0.5, 0.5); m.map.rotation = Math.PI / 2; m.map.repeat.set(16, 0.6); plane(-20, -14, Z0 - 120, -5, m, 0.011); }
-    plane(-82, -28, 18, 72, xmat(ash2(), 9, 9, {roughness:1}), 0.008);
+    edge(plane(X0 - 200, RX - 4, -5.4, 5.4, texMat(getTex('ruts'), 42, 1, {roughness:0.92}), 0.012), 1.3);
+    { const m = texMat(getTex('ruts'), 1, 16, {roughness:0.92}); m.map.center.set(0.5, 0.5); m.map.rotation = Math.PI / 2; m.map.repeat.set(16, 0.6); edge(plane(-20.4, -13.6, Z0 - 120, -4, m, 0.011), 1.1); }
+    edge(plane(-84, -26, 16, 74, texMat(getTex('ash'), 11, 11, {roughness:1}), 0.008), 3);
     // the igarapé: a shallow stream running to the river, with a plank bridge on the ramal
     plane(X0 - 200, RX - 3, -54.5, -49.5, mm('creek', () => { const m = stdMat({map:rippleT(), color:0x9ab8a8, roughness:0.08, metalness:0.3, transparent:true, opacity:0.85}); return m; }), 0.016);
-    for (const z of [-55.4, -48.6]) plane(X0 - 200, RX - 3, z - 0.9, z + 0.9, surf('sand', 80, 1, {color:0xc8b088}), 0.013);
+    for (const z of [-55.4, -48.6]) edge(plane(X0 - 200, RX - 3, z - 1.2, z + 1.2, surf('sand', 80, 1, {color:0xb89c74}), 0.013), 0.9);
     PB(deck, -17, 0.22, -52, 6.6, 0.16, 8.6); E.box(-20.3, -13.7, -56.3, -47.7, 0.3); for (const s of [-1, 1]) { PB(wood, -17 + s * 3.2, 0.75, -52, 0.1, 0.1, 8.6); for (let z = -56; z <= -48; z += 2) PB(wood, -17 + s * 3.2, 0.5, z, 0.1, 0.9, 0.1); E.box(-17 + s * 3.2 - 0.08, -17 + s * 3.2 + 0.08, -56.3, -47.7, 1.1); }
     for (let i = 0; i < 26; i++) { const x = rand(X0, RX - 8), z = -52 + pick([-1, 1]) * rand(2.6, 3.6); if (Math.abs(x + 17) < 5) continue; const r = rand(0.35, 0.9); const st = mesh(LOWB, mm('rock', () => surf('granite', 1, 1, {color:0x9a9a90})), PGA, x, r * 0.25, z); st.scale.set(r, r * 0.6, r * rand(0.8, 1.2)); st.rotation.y = rand(0, 6); E.circle(x, z, r * 0.8, r * 0.75); }
     // burnt stumps, charred trunks and fences in the cleared pasture; the loggers' yard: log piles to climb, a sawmill shed, a skidder
@@ -464,7 +463,7 @@
           col = mix(col, vec3(0.82, 0.76, 0.6), clamp(foam, 0., 1.) * 0.5);
           float a = mix(0.38, 1.0, smoothstep(0.0, 7.0, sh));                        // clear and see-through at the edge, opaque with depth
           gl_FragColor = vec4(col, a);
-          #include <fog_fragment>
+          #include <fog_fragment_linear>
           #include <tonemapping_fragment>
           #include <encodings_fragment>
         }`});
@@ -570,7 +569,7 @@
     g.position.set(x, 0, z); bake(g); E.circle(x, z, 0.2); }
   function aldeia() {
     const th = thatchM(), wood = toon(0x6a4a2a, {roughness:0.9});
-    const yard = new THREE.Mesh(new THREE.CircleGeometry(15, 40), surf('sand', 5, 5, {color:0xc8a070, roughness:1})); yard.rotation.x = -Math.PI / 2; yard.position.set(AX, 0.02, AZ); yard.receiveShadow = true; scene.add(yard);
+    const yard = new THREE.Mesh(new THREE.CircleGeometry(15, 40), surf('sand', 5, 5, {color:0xc8a070, roughness:1})); yard.rotation.x = -Math.PI / 2; yard.position.set(AX, 0.02, AZ); yard.receiveShadow = true; yard.userData.soft = 1.6; scene.add(yard);
     const G = new THREE.Group();
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + 0.5, x = AX + Math.cos(a) * 10.5, z = AZ + Math.sin(a) * 10.5, r = i === 0 ? 3.6 : 2.8;
       const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), th); dome.position.set(x, 0, z); dome.scale.set(r, r * 1.25, r); dome.castShadow = true; G.add(dome);

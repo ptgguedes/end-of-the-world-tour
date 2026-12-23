@@ -201,19 +201,19 @@ const DOWNHILL = (() => {
     const K = CINE._k; R.was = K.hideHud();
     const el = document.createElement('div'); el.id = 'dhUI'; document.body.appendChild(el);
     el.style.cssText = 'position:fixed;inset:0;z-index:24;pointer-events:none;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden';
-    el.innerHTML = `<style>#dhUI .bx{background:rgba(10,14,24,.72);border-radius:10px;padding:6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+    el.dataset.on = 0; el.innerHTML = `<style>#dhUI .bx{background:rgba(10,14,24,.72);border-radius:10px;padding:6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
       #dhUI .big{font:800 clamp(28px,5vw,54px)/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.04em}
       #dhMsg{transition:opacity .25s,transform .25s} #dhPapers span{position:absolute;font-size:clamp(40px,7vw,86px);animation:dhP 2.4s ease-out forwards}
       @keyframes dhP{0%{transform:translateY(-30vh) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(80vh) rotate(260deg);opacity:0}}
       @keyframes dhPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}</style>
       <div id="dhSpeedL" style="position:absolute;inset:0;opacity:0;transition:opacity .3s;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.0) 0deg 7deg,rgba(255,255,255,.16) 7deg 8deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 32%,#000 75%);mask:radial-gradient(circle at 50% 52%,transparent 32%,#000 75%)"></div>
-      <div id="dhTop" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(62vw,640px)">
+      <div class="rh" id="dhTop" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(62vw,640px)">
         <div id="dhZone" style="text-align:center;font:700 clamp(12px,1.5vw,15px) Oswald,sans-serif;letter-spacing:.16em;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-bottom:6px"></div>
         <div style="position:relative;height:10px;border-radius:6px;background:rgba(10,14,24,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)"><div id="dhBar" style="position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#00a651,#ffd400)"></div><div id="dhDots"></div>
-          <div style="position:absolute;right:-6px;top:-7px;font-size:18px">🏁</div></div></div>
-      <div class="bx" style="position:absolute;left:16px;top:14px;text-align:center;min-width:74px"><div id="dhPos" class="big">–</div><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('place'))}</div></div>
-      <div class="bx" style="position:absolute;right:16px;top:14px;text-align:right"><div id="dhTime" style="font:700 24px Oswald,sans-serif">0:00.0</div><div id="dhBest" style="font:600 11px Inter;opacity:.75"></div></div>
-      <div class="bx" style="position:absolute;left:16px;bottom:18px;display:flex;gap:12px;align-items:baseline"><div id="dhSpd" class="big" style="font-size:clamp(24px,3.8vw,40px)">0</div><div style="font:600 12px Inter;opacity:.8">km/h</div><div id="dhFx" style="font:700 15px Inter"></div></div>
+          <div style="position:absolute;right:-6px;top:-7px;font-size:18px">${UI.icon("flag")}</div></div></div>
+      <div class="bx rh" style="position:absolute;left:16px;top:14px;text-align:center;min-width:74px"><div id="dhPos" class="big">–</div><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('place'))}</div></div>
+      <div class="bx rh" style="position:absolute;right:16px;top:14px;text-align:right"><div id="dhTime" style="font:700 24px Oswald,sans-serif">0:00.0</div><div id="dhBest" style="font:600 11px Inter;opacity:.75"></div></div>
+      <div class="bx rh" style="position:absolute;${isTouch ? "left:50%;transform:translateX(-50%);bottom:12px" : "left:16px;bottom:18px"};display:flex;gap:12px;align-items:baseline"><div id="dhSpd" class="big" style="font-size:clamp(24px,3.8vw,40px)">0</div><div style="font:600 12px Inter;opacity:.8">km/h</div><div id="dhFx" style="font:700 15px Inter"></div></div>
       <div id="dhMsg" style="position:absolute;left:50%;top:24%;transform:translateX(-50%);opacity:0;font:800 clamp(18px,2.8vw,30px) Oswald,sans-serif;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.65);text-align:center;white-space:nowrap"></div>
       <div id="dhCount" class="big" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(70px,14vw,170px);text-shadow:0 6px 30px rgba(0,0,0,.6);opacity:0"></div>
       <div id="dhPapers" style="position:absolute;inset:0"></div>
@@ -239,7 +239,7 @@ const DOWNHILL = (() => {
   function msg(t, sec) { if (!R || !R.ui) return; const m = $('dhMsg'); m.textContent = t; m.style.opacity = 1; m.style.transform = 'translateX(-50%) scale(1.08)'; setTimeout(() => m && (m.style.transform = 'translateX(-50%) scale(1)'), 120); R.msgT = sec || 1.6; }
   function papers() { const p = $('dhPapers'); if (!p) return; p.innerHTML = ''; for (let i = 0; i < 9; i++) { const s = document.createElement('span'); s.textContent = '📰'; s.style.left = (5 + Math.random() * 85) + '%'; s.style.top = (Math.random() * 40) + '%'; s.style.animationDelay = (Math.random() * 0.5) + 's'; p.appendChild(s); } }
   const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.floor(t * 10 % 10);
-  function hudTick(dt) {
+  function hudTick(dt) { $('dhUI').dataset.on = R.mode === 'finish' || R.mode === 'lose' ? 0 : 1;
     const h = R.hero; if (R.msgT > 0) { R.msgT -= dt; if (R.msgT <= 0) $('dhMsg').style.opacity = 0; }
     const order = R.all.slice().sort((a, b) => (b.fin ? 1e6 - b.finT * 10 : b.s) - (a.fin ? 1e6 - a.finT * 10 : a.s)); const pl = order.indexOf(h) + 1;
     if (pl !== R.shownPl) { if (R.shownPl && R.mode === 'race') { if (pl < R.shownPl) { msg('⬆ ' + TX('overtake'), 1.1); S('veh_bike_bell', {vol:0.6}); } } R.shownPl = pl; $('dhPos').innerHTML = pl + '<span style="font-size:.5em">º/' + R.all.length + '</span>'; $('dhPos').style.color = pl === 1 ? '#ffd400' : '#fff'; }
@@ -383,7 +383,7 @@ const DOWNHILL = (() => {
   function play(done) {
     onDone = done; E.state = 'downhill'; closeOvl(); $('title').classList.add('hidden');
     const RP = PHASES.find(p => p.id === 'rio'); E.phase = {id:'downhill', sky:{}};
-    newScene({top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16, fogNear:260, fogFar:2300, sun:2.2});
+    newScene({top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16, fogNear:320, fogFar:3600, sun:2.2}); if (window.FXP) FXP.setLook('downhill');
     renderer.setClearColor(0x9cc8ea, 1);
     R = {chips:[], T:0, t:0, mode:'intro', it:0, obst:[], ramps:[], pick:[], pads:[], traps:[], flying:[], anim:[], crowd:[], order:[], fx:[], blds:[], msgT:0};
     course(); trapModels();
@@ -536,7 +536,7 @@ const DOWNHILL = (() => {
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <encodings_fragment>
-          #include <fog_fragment>
+          #include <fog_fragment_linear>
         }`});
     const s = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), m); s.rotation.x = -Math.PI / 2; s.position.set(C.X[C.N >> 1], 0, C.Z[C.N >> 1]); scene.add(s);
     R.anim.push((dt) => { m.uniforms.t.value += dt; }); }

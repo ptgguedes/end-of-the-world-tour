@@ -734,7 +734,7 @@ const VNOSHADOW = new Set(['glass', 'glassF', 'glassL', 'plate', 'mirror', 'head
 // the electric car's finish: pearl paint under a deep clear coat, dark reflective glass, gloss-black trim instead of chrome (own materials, other cars untouched)
 function evFinish(meshes) {
   const own = (k, f) => { const m = meshes[k]; if (!m) return; m.material = m.material.clone(); f(m.material); m.material.needsUpdate = true; };
-  const sp = VSPEC.ev, sideAO = (t) => { if (!t || !t.image) return t; const c = document.createElement('canvas'); c.width = t.image.width; c.height = t.image.height; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0);
+  const sp = VSPEC.ev, sideAO = (t) => { if (!t || !t.image) return t; const c = document.createElement('canvas'); c.width = t.image.width; c.height = t.image.height; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, c.width, c.height);
       const w = c.width, h = c.height, X = x => (x / sp.L + 0.5) * w, Y = y => (1 - y / sp.H) * h;
       let gr = g.createLinearGradient(0, Y(0.62), 0, Y(0.26)); gr.addColorStop(0, 'rgba(40,46,56,0)'); gr.addColorStop(1, 'rgba(40,46,56,.55)'); g.fillStyle = gr; g.fillRect(0, Y(0.62), w, Y(0.26) - Y(0.62));   // lower body falls into shade
       gr = g.createLinearGradient(0, Y(0.95), 0, Y(0.7)); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,.0)'); gr.addColorStop(0.62, 'rgba(110,120,135,.35)'); gr.addColorStop(1, 'rgba(120,130,145,0)'); g.fillStyle = gr; g.fillRect(0, Y(0.95), w, Y(0.7) - Y(0.95));   // shoulder line catches a reflection

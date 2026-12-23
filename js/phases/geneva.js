@@ -60,7 +60,13 @@
     E.sky.sky.visible = false; E.sky.sunSprite.visible = false; E.sky.moon.visible = false;
     scene.background = new THREE.Color(0x1a2233);
     const carpet = canvasTex(64, 64, (g) => { g.fillStyle = '#2b4f8f'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#244680'; for (let i = 0; i < 64; i += 8) g.fillRect(i, 0, 4, 64); });
-    plane(-RX, RX, -RZ, RZ, surf('carpet', 20, 15, {color:0x7c8cb8, roughness:1}), 0.01);
+    plane(-RX, RX, -RZ, RZ, surf('carpet', 14, 10, {color:0x9aa0b4, roughness:1}), 0.01);
+    { // the medallion woven into the carpet in front of the dais: a gilt compass rose inside two rings and a wreath of small leaves
+      const med = canvasTex(1024, 1024, (g, w) => { const c = w / 2, ring = (r, l, col) => { g.strokeStyle = col; g.lineWidth = l; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); }; g.fillStyle = '#16274f'; g.beginPath(); g.arc(c, c, 506, 0, 7); g.fill(); ring(496, 12, '#b08e54'); ring(474, 4, '#b08e54'); g.fillStyle = '#24407c'; g.beginPath(); g.arc(c, c, 372, 0, 7); g.fill(); ring(372, 7, '#b08e54');
+        for (let i = 0; i < 72; i++) { const a = i / 72 * 6.2832; g.save(); g.translate(c + Math.cos(a) * 424, c + Math.sin(a) * 424); g.rotate(a + 1.57 + (i % 2 ? 0.7 : -0.7)); g.fillStyle = i % 2 ? '#a8894f' : '#c2a263'; g.beginPath(); g.ellipse(0, 0, 25, 9, 0, 0, 7); g.fill(); g.restore(); }
+        for (const [n, r0, r1, a0, c1, c2] of [[16, 60, 210, 0.196, '#7f6a44', '#5e5038'], [8, 60, 280, 0.3927, '#9a7f4c', '#6e5a38'], [4, 70, 352, 0, '#d2b272', '#94773f']]) for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + (n === 8 ? 0.7854 : a0), hw = n === 4 ? 0.7854 : 0.3927, P = (r, b) => [c + Math.cos(b) * r, c + Math.sin(b) * r]; for (const s of [-1, 1]) { g.fillStyle = s > 0 ? c1 : c2; g.beginPath(); g.moveTo(c, c); g.lineTo(...P(r0, a + s * hw)); g.lineTo(...P(r1, a)); g.closePath(); g.fill(); } }
+        g.fillStyle = '#16274f'; g.beginPath(); g.arc(c, c, 34, 0, 7); g.fill(); ring(34, 6, '#d2b272'); g.globalAlpha = 0.1; for (let i = 0; i < 1024; i += 4) { g.fillStyle = i % 8 ? '#000' : '#fff'; g.fillRect(0, i, w, 2); } g.globalAlpha = 1; });
+      const mm = new THREE.Mesh(new THREE.CircleGeometry(5.2, 64), stdMat({map:med, roughness:1, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4})); mm.rotation.x = -Math.PI / 2; mm.position.set(0, 0.02, -RZ + 16); mm.receiveShadow = true; scene.add(mm); }
     // acoustic wall panels (vertical grooves), walnut wainscot, coffered ceiling
     const acoustic = canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#e6e0d4'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x + 2, 0, 1, h); } g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h); noiseOverlay(g, w, h, 0.04, 1); });
     const walnut = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#7a4e30'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(${rand(40, 70)},${rand(20, 35)},10,${rand(0.05, 0.2)})`; g.fillRect(0, y, w, 1); } for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, h); } g.fillStyle = '#c8a060'; g.fillRect(0, 4, w, 3); });
@@ -146,7 +152,7 @@
     for (let x = -RX + 1; x <= RX - 1; x += 0.6) { if (Math.abs(x) < 2.6) continue; const sl = mesh(CG.box, woodM, scene, x, 6.5, RZ - 0.15); sl.scale.set(0.14, 7, 0.12); sl.castShadow = false; }
     exitDoor(woodM);
     // parquet border around the carpet, stanchions with velvet ropes along the aisle, plants, two TV cameras for the press
-    const parq = canvasTex(128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 64) { g.fillStyle = `rgb(${150 + Math.random() * 30 | 0},${100 + Math.random() * 20 | 0},${60 + Math.random() * 15 | 0})`; g.fillRect((x + (y / 16 % 2) * 32) % w, y, 64, 16); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 1); } });
+    const parq = canvasTex(128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 64) { g.fillStyle = `rgb(${150 + Math.random() * 30 | 0},${100 + Math.random() * 20 | 0},${60 + Math.random() * 15 | 0})`; const px = x + (y / 16 % 2) * 32; g.fillRect(px, y, 63, 16); if (px + 64 > w) g.fillRect(px - w, y, 63, 16); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 1); } });
     const pm = texMat(parq, 1, 1, {roughness:0.45});
     for (const [x0, x1, z0, z1] of [[-RX, RX, -RZ, -RZ + 1.4], [-RX, RX, RZ - 1.4, RZ], [-RX, -RX + 1.4, -RZ, RZ], [RX - 1.4, RX, -RZ, RZ]]) { const m = plane(x0, x1, z0, z1, pm, 0.02); m.material = texMat(parq, Math.max(1, (x1 - x0) / 3), Math.max(1, (z1 - z0) / 3), {roughness:0.45}); }
     const rope = toon(0x8a1420, {roughness:0.7});

@@ -14,7 +14,7 @@
   const P = {
     npcRegion:'chn', npcGeneric:false, // NPC models: this map's own cast first (npc_chn_<kind>_<f|m>), then the shared cast
     id:'china', cine:true, flag:'cn', music:'guzheng', callMode:'chat', need:8, time:480, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'drone'}, touchLabels:{fire:'drone'},
-    sky:{top:0x9a9a8a, bot:0xd8d0b8, fog:0xb8b0a0, sunPos:[-300, 220, -900], clouds:2, hemi:0.55, sunColor:0xffe8c8},
+    sky:{top:0x8a94a0, bot:0xd8d0c0, fog:0xc0b8aa, sunPos:[-300, 220, -900], clouds:2, hemi:0.55, sunColor:0xffe8c8},
     hero:{glb:'models/hero_china.glb', female:true, face:'ea', bangs:true, skin:0xf2d4b6, eye:0x2a1608, hair:0x0a0808, style:'bob', top:0x2a5a8a, jacket:0x3a3a42, sleeve:0x3a3a42, longSleeve:true, legs:0x1a1a22, shoes:0xf2f2f2, extras:['megaphone', 'glasses']},
   };
   let stoves, fixed, aqi, smokeTex, aqiEl, crowd, holdT, lanterns, gates, GATE = null;
@@ -636,7 +636,7 @@
     { const lobbyM = M(T(256, 96, (g, w, h) => { g.fillStyle = '#2a3036'; g.fillRect(0, 0, w, h); for (let x = 4; x < w; x += 32) { const gr = g.createLinearGradient(0, 8, 0, h); gr.addColorStop(0, 'rgba(255,236,190,.8)'); gr.addColorStop(1, 'rgba(210,180,130,.5)'); g.fillStyle = gr; g.fillRect(x, 8, 28, h - 12); g.fillStyle = 'rgba(60,50,40,.55)'; g.fillRect(x + 4, 52, 8, 36); g.fillRect(x + 16, 60, 6, 28); } g.fillStyle = '#c8ccd0'; g.fillRect(0, 0, w, 6); }), {roughness:0.2, metalness:0.4, emissive:0x403020, emissiveIntensity:0.35});
       const canM = toon(0xd8dde2, {metalness:0.5, roughness:0.3}), shrubM = toon(0x4a7a32, {roughness:0.9});
       const zs = []; for (let i = 0; i < 9; i++) { const x = 62 + rand(-2, 2), z = -72 + i * 18, w = 14; zs.push(z); tower(x, z, w, 14, rand(40, 110), i % 5, 1, 0);
-        add('lob', lobbyM, BX, x, 3, z, 0, w + 0.5, 6, 14.5); add('can', canM, BX, x - w / 2 - 1.8, 4.6, z, 0, 3.6, 0.22, 6); for (const e of [-1, 1]) { add('canp', canM, CY, x - w / 2 - 3.4, 2.3, z + e * 2.6, 0, 0.08, 4.6, 0.08); add('plb', conc, BX, x - w / 2 - 4.5, 0.45, z + e * 5, 0, 1.8, 0.9, 1.8); add('plsh', shrubM, SP, x - w / 2 - 4.5, 1.1, z + e * 5, 0, 0.85, 0.6, 0.85); }
+        add('lob', lobbyM, BX, x, 3, z, 0, w + 0.5, 6, 14.5); add('can', canM, BX, x - w / 2 - 1.8, 4.6, z, 0, 3.6, 0.22, 6); for (const e of [-1, 1]) { add('canp', canM, CY, x - w / 2 - 3.4, 2.3, z + e * 2.6, 0, 0.08, 4.6, 0.08); add('plb', conc, BX, x - w / 2 - 4.5, 0.45, z + e * 5, 0, 1.8, 0.9, 1.8); if (!VM.place('A4', x - w / 2 - 4.5, 0.82, z + e * 5, 2.5, undefined, 0.9)) add('plsh', shrubM, SP, x - w / 2 - 4.5, 1.1, z + e * 5, 0, 0.85, 0.6, 0.85); }
         for (let b = -2; b <= 2; b++) add('boll', toon(0x50565c, {metalness:0.5}), CY, 49.5, 0.45, z + b * 1.2, 0, 0.1, 0.9, 0.1); }
       let z0 = -80; for (const z of zs) { if (z - 2.5 > z0) fenceB(47.4, z0, 47.4, z - 2.5); for (const e of [-1, 1]) add('gpil', conc, BX, 47.4, 1.2, z + e * 2.5, 0, 0.6, 2.4, 0.6); z0 = z + 2.5; } fenceB(47.4, z0, 47.4, 80); }
     for (let i = 0; i < 30; i++) { const x = rand(400, 700), z = rand(-380, 360), w = rand(26, 42); if (Math.hypot(x - 520, z + 40) < 60 || Math.hypot(x - 470, z - 150) < 70 || Math.hypot(x - 580, z - 70) < 40) continue; tower(x, z, w, w * rand(0.7, 1), rand(80, 210), i % 5); }

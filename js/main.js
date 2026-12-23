@@ -38,10 +38,11 @@ $('muteBtn').onclick = () => M.toggle();
 function renderTitle() {
   $('vLang').textContent = LANG_NAMES[lang]; $('vDiff').textContent = T('ui.' + E.diff);
   $('vChap').textContent = (selected + 1) + '. ' + T(PHASES[selected].id + '.city');
-  $('vOpt').textContent = (M.musicOn ? '♪' : '♪̸') + ' ' + Math.round(M.vol * 100) + '%';
-  $('startBtn').textContent = selected === 0 ? T('ui.newGame') : fmt(T('ui.playPhase'), {n:selected + 1});
+  $('vOpt').textContent = Math.round(M.vol * 100) + '%'; $('pwLbl').textContent = UI.split(T('ui.password'))[1];
+  document.querySelectorAll('.mrow[data-ic]').forEach(b => { if (!b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', UI.icon(b.dataset.ic)); });
+  $('startBtn').innerHTML = UI.icon('play') + ' ' + esc((selected === 0 ? T('ui.newGame') : fmt(T('ui.playPhase'), {n:selected + 1})).replace(/^[▶\s]+/, ''));
   const sv = readSave(); const lb = $('loadBtn');
-  lb.disabled = !sv; lb.innerHTML = '<span>💾</span><b>' + esc(sv ? fmt(T('ui.loadGameN'), {n:sv.phase + 1, city:T(PHASES[sv.phase].id + '.city')}) : T('ui.noSave')) + '</b><i></i>';
+  lb.disabled = !sv; lb.innerHTML = UI.icon('save') + '<b>' + esc(sv ? fmt(T('ui.loadGameN'), {n:sv.phase + 1, city:T(PHASES[sv.phase].id + '.city')}) : T('ui.noSave')) + '</b><i></i>'; UI.route();
 }
 // every section of the main menu opens as a pop-up; a click outside the card (or Back / Esc) closes it
 function menuPop(title, body, maxW = 460) {
@@ -63,7 +64,7 @@ $('mDiff').onclick = () => {
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
 $('mChap').onclick = () => {
-  const done = menuPop('🗺 ' + esc(T('ui.chapters')), '<div class="chaps">' + PHASES.map((P, i) => { const ok = unlocked.has(i); return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" ${ok ? '' : 'disabled'}><b>${ok ? '' : '🔒 '}${i + 1}. ${esc(T(P.id + '.city'))}</b></button>`; }).join('') + '</div>' + (window.DRONERACE ? `<div class="chaps" style="margin-top:10px"><button data-dr="1" style="grid-column:1/-1"><b>🚁 ${esc(T('drone.testEntry'))}</b></button></div>` : '') + (typeof CONCERT !== 'undefined' ? `<div class="chaps" style="margin-top:6px"><button data-ct="1" style="grid-column:1/-1"><b>🎻 ${esc(T('concert.testEntry'))}</b></button></div>` : '') + (window.MINI ? '<div class="chaps" style="margin-top:6px;grid-template-columns:1fr">' + [['front', '🚁'], ['orbit', '🛰️'], ['castell', '🙌']].filter(([k]) => MINI.defs[k]).map(([k, i]) => `<button data-mg="${k}"><b>${i} ${esc(T('mini.' + k + '.testEntry'))}</b></button>`).join('') + '</div>' : ''), 620);
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), `<div class="chaps cities">` + PHASES.map((P, i) => { const ok = unlocked.has(i), a = UI.AC[P.id] || UI.AC.rio; return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" style="--c1:${a[0]};--c2:${a[1]}" ${ok ? '' : 'disabled'}><img src="portraits/${P.id}.png" alt=""><em>${i + 1}</em><b>${ok ? '' : UI.icon('lock')}${esc(T(P.id + '.city').split(' · ')[0])}</b></button>`; }).join('') + `</div><h5 class="sec">${esc(UI.w('epi'))}</h5><div class="chaps tests">` + (window.DRONERACE ? `<button data-dr="1"><b>${UI.icon('drone')} ${esc(T('drone.testEntry'))}</b></button>` : '') + (typeof CONCERT !== 'undefined' ? `<button data-ct="1"><b>${UI.icon('violin')} ${esc(T('concert.testEntry'))}</b></button>` : '') + (window.MINI ? [['front', 'heli'], ['orbit', 'sat'], ['castell', 'tower']].filter(([k]) => MINI.defs[k]).map(([k, i]) => `<button data-mg="${k}"><b>${UI.icon(i)} ${esc(T('mini.' + k + '.testEntry'))}</b></button>`).join('') : '') + '</div>', 820);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
   { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; DRONERACE.play(() => location.reload()); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
   $('ovl').querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { done(); MINI.test(b.dataset.mg); });   // testing: the map loads, its mission counts as done and the epilogue starts at once
@@ -105,11 +106,11 @@ function startPhase(i) {
   if (PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint) {   // the Rio prologue: the downhill from the Pão de Açúcar to Copacabana, then the map
     E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); DOWNHILL.play(() => startPhase(i)); return; } catch (err) { console.error(err); } }
   E.run++; closeOvl(); closeDialog(true);
-  E.phaseIdx = i; const P = E.phase = PHASES[i]; SFX.phaseStart(P.id);
+  E.phaseIdx = i; const P = E.phase = PHASES[i]; UI.accent(P.id); SFX.phaseStart(P.id);
   E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = P.time || 300; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
   E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
-  newScene(P.sky); VX.live.length = 0;
-  P.build(); flushBake(); // any prop still queued for baking
+  P.sky.look = P.id; newScene(P.sky); VX.live.length = 0;
+  P.build(); flushBake(); FXP.enrich(); try { DRESS.start(P.id); } catch (err) { console.error(err); } // any prop still queued for baking
   { const pl = E.player; if (P.groundAt && pl && pl.c) { pl.pos.y = P.groundAt(pl.pos.x, pl.pos.z); pl.c.root.position.y = pl.pos.y; E.cam.y = pl.pos.y; } E.cam.snap = true; }
   try { scatterPowers(); } catch (e) { console.error(e); }
   tickerId = P.id; setTicker();
@@ -125,8 +126,7 @@ function startPhase(i) {
 // ---- controls per map: which actions exist here, the icon that says what each one does on this map, its label and keys
 const SVG = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
 const EMO = (e) => '<span class="emo" aria-hidden="true">' + e + '</span>';
-const TICON = {talk:EMO('💬'), crouch:EMO('🧎'), sprint:EMO('🏃'), car:EMO('🚗'), bike:EMO('🚲'), extinguish:EMO('🧯'), squirt:EMO('💦'), violin:EMO('🎻'), kick:EMO('⚽'), stove:EMO('🍳'), drone:EMO('🛸'),
-  mega:EMO('📢'), phone:EMO('📱'), jump:EMO('🤸'), pause:EMO('⏸️'), cam:EMO('🎥')};   // one emoji per action, the same style as the objectives
+const TICON = {}; for (const k of ['talk', 'crouch', 'car', 'bike', 'violin', 'drone', 'mega', 'phone', 'jump', 'pause', 'cam']) TICON[k] = UI.icon(k); Object.assign(TICON, {sprint:UI.icon('run'), extinguish:UI.icon('ext'), squirt:UI.icon('drop'), kick:UI.icon('ball'), stove:UI.icon('pan')});
 const KEYS = {talk:'E', crouch:'C', sprint:'Shift', use:'F', fire:'R', mega:'Q', jump:'␣', phone:'T'};
 const PAD = {talk:'Ⓧ', crouch:'Ⓑ', sprint:'RB', use:'Ⓨ', fire:'RT', mega:'LB', jump:'Ⓐ', phone:'—'};
 function controlsOf(P) { // the actions this map uses, each with the icon and label for what it does here
@@ -258,7 +258,7 @@ function update(dt) {
   pollGamepad(dt);
   SFX.update(dt);
   if (E.state === 'pause') { engineSound(null, 0); return; }
-  if (P && P.always) P.always(dt);
+  if (P && P.always) P.always(dt); DRESS.step(dt);
   updPools(dt); updMegaFx(dt); updVehFx(dt); updPowers(dt);
   if (E.sky) { E.sky.sky.position.copy(camera.position); E.sky.clouds.forEach((c, i) => { c.position.x += dt * (1.5 + i % 3); if (c.position.x > 700) c.position.x = -700; }); }
   if (E.grace > 0) E.grace -= dt;
@@ -274,17 +274,16 @@ function update(dt) {
     const pr = E.prompt; pr.style.display = 'none';
     let custom = P.prompt ? P.prompt() : null;
     if (E.player.anim) custom = null;
-    else if (custom) { pr.innerHTML = '<div class="prompt">' + esc(custom.text) + '</div>'; E.place(pr, custom.x, custom.y, custom.z); }
+    else if (custom) { { if (pr._t !== custom.text) { pr._t = custom.text; pr.innerHTML = UI.prompt(custom.text); } } E.place(pr, custom.x, custom.y, custom.z); }
     else {
       const pv = E.player.vehicle, v = E.nearestVoter(pv ? pv.radius + 3.4 : 2.9);
-      if (v && v.cool <= 0) { pr.innerHTML = '<div class="prompt">' + (GP.connected ? 'Ⓧ ' : isTouch ? '💬 ' : '[E] ') + esc(T('ui.talk')) + (v.data.type ? ' · ' + esc(typeName(v.data.type)) : '') + '</div>'; E.place(pr, v.pos.x, 2.6, v.pos.z); }
+      if (v && v.cool <= 0) { const tx = (GP.connected ? 'Ⓧ ' : isTouch ? '💬 ' : '[E] ') + T('ui.talk') + (v.data.type ? ' · ' + typeName(v.data.type) : ''); if (pr._t !== tx) { pr._t = tx; pr.innerHTML = UI.prompt(tx); } E.place(pr, v.pos.x, 2.6, v.pos.z); }
       else if (!pv && E.vehicles.length) {
-        for (const veh of E.vehicles) if (!veh.noEnter && veh.pos.distanceTo(E.player.pos) < 4.2) { pr.innerHTML = '<div class="prompt">' + (GP.connected ? 'Ⓨ ' : isTouch ? '🚲 ' : '[F] ') + esc(T(veh.rider ? 'ui.ride' : 'ui.enter')) + '</div>'; E.place(pr, veh.pos.x, 2.4, veh.pos.z); break; }
+        for (const veh of E.vehicles) if (!veh.noEnter && veh.pos.distanceTo(E.player.pos) < 4.2) { const tx = (GP.connected ? 'Ⓨ ' : isTouch ? '🚲 ' : '[F] ') + T(veh.rider ? 'ui.ride' : 'ui.enter'); if (pr._t !== tx) { pr._t = tx; pr.innerHTML = UI.prompt(tx); } E.place(pr, veh.pos.x, 2.4, veh.pos.z); break; }
       }
     }
     if (!E.player.anim) placeCamera(dt);
-    $('detFill').style.width = (E.det * 100).toFixed(0) + '%';
-    $('hidTag').classList.toggle('hidden', !E.player.hidden);
+    UI.detect(E.det, E.player.hidden);
     drawMini();
   } else if (E.state === 'downhill') {
     DOWNHILL.update(dt);
@@ -317,7 +316,7 @@ function update(dt) {
   const f = E.state === 'mini' && MINI.S && MINI.S.focus ? MINI.S.focus : ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
   if (E.sky) {   // the shadow camera follows the player in whole shadow-map texels (84 m / 2048 px), so the shadows of the still world don't swim as she moves
     const L = E._sunL || (E._sunL = (() => { const m = new THREE.Matrix4().lookAt(new THREE.Vector3(40, 80, -50), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)); return {X:new THREE.Vector3().setFromMatrixColumn(m, 0), Y:new THREE.Vector3().setFromMatrixColumn(m, 1), p:new THREE.Vector3()}; })());
-    const tx = 84 / 2048, p = L.p.set(f.x, 0, f.z), a = p.dot(L.X), b = p.dot(L.Y); p.addScaledVector(L.X, Math.round(a / tx) * tx - a).addScaledVector(L.Y, Math.round(b / tx) * tx - b);
+    const tx = 84 / SHPX, p = L.p.set(f.x, 0, f.z), a = p.dot(L.X), b = p.dot(L.Y); p.addScaledVector(L.X, Math.round(a / tx) * tx - a).addScaledVector(L.Y, Math.round(b / tx) * tx - b);
     E.sky.sun.position.set(p.x + 40, p.y + 80, p.z - 50); E.sky.sun.target.position.copy(p); }
   if (E.cam.shake > 0) { E.cam.shake -= dt; camera.position.x += (Math.random() - 0.5) * E.cam.shake; camera.position.y += (Math.random() - 0.5) * E.cam.shake; }
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
@@ -343,7 +342,7 @@ function loop() {
   }
   { const pv = E.player && E.player.vehicle, fast = pv && Math.abs(pv.vF || 0) > 0.4;   // shadows refresh every other frame; every frame while she drives, or the car's own shadow lags a frame behind it and shudders
     if ((shadowTick++ & 1) === 0 || fast) renderer.shadowMap.needsUpdate = true; }
-  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen()) && !(E.state === 'mini' && MINI.render())) renderer.render(scene, camera);
+  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen()) && !(E.state === 'mini' && MINI.render())) FXP.render();
   if (window.CINE && CINE.active()) CINE.render();
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
   } catch (err) { console.error(err); }
@@ -352,7 +351,7 @@ function loop() {
 // ------------------------------------------------ boot: title shows Copacabana live
 (function boot() {
   E.phase = PHASES[0]; E.phaseIdx = 0;
-  if (typeof VM !== 'undefined') VM.ctx = null; newScene(PHASES[0].sky); PHASES[0].build(); flushBake(); E.state = 'title';   // the title backdrop keeps the light procedural plants
+  if (typeof VM !== 'undefined') VM.ctx = null; PHASES[0].sky.look = 'rio'; newScene(PHASES[0].sky); PHASES[0].build(); flushBake(); FXP.enrich(); try { DRESS.start('rio'); } catch (err) { console.error(err); } E.state = 'title';   // the title backdrop keeps the light procedural plants
   applyLang();
   $('startBtn').onclick = () => begin(selected, true);
   // opening theme: loaded at once, started straight away when the browser allows it, otherwise at the first click, tap or key press

@@ -427,7 +427,7 @@
     if (big && !g.userData.vm) for (let i = 0; i < 7; i++) mesh(CG.cyl, toon(0x6a5a44), g, rand(-2.6, 2.6), 2.6, rand(-2.6, 2.6)).scale.set(0.045, 5.2, 0.045); // aerial roots of a banyan
     g.rotation.y = Math.random() * 6; put(g, x, z); bake(g); E.circle(x, z, big ? 0.7 : 0.5); };
   let GC = {};
-  const lawnTex = () => tex('lawn', 256, 256, (g, w, h) => { g.fillStyle = '#5f9440'; g.fillRect(0, 0, w, h); for (let k = 0; k < 8; k += 2) { g.fillStyle = 'rgba(150,200,110,.16)'; g.fillRect(k * 32, 0, 32, h); } for (let i = 0; i < 5200; i++) { g.strokeStyle = pick(['rgba(40,90,30,.35)', 'rgba(120,180,80,.35)', 'rgba(80,140,50,.3)', 'rgba(170,200,100,.22)']); const x = rand(0, w), y = rand(0, h); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-2, 2), y - rand(2, 5)); g.stroke(); } for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(40,80,30,' + rand(0.05, 0.12).toFixed(2) + ')'; g.beginPath(); g.ellipse(rand(0, w), rand(0, h), rand(10, 30), rand(8, 20), 0, 0, 7); g.fill(); } for (let i = 0; i < 40; i++) { g.fillStyle = pick(['#f4f0e6', '#f2e060']); g.fillRect(rand(0, w), rand(0, h), 1.5, 1.5); } });
+  const lawnTex = () => tex('lawn', 256, 256, (g, w, h) => { g.fillStyle = '#6a8a44'; g.fillRect(0, 0, w, h); for (let k = 0; k < 8; k += 2) { g.fillStyle = 'rgba(150,200,110,.16)'; g.fillRect(k * 32, 0, 32, h); } for (let i = 0; i < 5200; i++) { g.strokeStyle = pick(['rgba(40,90,30,.35)', 'rgba(120,180,80,.35)', 'rgba(80,140,50,.3)', 'rgba(170,200,100,.22)']); const x = rand(0, w), y = rand(0, h); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-2, 2), y - rand(2, 5)); g.stroke(); } for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(40,80,30,' + rand(0.05, 0.12).toFixed(2) + ')'; g.beginPath(); g.ellipse(rand(0, w), rand(0, h), rand(10, 30), rand(8, 20), 0, 0, 7); g.fill(); } for (let i = 0; i < 40; i++) { g.fillStyle = pick(['#f4f0e6', '#f2e060']); g.fillRect(rand(0, w), rand(0, h), 1.5, 1.5); } });
   const umbrella = (g, x, z, col, r = 1.2, y = 2.3) => { // market parasol: eight panels in two tones, a valance, ribs and a finial
     const um = MC.umb || (MC.umb = texMat(tex('umb', 64, 8, (c) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? '#ffffff' : '#c4c4c4'; c.fillRect(k * 8, 0, 8, 8); } c.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 8; k++) c.fillRect(k * 8, 0, 1, 8); }), 1, 1, {roughness:0.85, side:THREE.DoubleSide, flatShading:true}));
     const cg = GC.umbC || (GC.umbC = new THREE.ConeGeometry(1, 0.42, 8, 1, true)), vg = GC.umbV || (GC.umbV = new THREE.CylinderGeometry(1, 1, 0.14, 8, 1, true)), st = toon(0x8a8a8a, {metalness:0.5});
@@ -821,6 +821,15 @@
     const fx = Math.sin(bus.h), fz = Math.cos(bus.h), t = clamp((x - bus.pos.x) * fx + (z - bus.pos.z) * fz, -4.6, 4.6);
     return Math.hypot(bus.pos.x + fx * t - x, bus.pos.z + fz * t - z);
   };
+  // the roof is what the player looks at all the way: pressed ribs, the air-conditioning unit with its fans, two hatches, the fleet number painted large, tricolour edge lines
+  function busRoof(g) { if (!g) return; g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), b = new THREE.Box3(), t = new THREE.Box3(); g.traverse(o => { if (o.isMesh && o.visible) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); t.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); if (t.max.y - t.min.y > 1.2) b.union(t); } }); if (b.isEmpty()) return; const G = new THREE.Group(), W = b.max.x - b.min.x, L = b.max.z - b.min.z; let H = b.max.y; { const R = new THREE.Raycaster(g.localToWorld(new THREE.Vector3(W * 0.28, H + 2, -L * 0.2)), new THREE.Vector3(0, -1, 0)), h = R.intersectObject(g, true); if (h.length) H = Math.max(H - 0.5, g.worldToLocal(h[0].point.clone()).y); }
+    const wm = toon(0xe6e6e0, {roughness:0.45}), gm = toon(0xc4c8ca, {metalness:0.5, roughness:0.4}), dk = toon(0x2a2e32, {roughness:0.6}), box = (m, x, y, z, a, c, d) => mesh(CG.box, m, G, x, H + y, z).scale.set(a, c, d);
+    for (let z = -L * 0.42; z <= L * 0.42; z += L * 0.06) box(wm, 0, 0.012, z, W * 0.74, 0.024, 0.05);
+    for (const s of [-1, 1]) { box(toon(0xff9a2a, {roughness:0.5}), s * W * 0.385, 0.012, 0, 0.07, 0.02, L * 0.86); box(toon(0x1f8a4a, {roughness:0.5}), s * W * 0.35, 0.012, 0, 0.05, 0.02, L * 0.86); }
+    box(gm, 0, 0.14, -L * 0.1, W * 0.56, 0.26, L * 0.24); box(wm, 0, 0.285, -L * 0.1, W * 0.52, 0.03, L * 0.225);
+    for (const z of [-0.165, -0.1, -0.035]) { const f = mesh(CG.cyl, dk, G, 0, H + 0.305, L * z); f.scale.set(0.27, 0.02, 0.27); const r = mesh(new THREE.TorusGeometry(0.28, 0.025, 6, 20), gm, G, 0, H + 0.315, L * z); r.rotation.x = Math.PI / 2; for (let k = 0; k < 3; k++) { const q = mesh(CG.box, gm, G, 0, H + 0.322, L * z); q.scale.set(0.54, 0.012, 0.02); q.rotation.y = k * Math.PI / 3; } }
+    for (const z of [0.12, -0.32]) { box(gm, 0, 0.035, L * z, 0.78, 0.07, 0.78); box(wm, 0, 0.08, L * z, 0.66, 0.04, 0.66); }
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.6, W * 0.3), stdMat({map:textTex(['620'], {w:256, h:128, bg:'rgba(0,0,0,0)', color:'#1f5f3a', size:104}), transparent:true, roughness:0.6, polygonOffset:true, polygonOffsetFactor:-2})); n.rotation.set(-Math.PI / 2, 0, Math.PI); n.position.set(0, H + 0.03, L * 0.27); G.add(n); G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); g.add(G); }
   P.build = () => {
     glbTemplate(JASPAL.glb, () => {});   // parse Jaspal's model now, so he is ready the moment the call comes
     if (P._open0) Object.assign(P, P._open0); else P._open0 = {openStart:P.openStart, openUpdate:P.openUpdate, openEnd:P.openEnd, openDur:P.openDur};   // the second act borrows the opening hooks for its phone call
@@ -853,7 +862,7 @@
       E.boxes.push(box); g.visible = false; barricades.push({g, box, on:false, x, z});
     });
     // the bus chartered by the students
-    bus = E.addVehicle(makeVehicle('bus', 0x2f8a3a, {variant:'bus_white'}), -3.5, 145, Math.PI, 'bus'); bus.max *= 1.1; busDoors(bus);
+    bus = E.addVehicle(makeVehicle('bus', 0x2f8a3a, {variant:'bus_white'}), -3.5, 145, Math.PI, 'bus'); bus.max *= 1.1; busDoors(bus); busRoof(bus.g || bus.v && bus.v.g);
     E.setHero(P.hero, -3.5, 145, Math.PI); E.player.vehicle = bus; E.player.c.root.visible = false;
     E.checkpoint.set(-3.5, 0, 145);
     setBarricades(true); msgQ = []; msgT = 0; for (let i = 0; i < 26; i++) spawnStudent();

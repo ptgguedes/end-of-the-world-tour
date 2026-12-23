@@ -12,7 +12,7 @@
   const P = {
     npcRegion:'par', // NPC models: this map's own cast first (npc_par_<kind>_<f|m>), then the shared cast
     id:'paris', cine:true, flag:'fr', music:'violon', callMode:'dm', need:10, touch:['talk', 'crouch', 'sprint', 'mega', 'fire'], touchIcons:{fire:'violin'}, touchLabels:{fire:'violin'},
-    sky:{top:0x4f8ac8, bot:0xe8e6e0, fog:0xe2e0d8, sunPos:[260, 240, -900], clouds:16, hemi:0.56, sun:2.15},
+    sky:{top:0x3a80d4, bot:0xdce8f2, fog:0xd4e2ee, sunPos:[260, 240, -900], clouds:16, hemi:0.56, sun:2.15},
     hero:{glb:'models/hero_paris.glb', skin:0xeec4a8, eye:0x3a2a1a, hair:0x0c0a09, style:'short', top:0xf7f7f3, longSleeve:true, legs:{tex:'denim', a:'#33507f'}, shoes:0x3a2414, extras:['scarf', 'megaphone'], megaHide:true, scarfColor:0xc8102e},
   };
   let gathered = [];
@@ -257,7 +257,7 @@
       for (let i = 0; i < 40; i++) { gg.strokeStyle = 'rgba(50,45,30,.18)'; gg.beginPath(); const x = Math.random() * w; gg.moveTo(x, Math.random() * h); gg.lineTo(x + rand(-4, 4), Math.random() * h); gg.stroke(); } }));
     const barkM = planeTree.barkM || (planeTree.barkM = stdMat({map:bark, roughness:0.95}));
     { const tg = VEG.tree({h:rand(10, 11.5), kind:'tall', r:rand(3, 3.5), tr:0.34, color:pick([0xc0e0a8, 0xb4d49c, 0xcce8b4]), bark:barkM}); tg.rotation.y = Math.random() * 6; g.add(tg); }
-    const grate = mesh(CG.cyl, toon(0x2a2a2a, {metalness:0.6, roughness:0.5}), g, 0, 0.02, 0); grate.scale.set(1.0, 0.02, 1.0);
+    const grate = mesh(CG.cyl, surf('dirt', 1, 1, {color:0x9a8260}), g, 0, 0.02, 0); grate.scale.set(1.0, 0.02, 1.0); const kr = mesh(new THREE.TorusGeometry(1.02, 0.03, 6, 28), toon(0x3a4038, {metalness:0.5, roughness:0.5}), g, 0, 0.035, 0); kr.rotation.x = Math.PI / 2;
     g.position.set(x, 0, z); bake(g); E.circle(x, z, 0.45);
   }
   function cafe(x, z, face) {

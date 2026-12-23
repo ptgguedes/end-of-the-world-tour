@@ -157,7 +157,7 @@ const DRONERACE = (() => {
     const K = CINE._k; R.was = K.hideHud();
     const el = document.createElement('div'); el.id = 'drUI'; document.body.appendChild(el);
     el.style.cssText = 'position:fixed;inset:0;z-index:24;pointer-events:none;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden';
-    el.innerHTML = `<style>#drUI .bx{background:rgba(6,14,28,.72);border-radius:10px;padding:6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.3),inset 0 0 0 1px rgba(80,220,255,.25)}
+    el.dataset.on = 0; el.innerHTML = `<style>#drUI .bx{background:rgba(6,14,28,.72);border-radius:10px;padding:6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.3),inset 0 0 0 1px rgba(80,220,255,.25)}
       #drUI .big{font:800 clamp(28px,5vw,54px)/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.04em}
       #drMsg{transition:opacity .25s,transform .25s} #drSlot{transition:transform .2s}
       #drStatic{background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,rgba(0,0,0,.1) 2px 4px),radial-gradient(circle,rgba(255,79,216,.0) 40%,rgba(255,79,216,.35));animation:drSt .12s steps(2) infinite}
@@ -166,17 +166,17 @@ const DRONERACE = (() => {
       <canvas id="drSpeedL" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></canvas>
       <div id="drWall" style="position:absolute;inset:0;opacity:0;transition:opacity .25s"></div>
       <div id="drStatic" style="position:absolute;inset:0;opacity:0;transition:opacity .3s"></div>
-      <div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(62vw,640px)">
+      <div class="rh" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(62vw,640px)">
         <div id="drZone" style="text-align:center;font:700 clamp(12px,1.5vw,15px) Oswald,sans-serif;letter-spacing:.16em;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-bottom:6px"></div>
         <div style="position:relative;height:10px;border-radius:6px;background:rgba(6,14,28,.6);box-shadow:inset 0 0 0 2px rgba(80,220,255,.35)"><div id="drBar" style="position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#00b8ff,#7dffb0)"></div><div id="drDots"></div>
-          <div style="position:absolute;right:-6px;top:-7px;font-size:18px">🏁</div></div></div>
-      <div class="bx" style="position:absolute;left:16px;top:14px;text-align:center;min-width:74px"><div id="drPos" class="big">–</div><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('place'))}</div></div>
-      <div class="bx" style="position:absolute;right:16px;top:14px;text-align:right"><div id="drTime" style="font:700 24px Oswald,sans-serif">0:00.0</div><div id="drBest" style="font:600 11px Inter;opacity:.75"></div></div>
-      <div class="bx" style="position:absolute;left:16px;bottom:18px;min-width:210px">
+          <div style="position:absolute;right:-6px;top:-7px;font-size:18px">${UI.icon("flag")}</div></div></div>
+      <div class="bx rh" style="position:absolute;left:16px;top:14px;text-align:center;min-width:74px"><div id="drPos" class="big">–</div><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('place'))}</div></div>
+      <div class="bx rh" style="position:absolute;right:16px;top:14px;text-align:right"><div id="drTime" style="font:700 24px Oswald,sans-serif">0:00.0</div><div id="drBest" style="font:600 11px Inter;opacity:.75"></div></div>
+      <div class="bx rh" style="position:absolute;${isTouch ? "left:50%;transform:translateX(-50%);bottom:10px;min-width:180px" : "left:16px;bottom:18px;min-width:210px"}">
         <div style="display:flex;gap:10px;align-items:baseline"><div id="drSpd" class="big" style="font-size:clamp(24px,3.8vw,40px)">0</div><div style="font:600 12px Inter;opacity:.8">km/h</div><div id="drAlt" style="font:600 12px Inter;opacity:.85;margin-left:auto"></div></div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font:700 12px Inter"><span>🔋</span><div style="flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden"><div id="drBat" style="height:100%;width:100%;background:linear-gradient(90deg,#3cff8a,#b8ff3c)"></div></div><span id="drBatT">100%</span></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;font:700 12px Inter"><span style="width:16px;height:16px;display:inline-flex">${UI.icon("bolt")}</span><div style="flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden"><div id="drBat" style="height:100%;width:100%;background:linear-gradient(90deg,#3cff8a,#b8ff3c)"></div></div><span id="drBatT">100%</span></div>
         <div id="drFx" style="font:700 14px Inter;margin-top:5px;min-height:18px"></div></div>
-      <div class="bx" style="position:absolute;right:16px;bottom:18px;text-align:center;min-width:86px"><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('slot'))}</div><div id="drSlot" style="font-size:40px;line-height:1.2;min-height:48px">·</div><div style="font:600 11px Inter;opacity:.75">${isTouch ? '🎮' : GP.connected ? 'Ⓐ' : esc(TX('spaceKey'))}</div></div>
+      <div class="bx rh" style="position:absolute;${isTouch ? "right:16px;top:74px;min-width:64px;zoom:.8" : "right:16px;bottom:18px;min-width:86px"};text-align:center"><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('slot'))}</div><div id="drSlot" style="font-size:40px;line-height:1.2;min-height:48px">·</div><div style="font:600 11px Inter;opacity:.75">${isTouch ? '🎮' : GP.connected ? 'Ⓐ' : esc(TX('spaceKey'))}</div></div>
       <div id="drCombo" style="position:absolute;right:16px;top:86px;font:800 22px Oswald,sans-serif;color:#7dffb0;text-shadow:0 2px 10px rgba(0,0,0,.6);opacity:0;transition:opacity .2s"></div>
       <div id="drMsg" style="position:absolute;left:50%;top:24%;transform:translateX(-50%);opacity:0;font:800 clamp(18px,2.8vw,30px) Oswald,sans-serif;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.65);text-align:center;white-space:nowrap"></div>
       <div id="drCount" class="big" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(70px,14vw,170px);text-shadow:0 6px 30px rgba(0,0,0,.6);opacity:0"></div>
@@ -215,7 +215,7 @@ const DRONERACE = (() => {
       q.beginPath(); q.moveTo(cx + ca * r0, cy + sa * r0); q.lineTo(cx + ca * (r0 + len), cy + sa * (r0 + len)); q.stroke(); }
     // a faint coloured edge, as if the air at the borders of the view were thickening
     const vg = q.createRadialGradient(cx, cy, D * 0.55, cx, cy, D * 1.05); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, gold ? 'rgba(255,190,60,' + (0.3 * S.k).toFixed(3) + ')' : 'rgba(40,190,255,' + (0.22 * S.k).toFixed(3) + ')'); q.fillStyle = vg; q.fillRect(0, 0, W, H); }
-  function hudTick(dt) {
+  function hudTick(dt) { $('drUI').dataset.on = R.mode === 'finish' || R.mode === 'lose' ? 0 : 1;
     const h = R.hero; if (R.msgT > 0) { R.msgT -= dt; if (R.msgT <= 0) $('drMsg').style.opacity = 0; } if (R.wallT > 0) R.wallT -= dt;
     const pl = prog(h) >= prog(R.rival) ? 1 : 2;
     if (pl !== R.shownPl) { if (R.shownPl && R.mode === 'race') { msg(pl === 1 ? '⬆ ' + TX('overtake') : '⬇ ' + TX('overtaken'), 1.1); sfx(pl === 1 ? 880 : 330, 0.15, 'triangle', 0.04); } R.shownPl = pl; $('drPos').innerHTML = pl + '<span style="font-size:.5em">º/2</span>'; $('drPos').style.color = pl === 1 ? '#7dffb0' : '#fff'; }
@@ -388,7 +388,7 @@ const DRONERACE = (() => {
   function play(done) { E.drWon = false; lastLin = null; ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); });
     onDone = done; E.state = 'dronerace'; closeOvl(); $('title').classList.add('hidden');
     const CP = PHASES.find(p => p.id === 'china'); E.phase = {id:'dronerace', npcRegion:'chn', npcGeneric:false, sky:{}};
-    newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:2400, sun:2.1});
+    newScene({top:0x2a80d8, bot:0xd8ecf8, fog:0xd0e4f2, sunPos:[-300, 260, -900], clouds:14, fogNear:300, fogFar:3000, sun:2.1}); if (window.FXP) FXP.setLook('dronerace');
     renderer.setClearColor(0xa8d0ee, 1);
     R = {T:0, t:0, mode:'intro', it:0, obst:[], rings:[], tokens:[], slips:[], updrafts:[], solar:[], roofs:{}, lows:[], dips:[], arches:[], frames:[], wet:[], tg:{}, bld:{}, anim:[], fx:[], crowd:[], order:[], msgT:0, wallT:0};
     course(); R.near0 = camera.near; camera.near = 0.35; camera.updateProjectionMatrix();   /* a deeper depth buffer for the whole city: distant surfaces close together stop flickering */

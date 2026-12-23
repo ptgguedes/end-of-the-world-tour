@@ -13,12 +13,12 @@
   const P = {
     npcRegion:'bcn', // NPC models: this map's own cast first (npc_bcn_<kind>_<f|m>), then the shared cast
     id:'barcelona', cine:true, flag:'es', music:'sevillanas', callMode:'chat', need:NEED, touch:['talk', 'fire', 'sprint', 'mega', 'jump'], touchIcons:{fire:'squirt'}, touchLabels:{fire:'squirt'}, crosshair:true,
-    sky:{top:0x2f86e0, bot:0xcfe6f8, fog:0xd8e8f4, sunPos:[-420, 300, -700], clouds:3, hemi:0.66, sun:2.4, sunColor:0xfff0d0, nightTop:0x0b0f2e, nightBot:0x3a2550},
+    sky:{top:0x2f86e0, bot:0xcfe6f8, fog:0xd8e8f4, sunPos:[-420, 300, -700], clouds:3, hemi:0.95, sun:2.05, sunColor:0xfff0d0, nightTop:0x0b0f2e, nightBot:0x3a2550},
     hero:{glb:'models/hero_barcelona.glb', female:true, skin:0xa8714a, eye:0x2a1a10, hair:0x161012, style:'curly', top:0xf2b632, longSleeve:true, legs:{tex:'denim', a:'#2d3f66'}, shoes:0xf4f4f4, extras:['megaphone']},
   };
   // the Rambla runs downhill from the fountain (north) to the port (south): about 8.5 m over 190 m
   const SLOPE = 0.045, Hgt = (z) => SLOPE * (clamp(z, ZS, 500) - ZS);
-  P.groundAt = (x, z) => Hgt(z); P.npcGround = true;
+  P.slope = [SLOPE, ZS]; P.groundAt = (x, z) => Hgt(z); P.npcGround = true;
   const RNG = () => (E.fx.range > 0 ? 26 : 13), H = Hgt, SEA = -1.3, BY = (z) => (z < -124 ? (-124 - z) * (SEA - 0.25) / 62 : 0); let gondola, boats, seaM, foamM;
   let targets, hits, joined, shotCD, jets, crowd, tourists, balc, done, TX;
   const tex = (k, w, h, d) => TX[k] || (TX[k] = canvasTex(w, h, d));
@@ -59,7 +59,7 @@
 
   // ------------------------------------------------------------------ props
   function plane_tree(x, z, G) { const g = VEG.tree({h:rand(9.5, 12), kind:'tall', r:rand(2.8, 3.3), tr:0.3, color:0xb4d49c, bark:VEG.bark(0xe0d8c4, 'planebark')}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; G.add(g); // London planes with mottled bark
-    const gr = mesh(CG.cyl, toon(0x2a2a2a, {metalness:0.5}), G, x, 0.03, z); gr.scale.set(0.9, 0.04, 0.9); E.circle(x, z, 0.35); }
+    const gr = mesh(CG.cyl, surf('dirt', 1, 1, {color:0x8a7050}), G, x, 0.026, z); gr.scale.set(0.98, 0.03, 0.98); const kr = mesh(new THREE.TorusGeometry(1, 0.035, 6, 28), toon(0x6e665a, {roughness:0.8}), G, x, 0.045, z); kr.rotation.x = Math.PI / 2; E.circle(x, z, 0.35); }
   function orangeTree(x, z, G) { const g = VEG.tree({h:3.9, r:1.35, tr:0.12, limbs:2, sprigs:12, color:0x8fbf7a, fruit:[0xff8a10, 0xff9a20], dotN:16}); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; G.add(g);
     const p = mesh(CG.pot, toon(0xb8643a, {roughness:0.8}), G, x, 0, z); p.scale.set(1.25, 0.85, 1.25); E.circle(x, z, 0.6, 0.6); }
   function kiosk(x, z, G, flowers) { // flower stall / newspaper kiosk: you can jump on the crates beside it and then on the roof

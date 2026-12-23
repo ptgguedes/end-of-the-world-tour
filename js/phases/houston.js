@@ -16,7 +16,7 @@
   const P = {
     npcRegion:'hou', // NPC models: this map's own cast first (npc_hou_<kind>_<f|m>), then the shared cast
     id:'houston', cine:true, flag:'us', music:'country', callMode:'email', need:12, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'car'}, touchLabels:{use:'drive'},
-    sky:{top:0x3a86d8, bot:0xf2e2c4, fog:0xeedcbe, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1300, hemi:0.6, sun:2.3},
+    sky:{top:0x2a78d6, bot:0xd6e8f4, fog:0xd0e2f0, sunPos:[300, 360, -900], clouds:9, fogNear:220, fogFar:1300, hemi:0.6, sun:2.3},
     hero:{glb:'models/hero_houston.glb', female:true, skin:0xf0cdb4, eye:0x4a2e18, hair:0x2a1a10, style:'longer', top:0x121212, bottom:'dress', dressLen:0.74, shoes:0x111111, extras:['megaphone']},
   };
   const _lv = new THREE.Vector3();
@@ -105,11 +105,7 @@
     g.drawImage(doorHQ().image, 290, 96, 48, 104); g.fillStyle = '#e8e8e2'; g.fillRect(360, 96, 140, 112); for (let r = 0; r < 4; r++) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(360, 96 + r * 28, 140, 2); }
     g.fillStyle = '#8a8a86'; g.fillRect(0, 238, w, 18); });
   const glassTex = () => tex('glass', 128, 256, (g, w, h) => { g.fillStyle = '#4d6f8f'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) { g.fillStyle = `rgba(${rand(150, 220)},${rand(190, 230)},255,${rand(0.15, 0.5)})`; g.fillRect(x + 1, y + 1, 14, 14); } });
-  const roadTex = (k) => tex('road' + k, 256, 256, (g, w, h) => { // concrete paving panels (Houston streets) + double yellow centre line
-    g.fillStyle = '#a9a69e'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.14, 1); g.globalAlpha = 0.25; g.drawImage(getTex('asphalt').image, 0, 0); g.globalAlpha = 1;
-    g.fillStyle = 'rgba(40,38,34,.45)'; if (k === 'h') { g.fillRect(0, 0, w, 2); g.fillRect(0, 64, w, 1); g.fillRect(0, 190, w, 1); } else { g.fillRect(0, 0, 2, h); g.fillRect(64, 0, 1, h); g.fillRect(190, 0, 1, h); }
-    for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(30,28,24,${rand(0.08, 0.2)})`; g.beginPath(); g.ellipse(rand(0, w), rand(0, h), rand(6, 26), rand(3, 9), rand(0, 3), 0, 7); g.fill(); }
-    g.fillStyle = '#e8c23a'; if (k === 'h') { g.fillRect(0, 125, w, 2); g.fillRect(0, 130, w, 2); } else if (k === 'v') { g.fillRect(125, 0, 2, h); g.fillRect(130, 0, 2, h); } });
+  const roadTex = (k) => TX['road' + k] || (TX['road' + k] = SURFX.road({kind:'concrete', horiz:k === 'h', lanes:k === 'x' ? [] : [0.25, 0.75], edge:k !== 'x', lines:k === 'x' ? [] : [0.488, 0.512].map(c => ({c, w:0.009, col:[226, 178, 52]}))}));   // concrete paving panels (Houston streets) + double yellow centre line
 
   let inst, far, flat, M;
   // ------------------------------------------------------------------ Houston houses: ranch or two-storey, brick or siding, hip or gable roof

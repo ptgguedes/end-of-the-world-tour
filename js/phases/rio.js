@@ -51,7 +51,7 @@
           float A = max(a, wet); col = (col * a + film * wet * (1.0 - a)) / max(A, 1e-3);
           col = mix(col, col * vec3(0.12, 0.16, 0.3), uNight);
           gl_FragColor = vec4(col, A);
-          #include <fog_fragment>
+          #include <fog_fragment_linear>
           #include <tonemapping_fragment>
           #include <encodings_fragment>
         }`});
@@ -113,7 +113,7 @@
           col = mix(col, uFoam, clamp(foam, 0., 1.));
           col = mix(col, col * vec3(0.12, 0.16, 0.3), uNight);
           gl_FragColor = vec4(col, 1.);
-          #include <fog_fragment>
+          #include <fog_fragment_linear>
           #include <tonemapping_fragment>
           #include <encodings_fragment>
         }`});
@@ -129,14 +129,13 @@
     const N = 128, R = new Float32Array(N * N); for (let i = 0; i < R.length; i++) R[i] = Math.random();
     const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = R[((yi & 127) << 7) + (xi & 127)], b = R[((yi & 127) << 7) + ((xi + 1) & 127)], c = R[(((yi + 1) & 127) << 7) + (xi & 127)], d = R[(((yi + 1) & 127) << 7) + ((xi + 1) & 127)], u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
     const fbm = (x, y, o = 5) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += vn(x * f, y * f) * a; f *= 2.07; a *= 0.5; } return s; };
-    const detail = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c8c8c8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { const x = Math.random() * w, y = Math.random() * h, r = 3 + Math.random() * 7, v = 175 + Math.random() * 50 | 0; const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r); gr.addColorStop(0, `rgb(${Math.min(255, v + 30)},${Math.min(255, v + 30)},${Math.min(255, v + 30)})`); gr.addColorStop(0.7, `rgb(${v},${v},${v})`); gr.addColorStop(1, 'rgba(40,40,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } noiseOverlay(g, w, h, 0.12, 1); });
     const rockT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#d4d0c8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = Math.random() * w, l = 40 + Math.random() * 200; const gr = g.createLinearGradient(0, 0, 0, l); gr.addColorStop(0, `rgba(${60 + Math.random() * 40 | 0},${60 + Math.random() * 40 | 0},${55 + Math.random() * 40 | 0},${(0.15 + Math.random() * 0.3).toFixed(2)})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x, Math.random() * h * 0.5, 2 + Math.random() * 6, l); } for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,250,${(0.05 + Math.random() * 0.12).toFixed(2)})`; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 14, 20 + Math.random() * 60); } noiseOverlay(g, w, h, 0.14, 1); });
-    MT = {fbm, forest:stdMat({map:detail, vertexColors:true, roughness:0.95}), rock:stdMat({map:rockT, vertexColors:true, roughness:0.85, metalness:0.02})};
+    MT = {fbm, forest:texMat(getTex('canopy'), 0.62, 0.62, {vertexColors:true, roughness:0.95}), rock:stdMat({map:rockT, vertexColors:true, roughness:0.85, metalness:0.02})};
     return MT; }
   function mountain(x, z, r, h, o = {}) { const irr = o.irr !== undefined ? o.irr : 0.55; // o: {sx, sz, shape:'hill'|'sugar'|'peak', rock (0..1), seed, top (flat summit for a statue)}
     const K = mtnKit(), sx = o.sx || 1, sz = o.sz || 1, sd = o.seed !== undefined ? o.seed : Math.random() * 50, shape = o.shape || 'hill', RINGS = 34, SEG = 84;
     const prof = (p) => shape === 'sugar' ? Math.pow(Math.max(0, 1 - Math.pow(p, 2.6)), 0.6) : shape === 'peak' ? Math.pow(Math.cos(Math.min(1, p) * Math.PI / 2), 1.25) : Math.pow(Math.cos(Math.min(1, p) * Math.PI / 2), 1.7);
-    const pos = [], col = [], uv = [], idx = [], green = [new THREE.Color(0x2c5226), new THREE.Color(0x4a7234), new THREE.Color(0x3a6a2c), new THREE.Color(0x5e8040)].map(c => c.multiplyScalar(0.55)), grey = [new THREE.Color(0x8e8a82), new THREE.Color(0xb2ada2), new THREE.Color(0x7e7a74)].map(c => c.multiplyScalar(1.0));
+    const pos = [], col = [], uv = [], idx = [], green = [new THREE.Color(0x2c5226), new THREE.Color(0x4a7234), new THREE.Color(0x3a6a2c), new THREE.Color(0x5e8040)].map(c => c.convertSRGBToLinear().multiplyScalar(2.1)), grey = [new THREE.Color(0x8e8a82), new THREE.Color(0xb2ada2), new THREE.Color(0x7e7a74)].map(c => c.multiplyScalar(1.0));
     for (let i = 0; i <= RINGS; i++) { const p = i / RINGS; for (let j = 0; j < SEG; j++) { const a = j / SEG * Math.PI * 2, rr = r * (1 + (K.fbm(Math.cos(a) * 1.4 + sd, Math.sin(a) * 1.4 + sd) - 0.5) * irr), px = Math.cos(a) * rr * p * sx, pz = Math.sin(a) * rr * p * sz;
         const n = K.fbm(px / r * 2.6 + sd, pz / r * 2.6 - sd), rid = 1 - Math.abs(K.fbm(px / r * 4 + sd * 2, pz / r * 4) * 2 - 1), damp = o.top ? Math.min(1, p / 0.12) : 1;
         let y = h * prof(p) + (n - 0.5) * h * 0.22 * Math.sin(Math.min(1, p) * Math.PI) * damp + rid * h * 0.07 * (1 - p) * damp; if (i === RINGS) y = -4;
@@ -462,7 +461,7 @@
     const wave = canvasTex(512, 512, (g, w, h) => {
       const img = g.createImageData(w, h);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const s = x / w * 3 + 0.22 * Math.sin(y / h * Math.PI * 4); const black = ((s % 1) + 1) % 1 < 0.5; const c = (black ? 38 : 236) + (Math.random() * 18 - 9); const i = (y * w + x) * 4;
+        const s = x / w * 3 + 0.22 * Math.sin(y / h * Math.PI * 4); const black = ((s % 1) + 1) % 1 < 0.5; const c = (black ? 34 : 222) + (Math.random() * 18 - 9); const i = (y * w + x) * 4;
         img.data[i] = c; img.data[i + 1] = c - (black ? 0 : 4); img.data[i + 2] = c - (black ? -2 : 10); img.data[i + 3] = 255;
       }
       g.putImageData(img, 0, 0);
@@ -470,7 +469,7 @@
     });
     plane(-10, 1.5, ZT - 4, ZF, texMat(wave, 2, (ZF - ZT) / 7, {roughness:0.75}), 0.02);
     plane(-28 + DX, -22.5 + DX, ZT - 4, ZF, texMat(wave, 0.8, (ZF - ZT) / 7, {roughness:0.75}), 0.02);
-    const road = canvasTex(256, 512, (g, w, h) => { g.drawImage(getTex('asphalt').image, 0, 0, w, h / 2); g.drawImage(getTex('asphalt').image, 0, h / 2, w, h / 2); g.fillStyle = 'rgba(240,240,240,.9)'; g.fillRect(w * 0.49, 0, w * 0.02, h * 0.55); g.fillStyle = '#e8b800'; g.fillRect(4, 0, 5, h); g.fillRect(w - 9, 0, 5, h); });
+    const Y = [226, 172, 24], road = SURFX.road({kind:'asphalt', lanes:[0.25, 0.75], edge:true, lines:[{c:0.5, w:0.011, col:[232, 232, 226], dash:[0, 0.55]}, {c:0.03, w:0.012, col:Y}, {c:0.97, w:0.012, col:Y}]});
     plane(-22.5, -11, ZT - 3, ZF, texMat(road, 1, (ZF - ZT + 3) / 9, {roughness:0.92}), 0.015);
     plane(-22.5 + DX, -11 + DX, ZT - 3, ZF, texMat(road, 1, (ZF - ZT + 3) / 9, {roughness:0.92}), 0.015);   // the far carriageway, on the building side
     // the median between them: concrete kerbs and a strip of black-and-white stone mosaic
@@ -482,11 +481,7 @@
     plane(-11 + DX + 0.3, -22.8, ZT - 3, ZF, texMat(medT, 3.4 / 7, (ZF - ZT + 3) / 7, {roughness:0.8}), 0.045);
     plane(-11, -10, ZT - 4, ZF, surf('concrete', 1, 160), 0.05);
     // dry sand: fine grain, wind ripples, footprints and raked lines; wet sand by the sea: darker, glossy, foam lines and shells
-    const dryT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#ecd9a8'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.16, 1); noiseOverlay(g, w, h, 0.07, 6);
-      for (let y = 0; y < h; y += 9) { g.strokeStyle = `rgba(160,130,80,${rand(0.05, 0.13)})`; g.lineWidth = rand(1, 2.2); g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * 0.045 + y * 0.3) * 3.2); g.stroke(); g.strokeStyle = 'rgba(255,250,225,.16)'; g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + 2 + Math.sin(x * 0.045 + y * 0.3) * 3.2); g.stroke(); }
-      for (let i = 0; i < 60; i++) { const x = rand(0, w), y = rand(0, h), a = rand(0, 6.3); for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(120,95,55,.22)'; g.beginPath(); g.ellipse(x + Math.cos(a) * k * 15 + (k % 2 ? 5 : -5) * Math.sin(a), y + Math.sin(a) * k * 15 - (k % 2 ? 5 : -5) * Math.cos(a), 5.5, 2.6, a, 0, 7); g.fill(); } }
-      for (let i = 0; i < 500; i++) { g.fillStyle = pick(['rgba(255,255,255,.5)', 'rgba(110,85,50,.4)', 'rgba(210,150,120,.45)']); g.fillRect(rand(0, w), rand(0, h), 1.4, 1.4); } });
-    plane(1.5, 36.8, ZT - 60, ZF, texMat(dryT, 4.5, (ZF - ZT + 60) / 8, {roughness:1}), 0.01);
+    plane(1.5, 36.8, ZT - 60, ZF, surf('sand', 6, (ZF - ZT + 60) / 5.9, {roughness:1, color:0xdfcaa4}), 0.01);
     const wetT = canvasTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#dcc592'); gr.addColorStop(0.3, '#b99a68'); gr.addColorStop(1, '#8f7850'); g.fillStyle = gr; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.1, 1);
       for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(120,95,60,${0.1 + k * 0.04})`; g.lineWidth = 1; g.beginPath(); for (let y = 0; y <= h; y += 8) g.lineTo(60 + k * 60 + Math.sin(y * 0.05 + k * 1.7) * 10 + Math.sin(y * 0.013 + k) * 8, y); g.stroke(); }   // faint lines of fine debris left by earlier waves (the foam itself is the live swash now)
       for (let i = 0; i < 70; i++) { g.fillStyle = pick(['rgba(255,255,255,.75)', 'rgba(240,200,180,.7)', 'rgba(70,55,40,.45)']); g.beginPath(); g.ellipse(rand(40, w), rand(0, h), rand(1, 2.6), rand(0.8, 1.8), rand(0, 3), 0, 7); g.fill(); } });
@@ -557,7 +552,7 @@
       if (Math.random() < 0.6) { const zb = z1 - rand(1, w - 1); litterBin((-23.1 + DX), zb); E.circle((-23.1 + DX), zb, 0.3, 1.2); }
     }
     // Copacabana apartment buildings
-    const BCOL = ['#efe8da', '#ecd5c3', '#d9e2ea', '#efe0b8', '#e4dcea', '#d5e8db', '#f4f1ea'];
+    const BCOL = ['#ecdfc4', '#e8bfa2', '#b9cfe0', '#ecd08a', '#d6c2de', '#b8dac6', '#f0ece2', '#dfa890', '#c9d6d0'];
     const winT = (base, lit) => canvasTex(128, 128, (g, w, h) => {
       g.fillStyle = lit ? '#000' : base; g.fillRect(0, 0, w, h);
       if (!lit) noiseOverlay(g, w, h, 0.07, 2);
@@ -569,10 +564,10 @@
     });
     const winTex = BCOL.map(c => winT(c, false)), litTex = [0, 1, 2].map(() => winT('#000', true));
     const BCOL2 = BCOL.map(c => parseInt(c.slice(1), 16)), GFI = {i:0, j:0}; RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM();
-    buildingMats = [];
+    buildingMats = []; let bcN = 0;
     for (let z = ZF; z > ZT + 10;) {
       let w = 11 + Math.random() * 8; const d = 16, h = 16 + Math.random() * 36; if (z - w < ZT + 8) { w = z - (ZT + 8); if (w < 7) break; } // the last building stops at the foot of Morro do Leme
-      const bci = Math.random() * BCOL.length | 0, map = winTex[bci].clone(); map.needsUpdate = true; map.repeat.set(Math.round(w / 6), Math.round(h / 6));
+      const bci = (bcN = (bcN + 2 + (Math.random() * 3 | 0)) % BCOL.length), map = winTex[bci].clone(); map.needsUpdate = true; map.repeat.set(Math.round(w / 6), Math.round(h / 6));
       const em = litTex[Math.random() * 3 | 0].clone(); em.needsUpdate = true; em.repeat.copy(map.repeat);
       const m = stdMat({map, emissive:0xffffff, emissiveMap:em, emissiveIntensity:0, roughness:0.85});
       buildingMats.push(m);

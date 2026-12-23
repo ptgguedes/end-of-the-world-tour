@@ -408,6 +408,7 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
 @media (max-width:600px){.card .chaps{grid-template-columns:repeat(2,minmax(0,1fr))}.mrow{padding:8px 10px;min-height:40px}}
 @media (max-height:540px){.menu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:5px}#mChap{grid-column:1/-1}.mrow{padding:5px 8px;min-height:34px;font-size:12.5px;gap:6px}.mrow b{font-size:11.5px}.mrow i{font-size:11.5px}.card .chaps{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.card .chaps button{padding:5px 8px}.card .langs button{padding:8px 4px}.opts h4{margin:7px 0 4px;font-size:13px}.card .ft{padding:7px 14px}.card .btn{font-size:15px;padding:6px 14px}}
 </style>
+<link rel="stylesheet" href="css/ui.css?v=20261223b">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -416,61 +417,53 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
 <div id="white"></div>
 
 <div id="title">
-  <div class="tv-top">
-    <div style="display:flex;align-items:center">
-      <div class="logo"><span class="h">WORLD</span><span class="n">NEWS</span></div>
-      <span class="live"><i></i><span data-t="ui.live"></span></span>
-    </div>
+  <div class="tt-top">
+    <div class="logo"><span class="h">WORLD</span><span class="n">NEWS</span></div>
+    <span class="live"><i></i><span data-t="ui.live"></span></span>
     <div class="clock" id="clock">RIO 00:00</div>
   </div>
-  <div class="tv-mid">
+  <div class="tt-main">
     <div class="panel">
-      <button class="go" id="startBtn" data-t="ui.start"></button>
+      <div class="tt-lock"><small data-t="ui.breaking"></small><h1><span>The End of</span><span>the World <em><i>Tour</i></em></span></h1><p data-t="ui.subtitle"></p></div>
+      <button class="go" id="startBtn"></button>
       <div class="menu" id="menu">
-        <button class="mrow" id="mChap"><span>🗺</span><b data-t="ui.chapters"></b><i id="vChap"></i></button>
+        <button class="mrow" id="mChap" data-ic="map"><b data-t="ui.chapters"></b><i id="vChap"></i></button>
         <button class="mrow" id="loadBtn"></button>
-        <button class="mrow" id="mDiff"><span>🎚</span><b data-t="ui.difficulty"></b><i id="vDiff"></i></button>
-        <button class="mrow" id="mLang"><span>🌐</span><b data-t="ui.chooseLang"></b><i id="vLang"></i></button>
-        <button class="mrow" id="optBtn"><span>⚙</span><b data-t="ui.options"></b><i id="vOpt"></i></button>
-        <button class="mrow" id="mCtrl"><span>🎮</span><b data-t="ui.controlsTitle"></b><i></i></button>
-        <button class="mrow" id="pwBtn"><b data-t="ui.password"></b><i></i></button>
+        <button class="mrow" id="mDiff" data-ic="level"><b data-t="ui.difficulty"></b><i id="vDiff"></i></button>
+        <button class="mrow" id="mLang" data-ic="globe"><b data-t="ui.chooseLang"></b><i id="vLang"></i></button>
+        <button class="mrow" id="optBtn" data-ic="gear"><b data-t="ui.options"></b><i id="vOpt"></i></button>
+        <button class="mrow" id="mCtrl" data-ic="pad"><b data-t="ui.controlsTitle"></b><i></i></button>
+        <button class="mrow" id="pwBtn" data-ic="key"><b id="pwLbl"></b><i></i></button>
       </div>
     </div>
+    <div id="ttCard"></div>
   </div>
-  <div>
-    <div class="l3">
-      <div class="tag2" data-t="ui.breaking"></div>
-      <div class="box">
-        <div class="t1">THE END OF THE WORLD <span>TOUR</span></div>
-        <div class="t2" data-t="ui.subtitle"></div>
-      </div>
-    </div>
-    <div class="l3b" data-t="ui.headline"></div>
-    <div class="ticker"><div class="k">WORLD NEWS</div><div class="run" data-ticker></div></div>
-  </div>
+  <div id="ttRoute"></div>
+  <div class="ticker"><div class="k">WORLD NEWS</div><div class="run" data-ticker></div></div>
 </div>
 
 <div id="hud" class="hidden">
   <div class="tl">
-    <div class="row1">
-      <div class="logo"><span class="h">WORLD</span><span class="n">NEWS</span></div>
-      <span class="live"><i></i><span data-t="ui.live"></span></span>
-      <span class="phase" id="phaseTxt"></span>
+    <div class="hp"><img id="hudPor" alt=""></div>
+    <div class="hinfo">
+      <div class="hname"><span id="hudName"></span><span class="live"><i></i><span data-t="ui.live"></span></span></div>
+      <div class="phase" id="phaseTxt"></div>
+      <div class="vitals"><span class="hearts" id="hearts"></span><span class="lives" id="lives"></span><span class="megaInd" id="megaInd"></span><span class="stam" id="stam" title="Stamina"><b class="hidden"></b><span class="bar"><i></i></span></span></div>
     </div>
-    <div class="vitals"><span class="hearts" id="hearts"></span><span class="lives" id="lives"></span><span class="megaInd" id="megaInd">📢 Q</span><span class="stam" id="stam" title="Stamina"><b>🏃</b><span class="bar"><i></i></span></span></div>
   </div>
   <div class="topc">
-    <div class="timer" id="timer">5:00</div>
+    <div class="clk"><svg class="ring" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/><circle id="timeRing" cx="15" cy="15" r="12"/></svg><div class="timer" id="timer"></div></div>
     <div class="det" id="detBox"><span data-t="ui.detect"></span><div class="bar"><div class="fill" id="detFill"></div></div></div>
-    <span class="hid hidden" id="hidTag" data-t="ui.hidden"></span>
+    <span class="hid hidden" id="hidTag"><span data-t="ui.hidden"></span></span>
   </div>
   <div class="tr">
     <div id="counters"></div>
     <div class="tools"><select id="langSel"></select><button id="muteBtn">♪</button></div>
   </div>
-  <canvas id="mini" width="140" height="240"></canvas>
+  <div id="miniBox"><canvas id="mini" width="264" height="264"></canvas></div>
   <div class="cross hidden" id="cross"></div>
   <div class="goal" id="goal"></div>
+  <div id="abil"></div>
   <div class="ticker"><div class="k">WORLD NEWS</div><div class="run" data-ticker></div></div>
 </div>
 
@@ -505,62 +498,66 @@ body.touch #tbtn button:active{transform:scale(.94);background:rgba(255,255,255,
   </div>
 </div>
 
-<script src="js/lib/three.min.js?v=20261223a"></script>
-<script src="js/lib/GLTFLoader.js?v=20261223a"></script>
-<script src="js/lib/meshopt_decoder.js?v=20261223a"></script>
-<script src="js/lib/SkeletonUtils.js?v=20261223a"></script>
+<script src="js/lib/three.min.js?v=20261223b"></script>
+<script src="js/lib/GLTFLoader.js?v=20261223b"></script>
+<script src="js/lib/meshopt_decoder.js?v=20261223b"></script>
+<script src="js/lib/SkeletonUtils.js?v=20261223b"></script>
 <script src="models/npc/index.js"></script>
-<script src="js/lang/pt.js?v=20261223a"></script>
-<script src="js/lang/en.js?v=20261223a"></script>
-<script src="js/lang/es.js?v=20261223a"></script>
-<script src="js/lang/fr.js?v=20261223a"></script>
-<script src="js/lang/it.js?v=20261223a"></script>
-<script src="js/lang/zh.js?v=20261223a"></script>
-<script src="js/lang/mini.js?v=20261223a"></script>
-<script src="js/engine.js?v=20261223a"></script>
-<script src="js/moves.js?v=20261223a"></script><script src="js/movelib.js?v=20261223a"></script>
-<script src="js/chars.js?v=20261223a"></script>
-<script src="js/vehicles.js?v=20261223a"></script>
-<script src="js/veg.js?v=20261223a"></script>
-<script src="js/props.js?v=20261223a"></script>
-<script src="js/trio.js?v=20261223a"></script>
-<script src="js/signart.js?v=20261223a"></script>
-<script src="js/signbrand.js?v=20261223a"></script>
-<script src="js/music.js?v=20261223a"></script>
-<script src="js/sfxmeta.js?v=20261223a"></script>
-<script src="js/sfx.js?v=20261223a"></script>
-<script src="js/cine.js?v=20261223a"></script>
-<script src="js/opening.js?v=20261223a"></script>
-<script src="js/downhill.js?v=20261223a"></script>
-<script src="js/dronerace.js?v=20261223a"></script>
-<script src="js/score.js?v=20261223a"></script>
-<script src="js/vegmodels.js?v=20261223a"></script>
-<script src="js/mini.js?v=20261223a"></script>
-<script src="js/minifx.js?v=20261223a"></script>
-<script src="js/minipost.js?v=20261223a"></script>
-<script src="js/mini_fire.js?v=20261223a"></script>
-<script src="js/mini_orbit.js?v=20261223a"></script>
-<script src="js/mini_gegant.js?v=20261223a"></script>
-<script src="js/castellmove.js?v=20261223a"></script>
-<script src="js/mini_castell.js?v=20261223a"></script>
-<script src="js/phases/rio.js?v=20261223a"></script>
-<script src="js/phases/amazon.js?v=20261223a"></script>
-<script src="js/phases/houston.js?v=20261223a"></script>
-<script src="js/phases/barcelona.js?v=20261223a"></script>
-<script src="js/jets.js?v=20261223a"></script>
-<script src="js/monument.js?v=20261223a"></script>
-<script src="js/band.js?v=20261223a"></script>
-<script src="js/concert_chart.js?v=20261223a"></script>
-<script src="js/concert.js?v=20261223a"></script>
-<script src="js/phases/paris.js?v=20261223a"></script>
-<script src="js/batex.js?v=20261223a"></script>
-<script src="js/baport.js?v=20261223a"></script>
-<script src="js/baprops.js?v=20261223a"></script>
-<script src="js/phases/ba.js?v=20261223a"></script>
-<script src="js/phases/delhi.js?v=20261223a"></script>
-<script src="js/cnprops.js?v=20261223a"></script>
-<script src="js/phases/china.js?v=20261223a"></script>
-<script src="js/phases/geneva.js?v=20261223a"></script>
-<script src="js/main.js?v=20261223a"></script>
+<script src="js/lang/pt.js?v=20261223b"></script>
+<script src="js/lang/en.js?v=20261223b"></script>
+<script src="js/lang/es.js?v=20261223b"></script>
+<script src="js/lang/fr.js?v=20261223b"></script>
+<script src="js/lang/it.js?v=20261223b"></script>
+<script src="js/lang/zh.js?v=20261223b"></script>
+<script src="js/lang/mini.js?v=20261223b"></script>
+<script src="js/engine.js?v=20261223b"></script>
+<script src="js/surfaces.js?v=20261223b"></script>
+<script src="js/fx.js?v=20261223b"></script>
+<script src="js/ui.js?v=20261223b"></script>
+<script src="js/moves.js?v=20261223b"></script><script src="js/movelib.js?v=20261223b"></script>
+<script src="js/chars.js?v=20261223b"></script>
+<script src="js/vehicles.js?v=20261223b"></script>
+<script src="js/veg.js?v=20261223b"></script>
+<script src="js/props.js?v=20261223b"></script>
+<script src="js/trio.js?v=20261223b"></script>
+<script src="js/signart.js?v=20261223b"></script>
+<script src="js/signbrand.js?v=20261223b"></script>
+<script src="js/music.js?v=20261223b"></script>
+<script src="js/sfxmeta.js?v=20261223b"></script>
+<script src="js/sfx.js?v=20261223b"></script>
+<script src="js/cine.js?v=20261223b"></script>
+<script src="js/opening.js?v=20261223b"></script>
+<script src="js/downhill.js?v=20261223b"></script>
+<script src="js/dronerace.js?v=20261223b"></script>
+<script src="js/score.js?v=20261223b"></script>
+<script src="js/vegmodels.js?v=20261223b"></script>
+<script src="js/mini.js?v=20261223b"></script>
+<script src="js/minifx.js?v=20261223b"></script>
+<script src="js/minipost.js?v=20261223b"></script>
+<script src="js/mini_fire.js?v=20261223b"></script>
+<script src="js/mini_orbit.js?v=20261223b"></script>
+<script src="js/mini_gegant.js?v=20261223b"></script>
+<script src="js/castellmove.js?v=20261223b"></script>
+<script src="js/mini_castell.js?v=20261223b"></script>
+<script src="js/phases/rio.js?v=20261223b"></script>
+<script src="js/phases/amazon.js?v=20261223b"></script>
+<script src="js/phases/houston.js?v=20261223b"></script>
+<script src="js/phases/barcelona.js?v=20261223b"></script>
+<script src="js/jets.js?v=20261223b"></script>
+<script src="js/monument.js?v=20261223b"></script>
+<script src="js/band.js?v=20261223b"></script>
+<script src="js/concert_chart.js?v=20261223b"></script>
+<script src="js/concert.js?v=20261223b"></script>
+<script src="js/phases/paris.js?v=20261223b"></script>
+<script src="js/batex.js?v=20261223b"></script>
+<script src="js/baport.js?v=20261223b"></script>
+<script src="js/baprops.js?v=20261223b"></script>
+<script src="js/phases/ba.js?v=20261223b"></script>
+<script src="js/phases/delhi.js?v=20261223b"></script>
+<script src="js/cnprops.js?v=20261223b"></script>
+<script src="js/phases/china.js?v=20261223b"></script>
+<script src="js/phases/geneva.js?v=20261223b"></script>
+<script src="js/dress.js?v=20261223b"></script>
+<script src="js/main.js?v=20261223b"></script>
 </body>
 </html>

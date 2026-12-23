@@ -47,22 +47,29 @@ VM.RANGE = {imp:[8, 5, 0.2], far:[20, 90, 0.3]};
 // out pixel by pixel (a fixed screen pattern) across the hand-over band while the impostor fades in on the complementary pixels: no pop, no gap.
 VM.DITHER = 'float vmDither(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }';
 // a map of burnt ground (red: charred, green: burning) laid over the woods: crowns standing on it scorch, thin out and glow (js/mini_fire.js)
+VM.wind = {value:new THREE.Vector3(0, 1, 0)};   // x time, y strength
 VM.burn = {t:{value:null}, r:{value:new THREE.Vector4(0, 0, 0, 0)}};
 VM.mat = (map) => { if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; }
   const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), side:THREE.DoubleSide, toneMapped:false}); m.userData.uLod = {value:new THREE.Vector3(-1, 0, 0)};
-  m.onBeforeCompile = sh => { sh.uniforms.uLod = m.userData.uLod; sh.uniforms.uBt = VM.burn.t; sh.uniforms.uBr = VM.burn.r;
-    sh.vertexShader = 'uniform vec3 uLod; uniform sampler2D uBt; uniform vec4 uBr; varying float vFade; varying vec3 vBn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.onBeforeCompile = sh => { sh.uniforms.uLod = m.userData.uLod; sh.uniforms.uBt = VM.burn.t; sh.uniforms.uBr = VM.burn.r; sh.uniforms.uWd = VM.wind; if (window.FXP) { sh.uniforms.uNear = FXP.near; sh.uniforms.uHero = FXP.heroU; }
+    sh.vertexShader = 'uniform vec3 uWd; uniform vec3 uLod; uniform sampler2D uBt; uniform vec4 uBr; varying float vFade; varying vec3 vBn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
   vFade = 0.0; vBn = vec3(0.0);
+#ifdef USE_INSTANCING
+  { vec3 wo_ = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float hh_ = length((modelMatrix * instanceMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), ph_ = dot(wo_.xz, vec2(0.13, 0.17)), up_ = smoothstep(0.12, 1.0, position.y), out_ = length(position.xz);   // the crown leans with the gusts, each branch and leaf adds its own flutter
+    vec2 gu_ = vec2(sin(uWd.x * 0.9 + ph_), cos(uWd.x * 0.7 + ph_ * 1.3)) * 0.5 + vec2(0.35, 0.2) * sin(uWd.x * 0.31 + ph_ * 0.6);
+    transformed.xz += (gu_ * 0.022 * up_ * up_ + vec2(sin(uWd.x * 3.1 + position.x * 21.0 + position.y * 17.0 + ph_), cos(uWd.x * 2.7 + position.z * 23.0 + ph_)) * 0.0055 * up_ * smoothstep(0.03, 0.22, out_)) * uWd.y * min(1.0, 6.0 / max(hh_, 1.0) + 0.35);
+    transformed.y += sin(uWd.x * 2.3 + position.x * 19.0 + position.z * 13.0 + ph_) * 0.004 * uWd.y * up_ * smoothstep(0.03, 0.22, out_); }
+#endif
 #ifdef USE_INSTANCING
   if (uBr.z > 0.0) { vec2 bq = ((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz - uBr.xy) * uBr.zw; if (bq.x > 0.0 && bq.y > 0.0 && bq.x < 1.0 && bq.y < 1.0) vBn = vec3(texture2D(uBt, bq).rg, position.y); }
   if (uLod.x >= 0.0) { vec3 ip_ = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float h_ = length((modelMatrix * instanceMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), r_ = uLod.x + uLod.y * h_;
     vFade = clamp((distance(cameraPosition, ip_) - r_) / (uLod.z * r_), 0.0, 1.0); }
 #endif`);
-    sh.fragmentShader = 'varying float vFade; varying vec3 vBn;\n' + VM.DITHER + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = (window.FXP ? 'uniform vec3 uNear;uniform vec4 uHero;\n' : '') + 'varying float vFade; varying vec3 vBn;\n' + VM.DITHER + '\n' + sh.fragmentShader.replace('#include <map_fragment>', (window.FXP ? THREE.ShaderChunk.fx_near + '\n' : '') + `#include <map_fragment>
   if (vBn.x > 0.02 || vBn.y > 0.02) { float bk_ = clamp(vBn.x * 1.25, 0.0, 1.0); vec2 bc_ = floor(vUv * 90.0); float bh_ = fract(sin(dot(bc_, vec2(12.9898, 78.233))) * 43758.5453);
     if (vBn.z > 0.42 && bh_ < bk_ * 0.72) discard; float bl_ = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.043, 0.038) + bl_ * 0.12, bk_ * 0.93); bEm_ = vec3(2.4, 0.42, 0.03) * vBn.y * smoothstep(0.55, 1.0, bh_) * 0.9; }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += bEm_;').replace('void main() {', 'vec3 bEm_ = vec3(0.0);\nvoid main() {').replace('void main() {', 'void main() {\n  if (vFade > 0.0 && vmDither(gl_FragCoord.xy) < vFade) discard;')
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;', '')); };
-  m.customProgramCacheKey = () => 'vegfol3'; return m; };
+  m.customProgramCacheKey = () => 'vegfol5'; return m; };
 // the files store quantized vertices (KHR_mesh_quantization: int16 positions, int8 normals, uint16 UVs); unpack them once into floats
 VM.deq = (me) => { const geo = me.geometry;
   for (const k of ['position', 'normal', 'uv']) { const a = geo.attributes[k]; if (!a) continue; const arr = a.isInterleavedBufferAttribute ? a.data.array : a.array; if (arr instanceof Float32Array && !a.isInterleavedBufferAttribute) continue;
@@ -179,7 +186,9 @@ VM.impBatch = (I, mats, n) => { if (!VM.impGeo) VM.impGeo = new THREE.PlaneGeome
 // each batch keeps only the copies inside the camera's view (with room for the shadows they cast into it) and, for a model with an impostor, not past
 // its hand-over band. Nothing is decided ahead of time, so nothing can be late: what is drawn always matches the camera of that very frame.
 VM.L = [];
-VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'undefined' || !scene) return;
+// how light each model's leaves are on a map (their textures were painted for a softer light)
+VM.TINT = {houston:{A13:1.9, A14:1.2}, china:{A7:1.15}, amazon:{A15:1.12, A16:1.25}};
+VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'undefined' || !scene) return; for (const c in S) { const A = VM.get(c), k = (VM.TINT[VM.ctx] || {})[c] || 1; if (A && A.mat.color) A.mat.color.setRGB(k, k, k * 0.96); }
   VM.L = VM.L.filter(e => e.hi && e.hi.parent === scene);
   const geoCode = new Map(); for (const c in S) { const A = VM.get(c); if (A) { geoCode.set(A.geo, c); const I = S[c] === 'imp' ? VM.imp(c) : null; A.mat.userData.uLod.value.fromArray(I ? VM.RANGE.imp : VM.RANGE.far); } }
   scene.updateMatrixWorld(true); const loose = new Map(), ims = [];

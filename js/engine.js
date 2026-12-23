@@ -24,6 +24,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.r
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 // ------------------------------------------------ renderer (physically based look)
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
@@ -106,16 +107,24 @@ const SDF_CACHE = {}, sdfCached = (key, ...a) => SDF_CACHE[key] || (SDF_CACHE[ke
 const bronzeTone = (p, n, f) => { const o = [p[0] + n[0] * 0.07, p[1] + n[1] * 0.07, p[2] + n[2] * 0.07], cav = Math.max(0, Math.min(1, f(o) / 0.07)), c = Math.pow(cav, 1.5), v = (1 - cav) * Math.max(0, n[1]) * 0.7;   // linear RGB
   const r = 0.04 + 0.11 * c, g = 0.048 + 0.09 * c, b = 0.035 + 0.05 * c; return [r + (0.06 - r) * v, g + (0.13 - g) * v, b + (0.1 - b) * v]; };
 function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const c = document.createElement('canvas'), k = !isTouch && w * h <= 65536 && !/ImageData|setTransform/.test(draw) ? 2 : 1, g = c.getContext('2d'); c.width = w * k; c.height = h * k; if (k > 1) { c.__ss = k; g.scale(k, k); const d0 = draw; draw = (q, W, H) => { if (W !== w) q.setTransform(k, 0, 0, k, 0, 0); d0(q, w, h); }; }   /* small textures are painted at twice the size on computers */
+  draw(g, w, h);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
   if (typeof BRAND !== 'undefined') BRAND.track(c, draw, t);   /* a sign painted before its typefaces arrived is repainted when they do */
   t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
 }
 function texMat(tex, rx = 1, ry = 1, extra) {
-  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
+  const t = shareTex(tex); t.repeat.set(rx, ry); t.__tx = tex.__tx; const nm = tex.__nm && !(extra && extra.normalMap) ? {normalMap:shareTex(tex.__nm)} : null;
   if (extra && extra.emissiveMap) { extra.emissiveMap = extra.emissiveMap.clone(); extra.emissiveMap.needsUpdate = true; extra.emissiveMap.repeat.set(rx, ry); }
-  return stdMat(Object.assign({map:t, roughness:0.9}, extra || {}));
+  const m = stdMat(Object.assign({map:t, roughness:0.9}, nm, extra || {})); if (nm) { m.userData.nm = 1; } return m;
 }
+// a copy with its own tiling that uses the picture already on the graphics card instead of sending it again
+const SEEDED = new Map();
+function shareTex(tex) { const t = tex.clone(), img = tex.image; if (!img || !img.width || !(img instanceof HTMLCanvasElement) || tex.format !== t.format) { t.needsUpdate = true; return t; }
+  let L = SEEDED.get(tex); if (!L) { L = []; SEEDED.set(tex, L); renderer.initTexture(tex); tex.addEventListener('dispose', () => { for (const c of L) { renderer.properties.remove(c); c.version = Math.max(1, c.version); } L.length = 0; }); }
+  const pb = renderer.properties.get(tex); if (!pb.__webglTexture) { renderer.initTexture(tex); } const q = renderer.properties.get(tex); if (!q.__webglTexture) { t.needsUpdate = true; return t; }
+  Object.assign(renderer.properties.get(t), {__webglInit:true, __webglTexture:q.__webglTexture, __version:0}); t.version = 0; L.push(t); return t; }
+if (!CanvasRenderingContext2D.prototype.__ssDraw) { const D = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.__ssDraw = D; CanvasRenderingContext2D.prototype.drawImage = function (im, ...a) { const k = im && im.__ss; if (k) { if (a.length === 2) a.push(im.width / k, im.height / k); else if (a.length === 8) for (let i = 0; i < 4; i++) a[i] *= k; } return D.call(this, im, ...a); }; }   /* pictures painted at a multiple of their size are still placed by their nominal size */
 let CLOUDTEX = null;
 function cloudTextures() { // made once: six cumulus puffs, a flat base and a cirrus streak
   if (CLOUDTEX) return CLOUDTEX;
@@ -245,7 +254,7 @@ function getTex(name) {
     drygrass:() => canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8a8f5a'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.18, 2); for (let i = 0; i < 4200; i++) { g.fillStyle = `hsl(${rand(48, 90)},${rand(20, 38)}%,${rand(30, 52)}%)`; g.fillRect(Math.random() * w, Math.random() * h, 1, rand(2, 5)); } for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(120,100,60,.18)'; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, rand(4, 14), 0, 7); g.fill(); } }),
     carpet:() => canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#28467e'; g.fillRect(0, 0, w, h); noiseOverlay(g, w, h, 0.12, 1); g.strokeStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); } }),
   }[name];
-  TX[name] = make(); return TX[name];
+  TX[name] = window.SURFX && SURFX.has(name) ? SURFX.make(name) : make(); TX[name].__tx = name; return TX[name];
 }
 function leafShade(sh) { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLy = normal.y;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLy;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.66, 1.2, smoothstep(-0.75, 0.8, vLy));'); }
@@ -276,18 +285,19 @@ const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 const SKY_V = 'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const SKY_F = `uniform vec3 top;uniform vec3 bot;uniform vec3 sunDir;uniform float night;varying vec3 vp;
 #include <common>
-void main(){float h=clamp(vp.y*1.6+0.03,0.,1.);vec3 c=mix(bot,top,pow(h,0.65));
+void main(){float h=clamp(vp.y*1.6+0.03,0.,1.);vec3 c=mix(bot,top,pow(h,0.47)); c=mix(c,c*c/max(dot(c,vec3(.3,.6,.1)),.05),.18*(1.-night)*smoothstep(0.,.25,h));
 float s=max(dot(normalize(vp),normalize(sunDir)),0.);c+=vec3(1.,0.85,0.6)*pow(s,24.)*0.35*(1.-night);
-c+=vec3(1.,0.9,0.7)*pow(1.-abs(vp.y),8.)*0.06*(1.-night);
+c+=vec3(1.,0.9,0.7)*pow(1.-abs(vp.y),14.)*0.05*(1.-night);
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`;
 function disposeScene(sc) { // free GPU memory of the previous phase (shared resources are simply re-uploaded when used again)
-  if (!sc) return; const seen = new Set();
+  if (!sc) return; const seen = new Set(); for (const t of SEEDED.keys()) t.dispose();
   const freeMat = (m) => { if (!m || seen.has(m)) return; seen.add(m); for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'alphaMap']) if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); } m.dispose(); };
   sc.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(freeMat); if (o.isInstancedMesh && o.dispose) o.dispose(); });
 }
+const SHPX = isTouch ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize);   /* shadow map size: finer on computers */
 function newScene(cfg) {
   try { disposeScene(scene); } catch (e) {}
   scene = new THREE.Scene(); E.scene = scene; if (typeof ALLCHARS !== 'undefined') ALLCHARS.length = 0; if (typeof VEG !== 'undefined') VEG.reset();
@@ -305,7 +315,7 @@ function newScene(cfg) {
   scene.fog = new THREE.Fog(day.fog.clone(), cfg.fogNear || 180, cfg.fogFar || 1100);
   const hemi = new THREE.HemisphereLight(lin(cfg.hemiSky || 0xcfe2ff), lin(cfg.hemiGround || 0x7a6a50), cfg.hemi || 0.62); scene.add(hemi);
   const sun = new THREE.DirectionalLight(lin(cfg.sunColor || 0xfff0d8), cfg.sun || 2.1);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = true; sun.shadow.mapSize.set(SHPX, SHPX);
   Object.assign(sun.shadow.camera, {left:-42, right:42, top:42, bottom:-42, near:1, far:260});
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
   const sunSprite = glowSprite('rgba(255,252,235,1)', 'rgba(255,220,150,0)', 220); sunSprite.position.set(sp[0], sp[1], sp[2]); scene.add(sunSprite);
@@ -327,6 +337,7 @@ function newScene(cfg) {
     }
     for (let i = 0; i < Math.min(4, 1 + (nC >> 2)); i++) { const g = new THREE.Group(), sp = new THREE.Sprite(cmat(CT.cirrus, 0.55)); sp.scale.set(rand(420, 620), rand(70, 110), 1); sp.renderOrder = -4; g.add(sp); g.position.set(rand(-500, 500), rand(420, 520), rand(-1100, -800)); scene.add(g); clouds.push(g); }
   }
+  if (window.FXP) { FXP.setLook(cfg.look || ''); FXP.onScene(cfg, day, night, hemi); }
   const hemiI = hemi.intensity, sunI = sun.intensity;
   E.sky = {sky, u, hemi, sun, sunSprite, moon, cloudMat, clouds, k:0, cfg,
     setNight(k) {
@@ -335,7 +346,7 @@ function newScene(cfg) {
       scene.fog.color.copy(day.fog).lerp(night.fog, k);
       hemi.intensity = hemiI * (1 - 0.6 * k); sun.intensity = sunI * (1 - 0.82 * k);
       sun.color.copy(lin(k > 0.5 ? 0x9fb4ff : (cfg.sunColor || 0xfff0d8)));
-      sunSprite.material.opacity = 1 - k; moon.material.opacity = k; cloudMats.forEach(m => { m.opacity = m.userData.op * (1 - 0.8 * k); m.color.setScalar(1 - 0.55 * k); });
+      if (window.FXP) FXP.setEnv(k); sunSprite.material.opacity = 1 - k; moon.material.opacity = k; cloudMats.forEach(m => { m.opacity = m.userData.op * (1 - 0.8 * k); m.color.setScalar(1 - 0.55 * k); });
       E.nightHooks.forEach(f => f(k));
     }};
   E.confetti = pool(900, 0.12, 6);
@@ -358,7 +369,7 @@ E.place = (el, x, y, z) => {
   return true;
 };
 let toastTimer = 0;
-function toast(msg, sec = 2.6) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); toastTimer = sec; }
+function toast(msg, sec = 2.6) { const t = $('toast'); t.innerHTML = UI.rich(msg); t.classList.add('show'); toastTimer = sec; }
 let factTimer = 0;
 function factCard(a, aTag, b, bTag, sec = 5, center) {
   const f = $('fact'); f.classList.toggle('center', !!center); const fb = f.querySelector('.fb'), ff = f.querySelector('.ff');
@@ -463,7 +474,6 @@ function resolve(p, r = 0.4) {
 const keys = {};
 const joy = {x:0, y:0, id:null}, gpMove = {x:0, y:0};
 let touchSprint = false, gpSprint = false;
-const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 if (isTouch) document.body.classList.add('touch');
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
@@ -549,7 +559,7 @@ const GP = {prev:[], connected:false, focus:0, repeat:0};
 function menuButtons() {
   const vis = el => el && !el.classList.contains('hidden') && el.getClientRects().length > 0;
   if (vis($('ovl'))) return [...$('ovl').querySelectorAll('button, input')].filter(b => vis(b));
-  if (vis($('title'))) return [...$('title').querySelectorAll('.panel button')].filter(b => vis(b) && !b.disabled);
+  if (vis($('title'))) return [...$('title').querySelectorAll('.panel button, #ttRoute button')].filter(b => vis(b) && !b.disabled);
   return [];
 }
 function setMenuFocus(list, i) { list.forEach(b => b.classList.remove('gpfocus')); if (!list.length) return; GP.focus = (i + list.length) % list.length; list[GP.focus].classList.add('gpfocus'); list[GP.focus].scrollIntoView && list[GP.focus].scrollIntoView({block:'nearest'}); }
@@ -1084,7 +1094,7 @@ E.disStep = (e, dt) => { // dissuaded: walks away for ~3 s, stays out of action 
 E.disUpdate = (dt) => { for (const e of E.enemies) if (e.dis && !e.converted) E.disStep(e, dt); };
 function updMegaFx(dt) {
   if (E.megaCD > 0) E.megaCD -= dt;
-  const mi = $('megaInd'); if (mi) { mi.classList.toggle('cd', E.megaCD > 0); }
+  UI.tick();
   if (E.waveT < 0.8) { E.waveT += dt; const k = E.waveT / 0.8; E.wave.scale.setScalar(0.5 + k * (MEGA_R - 0.5)); E.wave.material.opacity = 0.7 * (1 - k); } else E.wave.material.opacity = 0;
   if (E.coneT < 0.9) { E.coneT += dt; const k = E.coneT / 0.9; E.cone.scale.setScalar(0.6 + k * (PHONE_R - 0.6)); E.cone.material.opacity = 0.75 * (1 - k); } else E.cone.material.opacity = 0;
   if (E.pBubbleT > 0) { E.pBubbleT -= dt; if (E.pBubbleT > 0.7 && E.player.c) bubTalk(E.player.c, E.pBubble, E.pBubbleT); const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, v && !v.rider ? 3.2 : 2.3, p.pos.z); } else E.pBubble.style.display = 'none';
@@ -1381,7 +1391,7 @@ function updPowers(dt) {
   if (E.state !== 'play') return; const p = E.player, P = E.phase, reach = p.vehicle ? (p.vehicle.radius || 1.5) + 1.6 : 1.5;
   for (let i = E.powers.length - 1; i >= 0; i--) { const o = E.powers[i]; o.t += dt; o.sp.position.y = o.y + 1.25 + Math.sin(o.t * 2.4) * 0.14; o.ring.scale.setScalar(1 + Math.sin(o.t * 3) * 0.12); o.sp.material.rotation = Math.sin(o.t * 1.3) * 0.12;
     if (Math.hypot(o.x - p.pos.x, o.z - p.pos.z) < reach && Math.abs(p.pos.y - o.y) < 2.5) E.takePower(o, i); }
-  let chips = ''; for (const k in E.fx) { if (!PW[k]) continue; if (PW[k].dur) { if (E.fx[k] > 0) { E.fx[k] -= dt; if (E.fx[k] > 0) chips += '<span>' + PW[k].i + ' ' + Math.ceil(E.fx[k]) + 's</span>'; else if (P.onPowerEnd) P.onPowerEnd(k); } } else if (E.fx[k]) chips += '<span>' + PW[k].i + '</span>'; }
+  let chips = ''; for (const k in E.fx) { if (!PW[k]) continue; if (PW[k].dur) { if (E.fx[k] > 0) { E.fx[k] -= dt; if (E.fx[k] > 0) chips += '<span>' + UI.rich(PW[k].i + ' ' + Math.ceil(E.fx[k]) + 's') + '</span>'; else if (P.onPowerEnd) P.onPowerEnd(k); } } else if (E.fx[k]) chips += '<span>' + UI.rich(PW[k].i + ' ') + '</span>'; }
   let el = E.fxEl; if (!el) { el = E.fxEl = document.createElement('div'); el.id = 'pwfx'; el.style.cssText = 'position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;pointer-events:none;z-index:6;font:700 14px/1 Oswald,Arial,sans-serif;color:#fff'; document.body.appendChild(el); const stl = document.createElement('style'); stl.textContent = '#pwfx span{background:rgba(10,12,18,.66);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:5px 9px}'; document.head.appendChild(stl); }
   if (el._h !== chips) { el._h = chips; el.innerHTML = chips; }
   if (E.fx.mega > 0) E.megaCD = 0;
@@ -1498,37 +1508,30 @@ $('dlgLeave').onclick = () => closeDialog();
 // ------------------------------------------------ HUD
 function updHUD() {
   if (!E.phase) return;
-  $('hearts').textContent = '❤️'.repeat(Math.max(0, E.hearts)) + '🖤'.repeat(Math.max(0, 3 - E.hearts)); if (E.fxEl && E.state !== 'play' && E.fxEl._h) { E.fxEl._h = ''; E.fxEl.innerHTML = ''; }
-  $('lives').textContent = T('ui.lives') + ' ×' + Math.max(0, E.lives);
-  $('phaseTxt').textContent = fmt(T('ui.phase'), {n:E.phaseIdx + 1}) + ' · ' + T(E.phase.id + '.city') + ' · ' + T('ui.' + E.diff);
-  { const sk = E.phase.scoreSkip || []; $('counters').innerHTML = E.phase.counters().map(([l, v, m], i) => `<div class="count${v > m && !sk.includes(i) ? ' over' : ''}">${esc(l)}<b>${v}/${m}${v > m && !sk.includes(i) ? ' ★' : ''}</b></div>`).join(''); }   // beyond the goal: gold, every extra is worth points
-  { const tr = document.querySelector('.tr'), mi = $('mini'); if (tr && mi && mi.parentNode === tr.parentNode) mi.style.top = Math.max(118, tr.offsetTop + tr.offsetHeight + 8) + 'px'; }   // the minimap always sits below the objectives, however many there are
-  $('goal').textContent = E.phase.goal();
+  if (E.fxEl && E.state !== 'play' && E.fxEl._h) { E.fxEl._h = ''; E.fxEl.innerHTML = ''; }
+  UI.hud();
 }
 function updTimerHUD() {
-  const t = Math.max(0, Math.ceil(E.timeLeft)), m = t / 60 | 0, s = t % 60;
-  const el = $('timer'); el.textContent = m + ':' + String(s).padStart(2, '0'); el.classList.toggle('low', t <= 30);
+  const t = Math.max(0, Math.ceil(E.timeLeft)); if (t !== updTimerHUD.t) { updTimerHUD.t = t; UI.timer(t); }
 }
-const mini = $('mini').getContext('2d');
-function drawMini() {
-  const P = E.phase; if (!P.mini || innerWidth <= 700) return;
-  const {x0, x1, z0, z1} = P.mini; const W = 140, H = 240;
-  const s = Math.min(W / (x1 - x0), H / (z1 - z0));
-  const ox = (W - (x1 - x0) * s) / 2, oz = (H - (z1 - z0) * s) / 2;
-  const mx = x => ox + (x - x0) * s, mz = z => oz + (z - z0) * s;
-  mini.fillStyle = '#222'; mini.fillRect(0, 0, W, H);
-  P.mini.bg && P.mini.bg(mini, mx, mz, s);
-  for (const v of E.voters) { if (v.noTalk) continue; mini.fillStyle = v.converted ? '#00c060' : '#ffffff'; mini.beginPath(); mini.arc(mx(v.pos.x), mz(v.pos.z), 2.4, 0, 7); mini.fill(); }
+function drawMini() { if (E.phase.mini && innerWidth > 700 && innerHeight > 540) UI.mini(miniPaint); }
+function miniPaint(mini, mx, mz, s, W, H) {
+  const P = E.phase, dot = (x, z, r, c, ring) => { mini.beginPath(); mini.arc(mx(x), mz(z), r, 0, 7); mini.fillStyle = c; mini.fill(); if (ring) { mini.lineWidth = 1.4; mini.strokeStyle = ring; mini.stroke(); } };
+  mini.fillStyle = '#10141f'; mini.fillRect(0, 0, W, H); mini.save();
+  P.mini.bg && P.mini.bg(mini, mx, mz, s); mini.restore();
+  { const g = mini.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(12,16,30,.26)'); g.addColorStop(1, 'rgba(12,16,30,.44)'); mini.fillStyle = g; mini.fillRect(0, 0, W, H); }   // the plan recedes, what matters stands out
+  for (const v of E.voters) { if (v.noTalk) continue; if (v.converted) dot(v.pos.x, v.pos.z, 2.6, '#46d98a'); else dot(v.pos.x, v.pos.z, 3, '#ffffff', 'rgba(8,10,18,.75)'); }
   for (const e of E.enemies) {
-    if (e.converted) { mini.fillStyle = '#7affb0'; mini.beginPath(); mini.arc(mx(e.pos.x), mz(e.pos.z), 2.2, 0, 7); mini.fill(); continue; }
-    if (e.stun <= 0 && !(e.calmT > 0)) { mini.fillStyle = e.state === 'chase' ? 'rgba(255,40,40,.45)' : 'rgba(255,212,0,.32)'; mini.beginPath(); mini.moveTo(mx(e.pos.x), mz(e.pos.z));
-      for (let t = -0.5; t <= 0.5; t += 0.25) mini.lineTo(mx(e.pos.x + Math.sin(e.h + t) * 11), mz(e.pos.z + Math.cos(e.h + t) * 11)); mini.fill(); }
-    mini.fillStyle = e.stun > 0 ? '#ff9a9a' : '#e01b2a'; mini.beginPath(); mini.arc(mx(e.pos.x), mz(e.pos.z), 2.4, 0, 7); mini.fill();
+    if (e.converted) { dot(e.pos.x, e.pos.z, 2.4, '#8ff0b8'); continue; }
+    if (e.stun <= 0 && !(e.calmT > 0)) { const R = 11, x = mx(e.pos.x), z = mz(e.pos.z), g = mini.createRadialGradient(x, z, 1, x, z, R * s), hot = e.state === 'chase'; g.addColorStop(0, hot ? 'rgba(255,50,60,.75)' : 'rgba(255,205,60,.6)'); g.addColorStop(1, 'rgba(255,120,40,0)'); mini.fillStyle = g; mini.beginPath(); mini.moveTo(x, z);
+      for (let t = -0.5; t <= 0.5; t += 0.125) mini.lineTo(mx(e.pos.x + Math.sin(e.h + t) * R), mz(e.pos.z + Math.cos(e.h + t) * R)); mini.fill(); }
+    dot(e.pos.x, e.pos.z, 3.1, e.stun > 0 ? '#ff9a9a' : '#f0263c', '#2a060c');
   }
   P.mini.marks && P.mini.marks(mini, mx, mz, s);
-  const pp = E.player.pos;
-  mini.save(); mini.translate(mx(pp.x), mz(pp.z)); mini.rotate(-E.player.h + Math.PI); mini.fillStyle = '#00ff88'; mini.strokeStyle = '#000';
-  mini.beginPath(); mini.moveTo(0, -6); mini.lineTo(4, 4); mini.lineTo(-4, 4); mini.closePath(); mini.fill(); mini.stroke(); mini.restore();
+  const pp = E.player.pos, ac = UI.AC[P.id] || UI.AC.rio, px = mx(pp.x), pz = mz(pp.z), pu = 7 + 5 * ((E.time * 0.8) % 1);
+  mini.strokeStyle = ac[0]; mini.globalAlpha = 1 - ((E.time * 0.8) % 1); mini.lineWidth = 1.6; mini.beginPath(); mini.arc(px, pz, pu, 0, 7); mini.stroke(); mini.globalAlpha = 1;
+  mini.save(); mini.translate(px, pz); mini.rotate(-E.player.h + Math.PI); mini.fillStyle = ac[0]; mini.strokeStyle = '#0b0e17'; mini.lineWidth = 2; mini.lineJoin = 'round';
+  mini.beginPath(); mini.moveTo(0, -8.5); mini.lineTo(6, 6); mini.lineTo(0, 3); mini.lineTo(-6, 6); mini.closePath(); mini.stroke(); mini.fill(); mini.restore();
 }
 
 // ------------------------------------------------ portraits
@@ -1553,7 +1556,7 @@ function portrait(key, opts) {
 }
 
 // ------------------------------------------------ overlays
-function ovl(html) { const o = $('ovl'); o.onclick = null; o.innerHTML = html; o.classList.remove('hidden'); GP.focus = 0; return o; }
+function ovl(html) { const o = $('ovl'); o.onclick = null; o.innerHTML = html; UI.dress(o); o.classList.remove('hidden'); GP.focus = 0; return o; }
 function closeOvl() { $('ovl').classList.add('hidden'); $('ovl').innerHTML = ''; }
 
 E.showNews = (n, onDone) => {
@@ -1618,11 +1621,12 @@ E.showOptions = (onBack) => {
   const row = (v, l) => `<button class="btn ${E.opts.read === v ? '' : 'alt'}" data-read="${v}">${esc(l)}</button>`;
   const sw = (k, on) => `<div class="optrow two"><button class="btn ${on ? '' : 'alt'}" data-au="${k}:1">${esc(T('ui.on'))}</button><button class="btn ${on ? 'alt' : ''}" data-au="${k}:0">${esc(T('ui.off'))}</button></div>`;
   const pct = Math.round(M.vol * 100);
-  ovl(`<div class="card" style="max-width:480px"><div class="hd"><span>⚙ ${esc(T('ui.options'))}</span><span>WORLD NEWS</span></div>
+  ovl(`<div class="card" style="max-width:640px"><div class="hd"><span>⚙ ${esc(T('ui.options'))}</span><span>WORLD NEWS</span></div>
     <div class="bd opts"><h4>♪ ${esc(T('ui.musicLabel'))}</h4>${sw('m', M.musicOn)}
     <h4>🔊 ${esc(T('ui.sfxLabel'))}</h4>${sw('f', M.fxOn)}
     <h4>🎚 ${esc(T('ui.volume'))} · ${pct}%</h4><div class="volrow"><button class="btn alt" data-vol="-1" aria-label="-">−</button><div class="volbar"><i style="width:${pct}%"></i></div><button class="btn alt" data-vol="1" aria-label="+">+</button></div>
     <h4>🚗 km/h · mph</h4><div class="optrow two"><button class="btn ${E.opts.mph ? 'alt' : ''}" data-un="0">km/h</button><button class="btn ${E.opts.mph ? '' : 'alt'}" data-un="1">mph</button></div>
+    <h4>${UI.icon('image')} ${esc(UI.w('gfx'))}</h4><div class="optrow gx">${['auto', 'high', 'medium', 'low'].map(k => `<button class="btn ${FXP.pref === k ? '' : 'alt'}" data-gx="${k}">${esc(UI.w({auto:'ga', high:'gh', medium:'gm', low:'gl'}[k]))}</button>`).join('')}</div><p style="margin:7px 0 0;font-size:12.5px;opacity:.7">${esc(UI.w('gd'))}</p>
     <h4>⏱ ${esc(T('ui.readTime'))}</h4><p style="margin:0 0 8px;font-size:13px;opacity:.8">${esc(T('ui.readTimeDesc'))}</p>
     <div class="optrow">${row(5, T('ui.read5'))}${row(3, T('ui.read3'))}${row(0, T('ui.read0'))}</div></div>
     <div class="ft"><button class="btn" id="oBack">${esc(T('ui.back'))}</button></div></div>`);
@@ -1632,6 +1636,7 @@ E.showOptions = (onBack) => {
   document.querySelectorAll('[data-au]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.au.split(':'); wake(); M.setAudio(k === 'm' ? {musicOn:v === '1'} : {fxOn:v === '1'}); if (k === 'f' && v === '1') setTimeout(() => sfx(660, 0.12, 'triangle', 0.07), 60); again(`[data-au="${b.dataset.au}"]`); });
   document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => { wake(); M.setAudio({vol:M.vol + 0.1 * +b.dataset.vol}); setTimeout(() => sfx(520, 0.1, 'triangle', 0.07), 60); again(`[data-vol="${b.dataset.vol}"]`); });
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { E.opts.mph = b.dataset.un === '1'; try { localStorage.setItem('eowt_opts', JSON.stringify(E.opts)); } catch (e) {} again(`[data-un="${b.dataset.un}"]`); });
+  document.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { FXP.setPref(b.dataset.gx); again(`[data-gx="${b.dataset.gx}"]`); });
   $('oBack').onclick = onBack;
   setMenuFocus(menuButtons(), 0);
 };
@@ -1642,8 +1647,9 @@ E.pause = () => {
   showPauseMenu();
 };
 function showPauseMenu() {
-  ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>WORLD NEWS</span></div>
-    <div class="bd pausebd"><button class="btn wide" id="pRes">${esc(T('ui.resume'))}</button>${E.ot ? `<button class="btn alt wide" id="pEnd">🏁 ${esc(T('ui.score.otEnd'))}</button>` : ''}<button class="btn alt wide" id="pRestart">${esc(T('ui.restart'))}</button><button class="btn alt wide" id="pCmd">${esc(T('ui.commands'))}</button><button class="btn alt wide" id="pOpt">⚙ ${esc(T('ui.options'))}</button><button class="btn alt wide" id="pMenu">${esc(T('ui.mainMenu'))}</button></div></div>`);
+  const b = (id, ic, t, alt = 1) => `<button class="btn${alt ? ' alt' : ''} wide" id="${id}">${UI.icon(ic)}${esc(UI.split(t)[1].replace(/^[▶↻⟳↺\s]+/, ''))}</button>`;
+  ovl(`<div class="card pz"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>WORLD NEWS</span></div>
+    <div class="bd pzg"><div class="pausebd">${b('pRes', 'play', T('ui.resume'), 0)}${E.ot ? b('pEnd', 'flag', T('ui.score.otEnd')) : ''}${b('pRestart', 'again', T('ui.restart'))}${b('pCmd', 'list', T('ui.commands'))}${b('pOpt', 'gear', T('ui.options'))}${b('pMenu', 'exit', T('ui.mainMenu'))}</div>${UI.status()}</div></div>`);
   $('pRes').onclick = () => E.resume();
   if ($('pEnd')) $('pEnd').onclick = () => { E.resume(); E.endMission && E.endMission(); };
   $('pOpt').onclick = () => E.showOptions(showPauseMenu);
