@@ -23,6 +23,7 @@
   C.bumpmap_pars_fragment = C.bumpmap_pars_fragment.replace('#ifdef USE_BUMPMAP', `#ifdef USE_BUMPMAP
 	float fxH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*71.7);}
 	float fxN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fxH(i),fxH(i+vec2(1.,0.)),f.x),mix(fxH(i+vec2(0.,1.)),fxH(i+vec2(1.,1.)),f.x),f.y);}`);
+  C.normal_fragment_maps = C.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-smoothstep(.006,.026,max(length(dFdx(vUv)),length(dFdy(vUv)))));');
   C.roughnessmap_fragment += `
 #if defined(USE_BUMPMAP) && !defined(FLAT_SHADED)
 	{ vec3 wP=cameraPosition-vViewPosition*mat3(viewMatrix); vec3 wN=normalize(vNormal*mat3(viewMatrix)); float up=abs(wN.y);
