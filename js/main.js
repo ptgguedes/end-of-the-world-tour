@@ -342,7 +342,7 @@ function loop() {
   }
   { const pv = E.player && E.player.vehicle, fast = pv && Math.abs(pv.vF || 0) > 0.4;   // shadows refresh every other frame; every frame while she drives, or the car's own shadow lags a frame behind it and shudders
     if ((shadowTick++ & 1) === 0 || fast) renderer.shadowMap.needsUpdate = true; }
-  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen()) && !(E.state === 'mini' && MINI.render())) FXP.render();
+  if (!(window.CINE && CINE.fullscreen && CINE.fullscreen()) && !((E.state === 'mini' || (E.state === 'pause' && E._pz && E._pz.state === 'mini')) && MINI.render())) FXP.render();
   if (window.CINE && CINE.active()) CINE.render();
   if (E.state === 'opening' && E.phase && E.phase.openRender) E.phase.openRender();   /* a second picture over the first: the video call on the phone */
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }

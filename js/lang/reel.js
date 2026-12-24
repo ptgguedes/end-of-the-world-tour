@@ -2,7 +2,11 @@
 /* the short films (js/reel.js) and what came with them, in every language: {section:{key:[pt, en, es, fr, it, zh]}} */
 (() => {
   const X = {
-    ui:{pw:{agua:['Galão de água: +5 disparos', 'Water canister: +5 shots', 'Bidón de agua: +5 disparos', 'Bidon d’eau : +5 tirs', 'Tanica d’acqua: +5 colpi', '水桶：+5 次射击']}},
+    ui:{skipCh:['Pular desafio', 'Skip challenge', 'Saltar desafío', 'Passer le défi', 'Salta la sfida', '跳过挑战'],
+      restartCh:['Recomeçar o desafio', 'Restart challenge', 'Reiniciar el desafío', 'Recommencer le défi', 'Ricomincia la sfida', '重新开始挑战'],
+      confirmSkipCh:['Pular este desafio e continuar a história?', 'Skip this challenge and carry on with the story?', '¿Saltar este desafío y seguir con la historia?', 'Passer ce défi et continuer l’histoire ?', 'Saltare questa sfida e continuare la storia?', '要跳过这个挑战，继续故事吗？'],
+      confirmRestartCh:['Recomeçar este desafio do início? O progresso atual será perdido.', 'Restart this challenge from the beginning? Current progress will be lost.', '¿Reiniciar este desafío desde el principio? Se perderá el progreso actual.', 'Recommencer ce défi depuis le début ? La progression actuelle sera perdue.', 'Ricominciare questa sfida dall’inizio? I progressi attuali andranno persi.', '要从头重新开始这个挑战吗？当前进度将会丢失。'],
+      pw:{agua:['Galão de água: +5 disparos', 'Water canister: +5 shots', 'Bidón de agua: +5 disparos', 'Bidon d’eau : +5 tirs', 'Tanica d’acqua: +5 colpi', '水桶：+5 次射击']}},
     barcelona:{
       empty:['Pistola vazia! Recarregue em uma fonte 💧 ou pegue um galão.', 'Pistol empty! Refill at a fountain 💧 or grab a canister.', '¡Pistola vacía! Recarga en una fuente 💧 o toma un bidón.', 'Pistolet vide ! Recharge à une fontaine 💧 ou prends un bidon.', 'Pistola scarica! Ricarica a una fontana 💧 o prendi una tanica.', '水枪空了！去喷泉💧加水，或者捡一个水桶。'],
       full:['Tanque cheio: 10 disparos!', 'Tank full: 10 shots!', '¡Tanque lleno: 10 disparos!', 'Réservoir plein : 10 tirs !', 'Serbatoio pieno: 10 colpi!', '水箱已满：10 次射击！']},

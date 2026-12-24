@@ -1607,10 +1607,10 @@ E.showOptions = (onBack) => {
     <div class="optrow">${row(5, T('ui.read5'))}${row(3, T('ui.read3'))}${row(0, T('ui.read0'))}</div></div>
     <div class="ft"><button class="btn" id="oBack">${esc(T('ui.back'))}</button></div></div>`);
   const again = (sel) => { E.showOptions(onBack); const l = menuButtons(), k = l.findIndex(b => b.matches(sel)); if (k >= 0) setMenuFocus(l, k); };
-  const wake = () => { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); };
+  const held = () => E._pz && E._pz.hold, wake = () => { if (held()) return; M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); };   /* held: a paused song keeps its clock stopped, so no test beeps either */
   document.querySelectorAll('[data-read]').forEach(b => b.onclick = () => { E.opts.read = +b.dataset.read; try { localStorage.setItem('eowt_opts', JSON.stringify(E.opts)); } catch (e) {} again(`[data-read="${E.opts.read}"]`); });
-  document.querySelectorAll('[data-au]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.au.split(':'); wake(); M.setAudio(k === 'm' ? {musicOn:v === '1'} : {fxOn:v === '1'}); if (k === 'f' && v === '1') setTimeout(() => sfx(660, 0.12, 'triangle', 0.07), 60); again(`[data-au="${b.dataset.au}"]`); });
-  document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => { wake(); M.setAudio({vol:M.vol + 0.1 * +b.dataset.vol}); setTimeout(() => sfx(520, 0.1, 'triangle', 0.07), 60); again(`[data-vol="${b.dataset.vol}"]`); });
+  document.querySelectorAll('[data-au]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.au.split(':'); wake(); M.setAudio(k === 'm' ? {musicOn:v === '1'} : {fxOn:v === '1'}); if (k === 'f' && v === '1' && !held()) setTimeout(() => sfx(660, 0.12, 'triangle', 0.07), 60); again(`[data-au="${b.dataset.au}"]`); });
+  document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => { wake(); M.setAudio({vol:M.vol + 0.1 * +b.dataset.vol}); if (!held()) setTimeout(() => sfx(520, 0.1, 'triangle', 0.07), 60); again(`[data-vol="${b.dataset.vol}"]`); });
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { E.opts.mph = b.dataset.un === '1'; try { localStorage.setItem('eowt_opts', JSON.stringify(E.opts)); } catch (e) {} again(`[data-un="${b.dataset.un}"]`); });
   document.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { FXP.setPref(b.dataset.gx); again(`[data-gx="${b.dataset.gx}"]`); });
   $('oBack').onclick = onBack;
@@ -1622,37 +1622,40 @@ E.pause = () => {
   E.state = 'pause'; E.prompt.style.display = 'none';
   showPauseMenu();
 };
+// the challenges (downhill, drone race, front line, orbit, castell, the Paris concert) open this very same menu. z: {state, status(), cmds(), resume(), restart(), skip(), hold: the audio clock is stopped}
+E.pauseChallenge = (z) => { E._pz = z; E.state = 'pause'; E.prompt.style.display = 'none'; document.body.classList.add('pzc'); showPauseMenu(); };
+const leavePause = (then) => { const z = E._pz; E._pz = null; closeOvl(); document.body.classList.remove('pzc'); E.state = z.state; if (then) z[then](); };
 function showPauseMenu() {
-  const b = (id, ic, t, alt = 1) => `<button class="btn${alt ? ' alt' : ''} wide" id="${id}">${UI.icon(ic)}${esc(UI.split(t)[1].replace(/^[▶↻⟳↺\s]+/, ''))}</button>`;
+  const z = E._pz, b = (id, ic, t, alt = 1) => `<button class="btn${alt ? ' alt' : ''} wide" id="${id}">${UI.icon(ic)}${esc(UI.split(t)[1].replace(/^[▶↻⟳↺\s]+/, ''))}</button>`;
   ovl(`<div class="card pz"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>WORLD NEWS</span></div>
-    <div class="bd pzg"><div class="pausebd">${b('pRes', 'play', T('ui.resume'), 0)}${E.ot ? b('pEnd', 'flag', T('ui.score.otEnd')) : ''}${b('pRestart', 'again', T('ui.restart'))}${b('pCmd', 'list', T('ui.commands'))}${b('pOpt', 'gear', T('ui.options'))}${b('pMenu', 'exit', T('ui.mainMenu'))}</div>${UI.status()}</div></div>`);
+    <div class="bd pzg"><div class="pausebd">${b('pRes', 'play', T('ui.resume'), 0)}${z ? b('pSkip', 'flag', T('ui.skipCh')) : E.ot ? b('pEnd', 'flag', T('ui.score.otEnd')) : ''}${b('pRestart', 'again', T(z ? 'ui.restartCh' : 'ui.restart'))}${b('pCmd', 'list', T('ui.commands'))}${b('pOpt', 'gear', T('ui.options'))}${b('pMenu', 'exit', T('ui.mainMenu'))}</div>${UI.status(z && z.status())}</div></div>`);
+  // a question before anything that loses progress: No goes back to the menu
+  const ask = (title, text, yes) => { ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(title)}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(text)}</p></div>
+      <div class="ft"><button class="btn alt" id="pNo">${esc(T('ui.no'))}</button><button class="btn" id="pYes">${esc(T('ui.yes'))}</button></div></div>`);
+    $('pNo').onclick = showPauseMenu; $('pYes').onclick = yes; };
   $('pRes').onclick = () => E.resume();
   if ($('pEnd')) $('pEnd').onclick = () => { E.resume(); E.endMission && E.endMission(); };
+  if ($('pSkip')) $('pSkip').onclick = () => ask(T('ui.skipCh'), T('ui.confirmSkipCh'), () => leavePause('skip'));
   $('pOpt').onclick = () => E.showOptions(showPauseMenu);
-  $('pRestart').onclick = () => {
-    ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.restart'))}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(T('ui.confirmRestart'))}</p></div>
-      <div class="ft"><button class="btn alt" id="pNo">${esc(T('ui.no'))}</button><button class="btn" id="pYes">${esc(T('ui.yes'))}</button></div></div>`);
-    $('pNo').onclick = showPauseMenu; $('pYes').onclick = () => { closeOvl(); E.restart && E.restart(); };
-    setMenuFocus(menuButtons(), 1);
-  };
+  $('pRestart').onclick = () => { ask(T(z ? 'ui.restartCh' : 'ui.restart'), T(z ? 'ui.confirmRestartCh' : 'ui.confirmRestart'), z ? () => leavePause('restart') : () => { closeOvl(); E.restart && E.restart(); }); setMenuFocus(menuButtons(), 1); };
   // the commands of the city being played: keyboard, controller and what the action does here (each map has its own: the football match, the drone, the extinguisher…)
-  const cmdTable = (P) => { const L = T(P.id + '.cmds'), C = T('ui.cmdCols'); if (!Array.isArray(L)) return '';
-    const key = (s) => s === '—' ? '<span style="opacity:.4">—</span>' : s.split(' · ').map(x => '<b>' + esc(x) + '</b>').join(' · ');
-    return `<h4>🗺 ${esc(fmt(T('ui.cmdMap'), {city:T(P.id + '.city')}))}</h4><table class="cmdt"><tr><th>${esc(C[0])}</th><th>${esc(C[1])}</th><th>${esc(C[2])}</th></tr>${L.map(([k, p, d]) => `<tr><td>${key(k)}</td><td>${key(p)}</td><td>${esc(d)}</td></tr>`).join('')}</table>`; };
   $('pCmd').onclick = () => {
     ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.commands'))}</span><span>WORLD NEWS</span></div><div class="bd cmds">
-      ${E.phase ? cmdTable(E.phase) : ''}
+      ${z ? z.cmds() : `${E.phase ? E.cmdTable(T(E.phase.id + '.city'), T(E.phase.id + '.cmds')) : ''}
       <h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4>
       <h4 style="font-size:13px;opacity:.8">⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div>
-      <h4 style="font-size:13px;opacity:.8">🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>
+      <h4 style="font-size:13px;opacity:.8">🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div>`}</div>
       <div class="ft"><button class="btn" id="pBack">${esc(T('ui.back'))}</button></div></div>`);
     $('pBack').onclick = showPauseMenu;
   };
-  $('pMenu').onclick = () => {
-    ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(T('ui.mainMenu'))}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(T('ui.confirmMenu'))}</p></div>
-      <div class="ft"><button class="btn alt" id="pNo">${esc(T('ui.no'))}</button><button class="btn" id="pYes">${esc(T('ui.yes'))}</button></div></div>`);
-    $('pNo').onclick = showPauseMenu; $('pYes').onclick = () => location.reload();
-  };
+  $('pMenu').onclick = () => ask(T('ui.mainMenu'), T('ui.confirmMenu'), () => location.reload());
   setMenuFocus(menuButtons(), 0);
 }
-E.resume = () => { if (E.state !== 'pause') return; closeOvl(); E.state = 'play'; };
+// a table of commands: [keyboard, controller, what it does]
+E.cmdTable = (name, L) => { const C = T('ui.cmdCols'); if (!Array.isArray(L)) return '';
+  const key = (s) => s === '—' ? '<span style="opacity:.4">—</span>' : s.split(' · ').map(x => '<b>' + esc(x) + '</b>').join(' · ');
+  return `<h4>🗺 ${esc(E._pz ? name : fmt(T('ui.cmdMap'), {city:name}))}</h4><table class="cmdt"><tr><th>${esc(C[0])}</th><th>${esc(C[1])}</th><th>${esc(C[2])}</th></tr>${L.map(([k, p, d]) => `<tr><td>${key(k)}</td><td>${key(p)}</td><td>${esc(d)}</td></tr>`).join('')}</table>`; };
+// the races describe their controls in lines, 'key: action · key: action'
+E.cmdLines = (name, keys, pad, touch) => { const f = (L) => L.join(' · ').split(' · ').map(x => { const m = /^(.*?)\s*[:：]\s*(.*)$/.exec(x); return m ? '<b>' + esc(m[1]) + '</b> ' + esc(m[2]) : esc(x); }).join(' · '), h = (t) => `<h4 style="font-size:13px;opacity:.8">${t}</h4>`;
+  return `<h4>🗺 ${esc(E._pz ? name : fmt(T('ui.cmdMap'), {city:name}))}</h4>${isTouch ? `<div class="ctrl2">${f(touch)}</div>` : ''}${h('⌨️ ' + esc(T('ui.keyboardTitle')))}<div class="ctrl2">${f(keys)}</div>${h('🎮 ' + esc(T('ui.gamepadTitle')))}<div class="ctrl2">${f(pad)}</div>`; };
+E.resume = () => { if (E.state !== 'pause') return; if (E._pz) return leavePause('resume'); closeOvl(); E.state = 'play'; };

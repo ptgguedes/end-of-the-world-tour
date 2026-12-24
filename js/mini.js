@@ -77,8 +77,8 @@ const MINI = (() => {
   // ---------------------------------------------------------------- text on screen
   function msg(t, sec = 1.8, col) { const m = $m('mgMsg'); if (!m) return; m.textContent = t; m.style.color = col || '#fff'; m.style.opacity = 1; m.style.transform = 'translateX(-50%) scale(1.1)'; setTimeout(() => m && (m.style.transform = 'translateX(-50%) scale(1)'), 130); S.msgT = sec; }
   function radio(who, text, sec) { const l = $m('mgLine'); if (!l) return; l.innerHTML = '<b>' + esc(who) + '</b><span></span>'; l.style.display = 'block'; S.rad = {t:0, n:0, s:[...text], d:sec || Math.max(2.6, [...text].length / (lang === 'zh' ? 6 : 15) + 1.2), el:l.lastChild}; }
-  function act(n, total, text) { const a = $m('mgAct'); a.firstElementChild.textContent = TC('act') + ' ' + n + '/' + total; a.lastElementChild.textContent = text; }
-  function lives(n, max, on, off) { const l = $m('mgLives'); l.style.display = ''; l.innerHTML = Array.from({length:max}, (_, i) => '<span style="' + (i < n ? '' : 'opacity:.28;filter:grayscale(1)') + '">' + (i < n ? on : off || on) + '</span>').join(''); }
+  function act(n, total, text) { S.actN = [n, total, text]; const a = $m('mgAct'); a.firstElementChild.textContent = TC('act') + ' ' + n + '/' + total; a.lastElementChild.textContent = text; }
+  function lives(n, max, on, off) { S.lvN = [n, max]; const l = $m('mgLives'); l.style.display = ''; l.innerHTML = Array.from({length:max}, (_, i) => '<span style="' + (i < n ? '' : 'opacity:.28;filter:grayscale(1)') + '">' + (i < n ? on : off || on) + '</span>').join(''); }
   function vig(k, col) { const v = $m('mgVig'); if (!v) return; if (col) v.style.setProperty('--vg', col); v.style.opacity = k; }
   function clock(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); }
   function tickText(dt) { if (S.msgT > 0) { S.msgT -= dt; if (S.msgT <= 0) $m('mgMsg').style.opacity = 0; } const r = S.rad; if (r) { r.t += dt; const n = Math.min(r.s.length, Math.floor(r.t * (lang === 'zh' ? 18 : 44))); if (n !== r.n) { r.n = n; r.el.textContent = r.s.slice(0, n).join(''); } if (r.t > r.d) { $m('mgLine').style.display = 'none'; S.rad = null; } } }
@@ -99,9 +99,12 @@ const MINI = (() => {
   const leave2 = () => { if (S && S.mode === 'result') { $m('mgCard').classList.remove('on'); leave(); } };
   function again() { S.ad = AD[S.id] || 1; S.def.reset(S, 0); S.rad = null; $m('mgLine').style.display = 'none'; S.mode = 'count'; S.ct = 0; S.cn = 4; S.t = 0; }
   function pause() { if (!S || S.paused) return; S.paused = true; try { M.track && M.track.pause && M.track.pause(); } catch (e) {} if (S.def.pause) S.def.pause(S, true);
-    ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(TX('title'))}</span><span>⏸</span></div><div class="bd"><p>${esc(TC('paused'))}</p></div><div class="ft" style="flex-wrap:wrap;gap:8px"><button class="btn alt" id="mgPs">${esc(TC('skip'))}</button><button class="btn alt" id="mgPr">${esc(TC('restart'))}</button><button class="btn" id="mgPc">${esc(TC('resume'))}</button></div></div>`);
-    const off = () => { S.paused = false; closeOvl(); try { M.track && M.track.play && M.track.play().catch(() => {}); } catch (e) {} if (S.def.pause) S.def.pause(S, false); };
-    $('mgPc').onclick = off; $('mgPr').onclick = () => { off(); again(); }; $('mgPs').onclick = () => { off(); end(); }; }
+    const off = () => { S.paused = false; S.tap = {}; PV.prev = Array(20).fill(true); try { M.track && M.track.play && M.track.play().catch(() => {}); } catch (e) {} if (S.def.pause) S.def.pause(S, false); };   /* the button that closed the menu is not a move */
+    E.pauseChallenge({state:'mini', status, cmds, resume:off, restart() { off(); again(); }, skip() { off(); end(); }}); }
+  // what the pause menu tells about the challenge: time, lives, act, the goal and its three steps; and its commands
+  function status() { const id = S.phase.id, A = S.actN, L = S.lvN; return {id, kicker:TX('kicker'), title:TX('title'), hero:T(id + '.hero'), t:S.t, tiles:[L ? ['heart', L[0] + '/' + L[1], T('ui.lives')] : ['flag', A ? A[0] + '/' + A[1] : '1', TC('act')]], goal:TX('goal'), rows:[...(A ? [{k:'flag', t:TC('act') + ' ' + A[0] + ' · ' + A[2], v:A[0], m:A[1], p:A[0] / A[1]}] : []), ...TX('steps').map((t, i) => ({k:i + 1, t}))]}; }
+  const PK = {move:['WASD · ↑↓←→', '🕹 L'], a:[null, 'A · RT'], b:['E · Shift', 'X · B'], l:['Q', 'LB'], r:['E', 'RB']};
+  function cmds() { const row = (k, t) => [PK[k][0] || TC('space'), PK[k][1], t]; return E.cmdTable(TX('title'), [row('move', TX('ctl_move')), ...S.def.buttons.map(([k]) => row(k, TX('ctl_' + k))), ['Enter · Esc', 'Start', T('concert.pauseT')]]); }
   const playS = (n, o) => { try { return SFX_PLAY(n, o); } catch (e) { return false; } };
   // ---------------------------------------------------------------- entry and exit
   function start(id, done) {

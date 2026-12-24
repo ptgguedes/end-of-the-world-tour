@@ -81,6 +81,7 @@ const CONCERT = (() => {
   function onKey(e) {
     if (!C.active) return;
     if (e.code === 'BracketLeft' || e.code === 'BracketRight') { userOff += e.code === 'BracketLeft' ? -0.01 : 0.01; userOff = Math.round(userOff * 100) / 100; try { localStorage.setItem('eowt_avoff', userOff); } catch (er) {} if (st) st.offMsg = 2; e.preventDefault(); e.stopPropagation(); return; }
+    if (E.state === 'pause') return;   /* the pause menu is the game's own (js/engine.js) */
     if (st && st.tut && ['Escape', 'Enter', 'NumpadEnter', 'KeyP'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.skipTut(); return; }
     if (document.getElementById('cCard') && ['Enter', 'Space', 'Escape', 'KeyP', 'KeyR'].includes(e.code)) { if (!e.repeat && cardKey(e.code === 'KeyR' ? 'x' : e.code === 'Escape' || e.code === 'KeyP' ? (st && st.paused ? 'a' : 'b') : 'a')) { e.preventDefault(); e.stopPropagation(); } return; }
     if (['Escape', 'KeyP', 'Enter', 'NumpadEnter'].includes(e.code) && st && st.started && !st.over) {   /* the game's own pause key (Enter) works here too */ e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.pause(); return; }
@@ -345,14 +346,14 @@ body.touch #cHud .pz{display:block}
   C.isPaused = () => !!(st && st.paused); C.isPlaying = () => !!(st && st.started && !st.over);
   C.pause = () => {
     if (!C.active || !st || st.tut || !st.started || st.over || st.paused) return; st.paused = true; try { M.ctx.suspend(); } catch (e) {} if (H) { H.msg.style.opacity = 0; H.msgT = null; }
-    card(`<h3>${esc(T('concert.pauseT'))}</h3><p>${esc(fmt(T('concert.offset'), {ms:Math.round(userOff * 1000)}))}${isTouch ? '' : ' · <b>[</b> <b>]</b>'}</p><div class="btns">${cbtn('a', 0, T('concert.resume'), 'Enter · Esc')}${cbtn('x', 1, T('concert.restartSong'), 'R')}${cbtn('b', 2, T('concert.skip'), '')}</div>`, (c) => {
-      c.querySelector('[data-k="a"]').onclick = () => { c.remove(); countIn(() => { try { M.ctx.resume(); } catch (e) {} st.paused = false; }); };
-      c.querySelector('[data-k="x"]').onclick = () => { c.remove(); stopAudio(); try { M.ctx.resume(); } catch (e) {} prepare(); Object.assign(st, {first:0, meter:START, hits:0, perfect:0, miss:0, combo:0, maxCombo:0, over:false, started:false, paused:false}); C.opts.onRetry && C.opts.onRetry();
-        countIn(() => { if (!C.active) return; st.started = true; startAudio(0); }); };
-      c.querySelector('[data-k="b"]').onclick = () => { c.remove(); try { M.ctx.resume(); } catch (e) {} st.paused = false; C.finish(true); };
-      setTimeout(() => { const b = c.querySelector('[data-k="a"]'); if (b) b.focus(); }, 30);
-    });
+    const run = () => { gpPrev = Array(20).fill(true); try { M.ctx.resume(); } catch (e) {} st.paused = false; };
+    E.pauseChallenge({state:E.state, hold:true, status, cmds, resume() { gpPrev = Array(20).fill(true); countIn(run); }, skip() { run(); C.finish(true); },
+      restart() { stopAudio(); run(); prepare(); Object.assign(st, {first:0, meter:START, hits:0, perfect:0, miss:0, combo:0, maxCombo:0, over:false, started:false}); C.opts.onRetry && C.opts.onRetry(); countIn(() => { if (!C.active) return; st.started = true; startAudio(0); }); }});
   };
+  // the figures and the commands of the show, for the pause menu
+  function status() { const ts = Math.max(0, C.songTime()), end = window.CONCERT_CHART.end, k = Math.min(1, ts / end); return {id:'paris', kicker:T('paris.city'), title:T('concert.title'), hero:T('paris.hero'), t:ts, tiles:[['users', String(Math.round(st.people)), T('concert.people').replace(/\{n\}\s*/, '')]], goal:T('concert.howto'),
+    rows:[{k:'note', t:T('concert.title'), v:Math.floor(k * 100) + '%', p:k}, {k:'heart', t:T('concert.meter'), v:Math.round(st.meter) + '%', p:st.meter / 100}]}; }
+  const cmds = () => (isTouch ? `<p>${esc(T('concert.keysTouch'))}</p>` : '') + E.cmdTable(T('concert.title'), [['↑ · ← · → · ↓', 'Y · X · B · A', T('ui.act.violin')], ['W · A · S · D', '—', T('ui.act.violin')], ['[ · ]', '—', fmt(T('concert.offset'), {ms:Math.round(userOff * 1000)})], ['Enter · Esc', 'Start', T('concert.pauseT')]]);
   function countIn(done) { let n = 3; const step = () => { if (!C.active) return; if (n === 0) { say('', 0.01); done(); return; } say(`<div class="t" style="font-size:72px">${n}</div>`, 0.9); try { S('ui_click'); } catch (e) {} n--; setTimeout(step, 600); }; step(); }
   addEventListener('visibilitychange', () => { if (document.hidden && C.active) C.pause(); });
   function restart() {   // the song starts again from the top, with a clean score

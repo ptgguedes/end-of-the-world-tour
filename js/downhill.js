@@ -66,7 +66,7 @@ const DOWNHILL = (() => {
     if (R.hopKey) { hop = true; R.hopKey = false; }
     return {steer:cl(steer, -1, 1), pedal, brake, hop, pause}; }
   const onKey = e => { if (!R || E.state !== 'downhill') return; if (e.code === 'Space') { R.hopKey = true; e.preventDefault(); }
-    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (R.mode === 'race' || R.mode === 'count') togglePause(); else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; }
+    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopPropagation(); if (R.mode === 'race' || R.mode === 'count') togglePause(); else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; }
     else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
   const onTap = e => { if (!R || E.state !== 'downhill') return; if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
 
@@ -330,11 +330,9 @@ const DOWNHILL = (() => {
       <div class="ft"><button class="btn alt" id="dhSkipB">${esc(TX('skip'))}</button><button class="btn" id="dhRetry">${esc(TX('retry'))}</button></div></div>`);
     $('dhRetry').onclick = () => { closeOvl(); restart(); }; $('dhSkipB').onclick = () => { closeOvl(); end(); }; }
   function restart() { grid(); R.mode = 'count'; R.ct = 0; chase(0, true); $('dhBanner').style.opacity = 0; }
-  function togglePause() { if (!R) return; R.paused = !R.paused;
-    if (R.paused) { ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(TX('title'))}</span><span>⏸</span></div><div class="bd"><p>${esc(TX('pauseText'))}</p></div>
-      <div class="ft" style="flex-wrap:wrap;gap:8px"><button class="btn alt" id="dhPs">${esc(TX('skip'))}</button><button class="btn alt" id="dhPr">${esc(TX('restart'))}</button><button class="btn" id="dhPc">${esc(TX('resume'))}</button></div></div>`);
-      $('dhPc').onclick = () => togglePause(); $('dhPr').onclick = () => { R.paused = false; closeOvl(); restart(); }; $('dhPs').onclick = () => { R.paused = false; closeOvl(); end(); }; }
-    else closeOvl(); }
+  function togglePause() { if (!R || R.paused) return; R.paused = true; const back = () => { R.paused = false; GPS.prev = Array(20).fill(true); };
+    E.pauseChallenge({state:'downhill', status, cmds:() => E.cmdLines(TX('title'), TX('ctlKeys'), TX('ctlPad'), TX('ctlTouch')), resume:back, restart() { back(); restart(); }, skip() { back(); end(); }}); }
+  function status() { const h = R.hero, n = 1 + R.all.filter(r => r !== h && (r.fin || r.s > h.s)).length, k = cl(h.s / C.FIN, 0, 1); return {id:'rio', kicker:TX('kicker'), title:TX('title'), hero:T('rio.hero'), t:R.t || 0, tiles:[['cup', n + '/' + R.all.length, TX('place')]], goal:TX('goal'), rows:[{k:'flag', t:TX('tentFinish'), v:Math.floor(k * 100) + '%', p:k}]}; }
 
   // ---------------- the finish film: the line in slow motion, the stop, the hero joins the rally by the trio elétrico and says the mission starts, then up over Copacabana (about 20 s)
   // the hero among the people of the rally: rumours debunked, three rules, and off they go (about 23 seconds)
@@ -452,7 +450,7 @@ const DOWNHILL = (() => {
     if (u >= SH[4]) { el.style.display = 'none'; $('dhCard').style.opacity = 0; $('dhPhone').style.opacity = 0; $('dhTitle').style.opacity = 0; $('dhSkip').style.display = 'none'; R.mode = 'count'; R.ct = 0;
       if (h.off) { h.off = false; h.rig.add(hc.root); hc.root.position.set(0, 0.05, 0); hc.root.rotation.set(0, 0, 0); } R.rivals.forEach((r, i) => { r.s = GRID[i][0]; r.d = GRID[i][1]; r.v = 0; }); chase(0, true); } }
   function update(dt) {
-    if (!R) return; if (R.hero) { R.fakeV.vF = R.hero.v; R.fakeV.pos.copy(R.hero.rig.position); E.player.pos.copy(R.hero.rig.position); } if (R.paused) { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { const s = p.buttons[9] && p.buttons[9].pressed; if (s && !GPS.prev[9]) togglePause(); GPS.prev = p.buttons.map(x => x.pressed); break; } return; }
+    if (!R) return; if (R.hero) { R.fakeV.vF = R.hero.v; R.fakeV.pos.copy(R.hero.rig.position); E.player.pos.copy(R.hero.rig.position); } if (R.paused) return;
     if (R.mode === 'intro') { story(dt); return; }
     R.T += dt; clocks();
     if (R.mode === 'count') { const was = Math.floor(R.ct); R.ct += dt; const n = Math.floor(R.ct), el = $('dhCount'); if (input(dt).pause) return togglePause();

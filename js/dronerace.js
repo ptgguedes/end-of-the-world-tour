@@ -148,7 +148,7 @@ const DRONERACE = (() => {
     if (R.useKey) { use = true; R.useKey = false; }
     return {sx:cl(m.ix, -1, 1), sy:cl(m.iz, -1, 1), turbo, use, pause}; }
   const onKey = e => { if (!R || E.state !== 'dronerace') return; if (e.code === 'Space') { R.useKey = true; e.preventDefault(); }
-    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (R.mode === 'race' || R.mode === 'count') togglePause(); else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; }
+    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopPropagation(); if (R.mode === 'race' || R.mode === 'count') togglePause(); else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; }
     else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
   const onTap = () => { if (!R || E.state !== 'dronerace') return; if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
 
@@ -284,11 +284,9 @@ const DRONERACE = (() => {
     Object.assign(r, {s:START_S, x:2.2, y:yAt(START_S) - 1.6, v:0, vx:0, vy:0, bat:1, boostT:0, shieldT:0, magnetT:0, ghostT:0, stunT:0, empT:0, ringV:0, combo:0, slot:null, slipT:0, fin:false, hit:{}, spin:0}); r.ai = {t:0, tx:2.2, ty:yAt(START_S), miss:{}, emp:false}; h.ai = {t:0, tx:-2.2, ty:yAt(START_S), miss:{}, emp:false}; h.skill = 0.95;
     R.order = []; R.t = 0; R.loseT = null; R.shownPl = 0; R.rings.forEach(g => { g.done = {}; g.flash = 0; g.m.material.opacity = g.op0; g.m.scale.setScalar(g.sc || 1); }); R.batFx = 0; R.tokens.forEach(p => { p.taken = false; p.m.visible = true; }); }
   function restart() { grid(); R.mode = 'count'; R.ct = 0; chase(0, true); $('drBanner').style.opacity = 0; }
-  function togglePause() { if (!R) return; R.paused = !R.paused;
-    if (R.paused) { ovl(`<div class="card" style="max-width:420px"><div class="hd"><span>${esc(TX('title'))}</span><span>⏸</span></div><div class="bd"><p>${esc(TX('pauseText'))}</p></div>
-      <div class="ft" style="flex-wrap:wrap;gap:8px"><button class="btn alt" id="drPs">${esc(TX('skip'))}</button><button class="btn alt" id="drPr">${esc(TX('restart'))}</button><button class="btn" id="drPc">${esc(TX('resume'))}</button></div></div>`);
-      $('drPc').onclick = () => togglePause(); $('drPr').onclick = () => { R.paused = false; closeOvl(); restart(); }; $('drPs').onclick = () => { R.paused = false; closeOvl(); end(); }; }
-    else closeOvl(); }
+  function togglePause() { if (!R || R.paused) return; R.paused = true; const back = () => { R.paused = false; GPS.prev = Array(20).fill(true); };
+    E.pauseChallenge({state:'dronerace', status, cmds:() => E.cmdLines(TX('title'), TX('ctlKeys'), TX('ctlPad'), TX('ctlTouch')), resume:back, restart() { back(); restart(); }, skip() { back(); end(); }}); }
+  function status() { const h = R.hero, n = 1 + R.all.filter(r => r !== h && (r.fin || prog(r) > prog(h))).length, k = cl(h.s / C.FIN, 0, 1); return {id:'china', kicker:TX('kicker'), title:TX('title'), hero:T('china.hero'), t:R.t || 0, tiles:[['cup', n + '/' + R.all.length, TX('place')]], goal:TX('goal'), rows:[{k:'flag', t:TX('finishGate'), v:Math.floor(k * 100) + '%', p:k}]}; }
   // the finish film: through the gate in slow motion, the drone hovers over the lake as the fireworks go up, then both drones fly home across the park
   // and land on their pads beside Lin and Zhao Feng on the factory roof; Zhao Feng keeps his word
   const HOME_T = 9.5;
@@ -452,7 +450,7 @@ const DRONERACE = (() => {
   }
   function update(dt) {
     if (!R) return; if (R.hero) { R.fakeV.vF = R.hero.v; R.fakeV.pos.copy(R.hero.rig.position); E.player.pos.copy(R.hero.rig.position); }
-    if (R.paused) { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { const s = p.buttons[9] && p.buttons[9].pressed; if (s && !GPS.prev[9]) togglePause(); GPS.prev = p.buttons.map(x => x.pressed); break; } return; }
+    if (R.paused) return;
     if (R.mode === 'intro') { story(dt); return; }
     R.T += dt; animChar(R.lin, dt, 0, R.linA || 'phone'); animChar(R.zf, dt, 0, R.zfA || 'phone');
     if (R.mode === 'count') { const was = Math.floor(R.ct); R.ct += dt; const n = Math.floor(R.ct), el = $('drCount'); if (input().pause) return togglePause();
