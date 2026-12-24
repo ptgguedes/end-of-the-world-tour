@@ -64,12 +64,13 @@ $('mDiff').onclick = () => {
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
 $('mChap').onclick = () => {
-  const done = menuPop('🗺 ' + esc(T('ui.chapters')), `<div class="chaps cities">` + PHASES.map((P, i) => { const ok = unlocked.has(i), a = UI.AC[P.id] || UI.AC.rio; return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" style="--c1:${a[0]};--c2:${a[1]}" ${ok ? '' : 'disabled'}><img src="portraits/${P.id}.png" alt=""><em>${i + 1}</em><b>${ok ? '' : UI.icon('lock')}${esc(T(P.id + '.city').split(' · ')[0])}</b></button>`; }).join('') + `</div><h5 class="sec">${esc(UI.w('epi'))}</h5><div class="chaps tests">` + (window.DRONERACE ? `<button data-dr="1"><b>${UI.icon('drone')} ${esc(T('drone.testEntry'))}</b></button>` : '') + (typeof CONCERT !== 'undefined' ? `<button data-ct="1"><b>${UI.icon('violin')} ${esc(T('concert.testEntry'))}</b></button>` : '') + (window.MINI ? [['front', 'heli'], ['orbit', 'sat'], ['castell', 'tower']].filter(([k]) => MINI.defs[k]).map(([k, i]) => `<button data-mg="${k}"><b>${UI.icon(i)} ${esc(T('mini.' + k + '.testEntry'))}</b></button>`).join('') : '') + '</div>', 820);
+  const done = menuPop('🗺 ' + esc(T('ui.chapters')), `<div class="chaps cities">` + PHASES.map((P, i) => { const ok = unlocked.has(i), a = UI.AC[P.id] || UI.AC.rio; return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" style="--c1:${a[0]};--c2:${a[1]}" ${ok ? '' : 'disabled'}><img src="portraits/${P.id}.png" alt=""><em>${i + 1}</em><b>${ok ? '' : UI.icon('lock')}${esc(T(P.id + '.city').split(' · ')[0])}</b></button>`; }).join('') + `</div><h5 class="sec">${esc(UI.w('epi'))}</h5><div class="chaps tests">` + (window.DRONERACE ? `<button data-dr="1"><b>${UI.icon('drone')} ${esc(T('drone.testEntry'))}</b></button>` : '') + (typeof CONCERT !== 'undefined' ? `<button data-ct="1"><b>${UI.icon('violin')} ${esc(T('concert.testEntry'))}</b></button>` : '') + (window.MINI ? [['front', 'heli'], ['orbit', 'sat'], ['castell', 'tower']].filter(([k]) => MINI.defs[k]).map(([k, i]) => `<button data-mg="${k}"><b>${UI.icon(i)} ${esc(T('mini.' + k + '.testEntry'))}</b></button>`).join('') : '') + (window.BAPOWER ? `<button data-fb="1"><b>${UI.icon('ball')} ${esc(T('ba.testEntry'))}</b></button>` : '') + '</div>', 820);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
   { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; DRONERACE.play(() => location.reload()); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
   $('ovl').querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { done(); MINI.test(b.dataset.mg); });   // testing: the map loads, its mission counts as done and the epilogue starts at once
   { const b = $('ovl').querySelector('[data-ct]'); if (b) b.onclick = () => { done(); const pi = PHASES.findIndex(p => p.id === 'paris'); E.testRun = 'concert'; E.quickStart = true; begin(pi);   // testing: Paris loads, the mission counts as done and the show starts at once; after the newspaper the game returns to the title screen
       const w = setInterval(() => { if (E.state === 'play' && E.phase && E.phase.id === 'paris') { clearInterval(w); setTimeout(() => E.complete(true), 800); } }, 200); }; }
+  { const b = $('ovl').querySelector('[data-fb]'); if (b) b.onclick = () => { done(); const pi = PHASES.findIndex(p => p.id === 'ba'); E.testRun = 'match'; E.quickStart = true; PHASES[pi]._fromCheckpoint = true; begin(pi); }; }   // testing: Buenos Aires loads already at the kick-off; after the news the game returns to the title screen
   setMenuFocus(menuButtons(), selected);
 };
 $('mCtrl').onclick = () => { menuPop('🎮 ' + esc(T('ui.controlsTitle')), `<div class="cmds"><h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4><div class="cmdHint">${esc(T('ui.cmdHint'))}</div><h4>⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div><h4>🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div></div>`, 760); setMenuFocus(menuButtons(), 0); };
@@ -242,11 +243,11 @@ E.gameOver = (reason) => {
   otBar(false);
   E.state = 'over'; if (E.player.c) E.react(E.player.c, 'defeat', 600); for (const v of E.voters || []) if (v.c) E.react(v.c, 'sad', 600, Math.random()); closeDialog(true); $('touch').classList.add('hidden'); E.prompt.style.display = 'none';
   S('ui_game_over', {duck:0.7, must:true}) || sfx(300, 0.6, 'sawtooth', 0.06, 80);
-  const P = E.phase, ck = P && P.retryCheckpoint && P.retryCheckpoint();   // a map can offer to start again from a checkpoint
+  const P = E.phase, ck = E.testRun !== 'match' && P && P.retryCheckpoint && P.retryCheckpoint();   // a map can offer to start again from a checkpoint
   ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.overTitle'))}</span><span>WORLD NEWS</span></div>
     <div class="bd"><h2 class="osw" style="font-size:30px">${esc(T('ui.overTitle'))}</h2><p style="margin-top:6px">${esc(T(reason === 'time' ? 'ui.overTime' : 'ui.overLives'))}</p></div>
     <div class="ft"><button class="btn alt" id="oMenu">${esc(T('ui.menu'))}</button>${ck ? `<button class="btn alt" id="oRetry">${esc(T('ui.restart'))}</button><button class="btn" id="oCk">${esc(ck)}</button>` : `<button class="btn" id="oRetry">${esc(T('ui.retry'))}</button>`}</div></div>`);
-  $('oRetry').onclick = () => startPhase(E.phaseIdx);
+  $('oRetry').onclick = () => E.testRun === 'match' ? E.restart() : startPhase(E.phaseIdx);
   if (ck) $('oCk').onclick = () => { P._fromCheckpoint = true; E.quickStart = true; startPhase(E.phaseIdx); };   // the map starts over already at its checkpoint (e.g. the football match), no intro
   $('oMenu').onclick = () => location.reload();
 };
@@ -364,6 +365,6 @@ function loop() {
   window.addEventListener('gamepadconnected', () => { M.init(); if (E.state === 'title' && M.ctx) M.play('news', 0.4); });
   loop();
 })();
-E.restart = () => { E.quickStart = true; startPhase(E.phaseIdx); };   // restart from the pause menu: straight back into play, no intro card and no opening cutscene
+E.restart = () => { E.quickStart = true; if (E.testRun === 'match') E.phase._fromCheckpoint = true;   /* the football test always starts at the kick-off */ startPhase(E.phaseIdx); };   // restart from the pause menu: straight back into play, no intro card and no opening cutscene
 $('optBtn').onclick = () => E.showOptions(() => { closeOvl(); E.state = 'title'; renderTitle(); });
 window.EOWT = {E, startPhase, PHASES, setLang, unlocked, renderTitle, afterNews, showFinal};
