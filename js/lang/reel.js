@@ -11,6 +11,7 @@
       empty:['Pistola vazia! Recarregue em uma fonte 💧 ou pegue um galão.', 'Pistol empty! Refill at a fountain 💧 or grab a canister.', '¡Pistola vacía! Recarga en una fuente 💧 o toma un bidón.', 'Pistolet vide ! Recharge à une fontaine 💧 ou prends un bidon.', 'Pistola scarica! Ricarica a una fontana 💧 o prendi una tanica.', '水枪空了！去喷泉💧加水，或者捡一个水桶。'],
       full:['Tanque cheio: 10 disparos!', 'Tank full: 10 shots!', '¡Tanque lleno: 10 disparos!', 'Réservoir plein : 10 tirs !', 'Serbatoio pieno: 10 colpi!', '水箱已满：10 次射击！']},
     ba:{
+      matchName:['A Partida de Futebol', 'The Football Match', 'El Partido de Fútbol', 'Le Match de football', 'La Partita di calcio', '足球比赛'],
       testEntry:['Teste: A Partida de Futebol (Buenos Aires)', 'Test: The Football Match (Buenos Aires)', 'Prueba: El Partido de Fútbol (Buenos Aires)', 'Test : Le Match de football (Buenos Aires)', 'Prova: La Partita di calcio (Buenos Aires)', '测试：足球比赛（布宜诺斯艾利斯）'],
       pwNew:['Power-up no campo: você tem 5 segundos!', 'Power-up on the pitch: you have 5 seconds!', '¡Power-up en la cancha: tienes 5 segundos!', 'Power-up sur le terrain : tu as 5 secondes !', 'Power-up in campo: hai 5 secondi!', '球场上出现道具：只有 5 秒！'],
       pwBall:['Pegue a bola para usar', 'Win the ball to use it', 'Consigue la pelota para usarlo', 'Récupère le ballon pour l’utiliser', 'Conquista la palla per usarlo', '拿到球后才能使用'],

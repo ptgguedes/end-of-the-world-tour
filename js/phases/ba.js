@@ -651,7 +651,7 @@
   const NF = 6; let filmed = 0; const street = () => E.count >= P.need && filmed >= NF;   // the street part is done: neighbours won over, agents filmed
   P.build = () => {
     preT = false; ['journalist_f', 'shopkeeper_m'].forEach(n => E.preloadNpc('npc_' + n));
-    goals = 0; match = null; crowd = []; filmed = 0; if (fx) fx.gone(); fx = null; E.auraAt = null;
+    goals = 0; match = null; P._cx = P._cz = undefined; crowd = []; filmed = 0; if (fx) fx.gone(); fx = null; E.auraAt = null;
     world();
     // neighbours and shopkeepers: each convinced shopkeeper reopens the shop
     const types = ['shopkeeper', 'grandpa', 'grandma', 'worker', 'uni', 'artist', 'shopkeeper', 'mason', 'lawyer', 'retiree', 'shopkeeper', 'engineer'];
@@ -853,7 +853,7 @@
     ev('shot' + e.team);
   }
   const pressure = (e) => Math.min(...squad.filter(o => o.team !== e.team && o.role === 'out').map(o => Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z)));
-  const stick = () => { const mv = readMove(); return {x:mv.ix, z:-mv.iz, l:mv.l}; }; // the camera looks from the stand: screen right = +x, screen up = -z
+  const stick = () => { const mv = readMove(); return SCR.por ? {x:mv.iz, z:mv.ix, l:mv.l} : {x:mv.ix, z:-mv.iz, l:mv.l}; }; // the camera looks from the stand: screen right = +x, screen up = -z
   function pickMate(e) { // the nearest team-mate in the direction the stick points (or the player faces); the cone widens if nobody is there
     const st = stick(), dx = st.l > 0.3 ? st.x / st.l : Math.sin(e.h), dz = st.l > 0.3 ? st.z / st.l : Math.cos(e.h);
     for (const cmin of [0.55, 0.2, -0.3]) { let best = null, bs = 1e9;
@@ -911,10 +911,17 @@
   };
   P.prompt = () => (!match && street()) ? {text:'⚽ ' + T('ba.enterPitch'), x:0, y:3, z:FC.z + FD + 1} : null;
   P._dbg = () => ({fx, setCtl:e => { ctl = e; }, st:match && match.st, match, ctl, owner, ball, goals, them, squad, startMatch, pre:() => beforeMatch(startMatch), tackle, keeper, ourGK, setOwner:(o) => { owner = o; }, gkGain});
+  // on a phone: the buttons change with the ball. Ours: shoot (hold for power), pass, through ball, lob. Theirs: tackle, switch player, slide
+  P.mob = m => { if (!match) return null; const L = m.L, gk = owner === ourGK; if (gk) return [m.act(0, 'pass', L('pass'), 'talk'), m.act(1, 'ball', L('kick'), 'fire', {big:1}), m.act(2, 'lob', L('hand'), 'crouch')];
+    if (owner && owner.team === 0 || charge) { const o = [m.hold(0, 'ball', L('shoot'), {aim:0}), m.act(1, 'pass', L('pass'), 'talk', {big:1}), m.act(2, 'thru', L('thru'), 'use'), m.act(3, 'lob', L('lob'), 'crouch')]; if (fx && fx.held) o.push(m.act(4, {bazuca:'fire', ensaio:'list', efeito:'again'}[fx.held], L('power'), 'mega', {hot:1})); return o; }
+    return [m.act(0, 'steal', L('steal'), 'talk'), m.act(1, 'sw', L('sw'), 'mega', {big:1}), m.act(2, 'slide', L('slide'), 'crouch')]; };
   P.drivePlayer = () => !!match;                                   // during the match the phase moves every player, the hero included
   P.camera = (dt) => { // TV camera high in the stand, panning with the ball
     if (!match || (E.state !== 'play' && E.state !== 'dialog')) return false;
     camX += (clamp(ball.pos.x * 0.85, FC.x - FW + 6.5, FC.x + FW - 6.5) - camX) * Math.min(1, dt * 3);
+    if (SCR.por) {   // an upright phone: from behind our goal, attacking up the screen
+      const z0 = fx ? fx.zoom * fx.zoom * (3 - 2 * fx.zoom) : 0, bx = clamp(ball.pos.x, FC.x - FW, FC.x + FW), bz = clamp(ball.pos.z - FC.z, -FD, FD); if (P._cz === undefined) P._cz = 0; P._cz += (bz * 0.72 - P._cz) * Math.min(1, dt * 3.2); P._cx = P._cx === undefined ? bx : P._cx + (clamp(bx, FC.x - FW + 3, FC.x + FW - 5) - P._cx) * Math.min(1, dt * 3.2);
+      camera.position.lerp(tmpV.set(P._cx - 12.5 + z0 * 3.5, 11.5 - z0 * 3.6, FC.z + P._cz), 1 - Math.exp(-dt * 6)); camera.lookAt(P._cx + 3.2 + z0 * 2, 0, FC.z + P._cz * 1.02); if (camera.fov !== 46) camera.fov = 46; camera.updateProjectionMatrix(); return true; }
     const zm = fx ? fx.zoom * fx.zoom * (3 - 2 * fx.zoom) : 0;   // the special shots are seen from closer
     camera.position.lerp(tmpV.set(camX + zm * 1.5, 12 - zm * 3.5, FC.z + FD + 10.5 - zm * 2.5), 1 - Math.exp(-dt * 6)); const lx = camX + (clamp(ball.pos.x, FC.x - FW, FC.x + FW) - camX) * zm * 0.75; camera.lookAt(lx, zm * 0.7, FC.z - 0.4 + (ball.pos.z - FC.z) * zm * 0.45);
     const fv = 43 - 9 * zm; if (Math.abs(camera.fov - fv) > 0.01) { camera.fov = fv; camera.updateProjectionMatrix(); } return true;
@@ -930,7 +937,7 @@
     e.h = turnTo(e.h, face, dt * 9);
   }
   function human(e, dt) { // the controlled player follows the stick; Shift / RB sprints
-    const st = stick(), run = E.stamStep(!!(keys.ShiftLeft || keys.ShiftRight || GP.connected && (navigator.getGamepads()[0] || {buttons:[]}).buttons[5] && navigator.getGamepads()[0].buttons[5].pressed), st.l > 0.08, dt), sp = (run ? 6.6 : 4.9) * (owner === e ? 0.9 : 1) * (charge ? 0.45 : 1) * (E.fx.crowd > 0 ? 1.2 : 1);
+    const st = stick(), run = E.stamStep(!!(keys.ShiftLeft || keys.ShiftRight || touchSprint || GP.connected && (navigator.getGamepads()[0] || {buttons:[]}).buttons[5] && navigator.getGamepads()[0].buttons[5].pressed), st.l > 0.08, dt), sp = (run ? 6.6 : 4.9) * (owner === e ? 0.9 : 1) * (charge ? 0.45 : 1) * (E.fx.crowd > 0 ? 1.2 : 1);
     const vx = st.x * sp, vz = st.z * sp, k = Math.min(1, dt * 9); e.vel.x += (vx - e.vel.x) * k; e.vel.z += (vz - e.vel.z) * k; e.pos.x += e.vel.x * dt; e.pos.z += e.vel.z * dt; e.speed = Math.hypot(e.vel.x, e.vel.z);
     if (st.l > 0.2) e.h = turnTo(e.h, Math.atan2(st.x, st.z), dt * 12);
     e.pos.x = clamp(e.pos.x, FC.x - FW + 0.4, FC.x + FW - 0.4); e.pos.z = clamp(e.pos.z, FC.z - FD + 0.4, FC.z + FD - 0.4);
@@ -1151,7 +1158,7 @@
     for (let i = 0; i < squad.length; i++) for (let j = i + 1; j < squad.length; j++) { if ((squad[i].role === 'gk' && squad[i].act && squad[i].act.m === 'dive') || (squad[j].role === 'gk' && squad[j].act && squad[j].act.m === 'dive')) continue; const di = fx.drives(squad[i]), dj = fx.drives(squad[j]); if (di && dj) continue; if (dj) pushOut(squad[i].pos, squad[j].pos, 0.65); else pushOut(squad[j].pos, squad[i].pos, 0.65); }
     clampGK(ourGK); clampGK(keeper);
     // power shot: the bar fills while the button is held, the stick chooses the corner
-    if (charge) { const held = keys.KeyE || keys.KeyR || GP.x || GP.rt; if (owner !== ctl) charge = null; else { if (held) { charge.tap = false; charge.t += dt; }
+    if (charge) { const held = keys.KeyE || keys.KeyR || GP.x || GP.rt || fireHeldTouch; if (owner !== ctl) charge = null; else { if (held) { charge.tap = false; charge.t += dt; }
         if (!held || charge.t >= 0.95) { const st = stick(), pw = charge.tap ? 0.55 : clamp(charge.t / 0.85, 0.12, 1.12); shoot(ctl, pw, st.l > 0.3 && Math.abs(st.z) > 0.35 ? Math.sign(st.z) : undefined); charge = null; } } }
     // possession
     if (owner && owner.role === 'out' && fdist(owner) > 1.15) owner = null;

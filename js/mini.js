@@ -42,14 +42,13 @@ const MINI = (() => {
       #mgBtns .hk{padding:7px 13px 7px 9px;font:600 13px Inter;display:flex;align-items:center;gap:4px}#mgBtns .hk.on{box-shadow:inset 0 0 0 2px var(--ac2)}
       #mgBtns .tb{pointer-events:auto;width:clamp(62px,16vh,84px);height:clamp(62px,16vh,84px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Inter;text-align:center;border:3px solid rgba(255,255,255,.75);background:rgba(20,24,34,.55);user-select:none;-webkit-user-select:none;touch-action:none}#mgBtns .tb i{font:normal 26px/1.1 system-ui}#mgBtns .tb.on{background:var(--ac);transform:scale(.94)}
       #mgPause{pointer-events:auto;position:absolute;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(clamp(62px,16vh,84px) + 34px + env(safe-area-inset-bottom,0px));width:36px;height:36px;border-radius:50%;display:${isTouch ? 'flex' : 'none'};align-items:center;justify-content:center;background:rgba(10,14,24,.6);font-size:15px}
-      body.touch #mgUI .mgL{bottom:auto!important;top:68px}body.touch #mgUI .mgL.lo{top:104px}body.touch #mgMsg{top:36%;max-width:52vw}body.touch #mgUI:not(.film) #mgLine{max-width:44vw}body.touch #mgUI #moTune{bottom:10px!important}
       @keyframes mgPop{0%{transform:scale(.1) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
       #mgVig{position:absolute;inset:0;opacity:0;transition:opacity .2s;background:radial-gradient(ellipse at center,transparent 52%,var(--vg,rgba(200,20,20,.6)))}
       @media (max-height:460px){#mgAct b{font-size:12px}#mgTop{max-width:32vw}#mgLine{bottom:7vh;max-width:56vw;padding:7px 14px}#mgCard h2{margin-top:8px;font-size:22px}#mgCard p{margin-bottom:8px;font-size:12px}#mgCard .st div{padding:6px}#mgCard .st i{font-size:20px}#mgGo{margin-top:10px;padding:8px 24px}}
       </style>
       <div id="mgVig"></div><div id="mgOwn"></div>
       <div id="mgTop"><div id="mgAct" class="gl"><small></small><b></b></div><div id="mgLives" class="gl" style="display:none"></div></div><div id="mgMid"></div><div id="mgRight"></div>
-      <div id="mgMsg" class="os"></div><div id="mgCount" class="os"></div><div id="mgBtns"></div><div id="mgPause">⏸</div>
+      <div id="mgMsg" class="os"></div><div id="mgCount" class="os"></div><div id="mgBtns"></div><div id="mgPause">${UI.icon('pause')}</div>
       <div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div>
       <div id="mgTitle"><div class="k">${esc(TX('kicker'))}</div><div class="t os">${esc(TX('title'))}</div></div>
       <div id="mgLine" class="gl"></div>
@@ -59,7 +58,7 @@ const MINI = (() => {
   }
   const KEY = {keys:{a:'<kbd>␣</kbd>', b:'<kbd>E</kbd>', l:'<kbd>Q</kbd>', r:'<kbd>E</kbd>', move:'<kbd>W A S D</kbd>'}, pad:{a:'<kbd class="pa">A</kbd>', b:'<kbd class="px">X</kbd>', l:'<kbd>LB</kbd>', r:'<kbd>RB</kbd>', move:'<kbd>🕹 L</kbd>'}, touch:{a:'', b:'', l:'', r:'', move:'👆 '}};
   function buttons() { const box = $m('mgBtns'), h = HINT(); S.hint = h; box.innerHTML = ''; S.touch = {a:0, b:0, l:0, r:0}; S.btn = {};
-    for (const [k, ic] of S.def.buttons) { const d = document.createElement('div'); S.btn[k] = d; if (h === 'touch') { d.className = 'tb'; d.innerHTML = '<i>' + ic + '</i>' + esc(TX('btn_' + k)); const set = v => e => { e.preventDefault(); e.stopPropagation(); if (v && !S.touch[k]) S.tap[k] = 1; S.touch[k] = v; d.classList.toggle('on', !!v); }; d.addEventListener('pointerdown', set(1)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) d.addEventListener(ev, set(0)); }
+    for (const [k, ic] of S.def.buttons) { const d = document.createElement('div'); S.btn[k] = d; if (h === 'touch') { d.className = 'tb'; d.dataset.k = k; d.innerHTML = '<i>' + ic + '</i>' + esc(TX('btn_' + k)); const set = v => e => { e.preventDefault(); e.stopPropagation(); if (v && !S.touch[k]) S.tap[k] = 1; S.touch[k] = v; d.classList.toggle('on', !!v); }; d.addEventListener('pointerdown', set(1)); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) d.addEventListener(ev, set(0)); }
       else { d.className = 'hk gl'; d.innerHTML = KEY[h][k] + ic + ' ' + esc(TX('btn_' + k)); } box.appendChild(d); } }
   // ---------------------------------------------------------------- input
   const KM = {Space:'a', KeyE:'b', ShiftLeft:'b', ShiftRight:'b', KeyQ:'l'};
@@ -100,10 +99,11 @@ const MINI = (() => {
   function again() { S.ad = AD[S.id] || 1; S.def.reset(S, 0); S.rad = null; $m('mgLine').style.display = 'none'; S.mode = 'count'; S.ct = 0; S.cn = 4; S.t = 0; }
   function pause() { if (!S || S.paused) return; S.paused = true; try { M.track && M.track.pause && M.track.pause(); } catch (e) {} if (S.def.pause) S.def.pause(S, true);
     const off = () => { S.paused = false; S.tap = {}; PV.prev = Array(20).fill(true); try { M.track && M.track.play && M.track.play().catch(() => {}); } catch (e) {} if (S.def.pause) S.def.pause(S, false); };   /* the button that closed the menu is not a move */
-    E.pauseChallenge({state:'mini', status, cmds, resume:off, restart() { off(); again(); }, skip() { off(); end(); }}); }
+    E.pauseChallenge({state:'mini', status, cmds, name:TX('title'), touch:isTouch && touchHelp(), resume:off, restart() { off(); again(); }, skip() { off(); end(); }}); }
   // what the pause menu tells about the challenge: time, lives, act, the goal and its three steps; and its commands
   function status() { const id = S.phase.id, A = S.actN, L = S.lvN; return {id, kicker:TX('kicker'), title:TX('title'), hero:T(id + '.hero'), t:S.t, tiles:[L ? ['heart', L[0] + '/' + L[1], T('ui.lives')] : ['flag', A ? A[0] + '/' + A[1] : '1', TC('act')]], goal:TX('goal'), rows:[...(A ? [{k:'flag', t:TC('act') + ' ' + A[0] + ' · ' + A[2], v:A[0], m:A[1], p:A[0] / A[1]}] : []), ...TX('steps').map((t, i) => ({k:i + 1, t}))]}; }
   const PK = {move:['WASD · ↑↓←→', '🕹 L'], a:[null, 'A · RT'], b:['E · Shift', 'X · B'], l:['Q', 'LB'], r:['E', 'RB']};
+  const touchHelp = () => [['🕹', TX('ctl_move'), MOB.L('moveD')], ...S.def.buttons.map(([k, ic]) => [ic, TX('ctl_' + k), ''])];
   function cmds() { const row = (k, t) => [PK[k][0] || TC('space'), PK[k][1], t]; return E.cmdTable(TX('title'), [row('move', TX('ctl_move')), ...S.def.buttons.map(([k]) => row(k, TX('ctl_' + k))), ['Enter · Esc', 'Start', T('concert.pauseT')]]); }
   const playS = (n, o) => { try { return SFX_PLAY(n, o); } catch (e) { return false; } };
   // ---------------------------------------------------------------- entry and exit

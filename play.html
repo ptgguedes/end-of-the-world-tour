@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#05070d">
+<title>The End of the World Tour</title>
+<!-- The frame of the game on a phone. The game runs inside, always the right way up for the mode it asks for (upright or sideways): if the phone itself does not turn the page
+     (rotation locked, or not turned yet), the frame is turned here. The game sees an ordinary window of the size it wants. Kept apart from the game so that nothing in it has to know. -->
+<script>if (!matchMedia('(pointer:coarse)').matches && !('ontouchstart' in window)) location.replace('./');</script>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#05070d;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+body{position:fixed;inset:0}
+#g{position:absolute;left:50%;top:50%;border:0;display:block;background:#05070d;transform-origin:50% 50%}
+</style>
+</head>
+<body>
+<iframe id="g" src="./?in=1" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; screen-wake-lock; clipboard-write" allowfullscreen></iframe>
+<script>
+(() => {
+  const g = document.getElementById('g'), subs = []; let want = 'auto', was = '';
+  // how the phone is held: from the screen itself, since an open keyboard would make an upright window look wide
+  const phys = () => { const o = screen.orientation && screen.orientation.type; if (o) return /^land/.test(o) ? 'l' : 'p'; if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90 ? 'l' : 'p'; return innerWidth > innerHeight ? 'l' : 'p'; };
+  function fit() {
+    const W = innerWidth, H = innerHeight, win = W > H ? 'l' : 'p', ph = Math.abs(W - H) < 60 ? win : phys(), turn = want !== 'auto' && want !== ph, w = turn ? H : W, h = turn ? W : H, a = turn ? (want === 'l' ? 90 : -90) : 0;
+    g.style.width = w + 'px'; g.style.height = h + 'px'; g.style.transform = 'translate(-50%,-50%)' + (a ? ' rotate(' + a + 'deg)' : ''); api.turned = turn; api.phys = ph; api.mode = want === 'auto' ? ph : want;
+    if (ph !== was) { const first = !was; was = ph; if (!first) subs.forEach(f => { try { f(ph); } catch (e) {} }); }
+  }
+  const later = () => { fit(); setTimeout(fit, 120); setTimeout(fit, 450); };
+  const api = window.SHELL = {mode:'p', phys:'p', turned:false, set(m) { want = m === 'p' || m === 'l' ? m : 'auto'; fit(); }, on(f) { subs.length = 0; subs.push(f); },
+    canFull:() => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen), isFull:() => !!document.fullscreenElement,
+    full(on) { try { const p = on ? (!document.fullscreenElement && document.documentElement.requestFullscreen({navigationUI:'hide'})) : (document.fullscreenElement && document.exitFullscreen()); if (p && p.catch) p.catch(() => {}); } catch (e) {} }};
+  addEventListener('resize', later); addEventListener('orientationchange', later); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', later); if (window.visualViewport) visualViewport.addEventListener('resize', fit); document.addEventListener('fullscreenchange', later);
+  g.addEventListener('load', () => { want = 'auto'; fit(); try { g.contentWindow.focus(); } catch (e) {} }); document.addEventListener('gesturestart', e => e.preventDefault()); fit();
+})();
+</script>
+</body>
+</html>

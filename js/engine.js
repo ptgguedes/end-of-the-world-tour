@@ -38,6 +38,8 @@ renderer.toneMappingExposure = 1.05;
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2600);
 let scene = new THREE.Scene();
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+// an upright phone sees a narrow slice of a scene framed for a wide screen: the field of view opens (up to 1.5 times) so that the sides are not lost. camera.fov keeps the value the scene asked for
+{ const up = THREE.PerspectiveCamera.prototype.updateProjectionMatrix; camera.updateProjectionMatrix = function () { const a = this.aspect, f = this.fov; if (a < 0.95) { const k = Math.min(1.5, Math.pow(a, -0.55)); this.fov = Math.min(94, 2 * Math.atan(Math.tan(f * Math.PI / 360) * k) * 180 / Math.PI); up.call(this); this.fov = f; } else up.call(this); }; }
 
 const lin = c => new THREE.Color(c).convertSRGBToLinear();
 function stdMat(o) {
@@ -530,7 +532,7 @@ function readMove() {
   if (keys.KeyD || keys.ArrowRight) ix += 1; if (keys.KeyA || keys.ArrowLeft) ix -= 1;
   ix += joy.x + gpMove.x; iz += joy.y + gpMove.y;
   const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
-  return {ix, iz, l:Math.min(1, l)};
+  const mv = {ix, iz, l:Math.min(1, l)}; return isTouch && E.state === 'play' && E.player && E.player.vehicle ? MOB.drive(mv) : mv;
 }
 // Xbox / standard gamepad
 const GP = {prev:[], connected:false, focus:0, repeat:0};
@@ -979,6 +981,7 @@ function speedGauge(pv) {
   if (!sd) { sd = E.speedo = document.createElement('canvas'); sd.id = 'speedo'; const dpr = Math.min(2, window.devicePixelRatio || 1); sd.width = 150 * dpr; sd.height = 114 * dpr; sd._dpr = dpr;
     sd.style.cssText = 'position:fixed;width:150px;height:114px;border-radius:75px 75px 16px 16px;pointer-events:none;display:none;z-index:6;opacity:.94;' + (isTouch ? 'right:176px;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:scale(.82);transform-origin:right bottom' : 'right:14px;bottom:calc(34px + env(safe-area-inset-bottom,0px))'); document.body.appendChild(sd); }
   if (!pv) { if (sd.style.display !== 'none') sd.style.display = 'none'; return; }
+  if (isTouch) return;   /* a phone shows the speed in figures (js/mobile.js) */
   if (sd.style.display === 'none') sd.style.display = '';
   const mph = E.opts.mph, k = mph ? 2.237 : 3.6, sp = Math.abs(pv.vF) * k, top = pv.max * k, full = Math.ceil(top * 1.12 / 10) * 10;
   const gear = !pv.gears ? '' : pv.vF < -0.3 ? 'R' : Math.abs(pv.vF) < 0.15 && !(pv.shiftT > 0) && Math.abs(readMove().iz) < 0.05 ? 'N' : String(pv.gear || 1);
@@ -1603,6 +1606,7 @@ E.showOptions = (onBack) => {
     <h4>🎚 ${esc(T('ui.volume'))} · ${pct}%</h4><div class="volrow"><button class="btn alt" data-vol="-1" aria-label="-">−</button><div class="volbar"><i style="width:${pct}%"></i></div><button class="btn alt" data-vol="1" aria-label="+">+</button></div>
     <h4>🚗 km/h · mph</h4><div class="optrow two"><button class="btn ${E.opts.mph ? 'alt' : ''}" data-un="0">km/h</button><button class="btn ${E.opts.mph ? '' : 'alt'}" data-un="1">mph</button></div>
     <h4>${UI.icon('image')} ${esc(UI.w('gfx'))}</h4><div class="optrow gx">${['auto', 'high', 'medium', 'low'].map(k => `<button class="btn ${FXP.pref === k ? '' : 'alt'}" data-gx="${k}">${esc(UI.w({auto:'ga', high:'gh', medium:'gm', low:'gl'}[k]))}</button>`).join('')}</div><p style="margin:7px 0 0;font-size:12.5px;opacity:.7">${esc(UI.w('gd'))}</p>
+    ${SCR.shell && SCR.shell.canFull() ? `<h4>📱 ${esc(SCR.L('full'))}</h4><div class="optrow two">${[1, 0].map(v => `<button class="btn ${!!v === SCR.shell.isFull() ? '' : 'alt'}" data-fs="${v}">${esc(T(v ? 'ui.yes' : 'ui.no'))}</button>`).join('')}</div>` : ''}
     <h4>⏱ ${esc(T('ui.readTime'))}</h4><p style="margin:0 0 8px;font-size:13px;opacity:.8">${esc(T('ui.readTimeDesc'))}</p>
     <div class="optrow">${row(5, T('ui.read5'))}${row(3, T('ui.read3'))}${row(0, T('ui.read0'))}</div></div>
     <div class="ft"><button class="btn" id="oBack">${esc(T('ui.back'))}</button></div></div>`);
@@ -1613,6 +1617,7 @@ E.showOptions = (onBack) => {
   document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => { wake(); M.setAudio({vol:M.vol + 0.1 * +b.dataset.vol}); if (!held()) setTimeout(() => sfx(520, 0.1, 'triangle', 0.07), 60); again(`[data-vol="${b.dataset.vol}"]`); });
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { E.opts.mph = b.dataset.un === '1'; try { localStorage.setItem('eowt_opts', JSON.stringify(E.opts)); } catch (e) {} again(`[data-un="${b.dataset.un}"]`); });
   document.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { FXP.setPref(b.dataset.gx); again(`[data-gx="${b.dataset.gx}"]`); });
+  document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { SCR.shell.full(b.dataset.fs === '1'); setTimeout(() => again(`[data-fs="${b.dataset.fs}"]`), 350); });
   $('oBack').onclick = onBack;
   setMenuFocus(menuButtons(), 0);
 };
@@ -1628,7 +1633,7 @@ const leavePause = (then) => { const z = E._pz; E._pz = null; closeOvl(); docume
 function showPauseMenu() {
   const z = E._pz, b = (id, ic, t, alt = 1) => `<button class="btn${alt ? ' alt' : ''} wide" id="${id}">${UI.icon(ic)}${esc(UI.split(t)[1].replace(/^[▶↻⟳↺\s]+/, ''))}</button>`;
   ovl(`<div class="card pz"><div class="hd"><span>${esc(T('ui.pause'))}</span><span>WORLD NEWS</span></div>
-    <div class="bd pzg"><div class="pausebd">${b('pRes', 'play', T('ui.resume'), 0)}${z ? b('pSkip', 'flag', T('ui.skipCh')) : E.ot ? b('pEnd', 'flag', T('ui.score.otEnd')) : ''}${b('pRestart', 'again', T(z ? 'ui.restartCh' : 'ui.restart'))}${b('pCmd', 'list', T('ui.commands'))}${b('pOpt', 'gear', T('ui.options'))}${b('pMenu', 'exit', T('ui.mainMenu'))}</div>${UI.status(z && z.status())}</div></div>`);
+    <div class="bd pzg"><div class="pausebd">${b('pRes', 'play', T('ui.resume'), 0)}${z ? b('pSkip', 'flag', T('ui.skipCh')) : E.ot ? b('pEnd', 'flag', T('ui.score.otEnd')) : ''}${b('pRestart', 'again', T(z ? 'ui.restartCh' : 'ui.restart'))}${b('pCmd', 'list', T('ui.commands'))}${b('pOpt', 'gear', T('ui.options'))}${b('pMenu', 'exit', T('ui.mainMenu'))}${SCR.row()}</div>${UI.status(z && z.status())}</div></div>`); SCR.wire(showPauseMenu);
   // a question before anything that loses progress: No goes back to the menu
   const ask = (title, text, yes) => { ovl(`<div class="card" style="max-width:460px"><div class="hd"><span>${esc(title)}</span><span>WORLD NEWS</span></div><div class="bd"><p>${esc(text)}</p></div>
       <div class="ft"><button class="btn alt" id="pNo">${esc(T('ui.no'))}</button><button class="btn" id="pYes">${esc(T('ui.yes'))}</button></div></div>`);
@@ -1641,7 +1646,7 @@ function showPauseMenu() {
   // the commands of the city being played: keyboard, controller and what the action does here (each map has its own: the football match, the drone, the extinguisher…)
   $('pCmd').onclick = () => {
     ovl(`<div class="card"><div class="hd"><span>${esc(T('ui.commands'))}</span><span>WORLD NEWS</span></div><div class="bd cmds">
-      ${z ? z.cmds() : `${E.phase ? E.cmdTable(T(E.phase.id + '.city'), T(E.phase.id + '.cmds')) : ''}
+      ${isTouch && !(z && !z.touch) ? `<h4>📱 ${esc(z ? z.name || '' : fmt(T('ui.cmdMap'), {city:T(E.phase.id + '.city')}))}</h4>` + MOB.help(z) : z ? z.cmds() : `${E.phase ? E.cmdTable(T(E.phase.id + '.city'), T(E.phase.id + '.cmds')) : ''}
       <h4>🌐 ${esc(T('ui.cmdGeneral'))}</h4>
       <h4 style="font-size:13px;opacity:.8">⌨️ ${esc(T('ui.keyboardTitle'))}</h4><div class="ctrl2">${T('ui.controls')}</div>
       <h4 style="font-size:13px;opacity:.8">🎮 ${esc(T('ui.gamepadTitle'))}</h4><div class="ctrl2">${T('ui.gpControls')}</div>`}</div>

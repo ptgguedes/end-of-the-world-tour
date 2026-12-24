@@ -187,6 +187,7 @@ body.touch #cHud .pz{display:block}
     H = {root:r, cv:q('canvas'), wn:q('.wn'), ws:q('.ws'), ic:{}, moods:[...r.querySelectorAll('.mood span')], ptr:q('.mood u'), pp:q('.people'), pb:q('.people b'), ps:q('.people small'), pe:q('.people em'), pi:q('.people i'), msg:q('.msg'), off:q('.off'), tb:q('.tutB'), top:q('.top'), md:q('.mood'), pops:[], bits:[], down:[0, 0, 0, 0], bump:0};
     H.g = H.cv.getContext('2d'); H.g.setTransform(dpr, 0, 0, dpr, 0, 0);
     r.querySelectorAll('.dia button').forEach(b => { b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('dn'); press(+b.dataset.l); }); const up = () => b.classList.remove('dn'); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up); });
+    r.querySelectorAll('.dia').forEach(d => d.addEventListener('pointerdown', e => { if (e.target !== d) return; const c = d.getBoundingClientRect(), dx = e.clientX - c.left - c.width / 2, dy = e.clientY - c.top - c.height / 2, k = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? '.l' : '.r') : dy < 0 ? '.u' : '.d', b = d.querySelector(k); e.preventDefault(); b.classList.add('dn'); press(+b.dataset.l); setTimeout(() => b.classList.remove('dn'), 120); }));   // a thumb that lands between two buttons plays the nearest one
     H.tb.addEventListener('click', (e) => { e.preventDefault(); C.skipTut(); });
     const pz = q('.pz'); if (pz) pz.addEventListener('pointerdown', (e) => { e.preventDefault(); if (st && st.tut) C.skipTut(); else C.pause(); });
   }

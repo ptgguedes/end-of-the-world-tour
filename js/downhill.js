@@ -58,7 +58,7 @@ const DOWNHILL = (() => {
   const GPS = {prev:[]};
   function input(dt) {
     const m = readMove(); let steer = m.ix, pedal = 0.62, brake = 0, hop = false, pause = false;
-    if (keys.KeyW || keys.ArrowUp || m.iz > 0.4) pedal = 1; if (keys.KeyS || keys.ArrowDown || m.iz < -0.5) { brake = 1; pedal = 0; }
+    if (keys.KeyW || keys.ArrowUp || m.iz > 0.4 || isTouch) pedal = 1; if (keys.KeyS || keys.ArrowDown || m.iz < -0.62) { brake = 1; pedal = 0; }
     const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const p of pads) if (p && p.connected) { gp = p; break; }
     if (gp) { const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), pr = i => b(i) && !GPS.prev[i];
       const rt = gp.buttons[7] ? gp.buttons[7].value : 0, lt = gp.buttons[6] ? gp.buttons[6].value : 0; if (rt > 0.2) pedal = Math.max(pedal, 0.62 + rt * 0.38); if (lt > 0.2 || b(1)) { brake = Math.max(brake, lt || 1); pedal = 0; }
@@ -205,9 +205,9 @@ const DOWNHILL = (() => {
         <div id="dhZone" style="text-align:center;font:700 clamp(12px,1.5vw,15px) Oswald,sans-serif;letter-spacing:.16em;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-bottom:6px"></div>
         <div style="position:relative;height:10px;border-radius:6px;background:rgba(10,14,24,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)"><div id="dhBar" style="position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#00a651,#ffd400)"></div><div id="dhDots"></div>
           <div style="position:absolute;right:-6px;top:-7px;font-size:18px">${UI.icon("flag")}</div></div></div>
-      <div class="bx rh" style="position:absolute;left:16px;top:14px;text-align:center;min-width:74px"><div id="dhPos" class="big">–</div><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('place'))}</div></div>
-      <div class="bx rh" style="position:absolute;right:16px;top:14px;text-align:right"><div id="dhTime" style="font:700 24px Oswald,sans-serif">0:00.0</div><div id="dhBest" style="font:600 11px Inter;opacity:.75"></div></div>
-      <div class="bx rh" style="position:absolute;${isTouch ? "left:50%;transform:translateX(-50%);bottom:12px" : "left:16px;bottom:18px"};display:flex;gap:12px;align-items:baseline"><div id="dhSpd" class="big" style="font-size:clamp(24px,3.8vw,40px)">0</div><div style="font:600 12px Inter;opacity:.8">km/h</div><div id="dhFx" style="font:700 15px Inter"></div></div>
+      <div class="bx rh" id="dhP" style="position:absolute;left:16px;top:14px;text-align:center;min-width:74px"><div id="dhPos" class="big">–</div><div style="font:600 11px Inter;opacity:.8;letter-spacing:.12em">${esc(TX('place'))}</div></div>
+      <div class="bx rh" id="dhT" style="position:absolute;right:16px;top:14px;text-align:right"><div id="dhTime" style="font:700 24px Oswald,sans-serif">0:00.0</div><div id="dhBest" style="font:600 11px Inter;opacity:.75"></div></div>
+      <div class="bx rh" id="dhS" style="position:absolute;${isTouch ? "left:50%;transform:translateX(-50%);bottom:12px" : "left:16px;bottom:18px"};display:flex;gap:12px;align-items:baseline"><div id="dhSpd" class="big" style="font-size:clamp(24px,3.8vw,40px)">0</div><div style="font:600 12px Inter;opacity:.8">km/h</div><div id="dhFx" style="font:700 15px Inter"></div></div>
       <div id="dhMsg" style="position:absolute;left:50%;top:24%;transform:translateX(-50%);opacity:0;font:800 clamp(18px,2.8vw,30px) Oswald,sans-serif;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.65);text-align:center;white-space:nowrap"></div>
       <div id="dhCount" class="big" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(70px,14vw,170px);text-shadow:0 6px 30px rgba(0,0,0,.6);opacity:0"></div>
       <div id="dhPapers" style="position:absolute;inset:0"></div>
@@ -331,7 +331,7 @@ const DOWNHILL = (() => {
     $('dhRetry').onclick = () => { closeOvl(); restart(); }; $('dhSkipB').onclick = () => { closeOvl(); end(); }; }
   function restart() { grid(); R.mode = 'count'; R.ct = 0; chase(0, true); $('dhBanner').style.opacity = 0; }
   function togglePause() { if (!R || R.paused) return; R.paused = true; const back = () => { R.paused = false; GPS.prev = Array(20).fill(true); };
-    E.pauseChallenge({state:'downhill', status, cmds:() => E.cmdLines(TX('title'), TX('ctlKeys'), TX('ctlPad'), TX('ctlTouch')), resume:back, restart() { back(); restart(); }, skip() { back(); end(); }}); }
+    E.pauseChallenge({state:'downhill', status, name:TX('title'), touch:isTouch && [['🕹', MOB.L('steer'), MOB.L('steerD')], [MOB.ic('brake'), MOB.L('brake'), MOB.L('brakeD')], [MOB.ic('jump'), T('ui.act.jump'), MOB.L('tapD')]], cmds:() => E.cmdLines(TX('title'), TX('ctlKeys'), TX('ctlPad'), TX('ctlTouch')), resume:back, restart() { back(); restart(); }, skip() { back(); end(); }}); }
   function status() { const h = R.hero, n = 1 + R.all.filter(r => r !== h && (r.fin || r.s > h.s)).length, k = cl(h.s / C.FIN, 0, 1); return {id:'rio', kicker:TX('kicker'), title:TX('title'), hero:T('rio.hero'), t:R.t || 0, tiles:[['cup', n + '/' + R.all.length, TX('place')]], goal:TX('goal'), rows:[{k:'flag', t:TX('tentFinish'), v:Math.floor(k * 100) + '%', p:k}]}; }
 
   // ---------------- the finish film: the line in slow motion, the stop, the hero joins the rally by the trio elétrico and says the mission starts, then up over Copacabana (about 20 s)

@@ -788,6 +788,7 @@
     const v = E.player.vehicle; if (a === 'phone' && E.megaCD <= 0 && (!v || v.kind === 'bike')) { const pl = nearPile(v ? 6 : 4.5); if (pl) { if (v && Math.abs(v.vF || 0) > 6) { toast(T('ui.slowDown'), 1.2); return true; } takePhoto(pl); return true; } }
     return false;
   };
+  P.mob = m => drone && drone.state !== 'off' ? [m.act(0, 'drone', m.L('recall'), 'fire')] : null;   // on a phone: while the drone flies, the only button brings it back
   P.prompt = () => {
     if (drone && drone.state !== 'off') return null; const v = E.player.vehicle;
     const k = (t, g, kb) => (GP.connected ? g + ' ' : isTouch ? t + ' ' : '[' + kb + '] ');

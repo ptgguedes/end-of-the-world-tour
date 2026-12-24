@@ -100,7 +100,7 @@ c*=ex;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,sat);c=mix(c,c*c*(3.-2.*c)
     const Q = level(); if (Q === 0) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
     renderer.getDrawingBufferSize(siz); const w = siz.x | 0, h = siz.y | 0; if (w < 16 || h < 16) return; if (!R || R.w !== w || R.h !== h) R = make(w, h, Q);
     renderer.setRenderTarget(R.main); renderer.render(scene, camera); const sm = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false;
-    const L = look, night = E.sky ? E.sky.k : 0, F = R.fin.uniforms, t2 = Math.tan(camera.fov * Math.PI / 360); PJ.set(camera.near, camera.far, t2 * camera.aspect, t2); for (const m of [R.ao, R.aob, R.ray, R.fin]) m.uniforms.pj.value.copy(PJ);
+    const L = look, night = E.sky ? E.sky.k : 0, F = R.fin.uniforms, t2 = 1 / camera.projectionMatrix.elements[5]; PJ.set(camera.near, camera.far, t2 * camera.aspect, t2); for (const m of [R.ao, R.aob, R.ray, R.fin]) m.uniforms.pj.value.copy(PJ);
     if (Q > 1) { R.ao.uniforms.k.value = L.ao; pass(R.ao, R.A); const B = R.aob.uniforms; B.t.value = R.A.texture; B.d.value.set(2 / w, 0); pass(R.aob, R.B); B.t.value = R.B.texture; B.d.value.set(0, 2 / h); pass(R.aob, R.A); } F.ao.value = R.A.texture; F.kA.value = Q > 1 ? 1 : 0;
     const Bl = R.blur.uniforms, go = (s, d, x, y) => { Bl.t.value = s.texture; Bl.d.value.set(x, y); pass(R.blur, d); }; R.bright.uniforms.th.value = 0.88 - 0.16 * night; pass(R.bright, R.a); go(R.a, R.b, 4 / w, 0); go(R.b, R.a, 0, 4 / h); go(R.a, R.c, 6 / w, 0); go(R.c, R.d, 0, 9 / h); go(R.d, R.c, 14 / w, 0); go(R.c, R.d, 0, 18 / h); F.b.value = R.a.texture; F.b2.value = R.d.texture; F.kB.value = L.bloom * (1 + 0.6 * night);
     // sun
