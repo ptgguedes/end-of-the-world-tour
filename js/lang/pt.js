@@ -1638,7 +1638,7 @@ I18N.pt = {
   "intro": [
    "11 de novembro de 2026: greve geral na Espanha por moradia digna. Na Rambla, moradores pedem aluguel justo, mais moradia pública, limites aos apartamentos turísticos e salários que paguem o aluguel.",
    "Infiltrados extremistas levantam cartazes contra a moradia, os imigrantes e os direitos humanos — na rua e nas sacadas. Mire e derrube 15 cartazes com a pistola d'água (clique, R ou RT). Não chegue perto demais: eles reagem.",
-   "Os turistas de chapéu e camisa florida são neutros: chegue perto e converse com eles (tecla E ou botão Conversar). Responda bem às dúvidas sobre moradia digna e eles se juntam à manifestação. Convença 5. Suba nas bancas e caixotes para mirar melhor nas sacadas."
+   "Os turistas de chapéu e camisa florida são neutros: chegue perto e converse com eles (tecla E ou botão Conversar). Responda bem às dúvidas sobre moradia digna e eles se juntam à manifestação. Convença 10. Suba nas bancas e caixotes para mirar melhor nas sacadas."
   ],
   "goal": "Cartazes derrubados: {n}/{need} · Turistas convencidos: {m}/{need2}",
   "counter": "Cartazes",

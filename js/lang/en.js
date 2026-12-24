@@ -1638,7 +1638,7 @@ I18N.en = {
   "intro": [
    "11 November 2026: general strike in Spain for decent housing. On La Rambla, residents ask for fair rents, more public housing, limits on tourist flats and wages that can pay the rent.",
    "Extremist infiltrators hold up placards against housing, immigrants and human rights — in the street and on the balconies. Aim and knock down 15 placards with the water pistol (click, R or RT). Don't get too close: they react.",
-   "The tourists in hats and flowery shirts are neutral: get close and talk to them (E key or the Talk button). Answer their questions about decent housing well and they join the march. Win over 5. Climb the stalls and crates for a better aim at the balconies."
+   "The tourists in hats and flowery shirts are neutral: get close and talk to them (E key or the Talk button). Answer their questions about decent housing well and they join the march. Win over 10. Climb the stalls and crates for a better aim at the balconies."
   ],
   "goal": "Placards down: {n}/{need} · Tourists won over: {m}/{need2}",
   "counter": "Placards",

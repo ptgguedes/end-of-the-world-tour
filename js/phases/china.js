@@ -17,6 +17,7 @@
     sky:{top:0x8a94a0, bot:0xd8d0c0, fog:0xc0b8aa, sunPos:[-300, 220, -900], clouds:2, hemi:0.55, sunColor:0xffe8c8},
     hero:{glb:'models/hero_china.glb', female:true, face:'ea', bangs:true, skin:0xf2d4b6, eye:0x2a1608, hair:0x0a0808, style:'bob', top:0x2a5a8a, jacket:0x3a3a42, sleeve:0x3a3a42, longSleeve:true, legs:0x1a1a22, shoes:0xf2f2f2, extras:['megaphone', 'glasses']},
   };
+  const SCAN = 3;   // seconds the drone stays over a factory, once every square has been seen
   let stoves, fixed, aqi, smokeTex, aqiEl, crowd, holdT, lanterns, gates, GATE = null;
   let YARDS = [];   // courtyards (houses and works): inside them the camera stays within the walls and rises to look down at the heroine
   let homes, solar, factories, piles, photos, drone, droneHud, waterMats, bgSmoke, turbines;
@@ -293,16 +294,16 @@
       d.vel.x += (wx - d.vel.x) * Math.min(1, dt * 3); d.vel.z += (wz - d.vel.z) * Math.min(1, dt * 3);
       d.pos.x = clamp(d.pos.x + d.vel.x * dt, X0 - 12, 52); d.pos.z = clamp(d.pos.z + d.vel.z * dt, Z0 - 12, Z1 + 12); d.pos.y += (22 - d.pos.y) * Math.min(1, dt * 0.9);
       d.g.rotation.set(d.vel.z * 0.025, y, -d.vel.x * 0.025, 'YXZ');
-      // scanning: the drone must overfly every square of the target, then stay over it for 5 seconds
+      // scanning: the drone must overfly every square of the target, then stay over it for SCAN seconds
       let scanning = null; const high = d.pos.y > 12;
       for (const f of factories) { if (f.detected || f.done) continue; const a = f.area, inside = d.pos.x > a.x0 - 2.5 && d.pos.x < a.x1 + 2.5 && d.pos.z > a.z0 - 2.5 && d.pos.z < a.z1 + 2.5;
         if (high) f.cells.forEach(c => { if (!c.seen && Math.hypot(d.pos.x - c.x, d.pos.z - c.z) < c.r) { c.seen = true; c.m.material.color.setHex(0x30ff80); c.m.material.opacity = 0.6; sfx(1100, 0.04, 'triangle', 0.03); } });
         const seen = f.cells.filter(c => c.seen).length, all = seen === f.cells.length;
         if (inside) scanning = f;
         if (all) { if (inside && high) f.hold += dt; else f.hold = Math.max(0, f.hold - dt * 2); }
-        if (all && f.hold >= 5) { f.detected = true; f.g.grid.visible = false; toast(T('china.found.' + f.kind) + ' · ' + T('china.fnames')[f.i], 3); sfx(880, 0.12, 'triangle', 0.06); setTimeout(() => sfx(1320, 0.15, 'triangle', 0.06), 120); flash('#a0ffd0', 0.35); } }
+        if (all && f.hold >= SCAN) { f.detected = true; f.g.grid.visible = false; toast(T('china.found.' + f.kind) + ' · ' + T('china.fnames')[f.i], 3); sfx(880, 0.12, 'triangle', 0.06); setTimeout(() => sfx(1320, 0.15, 'triangle', 0.06), 120); flash('#a0ffd0', 0.35); } }
       const tx = $('dhTxt'), sc = $('dhScan'); if (tx) tx.innerHTML = '🛸 ' + T('china.sensor') + ' · 🔋 ' + Math.round(d.bat * 100) + '% · ' + (GP.connected ? 'RT' : isTouch ? '🛸' : '[R]') + ' ' + T('china.droneLand');
-      if (sc) { let h = ''; if (scanning && !scanning.detected) { const seen = scanning.cells.filter(c => c.seen).length, n = scanning.cells.length; h = seen < n ? '📡 ' + fmt(T('china.cover'), {a:seen, b:n}) : '📡 ' + fmt(T('china.hold'), {s:Math.max(0, 5 - scanning.hold).toFixed(1)}); } if (sc._h !== h) { sc._h = h; sc.innerHTML = h; sc.style.display = h ? '' : 'none'; } }
+      if (sc) { let h = ''; if (scanning && !scanning.detected) { const seen = scanning.cells.filter(c => c.seen).length, n = scanning.cells.length; h = seen < n ? '📡 ' + fmt(T('china.cover'), {a:seen, b:n}) : '📡 ' + fmt(T('china.hold'), {s:Math.max(0, SCAN - scanning.hold).toFixed(1)}); } if (sc._h !== h) { sc._h = h; sc.innerHTML = h; sc.style.display = h ? '' : 'none'; } }
     } else if (d.state === 'return') { // comes back over her, comes down and slips into the backpack
       d.t += dt; packPos(v3); const above = tmpV.set(v3.x, v3.y + 3.2, v3.z), dist = Math.hypot(d.pos.x - above.x, d.pos.z - above.z);
       if (dist > 0.6 || d.pos.y > above.y + 0.5) { const sp = Math.min(22, 3 + dist * 1.6); const dx = above.x - d.pos.x, dz = above.z - d.pos.z, l = Math.hypot(dx, dz) || 1; d.pos.x += dx / l * Math.min(dist, sp * dt); d.pos.z += dz / l * Math.min(dist, sp * dt); d.pos.y += (above.y - d.pos.y) * Math.min(1, dt * (dist < 6 ? 2.2 : 0.8)); d.land = 0; }

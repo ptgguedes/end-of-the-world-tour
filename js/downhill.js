@@ -337,7 +337,23 @@ const DOWNHILL = (() => {
     else closeOvl(); }
 
   // ---------------- the finish film: the line in slow motion, the stop, the hero joins the rally by the trio elétrico and says the mission starts, then up over Copacabana (about 20 s)
+  // the hero among the people of the rally: rumours debunked, three rules, and off they go (about 23 seconds)
+  function rallyTalk() {
+    const RT = k => REEL.T(k), c = R.hero.c, [da, ca, lu] = R.rally.greet, B = R.walk.to.clone(), hh = headAt(R.hero.s), fx = Math.sin(hh), fz = Math.cos(hh), rx = -fz, rz = fx, K = CINE._k;   /* f: towards the rally, r: to the right of whoever looks that way */
+    const put = (q, s, d, turn) => { q.root.position.set(B.x + rx * s + fx * d, B.y, B.z + rz * s + fz * d); q.root.rotation.set(0, hh + Math.PI - turn, 0); }, at = (s, d, y, ls, ld, ly) => { camera.position.set(B.x + rx * s + fx * d, B.y + y, B.z + rz * s + fz * d); camera.lookAt(B.x + rx * ls + fx * ld, B.y + ly, B.z + rz * ls + fz * ld); };
+    put(c, -0.55, 0, -0.55); put(da, 0.5, 0.1, 0.6); put(ca, 1.35, 0.5, 0.75); put(lu, -1.5, 0.55, -0.6); for (const q of [da, ca, lu, c]) { q.cheerMode = 'idle'; q.noMoves = false; }
+    K.mountUI('<div style="--rl:#9dffc4;position:absolute;inset:0">' + REEL.LINE + '</div>' + K.skipHint()); const z = $('cineUI').style.zIndex; $('cineUI').style.zIndex = 40; const f0 = camera.fov, S1 = (k, who, ch, cam, on) => ({s:RT(k), who, c:ch, d:[...RT(k)].length / (lang === 'zh' ? 7.4 : 19) + 1.0, f:40, cam, on}), e = REEL.sm;
+    const F = REEL.runner([
+      S1('rio1', RT('rio_n1'), da, u => at(-0.2 - 0.5 * e(u), -3.9 + 0.9 * e(u), 1.75, 0.05, 0.1, 1.32), () => { E.react(da, 'greet', 4); S('crowd_cheer', {vol:0.5}); }),
+      S1('rio2', T('rio.hero'), c, u => at(0.5, -1.75 + 0.1 * u, 1.58, -0.5, 0, 1.4), () => { put(c, -0.55, 0, -0.35); }),
+      S1('rio3', RT('rio_n2'), ca, u => at(0.35, -1.55, 1.6, 1.25, 0.5, 1.4), () => { put(c, -0.55, 0, -0.8); put(ca, 1.35, 0.5, 0.35); }),
+      S1('rio4', RT('rio_n3'), lu, u => at(-0.7 + 0.1 * u, -1.5, 1.56, -1.45, 0.55, 1.33), () => { put(lu, -1.5, 0.55, -0.2); E.react(lu, 'proud', 4); }),
+      S1('rio5', T('rio.hero'), c, u => at(-0.35, -1.95 + 0.35 * e(u), 1.42, -0.52, 0, 1.4), () => { put(c, -0.55, 0, -0.08); E.react(c, 'engage', 5); }),
+      S1('rio6', RT('rio_all'), da, u => at(-0.1, -2.9 - 1.0 * e(u), 1.5 + 0.7 * e(u), 0, 0.3, 1.45), () => { put(c, -0.55, 0, -0.1); put(da, 0.5, 0.1, 0.1); put(ca, 1.35, 0.5, 0.2); E.say(ca, 2); E.say(lu, 2); E.say(c, 2); for (const q of [c, da, ca, lu]) E.react(q, 'victory', 4); S('crowd_cheer', {vol:0.8}); })]);
+    return {F, tick(dt) { R.T += dt; entities(dt); for (const r of R.all) if (r !== R.hero) pose(r, dt); if (R.crowd) R.crowd.forEach(q => animChar(q, dt, 0, q.cheerMode || 'cheer')); animChar(c, dt, 0, 'idle'); }, end() { K.unmountUI(); $('cineUI').style.zIndex = z; camera.fov = f0; for (const q of [da, ca, lu]) q.cheerMode = 'cheer'; camL.set(B.x + fx * 4.5, B.y + 1.1, B.z + fz * 4.5); }}; }
   function finish(dt) {
+    if (R.talk) { R.talk.tick(dt); if (R.skipReq) { R.skipReq = false; R.talk.F.skip(); } if (R.talk.F.step(dt)) return; R.talk.end(); R.talk = null; R.ft = 13.2; }
+    if (!R.talked && R.dis && R.ft > 6.7) { R.talked = true; try { R.talk = rallyTalk(); return; } catch (e) { console.error(e); R.ft = 13.2; } }
     const h = R.hero, ft = (R.ft += dt), sl = ft < 2.6 ? 0.38 + ft * 0.1 : 1, d2 = dt * sl, T2 = 13.2, TE = 20.6, RL = R.rally;
     step(h, d2, {steer:(0 - h.d) * 0.25, pedal:0, brake:h.s > C.FIN + 4 ? 0.9 : 0.15});
     for (const r of R.rivals) { step(r, d2, r.s > C.FIN + 4 ? {steer:((-2.0 - r.idx * 1.25) - r.d) * 0.3, pedal:0, brake:0.8} : aiCtrl(r, d2)); if (!r.fin && r.s >= C.FIN) { r.fin = true; r.finT = R.t; R.order.push(r); } }
@@ -355,7 +371,7 @@ const DOWNHILL = (() => {
     if (R.dis) { const on = R.walk && R.walk.on; animChar(h.c, dt, on ? 1.4 : 0, on ? 'walk' : ft > 9.2 && ft < T2 - 0.4 ? 'talk' : ft < 9.2 ? 'greet' : 'cheer'); }
     if (R.crowd) R.crowd.forEach(c => animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'));
     // the welcome from the trio, then the hero's words: the mission starts here
-    { const A = TX('arrive'), el = $('dhLine'), li = ft > 6.2 && ft < 9.2 ? 0 : ft >= 9.2 && ft < T2 ? 1 : -1;
+    { const A = TX('arrive'), el = $('dhLine'), li = -1;   /* the welcome is now a scene of its own: rallyTalk() */
       if (li < 0 || !Array.isArray(A)) el.style.display = 'none'; else { const st = li ? 9.2 : 6.2, who = li ? T('rio.hero') : A[0], txt = who + ': ' + A[li + 1], n = Math.min(txt.length, Math.floor((ft - st) * 52) + who.length + 2); el.style.display = ''; el.textContent = txt.slice(0, n); } }
     // the camera: low beside the line, round the hero as he stops, beside him as he joins the rally, then up over the crowd, the trio and the beach
     const hp = R.dis ? h.c.root.position.clone().add(V(0, 1.25, 0)) : P(h.s, h.d, 1.2, V()), hh = headAt(h.s);
@@ -1513,7 +1529,7 @@ const DOWNHILL = (() => {
       bn.position.copy(mid).add(V(0, 1.95, 0)); bn.rotation.y = headAt(s) + Math.PI; scene.add(bn); R.anim.push((dt, t) => { bn.rotation.x = Math.sin(t * 1.3) * 0.04; });
       for (const [dd, p] of [[d0, a], [d1, b]]) { const pole = mesh(CG.cyl, toon(0x8a6a40), scene, p.x, p.y + 1.35, p.z); pole.scale.set(0.03, 2.7, 0.03); const c = person(s + 0.45, dd + (dd < 1 ? -0.3 : 0.3), 'cheer'); c.cheerMode = 'hold'; c.root.rotation.y = headAt(s) + Math.PI; } }
     // three who come to meet the hero when he gets off his bike
-    for (let i = 0; i < 3; i++) { const c = person(F + 31 + i * 0.8, 2.2 + i * 1.3, 'cheer', pick(['student', 'uni', 'teacher'])); c.root.rotation.y = headAt(F) + Math.PI; R.rally.greet.push(c); }
+    for (let i = 0; i < 3; i++) { const o = outfit(['artist', 'uni', 'student'][i], i !== 1), c = makeChar(Object.assign(o, {hat:null})); c.keepLod = true; P(F + 31 + i * 0.8, 2.2 + i * 1.3, 0.02, c.root.position); scene.add(c.root); c.cheerMode = 'cheer'; R.crowd.push(c); c.root.rotation.y = headAt(F) + Math.PI; R.rally.greet.push(c); }
     R.rally.face = face; }
   function buildWorld() {
     textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();

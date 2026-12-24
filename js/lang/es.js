@@ -1638,7 +1638,7 @@ I18N.es = {
   "intro": [
    "11 de noviembre de 2026: huelga general en España por una vivienda digna. En la Rambla, los vecinos piden alquileres justos, más vivienda pública, límites a los pisos turísticos y salarios que permitan pagar el alquiler.",
    "Infiltrados extremistas levantan pancartas contra la vivienda, los inmigrantes y los derechos humanos, en la calle y en los balcones. Apunta y derriba 15 pancartas con la pistola de agua (clic, R o RT). No te acerques demasiado: reaccionan.",
-   "Los turistas con sombrero y camisa floreada son neutrales: acércate y habla con ellos (tecla E o botón Hablar). Responde bien a sus dudas sobre la vivienda digna y se suman a la manifestación. Convence a 5. Sube a los puestos y cajones para apuntar mejor a los balcones."
+   "Los turistas con sombrero y camisa floreada son neutrales: acércate y habla con ellos (tecla E o botón Hablar). Responde bien a sus dudas sobre la vivienda digna y se suman a la manifestación. Convence a 10. Sube a los puestos y cajones para apuntar mejor a los balcones."
   ],
   "goal": "Pancartas derribadas: {n}/{need} · Turistas convencidos: {m}/{need2}",
   "counter": "Pancartas",

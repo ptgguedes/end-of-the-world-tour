@@ -1638,7 +1638,7 @@ I18N.fr = {
   "intro": [
    "11 novembre 2026 : grève générale en Espagne pour un logement digne. Sur la Rambla, les habitants demandent des loyers justes, plus de logements publics, des limites aux locations touristiques et des salaires qui permettent de payer le loyer.",
    "Des infiltrés extrémistes brandissent des pancartes contre le logement, les immigrés et les droits humains, dans la rue et sur les balcons. Vise et fais tomber 15 pancartes avec le pistolet à eau (clic, R ou RT). Ne t'approche pas trop : ils réagissent.",
-   "Les touristes en chapeau et chemise fleurie sont neutres : approche-toi et parle-leur (touche E ou bouton Parler). Réponds bien à leurs questions sur le logement digne et ils rejoignent la manifestation. Convaincs-en 5. Monte sur les étals et les caisses pour mieux viser les balcons."
+   "Les touristes en chapeau et chemise fleurie sont neutres : approche-toi et parle-leur (touche E ou bouton Parler). Réponds bien à leurs questions sur le logement digne et ils rejoignent la manifestation. Convaincs-en 10. Monte sur les étals et les caisses pour mieux viser les balcons."
   ],
   "goal": "Pancartes tombées : {n}/{need} · Touristes convaincus : {m}/{need2}",
   "counter": "Pancartes",

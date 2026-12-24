@@ -799,15 +799,34 @@
     return [L1, mirror(L1), L3, mirror(L3)];
   })();
   function npc(kind, route, speed, fake, frac) {
-    const v = kind === 'auto' ? makeVehicle('auto', 0x2f8a3a, {region:'delhi'}) : makeVehicle(kind, kind === 'pickup' ? 0x2a2a2a : pick([0xf2f2f2, 0x9a9a9a, 0xc8203a, 0x1d3f7a]), {region:'delhi'});
+    /* what drives in Delhi: autos, silver, blue and red saloons, white and black SUVs, black-and-yellow taxis, goods trucks, pickups; the size of each comes from its model */
+    const K = {auto:['auto', 0x2f8a3a], taxi:['sedan', 0x1a1a1a, 'taxi_blackyellow'], silver:['sedan', 0xb8bcc0, 'sedan_silver'], blue:['sedan', 0x1d3f7a, 'sedan_blue'], red:['sedan', 0xc8203a, 'sedan_red'], suvw:['suv', 0xf2f2f2, 'suv_white'], suvb:['suv', 0x1c1e22, 'suv_black'], truck:['truck', pick([0xd8732a, 0x2a6ab0, 0xb8322a])], pickup:['pickup', 0x2a2a2a, 'pickup_grey'], pickupr:['pickup', 0xb5161e, 'pickup_red']}[kind];
+    const v = makeVehicle(K[0], K[1], K[2] ? {region:'delhi', variant:K[2]} : {region:'delhi'}); v.g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(v.meshes && v.meshes.paint || v.g), LN = clamp(bx.max.z - bx.min.z, 2.4, 8.5), WD = kind === 'auto' ? 1.36 : clamp(bx.max.x - bx.min.x - 0.3, 1.5, 2.4), top = bx.max.y;
     scene.add(v.g);
-    let sign = null; if (fake) { sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.6), new THREE.MeshBasicMaterial({map:textTex('FAKE NEWS', {w:192, h:52, bg:'#111', color:'#ff3b5c'}), side:THREE.DoubleSide})); sign.position.set(0, 2.7, -0.6); v.g.add(sign); }
+    let sign = null; if (fake) { sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.6), new THREE.MeshBasicMaterial({map:textTex('FAKE NEWS', {w:192, h:52, bg:'#111', color:'#ff3b5c'}), side:THREE.DoubleSide})); sign.position.set(0, top + 0.42, -0.4); v.g.add(sign); for (const x of [-0.9, 0.9]) mesh(CG.box, toon(0x2a2a2a), v.g, x, top + 0.06, -0.4).scale.set(0.04, 0.3, 0.04); }
     // start somewhere along the loop
     const segs = route.map((p, i) => { const q = route[(i + 1) % route.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }), tot = segs.reduce((a, b) => a + b, 0);
     let d = frac * tot, i = 0; while (d > segs[i]) { d -= segs[i]; i++; }
     const p0 = route[i], p1 = route[(i + 1) % route.length], k = d / segs[i];
-    const c = {v, route, wp:(i + 1) % route.length, pos:new THREE.Vector3(p0[0] + (p1[0] - p0[0]) * k, 0, p0[1] + (p1[1] - p0[1]) * k), h:Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), speed, cur:0, fake, sign, cd:0, stopT:0, waitT:0, dodge:0, ghost:0, honk:rand(2, 8), half:kind === 'auto' ? 1.45 : kind === 'pickup' ? 2.85 : 2.3, len:kind === 'auto' ? 2.4 : kind === 'pickup' ? 5.6 : 4.4};
+    const c = {v, route, wp:(i + 1) % route.length, pos:new THREE.Vector3(p0[0] + (p1[0] - p0[0]) * k, 0, p0[1] + (p1[1] - p0[1]) * k), h:Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), speed, cur:0, fake, sign, cd:0, stopT:0, waitT:0, dodge:0, ghost:0, honk:rand(2, 8), half:LN / 2 + 0.1, len:LN, wid:WD, back:0, chain:0, kind};
     traffic.push(c); return c;
+  }
+  // every vehicle is an oriented box of its real size; mtv: the shortest push that separates two of them (null when they are apart)
+  let heroStuck = 0;
+  const box = (x, z, h, L, W) => ({x, z, fx:Math.sin(h), fz:Math.cos(h), l:L / 2, w:W / 2});
+  const mtv = (A, B) => { let best = 1e9, bx = 0, bz = 0; const dx = B.x - A.x, dz = B.z - A.z;
+    for (const [nx, nz] of [[A.fx, A.fz], [A.fz, -A.fx], [B.fx, B.fz], [B.fz, -B.fx]]) { const rA = A.l * Math.abs(A.fx * nx + A.fz * nz) + A.w * Math.abs(A.fz * nx - A.fx * nz), rB = B.l * Math.abs(B.fx * nx + B.fz * nz) + B.w * Math.abs(B.fz * nx - B.fx * nz), d = dx * nx + dz * nz, o = rA + rB + 0.06 - Math.abs(d); if (o <= 0) return null; if (o < best) { best = o; const sg = d < 0 ? -1 : 1; bx = nx * sg; bz = nz * sg; } }
+    return [bx * best, bz * best]; };
+  const bodyOf = (c) => box(c.pos.x, c.pos.z, c.h, c.len, c.wid), place = (c) => { c.v.g.position.x = c.pos.x; c.v.g.position.z = c.pos.z; }, busBox = (e = 0) => box(bus.pos.x, bus.pos.z, bus.h, 11.2 + e, 2.6 + e), tukBox = (e = 0) => box(tuk.pos.x, tuk.pos.z, tuk.h, 2.7 + e, 1.4 + e), heroBox = (e) => stage === 2 && tuk ? tukBox(e) : busBox(e);
+  // the hero must always be able to get out: when she pushes the pedal and does not move, whoever is close gives way — those facing her reverse, those past her drive on, and the queue behind them makes room too;
+  // a car that still cannot get out of the way after five seconds is taken off to another part of its loop
+  function giveWay(dt, drv) {
+    const push = Math.abs(readMove().iz) > 0.25 && E.state === 'play', sp = Math.hypot(drv.vel.x, drv.vel.z); heroStuck = push && sp < 1.3 ? heroStuck + dt : Math.max(0, heroStuck - dt * 2.5);
+    if (heroStuck > 0.55) { const A = heroBox(9), HB = heroBox(4.5); let honk = false; for (const c of traffic) if (mtv(A, bodyOf(c))) { const f = (drv.pos.x - c.pos.x) * Math.sin(c.h) + (drv.pos.z - c.pos.z) * Math.cos(c.h); c.back = f > -0.5 ? -1 : 1; c.backT = 1.3; honk = true;
+        if (heroStuck > 5 && mtv(HB, bodyOf(c))) { let bd = 0, bi = -1; c.route.forEach((q, i) => { const d = Math.hypot(q[0] - drv.pos.x, q[1] - drv.pos.z); if (d > bd && !traffic.some(o => o !== c && Math.hypot(o.pos.x - q[0], o.pos.z - q[1]) < 14) && !barricades.some(b => b.on && Math.hypot(b.x - q[0], b.z - q[1]) < 14)) { bd = d; bi = i; } }); if (bi >= 0 && bd > 60) { const q = c.route[bi], r = c.route[(bi + 1) % c.route.length]; for (let k = 0; k < 8; k++) burst(E.smoke, c.pos.x + rand(-1, 1), c.pos.y + 0.8, c.pos.z + rand(-1, 1), 1, 0.8, [new THREE.Color(0xd8d4cc)]); c.pos.x = q[0]; c.pos.z = q[1]; c.h = Math.atan2(r[0] - q[0], r[1] - q[1]); c.wp = (bi + 1) % c.route.length; c.cur = 0; c.backT = 0; c.dodge = 0; place(c); } } }
+      if (honk && heroStuck - dt <= 0.55) S('veh_car_horn', {vol:0.5}); if (heroStuck > 5.2) heroStuck = 0; }
+    /* the wave travels back along the queue: the car behind one that reverses reverses too */
+    for (const c of traffic) if (c.backT > 0 && c.back < 0) for (const o of traffic) if (o !== c && !(o.backT > 0.3)) { const rx = o.pos.x - c.pos.x, rz = o.pos.z - c.pos.z, al = rx * Math.sin(c.h) + rz * Math.cos(c.h), la = Math.abs(rx * Math.cos(c.h) - rz * Math.sin(c.h)); if (al < 0 && al > -(c.half + o.half + 3) && la < 2.2) { o.back = (c.pos.x - o.pos.x) * Math.sin(o.h) + (c.pos.z - o.pos.z) * Math.cos(o.h) > 0 ? -1 : 1; o.backT = c.backT; } }
   }
   const busDist = (x, z) => { // distance from a point to the bus's long axis
     const fx = Math.sin(bus.h), fz = Math.cos(bus.h), t = clamp((x - bus.pos.x) * fx + (z - bus.pos.z) * fz, -4.6, 4.6);
@@ -823,7 +842,7 @@
     for (const z of [0.12, -0.32]) { box(gm, 0, 0.035, L * z, 0.78, 0.07, 0.78); box(wm, 0, 0.08, L * z, 0.66, 0.04, 0.66); }
     const n = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.6, W * 0.3), stdMat({map:textTex(['620'], {w:256, h:128, bg:'rgba(0,0,0,0)', color:'#1f5f3a', size:104}), transparent:true, roughness:0.6, polygonOffset:true, polygonOffsetFactor:-2})); n.rotation.set(-Math.PI / 2, 0, Math.PI); n.position.set(0, H + 0.03, L * 0.27); G.add(n); G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); g.add(G); }
   P.build = () => {
-    glbTemplate(JASPAL.glb, () => {});   // parse Jaspal's model now, so he is ready the moment the call comes
+    ['journalist_f', 'del_student_f'].forEach(n => E.preloadNpc('npc_' + n)); glbTemplate(JASPAL.glb, () => {});   // parse Jaspal's model now, so he is ready the moment the call comes
     if (P._open0) Object.assign(P, P._open0); else P._open0 = {openStart:P.openStart, openUpdate:P.openUpdate, openEnd:P.openEnd, openDur:P.openDur};   // the second act borrows the opening hooks for its phone call
     stage = 1; tuk = null; jCount = 0; rach = null; jas = null; seats = []; bars2 = []; if (callEl) { callEl.remove(); callEl = null; } P.scoreSkip = [1];
     aboard = []; stops = []; traffic = []; crowd = []; barricades = []; spawnT = 1; boardT = 0; barT = 25;
@@ -839,9 +858,9 @@
       const nx = (sx - x), nz = (sz - z), nl = Math.hypot(nx, nz); stops.push({x, z, sx, sz, nx:nx / nl, nz:nz / nl, rot, q:[], cap:clamp(Math.round((Math.hypot(x - DEST.x, z - DEST.z) - 40) / 32), 1, 8)});   // the farther from Jantar Mantar, the more students wait at the stop
     });
     // traffic: autos and cars (bump), fake-news pickups (hit) spread along the four loops
-    for (let i = 0; i < 12; i++) npc(i % 3 ? 'auto' : 'sedan', LOOPS[i % 4], rand(7.5, 10.5), false, (i >> 2) / 3 + rand(0, 0.12));
+    { const mix = ['taxi', 'silver', 'auto', 'suvw', 'auto', 'truck', 'blue', 'auto', 'red', 'auto', 'taxi', 'silver', 'suvb']; for (let i = 0; i < 12; i++) npc(mix[i], LOOPS[i % 4], mix[i] === 'truck' ? rand(6.5, 7.5) : rand(7.5, 10.5), false, (i >> 2) / 3 + rand(0, 0.12)); } heroStuck = 0;
     const fakes = E.diff === 'hard' ? 6 : 4;
-    for (let i = 0; i < fakes; i++) npc('pickup', LOOPS[(i + 1) % 4], rand(9, 11.5), true, 0.17 + (i >> 2) * 0.5 + rand(0, 0.1));
+    for (let i = 0; i < fakes; i++) npc(['pickup', 'suvb', 'truck', 'pickupr', 'pickup', 'suvb'][i], LOOPS[(i + 1) % 4], rand(9, 11.5), true, 0.17 + (i >> 2) * 0.5 + rand(0, 0.1));
     // police barricades across the roads (striped bar on trestles + cones); two or three stand at a time
     BARS.forEach(([x, z, ax, len]) => {
       const g = HOMES.barrier(len);
@@ -886,43 +905,49 @@
     if (stage !== 1) return; if (E.state !== 'play') { E.later(startHandover, 700); return; }
     stage = 1.5; aboard.length = 0; bus.vel.set(0, 0, 0); bus.vF = 0; lockdown();
     tuk = E.addVehicle(makeVehicle('auto', 0x2f8a3a, {region:'delhi'}), TUK0[0], TUK0[1], TUK0[2], 'tuktuk'); tuk.g.scale.setScalar(1.12);   // Jaspal's own auto: a touch roomier than the parked ones, so a tall driver in a turban clears the canopy
-    Object.assign(P, {openStart:hoStart, openUpdate:hoUpdate, openEnd:hoEnd, openDur:15}); startOpening(P);
+    Object.assign(P, {openStart:hoStart, openUpdate:hoUpdate, openEnd:hoEnd, openRender:hoRender, openDur:30}); startOpening(P);
   }
   let hoLines = [], hoK = -1;
   function hoStart() {
     rach = E.player.c; E.player.vehicle = null; rach.root.visible = true; const [dx, dz] = L2W(0.6, DOORF); rach.root.position.set(dx, H(dx, dz) + 0.3, dz); rach.root.rotation.y = bus.h + Math.PI / 2; setBusDoor('front', 0.01);   // she steps down out of the front door, which closes behind her
     try { const T2 = giveTools(rach); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) T2.phone.visible = true; } catch (e) {}
     jas = makeChar(JASPAL); jas.keepLod = true; scene.add(jas.root); const sx = tuk.pos.x + Math.cos(tuk.h) * 1.6, sz = tuk.pos.z - Math.sin(tuk.h) * 1.6; jas.root.position.set(sx, H(sx, sz), sz); jas.root.rotation.y = tuk.h + Math.PI;
-    hoLines = (T('delhi.call') || []).slice(); hoK = -1;
-    callEl = document.createElement('div'); callEl.id = 'hoCall'; callEl.style.cssText = 'position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:26;width:min(86vw,720px);pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#fff';
-    callEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><b id="hoA" style="background:#c8203a;padding:4px 12px;border-radius:14px;font:700 14px Oswald,sans-serif;letter-spacing:.05em">📱 ' + esc(T('delhi.hero')) + '</b><span id="hoT" style="font:600 12px Inter;opacity:.8">📞 00:00</span><b id="hoB" style="background:#1d3c78;padding:4px 12px;border-radius:14px;font:700 14px Oswald,sans-serif;letter-spacing:.05em">📱 ' + esc(T('delhi.jaspal')) + '</b></div><div id="hoL" style="background:rgba(10,14,24,.88);padding:12px 18px;border-radius:8px;font:600 clamp(14px,2vw,19px)/1.4 Inter,sans-serif;min-height:2.8em;border-left:6px solid #c8203a"></div>';
-    document.body.appendChild(callEl); toast('🚧 ' + T('delhi.lockdown'), 3); S('ui_phone_ring') || [880, 0, 880].forEach((f, i) => f && setTimeout(() => sfx(f, 0.25, 'sine', 0.05), i * 300));
+    hoLines = (T('delhi.call') || []).slice(); hoK = -1; hoAt = []; let t0 = 3.0; for (const l of hoLines) { hoAt.push(t0); t0 += REEL.durOf(l[1]) - 0.8; } hoT = t0; P.openDur = hoT + 1.5; hoFov = camera.fov;
+    const holdPhone = (c) => { try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(1.57, 0, 3.14); T2.phone.position.set(0, 0, 0); } } catch (e) {} }; holdPhone(rach); holdPhone(jas);
+    for (const n of ['labels', 'touch']) if ($(n)) $(n).style.visibility = 'hidden'; callEl = REEL.phone({name:T('delhi.jaspal'), label:REEL.T('phone')}); const el = document.getElementById('rpF'); if (el) el.style.visibility = 'hidden';
+    toast('🚧 ' + T('delhi.lockdown'), 3); S('ui_phone_ring') || [880, 0, 880].forEach((f, i) => f && setTimeout(() => sfx(f, 0.25, 'sine', 0.05), i * 300));
   }
+  // the call: one steady picture, Rachana on the left in the street, Jaspal live on the screen of the phone beside her, her own small picture in its corner
+  let hoAt = [], hoT = 13.6, hoFov = 55; const _hp = new THREE.Vector3();
+  const headOf = (c) => { const B = c.glb && c.glb.B; c.root.updateMatrixWorld(true); if (B && B.head) return B.head.getWorldPosition(_hp); return c.root.localToWorld(_hp.set(0, 1.55, 0)); };
+  function hoRender() {
+    if (!callEl || !rach || !jas || E.openT < 2.4) return; const lens = (cam, c, D) => { cam.far = camera.far; const h = headOf(c), a = c.root.rotation.y - 0.12; cam.fov = 40; cam.position.set(h.x + Math.sin(a) * D, h.y + 0.1, h.z + Math.cos(a) * D); cam.lookAt(h.x, h.y - 0.02, h.z); };
+    lens(callEl.PC, jas, 1.18); lens(callEl.MC, rach, 1.0); const off = [rach, jas].map(c => c.tools && c.tools.phone).filter(Boolean); off.forEach(o => { o.visible = false; }); callEl.render(); off.forEach(o => { o.visible = true; }); }
   function hoUpdate(dt, t) {
-    const per = 13.6 / Math.max(1, hoLines.length), k = Math.min(hoLines.length - 1, Math.floor(t / per));
-    if (k !== hoK && hoLines[k]) { hoK = k; const [who] = hoLines[k], L = document.getElementById('hoL'); if (L) { L.style.borderLeftColor = who === 'a' ? '#c8203a' : '#1d3c78'; L.textContent = ''; } sfx(who === 'a' ? 880 : 660, 0.06, 'sine', 0.04); }
-    if (hoLines[k]) { const tt = t - k * per, txt = hoLines[k][1], L = document.getElementById('hoL'), n = Math.min(txt.length, Math.floor(tt * 42)); if (L && L.textContent.length !== n) L.textContent = txt.slice(0, n);
-      const A = document.getElementById('hoA'), B = document.getElementById('hoB'); if (A) A.style.outline = hoLines[k][0] === 'a' ? '2px solid #fff' : 'none'; if (B) B.style.outline = hoLines[k][0] === 'b' ? '2px solid #fff' : 'none'; }
-    const ck = document.getElementById('hoT'); if (ck) ck.textContent = '📞 00:' + String(Math.floor(t)).padStart(2, '0');
-    const speaking = hoLines[k] && hoLines[k][0];
-    const rp = rach.root.position, jp = jas.root.position;
-    if (t < 2.6) {   // the front door folds open, Rachana steps down to the pavement with the phone to her ear, the door closes
-      setBusDoor('front', t < 0.5 ? t / 0.5 : t < 1.9 ? 1 : 1 - (t - 1.9) / 0.7);
-      const u = clamp((t - 0.35) / 1.2, 0, 1), [ax, az] = L2W(0.6, DOORF), [bx, bz] = L2W(DX + 1.3, DOORF + 0.6); rp.set(ax + (bx - ax) * u, 0, az + (bz - az) * u); rp.y = H(rp.x, rp.z) + 0.3 * (1 - Math.min(1, u * 2));
-      animChar(rach, dt, u > 0 && u < 1 ? 2.2 : 0, u > 0 && u < 1 ? 'walk' : 'phone'); }
-    else animChar(rach, dt, 0, 'phone');
-    if (t > 13.6) {   // Jaspal walks round to the open side of his auto, grabs the roof bar and climbs in behind the handlebar (an auto has no doors)
-      const u = Math.min(1, (t - 13.6) / 0.95), w = clamp((t - 14.55) / 0.45, 0, 1), [sx, sz] = localToWorld(tuk, 0.95, 0.3), [ex, ez] = localToWorld(tuk, 0, 0.3);
+    const rp = rach.root.position, jp = jas.root.position; let k = -1; for (let i = 0; i < hoAt.length; i++) if (t >= hoAt[i]) k = i; const on = t >= 2.4 && t < hoT, L = callEl && callEl.line, sp = k >= 0 && t < hoT ? hoLines[k][0] : '';
+    if (k !== hoK && k >= 0 && t < hoT) { hoK = k; const [who, txt] = hoLines[k], c = who === 'a' ? rach : jas; c.sayText = null; E.say(c, txt, REEL.durOf(txt) - 1.2); callEl.speak(who); L.style.display = 'block'; L.firstElementChild.textContent = who === 'a' ? T('delhi.hero') : T('delhi.jaspal'); L.lastElementChild.textContent = ''; sfx(who === 'a' ? 880 : 660, 0.06, 'sine', 0.04); }
+    if (k >= 0 && t < hoT) { const txt = [...hoLines[k][1]], n = Math.min(txt.length, Math.floor((t - hoAt[k]) * (lang === 'zh' ? 18 : 46))), q = txt.slice(0, n).join(''); if (L.lastElementChild.textContent !== q) L.lastElementChild.textContent = q; }
+    if (on) { const el = document.getElementById('rpF'); if (el && el.style.visibility === 'hidden') { el.style.visibility = ''; S('cine_call_connect'); } callEl.time(t - 2.0); } if (t >= hoT) callEl.hang();
+    const talk = (w) => sp === w && t < hoAt[k] + REEL.durOf(hoLines[k][1]) - 1.0;
+    if (t < 2.2) {   // the front door folds open, Rachana steps down to the pavement, the door closes
+      setBusDoor('front', t < 0.5 ? t / 0.5 : t < 1.6 ? 1 : 1 - (t - 1.6) / 0.6);
+      const u = clamp((t - 0.35) / 1.2, 0, 1), [ax, az] = L2W(0.6, DOORF), [bx, bz] = L2W(DX + 1.5, DOORF + 0.6); rp.set(ax + (bx - ax) * u, 0, az + (bz - az) * u); rp.y = H(rp.x, rp.z) + 0.3 * (1 - Math.min(1, u * 2));
+      animChar(rach, dt, u > 0 && u < 1 ? 2.2 : 0, u > 0 && u < 1 ? 'walk' : 'idle'); }
+    else { setBusDoor('front', 0); const want = bus.h + (P._w || 0.5) + 0.42; rach.root.rotation.y += Math.atan2(Math.sin(want - rach.root.rotation.y), Math.cos(want - rach.root.rotation.y)) * Math.min(1, dt * 5); animChar(rach, dt, 0, t < hoT ? (talk('a') ? 'selfieTalk' : 'selfie') : 'idle'); }
+    if (t > hoT) {   // Jaspal walks round to the open side of his auto, grabs the roof bar and climbs in behind the handlebar (an auto has no doors)
+      if (jas.tools && jas.tools.phone) jas.tools.phone.visible = false; const w = clamp((t - hoT - 0.95) / 0.45, 0, 1), [sx, sz] = localToWorld(tuk, 0.95, 0.3), [ex, ez] = localToWorld(tuk, 0, 0.3);
       if (w <= 0) { jp.x += (sx - jp.x) * Math.min(1, dt * 5); jp.z += (sz - jp.z) * Math.min(1, dt * 5); jp.y = H(jp.x, jp.z); jas.root.rotation.y = Math.atan2(sx - jp.x, sz - jp.z) || jas.root.rotation.y; animChar(jas, dt, 2.4, 'walk'); }
       else { jp.set(sx + (ex - sx) * w, 0, sz + (ez - sz) * w); jp.y = H(jp.x, jp.z) + 0.47 * 1.12 * Math.sin(w * Math.PI / 2); jas.root.rotation.y = tuk.h - Math.PI / 2 * (1 - w); animChar(jas, dt, 0, w < 1 ? 'walk' : 'drive'); } }
-    else animChar(jas, dt, 0, 'phone');
-    if (t < 13.6 && speaking === 'a') { const a = rach.root.rotation.y; camLook(dt, rp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.2, rp.y + 1.75, rp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.2, rp.x, rp.y + 1.5, rp.z, t < 0.1 ? 60 : 3); }
-    else if (t < 13.6) { const a = jas.root.rotation.y; camLook(dt, jp.x + Math.sin(a) * 3.2 - Math.cos(a) * 1.3, jp.y + 1.75, jp.z + Math.cos(a) * 3.2 + Math.sin(a) * 1.3, jp.x, jp.y + 1.5, jp.z, 3); }
-    else { camLook(dt, tuk.pos.x - Math.sin(tuk.h) * 6.5, tuk.pos.y + 2.6, tuk.pos.z - Math.cos(tuk.h) * 6.5, tuk.pos.x, tuk.pos.y + 1.2, tuk.pos.z, 2.2); }
+    else animChar(jas, dt, 0, talk('b') ? 'selfieTalk' : 'selfie');
+    const setF = f => { if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } };
+    if (t < 2.2) { setF(46); const [ex, ez] = L2W(DX + 1.5, DOORF + 0.6), a = bus.h + 0.75; camLook(dt, ex + Math.sin(a) * 5.2, H(ex, ez) + 1.8, ez + Math.cos(a) * 5.2, ex, H(ex, ez) + 1.2, ez, t < 0.1 ? 60 : 3); }
+    else if (t < hoT) { setF(40); const a = bus.h + 0.95 + Math.sin(t * 0.25) * 0.03, D = 2.75, cx = rp.x + Math.sin(a) * D, cz = rp.z + Math.cos(a) * D, rx = Math.cos(a), rz = -Math.sin(a);   /* she stays in the left third: the phone fills the right */
+      const px = cx + rx * 0.75, pz = cz + rz * 0.75; camera.position.lerp(tmpV.set(px, rp.y + 1.62, pz), t < 2.3 ? 1 : Math.min(1, dt * 4)); camera.lookAt(camera.position.x - Math.sin(a) * D, rp.y + 1.38, camera.position.z - Math.cos(a) * D); }
+    else { setF(hoFov); camLook(dt, tuk.pos.x - Math.sin(tuk.h) * 6.5, tuk.pos.y + 2.6, tuk.pos.z - Math.cos(tuk.h) * 6.5, tuk.pos.x, tuk.pos.y + 1.2, tuk.pos.z, t < hoT + 0.1 ? 60 : 2.2); }
   }
   function hoEnd() {
-    if (callEl) { callEl.remove(); callEl = null; } if (jas) { scene.remove(jas.root); const k = ALLCHARS.indexOf(jas); if (k >= 0) ALLCHARS.splice(k, 1); jas = null; }
-    if (rach) { const [dx, dz] = L2W(DX + 1.3, DOORF + 0.6); rach.root.position.set(dx, H(dx, dz), dz); rach.root.rotation.y = bus.h + Math.PI / 2; try { const T2 = rach.tools || {}; Object.keys(T2).forEach(n => T2[n].visible = false); } catch (e) {} }
+    for (const n of ['labels', 'touch']) if ($(n)) $(n).style.visibility = ''; camera.fov = hoFov; camera.updateProjectionMatrix(); if (callEl) { callEl.remove(); callEl = null; } if (jas) { scene.remove(jas.root); const k = ALLCHARS.indexOf(jas); if (k >= 0) ALLCHARS.splice(k, 1); jas = null; }
+    if (rach) { const [dx, dz] = L2W(DX + 1.3, DOORF + 0.6); rach.root.position.set(dx, H(dx, dz), dz); rach.root.rotation.y = bus.h + Math.PI / 2; try { const T2 = rach.tools || {}; Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.rotation.set(0, 0, 0); T2.phone.position.set(0, 0, 0); } } catch (e) {} }
     E.setHero(JASPAL, tuk.pos.x, tuk.pos.z, tuk.h); E.player.vehicle = tuk; E.player.c.root.visible = true; E.checkpoint.copy(tuk.pos); E.cam.yaw = tuk.h + Math.PI; E.cam.snap = true;
     seats = [-0.38, 0, 0.38].map((x) => { const o = outfit(pick(['uni', 'student'])); o.extras = ['books']; const c = makeChar(o); c.root.scale.setScalar(0.86); c.root.position.set(x, 0.12, -0.95); c.root.visible = false; tuk.g.add(c.root); return c; });
     stage = 2; aboard.length = 0; P.scoreSkip = [2]; E.timeLeft += 90; updHUD(); E.later(() => toast('🛺 ' + T('delhi.tukGo'), 3.2), 400);
@@ -995,6 +1020,7 @@
     }
     crowd.forEach((p, i) => animChar(p.c, dt, 0, i % 3 ? 'cheer' : 'hold')); LIFE.step(dt, bp, drv);
     // traffic: follow the loop, keep distance from whatever is ahead (cars, the bus, barricades)
+    giveWay(dt, drv);
     traffic.forEach(c => {
       const w = c.route[c.wp]; let dx = w[0] - c.pos.x, dz = w[1] - c.pos.z, d = Math.hypot(dx, dz);
       if (d < 3) { c.wp = (c.wp + 1) % c.route.length; }
@@ -1004,17 +1030,18 @@
       if (c.ghost <= 0) traffic.forEach((o, j) => { if (o === c) return; const g = sees(c, o.pos.x, o.pos.z, 1.8); if (g === 99) return;
         if (sees(o, c.pos.x, c.pos.z, 1.8) < 99 && traffic.indexOf(c) < j) return; // crossing: both see each other, the lower index goes first
         const g2 = Math.max(0, g - o.half); if (g2 < gap) { gap = g2; what = o.cur < 0.5 ? 'queue' : 'car'; } });
-      for (let t = -4; t <= 4; t += 2) ahead(bus.pos.x + Math.sin(bus.h) * t, bus.pos.z + Math.cos(bus.h) * t, 2.3, 'bus');
+      const headOn = Math.sin(c.h) * Math.sin(drv.h) + Math.cos(c.h) * Math.cos(drv.h) < 0.3; if (stage === 1 || Math.hypot(bus.pos.x - c.pos.x, bus.pos.z - c.pos.z) < 24) for (let t = -5.4; t <= 5.4; t += 1.8) ahead(bus.pos.x + Math.sin(bus.h) * t, bus.pos.z + Math.cos(bus.h) * t, 2.3, 'bus');
       for (const b of barricades.concat(bars2)) if (b.on) ahead(clamp(c.pos.x + fx * 6, b.box.x0, b.box.x1), clamp(c.pos.z + fz * 6, b.box.z0, b.box.z1), 2.0, 'bar');
       if (stage === 2 && tuk) ahead(tuk.pos.x, tuk.pos.z, 1.3, 'bus');
-      const need = c.half + 1.5; let target = c.stopT > 0 ? 0 : c.speed * clamp((gap - need) / 6, 0, 1);
+      const need = c.half + (what === 'bus' ? (headOn ? 6.5 : 4.5) : 1.7); let target = c.stopT > 0 ? 0 : c.speed * clamp((gap - need) / 6, 0, 1);
       c.waitT = target < 0.5 && c.stopT <= 0 ? c.waitT + dt : 0;
       if (c.ghost > 0) c.ghost -= dt; else if (c.waitT > 7 && (what === 'car' || what === 'queue') && !barricades.some(b => b.on && Math.hypot(b.x - c.pos.x, b.z - c.pos.z) < 40)) { c.ghost = 1.5; c.waitT = 0; } // rare gridlock in a crossing: let one car through
-      if (c.waitT > 4 && what === 'bus') { c.dodge = 2.5; c.waitT = 0; if (Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z) < 40) S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(rand(380, 520), 0.25, 'square', 0.02); } // stuck behind something: squeeze past it
-      if (c.dodge > 0) { c.dodge -= dt; target = Math.max(target, 3); dx += fz * 2.8; dz -= fx * 2.8; }
+      if (c.waitT > 4 && what === 'bus' && !headOn && drv.vel.lengthSq() < 1 && heroStuck <= 0 && !traffic.some(o => o !== c && Math.hypot(o.pos.x - (c.pos.x + fx * 11 + fz * 3), o.pos.z - (c.pos.z + fz * 11 - fx * 3)) < 9)) { c.dodge = 6; c.waitT = 0; if (Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z) < 40) S('veh_car_horn', {pos:c.pos, ref:10}) || sfx(rand(380, 520), 0.25, 'square', 0.02); } // stuck behind something: squeeze past it
+      if (c.dodge > 0) { c.dodge -= dt; const ex = bus.pos.x - c.pos.x, ez = bus.pos.z - c.pos.z, past = (stage === 1 ? ex * fx + ez * fz : -9) < -7; if (past) c.dodge = 0; else { target = Math.max(target, 4); const off = d > 0.1 ? 6 / d : 0; dx = dx * off + fz * 4.4; dz = dz * off - fx * 4.4; } }
+      if (c.backT > 0) { c.backT -= dt; c.dodge = 0; target = c.back * 3.4; }
       if (c.stopT > 0) c.stopT -= dt; else if (c.sign) c.sign.material.color.setHex(0xffffff);
-      c.cur += (target - c.cur) * Math.min(1, dt * (target < c.cur ? 4 : 1.6)); // brake hard, accelerate gently — never in reverse
-      const h0 = c.h; c.h = turnTo(c.h, Math.atan2(dx, dz), dt * (1.2 + c.cur * 0.25));
+      c.cur += (target - c.cur) * Math.min(1, dt * (target < c.cur ? 4 : 1.6)); // brake hard, accelerate gently; in reverse only to give way
+      const h0 = c.h; if (c.cur > 0.05 && !(c.backT > 0)) c.h = turnTo(c.h, Math.atan2(dx, dz), dt * (0.5 + c.cur * 0.3));
       c.pos.x += Math.sin(c.h) * c.cur * dt; c.pos.z += Math.cos(c.h) * c.cur * dt;
       resolve(c.pos, 1.0);
       { const fx2 = Math.sin(c.h), fz2 = Math.cos(c.h), hf = H(c.pos.x + fx2 * 1.3, c.pos.z + fz2 * 1.3), hr = H(c.pos.x - fx2 * 1.3, c.pos.z - fz2 * 1.3); c.pos.y = (hf + hr) / 2; c.v.g.rotation.order = 'YXZ'; c.v.g.rotation.x = -Math.atan2(hf - hr, 2.6); }
@@ -1023,26 +1050,21 @@
       const near = Math.hypot(bp.x - c.pos.x, bp.z - c.pos.z); oilTruck(c, dt, near);
       c.honk -= dt; if (c.honk <= 0) { c.honk = rand(3, 9); if (near < 40) S('veh_car_horn', {pos:c.pos, ref:8, vol:0.6}) || sfx(rand(380, 520), 0.12, 'square', 0.015); }
       // contact with the bus: both bounce, fake-news trucks cost a heart
-      if (near < 9 && (stage === 2 ? Math.hypot(tuk.pos.x - c.pos.x, tuk.pos.z - c.pos.z) < 1.1 + c.len * 0.35 : busDist(c.pos.x, c.pos.z) < 1.25 + c.len * 0.3) && c.cd <= 0) {
-        c.cd = 1.5; c.cur = 0; const rel = drv.vel.length(); drv.vel.multiplyScalar(-0.3); drv.vF *= -0.3; E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06);
-        const nx = c.pos.x - drv.pos.x, nz = c.pos.z - drv.pos.z, nl = Math.hypot(nx, nz) || 1; c.pos.x += nx / nl * 0.8; c.pos.z += nz / nl * 0.8;
-        if (c.fake && c.stopT <= 0) E.hit(c); else toast('🛺 !', 0.8);
-      }
+      const hit = near < 11 && c.cd <= 0 ? mtv(heroBox(0.16), bodyOf(c)) : null;
+      if (hit) { const hl = Math.hypot(hit[0], hit[1]) || 1, nx = hit[0] / hl, nz = hit[1] / hl, vn = drv.vel.x * nx + drv.vel.z * nz - (Math.sin(c.h) * nx + Math.cos(c.h) * nz) * c.cur, head = Math.abs(drv.vel.x * nx + drv.vel.z * nz);
+        if (vn > 1.8) { c.cd = 1.4; const rel = drv.vel.length(); if (head > 1.5) { drv.vel.multiplyScalar(-0.22); drv.vF *= -0.22; } E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06); c.cur = 0; c.back = (drv.pos.x - c.pos.x) * Math.sin(c.h) + (drv.pos.z - c.pos.z) * Math.cos(c.h) > 0 ? -1 : 1; c.backT = 1.1;
+          if (c.fake && c.stopT <= 0) E.hit(c); else toast('💥 !', 0.8); }
+        else { drv.vF *= 1 - Math.min(0.5, dt * 0.6); } }   /* a scrape along the side only rubs: it never stops her */
     });
     // vehicles are solid for one another: every body is an oriented box (its real length and width); overlapping boxes are pushed apart along the axis of least penetration, and nothing drives through the bus
-    { const box = (x, z, h, L, W) => ({x, z, fx:Math.sin(h), fz:Math.cos(h), l:L / 2, w:W / 2});
-      const mtv = (A, B) => { let best = 1e9, bx = 0, bz = 0; const dx = B.x - A.x, dz = B.z - A.z;
-        for (const [nx, nz] of [[A.fx, A.fz], [A.fz, -A.fx], [B.fx, B.fz], [B.fz, -B.fx]]) { const rA = A.l * Math.abs(A.fx * nx + A.fz * nz) + A.w * Math.abs(A.fz * nx - A.fx * nz), rB = B.l * Math.abs(B.fx * nx + B.fz * nz) + B.w * Math.abs(B.fz * nx - B.fx * nz), d = dx * nx + dz * nz, o = rA + rB + 0.06 - Math.abs(d); if (o <= 0) return null; if (o < best) { best = o; const sg = d < 0 ? -1 : 1; bx = nx * sg; bz = nz * sg; } }
-        return [bx * best, bz * best]; };
-      const bodyOf = (c) => box(c.pos.x, c.pos.z, c.h, c.len, c.len < 3 ? 1.36 : 1.9), place = (c) => { c.v.g.position.x = c.pos.x; c.v.g.position.z = c.pos.z; };
-      const busBox = () => box(bus.pos.x, bus.pos.z, bus.h, 11.2, 2.6);
-      if (stage === 2 && tuk) for (const a of traffic) { if (Math.abs(a.pos.x - tuk.pos.x) > 7 || Math.abs(a.pos.z - tuk.pos.z) > 7) continue; const m = mtv(box(tuk.pos.x, tuk.pos.z, tuk.h, 2.7, 1.4), bodyOf(a)); if (m) { a.pos.x += m[0]; a.pos.z += m[1]; resolve(a.pos, 0.9); place(a); a.cur = Math.min(a.cur, 1); } }   // the rickshaw shoulders its way through
+    {
+      if (stage === 2 && tuk) for (const a of traffic) { if (Math.abs(a.pos.x - tuk.pos.x) > 7 || Math.abs(a.pos.z - tuk.pos.z) > 7) continue; const m = mtv(tukBox(), bodyOf(a)); if (m) { a.pos.x += m[0]; a.pos.z += m[1]; resolve(a.pos, 0.9); place(a); a.cur = Math.min(a.cur, 1); } }   // the rickshaw shoulders its way through
       for (let pass = 0; pass < 4; pass++) {
         for (const a of traffic) { if (Math.abs(a.pos.x - bus.pos.x) > 10 || Math.abs(a.pos.z - bus.pos.z) > 10) continue; const m = mtv(busBox(), bodyOf(a)); if (!m) continue; a.pos.x += m[0]; a.pos.z += m[1]; resolve(a.pos, 0.9); place(a); a.cur = Math.min(a.cur, 2); }
         for (let i = 0; i < traffic.length; i++) { const a = traffic[i];
           for (let j = i + 1; j < traffic.length; j++) { const b = traffic[j]; if (Math.abs(a.pos.x - b.pos.x) > 7 || Math.abs(a.pos.z - b.pos.z) > 7) continue; const m = mtv(bodyOf(a), bodyOf(b)); if (!m) continue;
             a.pos.x -= m[0] / 2; a.pos.z -= m[1] / 2; b.pos.x += m[0] / 2; b.pos.z += m[1] / 2; resolve(a.pos, 0.9); resolve(b.pos, 0.9); const m2 = mtv(bodyOf(a), bodyOf(b)); if (m2) { const w2 = a.cur > b.cur ? a : b, sg = w2 === a ? -1 : 1; w2.pos.x += sg * m2[0]; w2.pos.z += sg * m2[1]; } place(a); place(b); if (!pass) { a.cur *= 0.85; b.cur *= 0.85; } } } }
-      for (const a of traffic) { if (Math.abs(a.pos.x - bus.pos.x) > 10 || Math.abs(a.pos.z - bus.pos.z) > 10) continue; const m = mtv(busBox(), bodyOf(a)); if (m) { bus.pos.x -= m[0]; bus.pos.z -= m[1]; bus.vF *= 0.5; bus.vel.multiplyScalar(0.5); bus.g.position.x = bus.pos.x; bus.g.position.z = bus.pos.z; } } } // a vehicle pinned against a wall stops the bus instead of being run through
+      for (const a of traffic) { if (Math.abs(a.pos.x - bus.pos.x) > 10 || Math.abs(a.pos.z - bus.pos.z) > 10) continue; const m = mtv(busBox(), bodyOf(a)); if (m) { bus.pos.x -= m[0]; bus.pos.z -= m[1]; if (bus.vel.x * m[0] + bus.vel.z * m[1] > 0) { const k = Math.exp(-dt * 7); bus.vF *= k; bus.vel.multiplyScalar(k); a.backT = Math.max(a.backT || 0, 0.8); a.back = a.back || ((bus.pos.x - a.pos.x) * Math.sin(a.h) + (bus.pos.z - a.pos.z) * Math.cos(a.h) > 0 ? -1 : 1); } bus.g.position.x = bus.pos.x; bus.g.position.z = bus.pos.z; } } } // a vehicle pinned against a wall stops the bus instead of being run through
     M.I = 0.3 + Math.min(1, E.count / P.need) * 0.7;
   };
   // the pavements are lived in, and the enemies fight dirty: oil on the asphalt (js/streetlife.js)
@@ -1085,7 +1107,7 @@
       g.fillStyle = '#f2c400'; barricades.concat(bars2).forEach(b => { if (b.on) g.fillRect(mx(b.box.x0), mz(b.box.z0), Math.max(2, (b.box.x1 - b.box.x0) * 0.4), Math.max(2, (b.box.z1 - b.box.z0) * 0.4)); });
     }
   };
-  P.focus = DEST;
+  P.focus = DEST; P._traffic = () => traffic; P._stuck = () => heroStuck;
   // folding doors on the kerb side of the bus (front and middle): two glazed leaves each, hinged at the outer edges, swinging out when open
   function busDoors(v) {
     const TD = v.g && v.g.userData.tdoors;
@@ -1189,6 +1211,19 @@
     else { const a = (t - 7.6) * 0.18; camLook(dt, C.x + Math.sin(a) * 13, H(C.x, C.z) + 4.5 + (t - 7.6) * 0.6, C.z - 10 + Math.cos(a) * 3, C.x, H(C.x, C.z) + 2.2 + (t - 7.6) * 0.8, C.z - 2, 1.4); }   // and the square celebrates
     if (t > 7.4 && Math.random() < dt * 2.4) { burst(E.fw, DEST.x + rand(-50, 50), rand(40, 70), DEST.z - rand(20, 60), 150, 15, [new THREE.Color(0xff9933), new THREE.Color(0xffffff), new THREE.Color(0x138808)]); sfx(rand(90, 150), 0.4, 'triangle', 0.04, 40); }
   };
+  // World News in the square: Rachana, a schoolgirl, Jaspal, and why a good school for everyone is where fairness starts
+  P.epilogue = (done) => {
+    const C = P._C || {x:DEST.x + 1, z:DEST.z + 4}, X = C.x, Z = C.z - 1.6, gy = H(X, Z), R = k => REEL.T(k), W = REEL.crew({lamp:1.5}), ra = rach || E.player.c, ja = ra !== E.player.c ? E.player.c : null, own = [ra, ja], st = makeChar(Object.assign(outfit('student', true), {npc:'npc_del_student', hat:null})); st.keepLod = true; scene.add(st.root); st.root.scale.setScalar(0.92);
+    const hid = cast.filter(a => !own.includes(a.c) && a.c.root.position.z < Z + 1.7 && Math.abs(a.c.root.position.x - X) < 4.5); hid.forEach(a => { a.c.root.visible = false; }); const e = REEL.sm, at = (x, y, z, lx, ly, lz) => { camera.position.set(X + x, gy + y, Z + z); camera.lookAt(X + lx, gy + ly, Z + lz); };
+    const set = (o) => { for (const [k, c] of [['rep', W.rep], ['ra', ra], ['st', st], ['ja', ja]]) { if (!c) continue; const q = o[k]; if (q) { REEL.put(c, X + q[0], H(X + q[0], Z + (q[2] || 0)), Z + (q[2] || 0), Math.PI + q[1]); } else c.root.visible = false; } W.cam.root.visible = false; W.lamp.position.set(X, gy + 2.7, Z - 2.2); };   /* the lens looks towards +z: x to the left of the picture is positive */
+    const L = [
+      {live:1, place:R('del_place'), head:R('del_head'), s:R('del1'), who:R('rep'), c:W.rep, f:42, on() { set({rep:[0.1, 0], ra:[-1.35, 0.3, 0.6], ja:[1.6, -0.3, 0.7]}); }, cam:u => at(-1.0 + 0.9 * e(u), 2.3 - 0.7 * e(u), -5.4 + 2.5 * e(u), 0.05, 1.45, 0)},
+      {s:R('del2'), who:R('rep'), c:W.rep, f:40, on() { set({rep:[0.5, 0.65], ra:[-0.5, -0.6]}); }, cam:u => at(-1.0 + 0.1 * u, 1.6, -1.6, 0.4, 1.38, 0)},
+      {s:R('del3'), who:T('delhi.hero'), c:ra, f:40, on() { set({rep:[0.75, 0.75], ra:[-0.45, -0.25]}); E.react(ra, 'proud', 8); }, cam:u => at(0.1 - 0.1 * u, 1.56, -1.75 + 0.15 * u, -0.42, 1.36, 0)},
+      {s:R('del4'), who:R('del_stu'), c:st, f:40, on() { set({rep:[0.7, 0.75], st:[-0.42, -0.2], ra:[-1.35, -0.55, 0.35]}); E.react(st, 'engage', 6); }, cam:u => at(-0.05, 1.45, -1.75 + 0.15 * u, -0.5, 1.24, 0)},
+      ...(ja ? [{s:R('del5'), who:T('delhi.jaspal'), c:ja, f:40, on() { set({rep:[0.8, 0.8], ja:[-0.45, -0.25], st:[-1.4, -0.6, 0.35]}); E.react(ja, 'talk', 8); }, cam:u => at(0.1, 1.62, -1.85 + 0.12 * u, -0.45, 1.46, 0)}] : []),
+      {s:R('del6'), who:R('rep'), c:W.rep, f:42, on() { set({rep:[0.25, 0], ra:[-0.75, -0.2, 0.1], st:[1.25, 0.25, 0.35], ja:[-1.8, -0.35, 0.5]}); hid.forEach(a => { a.c.root.visible = a.c.root.position.z > Z + 0.9; }); for (const c of [ra, st, ja]) if (c) E.react(c, 'cheer', 9); S('crowd_cheer', {vol:0.6}); }, cam:u => at(0.1, 1.6 + 1.6 * e(u), -2.8 - 3.8 * e(u), 0, 1.45 + 0.7 * e(u), 0)}];
+    REEL.play(L, {ac:'#ffb45a', tick(dt, t) { W.tick(dt); for (const a of cast) if (!own.includes(a.c) && a.c.root.visible) stepActor(a, dt, 30 + t); for (const c of [ra, ja, st]) if (c && c.root.visible) animChar(c, dt, 0, 'idle'); LIFE.step(dt, DEST, null); if (Math.random() < dt * 0.8) burst(E.fw, DEST.x + rand(-50, 50), rand(44, 70), DEST.z + rand(30, 70), 130, 14, [new THREE.Color(0xff9933), new THREE.Color(0xffffff), new THREE.Color(0x138808)]); }, end() { W.remove(); scene.remove(st.root); const k = ALLCHARS.indexOf(st); if (k >= 0) ALLCHARS.splice(k, 1); hid.forEach(a => { a.c.root.visible = true; }); if (ra) ra.root.visible = true; if (ja) ja.root.visible = true; }}, done); };
   P.news = () => ({kicker:T('delhi.news.kicker'), title:T('delhi.news.title'), line:T('delhi.news.line'),
     bars:[[T('delhi.news.a'), 71, 'linear-gradient(90deg,#ff9933,#138808)', T('delhi.news.won')], [T('delhi.news.b'), 29, '#555']]});
   P.sidekick = JASPAL;   // Jaspal, for the closing broadcast (CINE.wrap)

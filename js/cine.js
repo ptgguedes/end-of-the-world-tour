@@ -444,7 +444,7 @@ const CINE = (() => {
 
   return {
     news, call, finale, wrap, SELFIE, fullscreen: () => !!fin || !!wr || !!(window.OPENING && OPENING.active()),
-    _k: {begin, end, mountUI, skipHint, hideHud, restoreHud},   // shared with the opening film (js/opening.js)
+    _k: {begin, end, mountUI, unmountUI, skipHint, hideHud, restoreHud},   // shared with the opening film (js/opening.js)
     active: () => !!run,
     skip: () => { const r = run; if (r && r.t > 0.7) { r.skipTo ? r.skipTo() : end(); } },   // the gamepad's way in (keys and taps come through r.skip)
     update: (dt) => { if (run) run.update(dt); },

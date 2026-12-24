@@ -1638,7 +1638,7 @@ I18N.it = {
   "intro": [
    "11 novembre 2026: sciopero generale in Spagna per una casa dignitosa. Sulla Rambla i residenti chiedono affitti giusti, più case popolari, limiti agli affitti turistici e salari che permettano di pagare l'affitto.",
    "Infiltrati estremisti alzano cartelli contro la casa, gli immigrati e i diritti umani, in strada e sui balconi. Mira e abbatti 15 cartelli con la pistola ad acqua (clic, R o RT). Non avvicinarti troppo: reagiscono.",
-   "I turisti con cappello e camicia a fiori sono neutrali: avvicinati e parlaci (tasto E o pulsante Parla). Rispondi bene ai loro dubbi sulla casa dignitosa e si uniscono alla manifestazione. Convincine 5. Sali sulle bancarelle e sulle casse per mirare meglio ai balconi."
+   "I turisti con cappello e camicia a fiori sono neutrali: avvicinati e parlaci (tasto E o pulsante Parla). Rispondi bene ai loro dubbi sulla casa dignitosa e si uniscono alla manifestazione. Convincine 10. Sali sulle bancarelle e sulle casse per mirare meglio ai balconi."
   ],
   "goal": "Cartelli abbattuti: {n}/{need} · Turisti convinti: {m}/{need2}",
   "counter": "Cartelli",

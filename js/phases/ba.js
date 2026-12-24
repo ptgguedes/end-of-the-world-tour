@@ -650,6 +650,7 @@
   }
   const NF = 6; let filmed = 0; const street = () => E.count >= P.need && filmed >= NF;   // the street part is done: neighbours won over, agents filmed
   P.build = () => {
+    preT = false; ['journalist_f', 'shopkeeper_m'].forEach(n => E.preloadNpc('npc_' + n));
     goals = 0; match = null; crowd = []; filmed = 0;
     world();
     // neighbours and shopkeepers: each convinced shopkeeper reopens the shop
@@ -703,6 +704,34 @@
   P.onMegaphone = (kind) => { if (kind !== 'phone' || match) return; const was = street(), n = E.disHit(18); if (!n) return; filmed += n; E.timeLeft += 6 * n; toast('📱 ' + fmt(T('ui.disOk'), {d:Math.min(filmed, NF), nd:NF}) + ' · +' + 6 * n + ' s', 2.4); jingle(); updHUD(); if (!was && street()) E.later(() => toast(T('ba.toClub'), 3.5), 1500); };
   // ---------------- the match: five-a-side, broadcast side camera, controls in the style of the classic football sims
   // pass (Space / A): ground pass towards the stick · shoot (E, R or click / X, RT): hold for power, stick picks the corner · through ball (F / Y) · lob or slide tackle (C / B) · switch player (Q / LB) · sprint (Shift / RB)
+  // before the whistle: Valentina walks in from the street, her team is waiting; what they play for
+  let preT = false;
+  function beforeMatch(go) {
+    const R = k => REEL.T(k), V = E.player.c, [m1, m2, m3] = mates.map(m => m.c), Z = FC.z + FD - 3.4, X = FC.x, e = REEL.sm, me = T('ba.hero'), at = (x, y, z, lx, ly, lz) => { camera.position.set(X + x, y, Z + z); camera.lookAt(X + lx, ly, Z + lz); }, pl = E.player, set = o => { for (const [k, c] of [['v', V], ['a', m1], ['b', m2], ['c', m3]]) { const q = o[k]; if (q) { REEL.put(c, X + q[0], 0, Z + q[1], q[2]); const w = k === 'v' ? pl : mates.find(m => m.c === c); w.h = q[2]; } } };
+    let walk = 0; E.enemies.forEach(q => { q.c.root.visible = false; q.holder.visible = false; q.el.style.display = 'none'; }); E.voters.forEach(v => { v.el.style.display = 'none'; }); clubEl.style.display = 'none'; const RH = rivals.map(r => [r.pos.clone(), r.h]); keeper.c.root.visible = true;
+    const circle = () => set({v:[0, 0.75, Math.PI], a:[-0.95, -0.05, 1.0], b:[0.95, -0.05, -1.0], c:[0.1, -0.85, 0.05]});
+    const L = [
+      {s:R('ba1'), who:R('ba_m1'), c:m1, f:42, on() { set({v:[0, 6.2, Math.PI], a:[-0.75, 0, 0.25], b:[0.55, -0.1, -0.1], c:[1.45, 0.25, -0.3]}); walk = 1; E.react(m1, 'greet', 5); rivals.concat([keeper]).forEach((r, i) => { r.h = -Math.PI / 2; REEL.put(r.c, X + 6.5 + i * 1.3, 0, FC.z - 4.2 - (i % 2) * 1.4, -Math.PI / 2); }); }, cam:u => at(-2.3 + 0.5 * e(u), 1.75, 2.4 - 0.3 * e(u), -0.1, 1.25, -0.2)},
+      {s:R('ba2'), who:me, c:V, f:40, on() { walk = 0; circle(); E.react(V, 'talk', 9); }, cam:u => at(-0.55 + 0.2 * u, 1.55, -1.45 + 0.15 * u, 0, 1.33, 0.75)},
+      {s:R('ba3'), who:R('ba_m2'), c:m2, f:40, on() { circle(); E.react(m2, 'cheer', 5); }, cam:u => at(-0.55 + 0.1 * u, 1.52, 0.2, 0.95, 1.36, -0.05)},
+      {s:R('ba4'), who:me, c:V, f:40, on() { circle(); rivals.forEach((r, i) => { r.h = 0; REEL.put(r.c, X - 2.4 + i * 1.5, 0, FC.z - 3.4 + (i % 2) * 0.4, 0); }); keeper.h = 0; REEL.put(keeper.c, X + 3.6, 0, FC.z - 3.6, 0); }, cam:u => { camera.position.set(X - 3.0 + 4.4 * u, 1.15 + 0.2 * u, FC.z - 0.3); camera.lookAt(X - 1.6 + 3.6 * u, 1.25, FC.z - 3.4); }},
+      {s:R('ba5'), who:R('ba_m3'), c:m3, f:40, on() { circle(); E.react(m3, 'sad', 5); }, cam:u => at(0.35 - 0.1 * u, 1.5, 0.55, 0.1, 1.36, -0.85)},
+      {s:R('ba6'), who:me, c:V, f:38, on() { circle(); E.react(V, 'engage', 10); }, cam:u => at(0.2 - 0.16 * u, 1.46, -0.68 + 0.26 * e(u), 0, 1.37, 0.75)},
+      {s:R('ba7'), who:R('rio_all'), c:V, d:4.2, f:48, on() { set({v:[0, 0.62, Math.PI], a:[-0.68, 0, 1.57], b:[0.68, 0, -1.57], c:[0, -0.62, 0]}); for (const c of [V, m1, m2, m3]) { E.say(c, 2.4); E.react(c, 'victory', 5); } crowd.forEach(p => { p.hop = 5; }); S('crowd_cheer', {vol:0.9}); }, cam:u => at(1.5 - 0.5 * u, 0.5 + 0.15 * u, -2.2, 0, 1.45 + 0.2 * u, 0)}];
+    REEL.play(L, {ac:'#8fd0ff', kicker:R('ba_k'), title:R('ba_t'), tick(dt) { if (walk) { const p = V.root.position; if (p.z > Z + 1.05) { p.z -= dt * 1.55; animChar(V, dt, 1.55, 'walk'); } else animChar(V, dt, 0, 'idle'); } else animChar(V, dt, 0, 'idle'); for (const m of [m1, m2, m3]) animChar(m, dt, 0, 'idle'); rivals.forEach(r => animChar(r.c, dt, 0, 'idle')); animChar(keeper.c, dt, 0, 'idle'); animChar(ourGK.c, dt, 0, 'idle'); crowd.forEach(p => { if (p.hop > 0) p.hop -= dt; animChar(p.c, dt, 0, p.hop > 0 ? 'cheer' : p.flag ? 'flag' : 'idle'); }); },
+      end() { rivals.forEach((r, i) => { r.pos.copy(RH[i][0]); r.h = RH[i][1]; }); keeper.pos.copy(keeper.home); keeper.h = -Math.PI / 2; mates.forEach(m => { m.pos.copy(m.home); m.h = Math.PI / 2; }); }}, () => { E.state = 'play'; go(); }); }
+  // full time: World News on the pitch with Valentina and Osvaldo, the grocer
+  P.epilogue = (done) => {
+    const R = k => REEL.T(k), V = E.player.c, W = REEL.crew({lamp:1.5}), X = FC.x, Z = FC.z + 3.2, os = makeChar(Object.assign(outfit('shopkeeper', false), {hat:null})), e = REEL.sm, head = fmt(R('ba_head'), {a:goals, b:them}); os.keepLod = true; scene.add(os.root); if (cursor) cursor.visible = false;
+    const at = (x, y, z, lx, ly, lz) => { camera.position.set(X + x, y, Z + z); camera.lookAt(X + lx, ly, Z + lz); }, set = o => { for (const [k, c] of [['rep', W.rep], ['v', V], ['os', os]]) { const q = o[k]; if (q) REEL.put(c, X + q[0], 0, Z + (q[2] || 0), Math.PI + q[1]); else c.root.visible = false; } W.cam.root.visible = false; W.lamp.position.set(X, 2.7, Z - 2.2); };   /* the lens looks at the stand (+z): positive x is on the left of the picture */
+    squad.forEach(q => { if (!q.isHero) q.h = q.team ? -Math.PI / 2 : Math.PI; }); mates.forEach((m, i) => { REEL.put(m.c, X + [2.6, -2.3, 3.6][i], 0, Z + [2.2, 2.0, 3.0][i], Math.PI); }); REEL.put(ourGK.c, X - 3.4, 0, Z + 2.9, Math.PI); rivals.concat([keeper]).forEach((r, i) => { r.pos.set(X + 9 + i * 1.1, 0, FC.z - 4 - (i % 2)); }); ball.m.position.set(X - 1.0, 0.14, Z - 0.35);
+    const L = [
+      {live:1, place:R('ba_place'), head, s:R('ba8'), who:R('rep'), c:W.rep, f:42, on() { set({rep:[0.1, 0], v:[-1.4, 0.25, 0.5]}); E.react(V, 'victory', 8); S('crowd_cheer', {vol:0.8}); }, cam:u => at(-1.4 + 1.3 * e(u), 2.6 - 1.0 * e(u), -6.0 + 3.2 * e(u), 0.05, 1.5, 0)},
+      {s:R('ba9'), who:R('rep'), c:W.rep, f:40, on() { set({rep:[0.5, 0.65], v:[-0.5, -0.6]}); }, cam:u => at(-1.0, 1.6, -1.6 + 0.1 * u, 0.4, 1.36, 0)},
+      {s:R('ba10'), who:T('ba.hero'), c:V, f:40, on() { set({rep:[0.75, 0.75], v:[-0.45, -0.25]}); E.react(V, 'proud', 9); }, cam:u => at(0.1 - 0.12 * u, 1.55, -1.75 + 0.18 * u, -0.42, 1.34, 0)},
+      {s:R('ba11'), who:R('ba_shop'), c:os, f:40, on() { set({rep:[0.8, 0.8], os:[-0.45, -0.25], v:[-1.45, -0.6, 0.35]}); E.react(os, 'talk', 8); }, cam:u => at(0.1, 1.6, -1.85 + 0.12 * u, -0.45, 1.42, 0)},
+      {s:R('ba12'), who:R('rep'), c:W.rep, f:42, on() { set({rep:[0.25, 0], v:[-0.75, -0.2, 0.1], os:[1.3, 0.25, 0.3]}); E.react(V, 'cheer', 9); E.react(os, 'cheer', 9); S('crowd_cheer', {vol:0.7}); }, cam:u => at(0.1, 1.6 + 2.0 * e(u), -2.8 - 4.6 * e(u), 0, 1.45 + 0.9 * e(u), 0)}];
+    REEL.play(L, {ac:'#8fd0ff', tick(dt) { W.tick(dt); for (const c of [V, os]) if (c.root.visible) animChar(c, dt, 0, 'idle'); squad.forEach(q => { if (!q.isHero) { q.c.root.rotation.y = q.h; animChar(q.c, dt, 0, q.team ? 'idle' : 'cheer'); } }); crowd.forEach(p => animChar(p.c, dt, 0, p.flag ? 'flag' : 'cheer')); if (Math.random() < dt * 1.0) burst(E.fw, rand(-40, 40), rand(30, 50), FC.z + rand(30, 60), 130, 14, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]); }, end() { W.remove(); scene.remove(os.root); const k = ALLCHARS.indexOf(os); if (k >= 0) ALLCHARS.splice(k, 1); V.root.visible = true; }}, done); };
   function startMatch() {
     match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('cancha', 0.8); updHUD(); toast(T('ba.kickoff'), 2.5); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
     E.player.crouch = false; ctl = H; cursor.visible = true; camX = FC.x; resetBall();
@@ -877,7 +906,7 @@
     return true;
   };
   P.prompt = () => (!match && street()) ? {text:'⚽ ' + T('ba.enterPitch'), x:0, y:3, z:FC.z + FD + 1} : null;
-  P._dbg = () => ({st:match && match.st, match, ctl, owner, ball, goals, them, squad, startMatch, tackle, keeper, ourGK, setOwner:(o) => { owner = o; }, gkGain});
+  P._dbg = () => ({st:match && match.st, match, ctl, owner, ball, goals, them, squad, startMatch, pre:() => beforeMatch(startMatch), tackle, keeper, ourGK, setOwner:(o) => { owner = o; }, gkGain});
   P.drivePlayer = () => !!match;                                   // during the match the phase moves every player, the hero included
   P.camera = (dt) => { // TV camera high in the stand, panning with the ball
     if (!match || (E.state !== 'play' && E.state !== 'dialog')) return false;
@@ -1171,7 +1200,7 @@
       pp.set(0, pp.y, FC.z + FD + 1); E.checkpoint.copy(pp); E.timeLeft = 180; startMatch(); updHUD(); return; }
     shops.forEach(s => { if (s.opening && s.open < 1) { s.open = Math.min(1, s.open + dt * 0.8); s.shutter.position.y = 1.5 + s.open * 2.6; s.shutter.scale.y = 1 - s.open * 0.9; s.inside.material.emissiveIntensity = s.open * 0.55; } });
     if (!match) {
-      if (street()) { E.place(clubEl, 0, 6, FC.z + FD + 1); if (Math.abs(pp.x) < 3 && Math.abs(pp.z - (FC.z + FD + 1)) < 2.5) startMatch(); }
+      if (street()) { E.place(clubEl, 0, 6, FC.z + FD + 1); if (Math.abs(pp.x) < 3 && Math.abs(pp.z - (FC.z + FD + 1)) < 2.5) { if (preT) startMatch(); else { preT = true; try { beforeMatch(startMatch); } catch (err) { console.error(err); CINE.end && CINE.end(); E.state = 'play'; startMatch(); } } return; } }
       M.I = 0.3 + Math.min(1, E.count / P.need) * 0.4;
       return;
     }

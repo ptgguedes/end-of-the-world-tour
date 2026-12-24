@@ -1325,7 +1325,7 @@ const PW = {
   t5:{i:'⏱️', c:'#3ad1ff', use:() => { E.timeLeft += 5; }}, t10:{i:'⏰', c:'#ffd400', use:() => { E.timeLeft += 10; }},
   heart:{i:'❤️', c:'#ff5a6e', use:() => { E.hearts = Math.min(5, E.hearts + 1); }}, coco:{i:'🥥', c:'#8ad06a', use:() => { E.hearts = Math.min(5, E.hearts + 1); }},
   mega:{i:'📢', c:'#ffd400', dur:15}, boca:{i:'🗣️', c:'#7affb0', use:() => { E.fx.boca = 1; }}, check:{i:'✅', c:'#7affb0', use:() => { E.fx.check = 1; }}, cloak:{i:'🫥', c:'#b8a0ff', dur:8},
-  rain:{i:'🌧️', c:'#6ab8ff'}, boost:{i:'⚡', c:'#4ae0ff', dur:10}, fuel:{i:'⛽', c:'#ff9a3c', dur:20}, range:{i:'💦', c:'#6ab8ff', dur:20}, bis:{i:'🎻', c:'#ffb070', dur:15}, crowd:{i:'🥁', c:'#7ab8e8', dur:20}, clear:{i:'🚧', c:'#ffd400', dur:20},
+  rain:{i:'🌧️', c:'#6ab8ff'}, boost:{i:'⚡', c:'#4ae0ff', dur:10}, fuel:{i:'⛽', c:'#ff9a3c', dur:20}, range:{i:'💦', c:'#6ab8ff', dur:20}, agua:{i:'💧', c:'#39b6ff'}, bis:{i:'🎻', c:'#ffb070', dur:15}, crowd:{i:'🥁', c:'#7ab8e8', dur:20}, clear:{i:'🚧', c:'#ffd400', dur:20},
 };
 const PW_THEME = {rio:'coco', amazon:'rain', houston:'boost', barcelona:'range', paris:'bis', ba:'crowd', delhi:'clear', china:'cloak', geneva:'check'}, PW_BOCA = ['rio', 'houston', 'ba', 'amazon'];
 E.fx = {}; E.powers = [];
@@ -1353,8 +1353,9 @@ function scatterPowers() { // tokens go to reachable spots away from the start, 
   const hard = E.diff === 'hard', kinds = []; for (let i = 0; i < (hard ? 3 : E.diff === 'easy' ? 6 : 5); i++) kinds.push('t5'); kinds.push('t10'); if (!hard) kinds.push('t10');
   const th = PW_THEME[P.id], ths = th && P.themeSpots ? P.themeSpots() : null; if (th && !ths) kinds.push(th, th); if (P.touch && P.touch.includes('mega')) kinds.push('mega'); if (PW_BOCA.includes(P.id)) kinds.push('boca');
   if (P.extraPowers) kinds.push(...P.extraPowers);
-  const space = clamp(Math.sqrt((B[1] - B[0]) * (B[3] - B[2]) / (kinds.length * 5)), 9, 30), placed = [];
-  for (const pass of [1, 0.6]) for (const [c] of cand) { if (placed.length >= kinds.length) break; const x = X(c), z = Z(c); if (placed.some(o => Math.hypot(o[0] - x, o[1] - z) < space * pass)) continue; if (Math.abs(gy(x, z) - E.groundAt(x, z, gy(x, z))) > 0.05) continue; placed.push([x, z]); }
+  const space = clamp(Math.sqrt((B[1] - B[0]) * (B[3] - B[2]) / (kinds.length * 5)), 9, 30), placed = [], taken = [];
+  if (P.wantPowers) for (const [k, wx, wz] of P.wantPowers) { let b = null, bd = 1e9; for (const [c] of cand) { const x = X(c), z = Z(c), d = Math.hypot(x - wx, z - wz); if (d < bd && Math.abs(gy(x, z) - E.groundAt(x, z, gy(x, z))) <= 0.05) { bd = d; b = [x, z]; } } if (b) { E.addPower(k, b[0], b[1], gy(b[0], b[1])); taken.push(b); } }   /* tokens a map wants at a given place */
+  for (const pass of [1, 0.6]) for (const [c] of cand) { if (placed.length >= kinds.length) break; const x = X(c), z = Z(c); if (placed.some(o => Math.hypot(o[0] - x, o[1] - z) < space * pass) || taken.some(o => Math.hypot(o[0] - x, o[1] - z) < 5)) continue; if (Math.abs(gy(x, z) - E.groundAt(x, z, gy(x, z))) > 0.05) continue; placed.push([x, z]); }
   shuffle(placed).forEach(([x, z], i) => E.addPower(kinds[i], x, z, gy(x, z)));
   if (ths) for (const [x, z] of ths) E.addPower(th, x, z, gy(x, z));
 }

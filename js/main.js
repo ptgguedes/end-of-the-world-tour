@@ -311,7 +311,7 @@ function update(dt) {
       else
       if (P.id === 'china' && window.DRONERACE && !E.drPassed) {   // the Tangshan epilogue: Zhao Feng's drone race, then the news
         E.drPassed = true; const CP = P; try { DRONERACE.play(() => { const ll = DRONERACE.lastLin; E.phase = Object.assign({}, CP, {outroUpdate:null}, ll ? {focus:ll.root.position.clone()} : {}); E.state = 'outro'; E.showNews(CP.news(), afterNews); }); } catch (err) { console.error(err); ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); E.showNews(CP.news(), afterNews); } }
-      else { ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); E.showNews(P.news(), afterNews); } }
+      else { ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); const news = () => { E.state = 'outro'; E.showNews(P.news(), afterNews); }; if (P.epilogue) { try { P.epilogue(news); } catch (err) { console.error(err); CINE.end && CINE.end(); if (E.state !== 'news') news(); } } else news(); } }
   }
   const f = E.state === 'mini' && MINI.S && MINI.S.focus ? MINI.S.focus : ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);
   if (E.sky) {   // the shadow camera follows the player in whole shadow-map texels (84 m / 2048 px), so the shadows of the still world don't swim as she moves
@@ -344,6 +344,7 @@ function loop() {
     if ((shadowTick++ & 1) === 0 || fast) renderer.shadowMap.needsUpdate = true; }
   if (!(window.CINE && CINE.fullscreen && CINE.fullscreen()) && !(E.state === 'mini' && MINI.render())) FXP.render();
   if (window.CINE && CINE.active()) CINE.render();
+  if (E.state === 'opening' && E.phase && E.phase.openRender) E.phase.openRender();   /* a second picture over the first: the video call on the phone */
   if (E.wantShot) { try { E.shot = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { E.shot = null; } E.wantShot = false; }
   } catch (err) { console.error(err); }
 }
