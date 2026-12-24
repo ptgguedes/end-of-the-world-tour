@@ -128,3 +128,5 @@ body:has(#dialog:not(.hidden)) #abil,body:has(#dialog:not(.hidden)) .goal,body:h
 #dhUI[data-on="0"] .rh,#drUI[data-on="0"] .rh{opacity:0!important}
 #dhUI .bx.rh,#drUI .bx.rh{background:linear-gradient(180deg,rgba(18,23,36,.9),rgba(9,12,21,.82));border-radius:0;border-bottom:3px solid var(--ac,#f5b82e);box-shadow:0 10px 26px rgba(0,0,0,.35);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);padding:8px 16px 8px 14px}
 #dhUI .rh svg,#drUI .rh svg{width:18px;height:18px}
+
+body.baPwOn #tMega{box-shadow:0 0 0 3px #ffd23a,0 0 18px rgba(255,210,58,.6)}

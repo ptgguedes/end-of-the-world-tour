@@ -194,7 +194,7 @@ const MOVES = (() => {
   };
   // ------------------------------------------------------------ one frame: write the pose, solve it, blend from what was there before
   const BN = ['hips', 'spine', 'chest', 'neck', 'head', 'clavicle_n', 'upperarm_n', 'forearm_n', 'hand_n', 'fingA_n', 'fingB_n', 'thumb_n', 'clavicle_p', 'upperarm_p', 'forearm_p', 'hand_p', 'fingA_p', 'fingB_p', 'thumb_p', 'thigh_n', 'shin_n', 'foot_n', 'toe_n', 'thigh_p', 'shin_p', 'foot_p', 'toe_p'];
-  const SNAPPY = new Set(['jump', 'kick', 'pass', 'dive', 'slide', 'getup', 'gkReady', 'gkSave', 'gkCatch', 'gkJump', 'gkGetup', 'gkGetupBall', 'gkThrow', 'gkHold', 'poke', 'receive', 'pose', 'statue', 'ride', 'scooter', 'drive']);
+  const SNAPPY = new Set(['volley', 'header', 'bike', 'jump', 'kick', 'pass', 'dive', 'slide', 'getup', 'gkReady', 'gkSave', 'gkCatch', 'gkJump', 'gkGetup', 'gkGetupBall', 'gkThrow', 'gkHold', 'poke', 'receive', 'pose', 'statue', 'ride', 'scooter', 'drive']);
   M_.begin = (c, snap) => {   // before the joints of this frame are written: remember the old ones if the character is about to do something else
     const G = c.glb, key = c.mv ? c.mv.key : c.mvWalk ? -2 : -1; if (G.mvKey === undefined || snap) { G.mvKey = key; G.bl = null; return key !== -1; }
     if (key !== G.mvKey) { const S = G.snap || (G.snap = {q:BN.map(() => new Q4()), p:V()}); for (let k = 0; k < BN.length; k++) { const b = G.B[BN[k]]; if (b) S.q[k].copy(b.quaternion); } S.p.copy(G.B.hips.position); const walk = !c.mv; G.bl = SNAPPY.has(c.mode) ? null : {t:0, d:walk ? 0.24 : G.mvKey < 0 ? 0.36 : c.mv.fam === 'scared' || c.mv.fam === 'victory' ? 0.28 : 0.55}; if (key === -1) G.cur = {}; G.mvKey = key; }

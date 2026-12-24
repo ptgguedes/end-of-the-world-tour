@@ -1194,7 +1194,7 @@ function makeChar(o) {
 }
 
 // ---------- natural animation (targets + smoothing)
-const NOGAIT = new Set(['gkGetupBall', 'poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue', 'pose']);
+const NOGAIT = new Set(['volley', 'header', 'bike', 'gkGetupBall', 'poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue', 'pose']);
 function animChar(c, dt, speed, mode = 'walk') {
   // some phase scripts move a character without telling how fast: measure how far the root really went, so it walks instead of sliding
   const rp = c.root.position;
@@ -1276,6 +1276,18 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'kick': case 'pass': { const p = c.ap || 0, big = mode === 'kick' ? 1 : 0.6, E2 = (x) => x * x * (3 - 2 * x), wnd = E2(clamp(p / 0.28, 0, 1)), st = E2(clamp((p - 0.28) / 0.17, 0, 1)), fo = clamp((p - 0.45) / 0.55, 0, 1);   // contact at ~40% of the action
       hip[1] = p < 0.28 ? 0.7 * big * wnd : p < 0.45 ? 0.7 * big + (-1.5 * big - 0.7 * big) * st : -1.5 * big + 0.9 * big * fo; knee[1] = p < 0.28 ? 1.55 * big * wnd : p < 0.45 ? 1.55 * big * (1 - st) + 0.08 : 0.08 + 0.45 * fo;
       hip[0] = -0.22; knee[0] = 0.38; sh = [-0.85 * big, 0.5 * big]; shz = [0.8 * big + 0.1, -0.55 * big - 0.1]; el = [-0.45, -0.35]; lean = p < 0.28 ? 0.12 : -0.14 * big; twist = p < 0.28 ? -0.38 * big * wnd : 0.32 * big * st * (1 - fo * 0.6); headX = 0.32; sway = 0; break; }
+    // the rehearsed finishes: contact at 45 % of the action; the match lifts and tilts the body (js/bapower.js)
+    case 'volley': { const p = c.ap || 0, E2 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, w = E2(p / 0.28), st = E2((p - 0.28) / 0.17), fo = E2((p - 0.5) / 0.5);   // side volley: the body leans away, the right leg comes round at hip height
+      hip[1] = 0.55 * w * (1 - st) - 1.35 * st * (1 - fo); knee[1] = 1.7 * w * (1 - st) + 0.06 + 0.35 * fo * (1 - fo); hipz[1] = (0.75 * w + 0.15 * st) * (1 - fo); hip[0] = -0.18 * w * (1 - fo); knee[0] = 0.4 * w * (1 - fo);
+      sway = 0.5 * E2(p / 0.42) * (1 - fo); lean = -0.22 * st * (1 - fo); twist = (-0.5 * w * (1 - st) + 0.55 * st) * (1 - fo); sh = [-0.7 * w * (1 - fo), 0.55 * w * (1 - fo)]; shz = [1.25 * w * (1 - fo) + 0.08, -0.95 * w * (1 - fo) - 0.08]; el = [-0.35, -0.4]; headX = 0.12; break; }
+    case 'header': { const p = c.ap || 0, E2 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, l = E2(p / 0.16) * (1 - E2((p - 0.16) / 0.12)), ar = E2((p - 0.16) / 0.2), sn = E2((p - 0.37) / 0.09), fo = E2((p - 0.6) / 0.4);   // crouch, leap with the chest open, then the snap of the neck and the trunk through the ball
+      const fl = ar * (1 - fo); hip = [-0.6 * l + (0.35 - 0.75 * sn) * fl, -0.6 * l + (0.15 - 0.6 * sn) * fl]; knee = [1.05 * l + (1.25 - 0.7 * sn) * fl, 1.05 * l + (1.0 - 0.6 * sn) * fl];
+      lean = 0.3 * l + (-0.42 + 0.9 * sn) * fl; headX = (-0.5 + 1.0 * sn) * fl; sh = [0.5 * l - (0.9 - 1.3 * sn) * fl, 0.5 * l - (0.9 - 1.3 * sn) * fl]; shz = [0.75 * fl + 0.1, -0.75 * fl - 0.1]; el = [-0.9, -0.9]; twist = 0; sway = 0; break; }
+    case 'bike': { const p = (c.ap || 0) * 1.65, E2 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, g1 = E2((p - 0.94) / 0.34), g2 = E2((p - 1.24) / 0.4), l = E2(p / 0.14) * (1 - E2((p - 0.14) / 0.12)), tk = E2((p - 0.14) / 0.2), st = E2((p - 0.32) / 0.13), fo = E2((p - 0.55) / 0.3);   // bicycle kick: the left knee goes up first, then the legs scissor and the right boot meets the ball overhead
+      hip[0] = -0.5 * l - 1.75 * tk * (1 - st) - 0.35 * st; knee[0] = 1.0 * l + 1.0 * tk * (1 - st) + 0.75 * st; hip[1] = -0.5 * l + 0.25 * tk * (1 - st) - 1.85 * st + 1.2 * fo; knee[1] = 1.0 * l + 1.35 * tk * (1 - st) + 0.05 + 0.5 * fo;
+      lean = 0.25 * l + 0.28 * st * (1 - fo); headX = 0.35 * tk; sh = [0.3 * l + 0.55 * tk, 0.3 * l + 0.55 * tk]; shz = [1.05 * tk + 0.1, -1.05 * tk - 0.1]; el = [-0.25, -0.25];
+      if (g1 > 0) { const k = 1 - g2, mix = (v, to) => (v + (to - v) * g1) * k; hip = [mix(hip[0], -1.75), mix(hip[1], -1.55)]; knee = [mix(knee[0], 1.95), mix(knee[1], 1.8)]; lean = mix(lean, 0.55); headX = mix(headX, -0.2); sh = [mix(sh[0], 0.35), mix(sh[1], -0.6)]; shz = [mix(shz[0], 0.5), mix(shz[1], -0.3)]; }   // on her back, then up through a crouch
+      twist = 0; sway = 0; by = 0; lift = 0; break; }
     case 'receive': { const q = Math.sin(clamp(c.ap || 0, 0, 1) * Math.PI); hip[1] = -0.5 * q + hip[1] * (1 - q); knee[1] = 0.6 * q + knee[1] * (1 - q); hip[0] = -0.15 * q + hip[0] * (1 - q); knee[0] = 0.32 * q + knee[0] * (1 - q); shz = [0.5 * q + 0.07, -0.5 * q - 0.07]; sh = [-0.25 * q + sh[0] * (1 - q), -0.25 * q + sh[1] * (1 - q)]; headX = 0.42 * q; lean += 0.1 * q; break; }
     case 'slide': hip = [-0.55, -1.48]; knee = [1.95, 0.06]; lean = -0.95; sh = [0.9, -1.25]; shz = [0.38, -0.3]; el = [-0.1, -0.45]; headX = 0.55; twist = 0.12; sway = 0; by = -0.64; lift = 0; break;
     case 'getup': { const q = clamp(c.ap || 0, 0, 1), e = q * q * (3 - 2 * q); hip = [-1.4 + 1.05 * e, -1.25 + 0.95 * e]; knee = [1.6 - 1.1 * e, 1.2 - 0.8 * e]; lean = -0.45 + 0.8 * e; sh = [0.8 - 0.8 * e, -0.3]; shz = [0.3, -0.25]; el = [-0.1, -0.5]; by = -0.62 + 0.5 * e; twist = 0; sway = 0; headX = 0.2; break; }
@@ -1314,13 +1326,13 @@ function animChar(c, dt, speed, mode = 'walk') {
     case 'dive': { const p = clamp(c.ap || 0, 0, 1), sd = c.side || 1, hi = c.hi === undefined ? 0.5 : c.hi, S = (x) => x * x * x * (x * (x * 6 - 15) + 10);   // load (crouch, arms back) -> push-off with the arms leading -> flight -> landing on the side, arms absorbing
       if (p < 0.12) { const l = S(p / 0.12); hip = [-0.55 * l, -0.55 * l]; knee = [0.95 * l, 0.95 * l]; lean = 0.25 * l; sh = [-0.55 + 0.2 * l, -0.55 + 0.2 * l]; shz = [0.5, -0.5]; el = [-0.75 - 0.2 * l, -0.75 - 0.2 * l]; by = -0.12 * l; sway = sd * 0.08 * l; twist = 0; headX = -0.05; break; }
       const ea = S(clamp((p - 0.08) / 0.3, 0, 1)), e = S(clamp((p - 0.12) / 0.4, 0, 1)), fl = Math.sin(clamp((p - 0.12) / 0.66, 0, 1) * Math.PI), lan = S(clamp((p - 0.7) / 0.3, 0, 1));
-      sway = sd * (1.4 * e - 0.1 * lan); by = -0.48 * e + 0.04 * fl; const reachA = -(2.3 + 0.6 * hi) * ea + 0.5 * lan;
+      sway = sd * (1.4 * e - 0.1 * lan); by = -0.48 * e + 0.04 * fl - 0.2 * S(clamp((p - 0.56) / 0.26, 0, 1)); const reachA = -(2.3 + 0.6 * hi) * ea + 0.5 * lan;
       sh = [reachA, reachA]; shz = [0.12 * sd + 0.16 * (1 - ea), 0.12 * sd - 0.16 * (1 - ea)]; el = [-0.15 - 0.3 * lan, -0.15 - 0.3 * lan];
       const tr = 0.85 * e, ld = 0.2 * e + 0.45 * fl;
       hip = [sd > 0 ? -0.2 - 0.3 * fl : -tr, sd > 0 ? -tr : -0.2 - 0.3 * fl]; knee = [sd > 0 ? 0.3 + ld : 0.85 * e, sd > 0 ? 0.85 * e : 0.3 + ld]; lean = 0.15 * (1 - e) - 0.1 * lan; twist = 0.1 * sd * e; headX = -0.12; headY = sd * 0.3 * e; lift = 0; break; }
     case 'gkGetupBall': { // dive and catch: lies with the ball locked between the gloves, arms still out -> draws it into the chest and curls round it -> gets up with it hugged, ending in the holding pose
       const q = clamp(c.ap || 0, 0, 1), sd = c.side || 1, SS = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, g1 = SS((q - 0.22) / 0.3), r1 = SS((q - 0.55) / 0.45), mid = Math.sin(r1 * Math.PI);
-      sway = sd * 1.42 * (1 - r1); by = -0.5 * (1 - r1) - 0.16 * mid;
+      sway = sd * 1.42 * (1 - r1); by = -0.68 * (1 - r1) - 0.16 * mid;
       const r2 = SS((q - 0.48) / 0.22);   // the ball comes down to the chest before she rises, so the gloves never cross her face
       sh = [-1.95 + 1.05 * g1 + 0.7 * r2, -1.95 + 1.05 * g1 + 0.7 * r2]; el = [-0.2 - 1.45 * g1, -0.2 - 1.45 * g1];
       shz = [0.12 * sd * (1 - r1) + (0.06 + 0.1 * g1) * (1 - r1) + 0.27 * r1, 0.12 * sd * (1 - r1) - (0.06 + 0.1 * g1) * (1 - r1) - 0.27 * r1];
@@ -1328,7 +1340,7 @@ function animChar(c, dt, speed, mode = 'walk') {
       hip = [(-0.6 - 0.4 * tuck) * (1 - r1) - 0.75 * mid, (-0.4 - 0.5 * tuck) * (1 - r1) - 0.75 * mid]; knee = [(0.8 + 0.6 * tuck) * (1 - r1) + 1.05 * mid, (0.6 + 0.7 * tuck) * (1 - r1) + 1.05 * mid];
       lean = 0.2 * tuck + 0.32 * mid + 0.06 * r1; twist = 0; headX = 0.25 * g1 * (1 - r1) + 0.12 * r1; headY = sd * 0.3 * (1 - r1); lift = 0; break; }
     case 'gkGetup': { const q = clamp(c.ap || 0, 0, 1), sd = c.side || 1, e = clamp((q - 0.4) / 0.6, 0, 1), s2 = e * e * (3 - 2 * e), mid = Math.sin(s2 * Math.PI);   // lies a moment, then pushes up with one hand and gets on his feet
-      sway = sd * 1.42 * (1 - s2); by = -0.5 * (1 - s2) - 0.2 * mid; sh = [-2.2 * (1 - s2) - 0.2 * s2, -2.2 * (1 - s2) - 0.2 * s2]; shz = [0.12 * sd * (1 - s2) + 0.25 * s2, 0.12 * sd * (1 - s2) - 0.25 * s2]; el = [-0.15 - 0.4 * mid, -0.15 - 0.4 * mid];
+      sway = sd * 1.42 * (1 - s2); by = -0.68 * (1 - s2) - 0.2 * mid; sh = [-2.2 * (1 - s2) - 0.2 * s2, -2.2 * (1 - s2) - 0.2 * s2]; shz = [0.12 * sd * (1 - s2) + 0.25 * s2, 0.12 * sd * (1 - s2) - 0.25 * s2]; el = [-0.15 - 0.4 * mid, -0.15 - 0.4 * mid];
       hip = [-0.6 * (1 - s2) - 0.7 * mid, -0.4 * (1 - s2) - 0.7 * mid]; knee = [0.8 * (1 - s2) + 1.0 * mid, 0.6 * (1 - s2) + 1.0 * mid]; lean = 0.35 * mid; twist = 0; headX = 0.1; headY = sd * 0.3 * (1 - s2); lift = 0; break; }
     case 'gkSave': { const p = clamp(c.ap || 0, 0, 1), sd = c.side || 1, hi = clamp(c.hi || 0, 0, 1), lat = clamp(c.lat2 || 0, -1, 1), S = (x) => x * x * x * (x * (x * 6 - 15) + 10), lowK = 1 - hi;   // set (hands up, knees bent) -> reach to the ball -> gather it into the chest (catch) or flick it away (parry) -> recover
       const ant = S(clamp(p / 0.14, 0, 1)), rch = S(clamp((p - 0.1) / 0.24, 0, 1)), rc = S(clamp((p - 0.72) / 0.28, 0, 1)), rs = -0.8 - 1.9 * hi, lead = sd > 0 ? 1 : 0, o = 1 - lead, step = Math.min(1, Math.abs(lat) * 1.3), fade = 1 - 0.75 * rc;
@@ -1357,7 +1369,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.reach > 0) { const r = c.reach * c.reach * (3 - 2 * c.reach); sh[1] += (-2.85 - sh[1]) * r; el[1] += (-2.25 - el[1]) * r; shz[1] += (0.42 - shz[1]) * r; twist += 0.38 * r; headY += 0.45 * r; headX += 0.12 * r; lean -= 0.06 * r; sh[0] += (0.25 - sh[0]) * r * 0.6; }
   // landing squash (absorbs impact through the knees)
   if (c.land > 0 && mode !== 'jump') { const q = Math.min(1, c.land / 0.15); hip = hip.map(v => v - 0.55 * q); knee = knee.map(v => v + 1.0 * q); lean += 0.18 * q; sh = sh.map(v => v - 0.3 * q); }
-  const k = 1 - Math.exp(-dt * (mode === 'jump' ? 18 : mode === 'kick' || mode === 'pass' || mode === 'dive' || mode === 'slide' ? 26 : mode === 'gkReady' ? 60 : 13));   // keeper footwork targets are already continuous: follow them closely so the planted foot stays put
+  const k = 1 - Math.exp(-dt * (mode === 'jump' ? 18 : mode === 'kick' || mode === 'pass' || mode === 'dive' || mode === 'slide' || mode === 'volley' || mode === 'header' || mode === 'bike' ? 26 : mode === 'gkReady' ? 60 : 13));   // keeper footwork targets are already continuous: follow them closely so the planted foot stays put
   const L = (o, ax, v) => { o.rotation[ax] += (v - o.rotation[ax]) * k; };
   for (let i = 0; i < 2; i++) { L(c.legs[i], 'x', hip[i]); L(c.legs[i], 'z', hipz[i]); L(c.knees[i], 'x', knee[i]); L(c.arms[i], 'x', sh[i]); L(c.arms[i], 'z', shz[i]); L(c.arms[i], 'y', shy[i]); L(c.elbows[i], 'x', el[i]);
     if (wry[i] !== null) { L(c.wrists[i], 'y', wry[i]); c._wry = true; } else if (c._wry) { L(c.wrists[i], 'y', 0); if (i && Math.abs(c.wrists[0].rotation.y) + Math.abs(c.wrists[1].rotation.y) < 0.002) c._wry = false; } }
@@ -1365,7 +1377,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.nodX) headX += c.nodX;   // speech: a small dip of the head with the stressed syllables
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
   // feet: keep soles parallel to the ground on the support leg, toe down on the swing leg
-  const contact = !['drive', 'ride', 'scooter', 'statue', 'pose', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
+  const contact = !['bike', 'drive', 'ride', 'scooter', 'statue', 'pose', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
   if (c.ankles) for (let i = 0; i < 2; i++) {
     const legA = c.legs[i].rotation.x + c.knees[i].rotation.x;
     const swing = moving && contact ? Math.max(0, Math.sin(c.phase + 1.9 + i * Math.PI)) : 0;
