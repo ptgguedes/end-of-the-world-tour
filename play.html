@@ -21,7 +21,7 @@ body{position:fixed;inset:0}
 <iframe id="g" src="./?in=1" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; screen-wake-lock; clipboard-write" allowfullscreen></iframe>
 <script>
 (() => {
-  const g = document.getElementById('g'), subs = []; let want = 'auto', was = '';
+  const g = document.getElementById('g'), subs = []; let was = '', want = 'l'; try { if (localStorage.getItem('eowt_mode') === 'p') want = 'p'; } catch (e) {}   // horizontal unless the player chose otherwise
   // how the phone is held: from the screen itself, since an open keyboard would make an upright window look wide
   const phys = () => { const o = screen.orientation && screen.orientation.type; if (o) return /^land/.test(o) ? 'l' : 'p'; if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90 ? 'l' : 'p'; return innerWidth > innerHeight ? 'l' : 'p'; };
   function fit() {
@@ -34,7 +34,7 @@ body{position:fixed;inset:0}
     canFull:() => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen), isFull:() => !!document.fullscreenElement,
     full(on) { try { const p = on ? (!document.fullscreenElement && document.documentElement.requestFullscreen({navigationUI:'hide'})) : (document.fullscreenElement && document.exitFullscreen()); if (p && p.catch) p.catch(() => {}); } catch (e) {} }};
   addEventListener('resize', later); addEventListener('orientationchange', later); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', later); if (window.visualViewport) visualViewport.addEventListener('resize', fit); document.addEventListener('fullscreenchange', later);
-  g.addEventListener('load', () => { want = 'auto'; fit(); try { g.contentWindow.focus(); } catch (e) {} }); document.addEventListener('gesturestart', e => e.preventDefault()); fit();
+  g.addEventListener('load', () => { fit(); try { g.contentWindow.focus(); } catch (e) {} }); document.addEventListener('gesturestart', e => e.preventDefault()); fit();
 })();
 </script>
 </body>

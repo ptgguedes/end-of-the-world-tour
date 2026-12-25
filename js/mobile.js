@@ -1,52 +1,38 @@
 'use strict';
 /* =====================================================================
    MOBILE — everything that only a phone needs.
-   SCR  how the screen is held. Every map and challenge has the mode it plays best in (DEF); the player is told before it starts and can take the other one, there, in the
-        pause menu, or simply by turning the phone. The page frame (play.html) turns the picture, so it works even with the phone's rotation locked.
+   SCR  how the screen is held: horizontal by default, from the title screen to the last scene; vertical is a setting. The page frame (play.html) turns the picture, so it
+        works even with the phone's rotation locked, and turning the phone never changes the mode by accident.
    MOB  the touch controls: a floating stick (push past its edge to run), one large button for what the map is about, up to four small ones around it, a wide button that
         appears only when there is somebody to talk to or something to get on, and pedals when driving. Each screen says which buttons it needs; nothing else is shown.
    ===================================================================== */
 const SCR = (() => {
   const shell = (() => { try { return parent !== window && parent.SHELL || null; } catch (e) { return null; } })();
-  // l = lying down (horizontal), p = upright (vertical). Wide scenes, driving, aiming and team play: horizontal. Going down a corridor, climbing, talking: vertical
-  const DEF = {rio:'l', amazon:'l', houston:'l', barcelona:'l', paris:'l', ba:'l', delhi:'l', china:'l', geneva:'p', downhill:'p', dronerace:'p', castell:'p', front:'l', orbit:'l', concert:'l', match:'l'};
-  let pref = {}, id = '', want = '', fs = true; try { pref = JSON.parse(localStorage.getItem('eowt_scr') || '{}') || {}; } catch (e) {}
-  const win = () => innerWidth > innerHeight ? 'l' : 'p', mode = () => shell ? shell.mode : win(), L = k => { const v = SCR_TX[k]; return v ? v[LANGS.indexOf(lang)] || v[1] : k; };
-  const cls = () => { const b = document.body.classList, m = win(); b.toggle('por', isTouch && m === 'p'); b.toggle('lan', isTouch && m === 'l'); };
-  function set(m, keep) { want = m; if (shell) shell.set(m); if (keep && id) { pref[id] = m; try { localStorage.setItem('eowt_scr', JSON.stringify(pref)); } catch (e) {} } setTimeout(cls, 30); }
-  // turning the phone in the middle of a game changes the mode for this time
-  if (shell) shell.on(ph => { clearTimeout(set.t); if (!want || ph === want) return; set.t = setTimeout(() => { if (want && shell.phys !== want && !document.getElementById('scrAsk')) set(shell.phys); }, 350); });
-  addEventListener('resize', cls); if (document.body) cls();
+  // one setting for the whole game, title screen included: l = lying down (horizontal, the default), p = upright (vertical), chosen in the main menu, the options or the pause menu
+  const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let want = get('eowt_mode', 'l') === 'p' ? 'p' : 'l';
+  const win = () => innerWidth > innerHeight ? 'l' : 'p', mode = () => shell ? want : win(), L = k => { const v = SCR_TX[k]; return v ? v[LANGS.indexOf(lang)] || v[1] : k; };
+  const cls = () => { const b = document.body.classList, m = win(); b.toggle('por', isTouch && m === 'p'); b.toggle('lan', isTouch && m === 'l'); const s = $('mScr'); if (s) { s.classList.toggle('hidden', !isTouch || !shell); $('vScr').textContent = L('m_' + mode()); s.querySelector('b').textContent = L('screen'); } };
+  function set(m) { want = m === 'p' ? 'p' : 'l'; put('eowt_mode', want); if (shell) shell.set(want); cls(); setTimeout(cls, 30); }
+  const full = on => { if (shell && shell.canFull()) { shell.full(on); put('eowt_fs', on ? '1' : '0'); } };
+  addEventListener('resize', cls); if (shell) shell.set(want);
+  // the first tap also hides the browser's bars where the phone allows it (unless the player turned that off in the options)
+  if (shell) addEventListener('click', () => { if (shell.canFull() && !shell.isFull() && get('eowt_fs', '1') === '1') shell.full(true); }, {once:true, capture:true});
   const PH = '<svg viewBox="0 0 120 120" aria-hidden="true"><g class="ph"><rect x="37" y="14" width="46" height="92" rx="9" fill="#0b0f1a" stroke="#fff" stroke-width="4"/><rect x="43" y="24" width="34" height="68" rx="2" fill="var(--ac,#ffc62b)"/><path d="M54 99h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M60 46l9 17H51z" fill="#0b0f1a"/></g></svg>';
-  // before a map or a challenge: the mode it will be played in, and the choice. inside: the player is already in a game, so nothing is asked when the mode does not change
-  function ask(k, cb, inside) { if (!isTouch) { cb(); return; } id = k; const m = pref[k] || DEF[k] || 'l', cur = mode(), other = m === 'l' ? 'p' : 'l';
-    if (inside && m === cur) { set(m); toast('📱 ' + L('keep_' + m), 2.6); cb(); return; }
-    const old = document.getElementById('scrAsk'); if (old) old.remove(); const e = document.createElement('div'); e.id = 'scrAsk'; e.className = 'to' + m;
-    e.innerHTML = `<div class="in"><div class="pic">${PH}</div><div class="tx"><small>${esc(nameOf(k))}</small><h2>${esc(L('t_' + m))}</h2><p>${esc(L((DEF[k] === m ? 'why_' : 'your_') + m))}</p><button class="btn" data-m="${m}">${esc(L('go_' + m))}</button><button class="btn alt" data-m="${other}">${esc(L('go_' + other))}</button><i>${esc(L('any'))}</i></div></div>`;
-    document.body.appendChild(e); e.addEventListener('pointerdown', ev => ev.stopPropagation());
-    e.querySelectorAll('[data-m]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const c = b.dataset.m; if (e._d) return; e._d = 1; if (shell && fs && shell.canFull() && !shell.isFull()) shell.full(true); set(c, c !== m || !!pref[k]);
-      try { M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); } catch (er) {}
-      const go = () => { e.remove(); cb(); }; if (!shell || shell.phys === c) { setTimeout(go, 60); return; }
-      // the phone is still held the other way: a moment to turn it, or a tap to go on
-      e.className = 'turn to' + c; e.querySelector('.in').innerHTML = `<div class="pic">${PH}</div><h2>${esc(L('turn'))}</h2><i>${esc(L('tap'))}</i>`; const t0 = performance.now(), iv = setInterval(() => { if (shell.phys === c || performance.now() - t0 > 6000) end(); }, 150), end = () => { clearInterval(iv); go(); }; setTimeout(() => { e.onclick = end; }, 250); }); }
-  const nameOf = k => { const s = {castell:'mini.castell.title', front:'mini.front.title', orbit:'mini.orbit.title', downhill:'downhill.title', dronerace:'drone.title', concert:'concert.title'}[k]; if (k === 'match') return T('ba.matchName'); return s ? T(s) : T(k + '.city'); };
-  // the two buttons of the pause menu
-  const row = () => !isTouch ? '' : `<div class="scrRow"><span>📱 ${esc(L('screen'))}</span>${['p', 'l'].map(m => `<button class="btn ${mode() === m ? '' : 'alt'}" data-scr="${m}">${esc(L('m_' + m))}</button>`).join('')}</div>`;
-  const wire = again => document.querySelectorAll('[data-scr]').forEach(b => b.onclick = () => { set(b.dataset.scr, true); setTimeout(() => again && again(), 160); });
-  return {ask, set, mode, row, wire, L, DEF, shell, get id() { return id; }, get por() { return isTouch && win() === 'p'; }, get lan() { return isTouch && win() === 'l'; }};
+  // when the game opens and the phone is held the other way: how to turn it, readable from the way it is held now. It leaves when the phone turns, or at a tap
+  function hello() { if (!shell || !isTouch || shell.phys === want) return; const e = document.createElement('div'), end = () => { clearInterval(iv); e.remove(); }; e.id = 'scrAsk'; e.className = 'to' + want + ' flip ' + (want === 'l' ? 'fl' : 'fp');
+    e.innerHTML = `<div class="in"><div class="pic">${PH}</div><h2>${esc(L('turn'))}</h2><p>${esc(L('hello_' + want))}</p><i>${esc(L('tap'))}</i></div>`; document.body.appendChild(e); const iv = setInterval(() => { if (shell.phys === want) end(); }, 150); e.addEventListener('pointerdown', ev => ev.stopPropagation()); e.onclick = ev => { ev.stopPropagation(); end(); }; }
+  if (isTouch) addEventListener('load', () => { cls(); const s = $('mScr'); if (s) s.onclick = () => { set(want === 'l' ? 'p' : 'l'); }; hello(); });
+  // the two buttons of the pause menu and of the options
+  const btns = () => ['l', 'p'].map(m => `<button class="btn ${mode() === m ? '' : 'alt'}" data-scr="${m}">${esc(L('m_' + m))}</button>`).join(''), on = () => isTouch && !!shell;
+  const row = () => !on() ? '' : `<div class="scrRow"><span>📱 ${esc(L('screen'))}</span>${btns()}</div>`, opt = () => !on() ? '' : `<h4>📱 ${esc(L('screen'))}</h4><div class="optrow two">${btns()}</div>`;
+  const wire = again => document.querySelectorAll('[data-scr]').forEach(b => b.onclick = () => { set(b.dataset.scr); setTimeout(() => again && again(b.dataset.scr), 160); });
+  return {set, mode, row, opt, wire, full, L, shell, cls, get por() { return isTouch && win() === 'p'; }, get lan() { return isTouch && win() === 'l'; }};
 })();
 const SCR_TX = {
-  t_l:['Jogue com o celular deitado', 'Play with your phone sideways', 'Juega con el celular acostado', 'Joue avec le téléphone à l’horizontale', 'Gioca con il telefono in orizzontale', '请横屏游玩'],
-  t_p:['Jogue com o celular em pé', 'Play with your phone upright', 'Juega con el celular en vertical', 'Joue avec le téléphone à la verticale', 'Gioca con il telefono in verticale', '请竖屏游玩'],
-  why_l:['Esta parte foi pensada para a tela na horizontal: você vê mais dos lados e usa os dois polegares.', 'This part is designed for a horizontal screen: you see more to the sides and use both thumbs.', 'Esta parte está pensada para la pantalla horizontal: ves más a los lados y usas los dos pulgares.', 'Cette partie est pensée pour l’écran horizontal : tu vois plus sur les côtés et tu joues avec les deux pouces.', 'Questa parte è pensata per lo schermo orizzontale: vedi di più ai lati e usi entrambi i pollici.', '这一部分适合横屏：两侧视野更宽，双手拇指操作。'],
-  why_p:['Esta parte foi pensada para a tela na vertical: você vê mais longe à frente e joga com conforto.', 'This part is designed for a vertical screen: you see further ahead and play in comfort.', 'Esta parte está pensada para la pantalla vertical: ves más lejos y juegas con comodidad.', 'Cette partie est pensée pour l’écran vertical : tu vois plus loin devant et tu joues confortablement.', 'Questa parte è pensata per lo schermo verticale: vedi più lontano e giochi comodamente.', '这一部分适合竖屏：前方视野更远，操作更舒适。'],
-  your_l:['Você escolheu a tela na horizontal para esta parte.', 'You chose the horizontal screen for this part.', 'Elegiste la pantalla horizontal para esta parte.', 'Tu as choisi l’écran horizontal pour cette partie.', 'Hai scelto lo schermo orizzontale per questa parte.', '你为这一部分选择了横屏。'],
-  your_p:['Você escolheu a tela na vertical para esta parte.', 'You chose the vertical screen for this part.', 'Elegiste la pantalla vertical para esta parte.', 'Tu as choisi l’écran vertical pour cette partie.', 'Hai scelto lo schermo verticale per questa parte.', '你为这一部分选择了竖屏。'],
-  go_l:['Jogar na horizontal', 'Play horizontally', 'Jugar en horizontal', 'Jouer à l’horizontale', 'Gioca in orizzontale', '横屏游玩'], go_p:['Jogar na vertical', 'Play vertically', 'Jugar en vertical', 'Jouer à la verticale', 'Gioca in verticale', '竖屏游玩'],
-  any:['Para trocar depois: vire o celular ou abra o menu de pausa.', 'To change later: turn your phone or open the pause menu.', 'Para cambiar después: gira el celular o abre el menú de pausa.', 'Pour changer ensuite : tourne le téléphone ou ouvre le menu pause.', 'Per cambiare dopo: gira il telefono o apri il menu di pausa.', '之后可转动手机或在暂停菜单中切换。'],
+  hello_l:['O jogo é na horizontal. Se preferir em pé, escolha “Tela: Vertical” no menu.', 'The game plays horizontally. If you prefer it upright, choose “Screen: Vertical” in the menu.', 'El juego es en horizontal. Si lo prefieres de pie, elige “Pantalla: Vertical” en el menú.', 'Le jeu se joue à l’horizontale. Si tu le préfères debout, choisis « Écran : Verticale » dans le menu.', 'Il gioco è in orizzontale. Se lo preferisci in piedi, scegli “Schermo: Verticale” nel menu.', '游戏为横屏。若想竖屏游玩，请在菜单中选择“屏幕：竖屏”。'],
+  hello_p:['Você escolheu a tela na vertical. Para mudar, use “Tela” no menu.', 'You chose the vertical screen. To change it, use “Screen” in the menu.', 'Elegiste la pantalla vertical. Para cambiarla, usa “Pantalla” en el menú.', 'Tu as choisi l’écran vertical. Pour changer, utilise « Écran » dans le menu.', 'Hai scelto lo schermo verticale. Per cambiare, usa “Schermo” nel menu.', '你选择了竖屏。如需更改，请使用菜单中的“屏幕”。'],
   turn:['Vire o celular', 'Turn your phone', 'Gira el celular', 'Tourne ton téléphone', 'Gira il telefono', '请转动手机'], tap:['Toque para continuar', 'Tap to continue', 'Toca para continuar', 'Touche pour continuer', 'Tocca per continuare', '点击继续'],
-  keep_l:['Tela na horizontal. Para trocar, vire o celular.', 'Horizontal screen. Turn your phone to change.', 'Pantalla horizontal. Gira el celular para cambiar.', 'Écran horizontal. Tourne le téléphone pour changer.', 'Schermo orizzontale. Gira il telefono per cambiare.', '横屏。转动手机可切换。'],
-  keep_p:['Tela na vertical. Para trocar, vire o celular.', 'Vertical screen. Turn your phone to change.', 'Pantalla vertical. Gira el celular para cambiar.', 'Écran vertical. Tourne le téléphone pour changer.', 'Schermo verticale. Gira il telefono per cambiare.', '竖屏。转动手机可切换。'],
   screen:['Tela', 'Screen', 'Pantalla', 'Écran', 'Schermo', '屏幕'], m_p:['Vertical', 'Vertical', 'Vertical', 'Verticale', 'Verticale', '竖屏'], m_l:['Horizontal', 'Horizontal', 'Horizontal', 'Horizontale', 'Orizzontale', '横屏'], full:['Tela cheia', 'Full screen', 'Pantalla completa', 'Plein écran', 'Schermo intero', '全屏'],
   gas:['Acelerar', 'Accelerate', 'Acelerar', 'Accélérer', 'Accelera', '加速'], brake:['Frear / ré', 'Brake / reverse', 'Frenar / atrás', 'Freiner / arrière', 'Frena / retro', '刹车 / 倒车'], exit:['Sair', 'Get out', 'Bajar', 'Descendre', 'Scendi', '下车'],
   turbo:['Turbo', 'Turbo', 'Turbo', 'Turbo', 'Turbo', '加速'], item:['Usar item', 'Use item', 'Usar objeto', 'Utiliser l’objet', 'Usa oggetto', '使用道具'], recall:['Recolher', 'Recall', 'Recoger', 'Rappeler', 'Richiama', '召回'],

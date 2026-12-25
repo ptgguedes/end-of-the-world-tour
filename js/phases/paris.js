@@ -611,7 +611,7 @@
     // the TV crew waits off to the side until the live report
     const rep = makeChar({kind:'journalist', npc:'npc_journalist', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a, vary:{skin:[1, 1, 1], hair:[0.42, 0.26, 0.15], top:[0.16, 0.34, 0.74], hue:0, white:true, leg:[0.8, 0.85, 1.05], h:1, w:1}}), cam = makeChar(outfit('worker', false)); rep.movePool = {all:['explain1', 'present', 'chop', 'explain1', 'heartHand']}; BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
-    SCR.ask('concert', () => { CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads()); }, true);
+    CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
   function crowdAct(a, warm, hot) {   // what someone in the crowd does for the next few seconds
     const r = Math.random(); if (a.flag) return warm ? 'flag' : 'idle'; if (a.film) return r < 0.75 ? 'film' : warm ? 'cheer' : 'phone'; if (a.sign) return warm && r < 0.12 ? 'cheer' : 'idle';

@@ -38,7 +38,7 @@ $('muteBtn').onclick = () => M.toggle();
 function renderTitle() {
   $('vLang').textContent = LANG_NAMES[lang]; $('vDiff').textContent = T('ui.' + E.diff);
   $('vChap').textContent = (selected + 1) + '. ' + T(PHASES[selected].id + '.city');
-  $('vOpt').textContent = Math.round(M.vol * 100) + '%'; $('pwLbl').textContent = UI.split(T('ui.password'))[1];
+  if (isTouch) SCR.cls(); $('vOpt').textContent = Math.round(M.vol * 100) + '%'; $('pwLbl').textContent = UI.split(T('ui.password'))[1];
   document.querySelectorAll('.mrow[data-ic]').forEach(b => { if (!b.querySelector('.ic')) b.insertAdjacentHTML('afterbegin', UI.icon(b.dataset.ic)); });
   $('startBtn').innerHTML = UI.icon('play') + ' ' + esc((selected === 0 ? T('ui.newGame') : fmt(T('ui.playPhase'), {n:selected + 1})).replace(/^[▶\s]+/, ''));
   const sv = readSave(); const lb = $('loadBtn');
@@ -66,7 +66,7 @@ $('mDiff').onclick = () => {
 $('mChap').onclick = () => {
   const done = menuPop('🗺 ' + esc(T('ui.chapters')), `<div class="chaps cities">` + PHASES.map((P, i) => { const ok = unlocked.has(i), a = UI.AC[P.id] || UI.AC.rio; return `<button data-i="${i}" class="${i === selected ? 'on' : ''}" style="--c1:${a[0]};--c2:${a[1]}" ${ok ? '' : 'disabled'}><img src="portraits/${P.id}.png" alt=""><em>${i + 1}</em><b>${ok ? '' : UI.icon('lock')}${esc(T(P.id + '.city').split(' · ')[0])}</b></button>`; }).join('') + `</div><h5 class="sec">${esc(UI.w('epi'))}</h5><div class="chaps tests">` + (window.DRONERACE ? `<button data-dr="1"><b>${UI.icon('drone')} ${esc(T('drone.testEntry'))}</b></button>` : '') + (typeof CONCERT !== 'undefined' ? `<button data-ct="1"><b>${UI.icon('violin')} ${esc(T('concert.testEntry'))}</b></button>` : '') + (window.MINI ? [['front', 'heli'], ['orbit', 'sat'], ['castell', 'tower']].filter(([k]) => MINI.defs[k]).map(([k, i]) => `<button data-mg="${k}"><b>${UI.icon(i)} ${esc(T('mini.' + k + '.testEntry'))}</b></button>`).join('') : '') + (window.BAPOWER ? `<button data-fb="1"><b>${UI.icon('ball')} ${esc(T('ba.testEntry'))}</b></button>` : '') + '</div>', 820);
   $('ovl').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked.has(i)) return; selected = i; done(); });
-  { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; SCR.ask('dronerace', () => DRONERACE.play(() => location.reload())); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
+  { const b = $('ovl').querySelector('[data-dr]'); if (b) b.onclick = () => { done(); M.init(); if (M.ctx && M.ctx.state === 'suspended') M.ctx.resume(); E.phaseIdx = PHASES.findIndex(p => p.id === 'china'); E.drPassed = true; DRONERACE.play(() => location.reload()); }; }   // testing: straight into the Tangshan drone race; at its end the game returns to the title screen
   $('ovl').querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { done(); MINI.test(b.dataset.mg); });   // testing: the map loads, its mission counts as done and the epilogue starts at once
   { const b = $('ovl').querySelector('[data-ct]'); if (b) b.onclick = () => { done(); const pi = PHASES.findIndex(p => p.id === 'paris'); E.testRun = 'concert'; E.quickStart = true; begin(pi);   // testing: Paris loads, the mission counts as done and the show starts at once; after the newspaper the game returns to the title screen
       const w = setInterval(() => { if (E.state === 'play' && E.phase && E.phase.id === 'paris') { clearInterval(w); setTimeout(() => E.complete(true), 800); } }, 200); }; }
@@ -105,7 +105,7 @@ function startPhase(i) {
   { const dh = PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint, vc = !dh && PHASES[i] && PHASES[i].id;   // the map's vegetation models first (the downhill loads its own)
     if (vc && typeof VM !== 'undefined' && !VM.ready(vc)) { VM.use(vc, () => startPhase(i)); return; } }
   if (PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint) {   // the Rio prologue: the downhill from the Pão de Açúcar to Copacabana, then the map
-    E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); SCR.ask('downhill', () => DOWNHILL.play(() => startPhase(i))); return; } catch (err) { console.error(err); } }
+    E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); DOWNHILL.play(() => startPhase(i)); return; } catch (err) { console.error(err); } }
   E.run++; closeOvl(); closeDialog(true);
   E.phaseIdx = i; const P = E.phase = PHASES[i]; UI.accent(P.id); SFX.phaseStart(P.id);
   E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = P.time || 300; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
@@ -145,9 +145,7 @@ function applyControls(P) {
 function controlsLine(P) { // intro card: the same list, with the keys (or the icons on a phone)
   return controlsOf(P).map(c => '<span class="ck">' + c.icon + '<b>' + esc(c.label) + '</b>' + (isTouch ? '' : ' <kbd>' + (GP.connected ? PAD[c.k] : KEYS[c.k]) + '</kbd>') + '</span>').join('');
 }
-function showIntro(P) {   // on a phone: first the way to hold it
-  const k = E.testRun === 'match' ? 'match' : P.id; if (isTouch && (!E.quickStart || E.testRun === 'match') && E._scr !== k) { E._scr = k; const q = E.quickStart; E.state = 'intro'; closeOvl(); SCR.ask(k, () => { E.quickStart = q; showIntro2(P); }); } else showIntro2(P); }
-function showIntro2(P) {   // maps with P.cine: a TV-news intro first (skippable), then the briefing card
+function showIntro(P) {   // maps with P.cine: a TV-news intro first (skippable), then the briefing card
   if (!E.quickStart && P.cine && window.CINE) { try { CINE.news(P, () => showIntroCard(P)); return; } catch (err) { console.error(err); CINE.end && CINE.end(); } }
   showIntroCard(P);
 }
@@ -311,10 +309,10 @@ function update2(dt) {
     P.outroUpdate && P.outroUpdate(dt, E.outroT);
     if (E.state === 'outro' && E.outroT > (E.testRun === 'mini' ? 1.2 : P.outroDur || 7) && !E.newsShown) { E.newsShown = true;
       const mg = window.MINI && MINI.OF[P.id], toNews = () => { E.state = 'outro'; E.showNews(P.news(), afterNews); };
-      if (mg && MINI.defs[mg] && !E.mgPassed) { E.mgPassed = true; SCR.ask(mg, () => { try { MINI.start(mg, toNews); } catch (err) { console.error(err); toNews(); } }, true); }   // the epilogue played inside the map (js/mini.js), then the news
+      if (mg && MINI.defs[mg] && !E.mgPassed) { E.mgPassed = true; try { MINI.start(mg, toNews); } catch (err) { console.error(err); toNews(); } }   // the epilogue played inside the map (js/mini.js), then the news
       else
       if (P.id === 'china' && window.DRONERACE && !E.drPassed) {   // the Tangshan epilogue: Zhao Feng's drone race, then the news
-        E.drPassed = true; const CP = P; try { const run = f => SCR.ask('dronerace', () => DRONERACE.play(f), true); run(() => { const ll = DRONERACE.lastLin; E.phase = Object.assign({}, CP, {outroUpdate:null}, ll ? {focus:ll.root.position.clone()} : {}); E.state = 'outro'; E.showNews(CP.news(), afterNews); }); } catch (err) { console.error(err); ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); E.showNews(CP.news(), afterNews); } }
+        E.drPassed = true; const CP = P; try { DRONERACE.play(() => { const ll = DRONERACE.lastLin; E.phase = Object.assign({}, CP, {outroUpdate:null}, ll ? {focus:ll.root.position.clone()} : {}); E.state = 'outro'; E.showNews(CP.news(), afterNews); }); } catch (err) { console.error(err); ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); E.showNews(CP.news(), afterNews); } }
       else { ['cnCall', 'cnUI'].forEach(id => { const cc = document.getElementById(id); if (cc) cc.remove(); }); const news = () => { E.state = 'outro'; E.showNews(P.news(), afterNews); }; if (P.epilogue) { try { P.epilogue(news); } catch (err) { console.error(err); CINE.end && CINE.end(); if (E.state !== 'news') news(); } } else news(); } }
   }
   const f = E.state === 'mini' && MINI.S && MINI.S.focus ? MINI.S.focus : ['outro', 'news', 'call', 'final'].includes(E.state) ? (P.focus || E.player.pos) : (E.player.vehicle ? E.player.vehicle.pos : E.player.pos);

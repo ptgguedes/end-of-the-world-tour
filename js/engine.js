@@ -1601,7 +1601,7 @@ E.showOptions = (onBack) => {
   const sw = (k, on) => `<div class="optrow two"><button class="btn ${on ? '' : 'alt'}" data-au="${k}:1">${esc(T('ui.on'))}</button><button class="btn ${on ? 'alt' : ''}" data-au="${k}:0">${esc(T('ui.off'))}</button></div>`;
   const pct = Math.round(M.vol * 100);
   ovl(`<div class="card" style="max-width:640px"><div class="hd"><span>⚙ ${esc(T('ui.options'))}</span><span>WORLD NEWS</span></div>
-    <div class="bd opts"><h4>♪ ${esc(T('ui.musicLabel'))}</h4>${sw('m', M.musicOn)}
+    <div class="bd opts">${SCR.opt()}<h4>♪ ${esc(T('ui.musicLabel'))}</h4>${sw('m', M.musicOn)}
     <h4>🔊 ${esc(T('ui.sfxLabel'))}</h4>${sw('f', M.fxOn)}
     <h4>🎚 ${esc(T('ui.volume'))} · ${pct}%</h4><div class="volrow"><button class="btn alt" data-vol="-1" aria-label="-">−</button><div class="volbar"><i style="width:${pct}%"></i></div><button class="btn alt" data-vol="1" aria-label="+">+</button></div>
     <h4>🚗 km/h · mph</h4><div class="optrow two"><button class="btn ${E.opts.mph ? 'alt' : ''}" data-un="0">km/h</button><button class="btn ${E.opts.mph ? '' : 'alt'}" data-un="1">mph</button></div>
@@ -1617,7 +1617,8 @@ E.showOptions = (onBack) => {
   document.querySelectorAll('[data-vol]').forEach(b => b.onclick = () => { wake(); M.setAudio({vol:M.vol + 0.1 * +b.dataset.vol}); if (!held()) setTimeout(() => sfx(520, 0.1, 'triangle', 0.07), 60); again(`[data-vol="${b.dataset.vol}"]`); });
   document.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { E.opts.mph = b.dataset.un === '1'; try { localStorage.setItem('eowt_opts', JSON.stringify(E.opts)); } catch (e) {} again(`[data-un="${b.dataset.un}"]`); });
   document.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { FXP.setPref(b.dataset.gx); again(`[data-gx="${b.dataset.gx}"]`); });
-  document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { SCR.shell.full(b.dataset.fs === '1'); setTimeout(() => again(`[data-fs="${b.dataset.fs}"]`), 350); });
+  document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { SCR.full(b.dataset.fs === '1'); setTimeout(() => again(`[data-fs="${b.dataset.fs}"]`), 350); });
+  SCR.wire(m => again(`[data-scr="${m}"]`));
   $('oBack').onclick = onBack;
   setMenuFocus(menuButtons(), 0);
 };
