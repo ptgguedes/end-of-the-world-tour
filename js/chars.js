@@ -108,7 +108,7 @@ function loadGlb(url, done) { // models ship as base64 inside a .js file (the ho
   const go = () => { const b64 = window.GLB_DATA[url], bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); delete window.GLB_DATA[url];
     new THREE.GLTFLoader().parse(u8.buffer, '', done, e => console.warn('glb', e)); };
   if (window.GLB_DATA && window.GLB_DATA[url]) return go();
-  const sc = document.createElement('script'); sc.src = url + '.js'; sc.onload = go; document.head.appendChild(sc);
+  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_delhi|enemy_amz_grileiro/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; document.head.appendChild(sc);
 }
 // accessories (backpack, violin): static textured .glb, parsed once and cloned for each user, toon-shaded like the heroes
 const _acc = {};
