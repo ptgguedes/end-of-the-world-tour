@@ -79,7 +79,7 @@ const DOWNHILL = (() => {
       if (Math.random() < dt * 45) { P(r.s - 0.45, r.d, r.slideH, _w); chips(_w, r.slideDir, r === R.hero ? 2 : 1); }
       if (r === R.hero) { E.cam.shake = Math.max(E.cam.shake || 0, 0.05); if (Math.random() < dt * 14) sfx(150 + Math.random() * 70, 0.05, 'sawtooth', 0.014, 95); }
       if (r.s >= r.slideEnd) { r.slideT = 0; r.vy = 3.4; r.air = r.slideH; r.lastAir = R.t; r.kickT = 3; r.v = Math.max(r.v, 11); P(r.s, r.d, r.slideH, _w); chips(_w, -r.slideDir, r === R.hero ? 6 : 2); if (r === R.hero) { msg('🪵 ' + TX('logSlide'), 1.8); S('ui_powerup', {vol:0.6}); } } return; }
-    if (r.crashT > 0) { r.crashT -= dt * (r.gripT > 0 ? 2 : 1); k = {steer:0, pedal:0, brake:0.25}; }
+    r.hdt = dt; if (r.crashT > 0) { r.crashT -= dt * (r.gripT > 0 ? 2 : 1); k = {steer:0, pedal:0, brake:0.25}; }
     let a = 9.8 * g * 0.97 - 0.1 - CD * r.v * r.v;
     const mt = r.mateT > 0; if (ground) { a += k.pedal * PA * (mt ? 1.35 : 1) * Math.max(0, 1 - r.v / (mt ? VP * 1.25 : VP)); a -= k.brake * 8.5; } else a = -CD * r.v * r.v;
     if (r.boostT > 0) { r.boostT -= dt; a += 7.5 * Math.max(0, 1 - r.v / 25.5); }
@@ -105,7 +105,7 @@ const DOWNHILL = (() => {
   // ---------------- what is on the course
   function hitTest(r) {
     if (r.fin) return; const near = (o, len, wid) => Math.abs(r.s - o.s) < len + 0.55 && Math.abs(r.d - o.d) < wid + 0.32;
-    for (const o of R.obst) { if (o.gone || !near(o, o.len, o.r)) continue; if (r.hit[o.id] && R.t - r.hit[o.id] < 2.5) continue;
+    for (const o of R.obst) { if (o.gone) continue; if (o.heavy) { solid(r, o); continue; } if (!near(o, o.len, o.r)) continue; if (r.hit[o.id] && R.t - r.hit[o.id] < 2.5) continue;
       if (o.log && r.air > 0.18 && r.slideT <= 0 && r.s < o.s + o.len - 0.6) { r.hit[o.id] = R.t; r.slideT = 1; r.slideH = o.h + 0.04; r.vy = 0; r.slideDir = Math.abs(r.dv) > 0.4 ? Math.sign(r.dv) : (r.d > o.d ? 1 : -1); r.slideLog = o; r.slideS0 = r.s; r.slideEnd = o.s + o.len; S('tool_sign_fall', {vol:r === R.hero ? 0.35 : 0.12}); continue; }
       if (r.air > o.h) continue; r.hit[o.id] = R.t; bump(r, o.soft ? 'soft' : 'crash', o); }
     for (const q of R.traps) { if (q.gone || !near(q, q.r, q.r) || r.air > q.h || (q.owner === r && q.t < 2)) continue; if (r.hit['t' + q.id]) continue; r.hit['t' + q.id] = R.t; bump(r, q.kind, q); }
@@ -113,6 +113,15 @@ const DOWNHILL = (() => {
       p.taken = true; p.back = 20; p.sp.visible = p.ring.visible = false; if (r === R.hero) { EFX.shock(p.sp.position.x, p.sp.position.y, p.sp.position.z, p.color, 2.6, 0.45, false); EFX.glints(p.sp.position.x, p.sp.position.y, p.sp.position.z, p.color, 44, 6); take(p.kind); } else r.boostT = 2.2; }
     if (r === R.hero) for (const b of R.pads) if (near(b, b.len, b.w / 2) && r.air <= 0 && r.boostT < 0.6) { r.boostT = 1.4; S('ui_powerup', {vol:0.5}); }
   }
+  // a standing vehicle: nobody rides through it. Head on it is a crash and the bike slides round it on the open side; a brush along its flank only costs speed; a shield turns the crash into a hop right over it; a clean, close pass earns a push
+  function solid(r, o) {
+    const ds = r.s - o.s, dd = r.d - o.d, L = o.len + 0.6, w = o.r + 0.34, me = r === R.hero, id = 'c' + o.id; if (ds < -L - 1 || ds > L + 6) return;
+    if (ds > L) { if (me && r.hit[id] === undefined && Math.abs(dd) < w + 0.75 && r.v > 11 && r.air < o.h && r.crashT <= 0) { r.hit[id] = R.t; r.kickT = Math.max(r.kickT, 1.6); msg('😎 ' + TX('nearMiss'), 1.2); S('ui_goal_tick', {vol:0.5}); } else if (r.hit[id] === undefined) r.hit[id] = R.t; return; }
+    if (ds < -L || Math.abs(dd) > w || r.air > o.h || (r.ghostT || 0) > R.t) return; const W = widthAt(o.s) / 2 - 0.55, dt = r.hdt || 1 / 60, depth = w - Math.abs(dd), fromBehind = ds < -L + 1.3 && r.air <= 0.3, roomL = o.d - w > -W, roomR = o.d + w < W, sd = !roomL ? 1 : !roomR ? -1 : dd >= 0 ? 1 : -1;
+    if (fromBehind && depth > 0.42) {
+      if (r.v > 4 && !(R.t - (r.hit['h' + o.id] || -9) < 2.5)) { r.hit['h' + o.id] = R.t; r.hit[id] = R.t; if (r.shieldT > 0) { r.shieldT = 0; r.ghostT = R.t + 1.1; r.vy = 8; r.air = 0.05; r.lastAir = R.t; if (me) { msg('🛡️ ' + TX('shieldBlock'), 1.6); S('tool_water_hit', {vol:0.6}); } return; } const v0 = r.v; bump(r, 'crash', null); r.crashT = 0.75; r.v = Math.min(3.2, v0 * 0.25); if (me) msg('🚗 ' + TX('parkedHit'), 1.6); if (o.car && o.car.indicate) o.car.indicate('H'); }
+      r.s = Math.min(r.s, o.s - L + 0.02); r.v = Math.min(r.v, 3.2); r.d += sd * 4.6 * dt; r.dv = 0; return; }
+    r.d = o.d + sd * w; r.dv = sd * Math.max(0, sd * r.dv); r.v *= 1 - 0.9 * dt; r.hit[id] = R.t; if (me && R.t - (R.scrT || 0) > 0.4) { R.scrT = R.t; E.cam.shake = Math.max(E.cam.shake || 0, 0.1); sfx(210, 0.09, 'sawtooth', 0.025, 130); } }
   function bump(r, kind, o) {
     const me = r === R.hero;
     if (r.shieldT > 0 && kind !== 'soft') { r.shieldT = 0; if (o && o.mesh) knock(o); if (me) { msg('🛡️ ' + TX('shieldBlock'), 1.6); S('tool_water_hit', {vol:0.6}) || sfx(660, 0.15, 'triangle', 0.05, 990); } return; }
@@ -140,7 +149,7 @@ const DOWNHILL = (() => {
   function aiCtrl(r, dt) {
     const h = R.hero, gap = r.s - h.s, A = r.ai, dk = E.diff === 'hard' ? 0.05 : E.diff === 'easy' ? -0.07 : 0;
     let m = 0.94 + r.skill * 0.08 + dk; if (gap > 45) m *= 0.9; else if (gap > 20) m *= 0.95; else if (gap < -150) m *= 1.6; else if (gap < -90) m *= 1.42; else if (gap < -50) m *= 1.2; else if (gap < -25) m *= 1.1; else if (gap < -10) m *= 1.04;
-    if (C.FIN - r.s < 380 && gap > -25) m *= 1.025;
+    if (r.s > C.zr[2][0] && gap > -25) m *= 0.978;   /* through the parked traffic the rivals ride a little more carefully: the hero has the same slalom to weave through */
     if (gap < -70 && r.crashT <= 0 && r.kickT < 0.2) r.kickT = 0.25;   // far behind: a hidden push (the pedalling a rider finds when the race is getting away), out of the hero's sight
     const vT = cl((13.8 + gradeAt(r.s) * 40) * m, 9.5, gap < -90 ? 25 : gap < -40 ? 23.5 : 22);
     A.lt -= dt; if (A.lt <= 0) { A.lt = 0.22; A.lane = lane(r); }
@@ -155,7 +164,7 @@ const DOWNHILL = (() => {
     return {steer, pedal:r.v < vT ? 1 : 0.2, brake:r.v > vT + 2.5 ? 0.45 : 0, hop}; }
   function lane(r) { const W = widthAt(r.s), A = r.ai, c = [-0.36, -0.18, 0, 0.18, 0.36].map(f => f * W); let best = r.d, bc = 1e9;
     for (const d of c) { let cost = Math.abs(d - r.d) * 0.25;
-      for (const o of R.obst) { if (o.gone || o.s < r.s + 2 || o.s > r.s + 34) continue; if (A.miss[o.id] === undefined) A.miss[o.id] = Math.random() < 0.2 * (1.45 - r.skill); if (A.miss[o.id]) continue; if (Math.abs(o.d - d) < o.r + 0.9) cost += 12; }
+      for (const o of R.obst) { if (o.gone || o.s < r.s + 2 || o.s > r.s + 34) continue; if (A.miss[o.id] === undefined) A.miss[o.id] = Math.random() < (o.heavy ? 0.04 : 0.2 * (1.45 - r.skill)); if (A.miss[o.id]) continue; if (Math.abs(o.d - d) < o.r + (o.heavy ? 0.75 : 0.9)) cost += o.heavy ? 20 : 12; }
       for (const q of R.traps) { if (q.gone || q.owner === r || q.s < r.s + 2 || q.s > r.s + 30 || Math.abs(q.d - d) > q.r + 0.8) continue; if (A.miss['t' + q.id] === undefined) A.miss['t' + q.id] = Math.random() < 0.28; if (!A.miss['t' + q.id]) cost += 8; }
       for (const q of R.ramps) if (q.s0 > r.s + 3 && q.s0 < r.s + 30 && Math.abs(q.d - d) < q.w / 2 - 0.3) cost -= 1.5;
       for (const o of R.all) { if (o === r || o.fin) continue; const ds = o.s - r.s; if (ds > -3 && ds < 9 && Math.abs((o === R.hero ? o.d : (o.ai ? o.ai.lane : o.d)) - d) < 1.5) cost += 4 * (1 - Math.max(0, ds) / 9) + 1; }
@@ -293,6 +302,8 @@ const DOWNHILL = (() => {
     if (R.traps.length > 40) R.traps = R.traps.filter(q => !q.gone);
     for (let i = R.flying.length - 1; i >= 0; i--) { const o = R.flying[i]; o.knockT += dt; const m = o.mesh; if (!m) { R.flying.splice(i, 1); continue; }
       m.position.y += (4 - o.knockT * 12) * dt; m.rotation.x += dt * 8; m.rotation.z += dt * 5; if (o.knockT > 1.1) { m.visible = false; R.flying.splice(i, 1); } }
+    if (R.near && ((R.nearN = (R.nearN || 0) + 1) % 12 === 1)) { const q = R.hero.s; for (const [m, s, r] of R.near) m.visible = s > q - 45 && s < q + r;
+      const film = R.mode === 'intro' || R.mode === 'finish', p = R.hero.rig.position; for (const c of R.crowd) { const o = c.root.position, f = !film && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 > 48400; if (f !== !!c._far) { c._far = f; c.root.visible = !f; } } }   // people more than 220 m away are neither drawn nor animated
     for (const f of R.anim) f(dt, R.T);
   }
   function sounds() {
@@ -304,7 +315,7 @@ const DOWNHILL = (() => {
   // ---------------- the race
   function grid() {
     const h = R.hero; Object.assign(h, {s:3.2, d:0}); R.rivals.forEach((r, i) => Object.assign(r, {s:GRID[i][0], d:GRID[i][1]}));
-    for (const r of R.all) Object.assign(r, {v:0, dv:0, vy:0, air:0, rampY:0, crashT:0, slipT:0, boostT:0, shieldT:0, blindT:0, kickT:0, mateT:0, gripT:0, slideT:0, ramped:false, wob:0, fin:false, finT:0, place:0, hit:{}});
+    for (const r of R.all) Object.assign(r, {v:0, dv:0, vy:0, air:0, rampY:0, crashT:0, slipT:0, boostT:0, shieldT:0, blindT:0, kickT:0, mateT:0, gripT:0, slideT:0, ramped:false, ghostT:0, wob:0, fin:false, finT:0, place:0, hit:{}});
     R.rivals.forEach((r, i) => { r.ai = {lane:r.d, lt:2.6 + i * 0.35, trap:rand(6, 9), ram:rand(4, 7), miss:{}, go:i < 2 ? 0 : 0.25}; });
     for (const q of R.traps) if (!q.gone) { q.gone = true; scene.remove(q.mesh); } R.traps = [];
     for (const o of R.obst) { o.gone = false; if (o.mesh && o.home) { o.mesh.visible = true; o.mesh.position.copy(o.home[0]); o.mesh.rotation.copy(o.home[1]); } } R.flying = [];
@@ -367,7 +378,7 @@ const DOWNHILL = (() => {
         if (el > 0.15) { const sp = Math.min(1.3, el * 2) * dt; q.x += ex / el * sp; q.z += ez / el * sp; g.root.rotation.y = Math.atan2(ex, ez); g.cheerMode = 'walk'; } else { g.root.rotation.y = Math.atan2(p.x - q.x, p.z - q.z); g.cheerMode = i === 0 ? 'greet' : 'cheer'; } }); }
     R.T += d2; entities(d2); for (const r of R.all) if (!(r === h && R.dis)) pose(r, d2);
     if (R.dis) { const on = R.walk && R.walk.on; animChar(h.c, dt, on ? 1.4 : 0, on ? 'walk' : ft > 9.2 && ft < T2 - 0.4 ? 'talk' : ft < 9.2 ? 'greet' : 'cheer'); }
-    if (R.crowd) R.crowd.forEach(c => animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'));
+    if (R.crowd) R.crowd.forEach(c => { if (!c._far) animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'); });
     // the welcome from the trio, then the hero's words: the mission starts here
     { const A = TX('arrive'), el = $('dhLine'), li = -1;   /* the welcome is now a scene of its own: rallyTalk() */
       if (li < 0 || !Array.isArray(A)) el.style.display = 'none'; else { const st = li ? 9.2 : 6.2, who = li ? T('rio.hero') : A[0], txt = who + ': ' + A[li + 1], n = Math.min(txt.length, Math.floor((ft - st) * 52) + who.length + 2); el.style.display = ''; el.textContent = txt.slice(0, n); } }
@@ -391,7 +402,7 @@ const DOWNHILL = (() => {
   function play(done) {
     onDone = done; E.state = 'downhill'; closeOvl(); $('title').classList.add('hidden');
     const RP = PHASES.find(p => p.id === 'rio'); E.phase = {id:'downhill', sky:{}};
-    newScene({top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16, fogNear:320, fogFar:3600, sun:2.2}); if (window.FXP) FXP.setLook('downhill');
+    newScene({top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16, cloudZ:0, fogNear:320, fogFar:3600, sun:2.2}); camera.far = 3700; camera.updateProjectionMatrix(); if (window.FXP) FXP.setLook('downhill');
     renderer.setClearColor(0x9cc8ea, 1);
     R = {chips:[], T:0, t:0, mode:'intro', it:0, obst:[], ramps:[], pick:[], pads:[], traps:[], flying:[], anim:[], crowd:[], order:[], fx:[], blds:[], msgT:0};
     course(); trapModels();
@@ -418,7 +429,7 @@ const DOWNHILL = (() => {
     removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap);
     if (R.tJ) { $('tJump').removeEventListener('pointerdown', R.tJ); $('tPause').removeEventListener('pointerdown', R.tP, true); $('touch').classList.add('hidden'); }
     if (R.ui) R.ui.remove(); SFX.ambOverride = null; closeOvl(); try { CINE._k.restoreHud(R.was); } catch (e) {}
-    E.player.vehicle = null; R = null; if (done) done();
+    camera.far = 2600; camera.updateProjectionMatrix(); E.player.vehicle = null; R = null; if (done) done();
   }
   // ---------------- the prologue's prologue: the summit, the message about the rally, the rivals roaring up, "let's see who gets there first"
   const SH = [4.8, 10.0, 15.2, 18.4, 24.4];   // ends of: the aerial view, the phone, the rivals, mounting, the course card
@@ -446,7 +457,7 @@ const DOWNHILL = (() => {
     if (shot !== R.shot) { R.shot = shot; camP.copy(_v); camL.copy(_w); } else { camP.lerp(_v, 1 - Math.exp(-dt * 3)); camL.lerp(_w, 1 - Math.exp(-dt * 4)); }
     camera.position.copy(camP); camera.lookAt(camL); camera.fov = shot === 1 ? 40 : 56; camera.updateProjectionMatrix();
     if (u < 1.2) $('dhFade').style.opacity = 0;
-    entities(dt); R.all.forEach(r => pose(r, dt)); if (R.crowd) R.crowd.forEach(c => animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'));
+    entities(dt); R.all.forEach(r => pose(r, dt)); if (R.crowd) R.crowd.forEach(c => { if (!c._far) animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'); });
     if (u >= SH[4]) { el.style.display = 'none'; $('dhCard').style.opacity = 0; $('dhPhone').style.opacity = 0; $('dhTitle').style.opacity = 0; $('dhSkip').style.display = 'none'; R.mode = 'count'; R.ct = 0;
       if (h.off) { h.off = false; h.rig.add(hc.root); hc.root.position.set(0, 0.05, 0); hc.root.rotation.set(0, 0, 0); } R.rivals.forEach((r, i) => { r.s = GRID[i][0]; r.d = GRID[i][1]; r.v = 0; }); chase(0, true); } }
   function update(dt) {
@@ -456,11 +467,11 @@ const DOWNHILL = (() => {
     if (R.mode === 'count') { const was = Math.floor(R.ct); R.ct += dt; const n = Math.floor(R.ct), el = $('dhCount'); if (input(dt).pause) return togglePause();
       if (n !== was || R.ct === dt) { if (n < 3) { el.textContent = 3 - n; el.style.color = '#fff'; S('ui_goal_tick') || sfx(660, 0.12, 'square', 0.05); } else { el.textContent = TX('go'); el.style.color = '#ffd400'; S('ref_whistle') || sfx(990, 0.3, 'square', 0.06); } el.style.opacity = 1; }
       (R.lights || []).forEach((l, i) => l.material.color.setHex(R.ct >= 3 ? 0x20ff60 : i < n + 1 ? 0xff2020 : 0x301010));
-      entities(dt); R.all.forEach(r => pose(r, dt)); chase(dt); hudTick(dt); if (R.crowd) R.crowd.forEach(c => animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'));
+      entities(dt); R.all.forEach(r => pose(r, dt)); chase(dt); hudTick(dt); if (R.crowd) R.crowd.forEach(c => { if (!c._far) animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'); });
       if (R.ct >= 3) { R.mode = 'race'; R.all.forEach(r => r.v = 2.5); } return; }
     if (R.mode === 'race' || R.mode === 'lose') { const el = $('dhCount'); if (el.style.opacity !== '0' && R.t > 0.8) el.style.opacity = 0;
       if (R.mode === 'race') race(dt); else { const h = R.hero; step(h, dt, {steer:0, pedal:0, brake:0.8}); for (const r of R.rivals) step(r, dt, r.s > C.FIN + 6 ? {steer:0, pedal:0, brake:0.8} : aiCtrl(r, dt)); }
-      if (!R) return; entities(dt); R.all.forEach(r => pose(r, dt)); chase(dt); hudTick(dt); sounds(); if (R.crowd) R.crowd.forEach(c => animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer')); E.player.pos.copy(R.hero.rig.position); return; }
+      if (!R) return; entities(dt); R.all.forEach(r => pose(r, dt)); chase(dt); hudTick(dt); sounds(); if (R.crowd) R.crowd.forEach(c => { if (!c._far) animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'); }); E.player.pos.copy(R.hero.rig.position); return; }
     if (R.mode === 'finish') { finish(dt); if (R) { hudTick(dt); sounds(); E.player.pos.copy(R.hero.rig.position); } }
   }
   // =====================================================================  the world
@@ -589,7 +600,9 @@ const DOWNHILL = (() => {
   // ---------------- props: merged, vertex-coloured models (one draw each), cached per kind
   const PC = {}, VCM = vcM({roughness:0.75});
   const prop = (key, fn) => { if (!PC[key]) { const b = PROP.B(); fn(b); PC[key] = b.build(); } const m = new THREE.Mesh(PC[key], VCM); m.castShadow = true; m.receiveShadow = true; return m; };
-  function place(m, s, d, yo, ry, parent) { P(s, d, yo || 0, m.position); m.rotation.order = 'YXZ'; m.rotation.y = headAt(s) + (ry || 0); (parent || scene).add(m); return m; }
+  // street furniture is drawn only while the race is near it
+  const near = (m, s, r = 210) => { (R.near || (R.near = [])).push([m, s, r]); return m; };
+  function place(m, s, d, yo, ry, parent) { if (R && m.material && m.material === KIT.mat() && !parent && s > 300) near(m, s); P(s, d, yo || 0, m.position); m.rotation.order = 'YXZ'; m.rotation.y = headAt(s) + (ry || 0); (parent || scene).add(m); return m; }
   let OID = 0;
   function obstacle(m, s, d, r, len, h, o = {}) { const q = Object.assign({id:++OID, s, d, r, len, h, mesh:m, soft:false}, o); if (m) q.home = [m.position.clone(), m.rotation.clone()]; R.obst.push(q); return q; }
   const P_ = {
@@ -626,6 +639,11 @@ const DOWNHILL = (() => {
     gateLeg:() => prop('gleg', b => { b.cyl(0.35, 0.45, 5.4, 14, 0, 2.7, 0, 0x1d8a3a); b.box(1.0, 0.3, 1.0, 0, 0.15, 0, 0x333333); }),
     crowdBar:() => prop('cbar', b => { b.box(2.4, 0.04, 0.04, 0, 1.05, 0, 0xc8c8c8); b.box(2.4, 0.04, 0.04, 0, 0.2, 0, 0xc8c8c8); for (let i = 0; i < 12; i++) b.box(0.025, 0.85, 0.025, -1.1 + i * 0.2, 0.62, 0, 0xc8c8c8); for (const x of [-1.15, 1.15]) b.box(0.05, 0.08, 0.6, x, 0.04, 0, 0xa8a8a8); b.box(2.2, 0.5, 0.01, 0, 0.62, 0.03, 0x1d8a3a); }),
   };
+  // the street and beach furniture comes from the workshop (js/rioprops.js, js/objects.js); these take the place of the first simple versions above
+  { const K = f => (...a) => { const m = new THREE.Mesh(f(...a), KIT.mat()); m.castShadow = m.receiveShadow = true; return m; };
+    for (const k of ['cone', 'barrier', 'cocoCart', 'kiosk', 'lamp', 'newsstand', 'hotdog', 'posto', 'volley', 'crowdBar', 'boat', 'iceTrike', 'triangle', 'handTruck', 'fruit']) P_[k] = K(RPROP[k]);
+    P_.table = K(() => RPROP.table()); P_.bench = K(() => OBJ.bench(1.8)); P_.parasol = K(c => OBJ.cafe(c, 0xf6f4ee)); P_.fallen = K(c => OBJ.cafe(c, 0xf6f4ee, {nobase:true})); P_.beachChair = K(c => OBJ.beachChair(c, 0xf6f4ee));
+    P_.rock = s => { const g = new THREE.Group(), m = K(RPROP.rock)(typeof s === 'number' ? s : String(s).length * 3 + String(s).charCodeAt(String(s).length - 1)); m.scale.setScalar(0.98); g.add(m); return g; }; }
   // facades: pastel Urca houses with shutters, Copacabana and Botafogo apartment towers with balconies
   const FAC = {};
   // ---------------- Copacabana façades in depth: the same builders as the Rio map (copied, so the map itself is untouched)
@@ -834,6 +852,11 @@ const DOWNHILL = (() => {
       { const p = F.w(0, h + 0.4, -d / 2); RI.add('parapet', CG.box, toon(0x8f857c), p[0], p[1], p[2], w + 0.3, 0.8, d + 0.3, ry); }
       if (Math.random() < 0.8) { const p = F.w(rand(-w / 4, w / 4), h + 2, -d / 2 + rand(-2, 2)); RI.add('tankH', CG.box, toon(0xd8d4cc, {roughness:0.9}), p[0], p[1], p[2], 3.2, 2.4, 3.2, ry); }
       if (Math.random() < 0.5) { const p = F.w(rand(-w / 3, w / 3), h + 1.3, -d / 2 + rand(-3, 3)); RI.add('tankB', CG.cyl, toon(0x2a6ac8, {roughness:0.6}), p[0], p[1], p[2], 1.0, 1.3, 1.0, ry); } }
+    if (!house) {   // the gable the riders see where a block stands taller than its neighbour or closes the street: bathroom and bedroom windows with sills, a rain pipe, the marks of the floors
+      const q0 = F.w(A0, 0, -d / 2), q1 = F.w(A1, 0, -d / 2), ux = Math.sin(hd), uz = Math.cos(hd), low = q0[0] * ux + q0[2] * uz < q1[0] * ux + q1[2] * uz ? A0 : A1, sg = low === A0 ? -1 : 1, gm = stdMat({color:0x33434e, roughness:0.16, metalness:0.35});
+      for (let f = 0; f < nf; f++) { const fy = GF + f * fh; [[-3.2, 1.25, 1.3, 0.95], [-6.9, 0.62, 0.7, 1.45], [-9.1, 0.62, 0.7, 1.45], [-12.9, 1.25, 1.3, 0.95]].forEach(([dd, ww, hh, up], k) => { if (-dd > d - 1.4) return; const p = F.w(low + sg * 0.02, fy + up + hh / 2, dd); RI.add('gwF', CG.box, Z.white, p[0], p[1], p[2], 0.06, hh + 0.12, ww + 0.12, ry); const g = F.w(low + sg * 0.045, fy + up + hh / 2, dd); RI.add('gwG' + ((f * 3 + k) % 4 === 0 ? 'b' : ''), CG.box, (f * 3 + k) % 4 === 0 ? toon(0xcfcabf, {roughness:0.8}) : gm, g[0], g[1], g[2], 0.04, hh, ww, ry); const sl = F.w(low + sg * 0.09, fy + up - 0.05, dd); RI.add('gwS', CG.box, Z.stone, sl[0], sl[1], sl[2], 0.2, 0.06, ww + 0.24, ry); });
+        const b = F.w(low + sg * 0.01, fy - 0.07, -d / 2); RI.add('rband', CG.box, Z.stone, b[0], b[1], b[2], 0.03, 0.08, d - 0.1, ry); }
+      const pp = F.w(low + sg * 0.09, h / 2, -8.0); RI.add('gwP', CG.cyl, toon(0xc8c2b6, {roughness:0.7}), pp[0], pp[1], pp[2], 0.06, h - 0.6, 0.06, ry); }
     const SH = RShell(pm, 3); rSkin(SH, F, A0, A1, h, T, ops); SH.build();
     R.blds.push({s, side:sd, w, real:true});
   }
@@ -957,22 +980,29 @@ const DOWNHILL = (() => {
       return m; };
     P(-25, 40, 0, _v); dome(150, yAt(0) - 8, _v.x, _v.z, 0x7c776e, 3, 'granite');   // centred off the sea side, so its flank never rises through the forest trail                               // the granite dome under the summit
     const [f0, f1] = C.zr[1]; P(f1 - 40, -150, 0, _v); dome(120, yAt(f1) + 85, _v.x, _v.z, 0x6a7a52, 9, 'forest'); R.urca = _v.clone().setY(yAt(f1) + 81);   // Morro da Urca, forested
-    let cx = 0, cz = 0, nc = 0; for (let i = 0; i <= C.FIN + 70; i += 10) { cx += C.X[i]; cz += C.Z[i]; nc++; } cx /= nc; cz /= nc;   // centre of the race itself (not of the avenue beyond the finish), so the far hills stay where they were designed
-    const hills = [[-1400, 600, 520, 340], [-1700, 1500, 640, 700], [-1500, 2400, 560, 420], [-1100, 3100, 600, 380], [900, -900, 420, 220], [1300, 300, 500, 260], [1600, 1700, 520, 300], [-600, -1000, 380, 180]];
-    hills.forEach(([x, z, r, h], i) => { let hx = cx + x, hz = cz + z;
-      for (let it = 0; it < 20; it++) { let md = 1e9, mi = 0; for (let j = 0; j < C.N; j += 5) { const dd = Math.hypot(C.X[j] - hx, C.Z[j] - hz); if (dd < md) { md = dd; mi = j; } } if (md > r + 60) break; const ux = (hx - C.X[mi]) / md, uz = (hz - C.Z[mi]) / md; hx += ux * (r + 80 - md); hz += uz * (r + 80 - md); }   // never let a far hill swell up through the course
-      const m = dome(r, h, hx, hz, i === 1 ? 0x6a7660 : 0x5a6e4a, 20 + i * 7, 'far'); m.scale.y = 1; });
-    // the city between the hills: instanced blocks with lit windows
-    const ft = canvasTex(64, 128, (g, w, h) => { g.fillStyle = '#e8e4da'; g.fillRect(0, 0, w, h); for (let y = 4; y < h; y += 10) for (let x = 4; x < w; x += 10) { g.fillStyle = Math.random() < 0.2 ? '#8aa0b0' : '#3a4450'; g.fillRect(x, y, 6, 6); } });
-    const bm = stdMat({map:ft, roughness:0.85}), bg = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), N = 420, im = new THREE.InstancedMesh(bg, bm, N), M4 = new THREE.Matrix4(), cc = new THREE.Color(); let k = 0;
-    for (let i = 0; i < 4000 && k < N; i++) { const x = cx + rand(-1700, 1500), z = cz + rand(-900, 2900), L = landAt(x, z); if (L.y < 0.6 || L.y > 40 || L.e < 120) continue;
-      const w = rand(14, 30), d = rand(14, 28), h = rand(18, 60); M4.compose(V(x, L.y - 1, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rand(0, 3), 0)), V(w, h, d)); im.setMatrixAt(k, M4); im.setColorAt(k, cc.setHSL(rand(0.06, 0.12), rand(0.05, 0.3), rand(0.7, 0.92))); k++; }
-    im.count = k; im.castShadow = false; scene.add(im);
-    // sailing boats out in the bay
-    for (let i = 0; i < 14; i++) { const g = new THREE.Group(), x = cx + rand(-1400, 1400), z = cz + rand(-1200, 3000); if (landAt(x, z).y > -1) continue; const hull = mesh(CG.box, toon(0xf2f2f2), g, 0, 0.3, 0); hull.scale.set(1.6, 0.6, 6);
-      const sail = new THREE.Mesh(new THREE.ConeGeometry(2.2, 8, 3, 1, true), toon(0xfbf8f0, {side:THREE.DoubleSide})); sail.scale.set(0.12, 1, 1); sail.position.y = 4.6; g.add(sail); g.position.set(x, 0, z); g.rotation.y = Math.random() * 6; scene.add(g);
-      R.anim.push((dt, t) => { g.position.y = Math.sin(t + i) * 0.15; g.translateZ(dt * 1.2); }); }
-  }
+    panorama(); }
+  // ---------------- the panorama (js/riobg.js), in two pictures that change over inside the Túnel Novo, where neither can be seen: across the bay from the Urca — Botafogo, Santa Marta, the Corcovado, the
+  // Sumaré, the Pedra da Gávea, the bridge, the Serra dos Órgãos — and, on the Avenida Atlântica, the Morro do Leme with the Pão de Açúcar behind it. Hang-gliders and paragliders over both
+  function panorama() {
+    RIOBG.begin(V(-0.85, 0.4, -0.1), 0.3, 0.5); const GA = new THREE.Group(), GB = new THREE.Group(); scene.add(GA, GB);
+    const h0 = -0.85, vx = -497, vz = 862, A = RIOBG.bay(GA); A.g.position.set(vx + Math.sin(h0) * 700, 0, vz + Math.cos(h0) * 700); A.g.rotation.y = Math.PI - h0; A.g.rotation.y = Math.atan2(-Math.sin(h0), -Math.cos(h0));
+    const he = C.H[C.N - 1], E0 = P(C.N - 1, 0, 0, V()), B = RIOBG.leme(GB, {haze:0.68, hk:0.0006, corcoX:-128}); B.g.position.set(E0.x, 0, E0.z); B.g.rotation.y = Math.atan2(-Math.sin(he), -Math.cos(he)); B.g.scale.setScalar(1.9);
+    // the same clouds, banked up behind the mountains of each picture
+    { const cs = E.sky.clouds; for (const [G, z0, sc, y0] of [[A.g, -1560, 2.3, 400], [B.g, -900, 1.3, 230]]) cs.forEach((c, i) => { const q = c.clone(), hi = c.children.length < 2; q.position.set((((i * 7) % cs.length) / cs.length - 0.5) * (z0 * -2.1) + rand(-60, 60), (hi ? y0 * 2 : y0 + rand(-30, y0 * 0.5)), z0 - rand(0, 260)); q.scale.setScalar(sc); G.add(q); const x0 = q.position.x; R.anim.push((dt, t) => { q.position.x = x0 + Math.sin(t * 0.006 + i) * 90; }); }); }
+    // the blocks of the town on the flat ground beside the course
+    { const L = []; let cx = 0, cz = 0, n = 0; for (let i = 0; i <= C.FIN + 70; i += 10) { cx += C.X[i]; cz += C.Z[i]; n++; } cx /= n; cz /= n;
+      for (let i = 0; i < 4000 && L.length < 420; i++) { const x = cx + rand(-1700, 1500), z = cz + rand(-900, 2900), q = landAt(x, z); if (q.y < 0.6 || q.y > 40 || q.e < 120) continue; L.push([x, q.y - 1, z, rand(15, 27), rand(18, 56), rand(14, 23), q.s ? headAt(q.s) + rand(-0.06, 0.06) : 0, pick(RIOBG.PAL)]); }
+      if (L.length) RIOBG.blocks(scene, L, {haze:0.5, w:1.1}); }
+    const W = (s, d, y) => { const p = P(s, d, 0, V()); return {x:p.x, y, z:p.z}; }, F = (s, d, y, o) => Object.assign(W(s, d, y), o);
+    const fa = RIOBG.fly(GA, [
+      F(1230, 210, 96, {k:'hang', c:0, A:150, B:80, dir:0.6, ph:0.3}), F(1330, 150, 78, {k:'para', c:0, A:38, type:'thermal', ph:1}), F(1420, 260, 128, {k:'para', c:2, tandem:true, A:120, B:60, dir:1.1, ph:2}), F(1180, 330, 142, {k:'hang', c:1, tandem:true, A:190, B:90, dir:0.2, ph:3.6}),
+      F(1500, 190, 104, {k:'para', c:1, A:44, type:'thermal', ph:4.2}), F(1050, 240, 118, {k:'hang', c:2, A:60, type:'thermal', ph:2.6}), F(400, 260, 170, {k:'para', c:3, A:90, B:50, dir:0.4, ph:1.2}), F(300, 330, 205, {k:'hang', c:3, A:150, B:80, dir:0.9, ph:5}), F(960, 120, 74, {k:'para', c:4, A:70, B:40, dir:0.1, ph:0.6}), F(1130, 95, 52, {k:'hang', c:4, A:80, B:44, dir:0.5, ph:1.1, dy:4}), F(1300, 120, 60, {k:'hang', c:3, A:74, B:40, dir:0.9, ph:4.4, dy:4})]);
+    const fb = RIOBG.fly(GB, [
+      F(2260, 75, 66, {k:'para', c:2, tandem:true, A:62, B:40, dir:0.7, ph:0.7}), F(2420, 140, 104, {k:'hang', c:0, A:150, B:70, dir:0.1, ph:1.9}), F(2520, 90, 118, {k:'para', c:0, A:40, type:'thermal', ph:3}), F(2620, 220, 150, {k:'hang', c:1, tandem:true, A:180, B:90, dir:0.5, ph:4.1}),
+      F(2700, 60, 96, {k:'para', c:1, A:90, B:50, dir:-0.3, ph:2.4}), F(2120, 170, 92, {k:'hang', c:4, A:120, B:60, dir:1.0, ph:5.3}), F(2860, 170, 170, {k:'para', c:3, A:52, type:'thermal', ph:0.2}), F(3000, 40, 190, {k:'hang', c:2, A:140, B:70, dir:0.3, ph:3.3}), F(2350, 260, 128, {k:'para', c:4, A:46, type:'thermal', ph:5.8}), F(2100, 48, 50, {k:'hang', c:3, A:58, B:34, dir:0.4, ph:2.2, dy:4}), F(2215, 62, 58, {k:'hang', c:0, tandem:true, A:66, B:38, dir:-0.2, ph:0.4, dy:4})]);
+    let t = 0, warm = 0; GB.traverse(o => { o.frustumCulled = false; });
+    R.anim.push(dt => { t += dt; const far = R.hero && R.hero.s > 1800; if (warm < 3) { warm++; GA.visible = GB.visible = true; } else { if (warm === 3) { warm = 4; GB.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.frustumCulled = true; }); } GA.visible = !far; GB.visible = far; }   /* both are drawn once behind the loading curtain, so the change-over never stutters */
+      if (far) { B.tick(dt, t); fb.tick(dt); } else { A.tick(dt, t); fa.tick(dt); } }); }
   // ---------------- the cable car: summit station, towers, the cabins gliding over the forest to the Morro da Urca
   // ---------------- boulders: granite in three shapes, displaced and weathered (moss in the hollows and on top, lichen spots), with pebbles at the foot
   const RK = {};
@@ -1117,8 +1147,7 @@ const DOWNHILL = (() => {
       for (let i = 0; i < 6; i++) { const s = a + 30 + i * 70, c = makeChar(outfit(pick(['retiree', 'student', 'bather', 'artist']))); c.keepLod = true; P(s, W(s) + 3.3, 0.17, c.root.position); c.root.rotation.y = headAt(s) - Math.PI / 2; scene.add(c.root); c.cheerMode = i % 3 ? 'cheer' : 'talk'; R.crowd.push(c); }
       for (const s of [a + 60, a + 230, a + 380]) { for (let k = 0; k < 3; k++) { const m = place(P_.table(), s + k * 2.3, -(W(s) + 1.6), 0.17, rand(0, 2)); } place(P_.parasol(0xf2c400), s + 2.3, -(W(s) + 2.9), 0.17); }
       for (const [s, d] of [[a + 95, -(W(a + 95) - 1.1)], [a + 300, -(W(a + 300) - 1.2)]]) { const m = place(P_.table(), s, d, 0.02, 0.4); obstacle(m, s, d, 1.05, 1.0, 1.0); }
-      { const s = a + 160, d = W(a + 160) - 1.4, m = place(P_.cocoCart(), s, d, 0.02, Math.PI / 2); obstacle(m, s, d, 1.0, 0.8, 1.6); }
-      { const s = a + 265, m = makeVehicle('taxiRio', 0xf2c400); place(m.g, s, W(s) - 1.5, 0.02); obstacle(m.g, s, W(s) - 1.5, 1.05, 2.3, 1.6); }
+      { const s = a + 160, d = W(a + 160) - 1.4, m = place(P_.cocoCart(), s, d, 0.02, Math.PI / 2); obstacle(m, s, d, 0.72, 1.1, 1.5); }
       for (const s of [a + 120, a + 340]) { const m = place(P_.cone(), s, 0.5, 0.02); obstacle(m, s, 0.5, 0.3, 0.3, 0.6, {soft:true, say:'🚧 ' + TX('cone')}); const m2 = place(P_.cone(), s + 1.5, -1.6, 0.02); obstacle(m2, s + 1.5, -1.6, 0.3, 0.3, 0.6, {soft:true, say:'🚧 ' + TX('cone')}); }
       bunting(a + 40, b - 10, 22); for (let s = a + 10; s < b; s += 26) place(P_.lamp(), s, W(s) + 3.6, 0.17, -Math.PI / 2); }
     // Botafogo: towers with balconies, palms, a bus at its stop, roadworks
@@ -1126,9 +1155,7 @@ const DOWNHILL = (() => {
       for (const sd of [-1, 1]) fRow(a - 6, b + 2, sd, 4.0, {hMin:18, hMax:40});
       for (let s = a + 12; s < b - 6; s += 16) for (const sd of [-1, 1]) { P(s, sd * (W(s) + 2.2), 0.17, _v); const pm = VEG.palm({h:rand(7, 10)}); pm.position.copy(_v); scene.add(pm); }
       for (let s = a + 6; s < b; s += 30) for (const sd of [-1, 1]) place(P_.lamp(), s, sd * (W(s) + 1.0), 0.17, sd < 0 ? Math.PI / 2 : -Math.PI / 2);
-      { const s = a + 70, bus = makeVehicle('bus', 0x1d6ab8); place(bus.g, s, W(s) - 1.7, 0.02); obstacle(bus.g, s, W(s) - 1.7, 1.45, 5.8, 3.2); }
       { const s = a + 150; for (let k = 0; k < 2; k++) { const m = place(P_.barrier(), s + k * 0.4, -W(s) + 1.2 + k * 2.0, 0.02); obstacle(m, s + k * 0.4, -W(s) + 1.2 + k * 2.0, 1.0, 0.35, 1.0); } for (let k = 0; k < 4; k++) { const m = place(P_.cone(), s - 6 + k * 1.6, -W(s) + 1.0 + k * 0.9, 0.02); obstacle(m, s - 6 + k * 1.6, -W(s) + 1.0 + k * 0.9, 0.3, 0.3, 0.6, {soft:true, say:'🚧 ' + TX('cone')}); } }
-      { const s = a + 230, t = makeVehicle('taxiRio', 0xf2c400); place(t.g, s, -W(s) + 1.5, 0.02, Math.PI); obstacle(t.g, s, -W(s) + 1.5, 1.05, 2.3, 1.6); }
       { const s = a + 285, m = place(P_.hotdog(), s, 1.4, 0.02, Math.PI / 2); obstacle(m, s, 1.4, 0.9, 0.6, 1.4); }
       walkers(a, b, 7);
       place(P_.newsstand(), a + 110, -(W(a + 110) + 2.4), 0.17, Math.PI / 2); place(P_.newsstand(), a + 260, W(a + 260) + 2.4, 0.17, -Math.PI / 2); }
@@ -1160,27 +1187,54 @@ const DOWNHILL = (() => {
       portal(t0, -1); portal(t1, 1);
       const padT = canvasTex(64, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(180,90,255,.9)'; for (const y of [8, 30]) { g.beginPath(); g.moveTo(6, y + 22); g.lineTo(32, y); g.lineTo(58, y + 22); g.lineTo(46, y + 22); g.lineTo(32, y + 10); g.lineTo(18, y + 22); g.fill(); } });
       const pm = new THREE.MeshBasicMaterial({map:padT, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3}); for (const [s, d] of [[a + 40, 0], [a + 95, -2.5], [a + 150, 2.5], [a + 195, 0]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2).rotateX(-Math.PI / 2), pm); place(m, s, d, 0.05); R.pads.push({s, d, w:2.6, len:1.6}); R.anim.push((dt, t) => { m.material.opacity = 0.65 + Math.sin(t * 8) * 0.3; }); }
-      { const s = a + 120, car = makeVehicle('sedan', 0x8a8a8a); place(car.g, s, -W(s) + 1.5, 0.02); obstacle(car.g, s, -W(s) + 1.5, 1.05, 2.3, 1.6); car.indicate && car.indicate('H'); R.anim.push(dt => car.tick && car.tick(dt));
-        for (let k = 0; k < 3; k++) { const m = place(P_.cone(), s - 5 - k * 2.5, -W(s) + 1.2 + k * 0.6, 0.02); obstacle(m, s - 5 - k * 2.5, -W(s) + 1.2 + k * 0.6, 0.3, 0.3, 0.6, {soft:true, say:'🚧 ' + TX('cone')}); } } }
+    }
     // Copacabana: the wavy promenade, kiosks, umbrellas on the sand, the sea, the crowd at the finish
     { const [a, b] = zr[5], cols = ['#f2efe8', '#e8dcc8', '#f0e4d0', '#e8e0f0', '#dfeef0'];
       fRow(a + 2, C.FIN + 340, -1, 4 + 11 + 5 + 1, {hMin:26, hMax:48});
       const PB = {}, pbin = s => { const k = Math.floor(s / 200); if (!PB[k]) { PB[k] = new THREE.Group(); scene.add(PB[k]); } return PB[k]; };
       for (let s = a + 10; s < b; s += 18) { P(s, -(W(s) + 2.0), 0.17, _v); const pm = VEG.palm({h:rand(8, 11)}); pm.position.copy(_v); pbin(s).add(pm); } for (const k in PB) bake(PB[k]);
-      for (let s = a + 30; s < b; s += 55) { place(P_.kiosk(), s, W(s) + 9.5, 0.12 - 0.3, -Math.PI / 2); for (let k = 0; k < 3; k++) place(P_.table(), s + (k - 1) * 2.6, W(s) + 5.4, 0.17, rand(0, 2)); }
-      const umb = [0xd8302a, 0x1d8a3a, 0xf2c400, 0x1d5fa8, 0xe86a10, 0xf2f2f2]; for (let i = 0; i < 150; i++) { const s = rand(a, C.FIN + 500), e = rand(16, 62); P(s, W(s) + e, 0, _v); const L = landAt(_v.x, _v.z); if (L.y < 0.15) continue; const c = pick(umb), m = P_.parasol(c); m.position.set(_v.x, L.y, _v.z); m.rotation.y = Math.random() * 6; scene.add(m);
-        for (let k = 0; k < 2; k++) { const ch = P_.beachChair(pick(umb)); ch.position.set(_v.x + rand(-1.4, 1.4), L.y, _v.z + rand(-1.4, 1.4)); ch.rotation.y = headAt(s) - Math.PI / 2 + rand(-0.5, 0.5); scene.add(ch); } }
+      for (let s = a + 30; s < b; s += 55) { place(P_.kiosk(), s, W(s) + 9.5, 0.06, Math.PI / 2); for (let k = 0; k < 3; k++) place(P_.table(), s + (k - 1) * 2.6, W(s) + 5.4, 0.17, rand(0, 2)); }
+      const umb = [[0xd8303a, 0xffffff], [0xf2b820, 0xffffff], [0x2470c0, 0xffffff], [0xe86a1c, 0xfff2dc], [0x2a8f56, 0xffffff], [0x7a3fa0, 0xf2c030]], PL = {}, put = (k, f, v, l, far) => { (PL[k] || (PL[k] = {f, l, far, list:[]})).list.push(v); };   // striped parasols with folding chairs, loungers, cool boxes and towels round them: instanced, detailed near the road, light farther off
+      for (let i = 0; i < 170; i++) { const s = rand(a, C.FIN + 520), e = rand(15, 62); P(s, W(s) + e, 0, _v); const L = landAt(_v.x, _v.z); if (L.y < 0.15) continue; const c = pick(umb), c2 = pick(umb), x = _v.x, z = _v.z, h = headAt(s) - Math.PI / 2 + rand(-0.4, 0.4), at2 = (u, w) => [x + Math.cos(h) * u + Math.sin(h) * w, L.y, z - Math.sin(h) * u + Math.cos(h) * w];
+        put('p' + c, () => OBJ.beach(c[0], c[1], 0.1), [x, L.y, z, rand(0, 6), 1.06], () => RPROP.liteParasol(c[0], c[1]), 420); for (const u of [-0.66, 0.66]) { const lo = Math.random() < 0.25, q = at2(u + rand(-0.08, 0.08), 1.2 + rand(-0.1, 0.25)); put((lo ? 'l' : 'c') + c2, () => lo ? OBJ.lounger(c2[0], c2[1]) : OBJ.beachChair(c2[0], c2[1]), [...q, h + rand(-0.25, 0.25), 1], () => RPROP.liteChair(c2[0], c2[1], lo), 210); }
+        if (Math.random() < 0.5) put('k', () => OBJ.cooler(0x2470c0), [...at2(0, 0.95), h + rand(-0.5, 0.5), 1], null, 46); if (Math.random() < 0.35) put('t', () => OBJ.towel(0xd8303a, 0xf2b820), [...at2(1.7, 0.6), h + rand(-0.3, 0.3), 1], null, 46); if (Math.random() < 0.14) put('b', () => OBJ.ballB(), [...at2(2.3, -0.4), 0, 1], null, 46); }
+      { const sort = RPROP.field(scene, Object.values(PL).map(k => ({geo:k.f(), lite:k.l && k.l(), list:k.list, far:k.far}))); let n = 0; const dir = V(); R.anim.push(() => { if (n++ % 10) return; camera.getWorldDirection(dir); sort(camera.position.x, camera.position.z, dir.x, dir.z); }); }
+      for (const s of [a + 58, a + 268, C.FIN + 62]) RPROP.pinStand(scene, ...(() => { P(s, W(s) + 6.6, 0.17, _v); return [_v.x, _v.y, _v.z]; })(), headAt(s) + Math.PI + 0.5, (f, g) => { let n = 0; R.anim.push((dt, t) => { if (R.hero && Math.abs(R.hero.s - s) < 130 && (n++ & 1) === 0) f(dt, t); }); }, 1.15);
       { const s = a + 140; P(s, W(s) + 30, 0, _v); const L = landAt(_v.x, _v.z), m = P_.volley(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s); scene.add(m); }
       { const s = a + 210; P(s, W(s) + 48, 0, _v); const L = landAt(_v.x, _v.z), m = P_.posto(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s) - Math.PI / 2; scene.add(m); }
       for (let i = 0; i < 6; i++) { const s = a + 40 + i * 55, c = makeChar(bather()); c.keepLod = true; P(s, W(s) + rand(20, 50), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) - Math.PI / 2 + rand(-1, 1); scene.add(c.root); c.cheerMode = pick(['cheer', 'bather', 'talk']); R.crowd.push(c); }
-      { const s = a + 70; const m = place(P_.cocoCart(), s, -(W(s) - 1.2), 0.02, Math.PI / 2); obstacle(m, s, -(W(s) - 1.2), 1.0, 0.8, 1.6); }
-      { const s = a + 175; const m = place(P_.parasol(0xd8302a), s, 1.0, 0.02, 0); m.rotation.z = 1.25; m.position.y += 0.6; obstacle(m, s, 1.0, 1.2, 1.1, 1.2, {say:'⛱️ ' + TX('umbrella')}); }
+      { const s = a + 70; const m = place(P_.cocoCart(), s, -(W(s) - 1.2), 0.02, Math.PI / 2); obstacle(m, s, -(W(s) - 1.2), 0.72, 1.1, 1.5); }
+      { const s = a + 175; const m = place(P_.fallen(0xd8302a), s, 1.0, 0.02, 0); m.rotation.z = 1.25; m.position.y += 0.6; obstacle(m, s, 1.0, 1.2, 1.1, 1.2, {say:'⛱️ ' + TX('umbrella')}); }
       { const s = a + 250; for (let k = 0; k < 3; k++) { const m = place(P_.table(), s + k * 1.2, W(s) - 1.0 - k * 1.3, 0.02, k); obstacle(m, s + k * 1.2, W(s) - 1.0 - k * 1.3, 1.0, 1.0, 1.0); } }
       walkers(a, C.FIN - 140, 8);
       // the finish: no arch, no barriers — just a line sprayed on the asphalt by the riders themselves
       chalkLine(C.FIN, 'CHEGADA', 0xf2f2f2); }
     chalkLine(START_S, 'LARGADA', 0xf2d040);
   }
+  // ---------------- vehicles standing in the street: the course through the town is a slalom between a badly parked car, a van being unloaded, a bus at its stop, a bump in the tunnel. Each scene has its reason, its warning
+  // (hazard lights, triangle, cones, people) and always a way through; three of them stand behind a ramp, to be jumped. [zone, metres into it, d (from the centre, or 'L'/'R' + metres in from the kerb), type, colour, turn, options]
+  const DIM = {sedan:[1.02, 2.3, 1.25], suv:[1.06, 2.42, 1.4], taxiRio:[1.02, 2.3, 1.3], pickup:[1.1, 2.9, 1.4], bus:[1.42, 5.8, 3.1], truck:[1.32, 4.1, 3.0], scooter:[0.45, 0.95, 1.0]};
+  const PARK = [
+    [2, 30, 'L0.95', 'sedan', 0x2b4a8a, 0.05], [2, 52, 'L0.9', 'suv', 0xe8e6e0, 0.02], [2, 128, 'R1.25', 'pickup', 0xb5161e, 0, {haz:1, load:'fruit', who:['worker', 'talk', 2.6, -1.3]}], [2, 186, 'L1.35', 'suv', 0x26282c, 0, {haz:1}], [2, 212, 'R0.8', 'scooter', 0xd8302a, 0.5], [2, 213.4, 'R0.8', 'scooter', 0x1f8a4c, 0.5], [2, 214.8, 'R0.8', 'scooter', 0xf0b81c, 0.5],
+    [2, 262, 'R1.35', 'taxiRio', 0xf2c400, 0, {haz:1, who:['retiree', 'phone', -3.4, 0.9]}], [2, 322, 'L1.5', 'pickup', 0xf0eee6, 0.1, {haz:1, load:'coco'}], [2, 352, 'R1.3', 'sedan', 0x8a1c1c, -0.04], [2, 403.1, -2.6, 'sedan', 0xd8d8d8, 0.06, {tri:1, haz:1, jump:1}], [2, 446, 'R0.95', 'suv', 0x2a6a4a, 0],
+    [3, 24, 'L1.1', 'sedan', 0x6a6a6a, 0], [3, 31, 'L1.1', 'suv', 0x1f3d6a, 0], [3, 38, 'L1.1', 'taxiRio', 0xf2c400, 0], [3, 52, 'L3.6', 'truck', 0xf4f2ec, 0, {haz:1, cones:1, gear:1, who:['worker', 'hold', -5.6, -1.2]}], [3, 82, 'R1.6', 'bus', 0x1d6ab8, 0, {haz:'R'}], [3, 117.9, 0, 'sedan', 0xc8c4bc, 0.05, {tri:1, haz:1, jump:1, who:['uni', 'phone', 0.4, 2.0]}],
+    [3, 180, 'R1.2', 'taxiRio', 0xf2c400, 0], [3, 187, 'R1.2', 'taxiRio', 0xf2c400, 0], [3, 194, 'R1.2', 'taxiRio', 0xf2c400, 0], [3, 205, 'R3.7', 'taxiRio', 0xf2c400, -0.12, {haz:1}], [3, 232, 'L1.3', 'pickup', 0x4d5257, 0, {haz:1, load:'fruit'}], [3, 310, 'L1.2', 'suv', 0xd8d8d8, 0],
+    [4, 66, 'R2.0', 'suv', 0x2b4a8a, 0.22, {haz:1, tri:1}], [4, 71.4, 'R2.5', 'sedan', 0xd2d2d2, -0.16, {haz:1, who:['worker', 'phone', 0.6, -2.0]}], [4, 126, 'L1.5', 'sedan', 0x8a8a8a, 0, {haz:1, cones:1}],
+    [5, 34, 'R1.6', 'bus', 0xe8a400, 0, {haz:'R'}], [5, 96, 'R1.2', 'pickup', 0x1f9aa8, 0, {haz:1, load:'boards'}], [5, 142, 'L0.8', 'scooter', 0xd8302a, 0.6], [5, 143.4, 'L0.8', 'scooter', 0xf4f2ec, 0.6], [5, 144.8, 'L0.8', 'scooter', 0x1d5fa8, 0.6], [5, 146.2, 'L0.8', 'scooter', 0x1f8a4c, 0.6], [5, 205, 'L1.4', 'sedan', 0x2a6a4a, 0, {haz:1}], [5, 226, 'L3.9', 'truck', 0x1d8a5a, 0, {haz:1, cones:1, gear:1}],
+    [5, 307.9, 2.4, 'taxiRio', 0xf2c400, 0.05, {tri:1, haz:1, jump:1}], [5, 348, 'L1.2', 'suv', 0x26282c, 0], [5, 372, 'R3.2', 'sedan', 0xe6dcc8, -0.1, {haz:1, tri:1}]];
+  function parked() {
+    const V2 = [], soft = (m, s, d) => obstacle(m, s, d, 0.3, 0.3, 0.6, {soft:true, say:'🚧 ' + TX('cone')});
+    for (const [z, f, dd, type, col, turn, o = {}] of PARK) { const s = C.zr[z][0] + f, W = widthAt(s) / 2, d = typeof dd === 'number' ? dd : dd[0] === 'L' ? -W + +dd.slice(1) : W - +dd.slice(1), [r, len, h] = DIM[type], car = makeVehicle(type, col, {region:'rio'}), left = d < 0;
+      place(car.g, s, d, 0.02, turn); car.g.rotation.x = Math.atan(gradeAt(s)); const q = obstacle(car.g, s, d, r + Math.abs(turn) * 1.4, len, h, type === 'scooter' ? {} : {heavy:true, jump:!!o.jump, car}); if (o.haz && car.indicate) car.indicate(o.haz === 1 ? 'H' : o.haz); V2.push({g:car.g, s, car, haz:!!o.haz}); const at2 = (m, ds, off, yo, ry) => place(m, s + ds, d + off, yo, ry);
+      if (o.tri) { const m = at2(P_.triangle(), -len - 7, 0, 0.02, Math.PI); m.scale.setScalar(1.5); if (!o.jump) soft(m, s - len - 7, d); else m.position.y += 0; if (o.jump) { m.visible = true; place(m, s - len - 7.6, d + (left ? 2.3 : -2.3), 0.02, Math.PI); soft(m, s - len - 7.6, d + (left ? 2.3 : -2.3)); } }
+      if (o.cones) for (let k = 0; k < 4; k++) { const cs = s - len - 1.4 - k * 2.0, cd = d + (left ? 1 : -1) * (r - 0.15 - k * 0.62), m = place(P_.cone(), cs, cd, 0.02, k); soft(m, cs, cd); }
+      if (o.gear) { at2(P_.handTruck(), -len - 0.9, left ? -1.0 : 1.0, 0.02, 0.4); at2(P_.fruit(), -1.5, left ? -r - 1.0 : r + 1.0, 0.1, Math.PI / 2); }
+      if (o.load) { const G = new THREE.Group(); car.g.add(G); G.position.set(0, 0.86, -1.75); if (o.load === 'fruit') { const m = P_.fruit(); m.rotation.y = Math.PI / 2; m.scale.setScalar(0.72); m.position.y = -0.02; G.add(m); } else if (o.load === 'coco') { KIT.put(COCOS(), G, 0, 0, 0); } else [[0xf4f2ea, 0xd8303a], [0x8ad0d8, 0xffffff], [0xf6d868, 0x1f7a8a]].forEach(([a, b], i) => { const m = new THREE.Mesh(OBJ.board(a, b), KIT.mat()); m.castShadow = true; m.rotation.set(-1.24, 0, 0); m.position.set(-0.45 + i * 0.45, 0.3, 0.75); G.add(m); }); }
+      if (o.who) { const [kind, mode, ds, off] = o.who, c = makeChar(outfit(kind)); c.keepLod = true; P(s + ds, d + off, Math.abs(d + off) > W ? 0.17 : 0.02, c.root.position); c.root.rotation.y = headAt(s) + (left ? -1.2 : 1.2) + (mode === 'phone' ? 0.6 : 0); scene.add(c.root); c.cheerMode = mode; R.crowd.push(c); } }
+    let n = 0; R.anim.push(dt => { const hs = R.hero ? R.hero.s : 0; if (n++ % 8 === 0) for (const v of V2) v.g.visible = hs > v.s - 230 && hs < v.s + (R.mode === 'finish' ? 200 : 60); for (const v of V2) if (v.haz && v.g.visible && v.car.tick) v.car.tick(dt); });   // only what is near is drawn
+    // the ice-cream man and another hot-dog cart by the promenade
+    { const [a] = C.zr[5]; for (const [f, k, d0] of [[186, 'iceTrike', 2.0], [282, 'iceTrike', 2.4], [330, 'hotdog', 2.2]]) { const s = a + f, d = widthAt(s) / 2 + d0; place(P_[k](), s, d, 0.17, Math.PI / 2 + 0.2); } } }
+  const COCOS = () => KIT.geo('dh_cocos', b => { KIT.seed(8); b.mat('wax', 0.5); for (let l = 0; l < 3; l++) for (let i = 0; i < 6 - l; i++) for (let j = 0; j < 8 - l; j++) b.sph(0.115, (i - (5 - l) / 2) * 0.235 + KIT.rr(-0.02, 0.02), 0.1 + l * 0.17, (j - (7 - l) / 2) * 0.235 + KIT.rr(-0.02, 0.02), [0x4f8f2c, 0x5f9e34, 0x74ab3c, 0x458428][(i * 3 + j + l) % 4], 1, 1.12, 1, 9, 7); return b.mat(); });
   // ---------------- start and finish: aluminium truss gantries with LED boards, start lights, a race clock, pop-up tents, feather flags, a podium at the finish
   const TRS = {};
   function trussGeo(len, sz) { const k = len.toFixed(1) + '_' + sz; if (TRS[k]) return TRS[k]; const b = PROP.B(), c = 0xd8dce0, r = sz * 0.07, hs = sz / 2, n = Math.max(1, Math.round(len / sz)), up = V(0, 1, 0), dir = V(), mid = V();
@@ -1504,8 +1558,8 @@ const DOWNHILL = (() => {
         R.anim.push((dt, t) => { k.position.set(base.x + Math.sin(t * 0.7 + i) * 2, base.y + Math.sin(t * 1.1 + i * 2) * 1.2, base.z + Math.cos(t * 0.6 + i) * 2); k.rotation.set(0.3, Math.sin(t * 0.5 + i) * 0.4, Math.sin(t * 1.4 + i) * 0.3); const pp = ln.geometry.attributes.position; pp.setXYZ(1, k.position.x, k.position.y, k.position.z); pp.needsUpdate = true; }); }
       { const s = a + 140; for (let i = 0; i < 4; i++) { const c = makeChar(bather()); c.keepLod = true; P(s + (i % 2 ? 3 : -3), W(s) + 30 + (i < 2 ? -3 : 3), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) + (i < 2 ? -Math.PI / 2 : Math.PI / 2); scene.add(c.root); c.cheerMode = 'play'; R.crowd.push(c); }
         const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), toon(0xf2f2f2)); scene.add(ball); R.anim.push((dt, t) => { const u = (Math.sin(t * 1.3) + 1) / 2; P(s, W(s) + 27 + u * 6, 0, _v); const L = landAt(_v.x, _v.z); ball.position.set(_v.x, L.y + 1.2 + Math.abs(Math.sin(t * 1.3 * Math.PI / 2)) * 3.2, _v.z); }); }
-      const lanes = [-(W(a) + 4 + 2.8), -(W(a) + 4 + 8.2)]; for (let i = 0; i < 10; i++) { const car = makeVehicle(pick(['sedan', 'taxiRio', 'suv', 'taxiRio', 'bus', 'sedan']), pick([0xf2c400, 0xd8d8d8, 0x2a4a8a, 0x8a1c1c])); scene.add(car.g); let s = a + i * 70; const lane = lanes[i % 2], sp = rand(9, 13);
-        R.anim.push((dt) => { s -= sp * dt; if (s < a - 30) s = b + 30; P(s, lane, 0.03, car.g.position); car.g.rotation.y = headAt(s) + Math.PI; try { vxRoll(car, sp * dt, dt); } catch (e) {} }); } }
+      const lanes = [-(W(a) + 4 + 2.8), -(W(a) + 4 + 8.2)]; for (let i = 0; i < 10; i++) { const car = makeVehicle(pick(['sedan', 'taxiRio', 'suv', 'taxiRio', 'bus', 'sedan']), pick([0xf2c400, 0xd8d8d8, 0x2a4a8a, 0x8a1c1c]), {region:'rio'}); scene.add(car.g); let s = a + i * 70; const lane = lanes[i % 2], sp = rand(9, 13);
+        R.anim.push((dt) => { s -= sp * dt; if (s < a - 30) s = b + 30; car.g.visible = !R.hero || Math.abs(s - R.hero.s) < 330; if (!car.g.visible) return; P(s, lane, 0.03, car.g.position); car.g.rotation.y = headAt(s) + Math.PI; try { vxRoll(car, sp * dt, dt); } catch (e) {} }); } }
   }
   // ---------------- the rally at the finish: the trio elétrico of the Rio phase, the people of the city's demonstration around it, a banner across the lane
   function trio(s0, d0) {   // the rally's sound truck (js/trio.js, the same as in the Rio phase): a few merged meshes already, and moving lights, so it is not baked
@@ -1530,8 +1584,8 @@ const DOWNHILL = (() => {
     for (let i = 0; i < 3; i++) { const o = outfit(['artist', 'uni', 'student'][i], i !== 1), c = makeChar(Object.assign(o, {hat:null})); c.keepLod = true; P(F + 31 + i * 0.8, 2.2 + i * 1.3, 0.02, c.root.position); scene.add(c.root); c.cheerMode = 'cheer'; R.crowd.push(c); c.root.rotation.y = headAt(F) + Math.PI; R.rally.greet.push(c); }
     R.rally.face = face; }
   function buildWorld() {
-    textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
+    textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { parked(); } catch (e) { console.error(e); } try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
     R.anim.push(() => {}); }
-  return {play, update, active:() => !!R, _R:() => R, _C:() => C, P:(s, d, y) => P(s, d, y)};
+  return {play, update, active:() => !!R, _R:() => R, _C:() => C, _chase:() => chase(0, true), P:(s, d, y) => P(s, d, y)};
 })();
 window.DOWNHILL = DOWNHILL;

@@ -8,7 +8,7 @@
   const P = {
     npcRegion:'rio', // NPC models: this map's own cast first (npc_rio_<kind>_<f|m>), then the shared cast
     id:'rio', flag:'br', music:'sambaEnredo', callMode:'video', need:15, touch:['talk', 'crouch', 'sprint', 'use', 'mega'], touchIcons:{use:'bike'}, touchLabels:{use:'bike'},
-    sky:{top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16},
+    sky:{top:0x2a78d0, bot:0xcfe4f4, fog:0xd4e6f2, sunPos:[260, 320, -1000], clouds:16, cloudZ:-380},
     hero:{glb:'models/thiago.glb', cel:true, skin:0xde8a66, eye:0x3a1e12, hair:0x0a0606, hairImg:'textures/thiago_hair.png', style:'curly', top:{img:'textures/thiago_shirt.png'}, sleeve:{img:'textures/thiago_sleeve.png'}, collar:0x2f8a3c, cuff:0x2f8a3c, legs:{img:'textures/thiago_jeans.png'}, shoes:0xf4f4f2, extras:['backpack', 'megaphone'], female:false},
   };
   let seaU, swU, militants, crowd, posts, buildingMats, lampMat, endLights, dissuaded = 0; const ND = 5;   // second mission: talk 5 enemies out of it with the megaphone or the phone
@@ -123,51 +123,10 @@
     near.rotation.x = -Math.PI / 2; near.position.set(80, -0.25, -250); scene.add(near);
     makeSwash();
   }
-  // ------------------------------------------------------------------ mountains: a polar terrain mesh per hill — irregular outline, ridges and gullies from fractal noise, Atlantic-forest canopy on the gentle slopes and bare granite where the rock is steep (as on Pão de Açúcar, Corcovado and Dois Irmãos)
-  let MT = null;
-  function mtnKit() { if (MT) return MT;
-    const N = 128, R = new Float32Array(N * N); for (let i = 0; i < R.length; i++) R[i] = Math.random();
-    const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, a = R[((yi & 127) << 7) + (xi & 127)], b = R[((yi & 127) << 7) + ((xi + 1) & 127)], c = R[(((yi + 1) & 127) << 7) + (xi & 127)], d = R[(((yi + 1) & 127) << 7) + ((xi + 1) & 127)], u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-    const fbm = (x, y, o = 5) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += vn(x * f, y * f) * a; f *= 2.07; a *= 0.5; } return s; };
-    const rockT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#d4d0c8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = Math.random() * w, l = 40 + Math.random() * 200; const gr = g.createLinearGradient(0, 0, 0, l); gr.addColorStop(0, `rgba(${60 + Math.random() * 40 | 0},${60 + Math.random() * 40 | 0},${55 + Math.random() * 40 | 0},${(0.15 + Math.random() * 0.3).toFixed(2)})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x, Math.random() * h * 0.5, 2 + Math.random() * 6, l); } for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,250,${(0.05 + Math.random() * 0.12).toFixed(2)})`; g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 14, 20 + Math.random() * 60); } noiseOverlay(g, w, h, 0.14, 1); });
-    MT = {fbm, forest:texMat(getTex('canopy'), 0.62, 0.62, {vertexColors:true, roughness:0.95}), rock:stdMat({map:rockT, vertexColors:true, roughness:0.85, metalness:0.02})};
-    return MT; }
-  function mountain(x, z, r, h, o = {}) { const irr = o.irr !== undefined ? o.irr : 0.55; // o: {sx, sz, shape:'hill'|'sugar'|'peak', rock (0..1), seed, top (flat summit for a statue)}
-    const K = mtnKit(), sx = o.sx || 1, sz = o.sz || 1, sd = o.seed !== undefined ? o.seed : Math.random() * 50, shape = o.shape || 'hill', RINGS = 34, SEG = 84;
-    const prof = (p) => shape === 'sugar' ? Math.pow(Math.max(0, 1 - Math.pow(p, 2.6)), 0.6) : shape === 'peak' ? Math.pow(Math.cos(Math.min(1, p) * Math.PI / 2), 1.25) : Math.pow(Math.cos(Math.min(1, p) * Math.PI / 2), 1.7);
-    const pos = [], col = [], uv = [], idx = [], green = [new THREE.Color(0x2c5226), new THREE.Color(0x4a7234), new THREE.Color(0x3a6a2c), new THREE.Color(0x5e8040)].map(c => c.convertSRGBToLinear().multiplyScalar(2.1)), grey = [new THREE.Color(0x8e8a82), new THREE.Color(0xb2ada2), new THREE.Color(0x7e7a74)].map(c => c.multiplyScalar(1.0));
-    for (let i = 0; i <= RINGS; i++) { const p = i / RINGS; for (let j = 0; j < SEG; j++) { const a = j / SEG * Math.PI * 2, rr = r * (1 + (K.fbm(Math.cos(a) * 1.4 + sd, Math.sin(a) * 1.4 + sd) - 0.5) * irr), px = Math.cos(a) * rr * p * sx, pz = Math.sin(a) * rr * p * sz;
-        const n = K.fbm(px / r * 2.6 + sd, pz / r * 2.6 - sd), rid = 1 - Math.abs(K.fbm(px / r * 4 + sd * 2, pz / r * 4) * 2 - 1), damp = o.top ? Math.min(1, p / 0.12) : 1;
-        let y = h * prof(p) + (n - 0.5) * h * 0.22 * Math.sin(Math.min(1, p) * Math.PI) * damp + rid * h * 0.07 * (1 - p) * damp; if (i === RINGS) y = -4;
-        pos.push(px, y, pz); uv.push(px / 22, pz / 22); col.push(0, 0, 0); } }
-    for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) { const a = i * SEG + j, b = i * SEG + (j + 1) % SEG, c = a + SEG, d = b + SEG; idx.push(a, b, c, b, d, c); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-    // colour every vertex: canopy greens with darker gullies and lighter crowns, granite where the slope is steep or above the tree line
-    const P = g.attributes.position, Nn = g.attributes.normal, C = g.attributes.color, rockLine = o.rock !== undefined ? o.rock : 0.86, tmp = new THREE.Color(), rockMask = new Float32Array(P.count);
-    for (let k = 0; k < P.count; k++) { const px = P.getX(k), py = P.getY(k), pz = P.getZ(k), ny = Nn.getY(k), n = K.fbm(px / 9 + sd, pz / 9), m = K.fbm(px / 40 - sd, pz / 40);
-      const steep = shape === 'sugar' ? 0.78 : 0.55, rk = Math.max(0, Math.min(1, (steep - ny) / 0.16 + (py / h - rockLine) / 0.08 + (n - 0.5) * 1.4)); const rk2 = shape === 'sugar' ? Math.max(rk, Math.min(1, (py / h - 0.1) / 0.12 + (n - 0.5) * 0.8)) : rk; rockMask[k] = rk2;
-      tmp.copy(green[0]).lerp(green[1], Math.min(1, Math.max(0, n * 1.3 - 0.1))).lerp(green[m > 0.55 ? 3 : 2], Math.abs(m - 0.5)); tmp.multiplyScalar(0.75 + 0.45 * Math.max(0, ny));
-      const gr2 = new THREE.Color().copy(grey[0]).lerp(grey[n > 0.5 ? 1 : 2], Math.abs(n - 0.5) * 1.6); tmp.lerp(gr2, rockMask[k]); C.setXYZ(k, tmp.r, tmp.g, tmp.b); }
-    const me = new THREE.Mesh(g, rockMask.some(v => v > 0.5) && shape === 'sugar' ? K.rock : K.forest); me.position.set(x, -1, z); me.receiveShadow = false; scene.add(me);
-    if (shape !== 'sugar' && rockMask.some(v => v > 0.6)) { const g2 = g.clone(); const C2 = g2.attributes.color; const keep = []; const ix = g.index.array; for (let t = 0; t < ix.length; t += 3) if (rockMask[ix[t]] > 0.55 && rockMask[ix[t + 1]] > 0.55 && rockMask[ix[t + 2]] > 0.55) keep.push(ix[t], ix[t + 1], ix[t + 2]); g2.setIndex(keep); const r2 = new THREE.Mesh(g2, K.rock); r2.position.set(x, -0.9, z); r2.scale.setScalar(1.001); scene.add(r2); }
-    return me;
-  }
-  function christ(x, y, z, s) {
-    const g = new THREE.Group(), w = toon(0xe9e5dc, {roughness:0.65});
-    mesh(CG.box, w, g, 0, 4, 0).scale.set(9, 8, 9);
-    mesh(CG.box, w, g, 0, 8.6, 0).scale.set(7, 1.2, 7);
-    const robe = new THREE.Mesh(new THREE.LatheGeometry([[2.2, 0], [2.6, 3], [2.4, 8], [2.0, 13], [1.6, 17], [1.3, 19.5], [0, 20]].map(p => new THREE.Vector2(p[0], p[1])), 24), w);
-    robe.position.y = 9.2; robe.scale.z = 0.7; robe.castShadow = true; g.add(robe);
-    const arms = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 28, 12), w); arms.rotation.z = Math.PI / 2; arms.position.y = 26.2; g.add(arms);
-    const drape = mesh(CG.box, w, g, 0, 24.5, 0); drape.scale.set(24, 3.2, 1.2);
-    for (const sd of [-1, 1]) { const hnd = mesh(CG.sph, w, g, sd * 14.4, 26, 0); hnd.scale.set(1, 1.2, 0.6); }
-    mesh(CG.cyl, w, g, 0, 28.2, 0).scale.set(0.9, 1.6, 0.9);
-    const hd = mesh(CG.sph, w, g, 0, 30.2, 0.1); hd.scale.set(1.35, 1.65, 1.4);
-    g.position.set(x, y, z); g.scale.setScalar(s); scene.add(g);
-  }
   // the end of the avenue at Morro do Leme: a stone-clad portal with an arched opening, a concrete arch ring, the tunnel name, lined walls and ceiling lights going deep into the hill
   // the end of the avenue at Morro do Leme: a stone-clad portal with two arched openings, one for each carriageway (the near one goes in, the far one comes out),
   // concrete arch rings, the tunnel name, lined walls and ceiling lights going deep into the hill
+  let panorama = null, cutHill = null;
   function tunnel() {
     const X0 = -46 + DX, X1 = 4, H = 17, AY = 5.4, BORES = [[-24.2 + DX, -9.3 + DX], [-24.2, -9.3]], BW = BORES[0][0], BE = BORES[1][1], HT = AY + (BORES[1][1] - BORES[1][0]) / 2;
     const stone = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#a49c90'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = (y / 32 % 2) * 32 - 32; x < w; x += 64) { g.fillStyle = pick(['#b0a89a', '#9c9488', '#aaa294', '#948c80', '#b8b0a2']); g.fillRect(x + 2, y + 2, 60, 28); } g.fillStyle = 'rgba(40,36,30,.25)'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 2); noiseOverlay(g, w, h, 0.12, 1); for (let i = 0; i < 14; i++) { const x = rand(0, w), l = rand(30, 140), gr = g.createLinearGradient(0, 0, 0, l); gr.addColorStop(0, 'rgba(50,60,40,.3)'); gr.addColorStop(1, 'rgba(50,60,40,0)'); g.fillStyle = gr; g.fillRect(x, 0, rand(3, 8), l); } });
@@ -219,8 +178,8 @@
     // carve the bore out of the hill: the hill's materials are clipped inside the box of the tunnel; a cap of earth and grass covers the tube where the hillside is lower than its crown
     renderer.localClippingEnabled = true;
     const cut = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), BW - 0.7), new THREE.Plane(new THREE.Vector3(1, 0, 0), -(BE + 0.7)), new THREE.Plane(new THREE.Vector3(0, 1, 0), -(HT + 0.7)), new THREE.Plane(new THREE.Vector3(0, -1, 0), -1), new THREE.Plane(new THREE.Vector3(0, 0, 1), -(ZT + 14)), new THREE.Plane(new THREE.Vector3(0, 0, -1), ZE - 6)];
-    const K = mtnKit(); for (const m of [K.forest, K.rock]) { m.clippingPlanes = cut; m.clipIntersection = true; m.clipShadows = true; }
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(BE - BW + 5, 5, 60), stdMat({map:K.forest.map, color:0x4e7a32, roughness:0.95})); cap.position.set((BW + BE) / 2, HT + 3.1, ZT - 33); scene.add(cap);
+    cutHill = (h, wood) => { h.material = h.material.clone(); h.material.onBeforeCompile = RIOBG.hillMat(h.userData.mat).onBeforeCompile; h.material.customProgramCacheKey = () => 'riobg-hill'; h.material.userData.kit = 1; for (const m of [h.material, wood && wood.material]) if (m) { m.clippingPlanes = cut; m.clipIntersection = true; } };
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(BE - BW + 5, 5, 60), texMat(getTex('canopy'), 0.62, 0.62, {color:0x4e7a32, roughness:0.95})); cap.position.set((BW + BE) / 2, HT + 3.1, ZT - 33); scene.add(cap);
     // creepers and shrubs growing over the top of the portal
     for (let i = 0; i < 14; i++) { const g = VEG.bush({r:rand(1.4, 2.4), lobes:5, sprigs:8, color:pick([0x5e8a3c, 0x4e7a32, 0x6e9a44])}); g.position.set(rand(X0 + 4, X1 - 4), H + rand(-0.3, 0.4), ZT - rand(1, 4)); bake(g); }
   }
@@ -587,20 +546,19 @@
     RI.build(true); RF.build(false); bake(RS);
     E.nightHooks.push(k => { RZ.lit.emissiveIntensity = k * 0.9; gfMats.forEach(m => m.emissiveIntensity = k * 0.35); buildingMats.forEach(m => m.emissiveIntensity = k * 1.2); lampMat.emissiveIntensity = k * 3; endLights.forEach(l => l.intensity = k * 2.5); seaU.uNight.value = k; });
     roadBlock(ZMAX + 15, 1); roadBlock(ZMIN - 7, -1); trio(-16.75, ZMAX + 30);
-    mountain(-22, ZT - 72, 92, 112, {sx:1.75, sz:0.8, seed:3, irr:0.12, rock:0.8}); // Morro do Leme closing the bay; the avenue goes into it through a tunnel
     tunnel();
-    // Pão de Açúcar (granite) + Urca + Corcovado + Cristo
-    mountain(95, -480, 46, 30, {sx:0.95, seed:7, rock:0.9}); mountain(95, -480, 31, 101, {sx:0.8, shape:'sugar', seed:11}); // Pão de Açúcar on its forested base
-    mountain(48, -445, 33, 37, {sz:0.8, seed:13, rock:0.8}); // Morro da Urca
-    const cable = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(48, 36, -445), new THREE.Vector3(72, 50, -462), new THREE.Vector3(95, 100, -480)]), new THREE.LineBasicMaterial({color:0x222222})); scene.add(cable);
-    const car = mesh(CG.box, toon(0xcc2222), scene, 70, 52, -460); car.scale.set(2, 2, 3);
-    // the far end behind the start (Leme side): rocky headland and green hills
-    [[-220, 760, 150, 150], [-260, 300, 110, 150], [170, 860, 190, 170], [-420, 420, 130, 190], [-300, 620, 170, 210], [260, 700, 120, 150], [-150, 860, 90, 120]].forEach(([x, z, h, r], i) => mountain(x, z, r, h, {sz:0.75, shape:i % 3 === 0 ? 'peak' : 'hill', rock:i % 3 === 0 ? 0.7 : 0.88, seed:20 + i * 5}));
-    mountain(-170, -560, 98, 167, {sz:0.8, shape:'peak', rock:0.72, seed:41, top:true}); // Corcovado
-    mountain(40, ZF + 40, 70, 34, {sx:1.2, sz:0.7, seed:77, rock:0.6, irr:0.3}); // the rock of the Copacabana fort closing the beach far away, the road bends behind it
-    { const f = new THREE.Group(); mesh(CG.box, toon(0xe8dcc4), f, 0, 2, 0).scale.set(30, 4, 18); mesh(CG.box, toon(0xd8ccb4), f, 0, 5, 0).scale.set(18, 2.4, 10); f.position.set(40, 30, ZF + 40); bake(f); }
-    christ(-170, 165, -560, 0.55);
-    [[-420, -640, 120, 150], [-300, -700, 90, 190], [-60, -720, 110, 130], [220, -760, 90, 120], [-520, -520, 80, 110], [-250, -380, 60, 90], [-140, -300, 48, 70]].forEach(([x, z, h, r], i) => mountain(x, z, r, h, {sz:0.7, seed:60 + i * 7, rock:0.85}));
+    // the panorama (js/riobg.js): Morro do Leme closing the bay over the tunnel, Babilônia, Urca, Pão de Açúcar and its cable car, Corcovado, the ranges beyond; behind, the fort, the Dois Irmãos and the Pedra da Gávea
+    RIOBG.begin(new THREE.Vector3(-0.62, 0.52, 0.6)); { const BG = RIOBG.leme(scene, {beach:true}); BG.g.position.set(-14, 0, ZT);
+      const S = new THREE.Group(); scene.add(S); const m = (k, H, x, z, o) => RIOBG.mount(S, k, H, x, z, Object.assign({g:0.5}, o));   /* these face the sun */
+      m('isle', 30, 74, ZF + 60, {seed:7.7, ry:0.3, haze:0.45}); m('ridge', 74, -40, ZF + 150, {seed:4.4, haze:0.5, ry:0.3});   // the rock of the fort closing the beach far away, the Arpoador behind it
+      m('irmao1', 250, -300, 980, {seed:21, s:1.4, ry:0.3, haze:0.7}); m('irmao1', 172, -205, 960, {seed:25, s:1.4, ry:0.9, haze:0.7, seg:80, rings:44}); m('gavea', 340, -610, 1010, {seed:6.6, s:1.7, ry:0.35, haze:0.84});
+      m('ridge', 175, -520, 520, {seed:14.4, s:1.3, ry:1.2, haze:0.68}); m('ridge', 150, -470, 60, {seed:15.4, s:1.2, ry:1.5, haze:0.62}); m('ridge', 205, -640, -190, {seed:16.4, s:1.3, ry:1.1, haze:0.74});
+      RIOBG.curtain(S, {x:0, z:0, r:1330, a0:-1.5, a1:0.35, h:170, seed:31, f:9, haze:0.86});
+      { const L = []; for (let z = ZF - 20; z > ZT + 40; z -= rand(17, 27)) for (let r = 0; r < 4; r++) if (Math.random() < 0.93) L.push([-72 + DX - r * 31 - rand(0, 6), 0, z + rand(-3, 3), rand(17, 25), rand(20, 44) - r * 2, rand(15, 23), rand(-0.03, 0.03), pick(RIOBG.PAL)]); RIOBG.blocks(S, L, {haze:0.42, w:1}); }   // the streets of Copacabana behind the seafront
+      const sky2 = RIOBG.fly(scene, [
+        {k:'hang', c:0, x:60, y:74, z:-330, A:150, B:70, dir:0.1, ph:0.2}, {k:'para', c:0, x:150, y:92, z:-300, A:34, type:'thermal', ph:1}, {k:'para', c:1, x:-40, y:112, z:-400, A:90, B:50, dir:-0.2, ph:2.2}, {k:'hang', c:1, tandem:true, x:190, y:120, z:-430, A:170, B:90, dir:0.5, ph:3.4},
+        {k:'para', c:2, tandem:true, x:110, y:58, z:-215, A:70, B:46, dir:0.9, ph:0.7}, {k:'hang', c:2, x:20, y:140, z:-250, A:58, type:'thermal', ph:2.5}, {k:'para', c:3, x:240, y:84, z:-170, A:42, type:'thermal', ph:4}, {k:'hang', c:3, x:120, y:88, z:120, A:140, B:70, dir:1.3, ph:1.4}, {k:'para', c:4, x:70, y:70, z:210, A:80, B:44, dir:1.7, ph:3}]);
+      let t = 0; panorama = dt => { t += dt; BG.tick(dt, t); sky2.tick(dt); }; cutHill(BG.hills.L, BG.wood); }
     // palms
     const trunkM = toon(0x8b6e4e, {roughness:0.95}), leafM = toon(0x3f8a3a, {roughness:0.8});
     const leafGeo = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.5, 0.25, 2.6, -0.4); s.quadraticCurveTo(0.6, -0.1, 0, 0); const g = new THREE.ShapeGeometry(s, 6); return g; })();
@@ -674,7 +632,7 @@
     flushBake();
   }
 
-  P.build = () => { MT = null; dissuaded = 0;
+  P.build = () => { dissuaded = 0;
     militants = []; crowd = []; posts = []; endLights = [];
     world();
     E.bounds = [-27.4 + DX, 39, ZMIN + 8, ZMAX];
@@ -733,7 +691,7 @@
     }
   };
   P.always = (dt) => {
-    if (seaU) seaU.uTime.value += dt;
+    if (seaU) seaU.uTime.value += dt; if (panorama) panorama(dt);
     militants.forEach((m, i) => {
       m.t += dt; animChar(m.c, dt, 0, 'phone');
       const near = E.player.pos.distanceTo(m.pos) < 45 || E.state === 'outro';

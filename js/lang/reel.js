@@ -7,6 +7,9 @@
       confirmSkipCh:['Pular este desafio e continuar a história?', 'Skip this challenge and carry on with the story?', '¿Saltar este desafío y seguir con la historia?', 'Passer ce défi et continuer l’histoire ?', 'Saltare questa sfida e continuare la storia?', '要跳过这个挑战，继续故事吗？'],
       confirmRestartCh:['Recomeçar este desafio do início? O progresso atual será perdido.', 'Restart this challenge from the beginning? Current progress will be lost.', '¿Reiniciar este desafío desde el principio? Se perderá el progreso actual.', 'Recommencer ce défi depuis le début ? La progression actuelle sera perdue.', 'Ricominciare questa sfida dall’inizio? I progressi attuali andranno persi.', '要从头重新开始这个挑战吗？当前进度将会丢失。'],
       pw:{agua:['Galão de água: +5 disparos', 'Water canister: +5 shots', 'Bidón de agua: +5 disparos', 'Bidon d’eau : +5 tirs', 'Tanica d’acqua: +5 colpi', '水桶：+5 次射击']}},
+    downhill:{
+      parkedHit:['Carro parado! Contorne e siga!', 'Parked car! Go round it and ride on!', '¡Auto detenido! ¡Rodéalo y sigue!', 'Voiture à l’arrêt ! Contourne et repars !', 'Auto ferma! Aggirala e riparti!', '有车停着！绕过去继续骑！'],
+      nearMiss:['Tirou fininho! Ganhou embalo', 'Close shave! You gain speed', '¡Por un pelo! Ganas impulso', 'Passé à un cheveu ! Tu prends de l’élan', 'Per un pelo! Prendi slancio', '擦身而过！获得冲力']},
     barcelona:{
       empty:['Pistola vazia! Recarregue em uma fonte 💧 ou pegue um galão.', 'Pistol empty! Refill at a fountain 💧 or grab a canister.', '¡Pistola vacía! Recarga en una fuente 💧 o toma un bidón.', 'Pistolet vide ! Recharge à une fontaine 💧 ou prends un bidon.', 'Pistola scarica! Ricarica a una fontana 💧 o prendi una tanica.', '水枪空了！去喷泉💧加水，或者捡一个水桶。'],
       full:['Tanque cheio: 10 disparos!', 'Tank full: 10 shots!', '¡Tanque lleno: 10 disparos!', 'Réservoir plein : 10 tirs !', 'Serbatoio pieno: 10 colpi!', '水箱已满：10 次射击！']},

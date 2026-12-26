@@ -21,7 +21,10 @@ if(bvl.w>2.5){ vBh=vec3(sc.x,sc.y*.5,sc.z); vGp=gp.z>.5?vec3(gp.x*sc.y,gp.y*sc.x
 else if(bvl.w>1.5){ vBh=abs(position)*sc; vec3 q=position*sc; vGp=vBh.y>vBh.x&&vBh.y>vBh.z?q.yxz:vBh.z>vBh.x?q.zxy:q; }
 else { vBh=vec3(0.); vGp=kd.w>1.5?gp*(sc.x+sc.y+sc.z)*.3333:position*sc; } vGp.x+=sd; }
 `;
-  const FP = `flat varying vec3 vBh;flat varying mat3 vBx;flat varying vec4 vKd;varying vec4 vBe;varying vec3 vGp;uniform float uKind;uniform float uNightK;float finH=0.;float finA=0.;
+  const FP = `#ifdef FLAT_SHADED
+#define vNormal normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)))
+#endif
+flat varying vec3 vBh;flat varying mat3 vBx;flat varying vec4 vKd;varying vec4 vBe;varying vec3 vGp;uniform float uKind;uniform float uNightK;float finH=0.;float finA=0.;
 float fnH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*71.7);}
 float fnN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fnH(i),fnH(i+vec2(1.,0.)),f.x),mix(fnH(i+vec2(0.,1.)),fnH(i+vec2(1.,1.)),f.x),f.y);}
 `, FM = `{ float K=vKd.w>1.5?vKd.x:uKind; if(vKd.w>1.5){ if(vKd.y>=0.) roughnessFactor=vKd.y; if(vKd.z>=0.) metalnessFactor=vKd.z; }
