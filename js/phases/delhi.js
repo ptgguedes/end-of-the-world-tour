@@ -25,6 +25,7 @@
   const JASPAL = {glb:'models/hero_jaspal.glb', female:false, skin:0xa06a44, eye:0x2a1a10, hair:0x8c8a86, style:'short', top:0xeee6d2, longSleeve:true, legs:0xe2dccb, shoes:0x6a4428, noPack:true};
   const JN = 10, TCAP = 3, TUK0 = [-3.5, 128, Math.PI];   // his stand on the southern avenue, facing north
   let stage = 1, tuk = null, jCount = 0, rach = null, jas = null, seats = [], callEl = null, bars2 = [];
+  let bumps = 0;   // knocks since the last drop-off: a clean run earns extra seconds
   let msgQ = [], msgT = 0, bus, stops, aboard, spawnT, traffic, barricades, crowd, destEl, destRing, boardT, barT, diners, metros, flyCars, train, quizT = 6;
 
   // ------------------------------------------------------------------ relief
@@ -43,7 +44,7 @@
     return d <= 0 ? 0 : KERB * Math.min(1, d / 0.35);
   };
   const H = (x, z) => H0(x, z) + lift(x, z);
-  P.groundAt = H; P.npcGround = true; P.time = 360;
+  P.groundAt = H; P.npcGround = true; P.time = 270;
   function gridGeo(x0, x1, z0, z1, step, yo, wuv) { // ground patch that follows the relief (same lattice everywhere, so patches lie exactly on top of each other)
     const ax = (a, b) => { const r = [a]; for (let v = Math.ceil((a + 1e-6) / step) * step; v < b - 1e-6; v += step) r.push(v); r.push(b); return r; };
     const xs = ax(x0, x1), zs = ax(z0, z1), nx = xs.length, nz = zs.length, pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), idx = [];
@@ -732,11 +733,8 @@
       for (const s of [-1, 1]) { boxAt(30, 3.2, 0.12, sx, MY + 2.6, MZ + s * 6.4, glass); boxAt(30, 0.9, 0.2, sx, MY + 1.35, MZ + s * 6.45, bl); const sg = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), stdMat({map:textTex('METRO · CONNAUGHT', {w:512, h:74, bg:'#1d3f7a', color:'#fff', size:44}), side:THREE.DoubleSide})); sg.position.set(sx, MY + 1.4, MZ + s * 6.62); if (s < 0) sg.rotation.y = Math.PI; scene.add(sg);
  } }
     // two metro trains (four cars each) running in opposite directions
-    const carT = tex('metro', 256, 64, (g) => { g.fillStyle = '#d8dce0'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#f2c400'; g.fillRect(0, 44, 256, 7); g.fillStyle = '#1d3f7a'; g.fillRect(0, 51, 256, 4); g.fillStyle = '#1a2a36'; for (let i = 0; i < 6; i++) g.fillRect(8 + i * 42, 12, 30, 22); g.fillStyle = '#9aa0a6'; for (const x of [44, 128, 212]) { g.fillRect(x - 9, 10, 18, 44); g.fillStyle = '#1a2a36'; g.fillRect(x - 7, 13, 6, 20); g.fillRect(x + 1, 13, 6, 20); g.fillStyle = '#9aa0a6'; } });
     metros = [];
-    for (const dir of [-1, 1]) { const tg = new THREE.Group(), cm = texMat(carT, 1, 1, {roughness:0.35, metalness:0.4}), rm = toon(0xc8ccd0, {metalness:0.5}); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(21, 3.1, 2.9), [rm, rm, rm, rm, cm, cm]); b.position.set((k - 1.5) * 21.8, 2.1, 0); tg.add(b); const ac = mesh(CG.box, toon(0x9aa0a6), tg, (k - 1.5) * 21.8, 3.8, 0); ac.scale.set(8, 0.35, 1.8); ac.castShadow = false; }
-      for (const e of [-1, 1]) { const f = mesh(CG.box, toon(0x1a2a36, {roughness:0.2}), tg, e * 43.75, 2.5, 0); f.scale.set(0.12, 1.4, 2.5); f.castShadow = false; }
-      tg.position.set(dir * rand(60, 300), MY + 0.6, MZ + dir * 1.9); scene.add(tg); metros.push({g:tg, dir, sp:rand(15, 18), wait:0}); }
+    for (const dir of [-1, 1]) { const tg = new THREE.Group(), t = TRAINS.metro(4); t.position.x = 1.5 * 21.8; tg.add(t); tg.position.set(dir * rand(60, 300), MY + 0.62, MZ + dir * 1.9); if (dir < 0) { t.rotation.y = Math.PI; t.position.x *= -1; } scene.add(tg); metros.push({g:tg, dir, sp:rand(15, 18), wait:0}); }
     // expressway flyover
     boxAt(9.6, 0.9, 780, FX, FY, 0, conc, {cast:true}); for (const s of [-1, 1]) boxAt(0.3, 1.0, 780, FX + s * 4.65, FY + 0.9, 0, conc);
     { const m = mesh(CG.box, toon(0x3e3e42, {roughness:0.95}), G, FX, FY + 0.47, 0); m.scale.set(8.8, 0.04, 780); m.castShadow = false; const l = mesh(CG.box, toon(0xe8e6da), G, FX, FY + 0.5, 0); l.scale.set(0.14, 0.02, 780); l.castShadow = false; }
@@ -767,14 +765,8 @@
     // wall and trees between the protest ground and the station forecourt
     for (let x = -150; x <= 150; x += 9) { if (Math.abs(x) < 20 || (x > -50 && x < -22) || (x > 20 && x < 42)) continue; const t = VEG.tree({h:rand(7, 8.5), r:rand(2.8, 3.4), color:0x94b674, sprigs:8, limbs:0}); t.position.set(x + rand(-1.5, 1.5), H(x, -166), -166 + rand(-2, 2)); G.add(t); }
     bake(G);
-    const coachT = (base, band) => tex('coach' + base, 256, 64, (g) => { g.fillStyle = base; g.fillRect(0, 0, 256, 64); noiseOverlay(g, 256, 64, 0.08, 1); g.fillStyle = band; g.fillRect(0, 8, 256, 5); g.fillRect(0, 40, 256, 4); g.fillStyle = '#16202a'; for (let i = 0; i < 9; i++) { g.fillRect(14 + i * 26, 17, 17, 16); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(14 + i * 26, 17, 17, 2); g.fillStyle = '#16202a'; } g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(2, 14, 8, 46); g.fillRect(246, 14, 8, 46); g.fillStyle = 'rgba(40,30,20,.4)'; g.fillRect(0, 56, 256, 8); });
-    const mkTrain = (base, band, locoCol, n) => { const tg = new THREE.Group(), cm = texMat(coachT(base, band), 1, 1, {roughness:0.6}), rm = toon(0x8a8a86, {roughness:0.8}), dk = toon(0x1c1c1c);
-      const lm = toon(locoCol, {roughness:0.5}), loco = new THREE.Mesh(new THREE.BoxGeometry(18, 3.6, 3.1), lm); loco.position.set(0, 2.5, 0); tg.add(loco); const cab = mesh(CG.box, toon(0xf2e9d0), tg, 0, 2.3, 0); cab.scale.set(18.1, 0.5, 3.15); cab.castShadow = false; for (const e of [-1, 1]) { const w = mesh(CG.box, toon(0x16202a, {roughness:0.2}), tg, e * 9.02, 3.3, 0); w.scale.set(0.08, 1.0, 2.4); w.castShadow = false; const hl = mesh(CG.sph, stdMat({color:0xfff2c0, emissive:0xffe090, emissiveIntensity:1}), tg, e * 9.05, 1.6, 0); hl.scale.setScalar(0.3); hl.castShadow = false; }
-      const pg = mesh(CG.box, toon(0x3a3a3a), tg, 2, 4.8, 0); pg.scale.set(3, 0.9, 0.1); pg.castShadow = false;
-      for (let k = 0; k < n; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(22, 3.5, 3.05), [rm, rm, rm, dk, cm, cm]); b.position.set(-21.4 - k * 23, 2.45, 0); tg.add(b); }
-      const bg = mesh(CG.box, dk, tg, -(n * 23) / 2, 0.45, 0); bg.scale.set(n * 23 + 20, 0.5, 2.4); bg.castShadow = false; return tg; };
-    const parked = mkTrain('#8a2a2a', '#ead9b8', '#c86a1a', 6); parked.position.set(60, RY + 0.3, RZ + 2.5); scene.add(parked);
-    train = mkTrain('#2a5a9a', '#b8d8f0', '#c8203a', 9); train.position.set(-500, RY + 0.3, RZ - 2.5); scene.add(train);
+    const parked = TRAINS.express(6, 'red'); parked.position.set(60, RY + 0.34, RZ + 2.5); scene.add(parked);
+    train = TRAINS.express(9, 'blue'); train.position.set(-500, RY + 0.34, RZ - 2.5); scene.add(train);
   }
   // ------------------------------------------------------------------ far background: the wider city, the towers of the tech district, the rocky hills of the Ridge
   function backdrop() {
@@ -866,7 +858,7 @@
       const g = HOMES.barrier(len);
       put(g, x, z); if (ax === 'z') g.rotation.y = Math.PI / 2; scene.add(g);
       const box = ax === 'x' ? {x0:x - len / 2, x1:x + len / 2, z0:z - 0.6, z1:z + 0.6, h:-20} : {x0:x - 0.6, x1:x + 0.6, z0:z - len / 2, z1:z + len / 2, h:-20};
-      E.boxes.push(box); g.visible = false; barricades.push({g, box, on:false, x, z});
+      E.boxes.push(box); g.visible = false; barricades.push({g, box, on:false, x, z, ax, len});
     });
     // the bus chartered by the students
     bus = E.addVehicle(makeVehicle('bus', 0x2f8a3a, {variant:'bus_white'}), -3.5, 145, Math.PI, 'bus'); bus.max *= 1.1; busDoors(bus); busRoof(bus.g || bus.v && bus.v.g);
@@ -874,15 +866,16 @@
     E.checkpoint.set(-3.5, 0, 145);
     setBarricades(true); msgQ = []; msgT = 0; for (let i = 0; i < 26; i++) spawnStudent();
   };
+  const barBusy = b => traffic.some(c => Math.hypot(c.pos.x - b.x, c.pos.z - b.z) < c.half + 4);
   function setBarricades(first) { // a few random barricades stand at a time, never right on top of the bus
     const n = E.diff === 'hard' ? 3 : E.diff === 'easy' ? 1 : 2, ok = barricades.map((b, i) => i).filter(i => !bus || Math.hypot(bus.pos.x - barricades[i].x, bus.pos.z - barricades[i].z) > 18);
     const on = shuffle(ok).slice(0, n);
-    barricades.forEach((b, i) => { b.on = on.includes(i); b.g.visible = b.on; b.box.h = b.on ? 99 : -20; });
+    barricades.forEach((b, i) => { b.on = on.includes(i); RUSH.resetBar(b); b.g.visible = b.on; b.box.h = b.on ? 99 : -20; });
     if (!first) toast(T('delhi.barrier'), 2.5);
   }
-  function spawnStudent() {
+  function spawnStudent(only) {
     const free = stops.filter(s => s.q.length < s.cap); if (!free.length) return;
-    let r = Math.random() * free.reduce((n, s) => n + s.cap - s.q.length, 0), st = free[0]; for (const s of free) { r -= s.cap - s.q.length; if (r <= 0) { st = s; break; } }   // distant stops fill up first and stay fuller
+    let r = Math.random() * free.reduce((n, s) => n + s.cap - s.q.length, 0), st = free[0]; for (const s of free) { r -= s.cap - s.q.length; if (r <= 0) { st = s; break; } } if (only) st = only;   // distant stops fill up first and stay fuller
     const ti = E.drawT('delhi.trips');
     const o = outfit(pick(['uni', 'student', 'uni', 'worker'])); o.extras = (o.extras || []).concat(['books']);
     const spot = (k) => { const off = (k - 1) * 1.1; return [st.sx - st.nx * 1.4 + st.nz * (off + 2.2), st.sz - st.nz * 1.4 - st.nx * (off + 2.2)]; }, clear = (k) => { const [x, z] = spot(k), q = {x, y:0, z}; resolve(q, 0.3); return Math.hypot(q.x - x, q.z - z) < 0.05; };
@@ -893,7 +886,7 @@
   }
   function bars2On(on) { bars2.forEach(b => { b.on = on; b.g.visible = on; b.box.h = on ? 99 : -20; }); }
   function lockdown() { // every barricade goes up, but each leaves a 2.8 m gap: too narrow for the bus, wide enough for an auto-rickshaw
-    barricades.forEach(b => { b.on = false; b.g.visible = false; b.box.h = -20; });
+    barricades.forEach(b => { b.on = false; RUSH.resetBar(b); b.g.visible = false; b.box.h = -20; });
     if (!bars2.length) BARS.forEach(([x, z, ax, len]) => { const G = 2.8, half = (len - G) / 2;
       for (const s of [-1, 1]) { const g = HOMES.barrier(half, {cones:1}), off = s * (G / 2 + half / 2);
         const gx = ax === 'x' ? x + off : x, gz = ax === 'x' ? z : z + off; put(g, gx, gz); if (ax === 'z') g.rotation.y = Math.PI / 2; scene.add(g);
@@ -902,6 +895,7 @@
     bars2On(true); barT = 30;
   }
   function startHandover() { // the 20th student is at the square: the police seal the city and Rachana calls Jaspal
+    RUSH.hush();
     if (stage !== 1) return; if (E.state !== 'play') { E.later(startHandover, 700); return; }
     stage = 1.5; aboard.length = 0; bus.vel.set(0, 0, 0); bus.vF = 0; lockdown();
     tuk = E.addVehicle(makeVehicle('auto', 0x2f8a3a, {region:'delhi'}), TUK0[0], TUK0[1], TUK0[2], 'tuktuk'); tuk.g.scale.setScalar(1.12);   // Jaspal's own auto: a touch roomier than the parked ones, so a tall driver in a turban clears the canopy
@@ -952,7 +946,7 @@
     seats = [-0.38, 0, 0.38].map((x) => { const o = outfit(pick(['uni', 'student'])); o.extras = ['books']; const c = makeChar(o); c.root.scale.setScalar(0.86); c.root.position.set(x, 0.12, -0.95); c.root.visible = false; tuk.g.add(c.root); return c; });
     stage = 2; aboard.length = 0; P.scoreSkip = [2]; E.timeLeft += 90; updHUD(); E.later(() => toast('🛺 ' + T('delhi.tukGo'), 3.2), 400);
   }
-  P._dbg = () => ({traffic, bus, stops, lift, stage:() => stage, tuk:() => tuk, jCount:() => jCount, handover:() => startHandover(), hoEnd:() => hoEnd(), shopRows:() => SHOPROWS, cast:() => cast, quizIn:(v) => { quizT = v; }});
+  P._dbg = () => ({traffic, bus, stops, lift, aboard:() => aboard, stage:() => stage, tuk:() => tuk, jCount:() => jCount, handover:() => startHandover(), hoEnd:() => hoEnd(), shopRows:() => SHOPROWS, cast:() => cast, quizIn:(v) => { quizT = v; }});
   P.heartAt = [0, 8];
   P.camLimit = (t, w) => { // under the metro viaduct, its station and the flyover the camera stays below the deck instead of rising through it
     for (let k = 0; k < 16; k++) { let bad = false;
@@ -978,9 +972,9 @@
       if (used.some(([x, z]) => Math.hypot(x - m[0], z - m[1]) < 30)) continue; out.push(['clear', m[0], m[1]]); used.push(m); nc++; }
     return out;
   };
-  P.onPower = (k) => { if (k === 'clear') { barricades.forEach(b => { b.on = false; b.g.visible = false; b.box.h = -20; }); bars2On(false); barT = 20; } }; // the police lift every barricade for a while
+  P.onPower = (k) => { if (k === 'clear') { barricades.forEach(b => { b.on = false; RUSH.resetBar(b); b.g.visible = false; b.box.h = -20; }); bars2On(false); barT = 20; } }; // the police lift every barricade for a while
   P.action = (a) => a !== 'mega';
-  P.onMegaphone = () => { const dp = stage === 2 && tuk ? tuk.pos : bus.pos; LIFE.shout(dp.x, dp.z, 30); traffic.forEach(c => { if (c.fake && c.pos.distanceTo(dp) < 24) { c.cd = 5; c.stopT = 4; c.oilT = rand(12, 20); if (c.sign) c.sign.material.color.setHex(0x777777); } }); }; // the fake-news trucks pull over and stop
+  P.onMegaphone = () => { const dp = stage === 2 && tuk ? tuk.pos : bus.pos; LIFE.shout(dp.x, dp.z, 30); RUSH.shout(dp.x, dp.z); traffic.forEach(c => { if (c.fake && c.pos.distanceTo(dp) < 24) { c.cd = 5; c.stopT = 4; c.oilT = rand(12, 20); if (c.sign) c.sign.material.color.setHex(0x777777); } }); }; // the fake-news trucks pull over and stop
   P.prompt = () => null;
   P.question = () => null;
   P.update = (dt) => {
@@ -1014,11 +1008,12 @@
       const n = aboard.length; aboard.length = 0; if (stage === 2) jCount += n; else E.count += n;
       for (let i = 0; i < n; i++) { const o = outfit(pick(['uni', 'student', 'uni'])); o.extras = ['books']; if (Math.random() < 0.4) o.flag = 'in'; const c = makeChar(o); const a = rand(0, 6.28), r = rand(3, 11); c.root.position.set(DEST.x + Math.cos(a) * r, H(DEST.x, DEST.z), DEST.z + 4 + Math.sin(a) * r * 0.6); c.root.rotation.y = Math.PI; scene.add(c.root); crowd.push({c, flag:!!o.flag}); }
       burst(E.confetti, DEST.x, H(DEST.x, DEST.z) + 4, DEST.z, 90, 6, [new THREE.Color(0xff9933), new THREE.Color(0xffffff), new THREE.Color(0x138808)]);
-      E.timeLeft += 30;   // every drop-off at the square buys half a minute
-      E.checkpoint.copy(drv.pos); jingle(); toast(fmt(T(stage === 2 ? 'delhi.jDropped' : 'delhi.dropped'), {n, j:jCount, jn:JN}) + '  ⏱️ +30 s', 2.6); updHUD();
+      const gain = stage === 2 ? 40 : 30; E.timeLeft += gain;   // every drop-off at the square buys time; the rickshaw carries only three, so its trips count more
+      if (n >= Math.min(cap - 2, 6) && !bumps) { const x = stage === 2 ? 8 : 15; E.timeLeft += x; E.later(() => toast('✨ ' + fmt(T('delhi.clean'), {t:x}), 2.6), 2700); } bumps = 0;
+      E.checkpoint.copy(drv.pos); jingle(); toast(fmt(T(stage === 2 ? 'delhi.jDropped' : 'delhi.dropped'), {n, j:jCount, jn:JN}) + '  ⏱️ +' + gain + ' s', 2.6); updHUD();
       if (stage === 2 ? jCount >= JN : E.count >= P.need && stage === 1) E.later(() => stage === 2 ? E.complete() : startHandover(), 1400);
     }
-    crowd.forEach((p, i) => animChar(p.c, dt, 0, i % 3 ? 'cheer' : 'hold')); LIFE.step(dt, bp, drv);
+    crowd.forEach((p, i) => animChar(p.c, dt, 0, i % 3 ? 'cheer' : 'hold')); LIFE.step(dt, bp, drv); RUSH.step(dt);
     // traffic: follow the loop, keep distance from whatever is ahead (cars, the bus, barricades)
     giveWay(dt, drv);
     traffic.forEach(c => {
@@ -1052,7 +1047,7 @@
       // contact with the bus: both bounce, fake-news trucks cost a heart
       const hit = near < 11 && c.cd <= 0 ? mtv(heroBox(0.16), bodyOf(c)) : null;
       if (hit) { const hl = Math.hypot(hit[0], hit[1]) || 1, nx = hit[0] / hl, nz = hit[1] / hl, vn = drv.vel.x * nx + drv.vel.z * nz - (Math.sin(c.h) * nx + Math.cos(c.h) * nz) * c.cur, head = Math.abs(drv.vel.x * nx + drv.vel.z * nz);
-        if (vn > 1.8) { c.cd = 1.4; const rel = drv.vel.length(); if (head > 1.5) { drv.vel.multiplyScalar(-0.22); drv.vF *= -0.22; } E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06); c.cur = 0; c.back = (drv.pos.x - c.pos.x) * Math.sin(c.h) + (drv.pos.z - c.pos.z) * Math.cos(c.h) > 0 ? -1 : 1; c.backT = 1.1;
+        if (vn > 1.8) { c.cd = 1.4; bumps++; const rel = drv.vel.length(); if (head > 1.5) { drv.vel.multiplyScalar(-0.22); drv.vF *= -0.22; } E.cam.shake = Math.min(0.5, 0.15 + rel * 0.03); sfx(90, 0.25, 'square', 0.06); c.cur = 0; c.back = (drv.pos.x - c.pos.x) * Math.sin(c.h) + (drv.pos.z - c.pos.z) * Math.cos(c.h) > 0 ? -1 : 1; c.backT = 1.1;
           if (c.fake && c.stopT <= 0) E.hit(c); else toast('💥 !', 0.8); }
         else { drv.vF *= 1 - Math.min(0.5, dt * 0.6); } }   /* a scrape along the side only rubs: it never stops her */
     });
@@ -1074,7 +1069,8 @@
     for (const [x0, x1] of [[-190, -101], [-89, -8], [8, 89], [101, 190]]) for (const [z0, z1] of [[-104, -8], [8, 104], [116, 204]]) { if (Math.abs(x0 + x1) < 100 && z0 === 8) { const s = x0 > 0 ? 1 : -1; for (const [za, zb, k] of [[8, 54, -1], [66, 104, 1]]) { const r = 35.6, zi = k < 0 ? zb - e : za + e, zo = k < 0 ? za + e : zb - e, a0 = Math.asin(Math.abs(zi - CP.z) / r), a1 = Math.acos((8 + e) / r), p = [[s * (8 + e), zo], [s * (89 - e), zo], [s * (89 - e), zi]]; for (let i = 0; i <= 7; i++) { const a = a0 + (a1 - a0) * i / 7; p.push([s * Math.cos(a) * r, CP.z + k * Math.sin(a) * r]); } Ls.push(p); } } else rect(x0, x1, z0, z1); }
     Ls.push([[-26, -145.2], [26, -145.2], [26, -121], [-26, -121]]);
     LIFE.walkers({loops:Ls, n:20, far:74, pairs:0.25, kinds:['uni', 'student', 'worker', 'business', 'shopkeeper', 'retiree', 'crowd', 'crowd', 'grandma', 'grandpa'], ground:H, look:(x, z, dx, dz) => { const i = [-dz, dx], o = Math.abs(x) < 8 || lift(x + i[0] * 4, z + i[1] * 4) > lift(x - i[0] * 4, z - i[1] * 4) ? 1 : -1; return Math.atan2(i[0] * o, i[1] * o); }});
-    LIFE.oil({ground:H, life:32, onSlip:() => { toast('🛢️ ' + T('delhi.oilSlip'), 1.8); S('veh_skid') || sfx(240, 0.5, 'sawtooth', 0.03, 120); }});
+    LIFE.oil({ground:H, life:32, stall:3, onSlip:(s, v) => { RUSH.skid(v); toast('🛢️ ' + T('delhi.oilSlip'), 1.8); S('veh_skid') || sfx(240, 0.5, 'sawtooth', 0.03, 120); }});
+    RUSH.init({H, diff:E.diff, dest:DEST, road:(x, z) => lift(x, z) === 0 && Math.hypot(x - CP.x, z - CP.z) > 20.5, drv:() => stage === 2 && tuk ? tuk : bus, aboard:() => aboard, stops:() => stops, bars:() => barricades, busy:barBusy, queue:b => traffic.some(c => c.cur < 0.6 && c.waitT > 0.5 && Math.hypot(c.pos.x - b.x, c.pos.z - b.z) < 15), ok:() => stage < 2 || !!tuk, fill:(st, n) => { for (let k = 0; k < 8 && st.q.length < Math.min(n, st.cap); k++) spawnStudent(st); }, lose:() => { aboard.pop(); spawnStudent(); }});
     const road = (x, z) => lift(x, z) === 0 && z > -116 && Math.hypot(x - CP.x, z - CP.z) > 33;
     LIFE.saboteurs({ground:H, road, every:E.diff === 'hard' ? [11, 18] : E.diff === 'easy' ? [30, 46] : [17, 27], first:14, clear:(x, z) => Math.hypot(x - DEST.x, z - DEST.z) > 26 && !STOPS.some(q => Math.hypot(q[0] - x, q[1] - z) < 11) && !barricades.some(b => b.on && Math.hypot(b.x - x, b.z - z) < 12), label:'<div class="tagname bad">🛢️</div>',
       look:() => ({kind:'enemy', npc:'enemy_par_blackbloc', skin:0x9a6a44, female:false, hair:0x111111, style:'short', eye:0x2a1a10, top:0x2a2d33, longSleeve:true, legs:0x2c3038, shoes:'boots', hat:'cap', hatColor:0x141414, extras:['shades']}),
@@ -1099,7 +1095,7 @@
       g.strokeStyle = '#4a4744'; g.lineWidth = 12 * s; g.beginPath(); g.arc(mx(CP.x), mz(CP.z), RING * s, 0, 7); g.stroke(); g.fillStyle = '#5a8a4a'; g.beginPath(); g.arc(mx(CP.x), mz(CP.z), 19.5 * s, 0, 7); g.fill(); g.fillStyle = '#4a4744';
       g.fillRect(mx(-LX), mz(-116), 2 * LX * s, 12 * s); g.fillRect(mx(-LX), mz(104), 2 * LX * s, 12 * s); g.fillRect(mx(-101), mz(-LZ), 12 * s, 2 * LZ * s); g.fillRect(mx(89), mz(-LZ), 12 * s, 2 * LZ * s);
     },
-    marks(g, mx, mz) {
+    marks(g, mx, mz) { RUSH.marks(g, mx, mz);
       g.font = '12px sans-serif'; g.fillText('🪳', mx(DEST.x) - 7, mz(DEST.z) + 4);
       g.fillStyle = '#ffd400'; stops.forEach(st => { if (st.q.length) { g.beginPath(); g.arc(mx(st.sx), mz(st.sz), 3, 0, 7); g.fill(); } });
       traffic.forEach(c => { if (c.fake) { g.fillStyle = '#ff3b5c'; g.fillRect(mx(c.pos.x) - 1.5, mz(c.pos.z) - 1.5, 3, 3); } });
@@ -1184,7 +1180,7 @@
   P.keepVehicle = false;
   P.outroStart = () => {
     destEl.style.display = 'none'; stops.forEach(st => st.q.forEach(p => p.el.remove()));
-    traffic.forEach(c => { c.v.g.visible = !c.fake; c.stopT = 99; }); barricades.forEach(b => b.g.visible = false);
+    RUSH.stop(); traffic.forEach(c => { c.v.g.visible = !c.fake; c.stopT = 99; }); barricades.forEach(b => b.g.visible = false);
     bus.pos.set(DEST.x - 14, H(DEST.x, DEST.z), DEST.z + 12); bus.h = Math.PI / 2; bus.vel.set(0, 0, 0); bus.vF = 0; bus.g.position.copy(bus.pos); bus.g.rotation.set(0, bus.h, 0); E.player.vehicle = null;
     cast = []; const C = {x:DEST.x + 1, z:DEST.z + 4};   // where Rachana ends up, in the middle of the protest
     for (let i = 0; i < 24; i++) { const kd = pick(['uni', 'student', 'crowd']), o = outfit(kd); if (Math.random() < 0.5) o.flag = 'in'; const c = makeChar(o); c.pupil = kd !== 'crowd'; scene.add(c.root);

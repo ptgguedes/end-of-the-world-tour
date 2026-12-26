@@ -726,6 +726,8 @@ function vxConcat(list) {
   const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); out.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); out.computeBoundingSphere(); return out;
 }
 const VSHG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+// under a bicycle or a motorbike: only where the two tyres touch the ground, and a breath of shade between them (the real shape is drawn by the sun's own shadow)
+function vxShadowSlim() { return vxM('cshadowS', () => { const t = vxX('cshadowST', 64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); const el = (cy, rx, ry, a) => { g.save(); g.translate(w / 2, cy); g.scale(rx, ry); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(0.45, `rgba(0,0,0,${a * 0.55})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }; el(h * 0.27, w * 0.2, h * 0.12, 0.6); el(h * 0.73, w * 0.2, h * 0.12, 0.6); el(h * 0.5, w * 0.3, h * 0.3, 0.2); }); return new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}); }); }
 function vxShadowMat() { return vxM('cshadow', () => { const t = vxX('cshadowT', 128, 128, (g, w, h) => { g.clearRect(0, 0, w, h);
     const rr = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
     for (let i = 0; i < 16; i++) { const k = i / 15, ix = 4 + k * 26, iy = 3 + k * 16; g.fillStyle = 'rgba(0,0,0,.075)'; rr(ix, iy, w - 2 * ix, h - 2 * iy, 26 - k * 18); g.fill(); } });
@@ -961,7 +963,7 @@ function makeVehicle(type, color = 0xb3001b, vo = {}) {
     else mat = vxResolve(k, C);
     const m = new THREE.Mesh(tpl.geos[k], mat); m.castShadow = !VNOSHADOW.has(k); m.receiveShadow = true; m.name = k; if (tint !== undefined) m.userData.tint = tint; body.add(m); meshes[k] = m;
   }
-  if (tpl.dims && !vo.noContact) { const d = tpl.dims, cs = new THREE.Mesh(VSHG, vxShadowMat()); cs.scale.set(d.W + (d.W > 1 ? 0.55 : 0.35), 1, d.L + 0.7); cs.position.y = 0.035; cs.renderOrder = 1; cs.name = 'cshadow'; g.add(cs); }
+  if (tpl.dims && !vo.noContact) { const d = tpl.dims, slim = d.W < 1.05, cs = new THREE.Mesh(VSHG, slim ? vxShadowSlim() : vxShadowMat()); if (slim) cs.scale.set(0.62, 1, d.L + 0.5); else cs.scale.set(d.W + 0.55, 1, d.L + 0.7); cs.position.y = 0.035; cs.renderOrder = 1; cs.name = 'cshadow'; g.add(cs); }
   const wheels = [], front = [];
   for (const w of tpl.wheels) {
     const pivot = new THREE.Group(); pivot.position.set(w.x, w.y, w.z); g.add(pivot);

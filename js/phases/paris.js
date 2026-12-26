@@ -548,7 +548,7 @@
   const KINDS = ['trumpet', 'trombone', 'tuba', 'sax', 'clarinet', 'drum', 'bassdrum', 'cymbals'];
   const WHO_INSTR = {trumpet:'trumpet', trombone:'trombone', tuba:'tuba', sax:'sax', clarinet:'clarinet', snare:'drum', bd:'bassdrum', cym:'cymbals'};
   let SH = null;   // the show: musicians, audience, spotlight, TV crew
-  P.preloadShow = () => { try { CONCERT.preload(); } catch (e) {}
+  P.preloadShow = () => { try { CONCERT.preload(); } catch (e) {} try { E.preloadNpc('npc_lawyer_m'); } catch (e) {}
     const q = ['npc_journalist_f'].concat(...['f', 'm'].map(g => CAST[g].filter(k => !LITE[k]).map(k => 'npc_' + k + '_' + g))); let i = 0; const next = () => { if (i >= q.length || !E.phase || E.phase !== P) return; E.preloadNpc(q[i++]); setTimeout(next, 350); }; setTimeout(next, 4000); };   // the whole cast arrives quietly during the mission, so nobody pops in when the show starts
   P.callChar = () => null;   // the video call starts from Jacques where he stands
   P.callRy = null;
@@ -612,13 +612,14 @@
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
     const rep = makeChar({kind:'journalist', npc:'npc_journalist', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a, vary:{skin:[1, 1, 1], hair:[0.42, 0.26, 0.15], top:[0.16, 0.34, 0.74], hue:0, white:true, leg:[0.8, 0.85, 1.05], h:1, w:1}}), cam = makeChar(outfit('worker', false)); rep.movePool = {all:['explain1', 'present', 'chop', 'explain1', 'heartHand']}; BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
-    SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; P._sh = SH;   /* for tests */
+    SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; SH.maestro = MAESTRO.make(JX - 3.5, JZ + 0.5); P._sh = SH;   /* for tests */
     CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
   function crowdAct(a, warm, hot) {   // what someone in the crowd does for the next few seconds
     const r = Math.random(); if (a.flag) return warm ? 'flag' : 'idle'; if (a.film) return r < 0.75 ? 'film' : warm ? 'cheer' : 'phone'; if (a.sign) return warm && r < 0.12 ? 'cheer' : 'idle';
     if (!warm) return r < 0.55 ? 'idle' : r < 0.8 ? 'talk' : 'phone'; return r < (hot ? 0.62 : 0.4) ? 'cheer' : r < (hot ? 0.8 : 0.58) ? 'greet' : r < 0.84 ? 'idle' : 'talk'; }
   const instrOf = (who) => WHO_INSTR[who];
+  const tmpV3 = new THREE.Vector3(), cl01 = v => Math.max(0, Math.min(1, v));
   function playing(m, sec) {   // which musicians play in this part of the song
     if (!sec) return false; const drum = ['drum', 'bassdrum', 'cymbals'].includes(m.instr);
     if (['listen', 'tutti', 'build', 'tag'].includes(sec.kind)) return true;
@@ -656,6 +657,8 @@
       if (!sp) m.h = turnTo(m.h, m === duo ? Math.atan2(JX - m.pos.x, JZ + 1.2 - m.pos.z) : Math.atan2(CROWD_C[0] - m.pos.x, CROWD_C[1] - m.pos.z), dt * 4);
       m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); const on = SH.phase === 'live' || playing(m, sec); m.c.bandPlay = on; m.c.bandBeat = SH.phase === 'live' ? (m.c.bandBeat || 0) + dt * CONCERT.BPM / 60 : beat;
       animChar(m.c, dt, sp, sp ? 'walk' : m.c.band ? 'idle' : on ? PLAY_POSE[m.instr] || 'play' : 'idle'); });
+    // the young conductor: he faces the band, turns to whoever plays the duet, and beats the score that is heard
+    { const mb = SH.phase === 'live' ? (SH.mBeat = (SH.mBeat || 0) + dt * CONCERT.BPM / 60) : st && st.tut ? undefined : beat; SH.maestro.step(dt, mb, sec ? sec.kind : 'intro', duo ? duo.pos : tmpV3.set(JX + 1.6, 0, JZ - 2.4), cl01(meter / 100), SH.phase === 'live'); }
     SH.light.visible = !!duo; if (duo) { SH.light.position.set(duo.pos.x, 0, duo.pos.z); SH.light.children[1].material.opacity = 0.45 + 0.15 * Math.sin(E.outroT * 6); }
     const jPlay = SH.phase === 'live' || (sec && (sec.kind === 'answer' || sec.kind === 'tutti' || sec.kind === 'tag'));
     pl.h = turnTo(pl.h || 0, duo ? Math.atan2(duo.pos.x - JX, duo.pos.z - JZ) * 0.35 : 0, dt * 4); J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, pl.h, 0); pl.pos.set(JX, 0, JZ);

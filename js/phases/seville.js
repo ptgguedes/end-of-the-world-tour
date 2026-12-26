@@ -175,7 +175,7 @@
     const PATHS = [[[-50, 10], [-50, 32], [-25, 32]], [[20, 8], [55, 8], [55, 16]], [[-30, -50], [-30, -20], [-55, -20]], [[30, -50], [30, -20], [55, -40]], [[-10, 30], [10, 30], [10, 55], [-10, 55]], [[-62, 55], [-62, 10]],
       [[-20, -16], [20, -16]], [[30, 19], [62, 19]], [[-40, 50], [-20, 50]], [[0, 0], [16, 8], [0, 24], [-16, 8]], [[-58, -40], [-40, -40]], [[46, -50], [60, -30]]];
     E.enemyPaths(PATHS).forEach((path) => {
-      const c = makeChar({skin:pick(SKINS), hair:0x111111, style:'buzz', top:pick([0x1b1b1b, 0x2b2b33, 0x3a2a2a]), longSleeve:true, legs:0x2b2b33, extras:['shades', 'armband'], angry:true, shoes:'boots', bootColor:0x111111});
+      const c = makeChar({npc:'enemy_bcn_extremist', skin:pick(SKINS), hair:0x111111, style:'buzz', top:pick([0x1b1b1b, 0x2b2b33, 0x3a2a2a]), longSleeve:true, legs:0x2b2b33, extras:['shades', 'armband'], angry:true, shoes:'boots', bootColor:0x111111});
       const e = E.addEnemy(c, path, {lines:'seville.fake', patrol:1.8, chase:4.0, mode:'hold', rangeMul:0.9});
       spawnBalloon(e.pos.x, 4.6, e.pos.z, e);
     });

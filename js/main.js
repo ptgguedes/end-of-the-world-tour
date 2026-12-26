@@ -111,7 +111,7 @@ function startPhase(i) {
   E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = Math.round((P.time || 300) * E.cfg().time / 5) * 5; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 2.5; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
   E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
   P.sky.look = P.id; newScene(P.sky); VX.live.length = 0;
-  P.build(); flushBake(); FXP.enrich(); try { DRESS.start(P.id); } catch (err) { console.error(err); } KIT.scan(scene); // any prop still queued for baking
+  P.build(); flushBake(); KIT.even(scene); FXP.enrich(); try { DRESS.start(P.id); } catch (err) { console.error(err); } KIT.scan(scene); // any prop still queued for baking
   { const pl = E.player; if (P.groundAt && pl && pl.c) { pl.pos.y = P.groundAt(pl.pos.x, pl.pos.z); pl.c.root.position.y = pl.pos.y; E.cam.y = pl.pos.y; } E.cam.snap = true; }
   try { scatterPowers(); E.settle(); } catch (e) { console.error(e); }
   tickerId = P.id; setTicker();
@@ -254,7 +254,7 @@ E.gameOver = (reason) => {
 
 // ------------------------------------------------ main loop
 const clock = new THREE.Clock();
-function update(dt) { update2(dt); if (isTouch) MOB.tick(dt); }
+function update(dt) { if (E.curtain()) return; update2(dt); if (isTouch) MOB.tick(dt); }
 function update2(dt) {
   const P = E.phase; E.time += dt;
   pollGamepad(dt);

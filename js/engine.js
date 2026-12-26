@@ -310,7 +310,7 @@ function disposeScene(sc) { // free GPU memory of the previous phase (shared res
 const SHPX = isTouch ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize);   /* shadow map size: finer on computers */
 function newScene(cfg) {
   try { disposeScene(scene); } catch (e) {}
-  scene = new THREE.Scene(); E.scene = scene; if (typeof ALLCHARS !== 'undefined') ALLCHARS.length = 0; if (typeof VEG !== 'undefined') VEG.reset();
+  scene = new THREE.Scene(); E.scene = scene; if (E.pend) E.pend.clear(); if (E.cut) E.cut(9000); if (typeof ALLCHARS !== 'undefined') ALLCHARS.length = 0; if (typeof VEG !== 'undefined') VEG.reset();
   E.colliders.length = 0; E.boxes.length = 0; E.voters.length = 0; E.enemies.length = 0; E.vehicles.length = 0;
   E.pools.length = 0; E.bushes.length = 0; E.chars.length = 0; E.nightHooks.length = 0; E.updaters = [];
   E.player.vehicle = null; E.player.anim = null; E.indoor = !!cfg.indoor;
@@ -924,18 +924,22 @@ function driveVehicle(v, mv, dt) {
   }
   p.pos.copy(v.pos); p.h = v.h; p.moving = Math.abs(vF) > 0.5; p.speed = Math.abs(vF);
   if (v.rider) {
-    { const g = p.c.glb && v.riderYg !== undefined, rz = (g ? v.riderZg : v.riderZ) || 0; p.c.root.position.set(v.pos.x + Math.sin(v.h) * rz, v.pos.y + ((g ? v.riderYg : v.riderY) || 0.05), v.pos.z + Math.cos(v.h) * rz); } p.c.root.rotation.set(0, v.h, v.bank);
-    p.c.pedal = v.g.userData.crank ? v.g.userData.crank.rotation.x : 0;
-    if (v.g.userData.crank) { const cr = v.g.userData.crank; cr.updateWorldMatrix(true, false); // pedal platforms in world space: the rider's feet are solved onto them (IK)
-      p.c.pedalPts = p.c.pedalPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.pedalPts[0].set(-0.11, -0.16, 0).applyMatrix4(cr.matrixWorld); p.c.pedalPts[1].set(0.11, 0.16, 0).applyMatrix4(cr.matrixWorld);
-      const bm = cr.parent.matrixWorld; p.c.seatPt = (p.c.seatPt || new THREE.Vector3()).set(0, 0.995, -0.235).applyMatrix4(bm);
-      p.c.gripPts = p.c.gripPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.gripPts[0].set(-0.235, 1.025, 0.395).applyMatrix4(bm); p.c.gripPts[1].set(0.235, 1.025, 0.395).applyMatrix4(bm); }
+    E.seatRider(v, p.c);
     if (v.kind === 'scooter') { v.body.updateWorldMatrix(true, false); p.c.scoot = p.c.scoot || {}; Object.assign(p.c.scoot, {M:v.body.matrixWorld, ph:v.kickPh || 0, w:v.kickW || 0, m:1}); }
     animChar(p.c, dt, 0, toolMode(p) || v.mode);
   }
   for (const a of E.voters) pushOut(a.pos, v.pos, v.radius + 0.5, a.c);
   for (const a of E.enemies) pushOut(a.pos, v.pos, v.radius + 0.5, a.c);
 }
+// the rider on the saddle: root, pedals, grips (the feet and hands are solved onto them)
+E.seatRider = (v, c) => { const p = {c};
+    { const g = p.c.glb && v.riderYg !== undefined, rz = (g ? v.riderZg : v.riderZ) || 0; p.c.root.position.set(v.pos.x + Math.sin(v.h) * rz, v.pos.y + ((g ? v.riderYg : v.riderY) || 0.05), v.pos.z + Math.cos(v.h) * rz); } p.c.root.rotation.set(0, v.h, v.bank);
+    p.c.pedal = v.g.userData.crank ? v.g.userData.crank.rotation.x : 0;
+    if (v.g.userData.crank) { const cr = v.g.userData.crank; cr.updateWorldMatrix(true, false); // pedal platforms in world space: the rider's feet are solved onto them (IK)
+      p.c.pedalPts = p.c.pedalPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.pedalPts[0].set(-0.11, -0.16, 0).applyMatrix4(cr.matrixWorld); p.c.pedalPts[1].set(0.11, 0.16, 0).applyMatrix4(cr.matrixWorld);
+      const bm = cr.parent.matrixWorld; p.c.seatPt = (p.c.seatPt || new THREE.Vector3()).set(0, 0.995, -0.235).applyMatrix4(bm);
+      p.c.gripPts = p.c.gripPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.gripPts[0].set(-0.235, 1.025, 0.395).applyMatrix4(bm); p.c.gripPts[1].set(0.235, 1.025, 0.395).applyMatrix4(bm); }
+};
 // ------------------------------------------------ vehicle effects: skid marks, smoke, engine and tyre sounds, speedometer, coasting parked vehicles
 function skidMark(x, z, ang) {
   let k = E.skid;

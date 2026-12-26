@@ -414,8 +414,28 @@ const DRONERACE = (() => {
     E.player.vehicle = null; camera.near = (R && R.near0) || 0.1; camera.updateProjectionMatrix();
     // Lin stays on the Lanyun roof for the call to Léa that closes the map: facing along the course, so the call's camera shows her with the city behind
     lastLin = null; if (R.lin && R.lin.root.parent) { lastLin = R.lin; lastLin.root.rotation.y = headAt(START_S); E.player.pos.copy(lastLin.root.position); if (R.zf) R.zf.root.visible = false; }
-    R = null; if (done) done();
+    const seen = R.fin3 || R.greet || R.mode === 'finish', zf = R.zf, lin = R.lin; R = null; if (!done) return;
+    if (seen && lin && zf && zf.root.parent && window.REEL) { try { roofNews(lin, zf, done); return; } catch (err) { console.error(err); } } done();
   }
+  // ---------------- World News on the roof: the reporter, live among the pilots, on what technology shows and people change. A little drone has the last word
+  function roofNews(lin, zf, done) { const K = k => REEL.T(k), W = REEL.crew({lamp:1.1}), S0 = START_S - 9, ry = yAt(START_S) - 3.4, hd = headAt(START_S), e = REEL.sm, won = E.drWon, at = (x, y, s, lx, ly, ls) => { P(S0 + s, x, ry + y, _v); P(S0 + ls, lx, ry + ly, _w); camera.position.copy(_v); camera.lookAt(_w); };
+    const set = o => { for (const [k, c] of [['rep', W.rep], ['lin', lin], ['zf', zf]]) { const q = o[k]; if (q) { P(S0 + (q[2] || 0), q[0], ry, c.root.position); c.root.rotation.set(0, hd + Math.PI + q[1], 0); c.root.visible = true; } else c.root.visible = false; } W.cam.root.visible = false; P(S0 - 2.2, 0, ry + 2.7, W.lamp.position); };
+    for (const c of [lin, zf]) try { const t = giveTools(c); Object.keys(t).forEach(n => t[n].visible = false); } catch (err) {}
+    // the thief: a small quadcopter that comes down, takes the card with her notes out of her hand and flies off with it
+    const dr = LANYUN.drone(0.5), card = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.24), new THREE.MeshStandardMaterial({side:THREE.DoubleSide, roughness:0.7, map:canvasTex(128, 180, (g, w, h) => { g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6001c'; g.fillRect(0, 0, w, 26); g.fillStyle = '#fff'; g.font = '700 16px Oswald, sans-serif'; g.textAlign = 'center'; g.fillText('WORLD NEWS', w / 2, 19); g.fillStyle = '#47525e'; for (let i = 0; i < 8; i++) g.fillRect(12, 42 + i * 16, w - 24 - (i * 37) % 40, 5); })})); dr.visible = card.visible = false; scene.add(dr, card);
+    let th = -1, T1 = 0, grabbed = false; const hv = V(), q0 = V(), handP = o => { const G = W.rep.glb && W.rep.glb.B; return G ? G.hand_p.getWorldPosition(o) : o.copy(W.rep.root.position).add(V(0, 1.1, 0)); };
+    const L = [
+      {live:1, place:K('dn_place'), head:K('dn_head'), s:K('dn1'), who:K('rep'), c:W.rep, f:44, on() { set({rep:[0, 0], lin:[-1.15, 0.2, 0.35], zf:[1.15, -0.2, 0.35]}); card.visible = true; }, cam:u => at(3.4 - 3.3 * e(u), 5.6 - 3.95 * e(u), -8.5 + 5.6 * e(u), 0, 1.75 - 0.32 * e(u), 0)},
+      {s:K('dn2'), who:K('rep'), c:W.rep, f:40, on() { set({rep:[0.55, -0.6], lin:[-0.5, 0.5]}); card.visible = true; }, cam:u => at(-0.85, 1.62, -1.75 + 0.1 * u, 0.4, 1.4, 0)},
+      {s:K('dn3'), who:T('china.hero'), c:lin, f:38, on() { set({rep:[0.75, -0.75], lin:[-0.45, 0.22]}); card.visible = true; E.react(lin, 'proud', 9); }, cam:u => at(0.12 - 0.12 * u, 1.55, -1.8 + 0.18 * u, -0.42, 1.36, 0)},
+      {s:K(won ? 'dn4w' : 'dn4l'), who:TX('owner'), c:zf, f:38, on() { set({rep:[-0.75, 0.75], zf:[0.45, -0.22]}); card.visible = true; E.react(zf, 'talk', 8); }, cam:u => at(-0.1, 1.64, -1.9 + 0.12 * u, 0.42, 1.48, 0)},
+      {s:K('dn5'), who:K('rep'), c:W.rep, f:40, on() { set({rep:[0.1, 0], lin:[-0.85, 0.35, 0.2], zf:[1.05, -0.35, 0.2]}); card.visible = true; th = 0; dr.visible = true; }, cam:u => at(-0.15 + 0.15 * u, 1.64, -2.5 - 0.25 * u, 0.08, 1.5, 0)},
+      {s:K('dn6'), who:K('rep'), c:W.rep, f:42, on() { set({rep:[0.1, 0], lin:[-0.85, 0.35, 0.2], zf:[1.05, -0.35, 0.2]}); E.react(W.rep, 'surprise', 1.6); E.react(lin, 'laugh', 7); E.react(zf, 'laugh', 7, 0.5); }, cam:u => at(0.0, 1.66 + 2.6 * e(u), -2.8 - 4.8 * e(u), 0.05, 1.5 + 1.0 * e(u), 0)}];
+    const dur5 = REEL.durOf(K('dn5'));
+    REEL.play(L, {ac:'#8fd0ff', tick(dt) { T1 += dt; W.tick(dt); animChar(lin, dt, 0, 'idle'); animChar(zf, dt, 0, 'idle'); W.rep.root.updateMatrixWorld(true); handP(hv);
+      if (th >= 0) { th += dt; const g = dur5 - 0.35, a = _v; P(S0 - 0.35, 0.1, ry + 1.2, a); const over = a.clone().add(V(0, 0.55, 0)); if (th < g) { const k = e(th / (g * 0.94)); P(S0 + 3.5 - 3.5 * k, 3.6 * (1 - k), ry + 4.6, q0); dr.position.lerpVectors(q0, hv.clone().add(V(0, 0.34, 0)), k * k); } else { if (!grabbed) { grabbed = true; sfx(1200, 0.08, 'sine', 0.05, 1800); } const k = (th - g) / 2.6; dr.position.addScaledVector(V(Math.sin(hd) * -0.25, 0.9 + k * 0.9, Math.cos(hd) * -0.25).add(V(Math.cos(hd) * 0.8, 0, -Math.sin(hd) * 0.8)), dt * (0.5 + k * 1.5)); } dr.rotation.set(Math.sin(T1 * 2.2) * 0.05, hd + Math.sin(T1 * 0.8) * 0.3, Math.sin(T1 * 1.7) * 0.06); (dr.userData.rot || []).forEach((p, i) => p.rotation.y += dt * 60 * (i % 2 ? 1 : -1)); }
+      if (card.visible) { if (grabbed) { card.position.copy(dr.position).add(V(0, -0.24, 0)); card.rotation.set(Math.sin(T1 * 7) * 0.35, hd, 0); } else { card.position.copy(hv).add(V(0, 0.1, 0)); card.rotation.set(-0.35, hd + Math.PI + 0.25, 0, 'YXZ'); } } },
+      end() { W.remove(); scene.remove(dr, card); zf.root.visible = false; P(S0, -1.75, ry, lin.root.position); lin.root.rotation.set(0, hd, 0); lin.root.visible = true; E.player.pos.copy(lin.root.position); }}, done); }
   // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
   // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
   // Each line holds long enough to read it; the camera cuts between the speakers, the drones and the city; Space / a click skips to the card.
@@ -1243,15 +1263,8 @@ const DRONERACE = (() => {
       const cap = new THREE.Mesh(new THREE.CircleGeometry(6.4, 32, 0, Math.PI), vM); cap.rotation.y = -Math.PI / 2; cap.position.set(L0 + 0.5, deck + 0.8, 0); g.add(cap);
       const inner = mesh(CG.box, new THREE.MeshBasicMaterial({color:0x0a0f14}), g, xm - 4, deck + 3.2, 0); inner.scale.set(E - 12, 4.6, 10.8); inner.castShadow = false;
       const lip = mesh(new THREE.TorusGeometry(6.5, 0.35, 8, 32, Math.PI), stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}), g, L0 + E, deck + 0.8, 0); lip.rotation.y = Math.PI / 2; }
-    // the trains: eight cars with a rounded roof, a window band, doors, a blue stripe and a grey skirt, bogies, two pantographs, an aerodynamic nose at each end
-    const carT = canvasTex(1024, 128, (q, w, h) => { q.fillStyle = '#f2f4f6'; q.fillRect(0, 0, w, h); q.fillStyle = '#1c2630'; q.fillRect(70, 26, w - 140, 36); q.fillStyle = '#f2f4f6'; for (let x = 70; x < w - 70; x += 46) q.fillRect(x, 26, 8, 36); q.fillStyle = 'rgba(255,255,255,.18)'; for (let x = 80; x < w - 80; x += 46) q.fillRect(x, 28, 34, 6);
-      q.strokeStyle = '#8a9096'; q.lineWidth = 3; for (const x of [18, w - 58]) { q.strokeRect(x, 18, 40, 82); q.fillStyle = '#1c2630'; q.fillRect(x + 8, 26, 24, 22); } q.fillStyle = '#1d5fa8'; q.fillRect(0, 76, w, 12); q.fillStyle = '#c81e2a'; q.fillRect(0, 92, w, 3); q.fillStyle = '#a6acb2'; q.fillRect(0, 108, w, 20); noiseOverlay(q, w, h, 0.03, 1); });
-    const carM = stdMat({map:carT, roughness:0.28, metalness:0.2}), white = stdMat({color:0xf4f6f8, roughness:0.25, metalness:0.2}), glassD = stdMat({color:0x18222c, roughness:0.1, metalness:0.6}), blue = stdMat({color:0x1d5fa8, roughness:0.3}), roofG = new THREE.CylinderGeometry(1.7, 1.7, 25, 18, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
-    const train = () => { const tr = new THREE.Group(); for (let k = 0; k < 6; k++) { const cx = -k * 26, car = mesh(CG.box, carM, tr, cx, 0, 0); car.scale.set(25, 2.9, 3.4); const rf = mesh(roofG, white, tr, cx, 1.45, 0); rf.scale.set(1, 0.45, 1);
-        for (const bx of [-9, 9]) { const bg = mesh(CG.box, dk2, tr, cx + bx, -1.7, 0); bg.scale.set(3.2, 0.6, 2.6); }
-        if (k === 1 || k === 4) { const pb = mesh(CG.box, dk2, tr, cx, 2.3, 0); pb.scale.set(1.6, 0.25, 1.2); const p1 = mesh(CG.box, steelR, tr, cx - 0.5, 2.9, 0); p1.scale.set(1.6, 0.06, 0.06); p1.rotation.z = 0.7; const p2 = mesh(CG.box, steelR, tr, cx + 0.2, 3.3, 0); p2.scale.set(1.4, 0.06, 0.06); p2.rotation.z = -0.5; const hd = mesh(CG.box, steelR, tr, cx + 0.6, 3.6, 0); hd.scale.set(0.12, 0.06, 1.8); } }
-      for (const [x0, dir] of [[12.5, 1], [-5 * 26 - 12.5, -1]]) { const nose = mesh(new THREE.SphereGeometry(1, 28, 16), white, tr, x0, 0.1, 0); nose.scale.set(7 * dir, 1.62, 1.7); const ws = mesh(new THREE.SphereGeometry(1, 20, 12), glassD, tr, x0 + 2.4 * dir, 0.95, 0); ws.scale.set(2.4, 0.55, 1.2); const stp = mesh(new THREE.SphereGeometry(1, 24, 12), blue, tr, x0 + 0.2 * dir, -0.55, 0); stp.scale.set(6.6, 0.3, 1.72); }
-      tr.position.y = deck + 2.75; g.add(tr); return tr; };
+    // the trains: js/trains.js, six cars of 26 m; the leading car's centre is the position, y = 0 on the rail
+    const train = () => { const tr = TRAINS.bullet(6); tr.position.y = deck + 0.78; g.add(tr); return tr; };
     // eastbound: in from the far west, into the hall, where it stays until the next run; westbound: out of the hall, away to the west (one every 9 s at the corridor)
     const spd = 95, per = 16, LEN = 6 * 26, e0 = L0 + 155, eStop = RAIL.st1 - 35, trE = train(), trW = train(); trE.position.z = RAIL.trk; trW.position.z = -RAIL.trk; trW.rotation.y = Math.PI;
     const xE = t => e0 + Math.min(eStop - e0, (t % per) * spd), xW = t => RAIL.st0 + 30 - ((t + per / 2) % per) * spd;   // positions of the leading car (nose tip 19.5 m ahead, tail 149.5 m behind)
@@ -1823,6 +1836,6 @@ const DRONERACE = (() => {
       P(w.s, w.lane, 0.04, w.c.root.position); w.c.root.rotation.y = headAt(w.s) + (w.dir > 0 ? 0 : Math.PI); const on = w.c.root.position.distanceTo(cp) < 300; w.c.root.visible = on; if (on && dt > 0) try { animChar(w.c, dt, w.v, 'walk'); } catch (e) {} } }); }
   function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); skyline(); cityNet(); linkRoad(); stationOpen(); gates(); techCity(); items(); try { canalWalkers(); } catch (e) { console.error(e); } flushBuildings(); bakeTrees(); }
 
-  return {play, update, get active() { return !!R; }, get lastLin() { return lastLin; }, _R:() => R, _C:() => C, P};
+  return {play, update, _end:end, get active() { return !!R; }, get lastLin() { return lastLin; }, _R:() => R, _C:() => C, P};
 })();
 window.DRONERACE = DRONERACE;

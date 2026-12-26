@@ -1201,7 +1201,7 @@ const DOWNHILL = (() => {
       { const sort = RPROP.field(scene, Object.values(PL).map(k => ({geo:k.f(), lite:k.l && k.l(), list:k.list, far:k.far}))); let n = 0; const dir = V(); R.anim.push(() => { if (n++ % 10) return; camera.getWorldDirection(dir); sort(camera.position.x, camera.position.z, dir.x, dir.z); }); }
       for (const s of [a + 58, a + 268, C.FIN + 62]) RPROP.pinStand(scene, ...(() => { P(s, W(s) + 6.6, 0.17, _v); return [_v.x, _v.y, _v.z]; })(), headAt(s) + Math.PI + 0.5, (f, g) => { let n = 0; R.anim.push((dt, t) => { if (R.hero && Math.abs(R.hero.s - s) < 130 && (n++ & 1) === 0) f(dt, t); }); }, 1.15);
       { const s = a + 140; P(s, W(s) + 30, 0, _v); const L = landAt(_v.x, _v.z), m = P_.volley(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s); scene.add(m); }
-      { const s = a + 210; P(s, W(s) + 48, 0, _v); const L = landAt(_v.x, _v.z), m = P_.posto(); m.position.set(_v.x, L.y, _v.z); m.rotation.y = headAt(s) - Math.PI / 2; scene.add(m); }
+      { const s = a + 210; P(s, W(s) + 48, 0, _v); const L = landAt(_v.x, _v.z), lp = LIFEPOST.build(6), m = lp.g; m.position.set(_v.x, L.y, _v.z); const q0 = V().copy(_v); P(s, W(s) + 60, 0, _v); m.rotation.y = Math.atan2(_v.x - q0.x, _v.z - q0.z); scene.add(m); R.anim.push(dt => lp.tick(dt)); }
       for (let i = 0; i < 6; i++) { const s = a + 40 + i * 55, c = makeChar(bather()); c.keepLod = true; P(s, W(s) + rand(20, 50), 0, _v); const L = landAt(_v.x, _v.z); c.root.position.set(_v.x, L.y, _v.z); c.root.rotation.y = headAt(s) - Math.PI / 2 + rand(-1, 1); scene.add(c.root); c.cheerMode = pick(['cheer', 'bather', 'talk']); R.crowd.push(c); }
       { const s = a + 70; const m = place(P_.cocoCart(), s, -(W(s) - 1.2), 0.02, Math.PI / 2); obstacle(m, s, -(W(s) - 1.2), 0.72, 1.1, 1.5); }
       { const s = a + 175; const m = place(P_.fallen(0xd8302a), s, 1.0, 0.02, 0); m.rotation.z = 1.25; m.position.y += 0.6; obstacle(m, s, 1.0, 1.2, 1.1, 1.2, {say:'⛱️ ' + TX('umbrella')}); }
@@ -1501,12 +1501,9 @@ const DOWNHILL = (() => {
     const [a, b] = C.zr[1], [s0] = C.zr[0], M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = V(), ps = V(), cc = new THREE.Color();
     const spot = (s, d) => { P(s, d, 0, _v); const L = landAt(_v.x, _v.z); return L.road ? null : [_v.x, R.gy ? R.gy(_v.x, _v.z) : L.y, _v.z, L]; };
     // granite boulders, moss on their tops
-    const rg = new THREE.IcosahedronGeometry(1, 2), rp = rg.attributes.position, rc = []; for (let i = 0; i < rp.count; i++) { _v.fromBufferAttribute(rp, i); const n = 1 + (vn(_v.x * 1.7 + 4, _v.z * 1.7 + _v.y) - 0.5) * 0.45; _v.multiplyScalar(n); _v.y *= _v.y < 0 ? 0.4 : 0.75; rp.setXYZ(i, _v.x, _v.y, _v.z); const moss = cl((_v.y - 0.25) * 2.2, 0, 1), k = 0.75 + hsh(_v.x * 7, _v.z * 7) * 0.3, c2 = lc(0x8a857c).multiplyScalar(k).lerp(lc(0x4a6a2a), moss * 0.85); rc.push(c2.r, c2.g, c2.b); }
-    rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.computeVertexNormals();
-    const rocks = new THREE.InstancedMesh(rg, new THREE.MeshStandardMaterial({map:(() => { const t = TEX.granite.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })(), vertexColors:true, roughness:0.85}), 260); let nr = 0;
-    for (let i = 0; i < 260; i++) { const s = rand(s0 + 120, b + 40), sd = Math.random() < 0.5 ? -1 : 1, big = Math.random() < 0.2, d = sd * (widthAt(s) / 2 + (big ? rand(5, 22) : rand(0.8, 9))), p = spot(s, d); if (!p || p[1] < 0.5) continue;
-      const r = big ? rand(2, 4.5) : rand(0.4, 1.3); e.set(rand(-0.2, 0.2), Math.random() * 6, rand(-0.2, 0.2)); q.setFromEuler(e); M4.compose(ps.set(p[0], p[1] - r * 0.15, p[2]), q, sc.set(r * rand(1, 1.5), r, r * rand(0.9, 1.3))); rocks.setMatrixAt(nr++, M4); }
-    rocks.count = nr; rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks);
+    const RL = [[], [], [], [], []]; for (let i = 0; i < 260; i++) { const s = rand(s0 + 120, b + 40), sd = Math.random() < 0.5 ? -1 : 1, big = Math.random() < 0.2, d = sd * (widthAt(s) / 2 + (big ? rand(5, 22) : rand(0.8, 9))), p = spot(s, d); if (!p || p[1] < 0.5) continue;
+      const r = big ? rand(2, 4.3) : rand(0.4, 1.3); RL[i % 5].push([p[0], p[1] - r * 0.16, p[2], Math.random() * 6.28, r * rand(0.95, 1.2)]); }
+    { const sort = RPROP.field(scene, RL.map((list, k) => ({geo:RPROP.crag(k, isTouch ? 3 : 4), lite:RPROP.crag(k, 2), list, far:isTouch ? 200 : 330})), isTouch ? 26 : 40); let n = 0; const dir = V(); R.anim.push(() => { if (n++ % 9) return; camera.getWorldDirection(dir); sort(camera.position.x, camera.position.z, dir.x, dir.z); }); }
     // understorey: low lumpy shrubs packed between the trunks
     const sg = crownGeo(2, 11.3), shM = new THREE.MeshStandardMaterial({map:(() => { const t = getTex('leaves').clone(); t.needsUpdate = true; t.repeat.set(1.3, 1.3); return t; })(), vertexColors:true, roughness:0.88}); shM.onBeforeCompile = leafShade; const shrub = new THREE.InstancedMesh(sg, shM, 2600), SB = typeof VM !== 'undefined' && VM.hasImp('B2'); let ns = 0; const sh = [0xa8c890, 0xb8d0a0, 0x98b880, 0xc0d498, 0x90b078].map(lc);
     for (let s = s0 + 150; s < b + 60 && ns < 2600; s += 0.55) { const z0 = zoneAt(s); if (z0 > 1) break; for (const sd of [-1, 1]) { if (z0 === 0 && sd > 0) continue; const d = sd * (widthAt(s) / 2 + rand(1.4, 26)), p = spot(s + rand(-0.3, 0.3), d); if (!p || p[1] < 0.5 || Math.random() < 0.25) continue;
@@ -1586,6 +1583,6 @@ const DOWNHILL = (() => {
   function buildWorld() {
     textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { parked(); } catch (e) { console.error(e); } try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
     R.anim.push(() => {}); }
-  return {play, update, active:() => !!R, _R:() => R, _C:() => C, _chase:() => chase(0, true), P:(s, d, y) => P(s, d, y)};
+  return {moto:motoBike, play, update, active:() => !!R, _R:() => R, _C:() => C, _chase:() => chase(0, true), P:(s, d, y) => P(s, d, y)};
 })();
 window.DOWNHILL = DOWNHILL;

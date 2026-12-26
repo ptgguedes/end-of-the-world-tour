@@ -598,10 +598,13 @@
       for (const s of [0, Math.PI]) { const q = new THREE.Mesh(sg, sm); q.position.set(Math.sin(s) * 2.02, 2.3, Math.cos(s) * 2.02); q.rotation.y = s; g.add(q); }
       for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.25; OBJ.put(g, OBJ.stoolWood(), Math.cos(a) * 2.55, 0, Math.sin(a) * 2.55, a, [1, 1.25, 1]); }
       g.position.set(x, 0, z); g.rotation.y = rand(0, 0.5); bake(g); E.circle(x, z, 1.8); };
+    // the lifeguard posts on the sand, looking at the sea, each with somebody on duty at its foot
+    const LPS = [[24, -18, 4], [24, -128, 5]]; P._lp = []; for (const [x, z, n] of LPS) { const lp = LIFEPOST.build(n); lp.g.position.set(x, 0, z); lp.g.rotation.y = Math.PI / 2; lp.g.userData.keep = 1; scene.add(lp.g); P._lp.push(lp); lp.c = [[1.6, 3.0, 1.9, 0.25, false, 'hold'], [-3.2, 0, 6.6, 0.4, true, 'idle']].map(([a, y, b, ry, f, md]) => { const o = {kind:'bather', npc:'npc_bather_' + (f ? 'f' : 'm'), variant:1, female:f, skin:pick(SKINS), hair:0x2a1a10, style:'short', top:0xf5c22a, legs:0xd3241f, vary:{skin:pick([[1, 1, 1], [0.78, 0.7, 0.64]]), hair:null, top:[0.95, 0.76, 0.3], hue:0, leg:[1, 0.45, 0.4], h:1, w:1}}, c = makeChar(o); c.lpm = md; c.root.position.set(x + b, y, z - a); c.root.rotation.y = Math.PI / 2 + ry; scene.add(c.root); return c; }); E.obb(x, z, 5.2, 6.6, 0, 5.5); E.circle(x + 6.2, z + 4.6, 0.9); E.circle(x + 0.1, z - 3.0, 0.8); E.circle(x + 0.7, z + 3.3, 0.6); }
+    const nearLP = (x, z, r = 7.5) => LPS.some(p => Math.hypot(x - p[0], z - p[1]) < r + (x > p[0] ? 2.5 : 0));
     for (let z = ZF - 20; z > ZT + 20; z -= 38) kiosk(3.6, z);
-    for (let z = ZMAX - 40; z > ZMIN + 20; z -= 45) kiosk(22 + Math.random() * 10, z + Math.random() * 10, pick([0xf2c400, 0x2a8a4a, 0x2a6fb0]));
+    for (let z = ZMAX - 40; z > ZMIN + 20; z -= 45) if (!nearLP(26, z + 5, 9)) kiosk(22 + Math.random() * 10, z + Math.random() * 10, pick([0xf2c400, 0x2a8a4a, 0x2a6fb0]));
     const SC = [[0xd8303a, 0xffffff], [0xf2b820, 0xffffff], [0x2470c0, 0xffffff], [0xe86a1c, 0xfff2dc], [0x2a8f56, 0xffffff], [0xf2ede0], [0xe0568e, 0xffffff], [0x1f9aa8, 0xf6e2a0], [0x2470c0], [0xd8303a], [0x7a3fa0, 0xf2c030]];
-    for (let i = 0; i < 150; i++) { const x = 8 + Math.random() * 28, z = ZF - Math.random() * (ZF - ZT - 30), g = new THREE.Group(), c = pick(SC), tilt = pick([0, 0.14, -0.14, 0.2]);
+    for (let i = 0; i < 150; i++) { const x = 8 + Math.random() * 28, z = ZF - Math.random() * (ZF - ZT - 30); if (nearLP(x, z)) continue; const g = new THREE.Group(), c = pick(SC), tilt = pick([0, 0.14, -0.14, 0.2]);
       OBJ.put(g, OBJ.beach(c[0], c[1], tilt), 0, 0, 0, pick([0, 1.6, 3.1]));
       const c2 = pick(SC); if (Math.random() < 0.68) { for (let k = 0; k < 2; k++) { const lo = Math.random() < 0.3, q = OBJ.put(g, lo ? OBJ.lounger(c2[0], c2[1] || 0xffffff) : OBJ.beachChair(c2[0], c2[1] || 0xffffff), -0.62 + k * 1.24 + rand(-0.08, 0.08), 0, 1.25 + rand(-0.1, 0.2), rand(-0.25, 0.25)); } if (Math.random() < 0.55) OBJ.put(g, OBJ.cooler(pick([0x2470c0, 0xd8303a, 0x2a8f56])), 0, 0, 0.95, rand(-0.5, 0.5)); }
       else { OBJ.put(g, OBJ.towel(c2[0], c2[1] || 0xf2b820), 0.85, 0.004, 0.5, rand(-0.3, 0.3)); if (Math.random() < 0.5) OBJ.put(g, OBJ.ballB(), 1.5, 0, -0.2, rand(0, 3)); }
@@ -691,6 +694,7 @@
     }
   };
   P.always = (dt) => {
+    for (const l of P._lp || []) { const d = l.g.position.distanceTo(camera.position); if (d < 170) l.tick(dt); if (d < 60 && l.c) for (const c of l.c) animChar(c, dt, 0, c.lpm); }
     if (seaU) seaU.uTime.value += dt; if (panorama) panorama(dt);
     militants.forEach((m, i) => {
       m.t += dt; animChar(m.c, dt, 0, 'phone');

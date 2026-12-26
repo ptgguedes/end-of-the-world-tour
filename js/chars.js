@@ -108,7 +108,7 @@ function loadGlb(url, done) { // models ship as base64 inside a .js file (the ho
   const go = () => { const b64 = window.GLB_DATA[url], bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); delete window.GLB_DATA[url];
     new THREE.GLTFLoader().parse(u8.buffer, '', done, e => console.warn('glb', e)); };
   if (window.GLB_DATA && window.GLB_DATA[url]) return go();
-  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_delhi|enemy_amz_grileiro/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; document.head.appendChild(sc);
+  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_delhi|enemy_amz_grileiro/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; let again = 0; sc.onerror = () => { if (again) { console.warn('model', url); E.modelFail(url); return; } again = 1; setTimeout(() => { const s2 = document.createElement('script'); s2.src = sc.src + (sc.src.includes('?') ? '&' : '?') + 'r=1'; s2.onload = go; s2.onerror = sc.onerror; document.head.appendChild(s2); }, 1500); }; document.head.appendChild(sc);
 }
 // accessories (backpack, violin): static textured .glb, parsed once and cloned for each user, toon-shaded like the heroes
 const _acc = {};
@@ -542,6 +542,32 @@ function armWeights(sk) {
   }
   SI.needsUpdate = true; SW.needsUpdate = true;
 }
+// ------------------------------------------------ nobody is seen before the model is there: a character waiting for its glb is left out of every picture (and of the shadows).
+// E.cut() marks a change of scene: the world stands still under a black curtain until everybody on stage has arrived (or the time is up)
+const PEND = new Map(); E.pend = PEND;
+E.modelFail = url => { for (const [c, p] of PEND) if (p.url === url) PEND.delete(c); };   // a model that cannot be loaded at all: the simple figure is better than nobody
+{ const draw = renderer.render; renderer.render = function (sc, cam) { const film = cam === camera && sc === scene && filming(); if (!PEND.size && !film) return draw.call(renderer, sc, cam); const off = [], hide = r => { if (r.visible) { r.visible = false; off.push(r); } };
+    for (const [c] of PEND) hide(c.root); if (film) for (const c of inTheWay(cam)) hide(c.root); try { draw.call(renderer, sc, cam); } finally { for (const o of off) o.visible = true; } }; }
+// in a film nobody of the crowd stands between the lens and the hero (or whoever speaks), nor right in front of the lens: such a passer-by steps out of the picture for a moment
+const FILM_ST = {cine:1, outro:1, news:1, call:1, final:1, opening:1}, _wayF = new THREE.Vector3(), _wayC = new THREE.Vector3(), _wayD = new THREE.Vector3(); let wayT = -1; const wayL = new Set();
+function filming() { return FILM_ST[E.state] || (E.state === 'mini' && typeof MINI !== 'undefined' && MINI.S && MINI.S.mode !== 'run' && MINI.S.mode !== 'card') || E.filming; }
+function inTheWay(cam) { if (wayT === E.time) return wayL; wayT = E.time; wayL.clear(); if (typeof ALLCHARS === 'undefined') return wayL;
+  const P = cam.position, now = performance.now(), foc = []; cam.getWorldDirection(_wayD); const add = c => { if (!c || !c.root.visible || !c.root.parent || foc.some(f => f.c === c)) return; c.root.getWorldPosition(_wayF); const dx = _wayF.x - P.x, dz = _wayF.z - P.z, d = Math.hypot(dx, dz); if (d < 0.5 || d > 26 || dx * _wayD.x + dz * _wayD.z < 0) return; foc.push({c, x:_wayF.x, y:_wayF.y, z:_wayF.z, d}); };
+  add(E.player && E.player.c); add(E.focusC); for (const c of ALLCHARS) if (c.keepLod && c.sayText) add(c);
+  for (const c of ALLCHARS) { if (!c.root.parent || !c.root.visible || c.keepLod || foc.some(f => f.c === c)) continue; if (c.wayOff > now) { wayL.add(c); continue; }
+    c.root.getWorldPosition(_wayC); const ex = _wayC.x - P.x, ez = _wayC.z - P.z, ed = Math.hypot(ex, ez); if (ed > 26) continue; let hit = ed < 1.5 && ex * _wayD.x + ez * _wayD.z > -0.3 && Math.abs(P.y - _wayC.y - 1) < 1.6;
+    if (!hit) for (const f of foc) { const fx = (f.x - P.x) / f.d, fz = (f.z - P.z) / f.d, t = ex * fx + ez * fz; if (t < 0.2 || t > f.d - 0.3) continue; const lat = Math.abs(ex * fz - ez * fx); if (lat > 0.62) continue; const k = t / f.d, lo = P.y + (f.y + 0.1 - P.y) * k, hi = P.y + (f.y + 1.75 - P.y) * k; if (_wayC.y + 1.95 > lo && _wayC.y < hi) { hit = true; break; } }
+    if (hit) { c.wayOff = now + 1600; wayL.add(c); } }
+  return wayL; }
+const onStage = c => { let o = c.root; while (o.parent) o = o.parent; return !!o.isScene; };
+let cutEnd = 0, cutEl = null, cutState = '', cutS = 0;
+E.cut = (ms = 7000) => { cutEnd = performance.now() + ms; };
+E.curtain = () => {   // true while the scene must wait
+  if (E.state !== cutState) { cutState = E.state; if (['cine', 'mini', 'outro', 'news', 'call', 'final', 'opening', 'downhill', 'dronerace', 'intro'].includes(E.state)) E.cut(6000); }
+  let wait = false; if (cutEnd && E.state !== 'title' && E.state !== 'pause') { const now = performance.now(); if (now < cutEnd && PEND.size) for (const [c, p] of PEND) if (now - p.t < 14000 && onStage(c)) { wait = true; break; } if (!wait) cutEnd = 0; }
+  if (wait) { if (!cutEl) { cutEl = document.createElement('div'); cutEl.id = 'curtain'; cutEl.innerHTML = '<i></i><style>#curtain{position:fixed;inset:0;z-index:7;background:#07090d;opacity:1;pointer-events:none}#curtain.up{opacity:0;transition:opacity .35s}#curtain i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#e8f0ff;animation:curtSpin .9s linear infinite;opacity:0}#curtain.slow i{opacity:.9;transition:opacity .4s}@keyframes curtSpin{to{transform:rotate(1turn)}}</style>'; document.body.appendChild(cutEl); } if (!cutS) { cutS = performance.now(); cutEl.style.display = ''; cutEl.className = ''; } else if (performance.now() - cutS > 500) cutEl.className = 'slow'; }
+  else if (cutS) { cutS = 0; cutEl.className = 'up'; setTimeout(() => { if (!cutS && cutEl) cutEl.style.display = 'none'; }, 380); }
+  return wait; };
 E.preloadNpc = (id) => glbTemplate('models/npc/' + id + '.glb', () => {});
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
@@ -584,6 +610,9 @@ function varyShader(sh, v, T) {
         float sash = smoothstep(vY.z + 0.0, vY.z + 0.012, vVp.y) * (1.0 - smoothstep(vY.z + 0.17, vY.z + 0.182, vVp.y)) * (1.0 - smoothstep(0.17, 0.19, abs(vVp.x))); c = mix(c, vec3(0.11, 0.1, 0.13) * (0.8 + 0.5 * step(0.5, fract(vVp.y * 24.0 + vVp.x * 1.5))), sash); }
       diffuseColor.rgb = c * c; }`);
 }
+// a living statue: the whole figure in one metallic paint, the model's own shading kept in the folds
+function paintMat(T, col) { const m = new THREE.MeshStandardMaterial({map:T.mats[0].map, skinning:true, roughness:0.36, metalness:0.55, toneMapped:false}), k = new THREE.Color(col); if (typeof KIT !== 'undefined' && KIT.env) { const ev = KIT.env(); if (ev) { m.envMap = ev; m.envMapIntensity = 0.8; } }
+  m.onBeforeCompile = sh => { sh.uniforms.pnt = {value:k}; sh.fragmentShader = 'uniform vec3 pnt;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float pl = dot(sqrt(max(diffuseColor.rgb, 0.0)), vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = pnt * (0.55 + 0.75 * pl);'); }; m.customProgramCacheKey = () => 'npcPaint'; return m; }
 function varyMat(T, v) { const m = T.mats[0].clone(); m.onBeforeCompile = sh => { T.ink(sh); varyShader(sh, v, T); }; m.customProgramCacheKey = () => 'npcVary2'; return m; }
 // a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
 function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.userData.heldProp = 1; o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
@@ -600,7 +629,8 @@ function npcModelUrl(o) {
 }
 function attachGlb(c, url, npc) {
   if (!THREE.GLTFLoader) return;
-  glbTemplate(url, T => {
+  if (!PEND.has(c)) PEND.set(c, {t:performance.now(), url});
+  glbTemplate(url, T => { PEND.delete(c);
     if (npc && !THREE.SkeletonUtils) return;
     const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
     let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; }); driveHelpers(sk);
@@ -651,7 +681,7 @@ function attachGlb(c, url, npc) {
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh && !m.userData.instr) m.visible = false; });
-      c.root.add(scn); c.glb = G; c.glbNpc = true; c.glbScene = scn; scn.visible = c.body.visible;
+      if (c.opts.paint !== undefined) sk.material = c.glbMat = paintMat(T, c.opts.paint); c.root.add(scn); c.glb = G; c.glbNpc = true; c.glbScene = scn; scn.visible = c.body.visible;
       props.forEach(([o, i]) => adoptProp(c, o, i));
       c.detail = []; c.mid = []; c.casters = [sk]; sk.castShadow = c.lodShadow !== false; syncGlb(c, 1); return;
     }
@@ -716,6 +746,7 @@ function syncGlb(c, snap) {
     B.neck.quaternion.multiply(_qb.setFromEuler(_e.set(-0.22, 0, 0))); B.head.quaternion.multiply(_qb.setFromEuler(_e.set(-0.2, 0, 0)));   // eyes stay on the road
     pedalIK(c, G, B); }
   if (c.mic && typeof BAND !== 'undefined') BAND.micIK(c, G, B);
+  if (c.mask && c.mask.M) MASK.fit(c);
   if (c.hold) c.hold(c, dt);   // a tool carried in both hands places itself and brings the hands to it (js/arson.js)
   if (c.band && typeof BAND !== 'undefined') BAND.ik(c, G, B);   // a fanfare instrument held in both hands (js/band.js)
 }
@@ -1191,7 +1222,7 @@ function makeChar(o) {
   if (F) root.scale.setScalar(0.95);
   E.chars.push(c);
   if (o.glb) { c.armSpread = o.armSpread; attachGlb(c, o.glb); }
-  else { const u = npcModelUrl(o); if (u) { c.handBase = handBase; c.tint = Math.random() * 3 | 0; if (o.vary || ((E.phase || {}).npcCast && o.kind && !o.npc)) { c.vary = o.vary || randomVary(o); c.t = Math.random() * 40; root.scale.set((F ? 0.95 : 1) * c.vary.h * c.vary.w, (F ? 0.95 : 1) * c.vary.h, (F ? 0.95 : 1) * c.vary.h * c.vary.w); } Promise.resolve().then(() => attachGlb(c, u, true)); } }   // after the caller has added its flags and placards
+  else { const u = npcModelUrl(o); if (u) { c.handBase = handBase; c.tint = Math.random() * 3 | 0; if (o.vary || ((E.phase || {}).npcCast && o.kind && !o.npc)) { c.vary = o.vary || randomVary(o); c.t = Math.random() * 40; root.scale.set((F ? 0.95 : 1) * c.vary.h * c.vary.w, (F ? 0.95 : 1) * c.vary.h, (F ? 0.95 : 1) * c.vary.h * c.vary.w); } PEND.set(c, {t:performance.now(), url:u}); Promise.resolve().then(() => attachGlb(c, u, true)); } }   // after the caller has added its flags and placards
   return c;
 }
 

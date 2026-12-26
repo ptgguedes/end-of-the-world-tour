@@ -132,7 +132,7 @@ const MINI = (() => {
     if (S.mode === 'wait') { S.waitT += dt; D.ambient(S, dt, 'won'); if (S.waitT > (D.winHold || 1.2)) film(D.after(S), 'after', () => { if (D.result) result(D.result(S)); else leave(); }); return; }
     D.ambient(S, dt, S.mode); }
   const M_ = {defs, OF, start, update, end, pause, get S() { return S; }, get active() { return !!S; }, TX, TC, $m, msg, radio, act, lives, vig, clock, lose, cl, sm, snd:playS,
-    win:(hold) => { if (!S || S.mode !== 'run') return; S.won = true; S.mode = 'wait'; S.waitT = 0; vig(0); playS('ui_mission_complete', {duck:0.5, must:true}); },
+    win:(hold) => { if (!S || S.mode !== 'run') return; S.won = true; S.mode = 'wait'; S.waitT = 0; vig(0); if (S.def.calm) M.play(S.def.calm, 1); playS('ui_mission_complete', {duck:0.5, must:true}); },
     render:() => !!(S && S.def.render && S.def.render(S)),
     // the test entries of the chapter menu: the map loads, its mission counts as done, the epilogue starts; after the news the game returns to the title screen
     test(id) { const map = Object.keys(OF).find(k => OF[k] === id); E.testRun = 'mini'; E.quickStart = true; begin(PHASES.findIndex(p => p.id === map)); const w = setInterval(() => { if (E.state === 'play' && E.phase && E.phase.id === map) { clearInterval(w); setTimeout(() => E.complete(true), 700); } }, 150); }};
