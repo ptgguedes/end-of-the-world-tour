@@ -974,6 +974,7 @@ function flagTex(code) {
     else if (code === 'id') { g.fillStyle = '#ce1126'; g.fillRect(0, 0, W2, 32); g.fillStyle = '#fff'; g.fillRect(0, 32, W2, 32); }
     else if (code === 'ng') { ['#008751', '#fff', '#008751'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * 32, 0, 32, H2); }); }
     else if (code === 'za') { g.fillStyle = '#e03c31'; g.fillRect(0, 0, W2, 32); g.fillStyle = '#001489'; g.fillRect(0, 32, W2, 32); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, 0); g.lineTo(40, 24); g.lineTo(W2, 24); g.lineTo(W2, 40); g.lineTo(40, 40); g.lineTo(0, H2); g.fill(); g.fillStyle = '#007749'; g.beginPath(); g.moveTo(0, 6); g.lineTo(38, 28); g.lineTo(W2, 28); g.lineTo(W2, 36); g.lineTo(38, 36); g.lineTo(0, 58); g.fill(); g.fillStyle = '#ffb612'; g.beginPath(); g.moveTo(0, 12); g.lineTo(28, 32); g.lineTo(0, 52); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, 16); g.lineTo(24, 32); g.lineTo(0, 48); g.fill(); }
+    else if (/^(gh|co|jo|ca|ie|it|kr|ke|bd|rw|mx)$/.test(code)) SIGNART.flag(g, code, 0, 0, W2, H2);   /* drawn once, in js/signart.js */
     else if (code === 'un') { g.fillStyle = '#4b92db'; g.fillRect(0, 0, W2, H2); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(48, 32, 16, 0, 7); g.stroke(); g.beginPath(); g.ellipse(48, 32, 7, 16, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(32, 32); g.lineTo(64, 32); g.stroke(); }
     g.restore();
     // cloth shading folds

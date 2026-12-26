@@ -46,6 +46,7 @@ M.playTrack = (name) => {
   try { if (!a._g) { const src = M.ctx.createMediaElementSource(a), g = M.ctx.createGain(); src.connect(g); g.connect(M.mus); a._g = g; } a._g.gain.cancelScheduledValues(M.ctx.currentTime); a._g.gain.setValueAtTime(0.0001, M.ctx.currentTime); a._g.gain.setTargetAtTime(M.TGAIN[name] || 1.6, M.ctx.currentTime + 0.05, 0.4); } catch (e) { a.volume = 0.7; }
   a.play().catch(() => {});
 };
+M.level = (k, sec = 0.6) => { const g = M.track && M.track._g; if (g) { const t = M.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime((M.TGAIN[M.trackName] || 1.6) * k, t, sec / 3); } };   // the song goes down a little under dialogue
 M.playing = () => !!(M.track && !M.track.paused && M.ctx && M.ctx.state === 'running');
 M.play = (name, I = 0.4) => {
   if (!M.ctx) return;

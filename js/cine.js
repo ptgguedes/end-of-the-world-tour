@@ -54,7 +54,7 @@ const CINE = (() => {
   }
   function begin(r) {
     if (run) end(); run = r; r.t = 0; E.state = 'cine'; { const q = $('labels'); if (q) q.style.display = 'none'; }   /* no signs of the map over the film */
-    r.skip = (e) => { if (run === r && r.t > 0.7 && (e.type === 'pointerdown' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E')) { e.stopPropagation && e.stopPropagation(); r.skipTo ? r.skipTo() : end(); } };
+    r.skip = (e) => { if (run === r && r.t > 0.7 && (e.type === 'pointerdown' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E')) { e.stopPropagation && e.stopPropagation(); e.key === 'Escape' && r.skipAll ? r.skipAll() : r.skipTo ? r.skipTo() : end(); } };
     ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, r.skip, true));
   }
   function camLook(dt, px, py, pz, tx, ty, tz, rate) {   // an indoor map can give camBox {x:[a,b], y:[a,b], z:[a,b]} so the cutscene camera never leaves the room

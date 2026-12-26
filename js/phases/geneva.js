@@ -2,15 +2,15 @@
 /* =====================================================================
    FASE 6 — GENEBRA · Salão da ONU · Novembro 2027
    RPG de negociação: escute cada delegação e proponha uma solução em que
-   todos ganham. 10 delegações a favor aprovam a resolução de paz.
+   todos ganham. 15 das 26 delegações a favor aprovam a resolução de paz.
    ===================================================================== */
 (window.PHASES = window.PHASES || []).push((() => {
   const RX = 40, RZ = 30, HGT = 15;
-  const CODES = ['no', 'eg', 'qa', 'tr', 'in', 'cn', 'za', 'de', 'jp', 'br', 'us', 'fr', 'id', 'ng'];
+  const CODES = ['no', 'eg', 'qa', 'tr', 'in', 'cn', 'za', 'de', 'jp', 'br', 'us', 'fr', 'id', 'ng', 'ch', 'gh', 'co', 'jo', 'ca', 'ie', 'it', 'kr', 'ke', 'bd', 'rw', 'mx'], ARC = 14;   // the first 14 sit in the two middle arcs, the others in the front and back rows
   const P = {
     camBox:{x:[-RX + 1.5, RX - 1.5], y:[0.6, HGT - 1.5], z:[-RZ + 1.5, RZ - 1.5]}, cineYaw:Math.PI, cineScale:0.6,   // cutscene camera stays inside the hall
     npcRegion:'gva', // NPC models: this map's own cast first (npc_gva_<kind>_<f|m>), then the shared cast
-    id:'geneva', cine:true, flag:'un', music:'orchestral', callMode:'video', need:10, touch:['talk', 'sprint', 'mega'],
+    id:'geneva', cine:true, flag:'un', music:'orchestral', callMode:'video', need:15, time:450, touch:['talk', 'sprint', 'mega'],
     sky:{top:0x2f6fb0, bot:0xcfe0f0, fog:0xdfe6ee, fogNear:400, fogFar:900, indoor:true, hemi:0.62, sun:0.55, sunPos:[100, 300, 200]},
     hero:{glb:'models/hero_geneva.glb', armSpread:0.1, noPack:true, female:true, skin:0x6a3f27, eye:0x2b1d14, hair:0x111111, style:'afro', top:0x1d2a5a, longSleeve:true, legs:0x1d2a5a, bottom:'skirt', shoes:0x111111, extras:['glasses']},
   };
@@ -94,7 +94,7 @@
     CODES.slice(0, 10).forEach((c, i) => { const s = i % 2 ? 1 : -1, x = s * (6.1 + (i >> 1) * 1.5), g = new THREE.Group(); g.position.set(x, 1.2, -RZ + 1.35); g.rotation.y = s > 0 ? 0.15 : -0.15; scene.add(g); KIT.put(ASM.pole(), g); const f = new THREE.Mesh(ASM.drape(i * 1.7), stdMat({map:flagTex(c), side:THREE.DoubleSide, roughness:0.75})); f.position.y = 3.3; f.castShadow = true; g.add(f); });
     // flags along the side walls
     CODES.forEach((c, i) => {
-      const side = i % 2 ? 1 : -1, z = -22 + (i >> 1) * 6.5;
+      const side = i % 2 ? 1 : -1, z = -22 + (i >> 1) * 3.65;
       mesh(CG.cyl, toon(0xd8c070, {metalness:0.8, roughness:0.3}), scene, side * (RX - 1.5), 2.5, z).scale.set(0.045, 5, 0.045); mesh(CG.sph, toon(0xd8b040, {metalness:0.85, roughness:0.25}), scene, side * (RX - 1.5), 5.08, z).scale.setScalar(0.09);
       const base = new THREE.Mesh(PROP_G.flagBase(), PROP.mat('metal')); base.position.set(side * (RX - 1.5), 0, z); scene.add(base);
       const f = flagMesh(c, 1.6, 1.07); f.position.set(side * (RX - 1.5), 4.4, z + 0.85); f.rotation.y = Math.PI / 2; scene.add(f);
@@ -176,8 +176,11 @@
     dels = []; delegates = [];
     const DESKM = {wood:texMat(canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#6e4428'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(30,15,5,${rand(0.05, 0.2)})`; g.fillRect(0, y, w, 1); } }), 2, 1, {roughness:0.5}), top:toon(0x3a2416, {roughness:0.35}), metal:toon(0x9a9a9a, {metalness:0.8, roughness:0.3}), dark:toon(0x1a1a1a), chair:toon(0x1d1d22, {roughness:0.7})};
     const D = T('geneva.dels');
+    // the free places: the front row (four desks) and every second desk of the back row
+    const SPOT = []; for (const [ring, n, amax] of [[8.5, 6, 0.9], [28.5, 15, 0.95]]) for (let k = 0; k < n; k++) { const a = -amax + k / (n - 1) * 2 * amax, x = Math.sin(a) * ring * 1.35, z = -RZ + 6 + Math.cos(a) * ring; if (z > RZ - 9 || Math.abs(x) < 3.2) continue; SPOT.push({ring, k, a, x, z, taken:ring < 9 || k % 2 === 0}); }
+    const SEAT = SPOT.filter(q => q.taken).sort((p, q) => (p.k * 5) % 7 - (q.k * 5) % 7);
     CODES.forEach((code, i) => {
-      const a = -1.25 + i / (CODES.length - 1) * 2.5, ring = i % 2 ? 22 : 15;
+      const st = i >= ARC ? SEAT[i - ARC] : null, a = st ? st.a : -1.25 + i / (ARC - 1) * 2.5, ring = st ? st.ring : i % 2 ? 22 : 15;
       let x = Math.sin(a) * ring * 1.35; const z = -RZ + 6 + Math.cos(a) * ring; if (Math.abs(x) < 4.6) x = Math.sign(x) * 4.6;   // the central runner stays clear
       const h = Math.atan2(-x, -RZ + 4 - z);
       const desk = new THREE.Group();
@@ -196,7 +199,7 @@
       dels.push({i, code, v, el, ...topic(i), ok:false, cool:0, pressured:false, front:new THREE.Vector3(x + Math.sin(h) * 1.6, 0, z + Math.cos(h) * 1.6)});
     });
     { const dm = PROP_G.desk(), cm = PROP_G.chair(), mat = PROP.mat(), dk = []; const wood = DESKM.wood;   // the other delegations' places: outer arcs of desks with their chairs and nameplates
-      for (const [ring, n, amax] of [[8.5, 6, 0.9], [28.5, 15, 0.95]]) for (let k = 0; k < n; k++) { const a = -amax + k / (n - 1) * 2 * amax, x = Math.sin(a) * ring * 1.35, z = -RZ + 6 + Math.cos(a) * ring; if (z > RZ - 9 || Math.abs(x) < 3.2) continue; const h = Math.atan2(-x, -RZ + 4 - z);
+      for (const {x, z, taken} of SPOT) { if (taken) continue; const h = Math.atan2(-x, -RZ + 4 - z);
         const g = new THREE.Group(); mesh(CG.box, wood, g, 0, 0.48, 0.1).scale.set(3.0, 0.96, 0.08); const d = new THREE.Mesh(dm, mat); g.add(d); const ch = new THREE.Mesh(cm, mat); ch.position.set(0, 0, 1.75); ch.rotation.y = Math.PI + rand(-0.25, 0.25); g.add(ch);
         g.position.set(x, 0, z); g.rotation.y = h + Math.PI; scene.add(g); E.circle(x, z, 1.5); } }
     const PATHS = [[[-34, 24], [34, 24]], [[34, 12], [-34, 12]], [[-36, -16], [-36, 26]], [[36, 26], [36, -16]]];
@@ -208,7 +211,7 @@
     E.cam.dist = 5.5;
   };
   P.camClamp = (w) => { w.x = clamp(w.x, -RX + 1, RX - 1); w.z = clamp(w.z, -RZ + 1, RZ - 1); w.y = Math.min(w.y, HGT - 1); };
-  function topic(i) { const te = (window.GVA_TECH || {})[i]; if (!te) return {set:E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels'}; const k = E.draw('geneva.w' + i, 3), t = TECH4[i] ? k > 0 : k === 2; if (!t) return {set:TECH4[i] ? (Math.random() < 0.5 ? 'dels' : 'dels2') : k ? 'dels2' : 'dels'}; return {set:'tech', ti:te[E.draw('geneva.t' + i, te.length)]}; }
+  function topic(i) { const te = (window.GVA_TECH || {})[i]; if (i >= T('geneva.dels2').length) return {set:'dels'}; if (!te) return {set:E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels'}; const k = E.draw('geneva.w' + i, 3), t = TECH4[i] ? k > 0 : k === 2; if (!t) return {set:TECH4[i] ? (Math.random() < 0.5 ? 'dels' : 'dels2') : k ? 'dels2' : 'dels'}; return {set:'tech', ti:te[E.draw('geneva.t' + i, te.length)]}; }
   function nearestDel() { let best = null, bd = 3.4; for (const d of dels) { if (d.ok) continue; const dd = d.front.distanceTo(E.player.pos); if (dd < bd) { bd = dd; best = d; } } return best; }
   P.prompt = () => { const d = nearestDel(); if (!d) return null; return {text:(isTouch ? '🤝 ' : '[E] ') + T('geneva.negotiate') + ' · ' + DL(d)[0] + (d.cool > 0 ? ' …' : ''), x:d.v.pos.x, y:3.1, z:d.v.pos.z}; };
   P.action = (a) => {

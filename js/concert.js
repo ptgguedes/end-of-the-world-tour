@@ -411,6 +411,8 @@ body.touch #cHud .pz{display:block}
   // after the song: the band keeps playing the final refrain under the live report
   C.encore = (from = 86 * BAR, len = 16) => { if (!BUF || enc) return;   /* (after a party the band is already playing) */ stopAudio(); const ctx = M.ctx; out = ctx.createGain(); out.gain.value = 0.0001; out.connect(M.master); out.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
     const s = ctx.createBufferSource(); s.buffer = BUF.band; s.connect(out); s.start(ctx.currentTime + 0.05, from, len); src.push(s); };
+  // Jacques alone: one phrase of the violin's own part, before anybody else has joined in (js/phases/paris.js, the film before the show)
+  C.solo = (from, len, vol = 0.8) => { if (!BUF || !M.ctx) return null; const ctx = M.ctx, t = ctx.currentTime + 0.03, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = BUF.violin; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.06); g.gain.setValueAtTime(vol, t + len - 0.5); g.gain.linearRampToValueAtTime(0, t + len); s.connect(g); g.connect(M.musicOn ? M.master : M.mus); s.start(t, from, len + 0.05); return {stop() { try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); s.stop(ctx.currentTime + 0.4); } catch (e) {} }}; };
   C.fadeOut = (sec = 1.5) => { stopAudio(sec); C.crowdStop(sec + 1.4); };
   C.restoreHud = () => { document.body.classList.remove('cOn'); if (C.wasHud && typeof CINE !== 'undefined') CINE._k.restoreHud(C.wasHud); C.wasHud = null; };
   C.stop = () => { C.restoreHud(); C.active = false; removeEventListener('keydown', onKey, true); hud(false); clearParty(); C.crowdStop(0.3); stopAudio(0.3); const c = document.getElementById('cCard'); if (c) c.remove(); };
