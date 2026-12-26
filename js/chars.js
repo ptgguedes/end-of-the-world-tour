@@ -108,7 +108,7 @@ function loadGlb(url, done) { // models ship as base64 inside a .js file (the ho
   const go = () => { const b64 = window.GLB_DATA[url], bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); delete window.GLB_DATA[url];
     new THREE.GLTFLoader().parse(u8.buffer, '', done, e => console.warn('glb', e)); };
   if (window.GLB_DATA && window.GLB_DATA[url]) return go();
-  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_delhi|enemy_amz_grileiro|npc_(anchor|zhao|maestro|ranger|astronaut)_|hero_jaspal2/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; let again = 0; sc.onerror = () => { if (again) { console.warn('model', url); E.modelFail(url); return; } again = 1; setTimeout(() => { const s2 = document.createElement('script'); s2.src = sc.src + (sc.src.includes('?') ? '&' : '?') + 'r=1'; s2.onload = go; s2.onerror = sc.onerror; document.head.appendChild(s2); }, 1500); }; document.head.appendChild(sc);
+  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_jaspal2|npc_chn_(uni|student)_/.test(url) ? '?m=3' : /hero_delhi|enemy_amz_grileiro|npc_(anchor|zhao|maestro|ranger|astronaut)_/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; let again = 0; sc.onerror = () => { if (again) { console.warn('model', url); E.modelFail(url); return; } again = 1; setTimeout(() => { const s2 = document.createElement('script'); s2.src = sc.src + (sc.src.includes('?') ? '&' : '?') + 'r=1'; s2.onload = go; s2.onerror = sc.onerror; document.head.appendChild(s2); }, 1500); }; document.head.appendChild(sc);
 }
 // accessories (backpack, violin): static textured .glb, parsed once and cloned for each user, toon-shaded like the heroes
 const _acc = {};
@@ -600,7 +600,7 @@ function despike(sk) { const g = sk.geometry; if (g.userData.spike || !g.index) 
   const wt = r => { const i = rep[r], o = []; for (let c = 0; c < 4; c++) { const w = SW.array[i * 4 + c]; if (w > 0) o.push([SI.array[i * 4 + c], w]); } return o; }; const all = rep.map((_, r) => wt(r)), top = r => { let k = -1, b = 0; for (const q of all[r]) if (q[1] > k) { k = q[1]; b = q[0]; } return b; }; let dom = all.map((_, r) => top(r)), fixed = new Set();
   for (let pass = 0; pass < 3; pass++) { const nx = []; for (let r = 0; r < m; r++) { if (nb[r].size < 3) continue; let far = 0; for (const q of nb[r]) if (D[dom[r]][dom[q]] >= 2) far++; if (far / nb[r].size < 0.6) continue; const o = {}; for (const q of nb[r]) if (D[dom[r]][dom[q]] >= 2) for (const e of all[q]) o[e[0]] = (o[e[0]] || 0) + e[1]; const L = Object.entries(o).map(e => [+e[0], e[1]]).sort((a, b) => b[1] - a[1]).slice(0, 4); let t = 0; L.forEach(e => t += e[1]); nx.push([r, L.map(e => [e[0], e[1] / t])]); } if (!nx.length) break; for (const [r, L] of nx) { all[r] = L; dom[r] = top(r); fixed.add(r); } }
   if (!fixed.size) return; const nrm = SW.normalized ? ({Uint8Array:255, Uint16Array:65535}[SW.array.constructor.name] || 1) : 1; for (let i = 0; i < n; i++) if (fixed.has(wl[i])) for (let c = 0; c < 4; c++) { const e = all[wl[i]][c]; SI.array[i * 4 + c] = e ? e[0] : 0; SW.array[i * 4 + c] = e ? (nrm > 1 ? Math.round(e[1] * nrm) : e[1]) : 0; } g.userData.spike = fixed.size; SI.needsUpdate = SW.needsUpdate = true; }
-const RIGGED = /npc_(anchor|zhao|maestro|ranger|astronaut)_|hero_jaspal2/;
+const RIGGED = /npc_(anchor|zhao|maestro|ranger|astronaut|chn_uni|chn_student)_|hero_jaspal2/;
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
@@ -656,6 +656,7 @@ function npcModelUrl(o) {
   const have = window.NPC_MODELS || {}, P = E.phase || {}, g = o.female ? 'f' : 'm', reg = P.npcRegion, ids = [];
   if (o.npc === false || o.glb) return null;
   if (P.npcCast && !o.npc && o.kind) { const id = P.npcCast(o); if (id && have[id]) return 'models/npc/' + id + '.glb'; }   // a map with its own varied casting
+  if (!o.npc && o.kind === 'uni' && /^(gva|hou|bcn)$/.test(reg || '') && !(typeof isTouch !== 'undefined' && isTouch) && Math.random() < 0.35) ids.push('npc_chn_uni_' + g);   // exchange students on the campuses of Geneva, Houston and Barcelona
   if (o.npc) ids.push(o.npc + '_' + g, o.npc);
   else if (o.kind) { const k = NPC_ALIAS[o.kind] || o.kind; const gen = !reg || P.npcGeneric !== false; if (reg) ids.push(`npc_${reg}_${k}_${g}`, `npc_${reg}_${k}`); if (gen) ids.push(`npc_${k}_${g}`); if (k !== 'bather') { if (reg) ids.push(`npc_${reg}_crowd_${g}`); if (gen) ids.push(`npc_crowd_${g}`); } }   // own kind first (map, then shared), then the map's crowd, then the shared crowd: a street never mixes the two styles
   for (const id of ids) { const n = have[id]; if (n) return 'models/npc/' + id + (n > 1 ? '_' + (o.variant ? (o.variant - 1) % n + 1 : 1 + (Math.random() * n | 0)) : '') + '.glb'; }   // o.variant picks a given variant (1…n), else one at random   // n > 1: variants id_1 … id_n

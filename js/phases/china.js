@@ -459,7 +459,7 @@
   // the north street's centre line: north-south at x = 17.5 from z = -455, a quarter circle (r = 12) round (29.5, -103.5), then east along z = -91.5 to x = 312
   const NL1 = 351.5, NARC = Math.PI / 2 * 12, NPATH = NL1 + NARC + 282.5;
   const npath = (s) => { if (s < NL1) return {x:17.5, z:-455 + s, tx:0, tz:1}; s -= NL1; if (s < NARC) { const a = s / 12; return {x:29.5 - Math.cos(a) * 12, z:-103.5 + Math.sin(a) * 12, tx:Math.sin(a), tz:Math.cos(a)}; } s -= NARC; return {x:29.5 + s, z:-91.5, tx:1, tz:0}; };
-  let ring2, bullet, streetCars, freight, boats, walkers, cityTraffic, pitB, fenceB;
+  let ring2, bullet, streetCars, freight, boats, walkers, pals = [], cityTraffic, pitB, fenceB;
   function backdrop() {
     const MG = {};
     const add = (key, mat, geo, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => { const b = MG[key] || (MG[key] = {mat, list:[]}); b.list.push({geo, m:new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz))}); };
@@ -585,6 +585,8 @@
     railing(-82.55, -150.5, -82.55, -80, null, true); railing(4.55, -150.5, 4.55, -80, null, true); railing(-82.5, -150.55, 4.5, -150.55, null, true);
     for (let z = -144; z < -84; z += 11) for (const x of [-84.2, 8.5]) willow(x, z + rand(-1.5, 1.5), rand(0.85, 1.0));
     boats = []; for (let i = 0; i < 3; i++) { const b = boat(i % 2); boats.push({b, a:i * 2.1, cx:-39, cz:-115, rx:rand(24, 32), rz:rand(18, 26), sp:rand(0.035, 0.05) * (i % 2 ? 1 : -1), y:WD + 0.05}); }
+    // two circles of friends out of class: on the pavement where the walk begins and in the hutong's main lane
+    pals = [[25.4, 54.6, 0.5], [-4.6, -4.7, 2.1]].map(([x, z, a0], n) => { const L = [['student', true], ['uni', false], ['student', false], ['uni', true]].map(([k, f], i) => { const o = outfit(k, f); o.hair = 0x0d0b0a; const c = makeChar(o), a = a0 + i * Math.PI / 2 + (i % 2 ? 0.22 : -0.12), r = 0.86 + 0.08 * (i % 3); c.root.position.set(x + Math.sin(a) * r, 0, z + Math.cos(a) * r); c.root.rotation.y = a + Math.PI + (i % 2 ? 0.16 : -0.14); scene.add(c.root); return c; }); E.circle(x, z, 1.25); return {x, z, L, t:n, sp:n, near:false}; });
     walkers = []; for (let i = 0; i < 8; i++) { const o = outfit(pick(['student', 'uni', 'business', 'retiree', 'grandpa', 'grandma'])); o.skin = pick([0xf0d0b0, 0xe8c4a0, 0xf2d8bc, 0xd8b090]); if (o.hair !== undefined && !/retiree|grandpa|grandma/.test('')) o.hair = Math.random() < 0.8 ? 0x0d0b0a : o.hair; const c = makeChar(o); const x = i % 2 ? 6.5 : -83.4; c.root.position.set(x, 0, rand(-145, -86)); scene.add(c.root); walkers.push({c, x, z:c.root.position.z, dir:Math.random() < 0.5 ? 1 : -1, sp:rand(1.0, 1.5)}); }
     const hall = (x, z, w, d, h0, base, roofM, tiers = 2) => { add('hb' + base.uuid, base, BX, x, h0 / 2, z, 0, w, h0, d); add('hbt', white, BX, x, h0 + 0.3, z, 0, w + 1.2, 0.6, d + 1.2);
       for (let k = -3; k <= 3; k++) for (const e of [-1, 1]) add('hcol', red, CY, x + k * w / 7.2, h0 + 3.6, z + e * d * 0.38, 0, 0.4, 6.6, 0.4); add('hcore', red, BX, x, h0 + 3.6, z, 0, w * 0.82, 6.6, d * 0.62);
@@ -868,6 +870,7 @@
       if (c.c) { c.c.root.position.set(x, c.bike ? 0 : 0, z); c.c.root.rotation.y = ry; animChar(c.c, dt, c.walk ? c.sp : 0, c.bike ? 'ride' : 'walk'); } }
     if (streetCars) for (const c of streetCars) { c.t += c.dir * c.sp * dt; if (c.alongX) { if (c.t > 312) c.t = -340; if (c.t < -340) c.t = 312; c.v.g.position.set(c.t, 0, c.line + c.off); c.v.g.rotation.y = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; } else { if (c.t > 500) c.t = -450; if (c.t < -450) c.t = 500; c.v.g.position.set(c.line - c.off, 0, c.t); c.v.g.rotation.y = c.dir > 0 ? 0 : Math.PI; } }
     if (boats) boats.forEach(o => { o.a += o.sp * dt; const x = o.cx + Math.cos(o.a) * o.rx, z = o.cz + Math.sin(o.a) * o.rz; o.b.g.position.set(x, o.y + Math.sin(E.time * 1.3 + o.a * 5) * 0.04, z); o.b.g.rotation.y = Math.atan2(-Math.sin(o.a) * o.rx * Math.sign(o.sp), Math.cos(o.a) * o.rz * Math.sign(o.sp)); o.b.g.rotation.z = Math.sin(E.time * 0.9 + o.a) * 0.02; animChar(o.b.c, dt, 0, 'idle'); });
+    for (const g of pals) { const d = Math.hypot(camera.position.x - g.x, camera.position.z - g.z); if (d > 60) continue; g.t -= dt; if (g.t < 0) { g.sp = (g.sp + 1 + (Math.random() * 3 | 0)) % 4; g.t = rand(3, 5.5); const c = g.L[g.sp]; c.talkT = g.t - 0.5; const o = g.L[(g.sp + 1 + (Math.random() * 3 | 0)) % 4]; if (Math.random() < 0.5) E.react(o, pick(['laugh', 'engage', 'think']), 2.4); } g.L.forEach((c, i) => animChar(c, dt, 0, i === g.sp && c.talkT > 0 ? 'talk' : 'idle')); }
     if (walkers) walkers.forEach(w => { w.z += w.dir * w.sp * dt; if (w.z > -84) w.dir = -1; if (w.z < -147) w.dir = 1; w.c.root.position.set(w.x, 0, w.z); w.c.root.rotation.y = w.dir > 0 ? 0 : Math.PI; animChar(w.c, dt, w.sp, 'walk'); });
     if (freight) { freight.position.x += 7 * dt; if (freight.position.x > 560) freight.position.x = -360; }
     if (E.state === 'play') { const pp = E.player.pos;   // water and rails: the nearest tourist boat putters along, the goods train rumbles past now and then
