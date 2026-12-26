@@ -288,7 +288,7 @@
       d.t += dt; const k = Math.min(1, d.t / 1.6); d.g.scale.setScalar(0.4 + 0.5 * Math.min(1, d.t / 0.5)); packPos(v3); d.pos.set(v3.x, v3.y + k * k * 3.4, v3.z);
       if (d.t >= 1.6) { d.state = 'fly'; toast('🛸 ' + T('china.droneUp'), 2.4); droneHudEl().style.display = ''; smokeView(true); factories.forEach(f => f.g.grid.visible = !f.detected && !f.done); }
     } else if (d.state === 'fly') {
-      d.bat = Math.max(0, d.bat - dt / 60); if (d.bat <= 0) { recallDrone('🔋 ' + T('china.droneEmpty')); }
+      d.bat = Math.max(0, d.bat - dt / (60 * E.cfg().tool)); if (d.bat <= 0) { recallDrone('🔋 ' + T('china.droneEmpty')); }
       const mv = readMove(), y = E.cam.yaw, fx = -Math.sin(y), fz = -Math.cos(y), rx = Math.cos(y), rz = -Math.sin(y), sp = keys.ShiftLeft || keys.ShiftRight || touchSprint ? 14 : 8;
       const wx = (fx * mv.iz + rx * mv.ix) * sp, wz = (fz * mv.iz + rz * mv.ix) * sp;
       d.vel.x += (wx - d.vel.x) * Math.min(1, dt * 3); d.vel.z += (wz - d.vel.z) * Math.min(1, dt * 3);
@@ -752,7 +752,7 @@
     E.addVehicle(makeVehicle('bike', 0x2a8a4a), 33, 60, Math.PI, 'bike');
     aqiEl = E.label('', ''); aqiEl.style.display = 'none';
     E.setHero(P.hero, 36, 64, Math.PI);
-    kAir = 0; kStep = 0; makeHaze(); applyAir(0, true);
+    kAir = 0; kStep = 0; mkS = 0; makeHaze(); applyAir(0, true);
   };
   // the sky follows the air quality, smoothly: brown smog and a dim orange sun at the start; the haze thins, the light warms to white, clouds turn white and the sky goes deep blue as the factories are upgraded
   let kAir = 0, kStep = 0, haze = null;
@@ -826,8 +826,22 @@
       gt.hall.forEach(hd => { const n2 = Math.hypot(h0.x - hd.x, h0.z - hd.z) < 3.2; hd.a = (hd.a || 0) + ((n2 ? 1.35 : 0) - (hd.a || 0)) * Math.min(1, dt * (n2 ? 3 : 1.6)); hd.h.rotation.y = -hd.sx * gt.face * hd.a; if (n2 !== hd.n) { hd.n = n2; sfx(n2 ? 200 : 130, 0.25, 'sawtooth', 0.01, 100); } }); });
     E.place(aqiEl, p.pos.x, 3.4, p.pos.z); aqiEl.innerHTML = '<div class="tagname">' + aqiTxt() + '</div>';
     applyAir(dt); if (haze) haze.forEach(h => { h.s.position.x += h.v * dt; if (h.s.position.x > 160) h.s.position.x = -160; });
-    M.I = 0.3 + clamp((AQI0 - aqi) / (AQI0 - 60), 0, 1) * 0.7;
+    M.I = 0.3 + clamp((AQI0 - aqi) / (AQI0 - 60), 0, 1) * 0.7; maskStep(dt);
   };
+  // Lin Mei comes out with her respirator on. When the meter falls to a level that can be breathed without it, she takes it off, folds it away in her backpack and says what the air smells of
+  const AIR_OK = 100; let mkS = 0, mkT = 0;
+  function maskStep(dt) { const p = E.player; if (!mkS) { mkS = 1; mkT = 0; if (typeof MASK !== 'undefined') MASK.on(p.c); return; } if (mkS !== 1 || aqi > AIR_OK || typeof MASK === 'undefined') return; if (E.state !== 'play' || p.vehicle || (drone && drone.state !== 'off') || p.pos.y > (P.groundAt ? P.groundAt(p.pos.x, p.pos.z) : 0) + 0.3 || E.quiz) { mkT = 0; return; } if ((mkT += dt) < 1.6) return; mkS = 2; maskFilm(); }
+  function maskFilm() { const p = E.player, c = p.c, r = c.root, R = k => REEL.T(k), x = r.position.x, y = r.position.y, z = r.position.z; const ray = new THREE.Raycaster(), ms = []; scene.traverse(o => { if (o.isMesh && o.visible && !o.isSkinnedMesh && o.material && !o.material.transparent) { if (o.isInstancedMesh) ms.push(o); else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere, q = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(q.x - x, q.z - z) < b.radius * 3 + 5) ms.push(o); } } });
+    // she turns to where there is room for the lens
+    let best = r.rotation.y, far0 = -1; for (let i = 0; i < 8; i++) { const a = r.rotation.y + i * Math.PI / 4; let d = 9; for (const h of [0.9, 1.6]) { ray.set(new THREE.Vector3(x, y + h, z), new THREE.Vector3(Math.sin(a), 0, Math.cos(a))); ray.far = 9; const q = ray.intersectObjects(ms, false).find(k => { let o = k.object; while (o) { if (o === r) return false; o = o.parent; } return true; }); if (q) d = Math.min(d, q.distance); } if (d > far0 + 0.5) { far0 = d; best = a; } } const lim = Math.max(1.3, Math.min(3, far0 - 0.4));
+    r.rotation.y = best; const S = Math.sin(best), C = Math.cos(best), at = (f, s, h, tf, ts, th) => { const k = Math.min(f, lim); camera.position.set(x + S * k + C * s, y + h, z + C * k - S * s); camera.lookAt(x + S * tf + C * ts, y + th, z + C * tf - S * ts); }; let t0 = 0, mode = 'idle'; const near = E.enemies.filter(e => e.c.root.visible && e.pos.distanceTo(p.pos) < 14); near.forEach(e => { e.c.root.visible = false; });
+    REEL.play([
+      {s:R('mk1'), who:'Lin Mei', c, f:27, on() { mode = 'phone'; }, cam:u => at(2.3 - 0.25 * u, 0.55 - 0.15 * u, 1.62, 0, 0, 1.36)},
+      {d:MASK.DUR + 0.2, f:27, on() { mode = 'idle'; t0 = 0; c.hold = (cc, dt) => { t0 += dt; MASK.pose(cc, t0); }; sfx(520, 0.05, 'sine', 0.02); }, cam:u => at(1.95 - 0.1 * u, -0.5 + 0.65 * u, 1.52, 0, 0, 1.36 - 0.03 * Math.sin(u * 3.1))},
+      {s:R('mk2'), who:'Lin Mei', c, f:24, on() { MASK.off(c); E.react(c, 'proud', 5); }, cam:u => at(1.9 - 0.2 * u, 0.28, 1.5 + 0.03 * u, 0, 0, 1.42)},
+      {s:R('mk3'), who:'Lin Mei', c, f:40, on() { MASK.off(c); E.react(c, 'heartUp', 4); burst(E.confetti, x, y + 3.2, z, 24, 2.4, [new THREE.Color(0x9fe0b0), new THREE.Color(0xffffff)]); }, cam:u => at(2.4 + 0.5 * u, 0.5 - 0.7 * u, 1.35 + 0.35 * u, 0, 0, 1.28)}],
+    {ac:'#7fe0c0', tick(dt) { animChar(c, dt, 0, mode); applyAir(dt); }, end() { MASK.off(c); near.forEach(e => { e.c.root.visible = true; }); }}, () => { E.state = 'play'; }); }
+  P._mask = {film:maskFilm, set:v => { mkS = v; }};
   P.always = (dt) => { // traffic on the ring road and the bullet train on its viaduct
     if (ring2) { const R = ring2.R, Y = ring2.RY + 0.6; for (const c of ring2) { c.t = (c.t + c.dir * c.sp * dt + 1) % 1; const lo = c.lane * c.dir; let x, z, ry;
       if (c.side === 0) { x = R.x0 + (R.x1 - R.x0) * c.t; z = R.z1 + lo; ry = c.dir > 0 ? Math.PI / 2 : -Math.PI / 2; } else if (c.side === 1) { x = R.x0 - lo; z = R.z0 + (R.z1 - R.z0) * c.t; ry = c.dir > 0 ? 0 : Math.PI; }
@@ -868,35 +882,22 @@
   // Lanyun tower, comes down, crosses the square to Lin Mei, introduces himself and invites her to his drone factory, with a dare: a drone race over the city.
   // Cuts between the square, the tower and the two speakers; subtitles with lip-sync; any key or a tap skips to the fade into the race.
   let meet = null;
-  const MWHO = [0, 0, 1, 0, 1, 0, 0, 1, 0], MGEST = ['idle', 'bizTalk', 'talk', 'bizTalk', 'talk', 'bizTalk', 'bizTalk', 'talk', 'bizTalk'], TMA = 4.5, TMB = 8.0, TMC = 12.4, TMD = 16.0, TMF = 21.0;
+  const MWHO = [0, 0, 1, 0, 1, 0, 0, 1, 0], MGEST = ['idle', 'bizTalk', 'talk', 'bizTalk', 'talk', 'bizTalk', 'bizTalk', 'talk', 'bizTalk'], TMA = 4.5, TMB = 8.0, TMC = 14.4, TMD = 18.0, TMF = 23.0;
   function meetSetup() {
     const lines = T('drone.meet'); if (!Array.isArray(lines) || lines.length < 9) return;
-    const tw = E.boxes.filter(b => b.z0 <= 0 && b.z1 >= 0 && b.x0 > 40 && b.x0 < 70 && b.h > 25).sort((a, b) => a.x0 - b.x0)[0], X0 = tw ? tw.x0 : 55, y0 = 21, H = 3.6, D = 3.4, W = 8;
+    const tw = E.boxes.filter(b => b.z0 <= 0 && b.z1 >= 0 && b.x0 > 40 && b.x0 < 70 && b.h > 25).sort((a, b) => a.x0 - b.x0)[0], X0 = tw ? tw.x0 : 55, y0 = 21;
     const g = new THREE.Group(); scene.add(g);
-    const box = (m, x, y, z, sx, sy, sz) => { const o = new THREE.Mesh(CG.box, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     const plane = (m, x, y, z, w, h, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
     const cv = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
     const logo = (g2, x, y, s, light) => { g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = light ? '#ffffff' : '#1d6fd8'; g2.beginPath(); g2.arc(-18, 6, 16, Math.PI * 0.5, Math.PI * 1.5); g2.arc(4, -6, 22, Math.PI, 0); g2.arc(26, 6, 16, Math.PI * 1.5, Math.PI * 0.5); g2.closePath(); g2.fill(); g2.restore(); };
-    // the glass bay: floor and roof slabs, a lit ceiling, glazing on three sides with slim mullions and a rail, the office behind (logo wall, shelves, desk, plant)
-    const frameM = toon(0x2a3038, {metalness:0.6, roughness:0.35}), slab = toon(0xe6e8ea, {roughness:0.5}), wood = toon(0xb08a62, {roughness:0.6}), lightM = new THREE.MeshBasicMaterial({color:0xfff4dc});
-    const glass = new THREE.MeshStandardMaterial({color:0xcfe6f2, transparent:true, opacity:0.18, roughness:0.05, metalness:0.4, depthWrite:false, side:THREE.DoubleSide});
-    box(slab, X0 - D / 2, y0 - 0.2, 0, D + 0.3, 0.4, W + 0.3); box(wood, X0 - D / 2 + 0.05, y0 + 0.012, 0, D - 0.1, 0.02, W - 0.1); box(slab, X0 - D / 2, y0 + H + 0.2, 0, D + 0.3, 0.4, W + 0.3); box(lightM, X0 - D / 2, y0 + H - 0.012, 0, D - 0.9, 0.02, W - 1.6).castShadow = false;
-    plane(glass, X0 - D, y0 + H / 2, 0, W, H, -Math.PI / 2); for (const sz of [-1, 1]) plane(glass, X0 - D / 2, y0 + H / 2, sz * W / 2, D, H, 0);
-    for (let z = -W / 2; z <= W / 2 + 0.01; z += 2) box(frameM, X0 - D, y0 + H / 2, z, 0.09, H, 0.09); for (const sz of [-1, 1]) box(frameM, X0 - D / 2, y0 + H / 2, sz * W / 2, 0.06, H, 0.06); box(frameM, X0 - D, y0 + 1.05, 0, 0.06, 0.06, W); for (const sz of [-1, 1]) box(frameM, X0 - D / 2, y0 + 1.05, sz * W / 2, D, 0.06, 0.06);
-    const offT = cv(512, 224, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f4efe6'); gr.addColorStop(1, '#e2d8c8'); q.fillStyle = gr; q.fillRect(0, 0, w, h);
-      q.fillStyle = '#9a7650'; for (let x = 150; x < 362; x += 10) q.fillRect(x, 20, 6, 170); q.fillStyle = '#f8f6f2'; q.fillRect(176, 62, 160, 70); logo(q, 222, 92, 0.9, false); q.fillStyle = '#1d4f8a'; q.font = 'bold 26px "Noto Sans SC", sans-serif'; q.fillText('蓝云', 252, 104); q.font = 'bold 13px Oswald, Arial'; q.fillText('LANYUN DRONES', 206, 126);
-      for (const sx of [16, 392]) { q.fillStyle = '#6e5238'; for (let y = 40; y <= 160; y += 40) q.fillRect(sx, y, 104, 5); for (let y = 40; y < 160; y += 40) for (let x = sx + 4; x < sx + 96; x += 9) { q.fillStyle = ['#c8402a', '#2a6aa8', '#e8c060', '#3a8a5a', '#dcd8d0'][(x + y) % 5]; q.fillRect(x, y - 26, 7, 26); } }
-      q.fillStyle = 'rgba(0,0,0,.08)'; q.fillRect(0, 200, w, 24); }), offM = new THREE.MeshBasicMaterial({map:offT});
-    plane(offM, X0 - 0.03, y0 + H / 2, 0, W, H, -Math.PI / 2);
-    box(toon(0xf6f4f0, {roughness:0.4}), X0 - 1.0, y0 + 0.76, 2.4, 0.9, 0.05, 1.9); for (const dz of [-0.85, 0.85]) box(frameM, X0 - 1.0, y0 + 0.37, 2.4 + dz, 0.8, 0.74, 0.05); box(frameM, X0 - 0.95, y0 + 0.84, 2.0, 0.34, 0.06, 0.34);
-    box(toon(0x2a2e34), X0 - 1.0, y0 + 0.95, 3.0, 0.04, 0.3, 0.5); { const pl = VEG.pot({kind:'palm', s:0.95, pot:0xe8e4dc}); pl.position.set(X0 - 0.7, y0 + 0.02, -3.2); g.add(pl); const ch = new THREE.Group(); ch.position.set(X0 - 1.75, y0, 2.5); g.add(ch); const dk = toon(0x23272c, {roughness:0.7}); const cb = (x, y, z, a, b, c, rz = 0) => { const q = new THREE.Mesh(CG.box, dk); q.position.set(x, y, z); q.scale.set(a, b, c); q.rotation.z = rz; q.castShadow = true; ch.add(q); }; cb(0, 0.5, 0, 0.5, 0.08, 0.5); cb(-0.26, 0.86, 0, 0.07, 0.66, 0.46, 0.12); cb(0, 0.27, 0, 0.06, 0.42, 0.06); for (const e of [-0.27, 0.27]) cb(0.02, 0.7, e, 0.36, 0.04, 0.05); for (let k = 0; k < 5; k++) { const a = k * 1.2566, q = new THREE.Mesh(CG.box, dk); q.position.set(Math.cos(a) * 0.14, 0.06, Math.sin(a) * 0.14); q.scale.set(0.3, 0.035, 0.05); q.rotation.y = -a; ch.add(q); } }
+    const office = LANYUN.build({x:X0, y:y0, parent:g}), ZX = X0 - office.D + 2.0;   // the glass volume and all that is in it (js/lanyunoffice.js); he stands two metres from the window
     // the company's name on the tower, and over the lobby
     const signT = cv(1024, 256, (q, w, h) => { logo(q, 150, 128, 3.2, true); q.fillStyle = '#ffffff'; q.font = 'bold 150px "Noto Sans SC", sans-serif'; q.textBaseline = 'middle'; q.fillText('蓝云', 280, 128); q.font = 'bold 92px Oswald, Arial'; q.fillText('LANYUN', 600, 134); });
     plane(new THREE.MeshBasicMaterial({map:signT, transparent:true, depthWrite:false}), X0 - 0.06, 36, 0, 13, 3.25, -Math.PI / 2);
     const lobT = cv(512, 64, (q, w, h) => { q.fillStyle = '#1d4f8a'; q.fillRect(0, 0, w, h); logo(q, 40, 34, 0.9, true); q.fillStyle = '#fff'; q.font = 'bold 34px "Noto Sans SC", sans-serif'; q.textBaseline = 'middle'; q.fillText('蓝云无人机', 80, 34); q.font = 'bold 26px Oswald, Arial'; q.fillText('LANYUN DRONES', 290, 35); });
     lobT.dispose();
     // Zhao Feng, the same man who will race her (business suit, glasses), at his window
-    const zf = makeChar(Object.assign(outfit('business', false), {extras:['glasses']})); zf.keepLod = true; zf.mouthAmp = 0.9; scene.add(zf.root); zf.root.position.set(X0 - 1.5, y0 + 0.02, 0); zf.root.rotation.y = -Math.PI / 2;
+    const zf = makeChar(Object.assign(outfit('business', false), {extras:['glasses']})); zf.keepLod = true; zf.mouthAmp = 0.9; scene.add(zf.root); zf.root.position.set(ZX, y0 + 0.024, 0); zf.root.rotation.y = -Math.PI / 2;
     const lin = E.player.c; lin.root.position.set(-8, 0, 4);
     crowd.forEach(p => { const q = p.c.root.position; if (q.x > -11 && Math.abs(q.z - 4) < 2.4) q.z = Math.min(q.z, 1.5) - (q.z > 1.5 ? 0.6 : 0); });   /* a clear path to Lin across the square */
     const plan = []; let tt = TMF; lines.forEach((s, i) => { if (!i) { plan.push({t0:TMB + 0.3, t1:TMC - 0.3, s, who:0, g:'idle', think:true}); return; } const d = Math.max(3.2, Math.min(8.5, 1.6 + [...s].length / (lang === 'zh' ? 7.5 : 17))); plan.push({t0:tt, t1:tt + d, s, who:MWHO[i], g:MGEST[i]}); tt += d; });
@@ -910,7 +911,7 @@
     const skip = (e) => { if (!meet || E.state !== 'outro' || E.outroT < 1.2) return; if (e && e.type === 'keydown' && e.repeat) return; meet.skipReq = true; };
     addEventListener('keydown', skip, true); addEventListener('pointerdown', skip, true);
     let was = null; try { was = CINE._k.hideHud(); } catch (err) {}
-    meet = {door:(P._doors || [])[4], X0, y0, zf, lin, plan, end, ui, skip, was, shot:'', camP:new THREE.Vector3(), camL:new THREE.Vector3(), sayLi:-1, sayEnd:0};
+    meet = {office, ZX, door:(P._doors || [])[4], X0, y0, zf, lin, plan, end, ui, skip, was, shot:'', camP:new THREE.Vector3(), camL:new THREE.Vector3(), sayLi:-1, sayEnd:0};
   }
   function meetDone() { if (!meet) return; removeEventListener('keydown', meet.skip, true); removeEventListener('pointerdown', meet.skip, true); try { if (meet.was) CINE._k.restoreHud(meet.was); } catch (err) {} meet = null; }
   function meetUpdate(dt, t) {
@@ -925,8 +926,8 @@
     const speaking = L && !L.think && t < M.sayEnd; if (speaking) (L.who ? lin : zf).talkT = 0.12;
     // where Zhao Feng is: at his window, then out of the lobby, then crossing the square to Lin; the square's people
     const lp = lin.root.position, zp = zf.root.position; let zMode = 'idle', zSpeed = 0;
-    if (t < TMC) { zp.set(X0 - 1.5, y0 + 0.02, 0); zf.root.rotation.y = -Math.PI / 2; zMode = t > 9.4 && t < 11.0 ? 'cheer' : 'idle';
-      if (t > 11.3) { const k = Math.min(1, (t - 11.3) / 0.6); zf.root.rotation.y = -Math.PI / 2 + k * Math.PI; zp.x = X0 - 1.5 + k * 0.6; zMode = 'walk'; zSpeed = 1.2; } }
+    if (t < TMC) { M.office.tick(dt); zp.set(M.ZX, y0 + 0.024, 0); zf.root.rotation.y = -Math.PI / 2; zMode = t > 10.9 && t < 12.6 ? 'cheer' : 'idle';
+      if (t > 13.0) { const k = Math.min(1, (t - 13.0) / 0.5); zf.root.rotation.y = -Math.PI / 2 + k * Math.PI; zp.x = M.ZX + Math.max(0, t - 13.3) * 1.3; zMode = 'walk'; zSpeed = 1.3; } } else if (!M.dark) { M.dark = true; M.office.light(false); }
     else if (t < TMD) { const k = (t - TMC) / (TMD - TMC); const w = Math.max(0, (t - TMC - 0.75) / (TMD - TMC - 0.75)); zp.set(X0 - 0.5 - w * 7.6, w < 0.3 ? 0.1 : 0, 0); zf.root.rotation.y = -Math.PI / 2; zMode = w > 0 ? 'walk' : 'idle'; zSpeed = w > 0 ? 7.6 / (TMD - TMC - 0.75) : 0; if (M.door) M.door.userData.open(Math.min(1, Math.max(0, (t - TMC - 0.1) / 0.7)) * (1 - Math.min(1, Math.max(0, (t - TMD + 0.55) / 0.5)))); }
     else if (t < TMF - 0.6) { const k = Math.min(1, (t - TMD) / (TMF - 0.6 - TMD)); zp.set(6 - k * 11.9, 0, 4.3 - k * 0.15); zf.root.rotation.y = -Math.PI / 2; zMode = k < 1 ? 'walk' : 'idle'; zSpeed = k < 1 ? 1.7 : 0; }
     else { zp.set(-5.9, 0, 4.15); zf.root.rotation.y = Math.atan2(lp.x - zp.x, lp.z - zp.z) + (L && L.who === 0 ? 0 : 0.35); zMode = t < TMF ? 'greet' : L && L.who === 0 && speaking ? L.g : t > M.end - 2.6 ? 'greet' : 'idle'; }
@@ -940,8 +941,9 @@
     // the camera
     const cp = V3(0, 0, 0), cl = V3(0, 0, 0); let shot = '';
     if (t < TMA) { const a = t * 0.1; shot = 'sq'; cp.set(-8 + Math.sin(a) * 16, 8, 16); cl.set(-8, 6, -20); }
-    else if (t < TMB) { const k = (t - TMA) / (TMB - TMA), e = k * k * (3 - 2 * k); shot = 'tower'; cp.set(28 + e * 8, 15 + e * 4, -10 + e * 5); cl.set(X0 - 1.7, y0 + 1.9, 0); }
-    else if (t < TMC) { const k = (t - TMB) / (TMC - TMB); shot = 'bay'; cp.set(X0 - 5.6 + k * 0.6, y0 + 1.75, 1.6 - k * 0.5); cl.set(zp.x, y0 + 1.6, zp.z); }
+    else if (t < TMB) { const k = (t - TMA) / (TMB - TMA), e = k * k * (3 - 2 * k); shot = 'tower'; cp.set(28 + e * 8, 15 + e * 4, -10 + e * 5); cl.set(X0 - 4.2, y0 + 1.7, 0); }
+    else if (t < TMB + 2.7) { const k = (t - TMB) / 2.7, e = k * k * (3 - 2 * k), w = X0 - M.office.D; shot = 'bayW'; cp.set(w + 0.5 + 0.25 * e, y0 + 2.25 - 0.25 * e, 4.3 - 0.9 * e); cl.set(X0 - 2.6, y0 + 1.28, -0.9); }   /* the whole room, from the corner of the glass */
+    else if (t < TMC) { const k = (t - TMB - 2.7) / (TMC - TMB - 2.7), w = X0 - M.office.D; shot = 'bay'; cp.set(w + 0.22, y0 + 1.7, 1.15 - k * 0.4); cl.set(t > 13 ? zp.x : M.ZX, y0 + 1.5, -0.1); }
     else if (t < TMD) { const k = (t - TMC) / (TMD - TMC); shot = 'door'; cp.set(X0 - 6.5 - k * 0.5, 1.62 + k * 0.12, -2.05 + k * 0.25); cl.set(Math.min(zp.x, X0 - 1.2) + 0.2, 1.5, zp.z); }
     else if (t < TMF) { shot = 'cross'; cp.set(-11.6, 1.8, 6.6); cl.set(zp.x, 1.5, zp.z); }
     else if (L) { const d = V3(zp.x - lp.x, 0, zp.z - lp.z).normalize(), sd = V3(d.z, 0, -d.x), toZ = L.who === 0, sp = toZ ? zp : lp, ls = toZ ? lp : zp, a = (t - L.t0) / (L.t1 - L.t0), close = li % 3 === 0;
@@ -949,12 +951,12 @@
       else { const r = 1.45 - a * 0.2; cp.copy(ls).addScaledVector(d, (toZ ? 1 : -1) * -r).addScaledVector(sd, (toZ ? 1 : -1) * 0.72); cp.y = 1.74; cl.copy(sp); cl.y = 1.45; } }
     else { shot = 'two'; cp.set(-7, 2.3, 9.5); cl.set(mid.x, 1.4, mid.z); }
     if (shot !== M.shot) { M.shot = shot; M.camP.copy(cp); M.camL.copy(cl); } else { M.camP.lerp(cp, 1 - Math.exp(-dt * 3)); M.camL.lerp(cl, 1 - Math.exp(-dt * 4)); }
-    camera.position.copy(M.camP); camera.lookAt(M.camL); const fv = /^dlg|bay/.test(shot) ? 40 : 55; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); }
+    camera.position.copy(M.camP); camera.lookAt(M.camL); const fv = shot === 'bayW' ? 58 : /^dlg|bay/.test(shot) ? 40 : 55; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); }
   }
   P.outroDur = 10.5;   // the square celebrates; with the drone race still to come, the meeting with Zhao Feng follows (meetSetup sets the length)
   P.callChar = () => (window.DRONERACE && DRONERACE.lastLin) || null;   // the closing call to Léa is made from the Lanyun roof, after the race
   P.outroStart = () => {
-    aqiEl.style.display = 'none'; aqi = 45; applyAir(0, true); if (drone) { drone.state = 'off'; drone.g.visible = false; } if (droneHud) droneHud.style.display = 'none'; factories.forEach(f => f.el.style.display = 'none'); homes.forEach(h => h.el.style.display = 'none');
+    if (typeof MASK !== 'undefined') MASK.off(E.player.c); mkS = 2; aqiEl.style.display = 'none'; aqi = 45; applyAir(0, true); if (drone) { drone.state = 'off'; drone.g.visible = false; } if (droneHud) droneHud.style.display = 'none'; factories.forEach(f => f.el.style.display = 'none'); homes.forEach(h => h.el.style.display = 'none');
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; });
     for (let i = 0; i < 18; i++) { const o = outfit(pick(['crowd', 'grandpa', 'grandma', 'uni'])); o.skin = pick([0xf0d0b0, 0xe8c4a0]); o.hair = 0x0d0b0a; if (Math.random() < 0.4) o.flag = 'cn'; const c = makeChar(o); c.root.position.set(-8 + rand(-8, 8), 0, rand(-4, 4)); c.root.rotation.y = rand(0, 6); scene.add(c.root); crowd.push({c, flag:!!o.flag}); }
     P.outroDur = 10.5; meet = null; if (window.DRONERACE && !E.drPassed) try { meetSetup(); } catch (err) { console.error(err); meet = null; }

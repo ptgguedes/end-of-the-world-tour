@@ -8,6 +8,14 @@
 const RROOM = (() => {
   const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), R = {};
   R.hand = (c, v) => { const B = c.glbSk && c.glbSk.skeleton.bones.filter(b => b.name === 'hand_n' || b.name === 'hand_p'); if (!B || !B.length) { c.handR.updateWorldMatrix(true, false); return v.set(0, -0.12, 0.03).applyMatrix4(c.handR.matrixWorld); } let y = -1e9; const w = V(0, 0, 0), f = V(0, 0, 0), o = V(0, 0, 0); for (const b of B) { b.updateWorldMatrix(true, false); w.setFromMatrixPosition(b.matrixWorld); if (w.y > y) { y = w.y; f.setFromMatrixPosition(b.parent.matrixWorld); o.copy(w).addScaledVector(f.subVectors(w, f).normalize(), 0.07); } } return v.copy(o); };
+  // carrying the umbrella: always the right hand, brought in front of the shoulder by the arm itself (upper arm close to the body, elbow bent), steady while the legs walk and the other arm swings; the shaft leans a little into the
+  // rain and lags behind each step, as a real one does
+  const _t = V(0, 0, 0), _p = V(0, 0, 0), _h = V(0, 0, 0), _f = V(0, 0, 0), _q = new THREE.Quaternion();
+  R.carry = (c, u, dt, sp) => { const r = c.root, G = c.glb, st = c._um || (c._um = {t:0, x:0, z:0}); st.t += dt; r.updateMatrixWorld(true); const bob = Math.sin((c.phase || 0) * 2) * 0.012 * Math.min(1, sp);
+    if (G && G.B && G.B.hand_p) { const B = G.B, sh = r.worldToLocal(B.upperarm_p.getWorldPosition(_h)), sx = Math.sign(sh.x) || -1; r.getWorldQuaternion(_q); _ik.s = B.hips.getWorldScale(_ik.r).y;
+      armIK(G, B, 1, r.localToWorld(_t.set(sx * 0.13, sh.y - 0.2 + bob, sh.z + 0.29)), _p.set(sx * 0.75, -1, -0.25).normalize().applyQuaternion(_q), 1); B.hand_p.updateMatrixWorld(true); B.hand_p.getWorldPosition(_h); B.forearm_p.getWorldPosition(_f); u.position.copy(_h).addScaledVector(_f.subVectors(_h, _f).normalize(), 0.055); }
+    else R.hand(c, u.position);
+    const k = 1 - Math.exp(-dt * 6); st.x += (0.1 + 0.035 * Math.sin((c.phase || 0) * 2 - 0.9) * Math.min(1, sp) - st.x) * k; st.z += (0.04 * Math.sin((c.phase || 0) - 0.6) * Math.min(1, sp) + Math.sin(st.t * 1.7) * 0.02 - st.z) * k; u.rotation.set(st.x, r.rotation.y, st.z + 0.05, 'YXZ'); };
   // ---------------------------------------------------------------- the umbrella: origin at the hand, the cloth above
   R.umbrella = () => KIT.geo('rr_umb', b => { const N = 8, RR = 0.62, H = 1.16, col = [0x16305e, 0x1c3a70], rad = t => RR * Math.sin(t * PI * 0.46) / Math.sin(PI * 0.46), hy = t => H - 0.27 * (1 - Math.cos(t * PI * 0.46)) / (1 - Math.cos(PI * 0.46));
     for (let i = 0; i < N; i++) { const a0 = i / N * PI * 2, a1 = (i + 1) / N * PI * 2; b.mat('wax', 0.35, 0).sheet((u, v) => { const t = Math.max(0.015, v), a = a0 + (a1 - a0) * u, sag = 1 - 0.055 * Math.sin(u * PI) * t, r = rad(t) * sag; return [Math.sin(a) * r, hy(t) + 0.035 * Math.sin(u * PI) * t * t, Math.cos(a) * r]; }, 8, 10, col[i % 2], {two:true});

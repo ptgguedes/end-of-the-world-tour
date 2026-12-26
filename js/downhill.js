@@ -604,7 +604,7 @@ const DOWNHILL = (() => {
   const near = (m, s, r = 210) => { (R.near || (R.near = [])).push([m, s, r]); return m; };
   function place(m, s, d, yo, ry, parent) { if (R && m.material && m.material === KIT.mat() && !parent && s > 300) near(m, s); P(s, d, yo || 0, m.position); m.rotation.order = 'YXZ'; m.rotation.y = headAt(s) + (ry || 0); (parent || scene).add(m); return m; }
   let OID = 0;
-  function obstacle(m, s, d, r, len, h, o = {}) { const q = Object.assign({id:++OID, s, d, r, len, h, mesh:m, soft:false}, o); if (m) q.home = [m.position.clone(), m.rotation.clone()]; R.obst.push(q); return q; }
+  function obstacle(m, s, d, r, len, h, o = {}) { const q = Object.assign({id:++OID, s, d, r, len, h, mesh:m, soft:false}, o); if (m) q.home = [m.position.clone(), m.rotation.clone()]; if (E.diff === 'easy' && !q.heavy && !q.keep && !q.soft && (R.oN = (R.oN || 0) + 1) % 3 === 0) { if (m) m.visible = false; return q; }   /* EASY: one hazard in three is cleared off the road */ R.obst.push(q); return q; }
   const P_ = {
     rock:(s) => boulder(typeof s === 'number' ? s : String(s).length * 3.7 + String(s).charCodeAt(String(s).length - 1)),
     log:() => prop('log', b => { b.merge(OBJ.log(1, 3.4, 0.24, 0), b.M(0, 0, 0, 0, Math.PI / 2, 0)); return; b.cyl(0.24, 0.24, 3.4, 10, 0, 0.24, 0, 0x6a4a2c, 0, 0, Math.PI / 2); for (const x of [-1.71, 1.71]) b.cyl(0.2, 0.2, 0.02, 10, x, 0.24, 0, 0xc8a070, 0, 0, Math.PI / 2); b.sph(0.12, 0.6, 0.46, 0.05, 0x4a7a2a, 1.6, 0.5, 1, 6, 4); b.sph(0.1, -0.9, 0.45, -0.08, 0x5a8a3a, 1.5, 0.5, 1, 6, 4); }),

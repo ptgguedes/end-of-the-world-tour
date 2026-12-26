@@ -263,7 +263,14 @@ function leafShade(sh) { sh.vertexShader = sh.vertexShader.replace('#include <co
 function surf(name, rx, ry, extra) { const m = texMat(getTex(name), rx, ry, extra); if (name === 'leaves') m.onBeforeCompile = leafShade; return m; }
 
 // ------------------------------------------------ engine state
-const DIFF = {easy:{voters:1.5, enemies:1, chase:0.9}, normal:{voters:1, enemies:1, chase:1}, hard:{voters:1, enemies:1.6, chase:1.12}};
+/* the three levels. NORMAL is the game as it was tuned map by map: every factor is 1. EASY gives time, room and warnings; HARD gives the adversaries sharper senses and a head on their shoulders.
+   enemies how many patrol · chase their speed · sight how far they see, fov half the opening of their eyes (rad), hear how well they listen · react seconds between seeing someone and giving chase · memory how long they go on once they lost her
+   team they call the others · lead they run to where she will be · search they look around the place where they lost her · det how fast the crowd's suspicion fills · calm how long a megaphone or a phone keeps them quiet
+   time the clock of the mission · grace the seconds of protection after a hit · t5, t10, extra tokens on the map · opts how many answers a question shows · tool batteries and tanks */
+const DIFF = {
+  easy:{voters:1.5, enemies:0.75, chase:0.86, sight:0.8, fov:0.42, hear:0.7, react:0.55, memory:1.7, det:0.62, cool:1.5, calm:1.45, time:1.25, grace:1.6, t5:7, t10:3, extra:1, opts:2, tool:1.4},
+  normal:{voters:1, enemies:1, chase:1, sight:1, fov:0.5, hear:1, react:0, memory:2.6, det:1, cool:1, calm:1, time:1, grace:1, t5:5, t10:2, extra:0, opts:3, tool:1},
+  hard:{voters:1, enemies:1.5, chase:1.1, sight:1.16, fov:0.6, hear:1.3, react:0, memory:4.4, det:1.3, cool:0.8, calm:0.75, time:0.9, grace:0.95, t5:3, t10:1, extra:0, opts:3, tool:0.8, team:14, lead:0.42, search:2.6}};
 const E = {
   state:'title', phase:null, phaseIdx:0, time:0,
   colliders:[], boxes:[], voters:[], enemies:[], vehicles:[], pools:[], bushes:[], chars:[],
@@ -276,7 +283,8 @@ try { const d = localStorage.getItem('eowt_diff'); if (DIFF[d]) E.diff = d; } ca
 E.cfg = () => DIFF[E.diff];
 E.voterN = n => Math.round(n * E.cfg().voters);
 E.enemyPaths = (paths) => {
-  const k = E.cfg().enemies; if (k <= 1) return paths;
+  const k = E.cfg().enemies; if (k < 1) { const n = paths.length, keep = Math.max(3, Math.ceil(n * k)), drop = n - keep; if (drop <= 0) return paths; return paths.filter((_, i) => !(Math.floor((i + 1) * drop / n) > Math.floor(i * drop / n))); }   /* fewer patrols, taken out evenly over the map */
+  if (k <= 1) return paths;
   const out = paths.slice(), extra = Math.round(paths.length * (k - 1));
   for (let i = 0; i < extra; i++) { const p = paths[i % paths.length]; out.push(p.slice().reverse().map(([x, z]) => [x + rand(-3, 3), z + rand(-3, 3)])); }
   return out;
@@ -1058,7 +1066,7 @@ E.megaphone = (kind = 'mega') => {
     if (phone) { if (d > PHONE_R || (l > 1.1 && (dx * fx + dz * fz) / l < Math.cos(PHONE_HALF))) continue; } else if (d > MEGA_R) continue;
     e.stun = phone ? 2.8 : 3.4; e.state = 'patrol'; e.lostT = 0;
     e.push = new THREE.Vector2(dx / l, dz / l); e.pushT = phone ? 2.6 : 0.42;
-    e.phoneStun = phone; if (phone) { e.phoneHits = (e.phoneHits || 0) + 1; e.calmT = 5 * Math.min(3, e.phoneHits); e.stun = e.calmT; e.pushT = 1.6; } // filmed: steps back, then stays out of action for 5 s, then 10 s, then 15 s
+    e.phoneStun = phone; if (phone) { e.phoneHits = (e.phoneHits || 0) + 1; e.calmT = 5 * Math.min(3, e.phoneHits) * E.cfg().calm; e.stun = e.calmT; e.pushT = 1.6; } // filmed: steps back, then stays out of action for 5 s, then 10 s, then 15 s
     e.bubbleShow = 1.8; e.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + (phone ? ' · ' + e.calmT + 's' : '') + '</div>';
   }
   E.det = Math.max(0, E.det - (phone ? 0.3 : 0.6));
@@ -1232,9 +1240,9 @@ E.addEnemy = (c, path, o = {}) => {
 };
 function updEnemies(dt) {
   const p = E.player, pp = p.pos;
-  let seeing = 0, closest = 1;
-  const baseRange = p.crouch ? 7 : (p.sprint && p.moving ? 15 : 11);
-  const hear = p.crouch ? 1.6 : (p.sprint && p.moving ? 6 : 2.6);
+  let seeing = 0, closest = 1; const cf = E.cfg();
+  const baseRange = (p.crouch ? 7 : (p.sprint && p.moving ? 15 : 11)) * cf.sight;
+  const hear = p.crouch ? 1.6 : (p.sprint && p.moving ? 6 : 2.6) * cf.hear;
   for (const e of E.enemies) {
     if (e.atkCD > 0) e.atkCD -= dt;
     if (e.converted) {
@@ -1284,18 +1292,21 @@ function updEnemies(dt) {
     }
     let sees = false;
     if (!p.hidden && !(p.vehicle && !p.vehicle.rider) && E.grace <= 0 && E.state === 'play') {
-      if (d < range) { const dot = (dx * Math.sin(e.h) + dz * Math.cos(e.h)) / (d || 1); if (dot > Math.cos(0.5)) sees = true; }
+      if (d < range) { const dot = (dx * Math.sin(e.h) + dz * Math.cos(e.h)) / (d || 1); if (dot > Math.cos(cf.fov)) sees = true; }
       if (d < hear) sees = true;
       if (E.fx.cloak > 0) sees = false;
       if (e.calmT > 0) { sees = false; if (e.state === 'chase') e.state = 'patrol'; }
     }
+    // on EASY the first look is only a doubt: a question mark, half a second to get out of sight
+    if (cf.react && e.state !== 'chase') { if (sees) { const t0 = e.doubt || 0; e.doubt = t0 + dt; if (!t0) { e.bubbleShow = 0.9; e.el.innerHTML = '<div class="bubble"><b>?</b></div>'; } if (e.doubt < cf.react && d > 2) { sees = false; e.h = turnTo(e.h, Math.atan2(dx, dz), dt * 3); } } else e.doubt = Math.max(0, (e.doubt || 0) - dt * 0.7); }
     if (sees) {
       seeing++; closest = Math.min(closest, d / range); e.last.copy(pp); e.lostT = 0;
       if (e.state !== 'chase') { e.state = 'chase'; e.bubbleShow = 1.6; e.el.innerHTML = '<div class="bubble bad"><b>!</b> ' + esc(T('ui.spotted')) + '</div>'; S(e.kind === 'police' ? 'enemy_police_whistle' : 'enemy_alert', {pos:e.pos, ref:14, max:90}) || sfx(880, 0.12, 'square', 0.05); }
     }
     if (e.state === 'chase') {
-      if (!sees) { e.lostT += dt; if (e.lostT > 2.6) { e.state = 'patrol'; let bi = 0, bd = 1e9; e.path.forEach((w, i) => { const dd = Math.hypot(w[0] - e.pos.x, w[1] - e.pos.z); if (dd < bd) { bd = dd; bi = i; } }); e.wp = bi; } }
-      tx = e.last.x; tz = e.last.z; spd = e.chase;
+      if (sees && cf.team && (e.callT = (e.callT || 0) - dt) <= 0) { e.callT = 2.2; for (const o of E.enemies) if (o !== e && !o.converted && o.kind === e.kind && o.state === 'patrol' && !(o.stun > 0) && !(o.calmT > 0) && o.pos.distanceTo(e.pos) < cf.team) { o.state = 'chase'; o.last.copy(pp); o.lostT = 0; o.bubbleShow = 1.2; o.el.innerHTML = '<div class="bubble bad"><b>!</b></div>'; } }   /* HARD: the others of his group come running */
+      if (!sees) { e.lostT += dt; if (cf.search && Math.hypot(e.last.x - e.pos.x, e.last.z - e.pos.z) < 0.8 && !(e.lookT > 0)) { e.lookT = cf.search; } if (e.lookT > 0) { e.lookT -= dt; e.h += Math.sin(E.time * 2.6 + e.pos.x) * dt * 2.4; e.lostT = Math.max(e.lostT - dt, 0); if (e.lookT <= 0) e.lostT = 99; } if (e.lostT > cf.memory) { e.lookT = 0; e.state = 'patrol'; let bi = 0, bd = 1e9; e.path.forEach((w, i) => { const dd = Math.hypot(w[0] - e.pos.x, w[1] - e.pos.z); if (dd < bd) { bd = dd; bi = i; } }); e.wp = bi; } }
+      if (sees) e.lookT = 0; tx = e.last.x; tz = e.last.z; spd = e.lookT > 0 ? 0 : e.chase; if (cf.lead && sees && d > 3 && p.vel) { const k = Math.min(cf.lead, d / 14); tx += p.vel.x * k; tz += p.vel.z * k; }   /* HARD: he cuts the corner */
       if (sees && d < 1.25 && pp.y - e.pos.y < 0.9 && e.atkCD <= 0) { e.atkCD = 1.6; E.hit(e); }
     }
     if (e.state === 'patrol') {
@@ -1317,11 +1328,14 @@ function updEnemies(dt) {
     if (e.bubbleShow > 0) { e.bubbleShow -= dt; if (e.bubbleShow > 0.7) bubTalk(e.c, e.el, e.bubbleShow); E.place(e.el, e.pos.x, e.c.root.position.y + 2.35, e.pos.z); } else e.el.style.display = 'none';
   }
   if (E.state === 'play' && E.enemies.some(e => e.state === 'chase' && !e.converted)) SFX.loop('chase', 'enemy_chase_loop', {fade:0.4});   // tension under a chase
-  if (seeing) E.det = Math.min(1, E.det + dt * (0.5 + (1 - closest) * 1.1));
-  else E.det = Math.max(0, E.det - dt * 0.22);
+  if (seeing) E.det = Math.min(1, E.det + dt * (0.5 + (1 - closest) * 1.1) * cf.det);
+  else E.det = Math.max(0, E.det - dt * 0.22 * cf.cool);
   if (E.det >= 1) { E.det = 0.35; E.hit(null); }
 }
 E.resetEnemies = () => { for (const e of E.enemies) if (!e.converted && e.state === 'chase') { e.state = 'patrol'; e.pos.set(e.path[0][0], 0, e.path[0][1]); e.wp = 1 % e.path.length; } };
+
+// on hard the extra patrols may begin right beside the hero: whoever stands within 22 m of her (at the start, after a lost life) begins the round at the far end of the path instead
+E.settle = () => { if (!E.cfg().team || !E.player) return; const p = E.player.vehicle ? E.player.vehicle.pos : E.player.pos; for (const e of E.enemies) { if (e.converted || !e.path || !e.pos || Math.hypot(e.pos.x - p.x, e.pos.z - p.z) > 22) continue; let b = -1, bd = 22; e.path.forEach((q, i) => { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d > bd) { bd = d; b = i; } }); if (b < 0) continue; e.state = 'patrol'; e.pos.set(e.path[b][0], e.pos.y, e.path[b][1]); e.wp = (b + 1) % e.path.length; } };
 
 // ------------------------------------------------ power-ups: tokens hidden around the maps (time, megaphone, one themed item per city) + rewards for playing well (hearts, lives)
 const PW = {
@@ -1353,8 +1367,8 @@ function scatterPowers() { // tokens go to reachable spots away from the start, 
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ex = cx + dx, ez = cz + dz; if (ex < 0 || ez < 0 || ex >= nx || ez >= nz) { walls++; continue; } const n = ez * nx + ex; if (!isFree(n)) { walls++; continue; } if (!seen[n]) { seen[n] = 1; q.push(n); } }
     if (Math.hypot(X(c) - pp.x, Z(c) - pp.z) > 14) cand.push([c, walls + Math.random() * 1.2]); }
   if (cand.length < 12) return; cand.sort((a, b) => b[1] - a[1]);
-  const hard = E.diff === 'hard', kinds = []; for (let i = 0; i < (hard ? 3 : E.diff === 'easy' ? 6 : 5); i++) kinds.push('t5'); kinds.push('t10'); if (!hard) kinds.push('t10');
-  const th = PW_THEME[P.id], ths = th && P.themeSpots ? P.themeSpots() : null; if (th && !ths) kinds.push(th, th); if (P.touch && P.touch.includes('mega')) kinds.push('mega'); if (PW_BOCA.includes(P.id)) kinds.push('boca');
+  const cf = E.cfg(), kinds = []; for (let i = 0; i < cf.t5; i++) kinds.push('t5'); for (let i = 0; i < cf.t10; i++) kinds.push('t10');
+  const th = PW_THEME[P.id], ths = th && P.themeSpots ? P.themeSpots() : null; if (th && !ths) kinds.push(th, th); if (P.touch && P.touch.includes('mega')) kinds.push('mega'); if (PW_BOCA.includes(P.id)) kinds.push('boca'); for (let i = 0; i < cf.extra; i++) { if (th && !ths) kinds.push(th); if (P.touch && P.touch.includes('mega')) kinds.push('mega'); }
   if (P.extraPowers) kinds.push(...P.extraPowers);
   const space = clamp(Math.sqrt((B[1] - B[0]) * (B[3] - B[2]) / (kinds.length * 5)), 9, 30), placed = [], taken = [];
   if (P.wantPowers) for (const [k, wx, wz] of P.wantPowers) { let b = null, bd = 1e9; for (const [c] of cand) { const x = X(c), z = Z(c), d = Math.hypot(x - wx, z - wz); if (d < bd && Math.abs(gy(x, z) - E.groundAt(x, z, gy(x, z))) <= 0.05) { bd = d; b = [x, z]; } } if (b) { E.addPower(k, b[0], b[1], gy(b[0], b[1])); taken.push(b); } }   /* tokens a map wants at a given place */
@@ -1380,7 +1394,7 @@ function updPowers(dt) {
 // ------------------------------------------------ hearts / lives
 E.hit = (src) => {
   if (E.grace > 0 || E.state !== 'play') return;
-  E.hearts--; E.hits++; E.grace = 1.8; E.cam.shake = 0.35; E.react(E.player.c, 'scared', 1.6); if (src && src.c) E.react(src.c, 'laugh', 2.4);
+  E.hearts--; E.hits++; E.grace = 1.8 * E.cfg().grace; E.cam.shake = 0.35; E.react(E.player.c, 'scared', 1.6); if (src && src.c) E.react(src.c, 'laugh', 2.4);
   flash(); S(E.hearts <= 0 ? 'ui_life_lost' : 'char_hurt', {must:true}) || sfx(160, 0.4, 'sawtooth', 0.07, 70);
   const p = E.player;
   if (src && src.pos && !p.vehicle) { const dx = p.pos.x - src.pos.x, dz = p.pos.z - src.pos.z, d = Math.hypot(dx, dz) || 1; p.vel.set(dx / d * 6, 0, dz / d * 6); }
@@ -1396,7 +1410,7 @@ E.respawn = () => {
   if (p.vehicle && !E.phase.keepVehicle) { p.vehicle.vel.set(0, 0, 0); p.vehicle = null; p.c.root.visible = true; }
   if (!p.vehicle) { p.pos.copy(E.checkpoint); p.vel.set(0, 0, 0); }
   else { p.vehicle.pos.copy(E.checkpoint); p.vehicle.vel.set(0, 0, 0); }
-  E.det = 0; E.grace = 2.4; E.resetEnemies();
+  E.det = 0; E.grace = 2.4 * E.cfg().grace; E.resetEnemies(); E.settle();
 };
 
 // ------------------------------------------------ quiz dialog
@@ -1435,6 +1449,7 @@ function bubTalk(c, el, left) { c.talkT = Math.max(c.talkT || 0, 0.1); const tx 
 E.quiz = (q) => {
   q = quizBalance(q); if (q.full) { const r = q.onResult, full = q.full; q.onResult = (ok, oi) => { r && r(ok, oi); if (ok) factCard(null, '', full, '✔', 5, true); }; }
   let order = shuffle(q.options.map((_, i) => i));
+  if (E.cfg().opts < 3 && !E.fx.check && q.options.length > 2 && q.correct !== undefined) { const drop = order.find(i => i !== q.correct); order = order.filter(i => i !== drop); }   /* EASY: one wrong answer less */
   if (E.fx.check && q.options.length > 2 && q.correct !== undefined) { E.fx.check = 0; const drop = order.find(i => i !== q.correct); order = order.filter(i => i !== drop); }
   dlg = Object.assign({}, q, {order});
   { let spk = q.speaker || null, bd = 7; if (!spk) for (const o of E.voters.concat(E.enemies)) { if (!o.c || !o.pos) continue; const dd = o.pos.distanceTo(E.player.pos); if (dd < bd) { bd = dd; spk = o.c; } }   // who asks: given, or the nearest character

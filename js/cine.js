@@ -10,55 +10,20 @@ const CINE = (() => {
   // ---------------- the studio window (a second, tiny scene drawn in a corner of the screen)
   function rnd(seed) { let x = seed | 0 || 1; return () => (x = (x * 1664525 + 1013904223) | 0, ((x >>> 0) % 10000) / 10000); }
   function canv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function makeNewsWall(label) {   // the news-room back wall: a night skyline window, a video wall with a globe and the city name, light strips
-    const c = canv(1024, 576), g = c.getContext('2d'), R = rnd(7);
-    const bg = g.createLinearGradient(0, 0, 0, 576); bg.addColorStop(0, '#0b1f40'); bg.addColorStop(1, '#050d1c'); g.fillStyle = bg; g.fillRect(0, 0, 1024, 576);
-    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(80,160,255,${0.03 + R() * 0.07})`; g.beginPath(); g.arc(R() * 1024, R() * 576, 8 + R() * 36, 0, 7); g.fill(); }   // soft out-of-focus lights
-    // window with a night skyline
-    const wx = 36, wy = 96, ww = 470, wh = 300, sky = g.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, '#15305e'); sky.addColorStop(0.65, '#a65a52'); sky.addColorStop(1, '#f0a35a'); g.fillStyle = sky; g.fillRect(wx, wy, ww, wh);
-    for (let L = 0; L < 2; L++) for (let x = wx; x < wx + ww;) { const bw = 22 + R() * 38, bh = (L ? 70 : 40) + R() * (L ? 130 : 90); g.fillStyle = L ? '#0a1426' : '#16284a'; g.fillRect(x, wy + wh - bh, bw - 2, bh);
-      if (L) for (let yy = wy + wh - bh + 8; yy < wy + wh - 6; yy += 11) for (let xx = x + 4; xx < x + bw - 8; xx += 9) if (R() < 0.45) { g.fillStyle = R() < 0.8 ? '#ffd27a' : '#9fd0ff'; g.fillRect(xx, yy, 4, 6); } x += bw; }
-    g.strokeStyle = '#1b2a44'; g.lineWidth = 8; g.strokeRect(wx, wy, ww, wh); g.lineWidth = 4; g.beginPath(); g.moveTo(wx + ww / 3, wy); g.lineTo(wx + ww / 3, wy + wh); g.moveTo(wx + 2 * ww / 3, wy); g.lineTo(wx + 2 * ww / 3, wy + wh); g.stroke();
-    // video wall
-    const vx = 548, vy = 96, vw = 440, vh = 300, vg = g.createLinearGradient(vx, vy, vx + vw, vy + vh); vg.addColorStop(0, '#0f4aa8'); vg.addColorStop(1, '#0a1f55'); g.fillStyle = vg; g.fillRect(vx, vy, vw, vh);
-    g.save(); g.beginPath(); g.rect(vx, vy, vw, vh); g.clip(); g.strokeStyle = 'rgba(160,210,255,.30)'; g.lineWidth = 2; const cx = vx + vw * 0.7, cy = vy + vh * 0.5, rr = 140;
-    g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(cx, cy, rr * k / 4, rr, 0, 0, 7); g.stroke(); g.beginPath(); g.ellipse(cx, cy, rr, rr * k / 4, 0, 0, 7); g.stroke(); }
-    g.fillStyle = 'rgba(190,230,255,.55)'; for (let k = 0; k < 120; k++) { const a = R() * 6.283, d = Math.sqrt(R()) * rr; g.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3, 3); }
-    g.restore();
-    g.fillStyle = '#d6001c'; g.fillRect(vx + 22, vy + 22, 118, 30); g.fillStyle = '#fff'; g.font = '800 22px Oswald, Arial Narrow, sans-serif'; g.fillText('WORLD NEWS', vx + 30, vy + 45);
-    g.font = '700 46px Oswald, Arial Narrow, sans-serif'; g.fillStyle = '#fff'; let lb = String(label || '').toUpperCase(); while (g.measureText(lb).width > 385 && lb.length > 4) lb = lb.slice(0, -1); lb = lb.replace(/[\s·.\-]+$/, ''); g.fillText(lb, vx + 24, vy + vh - 30);
-    g.strokeStyle = '#d7e3f5'; g.lineWidth = 6; g.strokeRect(vx, vy, vw, vh);
-    // light strips + floor glow line
-    for (let k = 0; k < 3; k++) { const lg = g.createLinearGradient(0, 0, 1024, 0); lg.addColorStop(0, 'rgba(60,150,255,0)'); lg.addColorStop(0.5, 'rgba(90,180,255,.85)'); lg.addColorStop(1, 'rgba(60,150,255,0)'); g.fillStyle = lg; g.fillRect(0, 430 + k * 22, 1024, 4); }
-    g.fillStyle = '#d6001c'; g.fillRect(0, 70, 1024, 4); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
-  }
-  function makeDeskFront() {
-    const c = canv(512, 128), g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, '#0d2a5c'); gr.addColorStop(0.5, '#1d63c8'); gr.addColorStop(1, '#0d2a5c'); g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
-    g.fillStyle = '#d6001c'; g.fillRect(190, 30, 132, 68); g.fillStyle = '#fff'; g.font = '800 30px Oswald, Arial Narrow, sans-serif'; g.textAlign = 'center'; g.fillText('WORLD', 256, 62); g.fillText('NEWS', 256, 92);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
-  }
-  function buildNewsStudio(label) {
-    const s = new THREE.Scene();
-    s.add(new THREE.HemisphereLight(0xcfe3ff, 0x1a2540, 0.95)); const k = new THREE.DirectionalLight(0xfff1e0, 0.85); k.position.set(2.5, 4, 5); s.add(k);
-    const rim = new THREE.PointLight(0x4aa0ff, 0.9, 8); rim.position.set(-2, 2.2, -0.4); s.add(rim);
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), new THREE.MeshBasicMaterial({map:makeNewsWall(label)})); wall.position.set(0, 1.5, -2.2); s.add(wall);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({color:0x0c1424, roughness:0.22, metalness:0.55})); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.5); s.add(floor);
-    const glow = new THREE.Mesh(new THREE.CircleGeometry(1.7, 40), new THREE.MeshBasicMaterial({color:0x2a7bff, transparent:true, opacity:0.28})); glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.01, 0.55); glow.scale.set(1, 0.55, 1); s.add(glow);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.9, 0.75), new THREE.MeshStandardMaterial({color:0xeef2f7, roughness:0.35})); body.position.set(0, 0.45, 0.62); s.add(body);
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({map:makeDeskFront()})); front.position.set(0, 0.48, 1.0); s.add(front);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.82), new THREE.MeshStandardMaterial({color:0x14213a, roughness:0.15, metalness:0.5})); top.position.set(0, 0.93, 0.62); s.add(top);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.02, 0.02), new THREE.MeshBasicMaterial({color:0x6fb6ff})); edge.position.set(0, 0.965, 1.03); s.add(edge);
-    const cam = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 60);
-    return {scene:s, cam, chars:[]};
-  }
-  function buildBackdropScene(id) {   // the next hero, standing in front of a picture of his/her own map
-    const s = new THREE.Scene();
-    s.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.0)); const d = new THREE.DirectionalLight(0xffffff, 0.8); d.position.set(2, 4, 5); s.add(d);
-    const mat = new THREE.MeshBasicMaterial({color:0x6b7a90}); const wall = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.375), mat); wall.position.set(0, 1.35, -2.4); s.add(wall);
+  const buildNewsStudio = label => STUDIO.build(label);   // js/studio.js
+  // The scenery behind a hero on a call: a large picture taken inside her or his own map as it is today, with the distance of every point of it (js/cinebg → textures/cine: <id>.jpg, <id>.png). The picture is
+  // laid over a relief built from those distances, so near and far move apart as the lens moves, and the light on the hero is the light of that place.
+  const BGC = {fov:50, y:1.45, z:3.0, ly:1.35};   // the lens the pictures were taken with, in the space of this little scene
+  function buildBackdropScene(id) {
+    const s = new THREE.Scene(), L = (window.CINE_LIGHT || {})[id] || {}, sun = L.sun || [0.4, 0.7, 0.6];
+    s.add(new THREE.HemisphereLight(L.hs || 0xffffff, L.hg || 0x8a8f99, L.h || 0.85)); const d = new THREE.DirectionalLight(L.sc || 0xffffff, L.k || 0.85); d.position.set(sun[0] * 5 + (Math.abs(sun[0]) < 0.25 ? 2 : 0), Math.max(0.5, sun[1]) * 5, Math.max(0.55, Math.abs(sun[2])) * 5); s.add(d);
+    const rim = new THREE.DirectionalLight(L.sc || 0xffffff, L.r === undefined ? 0.7 : L.r); rim.position.set(sun[0] * 5 || 1, Math.max(0.4, sun[1]) * 5, -4); s.add(rim);
+    const NX = 144, NY = 81, g = new THREE.PlaneGeometry(1, 1, NX, NY), mat = new THREE.MeshBasicMaterial({color:0x5a6880, toneMapped:false, side:THREE.DoubleSide}), wall = new THREE.Mesh(g, mat); wall.position.set(0, BGC.y, BGC.z); wall.rotation.x = Math.atan2(BGC.ly - BGC.y, BGC.z); wall.frustumCulled = false; wall.renderOrder = -1; s.add(wall);
+    const pos = g.attributes.position, tv = Math.tan(BGC.fov * Math.PI / 360), th = tv * 16 / 9, relief = dist => { for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const q = dist(i / NX, j / NY); pos.setXYZ(j * (NX + 1) + i, (i / NX * 2 - 1) * th * q, (1 - j / NY * 2) * tv * q, -q); } pos.needsUpdate = true; }; relief(() => 16);
+    const ld = new THREE.TextureLoader(); ld.load('textures/cine/' + id + '.jpg', tx => { tx.encoding = THREE.sRGBEncoding; tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); mat.map = tx; mat.color.set(0xffffff); mat.needsUpdate = true; }, undefined, () => {});
+    const im = new Image(); im.onload = () => { try { const w = im.naturalWidth, h = im.naturalHeight, c = canv(w, h), q = c.getContext('2d'); q.drawImage(im, 0, 0); const D = q.getImageData(0, 0, w, h).data, at = (x, y) => D[(Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))) * 4]; let G = []; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const x = Math.round(i / NX * (w - 1)), y = Math.round(j / NY * (h - 1)); let m = 255; for (let a = -2; a <= 2; a += 2) for (let b = -2; b <= 2; b += 2) m = Math.min(m, at(x + a, y + b)); G.push(Math.log(Math.max(4.4, Math.min(48, Math.pow(600, m / 255))))); } const W1 = NX + 1; for (let k = 0; k < 7; k++) { const O = G.slice(); for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { let t = 0, n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const p = j + a, r = i + b; if (p < 0 || r < 0 || p > NY || r > NX) continue; t += O[p * W1 + r]; n++; } G[j * W1 + i] = t / n; } }   /* the relief is smoothed: straight walls stay straight when the lens moves */ relief((u, v) => Math.max(4.4, Math.exp(G[Math.round(v * NY) * W1 + Math.round(u * NX)]))); } catch (e) {} }; im.src = 'textures/cine/' + id + '.png';   /* 4.4 m at the nearest: always behind the hero, who stands 3 m from that lens */
     const sh = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.28})); sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0.01, 0.15); sh.scale.set(1, 0.6, 1); s.add(sh);
-    const apply = () => { const src = window.CINE_BG && CINE_BG[id]; if (!src) return; new THREE.TextureLoader().load(src, (tx) => { tx.encoding = THREE.sRGBEncoding; tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); mat.map = tx; mat.color.set(0xffffff); mat.needsUpdate = true; }); };
-    if (window.CINE_BG && CINE_BG[id]) apply(); else { const sc = document.createElement('script'); sc.src = 'js/cinebg/' + id + '.js'; sc.onload = apply; sc.onerror = () => {}; document.head.appendChild(sc); }
-    return {scene:s, cam:new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 60), chars:[]};
+    return {scene:s, cam:new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 90), chars:[], g, mat};
   }
   function addActor(st, spec, x, z, rotY, scale) {
     const c = makeChar(spec); c.keepLod = true; st.scene.add(c.root); c.root.position.set(x, 0, z); c.root.rotation.y = rotY; if (scale) c.root.scale.setScalar(scale); st.chars.push(c);
@@ -80,7 +45,7 @@ const CINE = (() => {
   }
   function unmountUI() { const el = $('cineUI'); if (el) { el.style.display = 'none'; el.innerHTML = ''; } }
   function skipHint() { return `<div style="position:absolute;right:18px;bottom:16px;padding:7px 20px 7px 16px;background:var(--pan);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);font:600 12.5px Inter,sans-serif">${UI.icon('play')} ${esc(T('ui.skipCine'))}</div>`; }
-  function end(kind) {
+  function end(kind) { { const q = $('labels'); if (q) q.style.display = ''; }
     if (!run) return; const r = run; run = null;
     ['keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, r.skip, true));
     if (studio) { studio.chars.forEach(c => { const k = ALLCHARS.indexOf(c); if (k >= 0) ALLCHARS.splice(k, 1); }); studio = null; }
@@ -88,7 +53,7 @@ const CINE = (() => {
     unmountUI(); r.cleanup && r.cleanup(); r.done && r.done();
   }
   function begin(r) {
-    if (run) end(); run = r; r.t = 0; E.state = 'cine';
+    if (run) end(); run = r; r.t = 0; E.state = 'cine'; { const q = $('labels'); if (q) q.style.display = 'none'; }   /* no signs of the map over the film */
     r.skip = (e) => { if (run === r && r.t > 0.7 && (e.type === 'pointerdown' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E')) { e.stopPropagation && e.stopPropagation(); r.skipTo ? r.skipTo() : end(); } };
     ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, r.skip, true));
   }
@@ -156,11 +121,12 @@ const CINE = (() => {
     if (HERO_AT[P.id]) { base.x = HERO_AT[P.id][0]; base.z = HERO_AT[P.id][1]; base.y = P.groundAt ? P.groundAt(base.x, base.z) : base.y; }
     if (pl.c) { pl.c.root.position.copy(base); pl.c.root.rotation.y = ry; pl.c.root.visible = true; }   // she stands where the map starts, facing the way she will go
     studio = buildNewsStudio(T(P.id + '.city'));
-    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1);
+    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
     const dur = lines.map(s => 2.6 + s.length * 0.055); const total = dur.reduce((a, b) => a + b, 0) + 1.2;
     // the shot list: authored b-roll, then the hero; durations share the running time
     const shots = (SHOTS[P.id] || []).map(o => ({p:o.p.map(V3), a:o.a.map(V3), f:o.f, w:o.w, air:o.air})); const hs = heroShot(base, ry); hs.w = 1.15; shots.push(hs);
-    { const W = shots.reduce((a, o) => a + o.w, 0); let t0 = 0; shots.forEach(o => { o.t0 = t0; o.d = total * o.w / W; t0 += o.d; }); }
+    const OPEN = Math.min(3.6, total * 0.3), SHR = 0.95;   /* the bulletin opens on the whole newsroom; then the picture draws back into its window and the city appears */
+    { const W = shots.reduce((a, o) => a + o.w, 0); let t0 = OPEN; shots.forEach(o => { o.t0 = t0; o.d = (total - OPEN) * o.w / W; t0 += o.d; }); }
     const city = esc(T(P.id + '.city'));   // the maps carry no date
     const ui = mountUI(`<div id="cnLbT" style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div><div id="cnLbB" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div>
       <div id="cnFade" style="position:absolute;inset:0;background:#000;opacity:1"></div>
@@ -173,12 +139,13 @@ const CINE = (() => {
       <div id="cnWin" style="position:absolute;border:2px solid rgba(255,255,255,.92);border-right:4px solid var(--ac);box-shadow:0 10px 34px rgba(0,0,0,.55)"></div>
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div style="display:inline-block;background:var(--ac);color:var(--aci);padding:4px 26px 4px 15px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);text-transform:uppercase;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${city}</div>
       <div id="cnLine" style="background:var(--pan);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);max-width:min(66vw,760px);padding:13px 34px 13px 18px;font:600 clamp(14px,2.1vw,20px)/1.35 Inter,sans-serif;min-height:2.7em;border-left:4px solid var(--ac)"></div></div>${skipHint()}`);
-    const rect = () => { const r = frameRect(), w = $('cnWin'); if (w) { w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
+    const shrink = () => { const k = run && run.cnews ? clampc((run.t - OPEN) / SHR, 0, 1) : 0; return k * k * (3 - 2 * k); };
+    const rect = () => { const q = frameRect(), k = shrink(), W = window.innerWidth, H = window.innerHeight, m = (a, b) => a + (b - a) * k, r = {x:m(0, q.x), y:m(0, q.y), w:m(W, q.w), h:m(H, q.h)}; r.top = H - r.y - r.h; const w = $('cnWin'); if (w) { w.style.opacity = k > 0.02 ? 1 : 0; w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
     rect(); setTimeout(() => { ['cnLbT', 'cnLbB'].forEach(id => { const e = $(id); if (e) e.style.height = '7vh'; }); }, 40);
     let idx = -1, tt = 0, shotIdx = -1; const look = new THREE.Vector3(), hand = new THREE.Vector3(), hidden = [];
-    begin({cleanup() { hidden.forEach(g => g.visible = true); restoreHud(was); camera.fov = fov0; camera.updateProjectionMatrix(); if (pl.c) { pl.c.root.position.set(base0.x, base0.y, base0.z); pl.c.root.rotation.y = ry; pl.c.root.visible = !pl.vehicle; } E.cam.snap = true; }, done() { onDone && onDone(); },
+    begin({cnews:true, cleanup() { hidden.forEach(g => g.visible = true); restoreHud(was); camera.fov = fov0; camera.updateProjectionMatrix(); if (pl.c) { pl.c.root.position.set(base0.x, base0.y, base0.z); pl.c.root.rotation.y = ry; pl.c.root.visible = !pl.vehicle; } E.cam.snap = true; }, done() { onDone && onDone(); },
       update(dt) {
-        const t = (run.t += dt); updVoters(dt);
+        const t = (run.t += dt); run.swap = t < OPEN; updVoters(dt); if (studio && studio.tick) studio.tick(dt);
         // line being read
         let acc = 0, k = 0; for (; k < dur.length; k++) { if (t < acc + dur[k]) break; acc += dur[k]; }
         if (k >= dur.length) { if (t > total) return end(); k = dur.length - 1; }
@@ -201,11 +168,12 @@ const CINE = (() => {
         // titles and transitions: fade in from black, a dip to black at each cut, the place name over the first shot, her name over the last
         const toCut = S.t0 + S.d - t, fromCut = t - S.t0; let fade = 0; if (t < 1.0) fade = 1 - t / 1.0; else if (si < shots.length - 1 && toCut < 0.3) fade = 1 - toCut / 0.3; else if (si > 0 && fromCut < 0.35) fade = 1 - fromCut / 0.35; if (total - t < 0.5) fade = Math.max(fade, 1 - (total - t) / 0.5);
         const fd = $('cnFade'); if (fd) fd.style.opacity = fade.toFixed(3);
-        const tl = $('cnTitle'); if (tl) { const on = t > 0.8 && t < Math.min(6.5, shots[0].d - 0.6); if (tl.dataset.on !== String(on)) { tl.dataset.on = String(on); tl.style.opacity = on ? 1 : 0; tl.style.transform = on ? 'scale(1)' : 'scale(1.04)'; } }
+        const tl = $('cnTitle'); if (tl) { const on = t > OPEN + SHR * 0.7 && t < OPEN + Math.min(6.5, shots[0].d - 0.6); if (tl.dataset.on !== String(on)) { tl.dataset.on = String(on); tl.style.opacity = on ? 1 : 0; tl.style.transform = on ? 'scale(1)' : 'scale(1.04)'; } }
         const hn = $('cnHero'); if (hn) { const on = S.hero && u > 0.35 && total - t > 0.8; if (hn.dataset.on !== String(on)) { hn.dataset.on = String(on); hn.style.opacity = on ? 1 : 0; hn.style.transform = on ? 'none' : 'translateX(-24px)'; } }
         rect();
       },
-      render() { if (!studio) return; const r = rect(); const pz = 1.35 - Math.min(1, run.t / 14) * 0.15; studio.cam.position.set(-0.34, 1.57, pz); studio.cam.lookAt(-0.43, 1.47, 0);   /* a medium close-up of the anchor, slowly closing in: her lips are readable */ studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
+      render() { if (!studio) return; const r = rect(); const pz = 1.42 - Math.min(1, run.t / 16) * 0.15, k = shrink(), u = clampc(run.t / OPEN, 0, 1), e = u * u * (3 - 2 * u), mx = (a, b) => a + (b - a) * k;   /* the crane shot over the set, then a medium close-up of the anchor beside the title on the LED wall, slowly closing in: her lips are readable */
+        studio.cam.position.set(mx(2.3 - e * 2.3, -0.3), mx(2.15 - e * 0.42, 1.63), mx(5.3 - e * 3.0, pz)); studio.cam.lookAt(mx(-0.5 + e * 0.12, -0.33), mx(1.5, 1.54), 0); studio.cam.fov = mx(42 - e * 6, 33); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); } });
   }
   function lerpAngleC(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
   function drawWindow(r, st) {
@@ -217,19 +185,20 @@ const CINE = (() => {
   const SELFIE = {turn:Math.PI, phone:[1.57, 0, 3.14, 0, 0, 0], D:2.1, cy:1.78, ly:1.58};
   function call(i, onDone) {
     const P = PHASES[i], N = PHASES[i + 1]; if (!P || !N) { onDone && onDone(); return; }
-    const raw = T('calls.' + P.id), lines = Array.isArray(raw) ? raw.filter(l => l[0].length < 2 || l[0][1] === (E.drWon ? 'W' : 'L')).map(l => [l[0][0], l[1]]) : raw; if (!lines || !lines.length) { onDone && onDone(); return; }   // a line marked 'aW' / 'bL' is said only after a won / lost challenge
+    const raw = T('calls.' + P.id), lines = Array.isArray(raw) ? raw.filter(l => l[0].length < 2 || l[0][1] === (E.drWon ? 'W' : 'L')).map(l => [l[0][0], l[1], l[2]]) : raw; if (!lines || !lines.length) { onDone && onDone(); return; } if (!lines.some(l => l[2])) { let n = 0; lines.forEach(l => { if (l[0] === 'b' && n++ % 2 === 0) l[2] = 'swap'; }); }   /* every other answer fills the screen: the one who talks is the one we see */   // a line marked 'aW' / 'bL' is said only after a won / lost challenge
     const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, own = P.callChar && P.callChar(), hc = own || pl.c, base = own ? own.root.position.clone() : pl.pos.clone(), ry0 = hc ? (own && P.callRy != null ? P.callRy : hc.root.rotation.y) : 0;   // the map's hero makes the call (a phase can name another character than the one being played)
     pip = buildBackdropScene(N.id);
-    const hb = addActor(pip, N.hero, 0, 0.15, 0, 1);
+    const hb = addActor(pip, N.hero, 0, 0.15, 0, 1); if (N.id === 'china' && window.MASK) MASK.on(hb);   /* the air of Tangshan is still bad: she answers with her respirator on */
     pl.vehicle = null; if (hc) { hc.root.visible = true; try { const T2 = giveTools(hc); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); T2.phone.position.set(SELFIE.phone[3], SELFIE.phone[4], SELFIE.phone[5]); } } catch (err) {} }
     const ui = mountUI(`<div id="ccWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:10px;overflow:hidden"><span style="position:absolute;left:8px;top:6px;background:#d6001c;font:800 12px Oswald,sans-serif;padding:2px 7px;border-radius:3px">● ${esc(T('ui.video'))}</span><span id="ccWho" style="position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.6);font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:3px">${esc(B.name)}</span></div>
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 24px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><div id="ccName" style="background:#1d63c8;padding:4px 12px;font:700 15px Oswald,sans-serif;letter-spacing:.04em"></div>
       <div id="ccLine" style="background:var(--pan);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);max-width:min(72vw,820px);padding:13px 34px 13px 18px;font:600 clamp(14px,2.1vw,20px)/1.4 Inter,sans-serif;min-height:2.8em;border-left:6px solid #00a651"></div>
-      <button id="ccNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div>${skipHint()}`);
+      <button id="ccNext" class="btn" style="pointer-events:auto;display:none">${esc(T('ui.cont'))}</button></div><div id="ccSlip" style="position:absolute;right:9vw;top:20vh;width:clamp(150px,20vw,250px);transform:translateY(-130%) rotate(-9deg);opacity:0;transition:transform .7s cubic-bezier(.2,1.2,.3,1),opacity .3s;background:linear-gradient(180deg,#fffdf5,#f1ecdc);color:#1c2733;padding:14px 16px 16px;box-shadow:0 14px 34px rgba(0,0,0,.45);border-top:8px solid #1f9a55;font-family:Inter,sans-serif"><div style="font:800 clamp(15px,1.9vw,22px) Oswald,sans-serif;letter-spacing:.04em">${esc(T('reel.slip1'))}</div><div style="font:600 12px Inter,sans-serif;opacity:.75;margin:3px 0 9px">Manaus · AM</div><div style="border-top:2px dashed #b9b29c;padding-top:9px;display:flex;align-items:center;gap:9px"><b style="width:34px;height:34px;border-radius:50%;background:#1f9a55;color:#fff;display:grid;place-items:center;font-size:20px">✓</b><span style="font:700 14px Inter,sans-serif">Iara<br><small style="font-weight:500;opacity:.7">${esc(T('reel.slip2'))}</small></span></div></div>${skipHint()}`);
     const rectW = () => { const r = frameRect(), w = $('ccWin'); if (w) { w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
     const cam0 = camera, f0 = cam0.fov; let k = -1, tt = 0, finished = false; const durs = lines.map(l => 2.2 + l[1].length * 0.06);
-    const showLine = (n) => { const [who, txt] = lines[n]; { const sp = who === 'a' ? hc : hb; if (sp) { sp.sayText = txt; sp.sayDur = durs[n] - 0.45; } }   /* the mouth follows the words */ $('ccName').style.display = ''; $('ccName').textContent = who === 'a' ? A.name : B.name; $('ccLine').style.borderLeftColor = who === 'a' ? '#00a651' : '#1d63c8'; $('ccLine').textContent = ''; sfx(who === 'a' ? 880 : 660, 0.08, 'sine', 0.05); };
-    const finish = () => { finished = true; const b = $('ccNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } $('ccName').style.display = 'none'; };
+    const beepVote = () => { let t0 = 0; for (const [f, d] of [[1480, 0.07], [1850, 0.07], [1480, 0.07], [1850, 0.07], [1480, 0.07], [2220, 0.42]]) { setTimeout(() => sfx(f, d, 'square', 0.035), t0); t0 += d * 1000 + 12; } };   // the little tune of the voting machine
+    const showLine = (n) => { const [who, txt, act] = lines[n]; run.swap = /swap/.test(act || ''); { const nm = $('ccWho'), sl = $('ccSlip'); if (nm) nm.textContent = run.swap ? A.name : B.name; if (sl) { const on = /vote/.test(act || ''); sl.style.opacity = on ? 1 : 0; sl.style.transform = on ? 'rotate(4deg)' : 'translateY(-130%) rotate(-9deg)'; if (on) setTimeout(beepVote, 1500); } } if (/ring/.test(act || '')) { sfx(880, 0.14, 'sine', 0.05, 1100); setTimeout(() => sfx(880, 0.14, 'sine', 0.05, 1100), 260); } { const sp = who === 'a' ? hc : hb; if (sp) { sp.sayText = txt; sp.sayDur = durs[n] - 0.45; } }   /* the mouth follows the words */ $('ccName').style.display = ''; $('ccName').textContent = who === 'a' ? A.name : B.name; $('ccLine').style.borderLeftColor = who === 'a' ? '#00a651' : '#1d63c8'; $('ccLine').textContent = ''; sfx(who === 'a' ? 880 : 660, 0.08, 'sine', 0.05); };
+    const finish = () => { finished = true; run.swap = false; const nm = $('ccWho'); if (nm) nm.textContent = B.name; const sl = $('ccSlip'); if (sl) sl.style.opacity = 0; const b = $('ccNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } $('ccName').style.display = 'none'; };
     rectW();
     begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; }, cleanup() { restoreHud(was); cam0.fov = f0; cam0.updateProjectionMatrix(); if (hc) { hc.root.rotation.y = ry0; hc.root.position.copy(base); if (hc.tools && hc.tools.phone) { hc.tools.phone.visible = false; hc.tools.phone.rotation.set(0, 0, 0); hc.tools.phone.position.set(0, 0, 0); } } E.cam.snap = true; },
       done() { onDone && onDone(); },
@@ -250,7 +219,11 @@ const CINE = (() => {
         ph.root.rotation.y = lerpAngle(ph.root.rotation.y, ang + 0.12, 1 - Math.exp(-dt * 5)); ph.root.position.set(base.x, base.y, base.z);
         rectW();
       },
-      render() { if (!pip) return; const r = rectW(); pip.cam.position.set(0, 1.45, 3.0); pip.cam.lookAt(0, 1.35, 0); pip.cam.aspect = r.w / r.h; pip.cam.updateProjectionMatrix(); drawWindow(r, pip); } });
+      render() { if (!pip) return; const r = rectW(), c = pip.cam;
+        if (run.swap) {   // the friend on the other end fills the screen, her own place behind her; the caller is in the window
+          const e = Math.min(1, tt / 6), W = innerWidth, H = innerHeight; c.fov = 36; c.position.set(0.16 * Math.sin(run.t * 0.3) - 0.12, 1.5, 2.15 - e * 0.22); c.lookAt(-0.02, 1.4, 0); c.aspect = W / H; c.updateProjectionMatrix(); drawWindow({x:0, y:0, w:W, h:H}, pip); c.fov = 32;
+          const a0 = camera.aspect; camera.aspect = r.w / r.h; camera.updateProjectionMatrix(); drawWindow(r, {scene, cam:camera}); camera.aspect = a0; camera.updateProjectionMatrix(); return; }
+        c.position.set(0, 1.45, 3.0); c.lookAt(0, 1.35, 0); c.aspect = r.w / r.h; c.updateProjectionMatrix(); drawWindow(r, pip); } });
   }
   // ---------------- 3) the finale: a video conference (gallery view) — every hero on a laptop / phone camera, in the scenery of his/her own map
   let fin = null;
@@ -331,31 +304,22 @@ const CINE = (() => {
   // the studio: congratulations, a word to whoever is watching (with small things anyone can do), the planet's weather, and the sign-off, when the nine
   // heroes walk in behind the desk. A ticker of joke headlines runs along the bottom. Any key skips to the next item.
   let wr = null;
-  const WRAP_BG = {rio:'rio_night', amazon:'amazon_done', china:'lanyun'};
+  const WRAP_BG = {rio:'rio_night', amazon:'amazon_done', china:'china_lanterns'};
   function wrap(onDone) {
     const ids = PHASES.map(P => P.id), say = (k) => { const v = T('wrap.' + k); return typeof v === 'string' && v && v !== 'wrap.' + k ? v : ''; }, arr = (k) => { const v = T('wrap.' + k); return Array.isArray(v) ? v : []; };
     if (!say('open')) { onDone && onDone(); return; }
     const was = hideHud(), zh = lang === 'zh', durOf = (s) => 2.4 + [...s].length * (zh ? 0.17 : 0.055);
     studio = buildNewsStudio(say('wall') || 'WORLD NEWS');
-    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1);
-    const crew = ids.map((id, k) => { const c = addActor(studio, PHASES[k].hero, -2.8 + k * 0.7, -1.3, 0, 0.94); c.root.visible = false; c.wave = k * 0.37; return c; });
+    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
+    const crew = ids.map((id, k) => { const c = addActor(studio, PHASES[k].hero, -0.5 + (k - 4) * 0.64, -1.02 - 0.42 * (1 - Math.abs(k - 4) / 4), (4 - k) * 0.05, 0.94); c.root.position.y = studio.stageY(c.root.position.x, c.root.position.z); c.root.visible = false; c.wave = k * 0.37; return c; });
     // a ball with its pentagons, a small quadcopter
     const ballT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#16181c';
       for (let i = 0; i < 12; i++) { const x = (i % 6) * 43 + (i < 6 ? 10 : 31), y = i < 6 ? 34 : 92; g.beginPath(); for (let a = 0; a < 5; a++) { const q = a * 1.2566 - 1.57; g.lineTo(x + Math.cos(q) * 13, y + Math.sin(q) * 13); } g.fill(); }
       const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
-    const drone = () => { const g = new THREE.Group(), wh = new THREE.MeshStandardMaterial({color:0xf4f6f8, roughness:0.35, metalness:0.2}), dk = new THREE.MeshStandardMaterial({color:0x22262c, roughness:0.5}), rot = new THREE.MeshBasicMaterial({color:0x9aa4ae, transparent:true, opacity:0.35, depthWrite:false});
-      const b = (m, x, y, z, sx, sy, sz, geo = new THREE.BoxGeometry(1, 1, 1)) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); g.add(o); return o; };
-      b(wh, 0, 0, 0, 0.2, 0.06, 0.24); b(dk, 0, -0.045, 0.08, 0.06, 0.04, 0.05); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const a = b(dk, x * 0.1, 0.01, z * 0.1, 0.03, 0.02, 0.2); a.rotation.y = Math.atan2(x, z); g.userData.rot = g.userData.rot || []; g.userData.rot.push(b(rot, x * 0.17, 0.04, z * 0.17, 0.13, 0.005, 0.13, new THREE.CylinderGeometry(1, 1, 1, 18))); }
-      b(new THREE.MeshBasicMaterial({color:0x35d0ff}), 0, 0.035, -0.12, 0.05, 0.012, 0.012); return g; };
+    const drone = () => LANYUN.drone(0.62);   // the very quadcopter of the game (models/drone.glb)
     // poses checked on the models: a wave with the upper arm below the shoulder (a level arm crumples the sleeve), a knee juggle
     const wave = (c, dt, t) => { const k = Math.sin(t * 7); c.pose = {sh:[0.05, -1.15], shz:[0.1, 0.55 + k * 0.12], el:[0, -1.55 + k * 0.2]}; animChar(c, dt, 0, 'pose'); };
     const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
-    const namaste = (c, w) => { const G = c.glb; if (!G || w <= 0) return; const B = G.B, R0 = c.root; R0.updateMatrixWorld(true); R0.getWorldQuaternion(_q2); _ik.s = B.hips.getWorldScale(_ik.r).y;   // palms together in front of the chest, fingers up
-      const ch = R0.worldToLocal(B.chest.getWorldPosition(new THREE.Vector3())), nk = R0.worldToLocal(B.neck.getWorldPosition(new THREE.Vector3()));
-      for (const i of [0, 1]) { const hd = B['hand_' + (i ? 'p' : 'n')], sx = Math.sign(R0.worldToLocal(hd.getWorldPosition(_v1)).x) || 1;
-        armIK(G, B, i, R0.localToWorld(_v1.set(sx * 0.045, ch.y + (nk.y - ch.y) * 0.05, ch.z + 0.17)), _v2.set(sx * 0.8, -1, -0.1).normalize().applyQuaternion(_q2), w);
-        hd.updateMatrixWorld(true); hd.parent.getWorldQuaternion(_q1).invert(); _v2.set(-sx * 0.08, 1, 0.22).normalize().applyQuaternion(_q2).applyQuaternion(_q1);
-        _q1.setFromUnitVectors(_v1.copy(hd.position).normalize(), _v2); hd.quaternion.slerp(_q1, w); hd.updateMatrixWorld(true); } };
     const lift = (u) => ({hip:[-1.45 * u, 0], knee:[1.5 * u, 0.08], sh:[0.12, 0.12], shz:[-0.32, 0.32], el:[-0.5, -0.5]});
     // the reports
     const segs = [{kind:'studio', shot:'open', line:say('open')}];
@@ -396,7 +360,7 @@ const CINE = (() => {
       cleanup() { restoreHud(was); if (wr) { wr.segs.forEach(s => s.st && s.st.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); })); wr = null; } },
       done() { onDone && onDone(); },
       update(dt) {
-        const t = (run.t += dt); if (!wr) return; if (t >= total) return end();
+        const t = (run.t += dt); if (!wr) return; if (studio && studio.tick) studio.tick(dt); if (t >= total) return end();
         const i = segAt(t), S = segs[i], u = (t - S.t0) / S.d;
         if (i !== wr.cur) { wr.cur = i; wr.tt = 0; const ln = $('wrLine'); if (ln) ln.textContent = '';
           if (S.line) { anchor.sayText = S.line; anchor.sayDur = durOf(S.line) - 0.5; sfx(660, 0.07, 'sine', 0.04); }
@@ -416,7 +380,7 @@ const CINE = (() => {
         if (S.kind === 'city') { const c = S.c, k = S.k, T0 = run.t;
           if (S.mode === 'juggle') { const per = 0.95, tau = (T0 % per) / per, dl = tau < 0.5 ? tau : tau - 1; c.pose = lift(Math.exp(-((dl / 0.17) ** 2))); animChar(c, dt, 0, 'pose');   /* the ball meets the thigh as the knee tops out */
             S.ball.position.set(S.kc.x, S.kc.y + 0.17 + 0.62 * 4 * tau * (1 - tau), S.kc.z + 0.02); S.ball.rotation.x -= dt * 5; }
-          else if (S.mode === 'namaste') { for (const cc of [c, S.c2]) { const w = Math.min(1, Math.max(0, (wr.tt - 0.4) / 0.5)) * Math.min(1, Math.max(0, (S.d - 1.3 - wr.tt) / 0.5)); if (w > 0 || wr.tt < 1) { animChar(cc, dt, 0, 'idle'); namaste(cc, w); } else wave(cc, dt, T0); } }
+          else if (S.mode === 'namaste') { for (const cc of [c, S.c2]) { if (wr.tt > 0.35 && !cc.nmst) { cc.nmst = 1; MOVES.play(cc, 'namaste', 3.2); } if (wr.tt < 3.7) animChar(cc, dt, 0, 'idle'); else wave(cc, dt, T0); } }   /* the same greeting as everywhere else in the game (js/movelib.js) */
           else if (S.mode === 'pilot') { if (wr.tt < S.d * 0.55) animChar(c, dt, 0, 'phone'); else wave(c, dt, T0); }
           else if (S.mode === 'wave') wave(c, dt, T0);   /* flies it from the phone, then waves */
           else animChar(c, dt, 0, S.mode);
@@ -429,13 +393,13 @@ const CINE = (() => {
       render() { if (!wr || wr.cur < 0) return; const S = segs[wr.cur], u = Math.min(1, (run.t - S.t0) / S.d), e = u * u * (3 - 2 * u), W = innerWidth, H = innerHeight;
         const full = {x:0, y:0, w:W, h:H};
         if (S.kind === 'city') { const cam = S.st.cam; cam.fov = 34; const wd = S.wide ? 0.6 : 0, up = S.up ? 0.3 : 0; cam.position.set(Math.sin(run.t * 0.25) * 0.08, 1.42 + wd * 0.2 - e * 0.04, 3.4 + wd - e * 0.55); cam.lookAt(0, 1.3 + wd * 0.3 + up, 0); cam.aspect = W / H; cam.updateProjectionMatrix(); drawWindow(full, S.st);
-          const r = rect(); studio.cam.position.set(-0.34, 1.57, 1.3); studio.cam.lookAt(-0.43, 1.47, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); return; }
+          const r = rect(); studio.cam.position.set(-0.3, 1.63, 1.3); studio.cam.lookAt(-0.41, 1.54, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); return; }
         const sc = studio.cam; let p, l, f = 34;
-        if (S.shot === 'open') { p = tmpP.set(-0.2 + (1 - e) * 0.6, 1.62, 4.2 - e * 2.3); l = tmpL.set(-0.4, 1.38, 0); }
+        if (S.shot === 'open') { p = tmpP.set(1.9 - e * 2.1, 2.05 - e * 0.36, 4.9 - e * 2.9); l = tmpL.set(-0.45, 1.5 - e * 0.02, 0); f = 40 - e * 6; }
         else if (S.shot === 'congrats') { p = tmpP.set(-0.3 + Math.sin(run.t * 0.3) * 0.05, 1.55, 2.3 - e * 0.25); l = tmpL.set(-0.45, 1.4, 0); f = 32; }
         else if (S.shot === 'act') { p = tmpP.set(0.6, 1.55, 2.6 - e * 0.3); l = tmpL.set(-0.35, 1.35, 0); }
         else if (S.shot === 'weather') { p = tmpP.set(-1.2, 1.7, 3.2); l = tmpL.set(-0.2, 1.3, -0.4); }
-        else { p = tmpP.set(0, 1.62 + e * 0.35, 1.8 + e * 3.6); l = tmpL.set(-0.2, 1.35, -0.6); f = 34 + e * 8; }
+        else { p = tmpP.set(-0.45, 1.66 + e * 0.5, 1.9 + e * 3.5); l = tmpL.set(-0.5, 1.42 + e * 0.1, -0.7); f = 34 + e * 10; }
         sc.position.copy(p); sc.lookAt(l); sc.fov = f; sc.aspect = W / H; sc.updateProjectionMatrix(); drawWindow(full, studio); } });
     const rect = () => { const w = $('wrWin'), S = wr && segs[wr.cur], on = S && S.kind === 'city', r = frameRect(); if (w) { w.style.display = on ? '' : 'none'; w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
     const S_ = (n, o) => { try { return S(n, o); } catch (e) { return false; } };
@@ -443,7 +407,7 @@ const CINE = (() => {
   function lerpAngle(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; }
 
   return {
-    news, call, finale, wrap, SELFIE, fullscreen: () => !!fin || !!wr || !!(window.OPENING && OPENING.active()),
+    news, call, finale, wrap, SELFIE, fullscreen: () => !!fin || !!wr || !!(run && run.swap) || !!(window.OPENING && OPENING.active()),
     _k: {begin, end, mountUI, unmountUI, skipHint, hideHud, restoreHud},   // shared with the opening film (js/opening.js)
     active: () => !!run,
     skip: () => { const r = run; if (r && r.t > 0.7) { r.skipTo ? r.skipTo() : end(); } },   // the gamepad's way in (keys and taps come through r.skip)

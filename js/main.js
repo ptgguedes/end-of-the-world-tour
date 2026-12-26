@@ -59,7 +59,7 @@ $('mLang').onclick = () => {
 };
 $('mDiff').onclick = () => {
   const D = ['easy', 'normal', 'hard'];
-  const done = menuPop('🎚 ' + esc(T('ui.difficulty')), '<div class="langs">' + D.map(d => `<button data-d="${d}" class="${d === E.diff ? 'on' : ''}">${esc(T('ui.' + d))}</button>`).join('') + '</div>');
+  const done = menuPop('🎚 ' + esc(T('ui.difficulty')), '<div class="langs dif">' + D.map(d => `<button data-d="${d}" class="${d === E.diff ? 'on' : ''}"><b>${esc(T('ui.' + d))}</b><small>${esc(REEL.T('df_' + d))}</small></button>`).join('') + '</div><style>.langs.dif{display:grid;grid-template-columns:1fr;gap:9px;max-width:560px;margin:0 auto}.langs.dif button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:11px 16px 12px;height:auto;width:100%}.langs.dif b{font-size:1.12em}.langs.dif small{font:500 12.5px/1.4 Inter,sans-serif;opacity:.86;text-transform:none;letter-spacing:0;white-space:normal}@media (max-height:420px){.langs.dif{grid-template-columns:repeat(3,1fr);max-width:720px}.langs.dif small{font-size:11px}.langs.dif button{padding:9px 11px}}</style>');
   $('ovl').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { E.diff = b.dataset.d; try { localStorage.setItem('eowt_diff', E.diff); } catch (e) {} done(); });
   setMenuFocus(menuButtons(), Math.max(0, D.indexOf(E.diff)));
 };
@@ -108,12 +108,12 @@ function startPhase(i) {
     E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); DOWNHILL.play(() => startPhase(i)); return; } catch (err) { console.error(err); } }
   E.run++; closeOvl(); closeDialog(true);
   E.phaseIdx = i; const P = E.phase = PHASES[i]; UI.accent(P.id); SFX.phaseStart(P.id);
-  E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = P.time || 300; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 0; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
+  E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = Math.round((P.time || 300) * E.cfg().time / 5) * 5; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 2.5; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
   E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
   P.sky.look = P.id; newScene(P.sky); VX.live.length = 0;
   P.build(); flushBake(); FXP.enrich(); try { DRESS.start(P.id); } catch (err) { console.error(err); } KIT.scan(scene); // any prop still queued for baking
   { const pl = E.player; if (P.groundAt && pl && pl.c) { pl.pos.y = P.groundAt(pl.pos.x, pl.pos.z); pl.c.root.position.y = pl.pos.y; E.cam.y = pl.pos.y; } E.cam.snap = true; }
-  try { scatterPowers(); } catch (e) { console.error(e); }
+  try { scatterPowers(); E.settle(); } catch (e) { console.error(e); }
   tickerId = P.id; setTicker();
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden');
   $('detBox').classList.toggle('hidden', P.stealth === false);
@@ -135,7 +135,7 @@ function controlsOf(P) { // the actions this map uses, each with the icon and la
   if (P.touchJump !== false && !list.includes('jump') && !['delhi', 'geneva', 'ba'].includes(P.id)) list.push('jump');
   if (P.id !== 'delhi' && !list.includes('phone')) list.push('phone');
   const act = T('ui.act') || {}, label = (k) => lab[k] ? (act[lab[k]] || lab[k]) : k === 'mega' ? act.mega : k === 'jump' ? act.jump : k === 'phone' ? act.phone : T('ui.' + k);
-  return list.map(k => ({k, icon:TICON[ic[k] || (k === 'use' ? 'car' : k === 'fire' ? 'kick' : k)] || TICON.talk, label:label(k)}));
+  return list.map(k => ({k, ik:ic[k] || (k === 'use' ? 'car' : k === 'fire' ? 'kick' : k), icon:TICON[ic[k] || (k === 'use' ? 'car' : k === 'fire' ? 'kick' : k)] || TICON.talk, label:label(k)}));
 }
 function applyControls(P) {
   const C = controlsOf(P), on = new Set(C.map(c => c.k));
@@ -158,7 +158,7 @@ function showIntroCard(P) {
       <h2>${esc(T(P.id + '.city'))}</h2>
       <div class="hn">${esc(T('ui.hero'))}: <b>${esc(T(P.id + '.hero'))}</b> — ${esc(T(P.id + '.heroDesc'))}</div>
       <ul>${T(P.id + '.intro').map(s => '<li>' + esc(s) + '</li>').join('')}</ul>
-      <div class="ctl">⏱ ${Math.floor((P.time || 300) / 60)}:${String((P.time || 300) % 60).padStart(2, '0')} · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×${E.lives}${isTouch ? '' : ' · ⏸ Enter / Start'}</div><div class="ctl">🏆 ${esc(T('ui.score.hint'))}${SCORE.best(P.id) ? ' · ' + esc(T('ui.score.best')) + ': <b>' + SCORE.num(SCORE.best(P.id)) + '</b>' : ''}</div><div class="ctls">${controlsLine(P)}</div>
+      <div class="ctl">⏱ ${(t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'))(Math.round((P.time || 300) * E.cfg().time / 5) * 5)} · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×${E.lives}${isTouch ? '' : ' · ⏸ Enter / Start'}</div><div class="ctl">🏆 ${esc(T('ui.score.hint'))}${SCORE.best(P.id) ? ' · ' + esc(T('ui.score.best')) + ': <b>' + SCORE.num(SCORE.best(P.id)) + '</b>' : ''}</div><div class="ctls">${controlsLine(P)}</div>
     </div></div></div>
     <div class="ft"><button class="btn" id="goBtn">${esc(T('ui.play'))}</button></div></div>`);
   $('goBtn').onclick = () => { closeOvl(); if (P.openUpdate) return startOpening(P); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh'); };

@@ -706,6 +706,12 @@
   // pass (Space / A): ground pass towards the stick · shoot (E, R or click / X, RT): hold for power, stick picks the corner · through ball (F / Y) · lob or slide tackle (C / B) · switch player (Q / LB) · sprint (Shift / RB)
   // before the whistle: Valentina walks in from the street, her team is waiting; what they play for
   let preT = false;
+  // the referee's announcements, across the middle of the picture: kick-off, extra time. A ribbon in the club's colours runs in, the words land on it, and it runs out again
+  function bigCall(kind, sub) { let e = document.getElementById('bcall'); if (e) e.remove(); e = document.createElement('div'); e.id = 'bcall'; const et = kind === 'et', c1 = et ? '#e0a800' : '#5fb6ea', c2 = et ? '#7a1020' : '#0b2f6b', txt = REEL.T(et ? 'ba_et' : 'ba_ko');
+    e.innerHTML = `<style>#bcall{position:fixed;left:0;right:0;top:40%;transform:translateY(-50%);z-index:22;pointer-events:none;height:clamp(92px,23vh,190px);font-family:Oswald,"Arial Narrow",sans-serif;color:#fff;animation:bcO .45s ease-in 2.25s forwards}#bcall .r{position:absolute;inset:0;transform:skewY(-2.2deg) scaleX(0);transform-origin:0 50%;animation:bcR .42s cubic-bezier(.2,.9,.25,1) forwards;background:linear-gradient(90deg,transparent 0,${c2}f2 12%,${c2} 50%,${c2}f2 88%,transparent 100%);box-shadow:0 18px 50px rgba(0,0,0,.35)}#bcall .r:before,#bcall .r:after{content:"";position:absolute;left:0;right:0;height:7px;background:linear-gradient(90deg,transparent,${c1} 16%,#fff 50%,${c1} 84%,transparent)}#bcall .r:before{top:-11px}#bcall .r:after{bottom:-11px}
+      #bcall .t{position:absolute;inset:-14px 0 14px;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,30px);transform:skewY(-2.2deg)}#bcall b{font-weight:700;font-size:clamp(28px,min(6.6vw,12vh),84px);line-height:1.04;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 5px 0 rgba(0,0,0,.28);opacity:0;animation:bcT .5s cubic-bezier(.2,1.5,.35,1) .2s forwards;white-space:nowrap}#bcall small{display:block;font:600 clamp(11px,1.6vw,18px)/1.2 Oswald,sans-serif;letter-spacing:.2em;color:${et ? '#ffe08a' : '#cfeaff'};text-align:center;margin-top:.55em;text-shadow:none}#bcall svg{width:clamp(38px,7.4vw,84px);height:auto;flex:none;opacity:0;animation:bcB .6s cubic-bezier(.2,.8,.3,1) .16s forwards}
+      @keyframes bcR{to{transform:skewY(-2.2deg) scaleX(1)}}@keyframes bcT{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:scale(1)}}@keyframes bcB{0%{opacity:0;transform:translateX(-34vw) rotate(-620deg)}100%{opacity:1;transform:none}}@keyframes bcO{to{opacity:0;transform:translateY(-50%) scaleY(.1)}}@media (prefers-reduced-motion:reduce){#bcall *{animation-duration:.01s!important}}</style><div class="r"></div><div class="t">${et ? '<svg viewBox="0 0 64 64"><circle cx="32" cy="35" r="25" fill="#fff" stroke="#151a26" stroke-width="4"/><path d="M32 35V19" stroke="#c8102e" stroke-width="5" stroke-linecap="round"/><path d="M32 35l11 7" stroke="#151a26" stroke-width="5" stroke-linecap="round"/><path d="M26 4h12v7H26z" fill="#151a26"/><circle cx="32" cy="35" r="3.4" fill="#151a26"/></svg>' : '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#151a26" stroke-width="3"/><path d="M32 20l11 8-4 13H25l-4-13z" fill="#151a26"/><g stroke="#151a26" stroke-width="3" fill="none"><path d="M32 20V6M43 28l14-6M39 41l9 13M25 41l-9 13M21 28L7 22"/></g><path d="M26 3.6h12L32 9zM60 25l-1.5 12-6-7zM4 25l1.500 12 6-7zM45 57l-6 3-1-7zM19 57l6 3 1-7z" fill="#151a26"/></svg>'}<b>${esc(txt)}<small>${esc(sub)}</small></b></div>`; document.body.appendChild(e); setTimeout(() => e.remove(), 2800); }
+  P._bigCall = bigCall;
   function beforeMatch(go) {
     const R = k => REEL.T(k), V = E.player.c, [m1, m2, m3] = mates.map(m => m.c), Z = FC.z + FD - 3.4, X = FC.x, e = REEL.sm, me = T('ba.hero'), at = (x, y, z, lx, ly, lz) => { camera.position.set(X + x, y, Z + z); camera.lookAt(X + lx, ly, Z + lz); }, pl = E.player, set = o => { for (const [k, c] of [['v', V], ['a', m1], ['b', m2], ['c', m3]]) { const q = o[k]; if (q) { REEL.put(c, X + q[0], 0, Z + q[1], q[2]); const w = k === 'v' ? pl : mates.find(m => m.c === c); w.h = q[2]; } } };
     let walk = 0; E.enemies.forEach(q => { q.c.root.visible = false; q.holder.visible = false; q.el.style.display = 'none'; }); E.voters.forEach(v => { v.el.style.display = 'none'; }); clubEl.style.display = 'none'; const RH = rivals.map(r => [r.pos.clone(), r.h]); keeper.c.root.visible = true;
@@ -736,7 +742,7 @@
   let fx = null;
   const makeFx = () => { if (fx) fx.reset(); fx = BAPOWER.make({FC, FW, FD, GH, ball, squad, keeper, ctl:() => ctl, setCtl:e => { ctl = e; }, owner:() => owner, setOwner:e => { owner = e; }, outOf, stick, ev, post, roar, goalIn, gkGain, clearCharge:() => { charge = null; }}); E.auraAt = () => match && ctl ? ctl.pos : null; };
   function startMatch() {
-    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('cancha', 0.8); updHUD(); toast(T('ba.kickoff'), 2.5); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
+    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('cancha', 0.8); updHUD(); bigCall('ko', 'LA ESPERANZA × MOTOSSERRA FC'); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
     E.player.crouch = false; ctl = H; cursor.visible = true; camX = FC.x; makeFx(); resetBall();
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.converted = true; e.el.style.display = 'none'; });
   }
@@ -989,11 +995,13 @@
   function gkLie(g, d) { g.down = d; g.downMax = d; g.lie = g.lastSide || 1; }   // after a dive: stays on the ground a moment, then gets up
   function clampGK(g) { const dir = dirOf(g.team), gx = ownGoalX(g.team); g.pos.x = dir > 0 ? clamp(g.pos.x, gx + 0.45, gx + GK_BOX) : clamp(g.pos.x, gx - GK_BOX, gx - 0.45); g.pos.z = clamp(g.pos.z, FC.z - FD + 0.5, FC.z + FD - 0.5); }
   function gkGain(g, foot) { // the ball is under control: in the hands, or at the feet (back-pass)
-    owner = g; ball.kb = null; ball.vel.set(0, 0, 0); const diving = g.k && (g.k.s === 'dive' || g.k.s === 'jump');
+    owner = g; ball.kb = null; ball.vel.set(0, 0, 0); const diving = g.k && g.k.s === 'dive';   /* a ball taken in a leap is brought down on her feet */
     g.k = {s:foot ? 'foot' : 'hold', t:0, foot, hold:foot ? rand(0.5, 0.9) : rand(0.9, 1.5), cmd:null, give:null};
-    if (diving) { const a = g.act, rem = a && (a.m === 'dive' || a.m === 'gkJump') ? Math.max(0, a.d - a.t) : 0; gkLie(g, 1.45); g.down += rem; g.k.hold += 1.45 + rem; } else   // the dive finishes with the ball in the gloves   // caught in a dive: secures it on the ground, draws it in, then gets up with it g.act = foot ? {m:'receive', t:0, d:0.34} : {m:'gkCatch', t:0, d:0.5};
+    if (diving) { const a = g.act, rem = a && (a.m === 'dive' || a.m === 'gkJump') ? Math.max(0, a.d - a.t) : 0; gkLie(g, 1.45); g.down += rem; g.k.hold += 1.45 + rem; } else if (!(g.act && (g.act.m === 'gkSave' || g.act.m === 'gkJump'))) g.act = foot ? {m:'receive', t:0, d:0.34} : {m:'gkCatch', t:0, d:0.62, hi:clamp((ball.pos.y - 0.25) / 1.0, 0, 1)};   /* a dive finishes with the ball in the gloves (she secures it on the ground, draws it in, then gets up with it); a save already under way gathers it into the chest; anything else is picked up here */
     ev('catch' + g.team); if (g.team === 0) { toast('🧤', 0.8); match.hint = Math.max(match.hint, 3.5); } sfx(130, 0.08, 'sine', 0.05);
   }
+  // does she hold it? v = speed of the ball, off = how far to the side of her, y = its height. A ball at the body is held unless it is really hit; stretching sideways, reaching over her head or diving makes it harder
+  const gkHolds = (v, off, y, sk, dive) => clamp((1.27 - (v - 9) / 17) * (0.72 + 0.32 * sk) - Math.max(0, off - 0.42) * 0.5 - (y > 1.9 ? 0.22 : 0) - (dive ? 0.2 : 0), v < 9 ? 0.96 : 0.03, 0.985);
   function gkTouch(g, k, sk) { // glove / body contact with the ball. returns true when the ball was caught, parried or controlled
     if (g.noTouch > 0 || (owner && owner !== g)) return false;
     const a = g.act, sv = a && a.m === 'gkSave' ? a : null, dir = dirOf(g.team), dv = k.s === 'dive' && a ? clamp(a.t / a.d * 2.0, 0, 1) : 0, ext = dv * dv * (3 - 2 * dv), sideZ = k.sideZ || 0;
@@ -1001,7 +1009,7 @@
     const dx = Math.abs(ball.pos.x - g.pos.x), dz = Math.abs(ball.pos.z - cz), sp2 = Math.hypot(ball.vel.x, ball.vel.z), closing = (ball.pos.x - g.pos.x) * ball.vel.x <= 0.5 || sp2 < 4;
     if (dx > 0.75 || dz > rz || ball.pos.y > top || !closing) return false;
     const v = ball.vel.length(), hands = handsOK(g), low = ball.pos.y < 0.5;
-    let pc = clamp(1.05 - (v - 7) / 11, 0.04, 0.97) * (0.55 + 0.45 * sk) + (dz < 0.3 ? 0.08 : 0) - (k.s === 'dive' ? 0.18 : 0);
+    let pc = gkHolds(v, dz, ball.pos.y, sk, k.s === 'dive');
     if (!hands) { if (v < 12 && ball.pos.y < 1.3) { gkGain(g, true); return true; } pc = 0; }
     else if (sv ? sv.kind === 'catch' : Math.random() < pc) { gkGain(g, false); return true; }
     // parried (or, with no hands allowed, cleared with the feet): away from the goal and to the side
@@ -1072,8 +1080,8 @@
     if (!owner && !ownPass && k.s === 'guard' && !g.act && g.noTouch <= 0 && toward > 2.5) { // the shot arrives at the keeper: she gets her hands to it (catch it into her chest, or parry it) instead of standing still
       const ahead = (ball.pos.x - g.pos.x) * dir, dzb = ball.pos.z - g.pos.z;
       if (ahead > 0.25 && ahead < 6 && (ahead - 0.3) / toward < 0.2 && Math.abs(dzb) < 1.5 && ball.pos.y < 2.5) {
-        const hi = clamp((ball.pos.y - 0.6) / 1.1, 0, 1), v = ball.vel.length(), pc = clamp(1.05 - (v - 7) / 11, 0.04, 0.97) * (0.55 + 0.45 * sk) + (Math.abs(dzb) < 0.3 ? 0.08 : 0) - (ball.pos.y > 1.9 ? 0.15 : 0) - (Math.abs(dzb) > 0.8 ? 0.12 : 0);
-        g.act = {m:'gkSave', t:0, d:0.62, side:(Math.sign(dzb) || 1) * dir, hi, lat:clamp(dzb * dir / 0.9, -1, 1), kind:v < 8 || Math.random() < pc ? 'catch' : 'parry'}; } }
+        const hi = clamp((ball.pos.y - 0.6) / 1.1, 0, 1), v = ball.vel.length(), pc = gkHolds(v, Math.abs(dzb), ball.pos.y, sk, false);
+        g.act = {m:'gkSave', t:0, d:0.62, side:(Math.sign(dzb) || 1) * dir, hi, lat:clamp(dzb * dir / 0.9, -1, 1), kind:Math.random() < pc ? 'catch' : 'parry'}; } }
     if (!owner && !ownPass && toward > 3 && k.s === 'guard') { // a shot or a pass towards the goal
       const px = goalX + dir * clamp(Math.abs(g.pos.x - goalX), 0.6, 2.4);
       if (k.shot !== ball.shot) { k.shot = ball.shot; k.t0 = match.t; k.err = rand(-1, 1) * (1 - sk) * 1.7; k.react = 0.4 - sk * 0.3 + rand(0, 0.07); k.done = false; }
@@ -1228,7 +1236,7 @@
   };
   P.always = (dt) => { if (RIVER && RIVER.material.normalMap) { const o = RIVER.material.normalMap.offset; o.x = (o.x + dt * 0.012) % 1; o.y = (o.y + dt * 0.004) % 1; } if (match || hudEl) hud(); if (fx) fx.chip(!!match && E.state === 'play' && !match.pause && !match.goal); if (tgtCur && (!match || E.state !== 'play')) tgtCur.visible = false; if (cursor && E.state !== 'play') cursor.visible = false; else if (cursor && match) cursor.visible = true; if (squad && !match && E.state !== 'outro') squad.forEach(e => { if (!e.isHero) { e.c.root.rotation.y = e.h; animChar(e.c, dt, 0, 'idle'); } }); if (crowd) crowd.forEach(p => { if (p.hop > 0) p.hop -= dt; animChar(p.c, dt, 0, p.hop > 0 ? 'cheer' : p.flag ? 'flag' : 'idle'); }); };
   P.counters = () => match ? [['🤝 ' + T('ba.counter'), E.count, P.need], ['⚽ ' + T('ba.counterB'), goals || 0, NEED2]] : [['🤝 ' + T('ba.counter'), E.count, P.need], ['📱 ' + T('ui.disCounter'), filmed, NF]];   // the 3-goal objective appears once the team is on the pitch
-  P.onTimeUp = () => { if (match && goals === them && !match.ot) { match.ot = true; E.timeLeft = 60; whistle('start'); toast('⏱ ' + T('ba.otTime'), 3); sfx(900, 0.4, 'sine', 0.05); return true; }   // level at full time: one minute of extra time
+  P.onTimeUp = () => { if (match && goals === them && !match.ot) { match.ot = true; E.timeLeft = 60; whistle('start'); bigCall('et', goals + ' × ' + them + '  ·  +1:00'); sfx(900, 0.4, 'sine', 0.05); return true; }   // level at full time: one minute of extra time
     if (match) whistle('end'); if (match && goals > them) { toast('⏱ ' + goals + ' × ' + them, 2.5); jingle(); E.timeLeft = 0.01; E.complete(); return true; } return false; }; // full time with the lead = victory
   P.goal = () => match ? fmt(T('ba.goalMatch'), {n:goals, need:NEED2}) + ' · ' + goals + ' × ' + them + (goals > them ? ' ✔' : '') : street() ? T('ba.toClub') : [E.count < P.need ? fmt(T('ba.goalStreet'), {n:E.count, need:P.need}) : '', filmed < NF ? '📱 ' + fmt(T('ba.goalFilm'), {d:filmed, nd:NF}) : ''].filter(Boolean).join(' · ');
   P.titleCam = (dt, t) => { camera.position.set(Math.sin(t * 0.06) * 30, 12, 30 + Math.cos(t * 0.06) * 10); camera.lookAt(0, 4, 0); };

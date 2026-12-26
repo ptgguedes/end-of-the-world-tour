@@ -1622,7 +1622,7 @@
     });
     const all = [];
     for (let i = 0; i < 16; i++) traffic.push(carAgent(pick(['sedan', 'suv', 'pickup', 'sedan']), pick(CARCOL), rectLoop(LOOPRECTS[i % LOOPRECTS.length]), rand(8.5, 12), false, all));
-    const nE = E.diff === 'hard' ? 6 : 4;
+    const nE = E.diff === 'hard' ? 6 : E.diff === 'easy' ? 3 : 4;
     for (let i = 0; i < nE; i++) eCars.push(carAgent('pickup', 0xa8101f, rectLoop(LOOPRECTS[[0, 1, 3, 2, 4, 5][i]]), rand(7.5, 9.5), true, all));
     // people on the pavements: they walk around their block (some with a dog), a few joggers
     for (let i = 0; i < 18; i++) { const bx = i % 6, bz = (i * 5 + 2) % 6; if (BT[bz][bx] === 'M') continue; const x0 = S[bx], x1 = S[bx + 1], z0 = S[bz], z1 = S[bz + 1], o = 7;

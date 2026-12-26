@@ -328,7 +328,7 @@ function glbMouthMat(c) {
         float fold = (1.0 - smoothstep(0.0, 0.0016, abs(dy - (U - D) * 0.5) - 0.5 * (U + D))) * (1.0 - smoothstep(0.85, 1.15, abs(xs - mc) / hw)) * front * smoothstep(0.02, 0.25, uMouth) * (1.0 - inner.a);
         diffuseColor.rgb *= 1.0 - 0.18 * fold;
       }`); };
-  m.customProgramCacheKey = () => 'glbMouth4' + (c.vary ? 'v2' : '');
+  m.customProgramCacheKey = () => 'glbMouth4' + (c.vary ? 'v2' : '') + (/jaspal/.test(String((c.opts || {}).glb || '')) ? 'J' : '');
   return m;
 }
 // visemes: a line becomes mouth keys [open, wide, seconds], one jaw cycle per syllable (wide > 0: lips spread, e/i; wide < 0: rounded, o/u).
@@ -515,7 +515,8 @@ function armWeights(sk) {
     for (let u = 0; u < nu; u++) { const k = verts[u][0], x = P.getX(k) * sg, y = P.getY(k); let s0 = 0; verts[u].forEach(v => { s0 += wOf(v, ua); }); val[u] = s0 / verts[u].length;
       if (x <= 0 || y < S.y - 0.32 || y > S.y + 0.16) continue;
       const [tt, r] = geo(k); let wh = 0; HEAD.forEach(b => { wh += wOf(k, b); }); const wl = wOf(k, fa) + (hd >= 0 ? wOf(k, hd) : 0);
-      if (wl > 0.2) { kind[u] = 2; if (tt > 0.3) verts[u].forEach(v => {   // the elbow keeps its blend with the forearm, but nothing of it may stay with the chest
+      if (g.userData.drape && P.getZ(k) < -0.03 && val[u] < 0.13 && wl < 0.02) { kind[u] = 3; val[u] = 0; }   // a stole hanging down the back (Rachana's dupatta) belongs to the back, even where it lies over the arm
+      else if (wl > 0.2) { kind[u] = 2; if (tt > 0.3) verts[u].forEach(v => {   // the elbow keeps its blend with the forearm, but nothing of it may stay with the chest
           const f = wOf(v, fa) + (hd >= 0 ? wOf(v, hd) : 0); if (f > 0.98) return; for (let j = 0; j < 4; j++) { const bb = A[v * 4 + j]; if (bb !== fa && bb !== hd && bb !== ua) W[v * 4 + j] = 0; }
           let slot = -1; for (let j = 0; j < 4; j++) if (A[v * 4 + j] === ua) slot = j; if (slot < 0) for (let j = 0; j < 4; j++) if (W[v * 4 + j] === 0) { slot = j; A[v * 4 + j] = ua; break; }
           if (slot >= 0) W[v * 4 + slot] = 1 - f; }); }
@@ -546,12 +547,12 @@ function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
-    shoulderPivot(sk); armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
+    shoulderPivot(sk); if (/hero_delhi/.test(url)) sk.geometry.userData.drape = true; armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
       if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
-    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(1.0, 0.18, smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
-    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; return m; });   // three shades so a crowd of the same model does not look stamped
+    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
+    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; if (/jaspal/.test(url)) m.customProgramCacheKey = () => 'inkSoft'; return m; });   // three shades so a crowd of the same model does not look stamped
     sk.geometry.computeBoundingSphere(); sk.geometry.boundingSphere.radius *= 1.35;   // room for raised arms and strides when the crowd is frustum-culled
     T.ink = ink;   // T.mouth is found the first time someone with this model speaks
     T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
@@ -699,7 +700,7 @@ function syncGlb(c, snap) {
   // hips height: model legs are shorter than the procedural ones, so contact is solved again with the model's own leg lengths
   const by = c.body.position.y, L = G.Lt + G.Ls; let dy;
   if (['drive', 'ride', 'scooter'].includes(mode) || (mode === 'pose' && c.pose && c.pose.seat)) dy = by + (0.93 - G.hipH);
-  else if (['enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup', 'statue', 'pose'].includes(mode)) dy = by * L / 0.915;
+  else if (['enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup', 'gkGetupBall', 'statue', 'pose'].includes(mode)) dy = by * L / 0.915;
   else { let rm = 0, rp = 0; for (let i = 0; i < 2; i++) { const a = c.legs[i].rotation.x, b = a + c.knees[i].rotation.x; rm = Math.max(rm, G.Lt * Math.cos(a) + G.Ls * Math.cos(b)); rp = Math.max(rp, 0.44 * Math.cos(a) + 0.475 * Math.cos(b)); }
     dy = rm - L + (by - (rp - 0.905)); }
   const sx = loco ? -sn * 0.018 * Math.min(1, w) : 0;
@@ -715,6 +716,7 @@ function syncGlb(c, snap) {
     B.neck.quaternion.multiply(_qb.setFromEuler(_e.set(-0.22, 0, 0))); B.head.quaternion.multiply(_qb.setFromEuler(_e.set(-0.2, 0, 0)));   // eyes stay on the road
     pedalIK(c, G, B); }
   if (c.mic && typeof BAND !== 'undefined') BAND.micIK(c, G, B);
+  if (c.hold) c.hold(c, dt);   // a tool carried in both hands places itself and brings the hands to it (js/arson.js)
   if (c.band && typeof BAND !== 'undefined') BAND.ik(c, G, B);   // a fanfare instrument held in both hands (js/band.js)
 }
 // procedural rig on a bike: hip and knee angles solved every frame from the real pedal positions (no smoothing lag)
@@ -804,8 +806,8 @@ function violinIK(c, G, B, w) { // w 0..1: 0 = violin carried in the hand (as dr
   // left hand comes up to the neck, elbow under the instrument
   _ikT.copy(origin).addScaledVector(_vy, -0.035 * s); _ikP.set(0.15, -1, 0.2).applyQuaternion(_vq).normalize(); armIK(G, B, 1, _ikT, _ikP, clamp((w - 0.35) / 0.65, 0, 1));
   // bow: crosses the strings between bridge and fingerboard; the hand at the frog travels along the bow
-  const st = Math.sin(c.t * 3.1), contact = _vc.clone().addScaledVector(_va, 0.17 * s).addScaledVector(_vy, 0.072 * s), along = 0.2 + 0.28 * (0.5 + 0.5 * st) * e;
-  const bd = _vx.clone().negate().addScaledVector(_va, -0.25).normalize();
+  const st = Math.sin(c.t * 3.1), contact = _vc.clone().addScaledVector(_va, 0.205 * s).addScaledVector(_vy, 0.066 * s), along = 0.2 + 0.28 * (0.5 + 0.5 * st) * e;
+  const bd = _vx.clone().negate().addScaledVector(_vy, 0.1 * Math.sin(c.t * 1.55)).normalize();   /* square to the strings, half way between the bridge and the end of the fingerboard; it rolls a little from string to string */
   const hand = contact.clone().addScaledVector(bd, -along * s).addScaledVector(_vy, 0.08 * s);   // the bow hangs 8 cm under the wrist (in the palm): the wrist rides above the strings so the hair lies on them, not under the violin
   _ikP.set(-0.8, -0.6, -0.2).applyQuaternion(_vq).normalize(); armIK(G, B, 0, hand, _ikP, e);
   const hb = B.hand_n; if (g.parent !== hb) hb.add(g); hb.updateMatrixWorld(true); hb.getWorldQuaternion(_vq); _vm.lookAt(new THREE.Vector3(), bd.clone().negate(), _vy); _vq2.setFromRotationMatrix(_vm);
@@ -1321,8 +1323,9 @@ function animChar(c, dt, speed, mode = 'walk') {
       hip[L] = (0.12 * ld * (1 - jb) - 1.0 * jb) * on; knee[L] = (1.1 * ld * (1 - jb) + 0.12 * jb) * on;   // tackling leg: cocked back, then shot out straight and low
       lean = (0.28 * ld + 0.14 * jb) * on; twist = (L ? 1 : -1) * (0.16 * ld + 0.12 * jb) * on; sway = 0; by = -0.07 * ld * on;
       sh = [-0.35 * on, -0.35 * on]; shz = [(0.35 + 0.45 * jb) * on + 0.08, -((0.35 + 0.45 * jb) * on + 0.08)]; el = [-0.5 * on, -0.5 * on]; headX = 0.35 * on; break; }
-    case 'gkHold': sh = [-0.2, -0.2]; el = [-1.65, -1.65]; shz = [0.27, -0.27]; lean += 0.06; headX = 0.15; break;   // ball hugged at the chest, a glove on each side of it
-    case 'gkCatch': { const q = Math.sin(clamp(c.ap || 0, 0, 1) * Math.PI * 0.5); hip = [-0.45 * q, -0.45 * q]; knee = [0.8 * q, 0.8 * q]; lean = 0.3 * q; sh = [-1.2 * q, -1.2 * q]; el = [-0.9 * q, -0.9 * q]; shz = [0.22, -0.22]; headX = 0.2; break; }
+    case 'gkHold': sh = [-0.2, -0.2]; el = [-1.65, -1.65]; shz = [0.27, -0.27]; lean += 0.06; headX = 0.12 + Math.sin(c.t * 1.1) * 0.05; headY = Math.sin(c.t * 0.9) * 0.32; break;   // ball hugged at the chest, a glove on each side of it
+    case 'gkCatch': { const p = clamp(c.ap || 0, 0, 1), S = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, dn = S(p / 0.34) * (1 - S((p - 0.42) / 0.5)), g = S((p - 0.3) / 0.45), L = 1 - clamp(c.hi || 0, 0, 1), m = (a, b) => a + (b - a) * g;   // she goes down to a low ball with both gloves behind it, scoops it up and rises with it hugged to the chest; a ball at the body is simply taken in
+      hip = [-(0.4 + 0.75 * L) * dn, -(0.4 + 0.55 * L) * dn]; knee = [(0.7 + 0.75 * L) * dn, (0.7 + 0.95 * L) * dn]; lean = (0.12 + 0.62 * L) * dn + 0.06 * g; const w = S(p / 0.16); sh = [m(-(1.25 - 0.5 * L), -0.2) * w, m(-(1.25 - 0.5 * L), -0.2) * w]; el = [m(-(0.85 - 0.6 * L), -1.65) * w, m(-(0.85 - 0.6 * L), -1.65) * w]; shz = [0.2 + 0.07 * g, -0.2 - 0.07 * g]; headX = 0.2 + 0.2 * L * dn; break; }
     case 'dive': { const p = clamp(c.ap || 0, 0, 1), sd = c.side || 1, hi = c.hi === undefined ? 0.5 : c.hi, S = (x) => x * x * x * (x * (x * 6 - 15) + 10);   // load (crouch, arms back) -> push-off with the arms leading -> flight -> landing on the side, arms absorbing
       if (p < 0.12) { const l = S(p / 0.12); hip = [-0.55 * l, -0.55 * l]; knee = [0.95 * l, 0.95 * l]; lean = 0.25 * l; sh = [-0.55 + 0.2 * l, -0.55 + 0.2 * l]; shz = [0.5, -0.5]; el = [-0.75 - 0.2 * l, -0.75 - 0.2 * l]; by = -0.12 * l; sway = sd * 0.08 * l; twist = 0; headX = -0.05; break; }
       const ea = S(clamp((p - 0.08) / 0.3, 0, 1)), e = S(clamp((p - 0.12) / 0.4, 0, 1)), fl = Math.sin(clamp((p - 0.12) / 0.66, 0, 1) * Math.PI), lan = S(clamp((p - 0.7) / 0.3, 0, 1));
@@ -1377,7 +1380,7 @@ function animChar(c, dt, speed, mode = 'walk') {
   if (c.nodX) headX += c.nodX;   // speech: a small dip of the head with the stressed syllables
   L(c.head, 'y', -twist * 0.7 + headY); L(c.head, 'x', headX); L(c.headAnchor, 'x', headX); L(c.headAnchor, 'y', -twist * 0.7 + headY);
   // feet: keep soles parallel to the ground on the support leg, toe down on the swing leg
-  const contact = !['bike', 'drive', 'ride', 'scooter', 'statue', 'pose', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup'].includes(mode);
+  const contact = !['bike', 'drive', 'ride', 'scooter', 'statue', 'pose', 'enter', 'jump', 'slide', 'getup', 'dive', 'gkGetup', 'gkGetupBall'].includes(mode);
   if (c.ankles) for (let i = 0; i < 2; i++) {
     const legA = c.legs[i].rotation.x + c.knees[i].rotation.x;
     const swing = moving && contact ? Math.max(0, Math.sin(c.phase + 1.9 + i * Math.PI)) : 0;

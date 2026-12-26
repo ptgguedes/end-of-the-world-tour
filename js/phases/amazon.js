@@ -13,7 +13,7 @@
     npcRegion:'amz', // NPC models: this map's own cast first (npc_amz_<kind>_<f|m>), then the shared cast
     id:'amazon', cine:true, npcGround:true, flag:'br', music:'boi', callMode:'video', need:10, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'extinguish'}, touchLabels:{fire:'extinguish'},
     sky:{top:0x9a8a78, bot:0xe8b878, fog:0xc8a078, sunPos:[-300, 200, -900], clouds:3, hemi:0.5, sunColor:0xffc890},
-    hero:{glb:'models/hero_amazon.glb', female:true, skin:0x9a6a44, eye:0x1a1008, hair:0x0d0a08, style:'long', top:0xe86a10, longSleeve:true, legs:0x3a4a2a, shoes:'boots', bootColor:0x2a2a2a, hat:'helmet', hatColor:0xe8e8e0, extras:['backpack', 'megaphone'], packColor:0xc8a020},
+    hero:{glb:'models/hero_amazon.glb', loose:1, female:true, skin:0x9a6a44, eye:0x1a1008, hair:0x0d0a08, style:'long', top:0xe86a10, longSleeve:true, legs:0x3a4a2a, shoes:'boots', bootColor:0x2a2a2a, hat:'helmet', hatColor:0xe8e8e0, extras:['backpack', 'megaphone'], packColor:0xc8a020},
   };
   let dis, done, aldeiaEl, natives, glowMat, emberMat;
   const allDone = () => E.count >= P.need && put >= NEED2 && dis >= NEED3;
@@ -297,7 +297,7 @@
       g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       g.position.set(-44, 0, 40); g.rotation.y = 0.6; bake(g); for (const o of [-3.0, -1.2, 0.6, 2.4]) E.circle(-44 + Math.sin(0.6) * o, 40 + Math.cos(0.6) * o, 1.5); }
     // signs on the road
-    const sign = (x, z, lines, bg, ry = 0) => { PB(wood, x, 1.2, z, 0.12, 2.4, 0.12); const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), stdMat({map:textTex(lines, {w:256, h:108, bg, color:'#fff', size:30}), side:THREE.DoubleSide})); sg.position.set(x, 2.3, z); sg.rotation.y = ry; scene.add(sg); E.circle(x, z, 0.15); };
+    const sign = (x, z, lines, bg, ry = 0) => { PB(wood, x, 1.2, z, 0.12, 2.4, 0.12); const sg = new THREE.Group(), f = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), stdMat({map:textTex(lines, {w:256, h:108, bg, color:'#fff', size:30})})), bk = mesh(CG.box, stdMat({color:0x8b9094, roughness:0.55, metalness:0.5}), sg, 0, 0, 0.074); bk.scale.set(2.6, 1.1, 0.02); f.position.z = 0.086; sg.add(f); for (const y of [-0.3, 0.3]) mesh(CG.box, bk.material, sg, 0, y, 0.052).scale.set(2.3, 0.07, 0.03); sg.position.set(x, 2.3, z); sg.rotation.y = ry; scene.add(sg); E.circle(x, z, 0.15); };
     sign(-60, 6.6, ['BR-319', 'KM 248'], '#1d6a3a'); sign(8, -6.6, ['RESERVA', 'EXTRATIVISTA'], '#7a4a1a'); sign(-26, 12, ['PROIBIDO', 'DESMATAR'], '#b81e1e', 0.5);
     // forest: emergent trees, understory trees, palms (açaí), fallen logs and boulders to climb, heliconias
     for (let i = 0; i < 230; i++) { const x = rand(X0 + 2, RX - 6), z = rand(Z0 + 2, Z1 - 2); if (openGround(x, z)) continue; tree(x, z, Math.random() < 0.2); }
@@ -537,10 +537,10 @@
       const v = E.addVoter(makeChar(o), x, z, {type:t}); v.wander = true; v.home = new THREE.Vector3(x, 0, z); }
     // illegal loggers on foot (chainsaws) + log trucks on the dirt road
     E.enemyPaths([[[-60, -30], [-30, -30], [-30, -60]], [[-70, 80], [-70, 10]], [[20, 52], [20, 87], [45, 87]], [[-88, -20], [-50, -20]], [[-60, 84], [-30, 84]], [[30, -60], [50, -60], [50, -88]], [[-88, -70], [-88, -40]], [[-22, 40], [-40, 12]], [[-40, -80], [10, -80]], [[10, -40], [10, -15]], [[-80, 3], [-34, 3]], [[-12, -4], [22, -4]], [[-50, -52], [-8, -52]], [[30, -34], [30, 30]], [[-17, -62], [-17, -14]], [[42, 8], [56, 42]], [[-84, 30], [-60, 56]], [[8, 10], [24, 28]]]).forEach(path => {
-      const c = makeChar({npc:'enemy_amz_grileiro', skin:pick(SKINS), hair:0x2a2a2a, style:'short', top:pick([0x5a5a3a, 0x3a3a3a, 0x7a2a2a]), longSleeve:true, legs:0x3a3a3a, hat:'cap', hatColor:0x2a2a2a, extras:['shades', 'bat'], angry:true, shoes:'boots'});
-      E.addEnemy(c, path, {lines:'amazon.fake', patrol:1.7, chase:4.0, kind:'logger'});
+      const c = makeChar({npc:'enemy_amz_grileiro', skin:pick(SKINS), hair:0x2a2a2a, style:'short', top:pick([0x5a5a3a, 0x3a3a3a, 0x7a2a2a]), longSleeve:true, legs:0x3a3a3a, hat:'cap', hatColor:0x2a2a2a, extras:['shades'], angry:true, shoes:'boots'});
+      const e = E.addEnemy(c, path, {lines:'amazon.fake', patrol:1.7, chase:4.0, kind:'logger'}) || E.enemies[E.enemies.length - 1]; ARSON.saw(c, () => e.state === 'chase');
     });
-    for (let i = 0; i < (E.diff === 'hard' ? 3 : 2); i++) {
+    for (let i = 0; i < (E.diff === 'hard' ? 3 : E.diff === 'easy' ? 1 : 2); i++) {
       const v = makeVehicle('truck', pick([0x5a4a3a, 0x6a3a2a, 0x3a4a5a]), {logs:true}); scene.add(v.g);
       { const x = -85 + i * 60; trucks.push({v, s:i % 2 ? TL + Math.PI * TR + (TB - x) : x - TA, spd:0, stop:0, cd:0}); }
     }
@@ -691,7 +691,7 @@
     let alive = 0, fn = 0; MFX.tick(dt);
     fires.slice().forEach(fr => {
       if (!fr.alive) { return; }
-      alive++; if (quenchT < 0) fr.k = Math.min(1.4, fr.k + dt * 0.022 * (E.diff === 'hard' ? 1.4 : 1));
+      alive++; if (quenchT < 0) fr.k = Math.min(1.4, fr.k + dt * 0.022 * (E.diff === 'hard' ? 1.4 : E.diff === 'easy' ? 0.65 : 1));
       fr.spread -= dt * fr.k; if (fr.spread <= 0 && fr.k > 0.7 && quenchT < 0) { fr.spread = rand(9, 14); const a = rand(0, 6.28); spawnFire(fr.x + Math.cos(a) * rand(6, 9), fr.z + Math.sin(a) * rand(6, 9)); }
       const s = 0.6 + fr.k * 1.6;
       fr.flames.forEach((fl, i) => { if (fn >= FLM.n) return; fl.ph += dt * (4 + i * 0.5); const k = fl.k * (1 + Math.sin(fl.ph) * 0.09 + Math.sin(fl.ph * 2.7) * 0.05); FLM.set(fn++, fr.x + fl.x * (0.55 + s * 0.35), 0, fr.z + fl.z * (0.55 + s * 0.35), s * 1.35 * k, s * 2.5 * k, 0.3 + s * 0.12, fl.sd); });

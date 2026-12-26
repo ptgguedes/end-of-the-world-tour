@@ -9,7 +9,7 @@
    (no chão e nas sacadas) e convencer 10 turistas, conversando, a aderir à marcha pela moradia digna.
    ===================================================================== */
 (window.PHASES = window.PHASES || []).push((() => {
-  const ZN = 96, ZS = -96, NEED = 15, NEED2 = 10, NT = 12, TANK = 10;
+  const ZN = 96, ZS = -96, NEED = 15, NEED2 = 10, NT = 12; let TANK = 10;
   const P = {
     npcRegion:'bcn', // NPC models: this map's own cast first (npc_bcn_<kind>_<f|m>), then the shared cast
     id:'barcelona', cine:true, flag:'es', music:'sevillanas', callMode:'chat', need:NEED, time:390, touch:['talk', 'fire', 'sprint', 'mega', 'jump'], touchIcons:{fire:'squirt'}, touchLabels:{fire:'squirt'}, crosshair:true,
@@ -553,7 +553,7 @@
     E.enemyPaths(PATHS).forEach((path, i) => { const e = E.addEnemy(makeChar(FOEC()), path, {lines:'barcelona.fake', patrol:1.5, chase:3.8, rangeMul:0.8}); addTarget(e, 'sign', FOE[(i + 3) % FOE.length]); });
     // tourists strolling (neutral): a friendly chat about decent housing, and they join the march
     for (let i = 0; i < NT; i++) { const v = E.addVoter(makeChar(TOUR()), i % 3 === 0 ? pick([rand(8, 11), rand(-11, -8)]) : pick([-1, 1]) * rand(3.4, 4.2), ZN - 18 - i * 14.5, {type:'tourist'}); v.wander = true; v.home = v.pos.clone(); v.noFlag = true; v.joined = false; tourists.push(v); } // neutral tourists: talk to them (E / talk button) and answer well to win them over
-    WJ = null; ammo = TANK; fillT = lowT = 0; tankHud(); fLab = FOUNTS.map(() => { const l = E.label('', '<div class="beacon">💧</div>'); l.style.display = 'none'; return l; });
+    WJ = null; TANK = Math.round(10 * E.cfg().tool); ammo = TANK; fillT = lowT = 0; tankHud(); fLab = FOUNTS.map(() => { const l = E.label('', '<div class="beacon">💧</div>'); l.style.display = 'none'; return l; });
     E.setHero(P.hero, 0, 82, Math.PI); E.player.mode = 'hold';
   };
   const eye = () => tmpV2.set(E.player.pos.x, E.player.pos.y + 1.5, E.player.pos.z);
