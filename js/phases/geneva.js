@@ -15,6 +15,8 @@
     hero:{glb:'models/hero_geneva.glb', armSpread:0.1, noPack:true, female:true, skin:0x6a3f27, eye:0x2b1d14, hair:0x111111, style:'afro', top:0x1d2a5a, longSleeve:true, legs:0x1d2a5a, bottom:'skirt', shoes:0x111111, extras:['glasses']},
   };
   const LANGS = ['Français', 'English', 'Español', 'العربية', '中文', 'Русский'];   // the six languages the interpreters work in
+  const DL = d => d.set === 'tech' ? T('geneva.tech')[d.ti] : T('geneva.' + d.set)[d.i];   // what this delegation says today
+  const TECH4 = {10:1, 5:1, 11:1, 7:1};   // the United States, China, France, Germany: more often about AI and Big Tech
   const FMG = {}; let dels, screen, screenMat, delegates;
   // the public exit at the back of the hall: a deep stone-and-walnut surround, a pair of walnut doors set back in the reveal, tall frosted vision panels lit from the corridor behind, stainless push bars and kick plates, a lit EXIT sign above
   function exitDoor(woodM) {
@@ -176,7 +178,7 @@
     const D = T('geneva.dels');
     CODES.forEach((code, i) => {
       const a = -1.25 + i / (CODES.length - 1) * 2.5, ring = i % 2 ? 22 : 15;
-      const x = Math.sin(a) * ring * 1.35, z = -RZ + 6 + Math.cos(a) * ring;
+      let x = Math.sin(a) * ring * 1.35; const z = -RZ + 6 + Math.cos(a) * ring; if (Math.abs(x) < 4.6) x = Math.sign(x) * 4.6;   // the central runner stays clear
       const h = Math.atan2(-x, -RZ + 4 - z);
       const desk = new THREE.Group();
       mesh(CG.box, DESKM.wood, desk, 0, 0.48, 0.1).scale.set(3.0, 0.96, 0.08);   // modesty panel (walnut)
@@ -191,7 +193,7 @@
       const c = makeChar(Object.assign(outfit('business', Math.random() < 0.45), {skin:pick(SKINS)}));
       const v = E.addVoter(c, dx, dz, {}); v.noTalk = true; v.h = h + Math.PI; E.circle(dx, dz, 0.5);
       const el = E.label('', '');
-      dels.push({i, code, v, el, set:E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels', ok:false, cool:0, pressured:false, front:new THREE.Vector3(x + Math.sin(h) * 1.6, 0, z + Math.cos(h) * 1.6)});
+      dels.push({i, code, v, el, ...topic(i), ok:false, cool:0, pressured:false, front:new THREE.Vector3(x + Math.sin(h) * 1.6, 0, z + Math.cos(h) * 1.6)});
     });
     { const dm = PROP_G.desk(), cm = PROP_G.chair(), mat = PROP.mat(), dk = []; const wood = DESKM.wood;   // the other delegations' places: outer arcs of desks with their chairs and nameplates
       for (const [ring, n, amax] of [[8.5, 6, 0.9], [28.5, 15, 0.95]]) for (let k = 0; k < n; k++) { const a = -amax + k / (n - 1) * 2 * amax, x = Math.sin(a) * ring * 1.35, z = -RZ + 6 + Math.cos(a) * ring; if (z > RZ - 9 || Math.abs(x) < 3.2) continue; const h = Math.atan2(-x, -RZ + 4 - z);
@@ -206,14 +208,15 @@
     E.cam.dist = 5.5;
   };
   P.camClamp = (w) => { w.x = clamp(w.x, -RX + 1, RX - 1); w.z = clamp(w.z, -RZ + 1, RZ - 1); w.y = Math.min(w.y, HGT - 1); };
+  function topic(i) { const te = (window.GVA_TECH || {})[i]; if (!te) return {set:E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels'}; const k = E.draw('geneva.w' + i, 3), t = TECH4[i] ? k > 0 : k === 2; if (!t) return {set:TECH4[i] ? (Math.random() < 0.5 ? 'dels' : 'dels2') : k ? 'dels2' : 'dels'}; return {set:'tech', ti:te[E.draw('geneva.t' + i, te.length)]}; }
   function nearestDel() { let best = null, bd = 3.4; for (const d of dels) { if (d.ok) continue; const dd = d.front.distanceTo(E.player.pos); if (dd < bd) { bd = dd; best = d; } } return best; }
-  P.prompt = () => { const d = nearestDel(); if (!d) return null; return {text:(isTouch ? '🤝 ' : '[E] ') + T('geneva.negotiate') + ' · ' + T('geneva.' + d.set)[d.i][0] + (d.cool > 0 ? ' …' : ''), x:d.v.pos.x, y:3.1, z:d.v.pos.z}; };
+  P.prompt = () => { const d = nearestDel(); if (!d) return null; return {text:(isTouch ? '🤝 ' : '[E] ') + T('geneva.negotiate') + ' · ' + DL(d)[0] + (d.cool > 0 ? ' …' : ''), x:d.v.pos.x, y:3.1, z:d.v.pos.z}; };
   P.action = (a) => {
     if (a === 'mega') return false;
     if (a !== 'talk') return true;
     const d = nearestDel(); if (!d) return true;
     if (d.cool > 0) { toast(T('geneva.wait'), 1.4); return true; }
-    const D = T('geneva.' + d.set)[d.i]; let trust = d.pressured ? 25 : 40;
+    const D = DL(d); let trust = d.pressured ? 25 : 40;
     E.quiz({who:D[0], say:D[1], ask:T('geneva.step1'), trust, options:[D[2], D[3], D[4]], correct:0, onResult:(ok) => {
       trust += ok ? 30 : -15; S(ok ? 'npc_yes' : 'npc_no', {pos:d.v.pos, delay:0.25}) || sfx(ok ? 700 : 220, 0.12, 'triangle', 0.05);
       E.quiz({who:D[0], say:T('geneva.ask'), ask:T('geneva.step2'), trust, options:[D[5], D[6], D[7]], correct:0, onResult:(ok2) => {
@@ -233,9 +236,9 @@
     const D = T('geneva.dels');
     dels.forEach(d => {
       if (d.cool > 0) d.cool -= dt;
-      if (!d.ok && !d.pressured && E.enemies.some(e => e.pos.distanceTo(d.v.pos) < 4)) { d.pressured = true; toast('⚠ ' + T('geneva.' + d.set)[d.i][0] + ': ' + T('geneva.pressured'), 1.8); }
+      if (!d.ok && !d.pressured && E.enemies.some(e => e.pos.distanceTo(d.v.pos) < 4)) { d.pressured = true; toast('⚠ ' + DL(d)[0] + ': ' + T('geneva.pressured'), 1.8); }
       const status = d.ok ? '✓' : (d.pressured ? '⚠' : '');
-      const html = `<div class="tagname ${d.ok ? 'ok' : ''}">${status} ${esc(T('geneva.' + d.set)[d.i][0])}</div>`;
+      const html = `<div class="tagname ${d.ok ? 'ok' : ''}">${status} ${esc(DL(d)[0])}</div>`;
       if (d.el.innerHTML !== html) d.el.innerHTML = html;
       if (d.v.pos.distanceTo(E.player.pos) < 26) E.place(d.el, d.v.pos.x, 2.4, d.v.pos.z); else d.el.style.display = 'none';
     });
