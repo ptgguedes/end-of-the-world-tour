@@ -623,7 +623,7 @@
   function startLive() {   // WORLD NEWS goes live from the square
     CONCERT.liveCss(); const R = SH.res || {};
     try { CONCERT.encore(86 * CONCERT.BAR, 22); } catch (e) {}
-    S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true; E.focusC = SH.rep;
+    if (!SH.wild) S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true; E.focusC = SH.rep;
     SH.rep.root.position.set(12.6, 0, 18.9); SH.rep.root.rotation.set(0, 1.65, 0); SH.cam.root.position.set(16.9, 0, 18.4); SH.cam.root.rotation.set(0, -1.45, 0);   /* the crew stands in the gap between the band and the crowd: both are in the shot */
   }
   function liveOverlay() {
@@ -633,7 +633,25 @@
       <div class="tick"><b>${esc(T('concert.place'))}</b><span>${esc(tick)}</span></div>`;
     document.body.appendChild(o); return o;
   }
-  const showClock = () => CONCERT.active ? CONCERT.songTime() * CONCERT.BPM / 60 : null;
+  const showClock = () => CONCERT.active || CONCERT.encoreOn() ? CONCERT.songTime() * CONCERT.BPM / 60 : null;
+  // ---- the finale of a good show ("great" or "good"): the band goes on with the refrain and the whole square dances, jumps and cheers as at a big concert
+  const PCOL = [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135), new THREE.Color(0xffd400)], FWC = [[0xffd27a, 0xffffff], [0x6fb0ff, 0xffffff], [0xff5a6e, 0xffd400], [0x9affc0, 0xffffff]].map(l => l.map(h => new THREE.Color(h)));
+  const WILD = {roar:{dance:['jumpV', 'fist', 'yes', 'hinchada2', 'jumpV', 'waveBig', 'clapUp']}, jump:{dance:['hinchada', 'hinchada2', 'hinchada', 'jumpV', 'clapUp']}, dance:{dance:['disco', 'twist', 'groove', 'snapStep', 'cancan', 'spinJoy', 'manif', 'clapUp', 'hinchada']}};
+  const partying = () => !!(SH && (SH.wild || CONCERT.party));
+  function partyBody(a, i, bars) {   // what this person does now: everybody jumps at first and at the head of each refrain, then half the square dances
+    const k = bars < 2 ? 'roar' : ((bars - 2) % 8 < 2 || i % 5 < 2) ? 'jump' : 'dance'; if (a.wk === k) return; a.wk = k; a.c.movePool = WILD[k]; a.c.mvLast = null; if (a.c.mv && !a.flag && !a.film) a.c.mv.dur = Math.min(a.c.mv.dur, a.c.mv.t + Math.random() * 0.7);
+    a.act = a.flag ? 'flag' : a.film ? (i % 2 ? 'film' : 'dance') : a.sign ? 'cheer' : 'dance'; a.turn = rand(-0.5, 0.5); a.actT = 1e9; }
+  function partyShow(dt) {   // paper cannons on both sides of the band at each pair of bars, fireworks over the monument
+    const Q = SH.pq || (SH.pq = {n:-1, fw:0, cn:0}), b = Math.floor((CONCERT.songTime() / CONCERT.BAR - 96.3) / 2);
+    if (b !== Q.n) { Q.n = b; Q.cn = 0.7; } if (Q.cn > 0) { Q.cn -= dt; for (const x of [-7.5, 7.5]) if (Math.hypot(camera.position.x - x, camera.position.z - 21.5) > 5) for (let k = 0; k < 2; k++) burst(E.confetti, x + rand(-0.5, 0.5) - x * (0.7 - Q.cn) * 0.35, 1.6 + (0.7 - Q.cn) * 9, 20.6 + (0.7 - Q.cn) * 6 + rand(-0.6, 0.6), 9, 3.4, PCOL); }
+    if ((Q.fw -= dt) <= 0) { Q.fw = rand(0.45, 1.05); burst(E.fw, rand(-26, 26), rand(26, 42), rand(-46, -22), 110, 11, pick(FWC)); } }
+  const PSHOT = [   // [bars, how the camera moves (u: 0 to 1 over the shot)]
+    [2.4, (u, A, L) => { A.set(JX + 2.3 - 0.5 * u, 1.95 + 0.5 * u, JZ - 1.7 + 0.2 * u); L.set(JX - 0.6, 1.35, 27); }],                    // over Jacques' shoulder: the square explodes
+    [2, (u, A, L) => { A.set(JX - 5.2 + 2.6 * u, 1.25 + 0.3 * u, JZ + 5.6 - 0.6 * u); L.set(JX + 0.4, 1.75, JZ - 2.6); }],                  // the drums build up, seen from the front row
+    [2, (u, A, L) => { A.set(JX - 7.5 + 5 * u, 2.0, 19.0); L.set(JX - 1.5 + 5 * u, 1.45, 27); }],                                              // along the front row, all in the air
+    [2, (u, A, L) => { const a = -0.5 + 0.9 * u; A.set(JX + Math.sin(a) * 4.6, 1.5 + 0.5 * u, JZ + Math.cos(a) * 4.2); L.set(JX, 1.4, JZ - 0.6); }],   // round Jacques, the band and the conductor behind him
+    [3.2, (u, A, L) => { const e = u * u * (3 - 2 * u); A.set(JX + 8 - 6 * e, 3 + 9.5 * e, 32.5 + 4.5 * e); L.set(JX - 1 + e, 2.2 + 0.8 * e, JZ + 2 - 3 * e); }]];   // up over the heads: the whole square, fireworks over the Republic
+  function partyCam(camAt, look) { const x = Math.max(0, CONCERT.songTime() / CONCERT.BAR - 96.2); let a = 0, i = 0; while (i < PSHOT.length - 1 && x >= a + PSHOT[i][0]) a += PSHOT[i++][0]; if (SH.pshot !== i) { SH.pshot = i; SH.camInit = false; } PSHOT[i][1](Math.min(1, (x - a) / PSHOT[i][0]), camAt, look); }
   P.outroUpdate = (dt, t) => {
     MOVES.clock = showClock; if (SH && SH.J && !SH.J.movePool) SH.J.movePool = {idle:['bandGroove', 'bandStep', 'bandLift']};   // the square moves to the music that is playing; Jules keeps the beat while he waits
     if (!SH) return;
@@ -644,21 +662,24 @@
     if (ts > 88.8 * CONCERT.BAR && !SH.shot) { SH.shot = true; E.wantShot = true; }   /* the newspaper photo: the crane shot over the final refrain, Jacques and the whole band */
     // the duet partner steps forward next to Jacques, in the spotlight
     let duo = null; if (sec && (sec.kind === 'call' || sec.kind === 'answer') && sec.who !== 'band') { const ins = sec.who === 'all' ? 'drum' : instrOf(sec.who); duo = SH.mus.find(m => m.instr === ins && !m.extra) || SH.mus.find(m => m.instr === ins); }
-    const beat = ts >= 0 ? ts * CONCERT.BPM / 60 : undefined;
+    const beat = ts >= 0 ? ts * CONCERT.BPM / 60 : undefined, enc = CONCERT.encoreOn(), party = CONCERT.party, liveB = SH.phase === 'live' || (enc && ts > 97.9 * CONCERT.BAR), ebeat = showClock();   /* liveB: the band plays its encore */
+    if (party) { SH.wild = true; duo = null; } if (SH.phase === 'live') CONCERT.encoreTick();
     SH.mus.forEach(m => { fitInstr(m); if (!m.c.band && m.c.glb && typeof BAND !== 'undefined') BAND.give(m.c, m.instr); const tgt = m === duo ? new THREE.Vector3(JX + (m.home.x >= 0 ? 1.7 : -1.7), 0, JZ - 0.5) : m.home; const sp = stepTo(m, tgt, dt, 3.2);
       if (!sp) m.h = turnTo(m.h, m === duo ? Math.atan2(JX - m.pos.x, JZ + 1.2 - m.pos.z) : Math.atan2(CROWD_C[0] - m.pos.x, CROWD_C[1] - m.pos.z), dt * 4);
-      m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); const on = SH.phase === 'live' || playing(m, sec); m.c.bandPlay = on; m.c.bandBeat = SH.phase === 'live' ? (m.c.bandBeat || 0) + dt * CONCERT.BPM / 60 : beat;
+      m.c.root.position.copy(m.pos); m.c.root.rotation.set(0, m.h, 0); const on = liveB || playing(m, sec); m.c.bandPlay = on; m.c.bandBeat = SH.phase === 'live' && !enc ? (m.c.bandBeat || 0) + dt * CONCERT.BPM / 60 : enc ? ebeat : beat;
       animChar(m.c, dt, sp, sp ? 'walk' : m.c.band ? 'idle' : on ? PLAY_POSE[m.instr] || 'play' : 'idle'); });
     // the young conductor: he faces the band, turns to whoever plays the duet, and beats the score that is heard
-    { const mb = SH.phase === 'live' ? (SH.mBeat = (SH.mBeat || 0) + dt * CONCERT.BPM / 60) : st && st.tut ? undefined : beat; SH.maestro.step(dt, mb, sec ? sec.kind : 'intro', duo ? duo.pos : tmpV3.set(JX + 1.6, 0, JZ - 2.4), cl01(meter / 100), SH.phase === 'live'); }
+    { const mb = enc ? ebeat : SH.phase === 'live' ? (SH.mBeat = (SH.mBeat || 0) + dt * CONCERT.BPM / 60) : st && st.tut ? undefined : beat; SH.maestro.step(dt, mb, liveB && enc ? 'tutti' : sec ? sec.kind : 'intro', duo ? duo.pos : tmpV3.set(JX + 1.6, 0, JZ - 2.4), cl01(meter / 100), SH.phase === 'live'); }
     SH.light.visible = !!duo; if (duo) { SH.light.position.set(duo.pos.x, 0, duo.pos.z); SH.light.children[1].material.opacity = 0.45 + 0.15 * Math.sin(E.outroT * 6); }
-    const jPlay = SH.phase === 'live' || (sec && (sec.kind === 'answer' || sec.kind === 'tutti' || sec.kind === 'tag'));
+    const jPlay = liveB || (sec && (sec.kind === 'answer' || sec.kind === 'tutti' || sec.kind === 'tag'));
     pl.h = turnTo(pl.h || 0, duo ? Math.atan2(duo.pos.x - JX, duo.pos.z - JZ) * 0.35 : 0, dt * 4); J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, pl.h, 0); pl.pos.set(JX, 0, JZ);
     animChar(J, dt, 0, jPlay ? 'violin' : 'idle');
     // the audience: as the square warms up more people come in, as it cools down they leave
     if (ts >= 0 && !st.tut) { const k = Math.floor(ts / 15); if (k > POOL_AT) { POOL_AT = k; crowdStep(meter); } else if (k < POOL_AT) POOL_AT = k; }   // (after a retry the clock goes back)
-    if (SH.phase === 'live' && !SH.full) { SH.full = true; POOL_IN = Math.max(POOL_IN, Math.round(POOL.length * 0.85)); POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 2; }); }
-    SH.aud.forEach(a => { if (a.wait > 0) { a.wait -= dt; if (!a.c.root.visible) return; } const tgt = a.inside === (a.wait > 0) ? a.exit : a.tgt; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 3.4 : 2.4);
+    if (party && !SH.surge) { SH.surge = true; SH.aud.forEach(a => { if (a.tgt.z > 23 && Math.abs(a.tgt.x) < 25) a.tgt = new THREE.Vector3(a.tgt.x * 0.8, 0, 22.3 + (a.tgt.z - 23.4) * 0.72); }); }   /* they run up to the band and stand closer together */
+    if ((SH.phase === 'live' || party) && !SH.full) { SH.full = true; POOL_IN = Math.max(POOL_IN, Math.round(POOL.length * (party ? 1 : 0.85))); POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = a.c.root.visible ? 0 : Math.random() * 2; }); }
+    const pbars = SH.wild ? Math.max(0, (enc || CONCERT.active ? CONCERT.songTime() / CONCERT.BAR : 99 + SH.liveT / CONCERT.BAR) - 96) : 0; if (party) partyShow(dt);
+    SH.aud.forEach((a, ai) => { if (SH.wild) partyBody(a, ai, pbars); if (a.wait > 0) { a.wait -= dt; if (!a.c.root.visible) return; } const tgt = a.inside === (a.wait > 0) ? a.exit : a.tgt; if (a.inside) a.c.root.visible = true; const sp = stepTo(a, tgt, dt, a.inside ? 3.4 : 2.4);
       if (!a.inside && !sp && !(a.wait > 0)) a.c.root.visible = false;
       if (!sp && a.inside) a.h = turnTo(a.h, Math.atan2(JX - a.pos.x, JZ - a.pos.z) + a.turn, dt * 4);
       if ((a.actT -= dt * (0.6 + a.tempo * 0.4)) <= 0) { a.actT = rand(3.5, 11); a.act = crowdAct(a, meter > 45 || SH.phase === 'live', meter > 72); a.turn = rand(-0.4, 0.4); if (a.act === 'talk') a.turn += pick([-0.9, 0.9]); }
@@ -666,8 +687,9 @@
     E.enemies.forEach(e => { if (e.c.root.visible) { e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(JX - e.pos.x, JZ - e.pos.z); animChar(e.c, dt, 0, meter > 45 ? 'cheer' : 'idle'); } });
     if (meter > 70 && Math.random() < dt * 0.8) burst(E.confetti, rand(-10, 10), rand(6, 10), rand(16, 30), 30, 3, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
     // the camera: wide while the band plays together, a two-shot for each duet, low on the drum line
-    const camAt = tmpV, look = tmpV2; let k = 2.2;
+    const camAt = tmpV, look = tmpV2; let k = 2.2; if (party) k = 9;
     if (SH.phase === 'live') liveUpdate(dt, camAt, look);
+    else if (party) partyCam(camAt, look);
     else if (!sec || sec.kind === 'intro') { const a = 0.25 * Math.sin(E.outroT * 0.12); camAt.set(JX + Math.sin(a) * 11.5, 4.2 + 1.0 * Math.min(1, E.outroT / 8), JZ + Math.cos(a) * 11.5); look.set(JX, 1.9, JZ - 3); k = 1.2; }
     else if (duo) { const mx = (duo.pos.x + JX) / 2, mz = (duo.pos.z + JZ) / 2, side = duo.pos.x >= JX ? -1 : 1; camAt.set(mx + side * 2.6, 1.75, mz + 5.6); look.set(mx, 1.45, mz); k = 3; }
     else if (sec.who === 'band' && sec.kind !== 'tutti') { camAt.set(JX + 7 * Math.sin(E.outroT * 0.2), 3.8, JZ + 9); look.set(JX, 1.8, JZ - 2.5); }
@@ -683,7 +705,7 @@
     animChar(rep, dt, 0, t > 2.2 && !SH.endT ? 'talk' : 'idle'); animChar(cam, dt, 0, 'film');
     if (t < 2.4) { camAt.set(23, 3.6, 13.5); look.set(8, 1.5, 21); }   // establishing: the cameraman films the reporter, the band and the crowd behind her
     else {   // the broadcast itself: the TV camera's view, handheld
-      if (!SH.ovl) { SH.ovl = liveOverlay(); SH.lines = T('concert.report'); SH.li = -1; SH.camInit = false; }
+      if (!SH.ovl) { SH.ovl = liveOverlay(); SH.lines = T('concert.report'); SH.li = -1; SH.camInit = false; CONCERT.duck(0.42, 1.2); }   /* the party goes on behind her, softer while she speaks */
       const sx = 0.03 * Math.sin(t * 1.7) + 0.015 * Math.sin(t * 4.3), sy = 0.02 * Math.sin(t * 2.3);
       { const z = 1 - Math.min(1, (t - 2.4) / 14), D = 2.05 + 0.5 * (1 - z); camAt.set(12.6 + D + sx * 0.4, 1.56 + sy, 18.75 - 0.1 * D + sx); look.set(12.6 - 4 + sx * 0.4, 1.4 + sy - 0.12 * z, 20.15 + sx); }   // close enough to see her speak, easing back to let the square in
       const tc = SH.ovl.querySelector('.tc'); const sec = Math.floor(t); tc.textContent = '20:4' + Math.floor(sec / 10) % 10 + ':' + String(sec % 60).padStart(2, '0');

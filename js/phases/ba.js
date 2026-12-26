@@ -755,7 +755,7 @@
   let fx = null;
   const makeFx = () => { if (fx) fx.reset(); fx = BAPOWER.make({FC, FW, FD, GH, ball, squad, keeper, ctl:() => ctl, setCtl:e => { ctl = e; }, owner:() => owner, setOwner:e => { owner = e; }, outOf, stick, ev, post, roar, goalIn, gkGain, clearCharge:() => { charge = null; }}); E.auraAt = () => match && ctl ? ctl.pos : null; };
   function startMatch() {
-    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('cancha', 0.8); updHUD(); bigCall('ko', 'LA ESPERANZA × MOTOSSERRA FC'); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
+    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('tangoCancha', 0.8);   /* the city's own tango, at half its volume, under the match */ updHUD(); bigCall('ko', 'LA ESPERANZA × MOTOSSERRA FC'); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
     E.player.crouch = false; ctl = H; cursor.visible = true; camX = FC.x; makeFx(); resetBall();
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.converted = true; e.el.style.display = 'none'; });
   }

@@ -23,7 +23,7 @@ const CONCERT = (() => {
     if (BUF) return Promise.resolve(BUF);
     if (loading || typeof M === 'undefined' || !M.ctx) return loading;
     const get = (u) => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }).then(ab => new Promise((ok, no) => M.ctx.decodeAudioData(ab, ok, no)));
-    loading = Promise.all([get('audio/concert/band.mp3?v=108'), get('audio/concert/violin.mp3?v=108')]).then(([b, v]) => { BUF = {band:b, violin:v}; return BUF; }).catch(e => { console.error(e); loading = null; throw e; });
+    loading = Promise.all([get('audio/concert/band.mp3?v=108'), get('audio/concert/violin.mp3?v=108')]).then(([b, v]) => { BUF = {band:b, violin:v}; for (const k of ['crowd', 'roar']) get('audio/concert/' + k + '.mp3?v=1').then(q => { BUF[k] = q; }).catch(() => {}); return BUF; }).catch(e => { console.error(e); loading = null; throw e; });
     return loading;
   };
   let src = [], vGain = null, out = null, t0 = 0, songOff = 0;
@@ -39,8 +39,27 @@ const CONCERT = (() => {
   function stopAudio(fade = 0) {
     const ctx = M.ctx; if (out && fade) { out.gain.setTargetAtTime(0, ctx.currentTime, fade / 4); const ss = src; setTimeout(() => ss.forEach(s => { try { s.stop(); } catch (e) {} }), fade * 1000 + 100); }
     else src.forEach(s => { try { s.stop(); } catch (e) {} });
-    src = [];
+    src = []; enc = null;
   }
+  // ---- the encore: after a good show the band bursts into the final refrain again, on the beat, for as long as it is wanted; the crowd roars and claps along
+  let enc = null, crowdS = null;
+  const ENC_AT = 98 * BAR;   /* two bars of cheering after the last chord, then the drums build up and the refrain comes back */
+  function encSeg(at, from, len) {   // one stretch of both stems, with short fades so the seams are never heard
+    const ctx = M.ctx, a = Math.max(ctx.currentTime + 0.02, t0 + at), cut = a - (t0 + at); if (cut > len - 0.2) return;
+    for (const [k, v] of [['band', 1], ['violin', 0.85]]) { const n = ctx.createBufferSource(), g = ctx.createGain(); n.buffer = BUF[k]; g.gain.setValueAtTime(0, a - 0.012); g.gain.linearRampToValueAtTime(v, a + 0.012); g.gain.setValueAtTime(v, a - cut + len - 0.012); g.gain.linearRampToValueAtTime(0, a - cut + len + 0.012); n.connect(g); g.connect(enc.g); n.start(Math.max(ctx.currentTime, a - 0.012), Math.max(0, from + cut - 0.012), len - cut + 0.03); src.push(n); }
+  }
+  C.encoreTick = () => { if (!enc || !M.ctx) return; const now = M.ctx.currentTime - t0;
+    while (enc.next < now + 2.5) { const build = enc.next === ENC_AT; encSeg(enc.next, (build ? 84 : 86) * BAR, (build ? 10 : 8) * BAR); enc.next += (build ? 10 : 8) * BAR; } };
+  function startEncore() { const ctx = M.ctx; if (!BUF || !out) return; enc = {next:ENC_AT, g:ctx.createGain()}; enc.g.gain.value = 1; enc.g.connect(out); C.encoreTick(); }
+  C.encoreOn = () => !!enc;
+  C.duck = (v, sec = 0.6) => { if (enc) enc.g.gain.setTargetAtTime(v, M.ctx.currentTime, sec / 3); if (crowdS) crowdS.g.gain.setTargetAtTime(crowdS.v * v, M.ctx.currentTime, sec / 3); };
+  function crowdSound(delay = 0) {   // everybody at once on the last chord, then a bed of cheers with the claps on two and four (through the effects' volume)
+    const ctx = M.ctx, bus = (typeof SFX !== 'undefined' && SFX.out) || M.fx || M.master, t = ctx.currentTime; if (crowdS || !BUF || !BUF.roar || !BUF.crowd) { if (!crowdS) try { S('crowd_cheer', {must:true}); S('stadium_goal', {delay:0.4}); } catch (e) {} return; }
+    const r = ctx.createBufferSource(), rg = ctx.createGain(); r.buffer = BUF.roar; rg.gain.value = 1.5; r.connect(rg); rg.connect(bus); r.start(t + delay);
+    const b = ctx.createBufferSource(), g = ctx.createGain(), b0 = Math.max(t + delay + 1.2, t0 + 96.5 * BAR), L = 8 * BAR; b.buffer = BUF.crowd; b.loop = true; b.loopStart = 0.25; b.loopEnd = 0.25 + L; const ph = (((b0 - t0) % L) + L) % L; b.connect(g); g.connect(bus);
+    crowdS = {b, r, g, rg, v:1.15}; g.gain.setValueAtTime(0.0001, b0); g.gain.setTargetAtTime(crowdS.v, b0, 0.9); b.start(b0, 0.25 + ph);   /* the bed is cut to the bars of the song */
+  }
+  C.crowdStop = (sec = 1.6) => { const q = crowdS; if (!q) return; crowdS = null; const t = M.ctx.currentTime; for (const x of [q.g, q.rg]) { x.gain.cancelScheduledValues(t); x.gain.setTargetAtTime(0.0001, t, sec / 4); } for (const x of [q.b, q.r]) try { x.stop(t + sec + 0.1); } catch (e) {} };
   function openViolin(tStart, tEnd) {   // let Jacques' stem through for one note (song seconds)
     const ctx = M.ctx, now = ctx.currentTime, a = Math.max(now, t0 + tStart - 0.012), b = Math.max(a + 0.05, t0 + tEnd + 0.02), g = vGain.gain;
     g.cancelScheduledValues(a); g.setTargetAtTime(1, a, 0.004); g.setTargetAtTime(0, b, 0.03);
@@ -53,7 +72,7 @@ const CONCERT = (() => {
   }
   // ---------------------------------------------------------------- chart and judging
   let notes = [], secs = [], st = null;
-  function prepare() {
+  function prepare() { clearParty(); C.crowdStop(0.3);
     const CH = window.CONCERT_CHART; secs = CH.sections; const easy = E.diff === 'easy';
     notes = CH.notes.map(([t, d, l, who]) => ({t, d, l, who, j:null}));
     const m = E.diff; if (m !== 'hard') { const keep = []; let last = -9, run = 0; for (const n of notes) { const g = n.t - last; if (g < (easy ? 0.85 : 0.43) * BEAT) continue; if (!easy && g < 0.64 * BEAT) { if (run) continue; run = 1; } else run = 0; keep.push(n); last = n.t; } notes = keep; }   // easy: no quavers in a row; normal: pairs, never longer runs
@@ -76,11 +95,13 @@ const CONCERT = (() => {
   }
   // ---------------------------------------------------------------- input
   function cardKey(k) { const b = document.querySelector('#cCard [data-k="' + k + '"]'); if (b) { b.click(); return true; } return false; }
-  function press(l) { if (document.getElementById('cCard') && cardKey(['a', 'x', 'b', 'y'][l])) return;   /* on a card: the pad's buttons pick the option with the same letter */
+  function press(l) { if (C.party && st && st.over) { C.party.off && C.party.off(); return; }
+    if (document.getElementById('cCard') && cardKey(['a', 'x', 'b', 'y'][l])) return;   /* on a card: the pad's buttons pick the option with the same letter */
     if (!st || st.over || st.paused || !st.started) return; const ts = C.songTime(); if (ts < -0.5) return; judge(l, ts); laneDown(l); }
   function onKey(e) {
     if (!C.active) return;
     if (e.code === 'BracketLeft' || e.code === 'BracketRight') { userOff += e.code === 'BracketLeft' ? -0.01 : 0.01; userOff = Math.round(userOff * 100) / 100; try { localStorage.setItem('eowt_avoff', userOff); } catch (er) {} if (st) st.offMsg = 2; e.preventDefault(); e.stopPropagation(); return; }
+    if (C.party && st && st.over) { if (!e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.party.off && C.party.off(); } return; }
     if (E.state === 'pause') return;   /* the pause menu is the game's own (js/engine.js) */
     if (st && st.tut && ['Escape', 'Enter', 'NumpadEnter', 'KeyP'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.skipTut(); return; }
     if (document.getElementById('cCard') && ['Enter', 'Space', 'Escape', 'KeyP', 'KeyR'].includes(e.code)) { if (!e.repeat && cardKey(e.code === 'KeyR' ? 'x' : e.code === 'Escape' || e.code === 'KeyP' ? (st && st.paused ? 'a' : 'b') : 'a')) { e.preventDefault(); e.stopPropagation(); } return; }
@@ -92,7 +113,7 @@ const CONCERT = (() => {
   function pollPad() { const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const p of pads) if (p && p.connected) { gp = p; break; } if (!gp) return;
     const btn = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
     GP_BTN.forEach((b, l) => { const on = btn(b) || btn(GP_DPAD[l]); if (on && !gpPrev[l]) { padSeen = true; press(l); } gpPrev[l] = on; });
-    const start = btn(9); if (start && !gpPrev[9] && st && st.tut) C.skipTut(); else if (start && !gpPrev[9] && st && st.started && !st.over && !st.paused) C.pause(); else if (start && !gpPrev[9] && st && st.paused) cardKey('a'); gpPrev[9] = start; }
+    const start = btn(9); if (start && !gpPrev[9] && C.party && st && st.over) C.party.off && C.party.off(); else if (start && !gpPrev[9] && st && st.tut) C.skipTut(); else if (start && !gpPrev[9] && st && st.started && !st.over && !st.paused) C.pause(); else if (start && !gpPrev[9] && st && st.paused) cardKey('a'); gpPrev[9] = start; }
   // ---------------------------------------------------------------- HUD
   let H = null;
   // the look: a call-and-response rhythm game made of cut paper. The partner's head runs along the line and plays the phrase; the same
@@ -151,6 +172,9 @@ body.touch #cHud .pz{display:block}
 #cCard .cb{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;border-radius:12px;border:3px solid #161616;background:#fff;color:#161616;font:700 16px Oswald,sans-serif;letter-spacing:.5px;cursor:pointer;box-shadow:3px 4px 0 #161616}
 #cCard .cb:hover,#cCard .cb:focus{background:#ffd91f;outline:none}
 #cCard .cb i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 13px Inter,sans-serif;color:#fff;border:2px solid #161616}
+#cCard.party{left:auto;right:calc(22px + env(safe-area-inset-right));top:auto;bottom:calc(64px + env(safe-area-inset-bottom));transform:none;padding:16px 20px 12px;max-width:min(360px,80vw);font-size:13px;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,1.3,.4,1)}
+#cSkip{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:41;display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:99px;background:#161616cc;color:#fff;font:600 12.5px Inter,system-ui,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none}#cSkip svg{width:14px;height:14px}
+@media (max-height:460px){#cCard.party{bottom:46px;padding:12px 14px 8px;max-width:260px;font-size:11px}#cCard.party h3{font-size:18px}#cCard.party p{display:none}#cCard.party .row{margin:6px 0 0;font-size:10px}#cCard.party .row b{font-size:18px}#cSkip{bottom:10px}}
 #cCard .cb small{font:500 11px Inter,sans-serif;opacity:.65;margin-left:auto}
 #cCard .grade{font:400 20px cMarker,sans-serif;color:#f0a800;-webkit-text-stroke:3px #161616;paint-order:stroke fill;transform:rotate(-3deg);display:inline-block;margin-bottom:4px}
 #cLive{position:fixed;inset:0;z-index:31;pointer-events:none;font-family:Oswald,Inter,system-ui,sans-serif;color:#fff}
@@ -320,6 +344,7 @@ body.touch #cHud .pz{display:block}
     if (!C.active || !st) return null;
     pollPad();
     if (st.tut) { tutStep(dt); return st; }
+    if (C.party && st.over) { partyStep(dt); return st; }
     if (!st.started || st.over || st.paused) { if (H && !st.paused) drawIdle(dt); return st; }
     const ts = C.songTime();
     if (window.CONCERT_AUTO) for (let i = st.first; i < notes.length; i++) { const n = notes[i]; if (n.t > ts) break; if (!n.j) judge(n.l, n.t); }
@@ -330,7 +355,9 @@ body.touch #cHud .pz{display:block}
     const [wn, ws, turn] = whoLine(ts); if (H && (H._wn !== wn || H._ws !== ws)) { H._wn = wn; H._ws = ws; H.wn.textContent = wn; H.ws.textContent = ws; H.ws.className = 'ws' + (turn ? ' turn' : ''); }
     drawHud(dt, ts);
     if (st.meter <= 0 && !window.CONCERT_AUTO) { fail(); return st; }
-    if (ts > window.CONCERT_CHART.end - 0.5) { st.over = true; finishSong(); }
+    if (!C.party && ts > 96.2 * BAR && C.rank(st.meter) <= 1) { C.party = {t:0, at:ts}; crowdSound(); }
+    if (C.party && ts > 96.75 * BAR && H) { H.root.style.transition = 'opacity .5s'; H.root.style.opacity = 0; }   /* the last chord rings out and the square explodes */
+    if (ts > window.CONCERT_CHART.end - 0.5) { st.over = true; if (C.party) startParty(); else finishSong(); }
     return st;
   };
   const cbtn = (k, l, label, hint) => `<button class="cb" data-k="${k}"><i style="background:${LANE_COL[l]}">${GP_LBL[l]}</i>${esc(label)}<small>${isTouch ? '' : hint}</small></button>`;
@@ -362,23 +389,31 @@ body.touch #cHud .pz{display:block}
     say(`<div class="t">${esc(T('concert.getReady'))}</div>`, 2.5); setTimeout(() => { if (!C.active) return; st.started = true; startAudio(0); }, 1500);
   }
   function card(html, wire) { const c = document.createElement('div'); c.id = 'cCard'; c.innerHTML = html; document.body.appendChild(c); wire && wire(c); return c; }
+  // the party: "great" and "good" shows end like a big concert (js/phases/paris.js moves the crowd, the band and the cameras); any key or a tap goes on to the news
+  const PARTY = 20;   /* seconds after the last bar */
+  function startParty() {
+    score(); C.party.t = 0; hud(false); startEncore();
+    const c = card(gradeHtml()); c.classList.add('party'); C.party.card = c; c.style.opacity = 0; C.party.tap = document.createElement('div'); C.party.tap.id = 'cSkip'; C.party.tap.innerHTML = `${typeof UI !== 'undefined' && UI.icon ? UI.icon('play') : ''}<span>${esc(T('ui.skipCine'))}</span>`; document.body.appendChild(C.party.tap); C.party.off = (e) => { if (C.party && C.party.t > 2.5) endParty(); }; addEventListener('pointerdown', C.party.off);
+  }
+  function partyStep(dt) { const Q = C.party; if (!Q) return; Q.t += dt; C.encoreTick(); if (Q.card) { const k = Q.t - 3.2; Q.card.style.opacity = k < 0 ? 0 : k < 6.5 ? 1 : 0; Q.card.style.transform = `translateY(${k < 0 ? 30 : 0}px) rotate(-.6deg)`; } if (Q.tap) Q.tap.style.opacity = Q.t > 2.5 ? 0.9 : 0; if (Q.t > PARTY) endParty(); }
+  function clearParty() { const Q = C.party; if (!Q) return; C.party = null; if (Q.card) Q.card.remove(); if (Q.tap) Q.tap.remove(); if (Q.off) removeEventListener('pointerdown', Q.off); }
+  function endParty() { if (!C.party) return; clearParty(); C.finish(false); }
+  function score() { const total = notes.length, acc = total ? st.hits / total : 0, g = acc >= 0.95 ? 0 : acc >= 0.85 ? 1 : acc >= 0.7 ? 2 : 3; C.result = {acc, grade:g, perfect:st.perfect, hits:st.hits, total, maxCombo:st.maxCombo, people:Math.round(st.people), party:!!C.party}; }
+  const gradeHtml = () => { const r = C.result, g = r.grade; return `<div class="grade">${'★'.repeat(4 - g)}${'☆'.repeat(g)}</div><h3>${esc(T('concert.grades')[g])}</h3><p>${esc(T('concert.resultB'))}</p><div class="row"><div><b>${Math.round(r.acc * 100)}%</b>${esc(T('concert.acc'))}</div><div><b>${r.maxCombo}</b>${esc(T('concert.best'))}</div><div><b>${r.people.toLocaleString(lang === 'zh' ? 'zh-CN' : lang)}</b>${esc(T('concert.crowd'))}</div></div>`; };
   function finishSong() {
-    const total = notes.length, acc = total ? st.hits / total : 0, g = acc >= 0.95 ? 0 : acc >= 0.85 ? 1 : acc >= 0.7 ? 2 : 3;
-    C.result = {acc, grade:g, perfect:st.perfect, hits:st.hits, total, maxCombo:st.maxCombo, people:Math.round(st.people)};
-    E.later(() => { const c = card(`<div class="grade">${'★'.repeat(4 - g)}${'☆'.repeat(g)}</div><h3>${esc(T('concert.grades')[g])}</h3><p>${esc(T('concert.resultB'))}</p><div class="row"><div><b>${Math.round(acc * 100)}%</b>${esc(T('concert.acc'))}</div><div><b>${st.maxCombo}</b>${esc(T('concert.best'))}</div><div><b>${Math.round(st.people).toLocaleString(lang === 'zh' ? 'zh-CN' : lang)}</b>${esc(T('concert.crowd'))}</div></div>`);
-      setTimeout(() => { c.remove(); C.finish(false); }, C.cardMs || 4200); }, 900);
+    score(); E.later(() => { const c = card(gradeHtml()); setTimeout(() => { c.remove(); C.finish(false); }, C.cardMs || 4200); }, 900);
   }
   C.finish = (skipped) => {
     if (!C.active) return; try { if (M.ctx.state === 'suspended') M.ctx.resume(); } catch (e) {} C.active = false; removeEventListener('keydown', onKey, true); hud(false);
-    if (skipped) stopAudio(0.8);
+    if (skipped) { stopAudio(0.8); C.crowdStop(0.8); clearParty(); }
     C.opts && C.opts.onEnd && C.opts.onEnd(Object.assign({skipped:!!skipped}, C.result || {}));
   };
   // after the song: the band keeps playing the final refrain under the live report
-  C.encore = (from = 86 * BAR, len = 16) => { if (!BUF) return; stopAudio(); const ctx = M.ctx; out = ctx.createGain(); out.gain.value = 0.0001; out.connect(M.master); out.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
+  C.encore = (from = 86 * BAR, len = 16) => { if (!BUF || enc) return;   /* (after a party the band is already playing) */ stopAudio(); const ctx = M.ctx; out = ctx.createGain(); out.gain.value = 0.0001; out.connect(M.master); out.gain.setTargetAtTime(0.55, ctx.currentTime, 0.4);
     const s = ctx.createBufferSource(); s.buffer = BUF.band; s.connect(out); s.start(ctx.currentTime + 0.05, from, len); src.push(s); };
-  C.fadeOut = (sec = 1.5) => stopAudio(sec);
+  C.fadeOut = (sec = 1.5) => { stopAudio(sec); C.crowdStop(sec + 1.4); };
   C.restoreHud = () => { document.body.classList.remove('cOn'); if (C.wasHud && typeof CINE !== 'undefined') CINE._k.restoreHud(C.wasHud); C.wasHud = null; };
-  C.stop = () => { C.restoreHud(); C.active = false; removeEventListener('keydown', onKey, true); hud(false); stopAudio(0.3); const c = document.getElementById('cCard'); if (c) c.remove(); };
+  C.stop = () => { C.restoreHud(); C.active = false; removeEventListener('keydown', onKey, true); hud(false); clearParty(); C.crowdStop(0.3); stopAudio(0.3); const c = document.getElementById('cCard'); if (c) c.remove(); };
   C.liveCss = () => { if (!document.getElementById('cHudCss')) { const s = document.createElement('style'); s.id = 'cHudCss'; s.textContent = CSS; document.head.appendChild(s); } };
   return C;
 })();
