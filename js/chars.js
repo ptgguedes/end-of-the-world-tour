@@ -108,11 +108,12 @@ function loadGlb(url, done) { // models ship as base64 inside a .js file (the ho
   const go = () => { const b64 = window.GLB_DATA[url], bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); delete window.GLB_DATA[url];
     new THREE.GLTFLoader().parse(u8.buffer, '', done, e => console.warn('glb', e)); };
   if (window.GLB_DATA && window.GLB_DATA[url]) return go();
-  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_delhi|enemy_amz_grileiro/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; let again = 0; sc.onerror = () => { if (again) { console.warn('model', url); E.modelFail(url); return; } again = 1; setTimeout(() => { const s2 = document.createElement('script'); s2.src = sc.src + (sc.src.includes('?') ? '&' : '?') + 'r=1'; s2.onload = go; s2.onerror = sc.onerror; document.head.appendChild(s2); }, 1500); }; document.head.appendChild(sc);
+  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_delhi|enemy_amz_grileiro|npc_(anchor|zhao|maestro|ranger|astronaut)_|hero_jaspal2/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; let again = 0; sc.onerror = () => { if (again) { console.warn('model', url); E.modelFail(url); return; } again = 1; setTimeout(() => { const s2 = document.createElement('script'); s2.src = sc.src + (sc.src.includes('?') ? '&' : '?') + 'r=1'; s2.onload = go; s2.onerror = sc.onerror; document.head.appendChild(s2); }, 1500); }; document.head.appendChild(sc);
 }
 // accessories (backpack, violin): static textured .glb, parsed once and cloned for each user, toon-shaded like the heroes
 const _acc = {};
-function accLoad(url, done) {
+function accLoad(url, done0) {
+  const kind = url.split('/').pop().replace('.glb', ''), done = g => { if (window.FACES && kind === 'sagui') g.traverse(m => { if (m.isMesh) FACES.beast(m, kind); }); done0(g); };   /* an animal's face comes alive with its model */
   const A = _acc[url] || (_acc[url] = {scene:null, wait:[]}); if (A.scene) return done(A.scene.clone());
   A.wait.push(done); if (A.wait.length > 1) return;
   loadGlb(url, g => { g.scene.traverse(m => { if (m.isMesh) { const map = m.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4; } m.material = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), toneMapped:false}); m.castShadow = true; } });
@@ -385,36 +386,13 @@ function mouthStep(c, dt, mode) {
   const mw = c.mouthW = (c.mouthW || 0) + (w - (c.mouthW || 0)) * Math.min(1, dt * 14);
   c.mEnv = (c.mEnv || 0) + ((talking ? m : 0) - (c.mEnv || 0)) * Math.min(1, dt * 2.5);   // how much the line is being stressed, slowly: the head follows that, not each syllable
   c.nodX = (c.nodX || 0) + ((talking ? (m - c.mEnv) * 0.035 + c.mEnv * 0.02 : 0) - (c.nodX || 0)) * Math.min(1, dt * 5);
-  if (c.glbSk && c.glbSk.morphTargetInfluences) { faceStep(c, dt, talking || (sing && o > 0.04), o, w); return; }
+  if (c.glbSk && window.FACES && FACES.tick(c, dt, talking || (sing && o > 0.04), o, w)) return;   /* the living face (js/faces.js); until it has arrived, the painted mouth below */
   if (c.glbSk && c.glbT && c.glbT.mouth === undefined && m > 0.02) { try { c.glbT.mouth = glbMouth(c.glbSk, c.glbT.url); } catch (e) { c.glbT.mouth = null; } }
   if (c.glbSk && c.glbT && c.glbT.mouth && glbMouthPatch(c.glbT, c.glbSk)) {
     const sk = c.glbSk;
     if (m > 0.012 || talking) { if (!c.glbMMat) c.glbMMat = glbMouthMat(c); c.glbMMat.userData.mu.value = m; c.glbMMat.userData.mw.value = mw; if (sk.material !== c.glbMMat) sk.material = c.glbMMat; }
     else if (sk.material === c.glbMMat) sk.material = c.glbMat;
   } else if (c.lipLo) { c.mlSx = c.mlSx || c.mouthLn.scale.x; c.lipLo.position.y = c.lipY - m * 0.012; c.mouthLn.scale.y = c.mlS * (1 + m * 5); c.mouthLn.scale.x = c.mlSx * (1 + 0.22 * mw - 0.12 * m); c.mouthLn.position.y = -0.1285 - m * 0.006; }
-}
-// the modelled faces (cut lips, teeth, tongue, lids: see FACE_ID): the same visemes, shown with the shapes stored in the model.
-// open = jaw, wide = e/i, round = o/u, close = the lips shut over a painted grin (m, b, p), blink, brow. Each one speaks in keeping with the expression painted on the face
-const FACE_ID = {   // how far the jaw goes, how much the corners work, lively brows, seconds between blinks
-  npc_anchor_f:{jaw:0.92, wide:0.8, round:0.9, brow:0.75, blink:3.6}, npc_zhao_m:{jaw:0.86, wide:0.7, round:0.8, brow:0.9, blink:3.0}, npc_maestro_m:{jaw:1.08, wide:0.9, round:0.85, brow:1.2, blink:2.8, grin:0.62},
-  npc_ranger_m:{jaw:0.84, wide:0.6, round:0.75, brow:0.45, blink:4.4}, npc_astronaut_f:{jaw:0.95, wide:0.9, round:0.85, brow:0.95, blink:3.2}, hero_jaspal2:{jaw:1, wide:0.85, round:0.8, brow:0.9, blink:3.4, grin:0.8}};
-function faceStep(c, dt, talking, o, w) {
-  const I = c.glbSk.morphTargetInfluences, F = c.faceId || (c.faceId = FACE_ID[String(c.glbT.url).split('/').pop().replace('.glb', '')] || {jaw:0.95, wide:0.8, round:0.8, brow:0.8, blink:3.4}), S = c.faceS || (c.faceS = {env:0, cl:0, bt:1 + Math.random() * 3, b:0, br:0, brT:0, brW:0, last:0});
-  const lerp = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r)), up = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-  // a real jaw keeps up with every syllable: a firmer spring than the painted mouths have, so vowels open fully and m, b, p really shut
-  { const n = Math.max(1, Math.ceil(Math.min(dt, 0.06) / 0.006)), st = Math.min(dt, 0.06) / n, goal = Math.min(1, o * 1.12); let q = S.m || 0, v = S.v || 0; for (let k = 0; k < n; k++) { const K = goal > q ? 58 : 46; v += (K * K * (goal - q) - 2 * K * v) * st; q += v * st; } S.m = Math.max(0, Math.min(1.05, q)); S.v = q < 0 ? 0 : v; S.w = lerp(S.w || 0, w, 19); }
-  const m = S.m, mw = S.w;
-  S.env = lerp(S.env, talking ? 1 : 0, talking ? 9 : 5);
-  const sp = Math.max(mw, 0), rd = Math.max(-mw, 0);
-  I[0] = m * F.jaw * (1 - 0.28 * rd); I[1] = sp * F.wide * S.env * (0.35 + 0.65 * up(m * 2.5)); I[2] = rd * F.round * S.env * (0.4 + 0.6 * up(m * 2));
-  // a painted grin keeps showing its teeth on the vowels; between them the lips come together, fully on m, b, p
-  S.cl = lerp(S.cl, F.grin ? S.env * (1 - up(m / 0.3)) * (m < 0.05 ? 1 : F.grin) : 0, 22); I[3] = S.cl;
-  // blinking: quick shut, slower open; now and then twice; often at the end of a sentence
-  S.bt -= dt; if (S.last && !talking && S.bt > 0.3) S.bt = 0.12; S.last = talking; if (S.bt <= 0) { S.b = 0.0001; S.bt = Math.random() < 0.14 ? 0.32 : F.blink * (0.55 + Math.random() * 0.9); }
-  if (S.b > 0) { S.b += dt; I[4] = S.b < 0.075 ? up(S.b / 0.075) : S.b < 0.115 ? 1 : 1 - up((S.b - 0.115) / 0.15); if (S.b > 0.27) { S.b = 0; I[4] = 0; } } else I[4] = 0;
-  if (c.eyesShut) I[4] = Math.max(I[4], c.eyesShut);
-  // the brows lift on the stressed words, not on every syllable
-  S.brT -= dt; if (S.brT <= 0) { S.brT = 0.5 + Math.random() * 1.3; S.brW = talking && Math.random() < 0.55 ? 0.45 + Math.random() * 0.55 : 0; } S.br = lerp(S.br, S.brW * F.brow, 7); I[5] = S.br;
 }
 // a character speaks for a while: a duration in seconds, or a line of text (its reading time; the mouth follows the letters)
 E.say = (c, what, dur) => { if (!c) return; const d = typeof what === 'number' ? what : (dur || Math.max(1.2, Math.min(5.5, String(what || '').length * 0.05))); c.talkT = Math.max(c.talkT || 0, d); if (typeof what === 'string' && what) { c.sayText = what; c.sayDur = d; } };
@@ -578,7 +556,7 @@ function filming() { return FILM_ST[E.state] || (E.state === 'mini' && typeof MI
 function inTheWay(cam) { if (wayT === E.time) return wayL; wayT = E.time; wayL.clear(); if (typeof ALLCHARS === 'undefined') return wayL;
   const P = cam.position, now = performance.now(), foc = []; cam.getWorldDirection(_wayD); const add = c => { if (!c || !c.root.visible || !c.root.parent || foc.some(f => f.c === c)) return; c.root.getWorldPosition(_wayF); const dx = _wayF.x - P.x, dz = _wayF.z - P.z, d = Math.hypot(dx, dz); if (d < 0.5 || d > 26 || dx * _wayD.x + dz * _wayD.z < 0) return; foc.push({c, x:_wayF.x, y:_wayF.y, z:_wayF.z, d}); };
   add(E.player && E.player.c); add(E.focusC); for (const c of ALLCHARS) if (c.keepLod && c.sayText) add(c);
-  for (const c of ALLCHARS) { if (!c.root.parent || !c.root.visible || c.keepLod || foc.some(f => f.c === c)) continue; if (c.wayOff > now) { wayL.add(c); continue; }
+  for (const c of ALLCHARS) { if (!c.root.parent || !c.root.visible || c.keepLod || c.mic || c.sayText || foc.some(f => f.c === c)) continue; if (c.wayOff > now) { wayL.add(c); continue; }
     c.root.getWorldPosition(_wayC); const ex = _wayC.x - P.x, ez = _wayC.z - P.z, ed = Math.hypot(ex, ez); if (ed > 26) continue; let hit = ed < 1.5 && ex * _wayD.x + ez * _wayD.z > -0.3 && Math.abs(P.y - _wayC.y - 1) < 1.6;
     if (!hit) for (const f of foc) { const fx = (f.x - P.x) / f.d, fz = (f.z - P.z) / f.d, t = ex * fx + ez * fz; if (t < 0.2 || t > f.d - 0.3) continue; const lat = Math.abs(ex * fz - ez * fx); if (lat > 0.62) continue; const k = t / f.d, lo = P.y + (f.y + 0.1 - P.y) * k, hi = P.y + (f.y + 1.75 - P.y) * k; if (_wayC.y + 1.95 > lo && _wayC.y < hi) { hit = true; break; } }
     if (hit) { c.wayOff = now + 1600; wayL.add(c); } }
@@ -593,18 +571,48 @@ E.curtain = () => {   // true while the scene must wait
   else if (cutS) { cutS = 0; cutEl.className = 'up'; setTimeout(() => { if (!cutS && cutEl) cutEl.style.display = 'none'; }, 380); }
   return wait; };
 E.preloadNpc = (id) => glbTemplate('models/npc/' + id + '.glb', () => {});
+// the head as one solid thing. On many bodies the automatic skinning had spread the face over neck, chest and even collar bones, so it bent like rubber when the head turned.
+// Everything above the line of the chin (window.HEAD_AT, measured per model) now belongs to the head bone, blending into the neck over a few centimetres; a pivot set far too high comes down to the skull's base
+function headRigid(sk, url) {
+  const A = (window.HEAD_AT || {})[url.split('/').pop().replace('.glb', '')], g = sk.geometry; if (!A || g.userData.headFixed) return; g.userData.headFixed = true;
+  const bones = sk.skeleton.bones, bi = n => bones.findIndex(b => b.name === n), h = bi('head'), nk = bi('neck'), P = g.attributes.position, chin = A[0], zc = A[1]; if (h < 0 || nk < 0) return;
+  let SI = g.attributes.skinIndex, SW = g.attributes.skinWeight; const n = P.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), G = (a, i, c) => c === 0 ? a.getX(i) : c === 1 ? a.getY(i) : c === 2 ? a.getZ(i) : a.getW(i);
+  for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), cut = chin - 0.012 + Math.max(0, zc - 0.03 - z) * 0.22; let k = clamp((y - (cut - 0.055)) / 0.055, 0, 1); k = k * k * (3 - 2 * k) * (1 - clamp((Math.abs(x) - 0.19) / 0.05, 0, 1) * (y < chin + 0.04 ? 1 : 0));
+    let own = 0, arm = 0; const L = []; for (let c = 0; c < 4; c++) { const w = G(SW, i, c); if (w <= 0) continue; const b = G(SI, i, c); if (b === h) own += w; else L.push([b, w]); if (/^(forearm|hand)/.test(bones[b].name)) arm += w; } if (Math.abs(x) > 0.2) k *= 1 - clamp((arm - 0.2) / 0.3, 0, 1);   /* hands held up beside the head at rest are still hands */ const want = Math.max(own, k), f = own < 1 ? (1 - want) / (1 - own) : 0; const R = [[h, want]]; for (const q of L) R.push([q[0], q[1] * f]); R.sort((a, b) => b[1] - a[1]); let tot = 0; for (let c = 0; c < 4; c++) tot += R[c] ? R[c][1] : 0;
+    for (let c = 0; c < 4; c++) { si[i * 4 + c] = R[c] ? R[c][0] : 0; sw[i * 4 + c] = R[c] ? R[c][1] / tot : 0; } }
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  const w = i => -sk.skeleton.boneInverses[i].elements[13], yh = w(h), yn = w(nk); if (yh - chin < 0.062) return;
+  const yh2 = chin + 0.022, yn2 = Math.min(yn, chin - 0.055), set = (i, y0, y1) => { const e = sk.skeleton.boneInverses[i].elements; e[13] -= y1 - y0; }; set(h, yh, yh2); set(nk, yn, yn2); bones[nk].position.y += yn2 - yn; bones[h].position.y += (yh2 - yn2) - (yh - yn);
+}
+// this body came with its wrists a hand too high, its fingers tied to the thighs and its backpack to the collar bones
+function blocArms(sk) { const g = sk.geometry, bones = sk.skeleton.bones, bi = n => bones.findIndex(b => b.name === n), P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight; if (g.userData.bloc) return; g.userData.bloc = 1; const ch = bi('chest'), sp = bi('spine'), nms = bones.map(b => b.name);
+  for (const t of ['n', 'p']) { const h = bones[bi('hand_' + t)], f = bones[bi('forearm_' + t)], e = sk.skeleton.boneInverses[bi('hand_' + t)].elements, s = t === 'n' ? -1 : 1, N = [s * 0.352, 0.875, 0.068], F = sk.skeleton.boneInverses[bi('forearm_' + t)].elements; e[12] = -N[0]; e[13] = -N[1]; e[14] = -N[2]; h.position.set(N[0] + F[12], N[1] + F[13], N[2] + F[14]); }
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), t = x < 0 ? 'n' : 'p', H = bi('hand_' + t), F = bi('forearm_' + t), o = {}; let ch2 = 0; for (let c = 0; c < 4; c++) { const w = SW.array[i * 4 + c]; if (w > 0) o[SI.array[i * 4 + c]] = (o[SI.array[i * 4 + c]] || 0) + w; }
+    if (Math.abs(x) > 0.256 && y < 1.0 && y > 0.6 && z > -0.13) { for (const k in o) delete o[k]; const q = clamp((y - 0.845) / 0.06, 0, 1), k = q * q * (3 - 2 * q); o[F] = k; o[H] = 1 - k; ch2 = 1; } else { if (o[H]) { o[F] = (o[F] || 0) + o[H]; delete o[H]; ch2 = 1; }
+      if (z < -0.155 && y > 0.85 && y < 1.6) { const q = clamp((-0.155 - z) / 0.03, 0, 1); for (const k in o) if (/clavicle|arm|shoulder/.test(nms[k])) { const w = o[k] * q; o[k] -= w; const d = y > 1.2 ? ch : sp; o[d] = (o[d] || 0) + w; ch2 = 1; } } }
+    if (!ch2) continue; const L = Object.entries(o).filter(q => q[1] > 0.002).sort((a, b) => b[1] - a[1]).slice(0, 4); let tot = 0; L.forEach(q => tot += q[1]); for (let c = 0; c < 4; c++) { SI.array[i * 4 + c] = L[c] ? +L[c][0] : 0; SW.array[i * 4 + c] = L[c] ? L[c][1] / tot : 0; } }
+  SI.needsUpdate = SW.needsUpdate = true; }
+// a point skinned to a joint that none of its neighbours follows sticks out as a spike when the limb bends: it takes the weights of the skin around it
+function despike(sk) { const g = sk.geometry; if (g.userData.spike || !g.index) return; g.userData.spike = 1; const P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, X = g.index.array, n = P.count, key = new Map(), wl = new Int32Array(n), rep = []; if (SI.isInterleavedBufferAttribute || SW.isInterleavedBufferAttribute) return;
+  for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 4e3) + '_' + Math.round(P.getY(i) * 4e3) + '_' + Math.round(P.getZ(i) * 4e3); let q = key.get(k); if (q === undefined) { q = rep.length; key.set(k, q); rep.push(i); } wl[i] = q; }
+  const m = rep.length, nb = Array.from({length:m}, () => new Set()); for (let q = 0; q < X.length; q += 3) { const a = wl[X[q]], b = wl[X[q + 1]], c = wl[X[q + 2]]; if (a !== b) { nb[a].add(b); nb[b].add(a); } if (b !== c) { nb[b].add(c); nb[c].add(b); } if (a !== c) { nb[a].add(c); nb[c].add(a); } }
+  /* joints one or two steps apart in the skeleton may meet anywhere; only a jump across the body counts */ const B = sk.skeleton.bones, pt = i => { const L = []; let b = B[i]; while (b && b.isBone) { L.push(b); b = b.parent; } return L; }, D = B.map((_, i) => { const a = pt(i); return B.map((__, j) => { const c = pt(j); let k = 0; while (k < a.length && !c.includes(a[k])) k++; return k >= a.length ? 9 : k + c.indexOf(a[k]); }); });
+  const wt = r => { const i = rep[r], o = []; for (let c = 0; c < 4; c++) { const w = SW.array[i * 4 + c]; if (w > 0) o.push([SI.array[i * 4 + c], w]); } return o; }; const all = rep.map((_, r) => wt(r)), top = r => { let k = -1, b = 0; for (const q of all[r]) if (q[1] > k) { k = q[1]; b = q[0]; } return b; }; let dom = all.map((_, r) => top(r)), fixed = new Set();
+  for (let pass = 0; pass < 3; pass++) { const nx = []; for (let r = 0; r < m; r++) { if (nb[r].size < 3) continue; let far = 0; for (const q of nb[r]) if (D[dom[r]][dom[q]] >= 2) far++; if (far / nb[r].size < 0.6) continue; const o = {}; for (const q of nb[r]) if (D[dom[r]][dom[q]] >= 2) for (const e of all[q]) o[e[0]] = (o[e[0]] || 0) + e[1]; const L = Object.entries(o).map(e => [+e[0], e[1]]).sort((a, b) => b[1] - a[1]).slice(0, 4); let t = 0; L.forEach(e => t += e[1]); nx.push([r, L.map(e => [e[0], e[1] / t])]); } if (!nx.length) break; for (const [r, L] of nx) { all[r] = L; dom[r] = top(r); fixed.add(r); } }
+  if (!fixed.size) return; const nrm = SW.normalized ? ({Uint8Array:255, Uint16Array:65535}[SW.array.constructor.name] || 1) : 1; for (let i = 0; i < n; i++) if (fixed.has(wl[i])) for (let c = 0; c < 4; c++) { const e = all[wl[i]][c]; SI.array[i * 4 + c] = e ? e[0] : 0; SW.array[i * 4 + c] = e ? (nrm > 1 ? Math.round(e[1] * nrm) : e[1]) : 0; } g.userData.spike = fixed.size; SI.needsUpdate = SW.needsUpdate = true; }
 const RIGGED = /npc_(anchor|zhao|maestro|ranger|astronaut)_|hero_jaspal2/;
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
     if (RIGGED.test(url)) sk.geometry.userData.pivotFixed = sk.geometry.userData.armFixed = true;   /* joints placed by hand and shoulders already solved on these bodies */
-    shoulderPivot(sk); if (/hero_delhi/.test(url)) sk.geometry.userData.drape = true; armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
+    if (!RIGGED.test(url)) headRigid(sk, url); if (/enemy_par_blackbloc/.test(url)) blocArms(sk);
+    shoulderPivot(sk); if (/hero_delhi/.test(url)) sk.geometry.userData.drape = true; armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (!RIGGED.test(url)) try { despike(sk); } catch (e) { console.error('spike', url, e); } if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
       if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && !RIGGED.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
-    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n' + (sk.geometry.morphAttributes.position ? 'if (!gl_FrontFacing) gl_FragColor.rgb *= vec3(0.24, 0.15, 0.15);\n' : '') + '#include <dithering_fragment>'); };
-    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, morphTargets:!!sk.geometry.morphAttributes.position, side:sk.geometry.morphAttributes.position ? THREE.DoubleSide : THREE.FrontSide, shadowSide:THREE.BackSide, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; if (/jaspal/.test(url)) m.customProgramCacheKey = () => 'inkSoft'; return m; });   // three shades so a crowd of the same model does not look stamped
+    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
+    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; if (/jaspal/.test(url)) m.customProgramCacheKey = () => 'inkSoft'; return m; });   // three shades so a crowd of the same model does not look stamped
     sk.geometry.computeBoundingSphere(); sk.geometry.boundingSphere.radius *= 1.35;   // room for raised arms and strides when the crowd is frustum-culled
     T.ink = ink;   // T.mouth is found the first time someone with this model speaks
     T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
@@ -624,8 +632,8 @@ function varyShader(sh, v, T) {
   Object.assign(sh.uniforms, {vSkin:{value:new THREE.Vector3(...v.skin)}, vHair:{value:new THREE.Vector4(...(v.hair || [1, 1, 1]), v.hair ? 1 : 0)}, vTop:{value:new THREE.Vector4(...(v.top || [1, 1, 1]), v.top ? 1 : 0)}, vLeg:{value:new THREE.Vector3(...v.leg)}, vHue:{value:v.top ? v.hue : 0}, vWhite:{value:v.white ? 1 : 0}, vCast:{value:new THREE.Vector4(...(v.cast || [0, 0, 0]), v.cast ? 1 : 0)}, vY:{value:new THREE.Vector3(my - 0.1, my + 0.115, 0.86)}});
   sh.vertexShader = 'varying vec3 vVp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vVp = position;');
   sh.fragmentShader = 'varying vec3 vVp; uniform vec3 vSkin; uniform vec4 vHair; uniform vec4 vTop; uniform vec3 vLeg; uniform float vHue; uniform float vWhite; uniform vec4 vCast; uniform vec3 vY;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-    { vec3 q = sqrt(max(diffuseColor.rgb, 0.0)); float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)), st = (mx - mn) / max(mx, 0.01), hu = (q.g - q.b) / max(mx - mn, 0.01), lu = dot(q, vec3(0.3, 0.59, 0.11));
-      float skin = step(q.g, q.r) * step(q.b, q.g + 0.02) * smoothstep(0.12, 0.24, hu) * (1.0 - smoothstep(0.72, 0.84, hu)) * smoothstep(0.17, 0.25, st) * (1.0 - smoothstep(0.7, 0.78, st)) * smoothstep(0.3, 0.42, mx);
+    if (vUv.x < 3.5) { vec3 q = sqrt(max(diffuseColor.rgb, 0.0)); float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)), st = (mx - mn) / max(mx, 0.01), hu = (q.g - q.b) / max(mx - mn, 0.01), lu = dot(q, vec3(0.3, 0.59, 0.11));
+      float fcz = step(1.5, vUv.x), skin = step(q.g, q.r) * step(q.b, q.g + 0.02 + 0.06 * fcz) * smoothstep(0.12 - 0.22 * fcz, 0.24 - 0.26 * fcz, hu) * (1.0 - smoothstep(0.72, 0.84, hu)) * smoothstep(0.17, 0.25, st) * (1.0 - smoothstep(0.7, 0.78, st)) * smoothstep(0.3, 0.42, mx);
       float headA = smoothstep(vY.x - 0.01, vY.x + 0.02, vVp.y) * (1.0 - smoothstep(0.0, 0.03, abs(vVp.x) - mix(0.04, 0.2, smoothstep(vY.x + 0.035, vY.x + 0.075, vVp.y)))), face = smoothstep(0.045, 0.07, vVp.z) * (1.0 - smoothstep(vY.y - 0.012, vY.y + 0.012, vVp.y));
       float hair = headA * (1.0 - face) * (1.0 - skin) * (1.0 - smoothstep(0.36, 0.5, lu)) * vHair.w;
       float arms = smoothstep(0.17, 0.2, abs(vVp.x)) * step(vY.z - 0.1, vVp.y), up = max(smoothstep(vY.z - 0.015, vY.z + 0.015, vVp.y), arms) * (1.0 - headA), lo = (1.0 - up) * (1.0 - headA) * smoothstep(0.12, 0.16, vVp.y);
@@ -639,7 +647,7 @@ function varyShader(sh, v, T) {
 // a living statue: the whole figure in one metallic paint, the model's own shading kept in the folds
 function paintMat(T, col) { const m = new THREE.MeshStandardMaterial({map:T.mats[0].map, skinning:true, roughness:0.36, metalness:0.55, toneMapped:false}), k = new THREE.Color(col); if (typeof KIT !== 'undefined' && KIT.env) { const ev = KIT.env(); if (ev) { m.envMap = ev; m.envMapIntensity = 0.8; } }
   m.onBeforeCompile = sh => { sh.uniforms.pnt = {value:k}; sh.fragmentShader = 'uniform vec3 pnt;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float pl = dot(sqrt(max(diffuseColor.rgb, 0.0)), vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = pnt * (0.55 + 0.75 * pl);'); }; m.customProgramCacheKey = () => 'npcPaint'; return m; }
-function varyMat(T, v) { const m = T.mats[0].clone(); m.onBeforeCompile = sh => { T.ink(sh); varyShader(sh, v, T); }; m.customProgramCacheKey = () => 'npcVary2'; return m; }
+function varyMat(T, v) { const m = T.mats[0].clone(); m.onBeforeCompile = sh => { T.ink(sh); varyShader(sh, v, T); }; m.customProgramCacheKey = () => 'npcVary3'; return m; }
 // a prop held in a procedural hand moves to the model's hand bone (rest offset undone so it sits like on the procedural rig)
 function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n')], inv = G.Rafi[i]; hb.add(o); o.userData.heldProp = 1; o.position.applyQuaternion(inv); o.quaternion.premultiply(inv); o.traverse(m => { if (m.isMesh) m.visible = true; }); }
 // NPC models: models/npc/<id>.glb listed in NPC_MODELS (models/npc/index.js). Lookup: explicit o.npc, then by outfit kind and sex (the map's cast P.npcRegion before the shared one)
@@ -708,6 +716,9 @@ function attachGlb(c, url, npc) {
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh && !m.userData.instr) m.visible = false; });
       if (c.opts.paint !== undefined) sk.material = c.glbMat = paintMat(T, c.opts.paint); c.root.add(scn); c.glb = G; c.glbNpc = true; c.glbScene = scn; scn.visible = c.body.visible;
+      /* a laptop, a tablet or books are really held: on the forearm, the hand under them (BAND.boardIK), instead of hanging from the wrist */
+      const xs = c.opts.extras || [], carry = xs.includes('laptop') ? (/engineer/.test(c.opts.npc || c.opts.kind || '') ? 'tablet' : 'laptop') : xs.includes('books') ? 'books' : xs.includes('bible') ? 'bible' : null;
+      if (carry && typeof BAND !== 'undefined' && BAND.giveCarry && sk.geometry.userData.fingers && sk.geometry.userData.fingers.n && c.opts.paint === undefined) { for (let q = props.length - 1; q >= 0; q--) if (props[q][1] === 0) { props[q][0].visible = false; props.splice(q, 1); } if (!c.board) BAND.giveCarry(c, carry, 0); }
       props.forEach(([o, i]) => adoptProp(c, o, i));
       c.detail = []; c.mid = []; c.casters = [sk]; sk.castShadow = c.lodShadow !== false; syncGlb(c, 1); return;
     }
@@ -773,6 +784,8 @@ function syncGlb(c, snap) {
     B.neck.quaternion.multiply(_qb.setFromEuler(_e.set(-0.22, 0, 0))); B.head.quaternion.multiply(_qb.setFromEuler(_e.set(-0.2, 0, 0)));   // eyes stay on the road
     pedalIK(c, G, B); }
   if (c.mic && typeof BAND !== 'undefined') BAND.micIK(c, G, B);
+  if (c.board && typeof BAND !== 'undefined') BAND.boardIK(c, G, B);
+  if (c.radio && typeof BAND !== 'undefined') BAND.radioIK(c, G, B, dt);
   if (c.mask && c.mask.M) MASK.fit(c);
   if (c.hold) c.hold(c, dt);   // a tool carried in both hands places itself and brings the hands to it (js/arson.js)
   if (c.band && typeof BAND !== 'undefined') BAND.ik(c, G, B);   // a fanfare instrument held in both hands (js/band.js)

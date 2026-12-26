@@ -105,10 +105,10 @@ const MOVES = (() => {
     qY.setFromAxisAngle(AY, P.ry); eul(qH, P.pr[0], P.pr[1], P.pr[2]).premultiply(qY); hp.set(P.p[0] * k, P.p[1] * k, P.p[2] * k).applyQuaternion(qY).add(G.hipsRest); hp.y += P.jy * k - 0.008;
     // feet first: where each ankle must be; the pelvis comes down until both reach
     let low = 0; for (let i = 0; i < 2; i++) { const f = P.f[i], sg = i ? 1 : -1, F = FT[i].copy(R.foot[i]); F.x += sg * f[0] * k * sk; F.y += f[1] * k * (sk < 1 && f[1] > 0.14 ? 0.6 : 1); F.z += f[2] * k * sk; const h = f[3]; if (h) { const bl = h > 0 ? 0.105 : -0.045, ah = R.ah, s = Math.sin(h), co = Math.cos(h); F.y += -ah + ah * co + bl * s; F.z += bl - bl * co + ah * s; }
-      F.applyQuaternion(qY); F.y += P.jy * k; J.copy(B['thigh_' + (i ? 'p' : 'n')].position).applyQuaternion(qH).add(hp); const dx = F.x - J.x, dz = F.z - J.z, L = R.L * 0.9985, r2 = L * L - dx * dx - dz * dz; low = Math.max(low, J.y - (F.y + Math.sqrt(Math.max(0.01, r2)))); }
+      F.applyQuaternion(qY); F.y += P.jy * k; J.copy(B['thigh_' + (i ? 'p' : 'n')].position).applyQuaternion(qH).add(hp); const dx = F.x - J.x, dz = F.z - J.z, L = R.L * 0.9815, r2 = L * L - dx * dx - dz * dz; low = Math.max(low, J.y - (F.y + Math.sqrt(Math.max(0.01, r2)))); }
     if (low > 0) hp.y -= Math.min(low, 0.4 * k);
     B.hips.position.copy(hp); B.hips.position.x += 0; B.hips.quaternion.copy(qH);
-    for (let i = 0; i < 2; i++) { const t = i ? 'p' : 'n', th = B['thigh_' + t], sh = B['shin_' + t], ft = B['foot_' + t], f = P.f[i], sg = i ? 1 : -1, F = FT[i]; J.copy(th.position).applyQuaternion(qH).add(hp); d.subVectors(F, J); let D = d.length(); D = cl(D, R.L * 0.3, R.L * 0.9995); d.normalize();
+    for (let i = 0; i < 2; i++) { const t = i ? 'p' : 'n', th = B['thigh_' + t], sh = B['shin_' + t], ft = B['foot_' + t], f = P.f[i], sg = i ? 1 : -1, F = FT[i]; J.copy(th.position).applyQuaternion(qH).add(hp); d.subVectors(F, J); let D = d.length(); { const x0 = R.L * 0.935, x1 = R.L * 0.990; if (D > x0) D = x0 + (x1 - x0) * (1 - Math.exp(-(D - x0) / (x1 - x0))); } D = Math.max(D, R.L * 0.3); d.normalize();   /* a leg that stretches slows down before it is straight: no snapping knee */
       const a = (G.Lt * G.Lt - G.Ls * G.Ls + D * D) / (2 * D), h = Math.sqrt(Math.max(0, G.Lt * G.Lt - a * a)), ka = P.ry + sg * (0.1 + f[4] * 0.65 + f[5]) + P.pr[1] * 0.3; v1.set(Math.sin(ka), 0.02, Math.cos(ka)); if (Math.abs(d.y) < 0.6) v1.y += 0.8; v1.addScaledVector(d, -v1.dot(d)).normalize(); K.copy(J).addScaledVector(d, a).addScaledVector(v1, h);
       by.subVectors(J, K).normalize(); bz.copy(v1).addScaledVector(by, -v1.dot(by)).normalize(); bx.crossVectors(by, bz); qT.setFromRotationMatrix(m4.makeBasis(bx, by, bz)).multiply(R.Tq[i]); th.quaternion.copy(qb.copy(qH).invert()).multiply(qT);
       v2.copy(J).addScaledVector(d, D); by.subVectors(K, v2).normalize(); bz.crossVectors(bx, by).normalize(); qSh.setFromRotationMatrix(m4.makeBasis(bx, by, bz)).multiply(R.Sq[i]); sh.quaternion.copy(qb.copy(qT).invert()).multiply(qSh);
@@ -156,13 +156,18 @@ const MOVES = (() => {
   }
   const qH0 = new Q4(), qu0 = new Q4(), qf0 = new Q4(), qh0 = new Q4();
   M_.curl = (c, i, g) => { const G = c.glb, R = G.mv || prep(c), hs = R.hs[i], t = i ? 'p' : 'n', A = G.B['fingA_' + t]; if (!hs || !A) return; const k = cl(g, -0.15, 1); A.quaternion.setFromAxisAngle(hs.w, k * 1.55); G.B['fingB_' + t].quaternion.setFromAxisAngle(hs.w, k * 1.75); v1.crossVectors(hs.th, hs.n).normalize(); G.B['thumb_' + t].quaternion.setFromAxisAngle(v1, Math.max(0, k - 0.15) * 0.75); };
+  // a hand brought to a thing it really holds: wrist at T, fingers along f, palm looking along n (all in world space); the arm is solved, the turn of the hand shared with the forearm, the fingers close. Used after a pose
+  const _hq = new Q4(), _hr = new Q4(), _hw = new Q4(), _hx = V(), _hy = V(), _hz = V();
+  M_.holdAt = (c, i, T, pole, f, n, g) => { const G = c.glb, B = G.B, R = G.mv || prep(c), hs = R.hs[i], t = i ? 'p' : 'n'; if (!hs) return false; _ik.s = B.hips.getWorldScale(_ik.r).y; armIK(G, B, i, T, pole); const fa = B['forearm_' + t], hd = B['hand_' + t];
+    _hx.copy(f).normalize(); _hy.copy(n).addScaledVector(_hx, -n.dot(_hx)).normalize(); _hz.crossVectors(_hx, _hy); _hw.setFromRotationMatrix(m4.makeBasis(_hx, _hy, _hz)).multiply(hs.inv); fa.getWorldQuaternion(_hq); _hr.copy(_hq).invert().multiply(_hw); const ax = R.rF[i]; let tw = 2 * Math.atan2(_hr.x * ax.x + _hr.y * ax.y + _hr.z * ax.z, _hr.w); while (tw > Math.PI) tw -= TAU; while (tw < -Math.PI) tw += TAU;
+    _hr.setFromAxisAngle(ax, tw * 0.6); fa.quaternion.multiply(_hr); _hq.multiply(_hr); hd.quaternion.copy(_hq.invert().multiply(_hw)); hd.updateMatrixWorld(true); fa.updateMatrixWorld(true); M_.curl(c, i, g); return hs.len; };
   // ------------------------------------------------------------ what is in the hands: a hand that carries something keeps carrying it, the other one acts
   const CARRY = {flag:[-2.55, 0.12, -0.35], sign:null, cane:[-0.12, 0.08, -0.35], phone:[-0.35, 0.05, -1.15], bag:[0.02, 0.1, -0.12], book:[-0.2, 0.06, -1.35], hold:[-0.35, 0.05, -0.95]};
   function hands(c) {
     const o = c.opts || {}, ex = new Set(o.extras || []), H = [null, null], vis = (i) => { const hb = c.glb.B['hand_' + (i ? 'p' : 'n')]; return hb && hb.children.some(x => x.visible && !x.isBone && (x.isMesh || x.children.some(y => y.visible))); };
     for (let i = 0; i < 2; i++) if (vis(i)) H[i] = 'hold';
     if (H[1]) H[1] = c.signArm ? 'sign' : c.hasFlag || o.flag ? 'flag' : ex.has('cane') ? 'cane' : ex.has('briefcase') ? 'bag' : ex.has('phone') ? 'phone' : 'hold'; if (H[0]) H[0] = ex.has('skateboard') || ex.has('shield') ? 'bag' : ex.has('books') || ex.has('bible') || ex.has('laptop') ? 'book' : 'hold';
-    if (c.signArm) H[1] = 'sign'; if (c.mic) H[0] = 'ik'; if (c.band) H[0] = H[1] = 'ik'; return H;
+    if (c.signArm) H[1] = 'sign'; if (c.mic) H[0] = 'ik'; if (c.board) H[c.board.side] = 'ik'; if (c.radio && c.radio.k > 0.02) H[0] = 'ik'; if (c.band) H[0] = H[1] = 'ik'; return H;
   }
   // ------------------------------------------------------------ choosing what to do next
   M_.def = (name, dur, o, fn) => { M_.defs[name] = Object.assign({name, dur, u:2, fn}, o); };
@@ -187,7 +192,7 @@ const MOVES = (() => {
     if (!M_.on || !c.glb || c.noMoves || speed > 0.15 || (!fam && !c.mvForce) || c.reach > 0 || (c.land > 0 && mode !== 'cheer')) { c.mv = null; return; }
     if (!c.mvS) c.mvS = {tp:0.9 + Math.random() * 0.2, ph:(Math.random() - 0.5) * 0.12};
     if (c.mvForce) { const f = c.mvForce; f.t += dt; if (f.t < f.dur) { c.mv = f; return; } c.mvForce = null; if (!fam) { c.mv = null; return; } }
-    if (c.g === 'none' && c.gT > 1e8) fam = 'still'; else if (c.re && !(c.re.d > 0) && REACT_OVER.has(mode)) fam = c.re.fam; else if (fam === 'idle' && c.talkT > 0.05 && c.movePool && c.movePool.lead) fam = 'talk';
+    if (c.g === 'none' && c.gT > 1e8) fam = 'still'; else if (c.re && !(c.re.d > 0) && REACT_OVER.has(mode)) fam = c.re.fam; else if (fam === 'idle' && c.talkT > 0.05 && c.movePool && c.movePool.lead) fam = 'talk'; if (c.radio && c.radio.mode && c.movePool && c.movePool.radio) fam = c.talkT > 0.05 ? 'radio' : 'radioIdle';
     if (fam === 'play' && !c.band) { c.mv = null; return; } if (c.band && (fam === 'idle' || fam === 'cheer')) fam = 'play';
     const cur = c.mv; if (c.villain && fam === 'idle') fam = 'villain'; if (cur && cur.fam === fam && cur.t < cur.dur) { cur.t += dt * (cur.m.beat ? 1 : c.mvS.tp); return; }
     c.mv = choose(c, fam);
@@ -197,7 +202,7 @@ const MOVES = (() => {
   const SNAPPY = new Set(['volley', 'header', 'bike', 'jump', 'kick', 'pass', 'dive', 'slide', 'getup', 'gkReady', 'gkSave', 'gkCatch', 'gkJump', 'gkGetup', 'gkGetupBall', 'gkThrow', 'gkHold', 'poke', 'receive', 'pose', 'statue', 'ride', 'scooter', 'drive']);
   M_.begin = (c, snap) => {   // before the joints of this frame are written: remember the old ones if the character is about to do something else
     const G = c.glb, key = c.mv ? c.mv.key : c.mvWalk ? -2 : -1; if (G.mvKey === undefined || snap) { G.mvKey = key; G.bl = null; return key !== -1; }
-    if (key !== G.mvKey) { const S = G.snap || (G.snap = {q:BN.map(() => new Q4()), p:V()}); for (let k = 0; k < BN.length; k++) { const b = G.B[BN[k]]; if (b) S.q[k].copy(b.quaternion); } S.p.copy(G.B.hips.position); const walk = !c.mv; G.bl = SNAPPY.has(c.mode) ? null : {t:0, d:walk ? 0.24 : G.mvKey < 0 ? 0.36 : c.mv.fam === 'scared' || c.mv.fam === 'victory' ? 0.28 : 0.55}; if (key === -1) G.cur = {}; G.mvKey = key; }
+    if (key !== G.mvKey) { const S = G.snap || (G.snap = {q:BN.map(() => new Q4()), p:V()}); for (let k = 0; k < BN.length; k++) { const b = G.B[BN[k]]; if (b) S.q[k].copy(b.quaternion); } S.p.copy(G.B.hips.position); const walk = !c.mv; G.bl = SNAPPY.has(c.mode) ? null : {t:0, d:walk ? 0.24 : G.mvKey < 0 ? 0.36 : c.mv.fam === 'scared' || c.mv.fam === 'victory' ? 0.28 : c.movePool && c.movePool.film ? 0.85 : 0.55}; if (key === -1) G.cur = {}; G.mvKey = key; }
     return key !== -1;
   };
   M_.pose = (c, dt) => {   // the whole body from the current move
@@ -209,8 +214,10 @@ const MOVES = (() => {
     solve(c); if (c.glbSk) c.body.position.y = c.glb.B.hips.position.y - c.glb.hipsRest.y;
   };
   // no joint of an arm turns faster than an arm can: whatever a move asks for, a sudden change of place becomes a quick gesture
-  const ARM = ['upperarm_n', 'forearm_n', 'hand_n', 'upperarm_p', 'forearm_p', 'hand_p'], limit = (c, dt) => { const G = c.glb, O = G.arm || (G.arm = ARM.map(() => new Q4())), fresh = G.armT === undefined || c.t - G.armT > 0.2 || c.t < G.armT || SNAPPY.has(c.mode), mx = 17 * Math.min(0.05, Math.max(0.004, dt)); G.armT = c.t; for (let k = 0; k < 6; k++) { const q = G.B[ARM[k]].quaternion; if (!fresh) { const a = O[k].angleTo(q); if (a > mx) q.copy(qa.copy(O[k]).slerp(q, mx / a)); } O[k].copy(q); } };
-  M_.finish = (c, dt) => { blendIn(c, dt); limit(c, dt); };
+  const ARM = ['upperarm_n', 'forearm_n', 'hand_n', 'upperarm_p', 'forearm_p', 'hand_p'], limit = (c, dt) => { const G = c.glb, O = G.arm || (G.arm = ARM.map(() => new Q4())), fresh = G.armT === undefined || c.t - G.armT > 0.2 || c.t < G.armT || SNAPPY.has(c.mode), mx = (c.movePool && c.movePool.film ? 9 : 14) * Math.min(0.05, Math.max(0.004, dt)); G.armT = c.t; for (let k = 0; k < 6; k++) { const q = G.B[ARM[k]].quaternion; if (!fresh) { const a = O[k].angleTo(q); if (a > mx) q.copy(qa.copy(O[k]).slerp(q, mx / a)); } O[k].copy(q); } };
+  // and it neither starts nor stops at once: two light filters, one after the other, take the corners off every turn of spine, head and arms (longer in front of a film camera)
+  const SOFT = ['spine', 'chest', 'neck', 'head', ...ARM], soften = (c, dt) => { const G = c.glb, F = G.soft || (G.soft = {a:SOFT.map(() => new Q4()), b:SOFT.map(() => new Q4()), t:-1}), fresh = F.t < 0 || c.t - F.t > 0.2 || c.t < F.t || SNAPPY.has(c.mode) || c.snapPose; F.t = c.t; const film = c.movePool && c.movePool.film, k = 1 - Math.exp(-Math.min(0.05, dt) / (film ? 0.062 : 0.026)); for (let j = 0; j < SOFT.length; j++) { const b = G.B[SOFT[j]]; if (!b) continue; const q = b.quaternion; if (fresh) { F.a[j].copy(q); F.b[j].copy(q); continue; } F.a[j].slerp(q, k); F.b[j].slerp(F.a[j], k); q.copy(F.b[j]); } };
+  M_.finish = (c, dt) => { blendIn(c, dt); limit(c, dt); soften(c, dt); };
   const blendIn = (c, dt) => { const G = c.glb, L = G.bl; if (!L) return; L.t += dt; const w = sm(L.t / L.d); if (w >= 1) { G.bl = null; return; } const S = G.snap; for (let k = 0; k < BN.length; k++) { const b = G.B[BN[k]]; if (b) b.quaternion.copy(qa.copy(S.q[k]).slerp(b.quaternion, w)); } G.B.hips.position.lerpVectors(S.p, v1.copy(G.B.hips.position), w); };
   // ------------------------------------------------------------ walking, running, creeping: each foot is on the ground while it travels back at exactly the speed of the body, rolls from heel to toe,
   // then swings through; pelvis, spine, shoulders and arms answer one after the other. Everybody has a way of walking

@@ -504,7 +504,7 @@
         { const rim = new THREE.Mesh(new THREE.TorusGeometry(16, 0.35, 6, 48), stone); rim.rotation.x = Math.PI / 2; rim.scale.set(1.5, 1, 1); rim.position.set(-30, 0.15, 150); Q.add(rim);
           for (let k = 0; k < 14; k++) { const a2 = rand(0, 6.283); VEG.rosette({into:Q, x:-30 + Math.cos(a2) * 22.5, z:150 + Math.sin(a2) * 15, y:0.05, kind:'broad', up:true, n:5, len:rand(1.2, 1.8), color:0xb8d8a0}); }
           for (let k = 0; k < 9; k++) { const pad = OBJ.put(Q, OBJ.lily(k % 3, k % 3 === 0), 0, 0, 0, rand(0, 6), rand(0.8, 1.3)); pad.position.set(-30 + rand(-18, 18), 0.08, 150 + rand(-11, 11)); }
-          for (let k = 0; k < 5; k++) { const dk = new THREE.Group(), dx = -30 + rand(-16, 16), dz = 150 + rand(-10, 10); OBJ.put(dk, OBJ.duck(k % 2), 0, 0, 0, 0, 1.15); dk.position.set(dx, 0.05, dz); dk.rotation.y = rand(0, 6); Q.add(dk); } }
+          for (let k = 0; k < 5; k++) { const dk = new THREE.Group(), dx = -30 + rand(-16, 16), dz = 150 + rand(-10, 10); const dm = OBJ.put(dk, OBJ.duck(k % 2), 0, 0, 0, 0, 1.15); if (window.FACES) FACES.duck(dm, k % 2); dk.position.set(dx, 0.05, dz); dk.rotation.y = rand(0, 6); Q.add(dk); } }
         const bench = (x, z, ry) => { OBJ.put(Q, OBJ.bench(1.9, 0x8a5a2a, 0x24282c), x, 0, z, ry); };
         for (const z of [108, 122, 158, 172]) for (const sx of [-1, 1]) { bench(sx * 6.4, z, -sx * Math.PI / 2); lamp(sx * 6.8, z + 7, Q); }
         for (const z of [112, 128, 152, 168, 182]) for (const sx of [-1, 1]) { bench(sx * 30 + (z % 16 ? 2.8 : -2.8), z, (z % 16 ? -1 : 1) * Math.PI / 2); }

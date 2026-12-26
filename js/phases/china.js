@@ -957,12 +957,12 @@
     if (t < TMA) { const a = t * 0.1; shot = 'sq'; cp.set(-8 + Math.sin(a) * 16, 8, 16); cl.set(-8, 6, -20); }
     else if (t < TMB) { const k = (t - TMA) / (TMB - TMA), e = k * k * (3 - 2 * k); shot = 'tower'; cp.set(28 + e * 8, 15 + e * 4, -10 + e * 5); cl.set(X0 - 4.2, y0 + 1.7, 0); }
     else if (t < TMB + 2.7) { const k = (t - TMB) / 2.7, e = k * k * (3 - 2 * k), w = X0 - M.office.D; shot = 'bayW'; cp.set(w + 0.5 + 0.25 * e, y0 + 2.25 - 0.25 * e, 4.3 - 0.9 * e); cl.set(X0 - 2.6, y0 + 1.28, -0.9); }   /* the whole room, from the corner of the glass */
-    else if (t < TMC) { const k = (t - TMB - 2.7) / (TMC - TMB - 2.7), w = X0 - M.office.D; shot = 'bay'; cp.set(w + 0.22, y0 + 1.7, 1.15 - k * 0.4); cl.set(t > 13 ? zp.x : M.ZX, y0 + 1.5, -0.1); }
+    else if (t < TMC) { const k = (t - TMB - 2.7) / (TMC - TMB - 2.7), w = X0 - M.office.D; shot = 'bay'; cp.set(w + 0.22, y0 + 1.7, 1.15 - k * 0.4); cl.set(t > 13 ? zp.x : M.ZX, y0 + 1.6, -0.1); }
     else if (t < TMD) { const k = (t - TMC) / (TMD - TMC); shot = 'door'; cp.set(X0 - 6.5 - k * 0.5, 1.62 + k * 0.12, -2.05 + k * 0.25); cl.set(Math.min(zp.x, X0 - 1.2) + 0.2, 1.5, zp.z); }
     else if (t < TMF) { shot = 'cross'; cp.set(-11.6, 1.8, 6.6); cl.set(zp.x, 1.5, zp.z); }
     else if (L) { const d = V3(zp.x - lp.x, 0, zp.z - lp.z).normalize(), sd = V3(d.z, 0, -d.x), toZ = L.who === 0, sp = toZ ? zp : lp, ls = toZ ? lp : zp, a = (t - L.t0) / (L.t1 - L.t0), close = li % 3 === 0;
-      shot = 'dlg' + li; if (close) { const r = 2.3 - a * 0.35; cp.copy(sp).addScaledVector(d, (toZ ? 1 : -1) * -r).addScaledVector(sd, (toZ ? 1 : -1) * 1.05); cp.y = 1.62; cl.copy(sp); cl.y = 1.5; }
-      else { const r = 1.45 - a * 0.2; cp.copy(ls).addScaledVector(d, (toZ ? 1 : -1) * -r).addScaledVector(sd, (toZ ? 1 : -1) * 0.72); cp.y = 1.74; cl.copy(sp); cl.y = 1.45; } }
+      shot = 'dlg' + li; if (close) { const r = 2.3 - a * 0.35; cp.copy(sp).addScaledVector(d, (toZ ? 1 : -1) * -r).addScaledVector(sd, (toZ ? 1 : -1) * 1.05); cp.y = toZ ? 1.7 : 1.62; cl.copy(sp); cl.y = toZ ? 1.62 : 1.5; }
+      else { const r = 1.45 - a * 0.2; cp.copy(ls).addScaledVector(d, (toZ ? 1 : -1) * -r).addScaledVector(sd, (toZ ? 1 : -1) * 0.72); cp.y = toZ ? 1.74 : 1.92; cl.copy(sp); cl.y = toZ ? 1.57 : 1.45; } }
     else { shot = 'two'; cp.set(-7, 2.3, 9.5); cl.set(mid.x, 1.4, mid.z); }
     if (shot !== M.shot) { M.shot = shot; M.camP.copy(cp); M.camL.copy(cl); } else { M.camP.lerp(cp, 1 - Math.exp(-dt * 3)); M.camL.lerp(cl, 1 - Math.exp(-dt * 4)); }
     camera.position.copy(M.camP); camera.lookAt(M.camL); const fv = shot === 'bayW' ? 58 : /^dlg|bay/.test(shot) ? 40 : 55; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); }

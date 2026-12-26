@@ -570,14 +570,6 @@
     const disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color:0xfff0c0, transparent:true, opacity:0.18, depthWrite:false, blending:THREE.AdditiveBlending})); disc.position.y = 0.025; g.add(disc);
     g.visible = false; scene.add(g); return g;
   }
-  function tvCamProp(c) {   // a shoulder TV camera
-    const g = new THREE.Group(), dark = toon(0x202226, {roughness:0.5}), gl = stdMat({color:0x0a1420, roughness:0.05, metalness:0.6});
-    const b = mesh(CG.box, dark, g, 0, 0, 0); b.scale.set(0.16, 0.2, 0.46); const l = mesh(CG.cyl, dark, g, 0, 0.01, 0.3); l.scale.set(0.06, 0.16, 0.06); l.rotation.x = Math.PI / 2;
-    const lens = mesh(CG.cyl, gl, g, 0, 0.01, 0.385); lens.scale.set(0.05, 0.01, 0.05); lens.rotation.x = Math.PI / 2; const hdl = mesh(CG.box, dark, g, 0, 0.13, 0.05); hdl.scale.set(0.03, 0.05, 0.22);
-    const red = mesh(CG.sph, new THREE.MeshBasicMaterial({color:0xff2020}), g, 0.05, 0.08, 0.2); red.scale.setScalar(0.012);
-    const logo = mesh(CG.box, toon(0xd6001c), g, 0.081, 0, -0.05); logo.scale.set(0.005, 0.07, 0.14);
-    g.position.set(-0.17, 0.0, 0.08); c.headAnchor.add(g); return g;
-  }
   P.outroStart = () => { if (P._doneCard) { P._doneCard.remove(); P._doneCard = null; }
     beacon.style.display = 'none'; P.outroDur = 1e9; P._camT = 0; (E.powers || []).forEach(o => { o.sp.visible = o.ring.visible = false; });   /* no bonus tokens on the stage */
     const pl = E.player, J = pl.c; pl.pos.set(JX, 0, JZ); pl.h = 0; J.root.position.set(JX, 0, JZ); J.root.rotation.set(0, 0, 0);
@@ -611,7 +603,7 @@
     { const AT = [[-11.6, 13.4], [11.8, 13.2], [-5.6, 41.2], [5.8, 41.3], [-15.6, 40.2], [16, 40.1], [-26.5, 27], [26.5, 28]]; BPAIR.forEach((Q, i) => { const q = AT[i]; if (q) { Q.place(q[0], q[1], i < 2 ? -Math.sign(q[0]) * 0.3 : Math.atan2(JX - q[0], JZ - q[1]));   /* the first two stand beside the band and face the square */ } Q.g.visible = Q.a.root.visible = Q.b.root.visible = !!q; }); }
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
-    const rep = makeChar({kind:'journalist', npc:'npc_anchor', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a}), cam = makeChar(outfit('worker', false)); BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
+    const W = REEL.crew({lamp:0, board:true}), rep = W.rep, cam = W.cam; scene.remove(W.lamp);   /* they belong to the film (keepLod): never cleared out of the picture as passers-by */ rep.root.visible = cam.root.visible = false;
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; SH.maestro = MAESTRO.make(JX - 3.5, JZ + 0.5); P._sh = SH;   /* for tests */
     CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
@@ -631,7 +623,7 @@
   function startLive() {   // WORLD NEWS goes live from the square
     CONCERT.liveCss(); const R = SH.res || {};
     try { CONCERT.encore(86 * CONCERT.BAR, 22); } catch (e) {}
-    S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true;
+    S('crowd_cheer'); SH.rep.root.visible = SH.cam.root.visible = true; E.focusC = SH.rep;
     SH.rep.root.position.set(12.6, 0, 18.9); SH.rep.root.rotation.set(0, 1.65, 0); SH.cam.root.position.set(16.9, 0, 18.4); SH.cam.root.rotation.set(0, -1.45, 0);   /* the crew stands in the gap between the band and the crowd: both are in the shot */
   }
   function liveOverlay() {
@@ -688,7 +680,7 @@
   };
   function liveUpdate(dt, camAt, look) {
     SH.liveT += dt; const t = SH.liveT, rep = SH.rep, cam = SH.cam;
-    animChar(rep, dt, 0, t > 2.2 && !SH.endT ? 'talk' : 'idle'); animChar(cam, dt, 0, 'idle');
+    animChar(rep, dt, 0, t > 2.2 && !SH.endT ? 'talk' : 'idle'); animChar(cam, dt, 0, 'film');
     if (t < 2.4) { camAt.set(23, 3.6, 13.5); look.set(8, 1.5, 21); }   // establishing: the cameraman films the reporter, the band and the crowd behind her
     else {   // the broadcast itself: the TV camera's view, handheld
       if (!SH.ovl) { SH.ovl = liveOverlay(); SH.lines = T('concert.report'); SH.li = -1; SH.camInit = false; }
@@ -699,7 +691,7 @@
       if (li !== SH.li) { SH.li = li; SH.typed = 0; E.say(rep, SH.lines[li], 4.5); }
       const txt = SH.lines[li]; SH.typed = Math.min(txt.length, SH.typed + dt * 34); SH.ovl.querySelector('.say').textContent = txt.slice(0, Math.floor(SH.typed));
       if (Math.random() < dt * 2) burst(E.confetti, rand(0, 12), rand(5, 9), rand(14, 22), 26, 3, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
-      if (t > 2.4 + SH.lines.length * 4.8 + 1.2 && !SH.endT) { SH.endT = true; CONCERT.fadeOut(1.6); CONCERT.restoreHud(); const o = SH.ovl; setTimeout(() => o.remove(), 900); P.outroDur = E.outroT + 1.0; if (!SH.shot) E.wantShot = true; }
+      if (t > 2.4 + SH.lines.length * 4.8 + 1.2 && !SH.endT) { SH.endT = true; E.focusC = null; CONCERT.fadeOut(1.6); CONCERT.restoreHud(); const o = SH.ovl; setTimeout(() => o.remove(), 900); P.outroDur = E.outroT + 1.0; if (!SH.shot) E.wantShot = true; }
     }
   }
   P.news = () => ({kicker:T('paris.news.kicker'), title:T('paris.news.title'), line:T('paris.news.line'), photo:E.shot, caption:T('paris.news.photo'),

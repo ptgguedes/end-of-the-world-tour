@@ -194,7 +194,7 @@ const PROP = (() => {
       if (Math.random() < dt * 0.25) d.sniff = d.sniff > 0 ? 0 : 1; if (Math.random() < dt * 0.4) d.look = (Math.random() - 0.5) * 1.1;
       const sn = d.sniff * (1 - trot) * (mv > 0.8 ? 0.3 : 1), want = sn * 0.45 + Math.sin(d.ph * 2) * 0.04 * mv - 0.05;
       B.head.rotation.x += (want - B.head.rotation.x) * Math.min(1, dt * 4); B.head.rotation.y += ((mv > 0.5 ? 0 : d.look) - B.head.rotation.y) * Math.min(1, dt * 3);
-      const wag = Math.sin(d.t * (6 + mv * 8)) * (0.4 + 0.25 * (1 - sn)); B.tail.rotation.y = wag * 0.6; B.tail2.rotation.y = wag * 0.5; B.tail.rotation.x = -0.1 + Math.sin(d.t * 2) * 0.05;
+      const wag = Math.sin(d.t * (6 + mv * 8)) * (0.4 + 0.25 * (1 - sn)); B.tail.rotation.y = wag * 0.6; B.tail2.rotation.y = wag * 0.5; if (d.face) d.face.calm = sn > 0.5 ? 1 : 0; B.tail.rotation.x = -0.1 + Math.sin(d.t * 2) * 0.05;
       g.updateMatrixWorld(true); d.collar.set(0, R.headY * 0.78 * size, 0.2 * size).applyMatrix4(g.matrixWorld); };
     accLoad('models/dog' + n + '.glb', sc => { let src = null; sc.traverse(o => { if (o.isMesh && !src) src = o; }); if (!src) return;
       const geo = dogSkin(n, src.geometry), mat = new THREE.MeshToonMaterial({map:src.material.map, gradientMap:src.material.gradientMap, skinning:true, toneMapped:false});
@@ -203,7 +203,7 @@ const PROP = (() => {
       for (const [lz, lx, sg] of [[R.fz, R.fx, 1], [R.fz, R.fx, -1], [R.bz, R.bx, 1], [R.bz, R.bx, -1]]) { const hip = mk('hip', sg * lx, hipY, lz, root), knee = mk('knee', sg * lx, kneeY, lz, hip); legs.push({hip, knee}); }
       const bones = [root, head, tail, tail2]; legs.forEach(l => bones.push(l.hip, l.knee));
       const sm = new THREE.SkinnedMesh(geo, mat); sm.add(root); sm.castShadow = true; sm.frustumCulled = false; sm.scale.setScalar(size); g.add(sm); g.updateMatrixWorld(true);
-      sm.bind(new THREE.Skeleton(bones)); d.bones = {root, head, tail, tail2, legs}; });
+      sm.bind(new THREE.Skeleton(bones)); if (window.FACES) d.face = FACES.beast(sm, 'dog' + n); d.bones = {root, head, tail, tail2, legs}; });
     return d;
   }
 

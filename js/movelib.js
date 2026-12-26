@@ -193,10 +193,10 @@
     cheer:L('jumpV fist yes clapUp spinJoy ola hopKick kissSky heartUp applause disco snapStep flexArms thumb raiseHand whistle groove'), dance:L('groove snapStep disco bodyRoll runMan twist robot clapUp'), victory:L('jumpV yes fist spinJoy kissSky dab flexArms hopKick'),
     sad:L('slump sigh facepalm tears hairHands slump'), defeat:L('hairHands knees crouchSad facepalm slump'), reject:L('noHand stop turnAway thumbDown shoo crossX'), angry:L('stomp fistShake accuse armsOut'), scared:L('startle coverMouth shiver shield'),
     laugh:L('laugh kneeSlap'), bored:L('yawn tap watch pockets crossed sigh look kickStone'), think:L('chin scratch look'), proud:L('akimbo flexArms heartHand akimbo1'),
-    flag:L('flagWave flagJump flagSwing flagWave'), phone:L('phoneRead phoneType phoneLaugh phoneRead'), film:L('filmPan filmHigh filmPan'), villain:L('snub crossed akimbo look snub armsOut binoculars akimbo1 whisper'), play:L('bandGroove bandStep bandLift')});
+    flag:L('flagWave flagJump flagSwing flagWave'), phone:L('phoneRead phoneType phoneLaugh phoneRead'), film:L('filmPan filmHigh filmPan'), villain:L('snub crossed akimbo look snub armsOut akimbo1 whisper'), determined:L('fistPalm akimbo fist'), surprise:L('startle'), shrug:L('shrugTalk'), heartUp:L('heartUp'), play:L('bandGroove bandStep bandLift')});
   Object.assign(Th, {
     rio:{cheer:L('samba sambaPoint passinho samba ola jumpV heartUp'), dance:L('samba sambaPoint passinho ginga'), victory:L('samba sambaPoint passinho jumpV'), idle:L('groove stand look hair'), greet:L('thumb wave waveBig')},
-    amazon:{cheer:L('roda rodaUp roda clapUp ola heartUp'), dance:L('roda rodaUp paddle'), victory:L('rodaUp roda heartUp jumpV'), idle:L('stand binoculars look crossed'), greet:L('raiseHand wave heartHand')},
+    amazon:{cheer:L('roda rodaUp roda clapUp ola heartUp'), dance:L('roda rodaUp paddle'), victory:L('rodaUp roda heartUp jumpV'), idle:L('stand look crossed akimbo1'), greet:L('raiseHand wave heartHand')},
     houston:{cheer:L('lineDance twoStep lineDance hatTip fist jumpV moonwalk robot'), dance:L('lineDance twoStep moonwalk robot'), victory:L('twoStep lineDance moonwalk fist'), idle:L('akimbo1 stand wipeBrow look'), greet:L('hatTip wave')},
     barcelona:{cheer:L('palmas sardana sevillanas ola clapUp jumpV'), dance:L('palmas sardana sevillanas'), victory:L('sardana sevillanas palmas jumpV'), idle:L('stand wipeBrow look')},
     seville:{cheer:L('sevillanas palmas zapateado palmas ola'), dance:L('sevillanas palmas zapateado'), victory:L('sevillanas zapateado palmas')},
