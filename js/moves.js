@@ -175,7 +175,7 @@ const MOVES = (() => {
   const OLD = /retiree|grand/;
   function choose(c, fam) {
     const id = (E.phase && E.phase.id) || '', th = (M_.themes[id] || {})[fam], base = M_.pools[fam] || M_.pools.idle, S = c.mvS, old = OLD.test((c.opts || {}).kind || (c.opts || {}).npc || ''), H = c.mvH = hands(c), free = (H[0] ? 0 : 1) + (H[1] ? 0 : 1), hero = E.player && E.player.c === c;
-    const L = c.movePool && (c.movePool[fam] || c.movePool.all) && !(c.re && !(c.re.d > 0)) ? c.movePool[fam] || c.movePool.all : (th ? (Math.random() < (fam === 'idle' ? 0.35 : 0.72) ? th : base) : base), ok = (n) => { const m = M_.defs[n]; return m && !(m.u === 2 && free < 2) && !(m.u === 1 && free < 1) && !(m.j && old) && !(m.sk && prep(c).Bd.skirt) && !(m.nh && hero); };
+    const L = c.movePool && c.movePool.lead && c.movePool[fam] ? c.movePool[fam] : c.movePool && (c.movePool[fam] || c.movePool.all) && !(c.re && !(c.re.d > 0)) ? c.movePool[fam] || c.movePool.all : (th ? (Math.random() < (fam === 'idle' ? 0.35 : 0.72) ? th : base) : base), ok = (n) => { const m = M_.defs[n]; return m && !(m.u === 2 && free < 2) && !(m.u === 1 && free < 1) && !(m.j && old) && !(m.sk && prep(c).Bd.skirt) && !(m.nh && hero); };
     let C = L.filter(ok); if (!C.length) C = base.filter(ok); if (!C.length) C = ['stand']; const last = c.mvLast || (c.mvLast = []); let D = C.filter(n => !last.includes(n)); if (!D.length) D = C; const n = D[Math.random() * D.length | 0], m = M_.defs[n]; last.push(n); if (last.length > Math.min(4, C.length - 1)) last.shift();
     let mir = Math.random() < 0.5 ? 1 : 0; if (m.u === 1) mir = H[1] && !H[0] ? 1 : H[0] && !H[1] ? 0 : m.side ? 0 : mir; if (m.side === 1) mir = 0;
     return {m, fam, t:0, dur:m.dur[0] + Math.random() * (m.dur[1] - m.dur[0]), mir, amp:(old ? 0.72 : 1) * (0.88 + Math.random() * 0.22), key:(M_._k = (M_._k || 0) + 1)};
@@ -183,11 +183,11 @@ const MOVES = (() => {
   M_.play = (c, name, dur) => { const m = M_.defs[name]; if (!m || !c.glb) return; c.mvS = c.mvS || {tp:1, ph:0}; c.mvH = hands(c); c.mvForce = {m, fam:'force', t:0, dur:dur || m.dur[1], mir:0, amp:1, key:(M_._k = (M_._k || 0) + 1)}; };
   M_.direct = (c, dt, speed, mode) => {
     if (c.re) { if (c.re.d > 0) c.re.d -= dt; else if ((c.re.t -= dt) <= 0) c.re = null; }
-    let fam = M_.FAM[mode]; c.mvWalk = false; if (M_.on && c.glb && !c.noMoves && !(c.reach > 0) && !(c.land > 0) && GAIT.has(mode) && (speed > 0.15 || mode === 'crouch' || (mode === 'megaphone' && c.mode))) { if (!c.mvWalkOn) { c.mvH = hands(c); c.mvWalkOn = true; } else if ((c.mvHt = (c.mvHt || 0) + dt) > 1.2) { c.mvHt = 0; c.mvH = hands(c); } c.mv = null; c.mvWalk = true; return; } c.mvWalkOn = false; if (speed <= 0.15) c.gw = 0; if (speed <= 0.15 && (mode === 'walk' || mode === 'run')) fam = 'idle';
+    const LM = c.movePool && c.movePool.lead && c.movePool.modes; let fam = (LM && LM[mode]) || M_.FAM[mode]; c.mvWalk = false; if (M_.on && c.glb && !c.noMoves && !(c.reach > 0) && !(c.land > 0) && GAIT.has(mode) && (speed > 0.15 || mode === 'crouch' || (mode === 'megaphone' && c.mode))) { if (!c.mvWalkOn) { c.mvH = hands(c); c.mvWalkOn = true; } else if ((c.mvHt = (c.mvHt || 0) + dt) > 1.2) { c.mvHt = 0; c.mvH = hands(c); } c.mv = null; c.mvWalk = true; return; } c.mvWalkOn = false; if (speed <= 0.15) c.gw = 0; if (speed <= 0.15 && (mode === 'walk' || mode === 'run')) fam = 'idle';
     if (!M_.on || !c.glb || c.noMoves || speed > 0.15 || (!fam && !c.mvForce) || c.reach > 0 || (c.land > 0 && mode !== 'cheer')) { c.mv = null; return; }
     if (!c.mvS) c.mvS = {tp:0.9 + Math.random() * 0.2, ph:(Math.random() - 0.5) * 0.12};
     if (c.mvForce) { const f = c.mvForce; f.t += dt; if (f.t < f.dur) { c.mv = f; return; } c.mvForce = null; if (!fam) { c.mv = null; return; } }
-    if (c.g === 'none' && c.gT > 1e8) fam = 'still'; else if (c.re && !(c.re.d > 0) && REACT_OVER.has(mode)) fam = c.re.fam;
+    if (c.g === 'none' && c.gT > 1e8) fam = 'still'; else if (c.re && !(c.re.d > 0) && REACT_OVER.has(mode)) fam = c.re.fam; else if (fam === 'idle' && c.talkT > 0.05 && c.movePool && c.movePool.lead) fam = 'talk';
     if (fam === 'play' && !c.band) { c.mv = null; return; } if (c.band && (fam === 'idle' || fam === 'cheer')) fam = 'play';
     const cur = c.mv; if (c.villain && fam === 'idle') fam = 'villain'; if (cur && cur.fam === fam && cur.t < cur.dur) { cur.t += dt * (cur.m.beat ? 1 : c.mvS.tp); return; }
     c.mv = choose(c, fam);

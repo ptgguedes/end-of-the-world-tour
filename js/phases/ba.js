@@ -650,7 +650,7 @@
   }
   const NF = 6; let filmed = 0; const street = () => E.count >= P.need && filmed >= NF;   // the street part is done: neighbours won over, agents filmed
   P.build = () => {
-    preT = false; ['journalist_f', 'shopkeeper_m'].forEach(n => E.preloadNpc('npc_' + n));
+    preT = false; ['anchor_f', 'shopkeeper_m'].forEach(n => E.preloadNpc('npc_' + n));
     goals = 0; match = null; P._cx = P._cz = undefined; crowd = []; filmed = 0; if (fx) fx.gone(); fx = null; E.auraAt = null;
     world();
     // neighbours and shopkeepers: each convinced shopkeeper reopens the shop

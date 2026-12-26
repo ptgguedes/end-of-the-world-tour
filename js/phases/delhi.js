@@ -22,7 +22,7 @@
     hero:{glb:'models/hero_delhi.glb', noPack:true, female:true, skin:0xb27a52, eye:0x2a1a10, hair:0x0d0b0a, style:'pony', top:0xe8b84a, longSleeve:true, legs:0x2a3a5a, shoes:0x6a4a2a, extras:['scarf'], scarfColor:0xc8203a},
   };
   // second act: once Rachana has brought 20 students, the police seal the city; her friend Jaspal and his auto-rickshaw slip through the gaps with 3 students at a time
-  const JASPAL = {glb:'models/hero_jaspal.glb', female:false, skin:0xa06a44, eye:0x2a1a10, hair:0x8c8a86, style:'short', top:0xeee6d2, longSleeve:true, legs:0xe2dccb, shoes:0x6a4428, noPack:true};
+  const JASPAL = {glb:'models/hero_jaspal2.glb', female:false, skin:0xa06a44, eye:0x2a1a10, hair:0x8c8a86, style:'short', top:0xeee6d2, longSleeve:true, legs:0xe2dccb, shoes:0x6a4428, noPack:true};
   const JN = 10, TCAP = 3, TUK0 = [-3.5, 128, Math.PI];   // his stand on the southern avenue, facing north
   let stage = 1, tuk = null, jCount = 0, rach = null, jas = null, seats = [], callEl = null, bars2 = [];
   let bumps = 0;   // knocks since the last drop-off: a clean run earns extra seconds
@@ -834,7 +834,7 @@
     for (const z of [0.12, -0.32]) { box(gm, 0, 0.035, L * z, 0.78, 0.07, 0.78); box(wm, 0, 0.08, L * z, 0.66, 0.04, 0.66); }
     const n = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.6, W * 0.3), stdMat({map:textTex(['620'], {w:256, h:128, bg:'rgba(0,0,0,0)', color:'#1f5f3a', size:104}), transparent:true, roughness:0.6, polygonOffset:true, polygonOffsetFactor:-2})); n.rotation.set(-Math.PI / 2, 0, Math.PI); n.position.set(0, H + 0.03, L * 0.27); G.add(n); G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } }); g.add(G); }
   P.build = () => {
-    ['journalist_f', 'del_student_f'].forEach(n => E.preloadNpc('npc_' + n)); glbTemplate(JASPAL.glb, () => {});   // parse Jaspal's model now, so he is ready the moment the call comes
+    ['anchor_f', 'del_student_f'].forEach(n => E.preloadNpc('npc_' + n)); glbTemplate(JASPAL.glb, () => {});   // parse Jaspal's model now, so he is ready the moment the call comes
     if (P._open0) Object.assign(P, P._open0); else P._open0 = {openStart:P.openStart, openUpdate:P.openUpdate, openEnd:P.openEnd, openDur:P.openDur};   // the second act borrows the opening hooks for its phone call
     stage = 1; tuk = null; jCount = 0; rach = null; jas = null; seats = []; bars2 = []; if (callEl) { callEl.remove(); callEl = null; } P.scoreSkip = [1];
     aboard = []; stops = []; traffic = []; crowd = []; barricades = []; spawnT = 1; boardT = 0; barT = 25;
@@ -916,7 +916,7 @@
   const headOf = (c) => { const B = c.glb && c.glb.B; c.root.updateMatrixWorld(true); if (B && B.head) return B.head.getWorldPosition(_hp); return c.root.localToWorld(_hp.set(0, 1.55, 0)); };
   function hoRender() {
     if (!callEl || !rach || !jas || E.openT < 2.4) return; const lens = (cam, c, D) => { cam.far = camera.far; const h = headOf(c), a = c.root.rotation.y - 0.12; cam.fov = 40; cam.position.set(h.x + Math.sin(a) * D, h.y + 0.1, h.z + Math.cos(a) * D); cam.lookAt(h.x, h.y - 0.02, h.z); };
-    lens(callEl.PC, jas, 1.18); lens(callEl.MC, rach, 1.0); const off = [rach, jas].map(c => c.tools && c.tools.phone).filter(Boolean); off.forEach(o => { o.visible = false; }); callEl.render(); off.forEach(o => { o.visible = true; }); }
+    lens(callEl.PC, jas, 1.36); lens(callEl.MC, rach, 1.0); const off = [rach, jas].map(c => c.tools && c.tools.phone).filter(Boolean); off.forEach(o => { o.visible = false; }); callEl.render(); off.forEach(o => { o.visible = true; }); }
   function hoUpdate(dt, t) {
     const rp = rach.root.position, jp = jas.root.position; let k = -1; for (let i = 0; i < hoAt.length; i++) if (t >= hoAt[i]) k = i; const on = t >= 2.4 && t < hoT, L = callEl && callEl.line, sp = k >= 0 && t < hoT ? hoLines[k][0] : '';
     if (k !== hoK && k >= 0 && t < hoT) { hoK = k; const [who, txt] = hoLines[k], c = who === 'a' ? rach : jas; c.sayText = null; E.say(c, txt, REEL.durOf(txt) - 1.2); callEl.speak(who); L.style.display = 'block'; L.firstElementChild.textContent = who === 'a' ? T('delhi.hero') : T('delhi.jaspal'); L.lastElementChild.textContent = ''; sfx(who === 'a' ? 880 : 660, 0.06, 'sine', 0.04); }

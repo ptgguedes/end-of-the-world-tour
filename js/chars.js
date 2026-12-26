@@ -365,11 +365,11 @@ const TALK_MODES = new Set(['selfieTalk', 'confTalk', 'anchorTalk']);
 // the mouth between keys: each key is reached at its middle, the way there is eased (no snapping from letter to letter), then a light spring smooths what is left
 function mouthStep(c, dt, mode) {
   if (c.talkT > 0) c.talkT -= dt;
-  const talking = c.talkT > 0 || TALK_MODES.has(mode);
+  const sing = !(c.talkT > 0) && c.singO !== undefined && c.singO !== null, talking = c.talkT > 0 || TALK_MODES.has(mode);
   if (c.sayText !== c._sayK) { c._sayK = c.sayText; c._vq = c.sayText ? visemes(c.sayText) : null; c._vi = 0; c._vt = 0;
     if (c._vq && c._vq.length) { const tot = c._vq.reduce((a, v) => a + v[2], 0), want = c.sayDur || tot; c._vk = Math.max(0.7, Math.min(1.4, want / tot)); } }
   let o = 0, w = 0;
-  if (talking) {
+  if (sing) { o = c.singO; w = c.singW || 0; } else if (talking) {
     if (!c._vq || c._vi >= c._vq.length) { c._vq = babble(c); c._vi = 0; c._vt = 0; c._vk = 1; }
     c._vt += dt; while (c._vi < c._vq.length && c._vt > c._vq[c._vi][2] * c._vk) { c._vt -= c._vq[c._vi][2] * c._vk; c._pk = [c._vq[c._vi][0], c._vq[c._vi][1], c._vq[c._vi][2] * c._vk]; c._vi++; }
     if (c._vi >= c._vq.length) { c._vq = babble(c); c._vi = 0; c._vt = 0; c._vk = 1; }
@@ -385,12 +385,36 @@ function mouthStep(c, dt, mode) {
   const mw = c.mouthW = (c.mouthW || 0) + (w - (c.mouthW || 0)) * Math.min(1, dt * 14);
   c.mEnv = (c.mEnv || 0) + ((talking ? m : 0) - (c.mEnv || 0)) * Math.min(1, dt * 2.5);   // how much the line is being stressed, slowly: the head follows that, not each syllable
   c.nodX = (c.nodX || 0) + ((talking ? (m - c.mEnv) * 0.035 + c.mEnv * 0.02 : 0) - (c.nodX || 0)) * Math.min(1, dt * 5);
+  if (c.glbSk && c.glbSk.morphTargetInfluences) { faceStep(c, dt, talking || (sing && o > 0.04), o, w); return; }
   if (c.glbSk && c.glbT && c.glbT.mouth === undefined && m > 0.02) { try { c.glbT.mouth = glbMouth(c.glbSk, c.glbT.url); } catch (e) { c.glbT.mouth = null; } }
   if (c.glbSk && c.glbT && c.glbT.mouth && glbMouthPatch(c.glbT, c.glbSk)) {
     const sk = c.glbSk;
     if (m > 0.012 || talking) { if (!c.glbMMat) c.glbMMat = glbMouthMat(c); c.glbMMat.userData.mu.value = m; c.glbMMat.userData.mw.value = mw; if (sk.material !== c.glbMMat) sk.material = c.glbMMat; }
     else if (sk.material === c.glbMMat) sk.material = c.glbMat;
   } else if (c.lipLo) { c.mlSx = c.mlSx || c.mouthLn.scale.x; c.lipLo.position.y = c.lipY - m * 0.012; c.mouthLn.scale.y = c.mlS * (1 + m * 5); c.mouthLn.scale.x = c.mlSx * (1 + 0.22 * mw - 0.12 * m); c.mouthLn.position.y = -0.1285 - m * 0.006; }
+}
+// the modelled faces (cut lips, teeth, tongue, lids: see FACE_ID): the same visemes, shown with the shapes stored in the model.
+// open = jaw, wide = e/i, round = o/u, close = the lips shut over a painted grin (m, b, p), blink, brow. Each one speaks in keeping with the expression painted on the face
+const FACE_ID = {   // how far the jaw goes, how much the corners work, lively brows, seconds between blinks
+  npc_anchor_f:{jaw:0.92, wide:0.8, round:0.9, brow:0.75, blink:3.6}, npc_zhao_m:{jaw:0.86, wide:0.7, round:0.8, brow:0.9, blink:3.0}, npc_maestro_m:{jaw:1.08, wide:0.9, round:0.85, brow:1.2, blink:2.8, grin:0.62},
+  npc_ranger_m:{jaw:0.84, wide:0.6, round:0.75, brow:0.45, blink:4.4}, npc_astronaut_f:{jaw:0.95, wide:0.9, round:0.85, brow:0.95, blink:3.2}, hero_jaspal2:{jaw:1, wide:0.85, round:0.8, brow:0.9, blink:3.4, grin:0.8}};
+function faceStep(c, dt, talking, o, w) {
+  const I = c.glbSk.morphTargetInfluences, F = c.faceId || (c.faceId = FACE_ID[String(c.glbT.url).split('/').pop().replace('.glb', '')] || {jaw:0.95, wide:0.8, round:0.8, brow:0.8, blink:3.4}), S = c.faceS || (c.faceS = {env:0, cl:0, bt:1 + Math.random() * 3, b:0, br:0, brT:0, brW:0, last:0});
+  const lerp = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r)), up = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  // a real jaw keeps up with every syllable: a firmer spring than the painted mouths have, so vowels open fully and m, b, p really shut
+  { const n = Math.max(1, Math.ceil(Math.min(dt, 0.06) / 0.006)), st = Math.min(dt, 0.06) / n, goal = Math.min(1, o * 1.12); let q = S.m || 0, v = S.v || 0; for (let k = 0; k < n; k++) { const K = goal > q ? 58 : 46; v += (K * K * (goal - q) - 2 * K * v) * st; q += v * st; } S.m = Math.max(0, Math.min(1.05, q)); S.v = q < 0 ? 0 : v; S.w = lerp(S.w || 0, w, 19); }
+  const m = S.m, mw = S.w;
+  S.env = lerp(S.env, talking ? 1 : 0, talking ? 9 : 5);
+  const sp = Math.max(mw, 0), rd = Math.max(-mw, 0);
+  I[0] = m * F.jaw * (1 - 0.28 * rd); I[1] = sp * F.wide * S.env * (0.35 + 0.65 * up(m * 2.5)); I[2] = rd * F.round * S.env * (0.4 + 0.6 * up(m * 2));
+  // a painted grin keeps showing its teeth on the vowels; between them the lips come together, fully on m, b, p
+  S.cl = lerp(S.cl, F.grin ? S.env * (1 - up(m / 0.3)) * (m < 0.05 ? 1 : F.grin) : 0, 22); I[3] = S.cl;
+  // blinking: quick shut, slower open; now and then twice; often at the end of a sentence
+  S.bt -= dt; if (S.last && !talking && S.bt > 0.3) S.bt = 0.12; S.last = talking; if (S.bt <= 0) { S.b = 0.0001; S.bt = Math.random() < 0.14 ? 0.32 : F.blink * (0.55 + Math.random() * 0.9); }
+  if (S.b > 0) { S.b += dt; I[4] = S.b < 0.075 ? up(S.b / 0.075) : S.b < 0.115 ? 1 : 1 - up((S.b - 0.115) / 0.15); if (S.b > 0.27) { S.b = 0; I[4] = 0; } } else I[4] = 0;
+  if (c.eyesShut) I[4] = Math.max(I[4], c.eyesShut);
+  // the brows lift on the stressed words, not on every syllable
+  S.brT -= dt; if (S.brT <= 0) { S.brT = 0.5 + Math.random() * 1.3; S.brW = talking && Math.random() < 0.55 ? 0.45 + Math.random() * 0.55 : 0; } S.br = lerp(S.br, S.brW * F.brow, 7); I[5] = S.br;
 }
 // a character speaks for a while: a duration in seconds, or a line of text (its reading time; the mouth follows the letters)
 E.say = (c, what, dur) => { if (!c) return; const d = typeof what === 'number' ? what : (dur || Math.max(1.2, Math.min(5.5, String(what || '').length * 0.05))); c.talkT = Math.max(c.talkT || 0, d); if (typeof what === 'string' && what) { c.sayText = what; c.sayDur = d; } };
@@ -569,16 +593,18 @@ E.curtain = () => {   // true while the scene must wait
   else if (cutS) { cutS = 0; cutEl.className = 'up'; setTimeout(() => { if (!cutS && cutEl) cutEl.style.display = 'none'; }, 380); }
   return wait; };
 E.preloadNpc = (id) => glbTemplate('models/npc/' + id + '.glb', () => {});
+const RIGGED = /npc_(anchor|zhao|maestro|ranger|astronaut)_|hero_jaspal2/;
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
   loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
+    if (RIGGED.test(url)) sk.geometry.userData.pivotFixed = sk.geometry.userData.armFixed = true;   /* joints placed by hand and shoulders already solved on these bodies */
     shoulderPivot(sk); if (/hero_delhi/.test(url)) sk.geometry.userData.drape = true; armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
     const map = sk.material.map; if (map) { map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
-      if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
+      if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && !RIGGED.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
-    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
-    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; if (/jaspal/.test(url)) m.customProgramCacheKey = () => 'inkSoft'; return m; });   // three shades so a crowd of the same model does not look stamped
+    const ink = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n' + (sk.geometry.morphAttributes.position ? 'if (!gl_FrontFacing) gl_FragColor.rgb *= vec3(0.24, 0.15, 0.15);\n' : '') + '#include <dithering_fragment>'); };
+    T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, morphTargets:!!sk.geometry.morphAttributes.position, side:sk.geometry.morphAttributes.position ? THREE.DoubleSide : THREE.FrontSide, shadowSide:THREE.BackSide, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; if (/jaspal/.test(url)) m.customProgramCacheKey = () => 'inkSoft'; return m; });   // three shades so a crowd of the same model does not look stamped
     sk.geometry.computeBoundingSphere(); sk.geometry.boundingSphere.radius *= 1.35;   // room for raised arms and strides when the crowd is frustum-culled
     T.ink = ink;   // T.mouth is found the first time someone with this model speaks
     T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
@@ -634,7 +660,7 @@ function attachGlb(c, url, npc) {
     if (npc && !THREE.SkeletonUtils) return;
     const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
     let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; }); driveHelpers(sk);
-    sk.material = npc && c.vary ? varyMat(T, c.vary) : T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
+    sk.material = npc && c.vary ? varyMat(T, c.vary) : T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; { const LD = window.LEADS && LEADS[String(T.url).split('/').pop().replace('.glb', '')]; if (LD && !c.movePool) c.movePool = LD; } c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
     const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
@@ -738,6 +764,7 @@ function syncGlb(c, snap) {
   if (typeof MOVES !== 'undefined') for (let i = 0; i < 2; i++) MOVES.curl(c, i, c.mvH && c.mvH[i] ? 0.7 : ['ride', 'scooter', 'drive', 'aim', 'violin', 'megaphone', 'drum'].includes(mode) ? 0.75 : mode[0] === 'g' && mode[1] === 'k' ? 0.12 : 0.3); }
   if (typeof MOVES !== 'undefined') MOVES.finish(c, dt);
   if (mode === 'scooter' && c.scoot) scootIK(c, G, B);
+  if (mode === 'drive' && c.barPts) { /* he leans over the handlebar: the arms of this body are short for it */ B.hips.position.z += 0.05; B.spine.quaternion.multiply(_qb.setFromEuler(_e.set(0.13, 0, 0))); B.chest.quaternion.multiply(_qb); B.neck.quaternion.multiply(_qb.setFromEuler(_e.set(-0.12, 0, 0))); B.head.quaternion.multiply(_qb); c.root.updateMatrixWorld(true); c.root.getWorldQuaternion(_ik.qr); _ik.s = B.hips.getWorldScale(_ik.r).y; for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1; _ikT.set(sg * 0.0, 0.05, -0.085).applyQuaternion(_ik.qr).add(c.barPts[i]); _ikP.set(sg * 0.8, -0.75, -0.25).applyQuaternion(_ik.qr).normalize(); armIK(G, B, i, _ikT, _ikP); MOVES.curl(c, i, 0.85); } }
   if (c.tools && c.tools.violin && c.tools.violin.userData.mate) {   // violin: up to the chin while playing, back to the hand before it goes into the backpack
     c.vioW = Math.max(0, Math.min(1, (c.vioW || 0) + (mode === 'violin' ? dt * 2.6 : -dt * 3.2)));
     if (c.vioW > 0 || c.tools.violin.userData.mate.visible) violinIK(c, G, B, c.vioW); }

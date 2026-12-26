@@ -397,7 +397,7 @@ const DRONERACE = (() => {
     R.rival.skill = 0.85;
     // the pilots on the factory roof, with their remotes
     const lin = makeChar(Object.assign({}, CP.hero)); lin.keepLod = true; E.player.c = lin; E.player.vehicle = null; scene.add(lin.root); try { const t2 = giveTools(lin); Object.keys(t2).forEach(n => t2[n].visible = n === 'phone'); } catch (e) {}
-    const zf = makeChar(Object.assign(outfit('business', false), {extras:['glasses']})); zf.keepLod = true; scene.add(zf.root); try { const t3 = giveTools(zf); Object.keys(t3).forEach(n => t3[n].visible = n === 'phone'); } catch (e) {}
+    const zf = makeChar(Object.assign(outfit('business', false), {extras:[], npc:'npc_zhao'})); zf.keepLod = true; scene.add(zf.root); try { const t3 = giveTools(zf); Object.keys(t3).forEach(n => t3[n].visible = false); } catch (e) {}
     R.lin = lin; R.zf = zf; zf.mouthAmp = 0.9;   /* a measured speaker: his jaw opens a little less than the default */ const roofY = yAt(START_S) - 3.4;
     P(START_S - 9, -1.75, roofY, lin.root.position); P(START_S - 9, 1.75, roofY, zf.root.position);
     R.fakeV = {vF:0, pos:V()}; E.player.vehicle = R.fakeV;

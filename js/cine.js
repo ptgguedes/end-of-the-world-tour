@@ -121,7 +121,7 @@ const CINE = (() => {
     if (HERO_AT[P.id]) { base.x = HERO_AT[P.id][0]; base.z = HERO_AT[P.id][1]; base.y = P.groundAt ? P.groundAt(base.x, base.z) : base.y; }
     if (pl.c) { pl.c.root.position.copy(base); pl.c.root.rotation.y = ry; pl.c.root.visible = true; }   // she stands where the map starts, facing the way she will go
     studio = buildNewsStudio(T(P.id + '.city'));
-    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
+    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_anchor'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
     const dur = lines.map(s => 2.6 + s.length * 0.055); const total = dur.reduce((a, b) => a + b, 0) + 1.2;
     // the shot list: authored b-roll, then the hero; durations share the running time
     const shots = (SHOTS[P.id] || []).map(o => ({p:o.p.map(V3), a:o.a.map(V3), f:o.f, w:o.w, air:o.air})); const hs = heroShot(base, ry); hs.w = 1.15; shots.push(hs);
@@ -310,7 +310,7 @@ const CINE = (() => {
     if (!say('open')) { onDone && onDone(); return; }
     const was = hideHud(), zh = lang === 'zh', durOf = (s) => 2.4 + [...s].length * (zh ? 0.17 : 0.055);
     studio = buildNewsStudio(say('wall') || 'WORLD NEWS');
-    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_journalist'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
+    const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_anchor'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
     const crew = ids.map((id, k) => { const o = k < 5 ? (k - 5) * 0.56 - 0.2 : (k - 4) * 0.56 + 0.2, c = addActor(studio, PHASES[k].hero, -0.5 + o, -0.62 - 0.5 * (1 - Math.min(1, Math.abs(o) / 2.9)), -o * 0.075, 0.94);   /* five on her right, four on her left: nobody stands behind the anchor */ c.root.position.y = studio.stageY(c.root.position.x, c.root.position.z); c.root.visible = false; c.wave = k * 0.37; return c; });
     // a ball with its pentagons, a small quadcopter
     const ballT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#16181c';

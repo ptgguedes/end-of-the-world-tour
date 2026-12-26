@@ -935,6 +935,7 @@ function driveVehicle(v, mv, dt) {
 E.seatRider = (v, c) => { const p = {c};
     { const g = p.c.glb && v.riderYg !== undefined, rz = (g ? v.riderZg : v.riderZ) || 0; p.c.root.position.set(v.pos.x + Math.sin(v.h) * rz, v.pos.y + ((g ? v.riderYg : v.riderY) || 0.05), v.pos.z + Math.cos(v.h) * rz); } p.c.root.rotation.set(0, v.h, v.bank);
     p.c.pedal = v.g.userData.crank ? v.g.userData.crank.rotation.x : 0;
+    if (v.kind === 'tuktuk') { v.g.updateWorldMatrix(true, false); const bp = p.c.barPts || (p.c.barPts = [new THREE.Vector3(), new THREE.Vector3()]); bp[0].set(-0.335, 1.045, 0.64).applyMatrix4(v.g.matrixWorld); bp[1].set(0.335, 1.045, 0.64).applyMatrix4(v.g.matrixWorld); } else p.c.barPts = null;   /* both fists on the handlebar of the auto-rickshaw */
     if (v.g.userData.crank) { const cr = v.g.userData.crank; cr.updateWorldMatrix(true, false); // pedal platforms in world space: the rider's feet are solved onto them (IK)
       p.c.pedalPts = p.c.pedalPts || [new THREE.Vector3(), new THREE.Vector3()]; p.c.pedalPts[0].set(-0.11, -0.16, 0).applyMatrix4(cr.matrixWorld); p.c.pedalPts[1].set(0.11, 0.16, 0).applyMatrix4(cr.matrixWorld);
       const bm = cr.parent.matrixWorld; p.c.seatPt = (p.c.seatPt || new THREE.Vector3()).set(0, 0.995, -0.235).applyMatrix4(bm);

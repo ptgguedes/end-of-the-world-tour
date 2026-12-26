@@ -910,7 +910,7 @@
     const lobT = cv(512, 64, (q, w, h) => { q.fillStyle = '#1d4f8a'; q.fillRect(0, 0, w, h); logo(q, 40, 34, 0.9, true); q.fillStyle = '#fff'; q.font = 'bold 34px "Noto Sans SC", sans-serif'; q.textBaseline = 'middle'; q.fillText('蓝云无人机', 80, 34); q.font = 'bold 26px Oswald, Arial'; q.fillText('LANYUN DRONES', 290, 35); });
     lobT.dispose();
     // Zhao Feng, the same man who will race her (business suit, glasses), at his window
-    const zf = makeChar(Object.assign(outfit('business', false), {extras:['glasses']})); zf.keepLod = true; zf.mouthAmp = 0.9; scene.add(zf.root); zf.root.position.set(ZX, y0 + 0.024, 0); zf.root.rotation.y = -Math.PI / 2;
+    const zf = makeChar(Object.assign(outfit('business', false), {extras:[], npc:'npc_zhao'})); zf.keepLod = true; zf.mouthAmp = 0.9; scene.add(zf.root); zf.root.position.set(ZX, y0 + 0.024, 0); zf.root.rotation.y = -Math.PI / 2;
     const lin = E.player.c; lin.root.position.set(-8, 0, 4);
     crowd.forEach(p => { const q = p.c.root.position; if (q.x > -11 && Math.abs(q.z - 4) < 2.4) q.z = Math.min(q.z, 1.5) - (q.z > 1.5 ? 0.6 : 0); });   /* a clear path to Lin across the square */
     const plan = []; let tt = TMF; lines.forEach((s, i) => { if (!i) { plan.push({t0:TMB + 0.3, t1:TMC - 0.3, s, who:0, g:'idle', think:true}); return; } const d = Math.max(3.2, Math.min(8.5, 1.6 + [...s].length / (lang === 'zh' ? 7.5 : 17))); plan.push({t0:tt, t1:tt + d, s, who:MWHO[i], g:MGEST[i]}); tt += d; });
@@ -951,6 +951,7 @@
     const mid = V3((lp.x + zp.x) / 2, 0, (lp.z + zp.z) / 2);
     crowd.forEach((p, i) => { if (t > TMD + 2) { const want = Math.atan2(mid.x - p.c.root.position.x, mid.z - p.c.root.position.z); p.c.root.rotation.y += Math.atan2(Math.sin(want - p.c.root.rotation.y), Math.cos(want - p.c.root.rotation.y)) * (1 - Math.exp(-dt * 2)); }
       animChar(p.c, dt, 0, t < TMF || t > M.end - 2.6 ? (p.flag ? 'flag' : 'cheer') : (i % 4 === 0 ? 'cheer' : 'idle')); });
+    if (t > TMF - 0.6) for (const c of ALLCHARS) if (c !== zf && c !== lin && c.root.parent && Math.hypot(c.root.position.x - camera.position.x, c.root.position.z - camera.position.z) < 3.4) c.wayOff = performance.now() + 900;   /* nobody strolls in front of the lens while the two of them talk */
     // the camera
     const cp = V3(0, 0, 0), cl = V3(0, 0, 0); let shot = '';
     if (t < TMA) { const a = t * 0.1; shot = 'sq'; cp.set(-8 + Math.sin(a) * 16, 8, 16); cl.set(-8, 6, -20); }

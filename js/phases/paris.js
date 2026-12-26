@@ -548,8 +548,8 @@
   const KINDS = ['trumpet', 'trombone', 'tuba', 'sax', 'clarinet', 'drum', 'bassdrum', 'cymbals'];
   const WHO_INSTR = {trumpet:'trumpet', trombone:'trombone', tuba:'tuba', sax:'sax', clarinet:'clarinet', snare:'drum', bd:'bassdrum', cym:'cymbals'};
   let SH = null;   // the show: musicians, audience, spotlight, TV crew
-  P.preloadShow = () => { try { CONCERT.preload(); } catch (e) {} try { E.preloadNpc('npc_lawyer_m'); } catch (e) {}
-    const q = ['npc_journalist_f'].concat(...['f', 'm'].map(g => CAST[g].filter(k => !LITE[k]).map(k => 'npc_' + k + '_' + g))); let i = 0; const next = () => { if (i >= q.length || !E.phase || E.phase !== P) return; E.preloadNpc(q[i++]); setTimeout(next, 350); }; setTimeout(next, 4000); };   // the whole cast arrives quietly during the mission, so nobody pops in when the show starts
+  P.preloadShow = () => { try { CONCERT.preload(); } catch (e) {} try { E.preloadNpc('npc_maestro_m'); } catch (e) {}
+    const q = ['npc_anchor_f'].concat(...['f', 'm'].map(g => CAST[g].filter(k => !LITE[k]).map(k => 'npc_' + k + '_' + g))); let i = 0; const next = () => { if (i >= q.length || !E.phase || E.phase !== P) return; E.preloadNpc(q[i++]); setTimeout(next, 350); }; setTimeout(next, 4000); };   // the whole cast arrives quietly during the mission, so nobody pops in when the show starts
   P.callChar = () => null;   // the video call starts from Jacques where he stands
   P.callRy = null;
   function freeHands(c) {   // a musician puts down the leaflets or the book they were carrying: both hands are for the instrument
@@ -611,7 +611,7 @@
     { const AT = [[-11.6, 13.4], [11.8, 13.2], [-5.6, 41.2], [5.8, 41.3], [-15.6, 40.2], [16, 40.1], [-26.5, 27], [26.5, 28]]; BPAIR.forEach((Q, i) => { const q = AT[i]; if (q) { Q.place(q[0], q[1], i < 2 ? -Math.sign(q[0]) * 0.3 : Math.atan2(JX - q[0], JZ - q[1]));   /* the first two stand beside the band and face the square */ } Q.g.visible = Q.a.root.visible = Q.b.root.visible = !!q; }); }
     E.enemies.forEach((e, k) => { e.holder.visible = false; e.el.style.display = 'none'; if (e.kind !== 'police' || !e.converted) e.c.root.visible = false; else { const a = (k % 2 ? 1 : -1) * (0.95 + (k % 4) * 0.08); e.pos.set(JX + Math.sin(a) * 15, 0, JZ + 8 + Math.cos(a) * 9); } e.converted = true; });
     // the TV crew waits off to the side until the live report
-    const rep = makeChar({kind:'journalist', npc:'npc_journalist', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a, vary:{skin:[1, 1, 1], hair:[0.42, 0.26, 0.15], top:[0.16, 0.34, 0.74], hue:0, white:true, leg:[0.8, 0.85, 1.05], h:1, w:1}}), cam = makeChar(outfit('worker', false)); rep.movePool = {all:['explain1', 'present', 'chop', 'explain1', 'heartHand']}; BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
+    const rep = makeChar({kind:'journalist', npc:'npc_anchor', female:true, skin:0xf0c8a0, style:'bob', top:0x1d3f7a, legs:0x1f2a3a}), cam = makeChar(outfit('worker', false)); BAND.giveMic(rep); tvCamProp(cam); rep.root.visible = cam.root.visible = false; scene.add(rep.root, cam.root);
     SH = {mus, aud, J, light:spotlight(), duo:null, rep, cam, phase:'show', liveT:0, firstFrame:true, res:null}; SH.maestro = MAESTRO.make(JX - 3.5, JZ + 0.5); P._sh = SH;   /* for tests */
     CONCERT.start({onEnd:(res) => { SH.res = res; SH.phase = 'live'; SH.liveT = 0; startLive(); }, onRetry:() => { POOL_IN = POOL_0; POOL_AT = 0; POOL.forEach((a, i) => { a.inside = i < POOL_IN; a.wait = Math.random() * 1.5; }); CONCERT.setCrowd(heads()); }}); CONCERT.setCrowd(heads());
   };
