@@ -1232,6 +1232,7 @@
     const C = P._C || {x:DEST.x + 1, z:DEST.z + 4}, X = C.x, Z = C.z - 1.6, gy = H(X, Z), R = k => REEL.T(k), W = REEL.crew({lamp:1.5}), ra = rach || E.player.c, ja = ra !== E.player.c ? E.player.c : null, own = [ra, ja], st = makeChar(Object.assign(outfit('student', true), {npc:'npc_del_student', hat:null})); st.keepLod = true; scene.add(st.root); st.root.scale.setScalar(0.92);
     const hid = cast.filter(a => !own.includes(a.c) && a.c.root.position.z < Z + 1.7 && Math.abs(a.c.root.position.x - X) < 4.5); hid.forEach(a => { a.c.root.visible = false; }); const e = REEL.sm, at = (x, y, z, lx, ly, lz) => { camera.position.set(X + x, gy + y, Z + z); camera.lookAt(X + lx, gy + ly, Z + lz); };
     const set = (o) => { for (const [k, c] of [['rep', W.rep], ['ra', ra], ['st', st], ['ja', ja]]) { if (!c) continue; const q = o[k]; if (q) { REEL.put(c, X + q[0], H(X + q[0], Z + (q[2] || 0)), Z + (q[2] || 0), Math.PI + q[1]); } else c.root.visible = false; } W.cam.root.visible = false; W.lamp.position.set(X, gy + 2.7, Z - 2.2); };   /* the lens looks towards +z: x to the left of the picture is positive */
+    for (const c of [ra, ja, st]) if (c) c.staged = 1;   // people of the interview are never taken out of the picture
     if (destRing) destRing.visible = false;
     const mar = march(W, own); if (mar) hid.forEach(a => { a.c.root.visible = true; });
     const L = [...(mar ? mar.L : []),

@@ -64,9 +64,9 @@ const BATEX = (() => {
   // ---------------------------------------------------------------- granite setts (adoquines), about 3.3 m per tile: pillowed tops, tar and grit in the joints, a few odd stones
   const cobble = () => once('cobble', () => {
     const H = new Float32Array(S * S), C = new Float32Array(S * S * 3), R = rng(4242), ROWS = 22, rh = S / ROWS;
-    for (let r = 0; r < ROWS; r++) { const y0 = r * rh; let x = R() * 40; const xs = []; while (x < S + 50) { const l = 32 + R() * 14; xs.push([x, l]); x += l; }
+    for (let r = 0; r < ROWS; r++) { const y0 = r * rh; let x = 0; const off = R() * 700, xs = []; while (x < S + 50) { const l = 32 + R() * 14; xs.push([x, l]); x += l; }
       const tot = xs[xs.length - 1][0] + xs[xs.length - 1][1]; const k = S / tot;   // fit the row exactly so it tiles
-      xs.forEach(([x0, l]) => { const a = x0 * k, b = (x0 + l) * k, tone = 0.36 + R() * 0.1, hue = R(), odd = R() < 0.025, tilt = (R() - 0.5) * 0.4;
+      xs.forEach(([x0, l]) => { const a = x0 * k + off, b = (x0 + l) * k + off, tone = 0.36 + R() * 0.1, hue = R(), odd = R() < 0.025, tilt = (R() - 0.5) * 0.4;
         const base = odd ? [tone + 0.05, tone, tone - 0.02] : [tone + 0.02 * hue, tone, tone - 0.025 + 0.015 * hue];
         for (let y = Math.floor(y0); y < Math.ceil(y0 + rh); y++) for (let xx = Math.floor(a); xx < Math.ceil(b); xx++) { const px = ((xx % S) + S) % S, py = y % S, i = py * S + px;
           const qx = ((xx + 0.5) - a) / (b - a) * 2 - 1, qy = ((y + 0.5) - y0) / rh * 2 - 1, e = Math.pow(Math.abs(qx), 5) + Math.pow(Math.abs(qy), 5);
@@ -99,11 +99,11 @@ const BATEX = (() => {
   // ---------------------------------------------------------------- quay: big granite slabs, staggered courses, mossy joints
   const quay = () => once('quay', () => {
     const H = new Float32Array(S * S), C = new Float32Array(S * S * 3), R = rng(5151), ROWS = 7, rh = S / ROWS;
-    for (let r = 0; r < ROWS; r++) { let x = R() * 60; const xs = []; while (x < S + 200) { const l = 100 + R() * 90; xs.push([x, l]); x += l; } const k = S / (xs[xs.length - 1][0] + xs[xs.length - 1][1]);
-      xs.forEach(([x0, l]) => { const a = x0 * k, b = (x0 + l) * k, tone = 0.5 + R() * 0.14, w = R();
+    for (let r = 0; r < ROWS; r++) { let x = 0; const off = R() * 900, xs = []; while (x < S + 200) { const l = 100 + R() * 90; xs.push([x, l]); x += l; } const k = S / (xs[xs.length - 1][0] + xs[xs.length - 1][1]);
+      xs.forEach(([x0, l]) => { const a = x0 * k + off, b = (x0 + l) * k + off, tone = 0.5 + R() * 0.14, w = R();
         for (let y = Math.floor(r * rh); y < Math.ceil((r + 1) * rh); y++) for (let xx = Math.floor(a); xx < Math.ceil(b); xx++) { const px = ((xx % S) + S) % S, py = y % S, i = py * S + px, ex = Math.min(xx - a, b - xx), ey = Math.min(y - r * rh, (r + 1) * rh - y);
-          if (ex < 1.5 || ey < 1.5) continue; const bev = Math.min(1, Math.min(ex, ey) / 4); H[i] = 0.6 * bev + (NZ.fbm(px / S, py / S, 16, 3, w * 9, 3) - 0.5) * 0.1;
-          const n = NZ.fbm(px / S, py / S, 96, 2, 1, 2), sp = (n > 0.62 ? 0.1 : n < 0.36 ? -0.1 : 0), wt = NZ.fbm(px / S, py / S, 5, 4, w * 3, 1);
+          if (ex < 1.2 || ey < 1.2) continue; const bev = Math.min(1, Math.min(ex, ey) / 4); H[i] = 0.6 * bev + (NZ.fbm(px / S, py / S, 16, 3, w * 9, 3) - 0.5) * 0.1;
+          const n = NZ.fbm(px / S, py / S, 96, 2, 1, 2), sp = (Math.max(0, Math.min(1, (n - 0.52) / 0.22)) - Math.max(0, Math.min(1, (0.46 - n) / 0.22))) * 0.055, wt = NZ.fbm(px / S, py / S, 5, 4, w * 3, 1);
           const t2 = tone * (0.9 + wt * 0.18) + sp; C[i * 3] = t2 * 1.02; C[i * 3 + 1] = t2; C[i * 3 + 2] = t2 * 0.96; } }); }
     for (let i = 0; i < S * S; i++) if (H[i] === 0) { const x = i % S, y = (i / S) | 0, m = NZ.fbm(x / S, y / S, 24, 2, 4, 4); C[i * 3] = 0.22 + m * 0.06; C[i * 3 + 1] = 0.24 + m * 0.07; C[i * 3 + 2] = 0.2 + m * 0.04; }   // dark joints, a hint of moss
     return {map:toTex(i => [C[i * 3], C[i * 3 + 1], C[i * 3 + 2]]), normal:normalTex(H, 4)};
