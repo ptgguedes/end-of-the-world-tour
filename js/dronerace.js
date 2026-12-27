@@ -705,8 +705,7 @@ const DRONERACE = (() => {
       noiseOverlay(g, w, h, 0.08, 2); })); return DX.city; }
   // water: a tinted mirror of the sky broken up by a ripple normal map that drifts
   function waterMat(col) { const key = 'w' + col; if (DX[key]) return DX[key];
-    if (!DX.ripple) DX.ripple = BK.nrm(BK.cv(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const x = rand(0, w), y = rand(0, h), r = rand(4, 16), v = Math.random() < 0.5 ? 255 : 0; for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, `rgba(${v},${v},${v},.12)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r); } } }), 3.2);
-    const n = DX.ripple.clone(); n.needsUpdate = true; const m = new THREE.MeshStandardMaterial({color:lin(col), roughness:0.07, metalness:0.2, normalMap:n, normalScale:new THREE.Vector2(0.65, 0.65)}), env = vxEnv(); if (env) { m.envMap = env; m.envMapIntensity = 1.15; } return (DX[key] = m); }
+return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0.03, 0.022], body:col, silt:0x3c5a4a, bed:0x5a6248, slope:2, scum:0.35, bank:{col:0x4a5862, h:24}, clouds:0.8})); }
   // dressed granite in courses, with water stains (one tile = 4 m) — embankments, bridges, the lake's edge
   function stoneMat(rep, col) { if (!DX.stone) { const c = BK.cv(256, 256, (g, w, h) => { g.fillStyle = '#5a5852'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { let x = -rand(0, 40); while (x < w) { const L = rand(40, 90), l = rand(54, 70); g.fillStyle = `hsl(${rand(30, 45)},${rand(4, 9)}%,${l}%)`; g.fillRect(x + 2, y + 2, L - 4, 28); g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x + 2, y + 2, L - 4, 3); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(x + 2, y + 26, L - 4, 4); x += L; } }
         BK.speck(g, 0, 0, w, h, 2500, ['rgba(0,0,0,.12)', 'rgba(255,255,255,.1)', 'rgba(70,90,60,.12)'], [1, 3]); for (let i = 0; i < 12; i++) { const gr = g.createLinearGradient(0, h * 0.5, 0, h); gr.addColorStop(0, 'rgba(40,50,35,0)'); gr.addColorStop(1, 'rgba(40,50,35,.22)'); g.fillStyle = gr; g.fillRect(rand(0, w), 0, rand(4, 14), h); } });
@@ -978,7 +977,7 @@ const DRONERACE = (() => {
   function canal() {
     const [a, b] = C.zr[2], c0 = a - 10, c1 = b + 30, wM = waterMat(0x2c5a60), stone = stoneMat(1), cope = stdMat({map:getTex('concrete'), color:0xd8d4ca, roughness:0.75});
     R.lows.push([c0, c1, 9, CWL]);
-    ribbon(c0, c1, () => [-9.05, 9.05, CWL], wM, {tile:7}); R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.03, t * 0.017); });
+    ribbon(c0, c1, () => [-9.05, 9.05, CWL], wM, {tile:7}); R.anim.push((dt, t) => { AQUA.tick(); });
     const pave = stdMat({map:MAT.paveT, roughness:0.9}); cityFrame(c0, c1, 48); ribbon(c0, c1, () => [-48, -9.6, 0.036], pave, {tile:5, back:16}); ribbon(c0, c1, () => [9.6, 48, 0.036], pave, {tile:5, back:16});
     for (const sd of [-1, 1]) { vwall(c0, c1, sd * 9, CWL - 0.4, 0.1, stone, {tile:4}); ribbon(c0, c1, () => sd > 0 ? [8.8, 9.7, 0.11] : [-9.7, -8.8, 0.11], cope, {tile:3}); }
     for (const s of [c0, c1]) endWall(s, -9, 9, CWL - 0.4, 0.1, stone);
@@ -1440,7 +1439,7 @@ const DRONERACE = (() => {
     // the promenade from the finish back to the factory: a double row of trees along its lawns, lamps, low granite planters with clipped shrubs
     { const lp = [], lh = [], pl = [], sh = []; for (let q = p1 + 6; q < C.L - 4; q += 12) for (const sd of [-1, 1]) { if (!freeAt(q, sd * 34, me)) continue; for (const x of [31.5, 36.5]) { if (!freeAt(q + (x > 32 ? 6 : 0), sd * x, me)) continue; P(q + (x > 32 ? 6 : 0), sd * x, 0.04, _v); const t = VEG.tree({h:rand(7, 9), r:rand(2.2, 2.8), color:0x6a9a44}); t.position.copy(_v); tg('prom').add(t); }
         if (Math.round(q / 12) % 2 === 0) { lp.push([q, sd * 25.5, 2.4, 0.12, 4.8, 0.12]); lh.push([q, sd * 25.5, 4.9, 0.42, 0.24, 0.42]); pl.push([q + 6, sd * 22, sd]); } }
-      inst(CG.box, toon(0x2a2e34, {metalness:0.5}), lp, true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lh); planterRow(pl); } R.anim.push((dt, t) => { wM.normalMap.offset.set(t * 0.022, -t * 0.014); });
+      inst(CG.box, toon(0x2a2e34, {metalness:0.5}), lp, true); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lh); planterRow(pl); } R.anim.push((dt, t) => { AQUA.tick(); });
     const grass = stdMat({map:MAT.grassT, roughness:0.95}), path = stdMat({map:MAT.paveT, color:0xd8d0c0, roughness:0.9}), cope = stdMat({color:0xd8d4ca, roughness:0.8});
     for (const sd of [-1, 1]) { vwall(p0, p1, sd * 40, PWL - 0.3, 0.32, stone, {tile:4}); ribbon(p0, p1, () => sd > 0 ? [39.8, 40.9, 0.34] : [-40.9, -39.8, 0.34], cope, {tile:3}); ribbon(p0, p1, yields(() => sd > 0 ? [40.9, 120, 0.3] : [-85, -40.9, 0.3], me), grass, {tile:10}); }
     for (const sd of [-1, 1]) { ribbon(p0, p1, () => sd > 0 ? [41.6, 44.4, 0.335] : [-44.4, -41.6, 0.335], path, {tile:4}); }
@@ -1558,7 +1557,7 @@ const DRONERACE = (() => {
       g.fillStyle = 'rgba(240,240,235,.6)'; for (const y of [7.8, 23.4, 39.4]) for (let u = 2; u < 41; u += 6) g.fillRect(u * k, y * k, 3 * k, 2); }));
     const bm = (map, rough) => new THREE.MeshStandardMaterial({map, roughness:rough});
     instW(CG.box, bm(parkT, 0.95), lawns); instW(CG.box, bm(plazaT, 0.8), plazas); instW(CG.box, bm(lotT, 0.9), lots); instW(CG.box, stdMat({map:MAT.grassT, roughness:0.95}), groves);
-    instW(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xd8d2c4, roughness:0.7}), basins, true); instW(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0x4a8ab0, roughness:0.1, metalness:0.3}), water);
+    instW(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xd8d2c4, roughness:0.7}), basins, true); instW(new THREE.CylinderGeometry(1, 1, 1, 28), DRESS.water(0x2f7f98), water);
     instW(new THREE.CylinderGeometry(1, 1, 1, 16), stdMat({color:0xbcb6aa, roughness:0.8}), planters, true); instW(CG.box, toon(0x7a5a3a, {roughness:0.8}), benches, true);
     R.cityParked = (R.cityParked || []).concat(parked); }
   // the traffic of the grid: lanes on every open stretch of street (both directions, right-hand traffic), the game's cars, SUVs, taxis and city buses,
@@ -1697,7 +1696,7 @@ const DRONERACE = (() => {
     inst(CG.box, new THREE.MeshBasicMaterial(Object.assign({color:0xe8e8e0}, off(8))), zeb); inst(CG.box, new THREE.MeshBasicMaterial(Object.assign({color:0xf0f0ea}, off(8))), lines);
     const steel = toon(0x3a3e44, {metalness:0.55, roughness:0.4}); inst(CG.box, steel, poles.concat(arms, lampP, lampA), true); inst(CG.box, toon(0x1c1e20), heads); inst(CG.box, new THREE.MeshBasicMaterial({color:0xfff2d0}), lampH);
     [0xff3020, 0xffb020, 0x30e070].forEach((c, ci) => { const m = new THREE.MeshBasicMaterial({color:c, toneMapped:false}); inst(CG.box, m, lit[ci]); R.anim.push((dt, t) => { const ph = (t % 24) / 24; m.color.setHex(ci === 0 ? (ph < 0.5 ? c : 0x401010) : ci === 1 ? ((ph > 0.45 && ph < 0.5) || ph > 0.95 ? c : 0x403010) : (ph >= 0.5 && ph < 0.95 ? c : 0x104020)); }); });
-    inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xd8d2c4, roughness:0.7}), basins, true); inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0x4a8ab0, roughness:0.1, metalness:0.3}), water);
+    inst(new THREE.CylinderGeometry(1, 1, 1, 28), stdMat({color:0xd8d2c4, roughness:0.7}), basins, true); inst(new THREE.CylinderGeometry(1, 1, 1, 28), DRESS.water(0x2f7f98), water);
     inst(new THREE.CylinderGeometry(1, 1, 1, 16), stdMat({color:0xbcb6aa, roughness:0.8}), planters, true); inst(CG.box, toon(0xa27c54, {roughness:0.8}), benches, true); if (hedges.length) inst(CG.box, VEG.leaf(0x4a7a34), hedges, true);
     treesW(trees); R.cityParked = parked; R._roadM = scene.children.filter(m => m.isMesh && (m.material === M.front || m.material === M.street || m.material === M.junc));
     // the avenues' traffic runs out to the end of their cross streets

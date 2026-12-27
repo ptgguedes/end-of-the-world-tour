@@ -536,29 +536,11 @@ const DOWNHILL = (() => {
     R.foot = (x, zz, r) => Math.min(R.gy(x, zz), R.gy(x + r, zz), R.gy(x - r, zz), R.gy(x, zz + r), R.gy(x, zz - r));   // the low side of a trunk of radius r on a slope
     return {g, info, nx, nz, x0, z0, cs}; }
   // the sea round it all (the bay on one side, the Atlantic on the other)
-  function sea() {
-    const u = {t:{value:0}, deep:{value:lc(0x0f4a6a)}, shal:{value:lc(0x2a8aa0)}, sky:{value:lc(0xbfe0f4)}, sun:{value:new THREE.Vector3(260, 320, -1000).normalize()}};
-    const m = new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, u]), fog:true,
-      vertexShader:`varying vec3 vW;
-        #include <fog_pars_vertex>
-        void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
-          #include <fog_vertex>
-        }`,
-      fragmentShader:`uniform float t; uniform vec3 deep, shal, sky, sun; varying vec3 vW;
-        #include <common>
-        #include <fog_pars_fragment>
-        void main(){ vec2 p = vW.xz; vec2 g = vec2(0.);
-          g += vec2(.8,.6)*.06*cos(dot(vec2(.8,.6),p)*.07+t*.9); g += vec2(-.5,.86)*.05*cos(dot(vec2(-.5,.86),p)*.11+t*1.1); g += vec2(.98,-.2)*.05*cos(dot(vec2(.98,-.2),p)*.27+t*1.3); g += vec2(-.3,-.95)*.04*cos(dot(vec2(-.3,-.95),p)*.53+t*1.7);
-          vec3 n = normalize(vec3(-g.x,1.,-g.y)), v = normalize(cameraPosition - vW); float fr = pow(1. - max(dot(n, v), 0.), 4.);
-          vec3 r = reflect(-v, n); float sp = pow(max(dot(r, sun), 0.), 140.) * 5. + pow(max(dot(r, sun), 0.), 12.) * .25;
-          float dd = length(cameraPosition.xz - p); vec3 c = mix(shal, deep, clamp(dd / 260., 0., 1.)); c = mix(c, sky, clamp(fr * 1.3, 0., .65)) + vec3(1.,.95,.85) * sp;
-          gl_FragColor = vec4(c, 1.);
-          #include <tonemapping_fragment>
-          #include <encodings_fragment>
-          #include <fog_fragment_linear>
-        }`});
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), m); s.rotation.x = -Math.PI / 2; s.position.set(C.X[C.N >> 1], 0, C.Z[C.N >> 1]); scene.add(s);
-    R.anim.push((dt) => { m.uniforms.t.value += dt; }); }
+  function sea(T) {
+    const p = T.g.attributes.position, W1 = T.nx + 1, x0 = p.getX(0), z0 = p.getZ(0), cs = T.cs, b = [x0 - 60, z0 - 60, x0 + T.nx * cs + 60, z0 + T.nz * cs + 60], N = Math.min(512, Math.ceil((b[2] - b[0]) / cs));
+    const land = (x, z) => { const i = Math.round((x - x0) / cs), j = Math.round((z - z0) / cs); return i < 0 || j < 0 || i > T.nx || j > T.nz ? -1 : p.getY(j * W1 + i) + 0.35; };   // where the ground stands above the water
+    const s = AQUA.open({x0:-4500, x1:4500, z0:-4500, z1:4500, y:0, wind:[-0.55, 0.83], L:85, k:[0.075, 0.08, 0.07, 0.045], scat:0x0f7288, deep:0x053452, bed:0xcdb98a, abs:[0.6, 0.14, 0.10], slope:0.085, shore:AQUA.shore(land, b, N, 170), caps:0.4, sun:new THREE.Vector3(260, 320, -1000), clouds:0.7, far:2400});
+    s.position.x = C.X[C.N >> 1]; s.position.z = C.Z[C.N >> 1]; scene.add(s); }
   // ribbons along the course: f(s) gives [d0, d1, y offset]; texture u across (metres / tile), v along
   function ribbon(s0, s1, f, mat, o = {}) {
     const step = o.step || 2, tile = o.tile || 4, pos = [], uv = [], col = o.col ? [] : null, idx = []; let n = 0, vv = 0, prev = null;
@@ -1581,7 +1563,7 @@ const DOWNHILL = (() => {
     for (let i = 0; i < 3; i++) { const o = outfit(['artist', 'uni', 'student'][i], i !== 1), c = makeChar(Object.assign(o, {hat:null})); c.keepLod = true; P(F + 31 + i * 0.8, 2.2 + i * 1.3, 0.02, c.root.position); scene.add(c.root); c.cheerMode = 'cheer'; R.crowd.push(c); c.root.rotation.y = headAt(F) + Math.PI; R.rally.greet.push(c); }
     R.rally.face = face; }
   function buildWorld() {
-    textures(); const T = terrain(); sea(); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { parked(); } catch (e) { console.error(e); } try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
+    textures(); const T = terrain(); sea(T); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { parked(); } catch (e) { console.error(e); } try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
     R.anim.push(() => {}); }
   return {moto:motoBike, play, update, active:() => !!R, _R:() => R, _C:() => C, _chase:() => chase(0, true), P:(s, d, y) => P(s, d, y)};
 })();

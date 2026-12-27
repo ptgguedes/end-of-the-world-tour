@@ -186,9 +186,11 @@
     edge(plane(24, RX - 4, -40, 49, turf, 0.006), 2.2);
     edge(plane(36.4, 48.1, -34.6, 44.6, surf('sand', 3, 20, {roughness:0.95, color:0xe8d0b0}), 0.009), 1.1);                                         // the sandy village street
     // the river: wide brown-green water with slow ripples, a beach sloping into it, giant water lilies by the bank
-    waterM = makeRiver();
-    plane(RX - 3, 432, -1400, 1400, waterM, -0.22, false);
-    { const g = new THREE.PlaneGeometry(10, 2800, 1, 1); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > 0) p.setY(i, -0.75); const sm = xmat(sand2(), 3, 700, {roughness:0.9}); const m = new THREE.Mesh(g, sm); m.position.set(RX + 0.5, 0.012, 0); m.receiveShadow = true; scene.add(m); }
+    const SHX = z => 0.45 * Math.sin(z * 0.043 + 1) + 0.3 * Math.sin(z * 0.117) + 0.14 * Math.sin(z * 0.41 + 2);   // the bank is not a ruled line
+    waterM = AQUA.still({x0:RX - 5, x1:432, z0:-1400, z1:1400, y:-0.22, mirror:true, mirrorY:-0.1, flow:[0.05, 0.5], L:15, k:[0.028, 0.034, 0.032, 0.022], body:0x2a2412, silt:0x6b5730, bed:0xb8975c, abs:[0.9, 1.25, 2.0], slope:0.09, bank:{col:0x3a3a22, h:12}, clouds:0.35, sun:new THREE.Vector3(-300, 200, -900), sunC:new THREE.Color(1.15, 0.82, 0.5), heat:MFX.FOG.uTh, scum:0.8,
+      edge:`float edge(vec2 p){return p.x-${(RX - 1.45).toFixed(2)}-.45*sin(p.y*.043+1.)-.3*sin(p.y*.117)-.14*sin(p.y*.41+2.);}`}); scene.add(waterM);
+    { const g = new THREE.PlaneGeometry(11, 2800, 22, 1400); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 1, z = p.getZ(i), q = Math.max(0, x + 5 - SHX(z) * Math.min(1, Math.max(0, x + 4.6) / 2.5)), y = x < -4.4 ? 0 : -0.0762 * q; p.setY(i, y); const wet = Math.max(0, Math.min(1, (-0.10 - y + 0.025 * Math.sin(z * 0.9) * Math.sin(z * 0.37)) / 0.09)); col.push(1 - wet * 0.5, 1 - wet * 0.54, 1 - wet * 0.58); }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const sm = xmat(sand2(), 3, 700, {roughness:0.85, vertexColors:true}); const m = new THREE.Mesh(g, sm); m.position.set(RX + 1, 0.012, 0); m.receiveShadow = true; scene.add(m); }
     E.box(RX + 2, 900, -1500, 1.8, 99); E.box(RX + 2, 900, 6.2, 1500, 99); E.box(77, 900, 1.8, 6.2, 99);
     { const I = InstBatch(), padM = toon(0x4f8a3a, {roughness:0.7}), rimM = toon(0x3a6a2a, {roughness:0.8}), flM = toon(0xf6e8f0, {roughness:0.6});
       for (let i = 0; i < 70; i++) { const x = RX + rand(5, 22), z = rand(-90, 90); if (z > -2 && z < 10) continue; const r = rand(0.5, 1.1); OBJ.put(PGA, OBJ.lily(0, i % 5 === 0 ? 1 : 0), x, -0.225, z, rand(0, 6), r); }
@@ -198,8 +200,9 @@
     { const m = texMat(getTex('ruts'), 1, 16, {roughness:0.92}); m.map.center.set(0.5, 0.5); m.map.rotation = Math.PI / 2; m.map.repeat.set(16, 0.6); edge(plane(-20.4, -13.6, Z0 - 120, -4, m, 0.011), 1.1); }
     edge(plane(-84, -26, 16, 74, texMat(getTex('ash'), 11, 11, {roughness:1}), 0.008), 3);
     // the igarapé: a shallow stream running to the river, with a plank bridge on the ramal
-    plane(X0 - 200, RX - 3, -54.6, -49.4, stdMat({color:0x4a4226, roughness:1}), 0.0145); plane(X0 - 200, RX - 3, -54.5, -49.5, DRESS.water(0x6a7a52, {alpha:0.8}), 0.018);
     for (const z of [-55.3, -48.7]) edge(plane(X0 - 200, RX - 3, z - 1.5, z + 1.5, surf('sand', 80, 1, {color:0xb89c74}), 0.022), 1.1);
+    { const st = AQUA.still({x0:X0 - 200, x1:RX - 1.6, z0:-56.6, z1:-47.4, y:0.03, mirror:waterM, flow:[0.42, 0], L:4.5, k:[0.03, 0.036, 0.034, 0.024], body:0x1c1c0e, silt:0x4a4022, bed:0xa08050, abs:[1.3, 1.7, 2.6], slope:0.34, wet:1.15, bank:{col:0x2c3a1c, h:40}, clouds:0.3, sun:new THREE.Vector3(-300, 200, -900), sunC:new THREE.Color(1.15, 0.82, 0.5), heat:MFX.FOG.uTh, scum:0.9,
+      edge:'float edge(vec2 p){return 2.75+.45*sin(p.x*.19)+.3*sin(p.x*.47+1.)-abs(p.y+52.+.55*sin(p.x*.083+.6)+.25*sin(p.x*.23));}', rings:[[-20.2, -52, 1.2, 9], [-13.8, -52, 1.2, 9]]}); st.renderOrder = 1; scene.add(st); }
     PB(deck, -17, 0.22, -52, 6.6, 0.16, 8.6); E.box(-20.3, -13.7, -56.3, -47.7, 0.3); for (const s of [-1, 1]) { PB(wood, -17 + s * 3.2, 0.75, -52, 0.1, 0.1, 8.6); for (let z = -56; z <= -48; z += 2) PB(wood, -17 + s * 3.2, 0.5, z, 0.1, 0.9, 0.1); E.box(-17 + s * 3.2 - 0.08, -17 + s * 3.2 + 0.08, -56.3, -47.7, 1.1); }
     for (let i = 0; i < 26; i++) { const x = rand(X0, RX - 8), z = -52 + pick([-1, 1]) * rand(2.6, 3.6); if (Math.abs(x + 17) < 5) continue; const r = rand(0.35, 0.9); OBJ.put(PGA, OBJ.mossy(OBJ.rock(i % 5), 0.5), x, r * 0.2, z, rand(0, 6), [r, r * 0.65, r * rand(0.85, 1.2)]); E.circle(x, z, r * 0.8, r * 0.75); }
     // burnt stumps, charred trunks and fences in the cleared pasture; the loggers' yard: log piles to climb, a sawmill shed, a skidder
@@ -340,55 +343,6 @@
     E.box(cx + hs - lane - 0.07, cx + hs - lane + 0.07, cz - hs + lane, cz + hs - lane, top + 1.05); E.box(cx - hs + lane, cx + hs - lane, cz - hs + lane - 0.07, cz - hs + lane + 0.07, top + 1.05);
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), stdMat({map:textTex('TORRE DE VIGIA', {w:256, h:54, bg:'#e86a10', color:'#fff', size:28}), side:THREE.DoubleSide})); sg.position.set(cx, top + 2.2, cz + hs - lane + 0.02); scene.add(sg);
   }
-  // ---- the river: a polished, tea-coloured Amazon water: shallow and turbid near the bank, deep and dark in the middle, reflecting the hazy sky, with a slow current, soft swells, fine ripples and the sun's glitter path
-  function makeRiver() {
-    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-      uTime:{value:0}, uShallow:{value:lin(0x8a7640)}, uMid:{value:lin(0x4e4426)}, uDeep:{value:lin(0x1d1a10)}, uSed:{value:lin(0xb59a60)},
-      uHor:{value:lin(0xe8c08a)}, uZen:{value:lin(0x8a8aa0)}, uSun:{value:new THREE.Vector3(-300, 200, -900).normalize()}, uSunC:{value:lin(0xffd49a)}, uShore:{value:RX + 3.4}
-    }]);
-    return new THREE.ShaderMaterial({uniforms:U, fog:true, transparent:true, depthWrite:false,
-      vertexShader:`varying vec3 vW;
-        #include <fog_pars_vertex>
-        void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
-          #include <fog_vertex>
-        }`,
-      fragmentShader:`uniform float uTime; uniform vec3 uShallow; uniform vec3 uMid; uniform vec3 uDeep; uniform vec3 uSed; uniform vec3 uHor; uniform vec3 uZen; uniform vec3 uSun; uniform vec3 uSunC; uniform float uShore;
-        varying vec3 vW;
-        #include <common>
-        #include <fog_pars_fragment>
-        float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
-        float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * nz(p); p = p * 2.03 + 7.1; a *= .5; } return v; }
-        float hgt(vec2 p, float t){   // surface height: long slow swells carried downstream (+z), with finer chop on top
-          vec2 fl = vec2(0.0, t * 0.55);
-          return fbm(p * vec2(0.05, 0.035) - fl * 0.25) * 1.6 + fbm(p * 0.16 - fl * 0.6 + vec2(t * 0.05, 0.)) * 0.6 + fbm(p * 0.55 - fl * 1.4) * 0.16;
-        }
-        void main(){
-          vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 v = toC / dist;
-          float e = 0.35 + dist * 0.004;
-          float h0 = hgt(vW.xz, uTime), hx = hgt(vW.xz + vec2(e, 0.), uTime), hz = hgt(vW.xz + vec2(0., e), uTime);
-          float amp = 0.55 / (1.0 + dist * 0.012);                 // ripples calm down with distance (no shimmering): polished far water
-          vec3 n = normalize(vec3(-(hx - h0) / e * amp, 1.0, -(hz - h0) / e * amp));
-          float sh = vW.x - uShore - sin(vW.z * 0.21 + uTime * 0.5) * 0.35;        // metres of water measured out from the waterline
-          float d = clamp(sh / 70., 0., 1.);
-          vec3 water = mix(uShallow, uMid, smoothstep(0.0, 0.22, d)); water = mix(water, uDeep, smoothstep(0.12, 0.8, d));
-          water = mix(water, uSed, (1.0 - smoothstep(0.0, 14., sh)) * 0.55);            // sediment-laden shallows by the beach
-          float sw = fbm(vW.xz * 0.045 + vec2(0., -uTime * 0.03)); water *= 0.82 + 0.36 * sw;   // slow swirls of darker and lighter water
-          float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
-          vec3 r = reflect(-v, n);
-          vec3 sky = mix(uHor, uZen, smoothstep(0.0, 0.7, r.y)); sky = mix(sky, uHor * 0.55, smoothstep(0.0, -0.3, r.y) * 0.0);
-          vec3 col = mix(water, sky, clamp(fres * 0.9 + 0.06, 0., 1.));
-          vec3 rs = reflect(-uSun, n); float sp = max(dot(rs, v), 0.);
-          col += uSunC * (pow(sp, 140.) * 2.6 + pow(sp, 22.) * 0.3);              // sun glitter and a soft sheen: the polished look
-          float foam = (1.0 - smoothstep(0.0, 0.7, sh)) * (0.5 + 0.5 * nz(vW.zz * 1.4 + uTime * 0.6));
-          col = mix(col, vec3(0.82, 0.76, 0.6), clamp(foam, 0., 1.) * 0.5);
-          float a = mix(0.38, 1.0, smoothstep(0.0, 7.0, sh));                        // clear and see-through at the edge, opaque with depth
-          gl_FragColor = vec4(col, a);
-          #include <fog_fragment_linear>
-          #include <tonemapping_fragment>
-          #include <encodings_fragment>
-        }`});
-  }
   function riverboat(x, z) { // "recreio": the two-deck boat of the Amazon rivers, hammocks on the decks
     const g = new THREE.Group(), white = toon(0xf4f2ea, {roughness:0.6}), blue = toon(0x1d5fa8, {roughness:0.6}), dk = mm('deck', () => texMat(deckT(), 1, 2, {roughness:0.9}));
     const hs = new THREE.Shape(); hs.moveTo(-11, -2.7); hs.lineTo(6, -2.7); hs.quadraticCurveTo(10.5, -1.8, 12, 0); hs.quadraticCurveTo(10.5, 1.8, 6, 2.7); hs.lineTo(-11, 2.7); hs.lineTo(-11, -2.7);
@@ -449,7 +403,6 @@
     s -= Math.PI * TR; if (s < TL) return [TB - s, TR, -Math.PI / 2, 0, TL - s];
     s -= TL; const a = s / TR; return [TA - TR * Math.sin(a), TR * Math.cos(a), -Math.PI / 2 - a, 1, 0]; }
   P.always = (dt) => {
-    if (waterM) waterM.uniforms.uTime.value += dt;
     if (birds) { if (birds.U) birds.U.value += dt; } if (birds) for (const b of birds) { if (b.g) { b.a += b.sp * dt; b.g.position.set(b.cx + Math.cos(b.a) * b.r, b.y + Math.sin(b.a * 3) * 2, b.cz + Math.sin(b.a) * b.r); b.g.rotation.y = -b.a + (b.sp > 0 ? 0 : Math.PI); } else { b.ph += dt * 9; const w = Math.sin(b.ph) * 0.7; b.wl.rotation.z = -w; b.wr.rotation.z = w; } }
   };
   const far = [];
@@ -685,7 +638,7 @@
   };
   P.focus = new THREE.Vector3(AX, 0, AZ);
   // what the epilogue (js/mini_fire.js) needs from this map
-  P._kit = {wave:dt => { if (waterM) waterM.uniforms.uTime.value += dt; }, trees:() => P._trees || [], AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); if (FLM) { FLM.flush(0); SMK.clear(); } trucks.forEach(t => t.v.g.visible = false); }};
+  P._kit = {wave() {}, water:() => waterM, trees:() => P._trees || [], AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); if (FLM) { FLM.flush(0); SMK.clear(); } trucks.forEach(t => t.v.g.visible = false); }};
   P.outroDur = 9;
   P.outroStart = () => {
     if (FLM) { FLM.flush(0); SMK.clear(); }

@@ -590,7 +590,7 @@
     const container = (x, z, col, lvl = 0) => { const m = mesh(BAPORT.contGeo(), BAPORT.contMat(col), PG, x, Q + 1.3 + lvl * 2.6, z); m.scale.set(6.1, 2.6, 2.44); E.box(x - 3.05, x + 3.05, z - 1.22, z + 1.22, Q + 2.6 * (lvl + 1)); };
     container(45, 69.6, '#c8203a'); container(51.3, 69.6, '#1d5fb0'); container(57.6, 69.6, '#2f8a4a'); container(54.4, 69.6, '#e86a10', 1); container(48, 66.6, '#f2c400');
     for (let k = 0; k < 6; k++) stack(41.3 - k * 1.2, 69.6, 1.2, 6 - k, 0.4, Q);                             // stairs of crates (0.4 m steps) up to the container roofs
-    [[60.5, 66.8, 2], [61.8, 66.9, 4], [43.5, 66.4, 2], [36, 71, 2], [36, 72.3, 4], [-40, 66, 2], [-41.3, 66.2, 4], [-20, 72.2, 2]].forEach(([x, z, n]) => stack(x, z, 1.2, n, 0.4, Q));
+    [[60.5, 66.8, 2], [61.8, 66.9, 4], [43.5, 66.4, 2], [36, 71, 2], [36, 72.3, 4], [-40, 66, 2], [-41.3, 66.2, 4], [-17.4, 72.3, 2]].forEach(([x, z, n]) => stack(x, z, 1.2, n, 0.4, Q));
     // moored boats (painted hulls of the old lighters) and a jetty
     { const B = []; for (let i = 0; i < 6; i++) { const bx = -62 + i * 24 + rand(-3, 3); B.push([bx, ZR + 3.4, 4.7, 1.35]); BAP.lighter(bx, Q - 1.6, ZR + 3.4, i % 2 ? Math.PI : 0, [0xc8203a, 0x1d5fb0, 0xf2c400, 0x2f8a4a, 0xe86a10, 0xc8203a][i]); } BAPORT.boats(B); }   // painted river lighters (js/baprops.js)
     slab('wood', 3, 0.3, 14, -28, Q - 0.15, ZR + 7.6, 0, 1.2);
