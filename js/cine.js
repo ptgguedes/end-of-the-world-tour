@@ -311,28 +311,34 @@ const CINE = (() => {
     const was = hideHud(), zh = lang === 'zh', durOf = (s) => 2.4 + [...s].length * (zh ? 0.17 : 0.055);
     studio = buildNewsStudio(say('wall') || 'WORLD NEWS');
     const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_anchor'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
-    const crew = ids.map((id, k) => { const o = k < 5 ? (k - 5) * 0.56 - 0.2 : (k - 4) * 0.56 + 0.2, c = addActor(studio, PHASES[k].hero, -0.5 + o, -0.62 - 0.5 * (1 - Math.min(1, Math.abs(o) / 2.9)), -o * 0.075, 0.94);   /* five on her right, four on her left: nobody stands behind the anchor */ c.root.position.y = studio.stageY(c.root.position.x, c.root.position.z); c.root.visible = false; c.wave = k * 0.37; return c; });
+    const crew = ids.map((id, k) => { const o = k < 5 ? (k - 5) * 0.56 - 0.2 : (k - 4) * 0.56 + 0.2, c = addActor(studio, PHASES[k].hero, -0.5 + o, -0.62 - 0.5 * (1 - Math.min(1, Math.abs(o) / 2.9)), -o * 0.075, 0.94);   /* five on her right, four on her left: nobody stands behind the anchor */ c.root.position.y = studio.stageY(c.root.position.x, c.root.position.z); c.root.visible = false; c.actM = k % 2; return c; });
+    // what each one does behind the desk, in slow turns: some wave, some clap, one lays a hand on the heart; neighbours never do the same thing together
+    const SHOW = [[['acWave', 5.6], ['acClap', 5.2], ['acJoy', 5], ['acWave', 6]], [['acClap', 5], ['acHeart', 5.6], ['acWave', 6], ['acClap', 6]], [['acHeart', 5.2], ['acWave', 5.8], ['acClap', 5.4], ['acHands', 7]], [['acWave', 6], ['acJoy', 5], ['acHeart', 5.4], ['acClap', 6]], [['acClap', 5.6], ['acWave', 5.6], ['acProud', 6], ['acWave', 6]],
+      [['acWave', 5.4], ['acHeart', 5.6], ['acClap', 5.6], ['acWave', 6]], [['acJoy', 5], ['acClap', 5.4], ['acWave', 6], ['acClap', 6]], [['acClap', 5.2], ['acWave', 6], ['acHeart', 5.6], ['acHands', 7]], [['acWave', 5.8], ['acClap', 5.4], ['acWave', 5.4], ['acHeart', 6]]];
     // a ball with its pentagons, a small quadcopter
     const ballT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#16181c';
       for (let i = 0; i < 12; i++) { const x = (i % 6) * 43 + (i < 6 ? 10 : 31), y = i < 6 ? 34 : 92; g.beginPath(); for (let a = 0; a < 5; a++) { const q = a * 1.2566 - 1.57; g.lineTo(x + Math.cos(q) * 13, y + Math.sin(q) * 13); } g.fill(); }
       const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
     const drone = () => LANYUN.drone(0.62);   // the very quadcopter of the game (models/drone.glb)
-    // poses checked on the models: a wave with the upper arm below the shoulder (a level arm crumples the sleeve), a knee juggle
-    const wave = (c, dt, t) => { const k = Math.sin(t * 7); c.pose = {sh:[0.05, -1.15], shz:[0.1, 0.55 + k * 0.12], el:[0, -1.55 + k * 0.2]}; animChar(c, dt, 0, 'pose'); };
+    // body language for the cameras (js/leads.js): each move blends slowly into the next one; nothing here switches from one pose to another
+    const CREW = {lead:1, film:1, modes:{}, idle:['acListen', 'acHands', 'acProud'], cheer:['acWave', 'acClap', 'acJoy'], greet:['acWave']}, film = c => { c.movePool = CREW; return c; }; crew.forEach(film);
+    const act = (c, list, dt, still) => {   // list: [move, seconds] one after the other, the last one again and again; still: how long to stand before the first
+      if (c.actT === undefined) { c.actT = -(still || 0); c.actI = -1; c.actN = 0; } c.actT += dt; if (c.actT >= c.actN) { c.actI = Math.min(list.length - 1, c.actI + 1); const [m, d] = list[c.actI]; c.actN = c.actT + d; MOVES.play(c, m, d + 0.1); if (c.mvForce && c.actM) c.mvForce.mir = 1; } animChar(c, dt, 0, 'idle'); };
     const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
     const lift = (u) => ({hip:[-1.45 * u, 0], knee:[1.5 * u, 0.08], sh:[0.12, 0.12], shz:[-0.32, 0.32], el:[-0.5, -0.5]});
     // the reports
     const segs = [{kind:'studio', shot:'open', line:say('open')}];
-    ids.forEach((id, k) => { const line = say(id); if (!line) return; const st = buildBackdropScene(WRAP_BG[id] || id), two = id === 'delhi' && PHASES[k].sidekick, x0 = two ? -0.42 : id === 'rio' || id === 'ba' ? -0.3 : id === 'paris' ? -0.22 : 0, r0 = two ? 0.12 : id === 'ba' ? 0.75 : 0, c = addActor(st, PHASES[k].hero, x0, 0.15, r0, 1), s = {r0, kind:'city', id, k, st, c, line, cap:say('cap.' + id), mode:'greet'};
+    ids.forEach((id, k) => { const line = say(id); if (!line) return; const st = buildBackdropScene(WRAP_BG[id] || id), two = id === 'delhi' && PHASES[k].sidekick, x0 = two ? -0.86 : id === 'rio' || id === 'ba' ? -0.34 : -0.28, r0 = two ? 0.2 : id === 'ba' ? 0.75 : 0, c = addActor(st, PHASES[k].hero, x0, 0.15, r0, 1), s = {r0, kind:'city', id, k, st, c, line, cap:say('cap.' + id), mode:'greet'};
       if (id === 'rio') { try { const w = c.wrists[1], n0 = w.children.length; giveFlag(c, 'br'); w.children.slice(n0).forEach(o => { o.position.multiplyScalar(0.5); o.scale.multiplyScalar(0.5); if (c.glb && !c.glbNpc) adoptProp(c, o, 1); }); } catch (e) {} s.mode = 'wave'; s.up = 1; }   /* a fan's hand flag, waved */
-      else if (id === 'amazon' || id === 'barcelona') s.mode = 'cheer';
+      else if (id === 'amazon' || id === 'barcelona') s.mode = 'glad';
       else if (id === 'paris') { try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = n === 'violin'); if (T2.violin.userData.mate) T2.violin.userData.mate.visible = true; } catch (e) {} s.mode = 'violin'; }
       else if (id === 'ba') { s.ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({map:ballT, roughness:0.4})); st.scene.add(s.ball); s.mode = 'juggle';
         try { c.pose = lift(1); for (let i = 0; i < 30; i++) animChar(c, 0.05, 0, 'pose'); c.root.updateMatrixWorld(true); const kn = [0, 1].map(i => (c.glb ? c.glb.B[i ? 'shin_p' : 'shin_n'] : c.knees[i]).getWorldPosition(new THREE.Vector3())); s.kc = kn[0].y > kn[1].y ? kn[0] : kn[1]; } catch (e) { s.kc = new THREE.Vector3(-0.1, 0.55, 0.45); } }
       else if (id === 'china') { s.drone = drone(); st.scene.add(s.drone); try { const T2 = giveTools(c); Object.keys(T2).forEach(n => T2[n].visible = n === 'phone'); } catch (e) {} s.mode = 'pilot'; s.wide = 1; }
       else if (id === 'geneva') s.mode = 'confTalk';
       else s.mode = 'wave';
-      if (two) { s.c2 = addActor(st, PHASES[k].sidekick, 0.45, 0.2, -0.12, 1); s.mode = 'namaste'; }
+      if (two) { s.c2 = film(addActor(st, PHASES[k].sidekick, -0.02, 0.12, 0.02, 1)); s.mode = 'namaste'; }
+      if (s.mode !== 'violin' && s.mode !== 'juggle') film(c);
       segs.push(s); });
     segs.push({kind:'studio', shot:'congrats', line:say('congrats')}, {kind:'studio', shot:'act', line:say('act'), extra:4.5}, {kind:'studio', shot:'weather', line:say('weather'), extra:3}, {kind:'studio', shot:'bye', line:say('bye'), extra:3.5}, {kind:'end', line:'', d:5});
     let t0 = 0; segs.forEach(s => { s.d = s.d || durOf(s.line) + (s.extra || 0) + (s.kind === 'city' ? 0.6 : 0); s.t0 = t0; t0 += s.d; }); const total = t0;
@@ -380,20 +386,21 @@ const CINE = (() => {
         if (S.kind === 'city') { const c = S.c, k = S.k, T0 = run.t;
           if (S.mode === 'juggle') { const per = 0.95, tau = (T0 % per) / per, dl = tau < 0.5 ? tau : tau - 1; c.pose = lift(Math.exp(-((dl / 0.17) ** 2))); animChar(c, dt, 0, 'pose');   /* the ball meets the thigh as the knee tops out */
             S.ball.position.set(S.kc.x, S.kc.y + 0.17 + 0.62 * 4 * tau * (1 - tau), S.kc.z + 0.02); S.ball.rotation.x -= dt * 5; }
-          else if (S.mode === 'namaste') { for (const cc of [c, S.c2]) { if (wr.tt > 0.35 && !cc.nmst) { cc.nmst = 1; MOVES.play(cc, 'namaste', 3.2); } if (wr.tt < 3.7) animChar(cc, dt, 0, 'idle'); else wave(cc, dt, T0); } }   /* the same greeting as everywhere else in the game (js/movelib.js) */
-          else if (S.mode === 'pilot') { if (wr.tt < S.d * 0.55) animChar(c, dt, 0, 'phone'); else wave(c, dt, T0); }
-          else if (S.mode === 'wave') wave(c, dt, T0);   /* flies it from the phone, then waves */
+          else if (S.mode === 'namaste') { for (const cc of [c, S.c2]) act(cc, cc === c ? [['namaste', 3.4], ['acWave', 5.2], ['acHeart', 5.4], ['acWave', 5.2]] : [['namaste', 3.4], ['jsWave', 5.8], ['jsWarm', 4.4], ['jsWave', 5.4]], dt, cc === c ? 0.35 : 0.5); }   /* the same greeting as everywhere else in the game (js/movelib.js) */
+          else if (S.mode === 'pilot') { if (wr.tt < S.d * 0.55) animChar(c, dt, 0, 'phone'); else act(c, [['acWave', 5.6]], dt); }
+          else if (S.mode === 'glad') act(c, [['acJoy', 5], ['acWave', 5.4], ['acClap', 5.2], ['acHeart', 5.6]], dt, 0.2);
+          else if (S.mode === 'wave') act(c, S.up ? [['acWave', 30]] : [['acWave', 5.2], ['acTell', 5.4], ['acWave', 5.2], ['acProud', 6]], dt, 0.3);
           else animChar(c, dt, 0, S.mode);
           if (S.drone) { S.drone.position.set(0.5 + Math.sin(T0 * 0.9) * 0.12, 2.12 + Math.sin(T0 * 2.1) * 0.06, 0.5 + Math.cos(T0 * 0.7) * 0.1); S.drone.rotation.set(Math.sin(T0 * 1.3) * 0.08, -0.4 + Math.sin(T0 * 0.7) * 0.15, Math.sin(T0 * 1.7) * 0.06); (S.drone.userData.rot || []).forEach(r => r.rotation.y += dt * 40); }
           c.root.rotation.y = S.r0 + (S.mode === 'juggle' ? 0 : Math.sin(T0 * 0.5) * 0.04); }
         // the studio
-        crew.forEach((c, j) => { if (!c.root.visible) return; if (Math.floor((run.t + c.wave) / 2.2) % 2) animChar(c, dt, 0, 'cheer'); else wave(c, dt, run.t + c.wave); });
+        crew.forEach((c, j) => { if (c.root.visible) act(c, SHOW[j % 9], dt, 0.15 + (j * 0.37) % 1.1); });
         rect();
       },
       render() { if (!wr || wr.cur < 0) return; const S = segs[wr.cur], u = Math.min(1, (run.t - S.t0) / S.d), e = u * u * (3 - 2 * u), W = innerWidth, H = innerHeight;
         const full = {x:0, y:0, w:W, h:H};
-        if (S.kind === 'city') { const cam = S.st.cam; cam.fov = 34; const wd = S.wide ? 0.6 : 0, up = S.up ? 0.3 : 0; cam.position.set(Math.sin(run.t * 0.25) * 0.08, 1.42 + wd * 0.2 - e * 0.04, 3.4 + wd - e * 0.55); cam.lookAt(0, 1.3 + wd * 0.3 + up, 0); cam.aspect = W / H; cam.updateProjectionMatrix(); drawWindow(full, S.st);
-          const r = rect(); studio.cam.position.set(-0.3, 1.63, 1.3); studio.cam.lookAt(-0.41, 1.54, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); return; }
+        if (S.kind === 'city') { const cam = S.st.cam; cam.fov = 34; const wd = S.wide ? 0.6 : S.up ? 0.35 : 0, up = S.up ? 0.34 : 0; cam.position.set(Math.sin(run.t * 0.25) * 0.08, 1.42 + wd * 0.2 - e * 0.04, 3.4 + wd - e * 0.55); cam.lookAt(0, 1.3 + wd * 0.3 + up, 0); cam.aspect = W / H; cam.updateProjectionMatrix(); drawWindow(full, S.st);
+          const r = rect(); studio.cam.fov = 39; studio.cam.position.set(-0.3, 1.63, 1.3); studio.cam.lookAt(-0.33, 1.54, 0); studio.cam.aspect = r.w / r.h; studio.cam.updateProjectionMatrix(); drawWindow(r, studio); return; }
         const sc = studio.cam; let p, l, f = 34;
         if (S.shot === 'open') { p = tmpP.set(1.9 - e * 2.1, 2.05 - e * 0.36, 4.9 - e * 2.9); l = tmpL.set(-0.45, 1.5 - e * 0.02, 0); f = 40 - e * 6; }
         else if (S.shot === 'congrats') { p = tmpP.set(-0.3 + Math.sin(run.t * 0.3) * 0.05, 1.55, 2.3 - e * 0.25); l = tmpL.set(-0.45, 1.4, 0); f = 32; }

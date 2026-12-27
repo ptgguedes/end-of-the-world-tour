@@ -2,6 +2,7 @@
 /* texts added later, merged into every language: {section:{key:[pt, en, es, fr, it, zh]}} */
 (() => {
   const X = {
+    ui:{otHold:['segure', 'hold', 'mantén', 'maintenir', 'tieni premuto', '长按']},
     delhi:{
       gangSeen:['Os motoqueiros das fake news voltaram!', 'The fake-news bikers are back!', '¡Volvieron los motoqueros de las fake news!', 'Les motards des fake news reviennent !', 'Tornano i motociclisti delle fake news!', '假新闻摩托党又来了！'],
       gangHow:['Motoqueiros atrás do ônibus! Eles gritam mentiras até um estudante descer. Use o megafone, jogue o ônibus para o lado deles ou freie de repente.', 'Bikers behind the bus! They shout lies until a student gets off. Use the megaphone, swerve towards them or brake hard.', '¡Motoqueros detrás del autobús! Gritan mentiras hasta que un estudiante se baja. Usa el megáfono, muévete hacia ellos o frena de golpe.', 'Des motards derrière le bus ! Ils crient des mensonges jusqu’à ce qu’un élève descende. Mégaphone, coup de volant vers eux ou freinage brusque.', 'Motociclisti dietro l’autobus! Urlano bugie finché uno studente scende. Usa il megafono, sterza verso di loro o frena di colpo.', '摩托党追上来了！他们会一直喊谣言，直到有学生下车。用扩音器、向他们打方向，或急刹车甩掉他们。'],
@@ -89,6 +90,10 @@
   const L = ['pt', 'en', 'es', 'fr', 'it', 'zh'];
   const put = (o, x, i) => { for (const k in x) { if (Array.isArray(x[k]) && x[k].length === 6) o[k] = x[k][i]; else put(o[k] = o[k] || {}, x[k], i); } };
   window.I18N_EXTRA = X; L.forEach((l, i) => put(I18N[l], X, i));
+  // the button that closes a mission once its goal is met: in the lists of controls too
+  const ENDP = ['<b>Direcional ▼ ou View (segurar)</b> encerrar a missão depois da meta', '<b>D-pad ▼ or View (hold)</b> end the mission once the goal is met', '<b>Cruceta ▼ o View (mantener)</b> terminar la misión tras cumplir la meta', '<b>Croix ▼ ou View (maintenir)</b> terminer la mission une fois l’objectif atteint', '<b>Croce ▼ o View (tieni premuto)</b> terminare la missione a obiettivo raggiunto', '<b>十字键 ▼ 或 View（长按）</b> 达成目标后结束任务'];
+  const ENDK = ['<b>X</b> encerrar a missão depois da meta', '<b>X</b> end the mission once the goal is met', '<b>X</b> terminar la misión tras cumplir la meta', '<b>X</b> terminer la mission une fois l’objectif atteint', '<b>X</b> terminare la missione a obiettivo raggiunto', '<b>X</b> 达成目标后结束任务'];
+  L.forEach((l, i) => { const u = I18N[l].ui; if (u && u.gpControls) u.gpControls += ' · ' + ENDP[i]; if (u && u.controls) u.controls += ' · ' + ENDK[i]; });
   // Buenos Aires: the second task of the street part, in the briefing
   const FILM = ['Aponte o celular (T) para 6 agentes do fundo: filmados, eles desistem de pressionar os vizinhos. Cada agente dissuadido dá mais 6 segundos.', 'Point your phone (T) at 6 of the fund’s agents: once filmed, they stop pressuring the neighbours. Each one adds 6 seconds.', 'Apunta el celular (T) a 6 agentes del fondo: filmados, dejan de presionar a los vecinos. Cada agente disuadido suma 6 segundos.', 'Pointe le téléphone (T) sur 6 agents du fonds : filmés, ils cessent de faire pression sur les voisins. Chaque agent dissuadé ajoute 6 secondes.', 'Punta il telefono (T) su 6 agenti del fondo: filmati, smettono di fare pressione sui vicini. Ogni agente dissuaso aggiunge 6 secondi.', '把手机（T）对准基金的6名代理人：被拍下后，他们就不再向邻居施压。每劝退一人增加6秒。'];
   L.forEach((l, i) => { const a = I18N[l].ba && I18N[l].ba.intro; if (Array.isArray(a)) a.splice(2, 0, FILM[i]); });

@@ -554,7 +554,7 @@ function setMenuFocus(list, i) { list.forEach(b => b.classList.remove('gpfocus')
 function pollGamepad(dt) {
   const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null;
   for (const p of pads) if (p && p.connected) { gp = p; break; }
-  if (!gp) { gpMove.x = gpMove.y = 0; gpSprint = false; GP.connected = false; GP.rt = GP.x = GP.a = false; return; }
+  if (!gp) { gpMove.x = gpMove.y = 0; gpSprint = false; GP.connected = false; if (E.ot && E.otPad) E.otPad(false, dt); GP.rt = GP.x = GP.a = false; return; }
   if (!GP.connected) { GP.connected = true; toast(T('ui.gamepadOn'), 2.2); }
   const dz = v => Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82;
   gpMove.x = dz(gp.axes[0] || 0); gpMove.y = -dz(gp.axes[1] || 0);
@@ -566,7 +566,7 @@ function pollGamepad(dt) {
   const st = E.state;
   if (st === 'play') {
     if (pr(0)) action('jump'); if (pr(2)) action('talk'); if (pr(1)) action('crouch'); if (pr(4)) action('mega'); if (pr(6)) action('phone'); if (pr(3)) action('use'); if (pr(7)) action('fire');
-    if (pr(9)) E.pause(); if (pr(11)) E.recenter();
+    if (pr(9)) E.pause(); if (pr(11)) E.recenter(); if (E.ot && E.otPad) E.otPad(b(13) || b(8), dt);   // goal met: hold D-pad down or View to end the mission
   } else if (st === 'dialog') {
     if (pr(12) || (gpMove.y > 0.6 && GP.repeat <= 0)) { dlgFocus(-1); GP.repeat = 0.25; }
     if (pr(13) || (gpMove.y < -0.6 && GP.repeat <= 0)) { dlgFocus(1); GP.repeat = 0.25; }

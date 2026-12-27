@@ -155,7 +155,7 @@ const MOVES = (() => {
     M_.curl(c, i, a.g);
   }
   const qH0 = new Q4(), qu0 = new Q4(), qf0 = new Q4(), qh0 = new Q4();
-  M_.curl = (c, i, g) => { const G = c.glb, R = G.mv || prep(c), hs = R.hs[i], t = i ? 'p' : 'n', A = G.B['fingA_' + t]; if (!hs || !A) return; const k = cl(g, -0.15, 1); A.quaternion.setFromAxisAngle(hs.w, k * 1.55); G.B['fingB_' + t].quaternion.setFromAxisAngle(hs.w, k * 1.75); v1.crossVectors(hs.th, hs.n).normalize(); G.B['thumb_' + t].quaternion.setFromAxisAngle(v1, Math.max(0, k - 0.15) * 0.75); };
+  M_.curl = (c, i, g) => { const G = c.glb, R = G.mv || prep(c), hs = R.hs[i], t = i ? 'p' : 'n', A = G.B['fingA_' + t]; if (!hs || !A) return; const k = cl(g, -0.6, 1); A.quaternion.setFromAxisAngle(hs.w, k * 1.55); G.B['fingB_' + t].quaternion.setFromAxisAngle(hs.w, k * 1.75); v1.crossVectors(hs.th, hs.n).normalize(); G.B['thumb_' + t].quaternion.setFromAxisAngle(v1, Math.max(0, k - 0.15) * 0.75); };
   // a hand brought to a thing it really holds: wrist at T, fingers along f, palm looking along n (all in world space); the arm is solved, the turn of the hand shared with the forearm, the fingers close. Used after a pose
   const _hq = new Q4(), _hr = new Q4(), _hw = new Q4(), _hx = V(), _hy = V(), _hz = V();
   M_.holdAt = (c, i, T, pole, f, n, g) => { const G = c.glb, B = G.B, R = G.mv || prep(c), hs = R.hs[i], t = i ? 'p' : 'n'; if (!hs) return false; _ik.s = B.hips.getWorldScale(_ik.r).y; armIK(G, B, i, T, pole); const fa = B['forearm_' + t], hd = B['hand_' + t];

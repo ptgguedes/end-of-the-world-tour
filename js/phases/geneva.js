@@ -211,7 +211,8 @@
     E.cam.dist = 5.5;
   };
   P.camClamp = (w) => { w.x = clamp(w.x, -RX + 1, RX - 1); w.z = clamp(w.z, -RZ + 1, RZ - 1); w.y = Math.min(w.y, HGT - 1); };
-  function topic(i) { const te = (window.GVA_TECH || {})[i]; if (i >= T('geneva.dels2').length) return {set:'dels'}; if (!te) return {set:E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels'}; const k = E.draw('geneva.w' + i, 3), t = TECH4[i] ? k > 0 : k === 2; if (!t) return {set:TECH4[i] ? (Math.random() < 0.5 ? 'dels' : 'dels2') : k ? 'dels2' : 'dels'}; return {set:'tech', ti:te[E.draw('geneva.t' + i, te.length)]}; }
+  // what a delegation brings today: the subjects of our time (AI, Big Tech, crypto-assets, the cost of living, trade, blocs: js/lang/story4.js, geneva3.js) about every other visit, two in three for the four big ones; the rest of the time the war and its consequences
+  function topic(i) { const te = (window.GVA_TECH || {})[i], two = i < T('geneva.dels2').length, old = () => ({set:two && E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels'}); if (!te) return old(); const n = TECH4[i] ? 3 : 2; return E.draw('geneva.w' + i, n) > 0 ? {set:'tech', ti:te[E.draw('geneva.t' + i, te.length)]} : old(); }
   function nearestDel() { let best = null, bd = 3.4; for (const d of dels) { if (d.ok) continue; const dd = d.front.distanceTo(E.player.pos); if (dd < bd) { bd = dd; best = d; } } return best; }
   P.prompt = () => { const d = nearestDel(); if (!d) return null; return {text:(isTouch ? '🤝 ' : '[E] ') + T('geneva.negotiate') + ' · ' + DL(d)[0] + (d.cool > 0 ? ' …' : ''), x:d.v.pos.x, y:3.1, z:d.v.pos.z}; };
   P.action = (a) => {
@@ -220,9 +221,9 @@
     const d = nearestDel(); if (!d) return true;
     if (d.cool > 0) { toast(T('geneva.wait'), 1.4); return true; }
     const D = DL(d); let trust = d.pressured ? 25 : 40;
-    E.quiz({who:D[0], say:D[1], ask:T('geneva.step1'), trust, options:[D[2], D[3], D[4]], correct:0, onResult:(ok) => {
+    E.quiz({who:D[0], say:D[1], ask:T('geneva.step1'), trust, noBalance:D.even, options:[D[2], D[3], D[4]], correct:0, onResult:(ok) => {
       trust += ok ? 30 : -15; S(ok ? 'npc_yes' : 'npc_no', {pos:d.v.pos, delay:0.25}) || sfx(ok ? 700 : 220, 0.12, 'triangle', 0.05);
-      E.quiz({who:D[0], say:T('geneva.ask'), ask:T('geneva.step2'), trust, options:[D[5], D[6], D[7]], correct:0, onResult:(ok2) => {
+      E.quiz({who:D[0], say:T('geneva.ask'), ask:T('geneva.step2'), trust, noBalance:D.even, options:[D[5], D[6], D[7]], correct:0, onResult:(ok2) => {
         trust += ok2 ? 40 : -20;
         if (trust >= 90) {
           d.ok = true; E.count++; d.v.heart = {m:makeHeart(0xffffff, 0x4b9fe1), t:0}; d.v.hop = 1.5;

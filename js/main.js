@@ -180,11 +180,16 @@ function endOpening(P) {
   E.cam.snap = true; E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh');
 }
 // overtime: in the phases that end the moment the goal is met, the player may keep going (22/20, 23/20...) and end it with the button, X, the pause menu or when the clock runs out
+const PADDN = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".75"/><path d="M9.8 15.4h4.4V20.600H9.8z" fill="currentColor"/></svg>';
 function otBar(on) {
   let b = $('otBar'); if (!b) { if (!on) return; b = document.createElement('div'); b.id = 'otBar'; document.body.appendChild(b); }
-  if (on) { b.innerHTML = `<span>🏆 ${esc(T('ui.score.otMsg'))}</span><button class="btn" id="otEnd" style="padding:6px 12px;font-size:13px">🏁 ${esc(T('ui.score.otEnd'))}${isTouch ? '' : ' [X]'}</button>`; $('otEnd').onclick = () => E.endMission(); }
-  b.style.display = on ? 'flex' : 'none';
+  if (on) { const pad = GP.connected, key = pad ? `<kbd class="pd">${PADDN}</kbd><em>${esc(T('ui.otHold'))}</em>` : isTouch ? '' : '<kbd>X</kbd>'; b.dataset.pad = pad ? 1 : 0;
+    b.innerHTML = `<span>${UI.icon('cup')}${esc(T('ui.score.otMsg'))}</span><button class="btn" id="otEnd"><i></i><b>${esc(T('ui.score.otEnd'))}</b>${key}</button>`; $('otEnd').onclick = () => E.endMission(); }
+  b.style.display = on ? 'flex' : 'none'; E._otHold = 0;
 }
+// on a gamepad: hold D-pad down (or View / Share) for half a second; the button fills up while it is held. The hint follows the device in use
+E.otPad = (held, dt) => { const b = $('otBar'); if (!E.ot || !b) return; if ((b.dataset.pad === '1') !== GP.connected) otBar(true);
+  const was = E._otHold || 0; E._otHold = held ? was + dt : 0; if (was !== E._otHold) { const i = b.querySelector('#otEnd i'); if (i) i.style.transform = 'scaleX(' + Math.min(1, E._otHold / 0.55) + ')'; } if (E._otHold >= 0.55) { E._otHold = 0; E.endMission(); } };
 E.endMission = () => { if (E.state === 'play' && E.ot) E.complete(true); };
 E.goalMet = () => { const P = E.phase; return P.goalMet ? !!P.goalMet() : false; };
 E.complete = (force) => {
