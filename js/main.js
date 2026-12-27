@@ -163,19 +163,13 @@ function showIntroCard(P) {
     <div class="ft"><button class="btn" id="goBtn">${esc(T('ui.play'))}</button></div></div>`);
   $('goBtn').onclick = () => { closeOvl(); if (P.openUpdate) return startOpening(P); E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh'); };
 }
-// opening cutscene of a phase (P.openStart / P.openUpdate / P.openEnd, P.openDur s): HUD hidden, any key, click or tap skips it
+// opening cutscene of a phase (P.openStart / P.openUpdate / P.openEnd, P.openDur s): HUD hidden; skipped like every film (js/skip.js)
 function startOpening(P) {
   E.state = 'opening'; E.openT = 0; ['hud', 'mini', 'goal', 'timer'].forEach(i => $(i) && $(i).classList.add('hidden')); E.prompt.style.display = 'none';
-  const sk = $('skipCine') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'skipCine'}));
-  sk.style.cssText = 'position:fixed;right:18px;bottom:16px;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font:600 13px system-ui,sans-serif;z-index:30;pointer-events:none';
-  sk.textContent = '⏭ ' + T('ui.skipCine'); sk.style.display = '';
-  const skip = e => { if (E.state === 'opening' && E.openT > 0.6) endOpening(P); };
-  E._skipCine = skip; ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, skip, true));
   P.openStart && P.openStart();
 }
 function endOpening(P) {
-  if (E.state !== 'opening') return; ['keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, E._skipCine, true));
-  $('skipCine').style.display = 'none'; P.openEnd && P.openEnd();
+  if (E.state !== 'opening') return; P.openEnd && P.openEnd();
   $('hud').classList.remove('hidden'); $('goal').classList.remove('hidden'); $('timer').classList.remove('hidden'); $('mini').classList.toggle('hidden', !P.mini);
   E.cam.snap = true; E.state = 'play'; if (isTouch) $('touch').classList.remove('hidden'); jingle('cine_whoosh');
 }
@@ -263,6 +257,7 @@ function update(dt) { if (E.curtain()) return; update2(dt); if (isTouch) MOB.tic
 function update2(dt) {
   const P = E.phase; E.time += dt;
   pollGamepad(dt);
+  SKIP.tick(dt);
   SFX.update(dt);
   if (E.state === 'pause') { engineSound(null, 0); return; }
   if (P && P.always) P.always(dt); DRESS.step(dt);
@@ -301,7 +296,7 @@ function update2(dt) {
   } else if (E.state === 'opening') {
     E.openT += dt; updVoters(dt); P.openUpdate(dt, E.openT); if (E.openT > (P.openDur || 8)) endOpening(P);
   } else if (E.state === 'cine') {
-    CINE.update(dt);
+    CINE.update(dt * SKIP.rate);
   } else if (E.state === 'over') {   // behind the card: the hero takes the defeat, the people around too
     updVoters(dt); if (E.player.c && !E.player.vehicle) { E.player.c.root.position.copy(E.player.pos); animChar(E.player.c, dt, 0, 'idle'); }
   } else if (E.state === 'dialog' || E.state === 'intro') {

@@ -95,13 +95,13 @@ const CONCERT = (() => {
   }
   // ---------------------------------------------------------------- input
   function cardKey(k) { const b = document.querySelector('#cCard [data-k="' + k + '"]'); if (b) { b.click(); return true; } return false; }
-  function press(l) { if (C.party && st && st.over) { C.party.off && C.party.off(); return; }
+  function press(l) { if (C.party && st && st.over) return;   /* the party is a film: js/skip.js */
     if (document.getElementById('cCard') && cardKey(['a', 'x', 'b', 'y'][l])) return;   /* on a card: the pad's buttons pick the option with the same letter */
     if (!st || st.over || st.paused || !st.started) return; const ts = C.songTime(); if (ts < -0.5) return; judge(l, ts); laneDown(l); }
   function onKey(e) {
     if (!C.active) return;
     if (e.code === 'BracketLeft' || e.code === 'BracketRight') { userOff += e.code === 'BracketLeft' ? -0.01 : 0.01; userOff = Math.round(userOff * 100) / 100; try { localStorage.setItem('eowt_avoff', userOff); } catch (er) {} if (st) st.offMsg = 2; e.preventDefault(); e.stopPropagation(); return; }
-    if (C.party && st && st.over) { if (!e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.party.off && C.party.off(); } return; }
+    if (C.party && st && st.over) { if (!e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); } return; }
     if (E.state === 'pause') return;   /* the pause menu is the game's own (js/engine.js) */
     if (st && st.tut && ['Escape', 'Enter', 'NumpadEnter', 'KeyP'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) C.skipTut(); return; }
     if (document.getElementById('cCard') && ['Enter', 'Space', 'Escape', 'KeyP', 'KeyR'].includes(e.code)) { if (!e.repeat && cardKey(e.code === 'KeyR' ? 'x' : e.code === 'Escape' || e.code === 'KeyP' ? (st && st.paused ? 'a' : 'b') : 'a')) { e.preventDefault(); e.stopPropagation(); } return; }
@@ -113,7 +113,7 @@ const CONCERT = (() => {
   function pollPad() { const pads = navigator.getGamepads ? navigator.getGamepads() : []; let gp = null; for (const p of pads) if (p && p.connected) { gp = p; break; } if (!gp) return;
     const btn = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
     GP_BTN.forEach((b, l) => { const on = btn(b) || btn(GP_DPAD[l]); if (on && !gpPrev[l]) { padSeen = true; press(l); } gpPrev[l] = on; });
-    const start = btn(9); if (start && !gpPrev[9] && C.party && st && st.over) C.party.off && C.party.off(); else if (start && !gpPrev[9] && st && st.tut) C.skipTut(); else if (start && !gpPrev[9] && st && st.started && !st.over && !st.paused) C.pause(); else if (start && !gpPrev[9] && st && st.paused) cardKey('a'); gpPrev[9] = start; }
+    const start = btn(9); if (C.party && st && st.over) ; else if (start && !gpPrev[9] && st && st.tut) C.skipTut(); else if (start && !gpPrev[9] && st && st.started && !st.over && !st.paused) C.pause(); else if (start && !gpPrev[9] && st && st.paused) cardKey('a'); gpPrev[9] = start; }
   // ---------------------------------------------------------------- HUD
   let H = null;
   // the look: a call-and-response rhythm game made of cut paper. The partner's head runs along the line and plays the phrase; the same
@@ -173,8 +173,8 @@ body.touch #cHud .pz{display:block}
 #cCard .cb:hover,#cCard .cb:focus{background:#ffd91f;outline:none}
 #cCard .cb i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 13px Inter,sans-serif;color:#fff;border:2px solid #161616}
 #cCard.party{left:auto;right:calc(22px + env(safe-area-inset-right));top:auto;bottom:calc(64px + env(safe-area-inset-bottom));transform:none;padding:16px 20px 12px;max-width:min(360px,80vw);font-size:13px;pointer-events:none;transition:opacity .45s,transform .45s cubic-bezier(.2,1.3,.4,1)}
-#cSkip{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:41;display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:99px;background:#161616cc;color:#fff;font:600 12.5px Inter,system-ui,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none}#cSkip svg{width:14px;height:14px}
-@media (max-height:460px){#cCard.party{bottom:46px;padding:12px 14px 8px;max-width:260px;font-size:11px}#cCard.party h3{font-size:18px}#cCard.party p{display:none}#cCard.party .row{margin:6px 0 0;font-size:10px}#cCard.party .row b{font-size:18px}#cSkip{bottom:10px}}
+
+@media (max-height:460px){#cCard.party{bottom:46px;padding:12px 14px 8px;max-width:260px;font-size:11px}#cCard.party h3{font-size:18px}#cCard.party p{display:none}#cCard.party .row{margin:6px 0 0;font-size:10px}#cCard.party .row b{font-size:18px}}
 #cCard .cb small{font:500 11px Inter,sans-serif;opacity:.65;margin-left:auto}
 #cCard .grade{font:400 20px cMarker,sans-serif;color:#f0a800;-webkit-text-stroke:3px #161616;paint-order:stroke fill;transform:rotate(-3deg);display:inline-block;margin-bottom:4px}
 #cLive{position:fixed;inset:0;z-index:31;pointer-events:none;font-family:Oswald,Inter,system-ui,sans-serif;color:#fff}
@@ -389,15 +389,16 @@ body.touch #cHud .pz{display:block}
     say(`<div class="t">${esc(T('concert.getReady'))}</div>`, 2.5); setTimeout(() => { if (!C.active) return; st.started = true; startAudio(0); }, 1500);
   }
   function card(html, wire) { const c = document.createElement('div'); c.id = 'cCard'; c.innerHTML = html; document.body.appendChild(c); wire && wire(c); return c; }
-  // the party: "great" and "good" shows end like a big concert (js/phases/paris.js moves the crowd, the band and the cameras); any key or a tap goes on to the news
+  // the party: "great" and "good" shows end like a big concert (js/phases/paris.js moves the crowd, the band and the cameras); skipped like any film
   const PARTY = 20;   /* seconds after the last bar */
   function startParty() {
     score(); C.party.t = 0; hud(false); startEncore();
-    const c = card(gradeHtml()); c.classList.add('party'); C.party.card = c; c.style.opacity = 0; C.party.tap = document.createElement('div'); C.party.tap.id = 'cSkip'; C.party.tap.innerHTML = `${typeof UI !== 'undefined' && UI.icon ? UI.icon('play') : ''}<span>${esc(T('ui.skipCine'))}</span>`; document.body.appendChild(C.party.tap); C.party.off = (e) => { if (C.party && C.party.t > 2.5) endParty(); }; addEventListener('pointerdown', C.party.off);
+    const c = card(gradeHtml()); c.classList.add('party'); C.party.card = c; c.style.opacity = 0;
   }
-  function partyStep(dt) { const Q = C.party; if (!Q) return; Q.t += dt; C.encoreTick(); if (Q.card) { const k = Q.t - 3.2; Q.card.style.opacity = k < 0 ? 0 : k < 6.5 ? 1 : 0; Q.card.style.transform = `translateY(${k < 0 ? 30 : 0}px) rotate(-.6deg)`; } if (Q.tap) Q.tap.style.opacity = Q.t > 2.5 ? 0.9 : 0; if (Q.t > PARTY) endParty(); }
-  function clearParty() { const Q = C.party; if (!Q) return; C.party = null; if (Q.card) Q.card.remove(); if (Q.tap) Q.tap.remove(); if (Q.off) removeEventListener('pointerdown', Q.off); }
+  function partyStep(dt) { const Q = C.party; if (!Q) return; Q.t += dt; C.encoreTick(); if (Q.card) { const k = Q.t - 3.2; Q.card.style.opacity = k < 0 ? 0 : k < 6.5 ? 1 : 0; Q.card.style.transform = `translateY(${k < 0 ? 30 : 0}px) rotate(-.6deg)`; } if (Q.t > PARTY) endParty(); }
+  function clearParty() { const Q = C.party; if (!Q) return; C.party = null; if (Q.card) Q.card.remove(); }
   function endParty() { if (!C.party) return; clearParty(); C.finish(false); }
+  C.endParty = endParty; C.partyOn = () => C.party && st && st.over ? C.party.t || 0.01 : 0;
   function score() { const total = notes.length, acc = total ? st.hits / total : 0, g = acc >= 0.95 ? 0 : acc >= 0.85 ? 1 : acc >= 0.7 ? 2 : 3; C.result = {acc, grade:g, perfect:st.perfect, hits:st.hits, total, maxCombo:st.maxCombo, people:Math.round(st.people), party:!!C.party}; }
   const gradeHtml = () => { const r = C.result, g = r.grade; return `<div class="grade">${'★'.repeat(4 - g)}${'☆'.repeat(g)}</div><h3>${esc(T('concert.grades')[g])}</h3><p>${esc(T('concert.resultB'))}</p><div class="row"><div><b>${Math.round(r.acc * 100)}%</b>${esc(T('concert.acc'))}</div><div><b>${r.maxCombo}</b>${esc(T('concert.best'))}</div><div><b>${r.people.toLocaleString(lang === 'zh' ? 'zh-CN' : lang)}</b>${esc(T('concert.crowd'))}</div></div>`; };
   function finishSong() {

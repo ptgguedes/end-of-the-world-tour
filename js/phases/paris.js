@@ -754,6 +754,9 @@
     else camera.position.lerp(camAt, 1 - Math.exp(-dt * k));
     P._look = P._look || look.clone(); P._look.lerp(look, 1 - Math.exp(-dt * k * 1.4)); camera.lookAt(P._look);
   };
+  const liveEnd = wait => { if (SH.endT) return; SH.endT = true; E.focusC = null; CONCERT.fadeOut(1.6); CONCERT.restoreHud(); const o = SH.ovl; if (o) setTimeout(() => o.remove(), wait * 900); P.outroDur = E.outroT + wait; if (!SH.shot) E.wantShot = true; };
+  // js/skip.js: the show itself is played, not watched; the party after it and the live report are films
+  P.filmNow = () => !SH ? null : CONCERT.party && CONCERT.partyOn() ? {key:'party', t:CONCERT.partyOn(), go:CONCERT.endParty} : SH.phase === 'live' && !SH.endT ? {key:'live', t:SH.liveT, go() { liveEnd(0.1); }} : null;
   function liveUpdate(dt, camAt, look) {
     SH.liveT += dt; const t = SH.liveT, rep = SH.rep, cam = SH.cam;
     animChar(rep, dt, 0, t > 2.2 && !SH.endT ? 'talk' : 'idle'); animChar(cam, dt, 0, 'film');
@@ -767,7 +770,7 @@
       if (li !== SH.li) { SH.li = li; SH.typed = 0; E.say(rep, SH.lines[li], 4.5); }
       const txt = SH.lines[li]; SH.typed = Math.min(txt.length, SH.typed + dt * 34); SH.ovl.querySelector('.say').textContent = txt.slice(0, Math.floor(SH.typed));
       if (Math.random() < dt * 2) burst(E.confetti, rand(0, 12), rand(5, 9), rand(14, 22), 26, 3, [new THREE.Color(0x0055a4), new THREE.Color(0xffffff), new THREE.Color(0xef4135)]);
-      if (t > 2.4 + SH.lines.length * 4.8 + 1.2 && !SH.endT) { SH.endT = true; E.focusC = null; CONCERT.fadeOut(1.6); CONCERT.restoreHud(); const o = SH.ovl; setTimeout(() => o.remove(), 900); P.outroDur = E.outroT + 1.0; if (!SH.shot) E.wantShot = true; }
+      if (t > 2.4 + SH.lines.length * 4.8 + 1.2) liveEnd(1.0);
     }
   }
   P.news = () => ({kicker:T('paris.news.kicker'), title:T('paris.news.title'), line:T('paris.news.line'), photo:E.shot, caption:T('paris.news.photo'),

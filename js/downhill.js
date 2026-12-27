@@ -54,6 +54,8 @@ const DOWNHILL = (() => {
     veh.g.traverse(o => { if (o.name === 'cshadow') o.visible = false; if (kind !== 'moto' && o.isMesh) o.castShadow = false; });   // thin spokes and tubes make a blocky smudge in the shadow map: the contact shadow below grounds the bike instead
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:shadowTex(), transparent:true, depthWrite:false, opacity:0.5, polygonOffset:true, polygonOffsetFactor:-6, polygonOffsetUnits:-6})); sh.rotation.order = 'YXZ'; sh.renderOrder = 2; scene.add(sh);
     return {sh, kind, c, veh, rig, s, d, v:0, dv:0, vy:0, air:0, rampY:0, crashT:0, slipT:0, boostT:0, shieldT:0, blindT:0, wob:0, wobS:1, steer:0, pedal:0, place:0, fin:false, finT:0, ai:null, hit:{}, lastAir:0}; }
+  // the lines of speed at the edge of the picture: hair-thin, never two alike
+  const streaks = () => { const L = []; let a = 0; while (a < 352) { a += 3 + Math.random() * 11; const w = 0.12 + Math.random() * 0.4, o = (0.1 + Math.random() * 0.2).toFixed(2); L.push(`rgba(255,255,255,0) ${a.toFixed(2)}deg,rgba(255,255,255,${o}) ${(a + w / 2).toFixed(2)}deg,rgba(255,255,255,0) ${(a + w).toFixed(2)}deg`); a += w; } return `conic-gradient(${L.join(',')})`; };
   // ---------------- input
   const GPS = {prev:[]};
   function input(dt) {
@@ -66,9 +68,10 @@ const DOWNHILL = (() => {
     if (R.hopKey) { hop = true; R.hopKey = false; }
     return {steer:cl(steer, -1, 1), pedal, brake, hop, pause}; }
   const onKey = e => { if (!R || E.state !== 'downhill') return; if (e.code === 'Space') { R.hopKey = true; e.preventDefault(); }
-    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopPropagation(); if (R.mode === 'race' || R.mode === 'count') togglePause(); else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; }
-    else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
-  const onTap = e => { if (!R || E.state !== 'downhill') return; if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
+    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopPropagation(); if (R.mode === 'race' || R.mode === 'count') togglePause(); } };
+  // js/skip.js: the opening film goes to the course card, the card to the start; the finish film to what follows the race
+  const filmNow = () => !R || R.paused ? null : R.mode === 'intro' ? {key:R.it < SH[3] ? 'dhFilm' : 'dhCard', t:R.it, go() { R.it = R.it < SH[3] ? SH[3] : SH[4]; }}
+    : R.mode === 'finish' ? {key:'dhFinish', t:R.ft, go() { if (R.talk) { R.talk.end(); R.talk = null; } $('dhLine').style.display = 'none'; end(); }} : null;
 
   // ---------------- physics, the same for everyone
   const CD = 0.0056, PA = 6.2, VP = 17.5, GRID = [[10.4, -2.4], [10.4, 2.4], [7.0, -3.9], [7.0, 3.9]];   // the start grid: two rivals in front, two a little behind, the hero last, in the middle
@@ -98,7 +101,7 @@ const DOWNHILL = (() => {
     if (r.air > 0 || r.vy > 0) { r.vy -= 21 * dt; r.air += r.vy * dt;
       if (r.air <= 0) { const t = R.t - r.lastAir, me = r === R.hero; r.air = 0; r.vy = 0;
         if (r.ramped) { r.ramped = false; if (t > 0.5 && Math.abs(r.dv) < 3.2 && r.crashT <= 0) { r.kickT = 5; if (me) { msg('🚀 ' + TX('perfect'), 1.8); S('ui_powerup', {vol:0.6}); } } else if (me) { r.v *= 0.9; msg('😬 ' + TX('badLand'), 1.3); } }
-        if (t > 0.35) { P(r.s, r.d, 0.1, _w); for (let i = 0; i < 4; i++) smokePuff(_w.x, _w.y, _w.z, zoneAt(r.s) === 1 ? 0.5 : 0.7); }
+        if (t > 0.35) { P(r.s, r.d, 0.1, _w); DHFX.puff(_w.x, _w.y, _w.z, 1, zoneAt(r.s) === 1); }
         if (me) { E.cam.shake = Math.max(E.cam.shake || 0, Math.min(0.25, t * 0.2)); sfx(90, 0.12, 'square', 0.04, 60); } } }
     r.wob = Math.max(0, r.wob - dt * 1.6);
   }
@@ -119,19 +122,19 @@ const DOWNHILL = (() => {
     if (ds > L) { if (me && r.hit[id] === undefined && Math.abs(dd) < w + 0.75 && r.v > 11 && r.air < o.h && r.crashT <= 0) { r.hit[id] = R.t; r.kickT = Math.max(r.kickT, 1.6); msg('😎 ' + TX('nearMiss'), 1.2); S('ui_goal_tick', {vol:0.5}); } else if (r.hit[id] === undefined) r.hit[id] = R.t; return; }
     if (ds < -L || Math.abs(dd) > w || r.air > o.h || (r.ghostT || 0) > R.t) return; const W = widthAt(o.s) / 2 - 0.55, dt = r.hdt || 1 / 60, depth = w - Math.abs(dd), fromBehind = ds < -L + 1.3 && r.air <= 0.3, roomL = o.d - w > -W, roomR = o.d + w < W, sd = !roomL ? 1 : !roomR ? -1 : dd >= 0 ? 1 : -1;
     if (fromBehind && depth > 0.42) {
-      if (r.v > 4 && !(R.t - (r.hit['h' + o.id] || -9) < 2.5)) { r.hit['h' + o.id] = R.t; r.hit[id] = R.t; if (r.shieldT > 0) { r.shieldT = 0; r.ghostT = R.t + 1.1; r.vy = 8; r.air = 0.05; r.lastAir = R.t; if (me) { msg('🛡️ ' + TX('shieldBlock'), 1.6); S('tool_water_hit', {vol:0.6}); } return; } const v0 = r.v; bump(r, 'crash', null); r.crashT = 0.75; r.v = Math.min(3.2, v0 * 0.25); if (me) msg('🚗 ' + TX('parkedHit'), 1.6); if (o.car && o.car.indicate) o.car.indicate('H'); }
+      if (r.v > 4 && !(R.t - (r.hit['h' + o.id] || -9) < 2.5)) { r.hit['h' + o.id] = R.t; r.hit[id] = R.t; if (r.shieldT > 0) { r.shieldT = 0; DHFX.hit(r); r.ghostT = R.t + 1.1; r.vy = 8; r.air = 0.05; r.lastAir = R.t; if (me) { msg('🛡️ ' + TX('shieldBlock'), 1.6); S('tool_water_hit', {vol:0.6}); } return; } const v0 = r.v; bump(r, 'crash', null); r.crashT = 0.75; r.v = Math.min(3.2, v0 * 0.25); if (me) msg('🚗 ' + TX('parkedHit'), 1.6); if (o.car && o.car.indicate) o.car.indicate('H'); }
       r.s = Math.min(r.s, o.s - L + 0.02); r.v = Math.min(r.v, 3.2); r.d += sd * 4.6 * dt; r.dv = 0; return; }
     r.d = o.d + sd * w; r.dv = sd * Math.max(0, sd * r.dv); r.v *= 1 - 0.9 * dt; r.hit[id] = R.t; if (me && R.t - (R.scrT || 0) > 0.4) { R.scrT = R.t; E.cam.shake = Math.max(E.cam.shake || 0, 0.1); sfx(210, 0.09, 'sawtooth', 0.025, 130); } }
   function bump(r, kind, o) {
     const me = r === R.hero;
-    if (r.shieldT > 0 && kind !== 'soft') { r.shieldT = 0; if (o && o.mesh) knock(o); if (me) { msg('🛡️ ' + TX('shieldBlock'), 1.6); S('tool_water_hit', {vol:0.6}) || sfx(660, 0.15, 'triangle', 0.05, 990); } return; }
+    if (r.shieldT > 0 && kind !== 'soft') { r.shieldT = 0; DHFX.hit(r); if (o && o.mesh) knock(o); if (me) { msg('🛡️ ' + TX('shieldBlock'), 1.6); S('tool_water_hit', {vol:0.6}) || sfx(660, 0.15, 'triangle', 0.05, 990); } return; }
     if (r.gripT > 0 && (kind === 'oil' || kind === 'banana')) { if (me) msg('🥥 ' + TX('gripSave'), 1.4); return; }
     if (kind === 'soft') { r.v *= 0.72; if (me) { msg((o && o.say) || ('🐒 ' + TX('saguis')), 1.6); sfx(520, 0.08, 'triangle', 0.03, 700); } if (o && o.flee) o.flee(); return; }
     if (kind === 'oil') { r.slipT = 1.5; r.v *= 0.84; if (!me && Math.abs(r.s - R.hero.s) < 60 && R.t - (R.rcT || -9) > 2.5) { R.rcT = R.t; msg('🛢️ ' + TX('rivalSlip', {n:TX('rivals')[r.idx]}), 1.6); } if (me) { msg('🛢️ ' + TX('oil'), 1.8); sfx(180, 0.3, 'sawtooth', 0.03, 120); } return; }
     if (kind === 'fake') { r.v *= 0.9; if (me) { r.blindT = 2.0; papers(); msg('📰 ' + TX('fake'), 2.0); S('tool_sign_fall', {vol:0.5}); } return; }
     r.crashT = kind === 'banana' ? 0.6 : kind === 'coco' ? 0.55 : 1.0; r.v *= kind === 'banana' ? 0.62 : kind === 'coco' ? 0.68 : 0.4; r.wob = 1; r.wobS = Math.random() * 6; r.dv = 0;
     if (o && o.mesh && kind !== 'banana') knock(o);
-    r.fallS = Math.random() < 0.5 ? -1 : 1; P(r.s, r.d, 0.2, _w); for (let i = 0; i < 6; i++) smokePuff(_w.x, _w.y, _w.z, 0.6);
+    r.fallS = Math.random() < 0.5 ? -1 : 1; P(r.s, r.d, 0.2, _w); DHFX.puff(_w.x, _w.y, _w.z, 1.2, zoneAt(r.s) === 1);
     if (!me && Math.abs(r.s - R.hero.s) < 60 && R.t - (R.rcT || -9) > 2.5) { R.rcT = R.t; msg('💥 ' + TX(o && o.owner === r ? 'rivalOwn' : 'rivalCrash', {n:TX('rivals')[r.idx]}), 1.8); }
     if (me) { E.cam.shake = 0.38; S('char_hurt') || sfx(140, 0.25, 'square', 0.06, 70); msg((kind === 'banana' ? '🍌 ' + TX('banana') : kind === 'coco' ? '🥥 ' + TX('coco') : '💥 ' + TX('crash')), 1.6); R.crashes++; }
   }
@@ -142,7 +145,7 @@ const DOWNHILL = (() => {
   function mega() {   // the megaphone of truth: a shout that knocks the rivals just ahead off their line and sweeps their traps off the road
     const h = R.hero; let n = 0; S('tool_megaphone', {vol:0.9}) || sfx(220, 0.4, 'sawtooth', 0.06, 440);
     for (const r of R.rivals) if (r.s > h.s - 10 && r.s < h.s + 50 && !r.fin && r.shieldT <= 0) { r.crashT = 0.9; r.v *= 0.72; r.wob = 1; r.fallS = r.d > h.d ? 1 : -1; n++; }
-    for (const q of R.traps) if (!q.gone && q.s > h.s - 2 && q.s < h.s + 80) { q.gone = true; scene.remove(q.mesh); P(q.s, q.d, 0.3, _w); smokePuff(_w.x, _w.y, _w.z, 0.8); }
+    for (const q of R.traps) if (!q.gone && q.s > h.s - 2 && q.s < h.s + 80) { q.gone = true; scene.remove(q.mesh); P(q.s, q.d, 0.3, _w); DHFX.puff(_w.x, _w.y, _w.z, 0.8, zoneAt(q.s) === 1); }
     const ring = EFX.wave('wave'); ring.rotation.order = 'YXZ'; ring.rotation.set(-Math.PI / 2 + Math.atan2(yAt(h.s + 8) - yAt(Math.max(0, h.s - 2)), 10), headAt(h.s), 0); P(h.s, h.d, 0.12, ring.position); scene.add(ring); R.fx.push({m:ring, t:0, life:0.9, grow:26});
     msg('📣 ' + (n ? TX('megaMsg', {n}) : TX('megaSweep')), 2); E.cam.shake = 0.2; }
   // ---------------- the rivals: a lane free of hazards, a speed that keeps the race close, traps behind them when the hero is near
@@ -194,7 +197,6 @@ const DOWNHILL = (() => {
     TM.cloud = () => { const g = new THREE.Group(); for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(pG, pM); m.userData.a = Math.random() * 6; m.userData.r = 0.4 + Math.random() * 2.1; m.userData.y = 0.3 + Math.random() * 2.4; m.userData.w = 1 + Math.random() * 2; g.add(m); } g.userData.papers = true; return g; };
     // tokens: the same look as the map's power-ups, a bowl of açaí for speed, a fact-check shield
     TM.tok = {boost:'#b06aff', shield:'#3ae08a', mega:'#ffb020', coco:'#7ad06a', mate:'#e8c040'};
-    TM.bubble = EFX.bubbleMat('#5affb0');
   }
   function token(kind, s, d, high) { const c = TM.tok[kind], {sp, ring} = EFX.pickup(kind, c, {high, scale:high ? 1.7 : 1.35}), y = high ? 3.0 : 1.3;
     P(s, d, y, sp.position); P(s, d, high ? y : 0.06, ring.position); if (high) { ring.rotation.y = headAt(s); ring.scale.setScalar(1.35); } scene.add(sp, ring); R.pick.push({kind, s, d, sp, ring, color:c, y, high, t:Math.random() * 6, taken:false, back:0}); }
@@ -206,10 +208,11 @@ const DOWNHILL = (() => {
     el.style.cssText = 'position:fixed;inset:0;z-index:24;pointer-events:none;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden';
     el.dataset.on = 0; el.innerHTML = `<style>#dhUI .bx{background:rgba(10,14,24,.72);border-radius:10px;padding:6px 12px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
       #dhUI .big{font:800 clamp(28px,5vw,54px)/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.04em}
+      @keyframes dhSp{0%{transform:rotate(0)}17%{transform:rotate(67deg)}34%{transform:rotate(141deg)}51%{transform:rotate(203deg)}68%{transform:rotate(262deg)}85%{transform:rotate(311deg)}}
       #dhMsg{transition:opacity .25s,transform .25s} #dhPapers span{position:absolute;font-size:clamp(40px,7vw,86px);animation:dhP 2.4s ease-out forwards}
       @keyframes dhP{0%{transform:translateY(-30vh) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(80vh) rotate(260deg);opacity:0}}
       @keyframes dhPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}</style>
-      <div id="dhSpeedL" style="position:absolute;inset:0;opacity:0;transition:opacity .3s;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.0) 0deg 7deg,rgba(255,255,255,.16) 7deg 8deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 32%,#000 75%);mask:radial-gradient(circle at 50% 52%,transparent 32%,#000 75%)"></div>
+      <div id="dhSpeedL" style="position:absolute;inset:0;opacity:0;transition:opacity .45s;overflow:hidden;-webkit-mask:radial-gradient(ellipse at 50% 54%,transparent 46%,#000 98%);mask:radial-gradient(ellipse at 50% 54%,transparent 46%,#000 98%)"><i style="position:absolute;left:50%;top:54%;width:150vmax;height:150vmax;margin:-75vmax;background:${streaks()};animation:dhSp .42s steps(1) infinite"></i></div>
       <div class="rh" id="dhTop" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(62vw,640px)">
         <div id="dhZone" style="text-align:center;font:700 clamp(12px,1.5vw,15px) Oswald,sans-serif;letter-spacing:.16em;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-bottom:6px"></div>
         <div style="position:relative;height:10px;border-radius:6px;background:rgba(10,14,24,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)"><div id="dhBar" style="position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#00a651,#ffd400)"></div><div id="dhDots"></div>
@@ -227,13 +230,12 @@ const DOWNHILL = (() => {
         <div class="bx" style="display:inline-block;margin-top:14px;font:600 clamp(12px,1.5vw,14px)/1.6 Inter;text-align:left">${(isTouch ? TX('ctlTouch') : GP.connected ? TX('ctlPad') : TX('ctlKeys')).map(s => '• ' + esc(s)).join('<br>')}</div>
         <div style="margin-top:12px;font:600 13px Inter;opacity:.8">${esc(TX('legend'))}</div></div>
       <div id="dhBanner" style="position:absolute;left:0;right:0;top:30%;text-align:center;opacity:0;transition:opacity .6s"><div id="dhBanA" class="big" style="font-size:clamp(40px,8vw,96px);color:#ffd400;text-shadow:0 6px 30px rgba(0,0,0,.55)"></div><div id="dhBanB" style="font:700 clamp(15px,2.1vw,24px)/1.4 Inter;margin:10px auto 0;max-width:min(86vw,900px);text-shadow:0 3px 14px rgba(0,0,0,.8)"></div><div id="dhBanC" style="font:600 clamp(12px,1.5vw,16px) Inter;margin-top:8px;opacity:.85;text-shadow:0 2px 10px rgba(0,0,0,.8)"></div></div>
-      <div id="dhTitle" style="position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity 1s"><div style="font:700 clamp(12px,1.6vw,16px) Inter;letter-spacing:.35em;color:#ffd400">${esc(TX('kicker'))}</div><div class="big" style="font-size:clamp(34px,6.5vw,76px);margin-top:8px;text-shadow:0 5px 26px rgba(0,0,0,.6)">${esc(TX('introTitle'))}</div><div style="font:600 clamp(13px,1.8vw,19px) Inter;margin-top:6px;letter-spacing:.12em;text-shadow:0 2px 12px rgba(0,0,0,.8)">${esc(TX('introSub'))}</div></div>
+      <div id="dhTitle" style="position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity 1s"><div style="font:700 clamp(12px,1.6vw,16px) Inter;letter-spacing:.35em;color:#ffd400">${TX('kicker').toLowerCase() === TX('introTitle').toLowerCase() ? '' : esc(TX('kicker'))}</div><div class="big" style="font-size:clamp(34px,6.5vw,76px);margin-top:8px;text-shadow:0 5px 26px rgba(0,0,0,.6)">${esc(TX('introTitle'))}</div><div style="font:600 clamp(13px,1.8vw,19px) Inter;margin-top:6px;letter-spacing:.12em;text-shadow:0 2px 12px rgba(0,0,0,.8)">${esc(TX('introSub'))}</div></div>
       <div id="dhPhone" style="position:absolute;right:6vw;top:18%;width:min(36vw,330px);opacity:0;transform:translateY(-16px);transition:opacity .4s,transform .4s;background:rgba(250,250,252,.96);color:#14161c;border-radius:18px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.45)">
         <div style="display:flex;align-items:center;gap:8px;font:700 12px Inter;color:#666"><span style="background:#00a651;color:#fff;border-radius:6px;padding:2px 6px">💬</span>${esc(TX('phoneApp'))}<span style="margin-left:auto;font-weight:600">${esc(TX('phoneNow'))}</span></div>
         <div style="font:700 15px Inter;margin-top:8px">${esc(TX('phoneTitle'))}</div><div style="font:500 14px/1.4 Inter;margin-top:4px">${esc(TX('phoneMsg'))}</div></div>
       <div style="position:absolute;left:0;right:0;bottom:12vh;display:flex;justify-content:center"><div id="dhLine" style="display:none;background:var(--pan,rgba(10,14,24,.86));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);border-left:4px solid var(--ac,#ffd400);max-width:min(84vw,860px);padding:12px 32px 12px 18px;font:600 clamp(14px,2vw,20px)/1.4 Inter;text-align:left"></div></div>
-      <div id="dhFade" style="position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s"></div>
-      <div id="dhSkip" style="position:absolute;right:18px;bottom:16px;padding:7px 20px 7px 16px;background:var(--pan,rgba(10,14,24,.86));clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);font:600 12.5px Inter,sans-serif;display:none">${UI.icon('play')} ${esc(T('ui.skipCine'))}</div>`;
+      <div id="dhFade" style="position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s"></div>`;
     const dots = el.querySelector('#dhDots'); R.dots = R.all.map((r, i) => { const d = document.createElement('i'); d.style.cssText = `position:absolute;top:-4px;width:${i ? 12 : 16}px;height:${i ? 12 : 16}px;margin-left:${i ? -6 : -8}px;border-radius:50%;border:2px solid #fff;background:${i ? '#e0303a' : '#00c060'};${i ? '' : 'z-index:2;'}box-shadow:0 1px 6px rgba(0,0,0,.5)`; if (!i) d.style.top = '-5px'; dots.appendChild(d); return d; });
     R.ui = el;
     if (isTouch) { const tch = $('touch'); tch.classList.remove('hidden'); ['tTalk', 'tCrouch', 'tSprint', 'tUse', 'tFire', 'tMega', 'tPhone', 'tCam'].forEach(i => $(i) && $(i).classList.add('hidden')); ['tJump', 'tPause'].forEach(i => $(i) && $(i).classList.remove('hidden'));
@@ -250,7 +252,7 @@ const DOWNHILL = (() => {
     $('dhBar').style.width = (cl(h.s / C.FIN, 0, 1) * 100).toFixed(1) + '%';
     R.all.forEach((r, i) => { R.dots[i].style.left = (cl(r.s / C.FIN, 0, 1) * 100).toFixed(2) + '%'; });
     const fx = []; if (h.boostT > 0) fx.push('⚡ ' + h.boostT.toFixed(1)); if (h.kickT > 0) fx.push('🚀 ' + h.kickT.toFixed(1)); if (h.mateT > 0) fx.push('🧉 ' + Math.ceil(h.mateT)); if (h.gripT > 0) fx.push('🥥 ' + Math.ceil(h.gripT)); if (h.shieldT > 0) fx.push('🛡️ ' + Math.ceil(h.shieldT)); $('dhFx').textContent = fx.join('  ');
-    $('dhSpeedL').style.opacity = h.boostT > 0 ? 1 : h.kickT > 0 ? 0.7 : cl((h.v - 17) / 12, 0, 0.5);
+    $('dhSpeedL').style.opacity = h.boostT > 0 ? 0.85 : h.kickT > 0 ? 0.6 : cl((h.v - 17) / 14, 0, 0.35);
     const z = zoneAt(h.s); if (z !== R.zone) { R.zone = z; $('dhZone').textContent = TX('zones')[z].toUpperCase(); if (R.mode === 'race' && R.t > 1) msg('📍 ' + TX('zones')[z], 1.8); }
   }
 
@@ -265,8 +267,7 @@ const DOWNHILL = (() => {
     const bank = cl(r.dv * 0.055 - curvAt(r.s) * r.v * r.v * 0.012, -0.42, 0.42) + Math.sin(R.T * 22 + r.wobS) * 0.28 * r.wob + (r.crashT > 0 ? (r.fallS || 1) * Math.min(1, r.crashT * 1.8) * 0.8 : 0) + (r.slideT > 0 ? (r.slideDir || 1) * sl * 0.22 : 0);
     r.rig.rotation.set(mix(r.rig.rotation.x, pitch, 1 - Math.exp(-dt * 10)), yaw, mix(r.rig.rotation.z, bank, 1 - Math.exp(-dt * 8)));
     const v = r.veh; for (const w of v.wheels) w.rotation.x += Math.min(0.5, r.v * dt / (w.userData.r || 0.34)); for (const f of v.front || []) f.rotation.y = cl(-r.dv * 0.06, -0.4, 0.4);
-    if (r.shield) { r.shield.visible = r.shieldT > 0; if (r.shieldT > 0) { const k = 1 + Math.sin(R.T * 6) * 0.04; r.shield.scale.set(0.95 * k, 1.2 * k, 1.35 * k); r.shield.material.opacity = r.shieldT < 2.5 ? (Math.sin(R.T * 18) > 0 ? 0.2 : 0.05) : 0.16; } }
-    if (r.flame) { r.flame.visible = r.boostT > 0 || r.kickT > 0; r.flame.material.color.setHex(r.boostT > 0 ? 0xb070ff : 0xff8a30); if (r.flame.visible) r.flame.scale.set(1, 1, 0.8 + Math.random() * 0.6); }
+    DHFX.pose(r, dt, {T:R.T, dirt:zoneAt(r.s) === 1, on:R.mode === 'race'});   /* dust, slipstream, shield: js/dhfx.js */
     const c = r.c; if (!c || r.off) return;
     if (r === R.hero && E.riderScale && !r.scaled && c.glb) { r.scaled = true; v.g.scale.setScalar(E.riderScale); }
     r.rig.updateMatrixWorld(true);
@@ -294,7 +295,7 @@ const DOWNHILL = (() => {
     for (const r of R.all) { const o = r.slideLog; if (!o || !o.mesh || !o.home) continue; if (r.slideT > 0) { o.mesh.rotation.z = o.home[1].z + Math.sin(R.T * 60) * 0.04; } else { o.mesh.rotation.z = o.home[1].z; r.slideLog = null; } }
     for (const p of R.pick) { if (p.taken) { if (p.back > 0 && (p.back -= dt) <= 0) { p.taken = false; p.sp.visible = p.ring.visible = true; } continue; } p.t += dt; P(p.s, p.d, p.y + Math.sin(p.t * 2.4) * 0.14, p.sp.position); EFX.spin(p, p.t); }
     for (let i = R.fx.length - 1; i >= 0; i--) { const f = R.fx[i]; f.t += dt; const k = f.t / f.life; f.m.scale.setScalar(1 + k * f.grow); f.m.material.opacity = 0.8 * (1 - k); if (k >= 1) { scene.remove(f.m); R.fx.splice(i, 1); } }
-    for (const r of R.all) if (r.air <= 0 && r.v > 7 && zoneAt(r.s) === 1 && Math.random() < dt * 7) { P(r.s - 0.8, r.d, 0.1, _w); smokePuff(_w.x, _w.y, _w.z, 0.55); }
+    DHFX.step(dt);
     for (const q of R.traps) { if (q.gone) continue; q.t += dt;
       if (q.kind === 'coco') { q.s += q.vs * dt; q.d = cl(q.d + q.vd * dt, -widthAt(q.s) / 2 + 0.4, widthAt(q.s) / 2 - 0.4); P(q.s, q.d, 0.25, q.mesh.position); q.mesh.rotation.y = headAt(q.s); q.mesh.children[0].rotation.x += q.vs * dt / 0.24; }
       if (q.kind === 'fake') q.mesh.children.forEach(m => { const u = m.userData, a = u.a + q.t * u.w; m.position.set(Math.cos(a) * u.r, u.y + Math.sin(q.t * u.w * 1.3 + u.a) * 0.35, Math.sin(a) * u.r); m.rotation.set(q.t * u.w, a, q.t * 0.7); });
@@ -333,7 +334,7 @@ const DOWNHILL = (() => {
       if (r === h) { if (r.place === 1) win(); else R.loseT = 1.2; } else if (r.place === 1) { R.lost = r; msg('🏁 ' + TX('rivalWon', {n:TX('rivals')[r.idx]}), 3); R.loseT = 7; } }
     if (R.loseT !== undefined && R.loseT !== null && R.mode === 'race') { R.loseT -= dt; if (R.loseT <= 0) { R.loseT = null; lose(); } }
   }
-  function win() { R.mode = 'finish'; R.ft = 0; R.slow = 1; R.hero.shieldT = 0; R.hero.boostT = 0; S('crowd_cheer', {vol:0.9}); S('ui_mission_complete', {must:true}); $('dhSkip').style.display = '';
+  function win() { R.mode = 'finish'; R.ft = 0; R.slow = 1; R.hero.shieldT = 0; R.hero.boostT = 0; S('crowd_cheer', {vol:0.9}); S('ui_mission_complete', {must:true});
     $('dhBanA').textContent = TX('won'); $('dhBanB').textContent = TX('wonSub'); $('dhBanC').textContent = '⏱ ' + clock(R.t); $('dhBanner').style.opacity = 1; msg('', 0.01);
     try { const best = +localStorage.getItem('eowt_dh_best') || 0; if (!best || R.t < best) localStorage.setItem('eowt_dh_best', R.t.toFixed(2)); } catch (e) {} }
   function lose() { R.mode = 'lose'; const pl = R.hero.fin ? R.hero.place : Math.max(2, R.order.length + 1);
@@ -361,7 +362,7 @@ const DOWNHILL = (() => {
       S1('rio6', RT('rio_all'), da, u => at(-0.1, -2.9 - 1.0 * e(u), 1.5 + 0.7 * e(u), 0, 0.3, 1.45), () => { put(c, -0.55, 0, -0.1); put(da, 0.5, 0.1, 0.1); put(ca, 1.35, 0.5, 0.2); E.say(ca, 2); E.say(lu, 2); E.say(c, 2); for (const q of [c, da, ca, lu]) E.react(q, 'victory', 4); S('crowd_cheer', {vol:0.8}); })]);
     return {F, tick(dt) { R.T += dt; entities(dt); for (const r of R.all) if (r !== R.hero) pose(r, dt); if (R.crowd) R.crowd.forEach(q => animChar(q, dt, 0, q.cheerMode || 'cheer')); animChar(c, dt, 0, 'idle'); }, end() { K.unmountUI(); $('cineUI').style.zIndex = z; camera.fov = f0; for (const q of [da, ca, lu]) q.cheerMode = 'cheer'; camL.set(B.x + fx * 4.5, B.y + 1.1, B.z + fz * 4.5); }}; }
   function finish(dt) {
-    if (R.talk) { R.talk.tick(dt); if (R.skipReq) { R.skipReq = false; R.talk.F.skip(); } if (R.talk.F.step(dt)) return; R.talk.end(); R.talk = null; R.ft = 13.2; }
+    if (R.talk) { R.talk.tick(dt); if (R.talk.F.step(dt)) return; R.talk.end(); R.talk = null; R.ft = 13.2; }
     if (!R.talked && R.dis && R.ft > 6.7) { R.talked = true; try { R.talk = rallyTalk(); return; } catch (e) { console.error(e); R.ft = 13.2; } }
     const h = R.hero, ft = (R.ft += dt), sl = ft < 2.6 ? 0.38 + ft * 0.1 : 1, d2 = dt * sl, T2 = 13.2, TE = 20.6, RL = R.rally;
     step(h, d2, {steer:(0 - h.d) * 0.25, pedal:0, brake:h.s > C.FIN + 4 ? 0.9 : 0.15});
@@ -394,7 +395,7 @@ const DOWNHILL = (() => {
     if (ft > 6.0 && !R.ban2) { R.ban2 = true; $('dhBanner').style.opacity = 0; }
     if (ft > T2 + 0.6 && !R.ban3) { R.ban3 = true; $('dhBanA').textContent = TX('copa'); $('dhBanB').textContent = TX('copaSub'); $('dhBanC').textContent = ''; $('dhBanner').style.opacity = 1; S('crowd_cheer', {vol:0.5}); }
     if (ft > TE - 1.4 && !R.fade) { R.fade = true; const f = $('dhFade'); f.style.background = '#fff'; f.style.transition = 'opacity 1.2s'; f.style.opacity = 1; }
-    if (ft > TE || (R.skipReq && ft > 0.8)) { R.skipReq = false; $('dhLine').style.display = 'none'; end(); }
+    if (ft > TE) { $('dhLine').style.display = 'none'; end(); }
   }
 
   // ---------------- entry and exit
@@ -415,18 +416,17 @@ const DOWNHILL = (() => {
         : makeChar({npc:'enemy_rio_preacher', skin:pick(SKINS), top:0xffffff, jacket:0x1a1a1f, sleeve:0x1a1a1f, longSleeve:true, legs:0x1a1a1f, extras:['tie'], tieColor:0x5a0f0f, angry:true, style:'short', hair:0x2b2016, shoes:0x111111});
       c.keepLod = true; const veh = o.kind === 'moto' ? motoBike(o.col) : makeVehicle('bike', o.col); const r = racer(o.kind, c, veh, 8, 0); r.idx = i; r.trap = o.trap; r.skill = o.skill; return r; });
     R.all = [R.hero].concat(R.rivals);
-    for (const r of R.all) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), TM.bubble); b.position.y = 1.0; b.visible = false; r.rig.add(b); r.shield = b;
-      const fl = EFX.flame(0.26, 1.6); fl.position.set(0, 0.5, -1.4); fl.visible = false; r.rig.add(fl); r.flame = fl; }
+    DHFX.world(); R.all.forEach(DHFX.rider);
     R.fakeV = {vF:0, pos:V()}; E.player.vehicle = R.fakeV;   // the main loop refreshes shadows every frame while the player moves fast
     grid(); hud(); R.hero.off = true; scene.add(hc.root); try { const t2 = giveTools(hc); Object.keys(t2).forEach(n => t2[n].visible = false); } catch (e) {} R.rivals.forEach((r, i) => r.s = -80 - i * 7); R.all.forEach(r => pose(r, 0.016));
     ['veh_bike_loop', 'veh_scooter_loop', 'veh_bike_bell', 'char_jump', 'char_hurt', 'crowd_cheer', 'ui_powerup', 'ui_goal_tick', 'ref_whistle', 'ball_kick', 'tool_sign_fall', 'ui_mission_complete', 'amb_rio_beach', 'amb_amazon_forest', 'tool_water_hit'].forEach(n => { try { SFX_META[n] && SFX.pack(SFX_META[n].p); } catch (e) {} });
     M.play('sambaEnredo', 0.3);
-    addEventListener('keydown', onKey, true); canvas.addEventListener('pointerdown', onTap);
+    addEventListener('keydown', onKey, true);
     camP.copy(camera.position); 
   }
   function end() {
     if (!R) return; const done = onDone; onDone = null;
-    removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap);
+    removeEventListener('keydown', onKey, true);
     if (R.tJ) { $('tJump').removeEventListener('pointerdown', R.tJ); $('tPause').removeEventListener('pointerdown', R.tP, true); $('touch').classList.add('hidden'); }
     if (R.ui) R.ui.remove(); SFX.ambOverride = null; closeOvl(); try { CINE._k.restoreHud(R.was); } catch (e) {}
     camera.far = 2600; camera.updateProjectionMatrix(); E.player.vehicle = null; R = null; if (done) done();
@@ -435,9 +435,7 @@ const DOWNHILL = (() => {
   const SH = [4.8, 10.0, 15.2, 18.4, 24.4];   // ends of: the aerial view, the phone, the rivals, mounting, the course card
   function story(dt) {
     const h = R.hero, hc = h.c; R.T += dt;
-    { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { if (p.buttons.some((b, i) => b.pressed && !GPS.prev[i])) R.skipReq = true; GPS.prev = p.buttons.map(x => x.pressed); break; } }
-    if (R.skipReq && R.it > 0.6) { R.skipReq = false; R.it = R.it < SH[3] ? SH[3] : SH[4]; }
-    const u = (R.it += dt), shot = SH.findIndex(e => u < e); $('dhSkip').style.display = '';
+    const u = (R.it += dt), shot = SH.findIndex(e => u < e);
     R.rivals.forEach((r, i) => { const k = sm(cl((u - SH[1] + 0.4 - i * 0.3) / 4.4, 0, 1)), ns = mix(-80 - i * 7, GRID[i][0], k); r.v = k < 1 ? Math.max(0, (ns - r.s) / Math.max(dt, 1e-3)) : 0; r.s = ns; r.v = Math.min(r.v, 22); });
     if (h.off && u < SH[2] + 1.2) { P(4.4, -1.35, 0, hc.root.position); { const cp = P(6.3, -0.3, 0, V()); hc.root.rotation.y = Math.atan2(cp.x - hc.root.position.x, cp.z - hc.root.position.z) + (u < SH[1] ? 0.35 : -0.6); } const ph = u > SH[0] && u < SH[1] - 0.2;
       if (hc.tools && hc.tools.phone) hc.tools.phone.visible = ph; animChar(hc, dt, 0, ph ? 'phone' : 'idle'); }
@@ -458,7 +456,7 @@ const DOWNHILL = (() => {
     camera.position.copy(camP); camera.lookAt(camL); camera.fov = shot === 1 ? 40 : 56; camera.updateProjectionMatrix();
     if (u < 1.2) $('dhFade').style.opacity = 0;
     entities(dt); R.all.forEach(r => pose(r, dt)); if (R.crowd) R.crowd.forEach(c => { if (!c._far) animChar(c, dt, c.cheerMode === 'walk' ? 1.2 : 0, c.cheerMode || 'cheer'); });
-    if (u >= SH[4]) { el.style.display = 'none'; $('dhCard').style.opacity = 0; $('dhPhone').style.opacity = 0; $('dhTitle').style.opacity = 0; $('dhSkip').style.display = 'none'; R.mode = 'count'; R.ct = 0;
+    if (u >= SH[4]) { el.style.display = 'none'; $('dhCard').style.opacity = 0; $('dhPhone').style.opacity = 0; $('dhTitle').style.opacity = 0; R.mode = 'count'; R.ct = 0;
       if (h.off) { h.off = false; h.rig.add(hc.root); hc.root.position.set(0, 0.05, 0); hc.root.rotation.set(0, 0, 0); } R.rivals.forEach((r, i) => { r.s = GRID[i][0]; r.d = GRID[i][1]; r.v = 0; }); chase(0, true); } }
   function update(dt) {
     if (!R) return; if (R.hero) { R.fakeV.vF = R.hero.v; R.fakeV.pos.copy(R.hero.rig.position); E.player.pos.copy(R.hero.rig.position); } if (R.paused) return;
@@ -1565,6 +1563,6 @@ const DOWNHILL = (() => {
   function buildWorld() {
     textures(); const T = terrain(); sea(T); roads(); landmarks(); cableCar(); forest(T); RI = InstBatch(); RF = InstBatch(); RS = new THREE.Group(); scene.add(RS); rzM(); GFI.i = 0; GFI.j = 0; dress(); try { parked(); } catch (e) { console.error(e); } try { polish(); } catch (e) { console.error(e); } RI.build(true); RF.build(false); for (const f of [summit, rioForest, cityOn, beach, rally]) try { f(); } catch (e) { console.error(e); } items(); R.clockT = -1; clocks();
     R.anim.push(() => {}); }
-  return {moto:motoBike, play, update, active:() => !!R, _R:() => R, _C:() => C, _chase:() => chase(0, true), P:(s, d, y) => P(s, d, y)};
+  return {moto:motoBike, play, update, filmNow, active:() => !!R, _R:() => R, _C:() => C, _chase:() => chase(0, true), P:(s, d, y) => P(s, d, y)};
 })();
 window.DOWNHILL = DOWNHILL;

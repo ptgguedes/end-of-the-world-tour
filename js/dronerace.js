@@ -148,9 +148,10 @@ const DRONERACE = (() => {
     if (R.useKey) { use = true; R.useKey = false; }
     return {sx:cl(m.ix, -1, 1), sy:cl(m.iz, -1, 1), turbo, use, pause}; }
   const onKey = e => { if (!R || E.state !== 'dronerace') return; if (e.code === 'Space') { R.useKey = true; e.preventDefault(); }
-    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopPropagation(); if (R.mode === 'race' || R.mode === 'count') togglePause(); else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; }
-    else if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
-  const onTap = () => { if (!R || E.state !== 'dronerace') return; if (R.mode === 'intro' || R.mode === 'finish') R.skipReq = true; };
+    if (e.code === 'Enter' || e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopPropagation(); if (R.mode === 'race' || R.mode === 'count') togglePause(); } };
+  // js/skip.js: the opening film goes to the rules card, the card to the start; the finish film to what follows the race
+  const filmNow = () => { if (!R || R.paused) return null; if (R.mode === 'intro') { const PL = plan(), c = R.it < PL.card; return {key:c ? 'drFilm' : 'drCard', t:R.it, go() { R.it = c ? PL.card : PL.end; }}; }
+    return R.mode === 'finish' ? {key:'drFinish', t:R.ft, go:end} : null; };
 
   // ---------------- the HUD
   function hud() {
@@ -189,8 +190,7 @@ const DRONERACE = (() => {
       <div id="drBanner" style="position:absolute;left:0;right:0;top:28%;text-align:center;opacity:0;transition:opacity .6s"><div id="drBanA" class="big" style="font-size:clamp(36px,7vw,88px);color:#7de0ff;text-shadow:0 6px 30px rgba(0,0,0,.55)"></div><div id="drBanB" style="font:700 clamp(15px,2.1vw,24px)/1.4 Inter;margin:10px auto 0;max-width:min(86vw,900px);text-shadow:0 3px 14px rgba(0,0,0,.8)"></div><div id="drBanC" style="font:600 clamp(12px,1.5vw,16px) Inter;margin-top:8px;opacity:.85;text-shadow:0 2px 10px rgba(0,0,0,.8)"></div></div>
       <div id="drTitle" style="position:absolute;left:0;right:0;top:18%;text-align:center;opacity:0;transition:opacity 1s"><div style="font:700 clamp(12px,1.6vw,16px) Inter;letter-spacing:.35em;color:#7de0ff">${esc(TX('kicker'))}</div><div class="big" style="font-size:clamp(34px,6.5vw,76px);margin-top:8px;text-shadow:0 5px 26px rgba(0,0,0,.6)">${esc(TX('introTitle'))}</div><div style="font:600 clamp(13px,1.8vw,19px) Inter;margin-top:6px;letter-spacing:.12em;text-shadow:0 2px 12px rgba(0,0,0,.8)">${esc(TX('introSub'))}</div></div>
       <div style="position:absolute;left:0;right:0;bottom:12vh;display:flex;justify-content:center"><div id="drLine" style="display:none;background:var(--pan,rgba(10,14,24,.86));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);border-left:4px solid var(--ac,#ffd400);max-width:min(84vw,860px);padding:12px 32px 12px 18px;font:600 clamp(14px,2vw,20px)/1.4 Inter;text-align:left"></div></div>
-      <div id="drFade" style="position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s"></div>
-      <div id="drSkip" style="position:absolute;right:18px;bottom:16px;padding:7px 20px 7px 16px;background:var(--pan,rgba(10,14,24,.86));clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);font:600 12.5px Inter,sans-serif;display:none">${UI.icon('play')} ${esc(T('ui.skipCine'))}</div>`;
+      <div id="drFade" style="position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s"></div>`;
     const dots = el.querySelector('#drDots'); R.dots = R.all.map((r, i) => { const d = document.createElement('i'); d.style.cssText = `position:absolute;top:${i ? -4 : -5}px;width:${i ? 12 : 16}px;height:${i ? 12 : 16}px;margin-left:${i ? -6 : -8}px;border-radius:50%;border:2px solid #fff;background:${i ? '#ff4a3a' : '#2ad0ff'};${i ? '' : 'z-index:2;'}box-shadow:0 1px 6px rgba(0,0,0,.5)`; dots.appendChild(d); return d; });
     R.ui = el;
     try { const b = +localStorage.getItem('eowt_dr_best'); if (b) $('drBest').textContent = '🏆 ' + clock(b); } catch (e) {}
@@ -273,7 +273,7 @@ const DRONERACE = (() => {
       if (r === h) { if (r.place === 1) win(); else R.loseT = 1.0; } else if (r.place === 1) { msg('🏁 ' + TX('rivalWon'), 3); R.loseT = 5.5; } }
     if (R.loseT !== undefined && R.loseT !== null && R.mode === 'race') { R.loseT -= dt; if (R.loseT <= 0) { R.loseT = null; lose(); } }
   }
-  function win() { R.mode = 'finish'; R.ft = 0; S('crowd_cheer', {vol:0.8}); S('ui_mission_complete', {must:true}); $('drSkip').style.display = '';
+  function win() { R.mode = 'finish'; R.ft = 0; S('crowd_cheer', {vol:0.8}); S('ui_mission_complete', {must:true});
     E.drWon = true; $('drBanA').textContent = TX('won'); $('drBanB').textContent = TX('wonSub'); $('drBanC').textContent = '⏱ ' + clock(R.t) + ' · ' + TX('gap', {t:'+' + Math.max(0, (C.FIN - R.rival.s) / Math.max(10, R.rival.v)).toFixed(1)}); $('drBanner').style.opacity = 1; msg('', 0.01);
     try { const best = +localStorage.getItem('eowt_dr_best') || 0; if (!best || R.t < best) localStorage.setItem('eowt_dr_best', R.t.toFixed(2)); } catch (e) {} }
   function lose() { R.mode = 'lose';
@@ -310,8 +310,7 @@ const DRONERACE = (() => {
       if (R.ft > L + 1.8 && !R.ban3) { R.ban3 = true; R.zfA = 'bizTalk'; R.zf.sayText = TX('promiseSub'); R.zf.sayDur = 3.2; R.zf.talkT = 3.2; R.zfTalkEnd = R.ft + 3.2; $('drBanA').textContent = TX('promise'); $('drBanB').textContent = TX('promiseSub'); $('drBanC').textContent = ''; $('drBanner').style.opacity = 1; }
       if (R.ft > L + 4.2) R.linA = 'greet'; if (R.ft > L + 5.0) R.zfA = 'idle';
       if (R.ft > L + 6.4 && !R.fade) { R.fade = true; const f = $('drFade'); f.style.background = '#fff'; f.style.transition = 'opacity 1.2s'; f.style.opacity = 1; }
-      if (R.ft > L + 7.8) { R.skipReq = false; return end(); } }
-    if (R.skipReq && ft > 0.8) { R.skipReq = false; end(); }
+      if (R.ft > L + 7.8) { return end(); } }
   }
   // the flight home: a curve up out of the park, over the plaza and down onto the pad; the rotors run down after touching
   function homeward(dt, u, roofY) {
@@ -404,11 +403,11 @@ const DRONERACE = (() => {
     grid(); hud(); R.all.forEach(r => pose(r, 0.016)); chase(0, true);
     ['veh_drone_loop', 'ui_powerup', 'ui_goal_tick', 'ref_whistle', 'crowd_cheer', 'char_hurt', 'ui_mission_complete', 'tool_phone_ring'].forEach(n => { try { SFX_META[n] && SFX.pack(SFX_META[n].p); } catch (e) {} });
     M.play('guzheng', 1);
-    addEventListener('keydown', onKey, true); canvas.addEventListener('pointerdown', onTap);
+    addEventListener('keydown', onKey, true);
   }
   function end() {
     if (!R) return; const done = onDone; onDone = null;
-    removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap);
+    removeEventListener('keydown', onKey, true);
     if (R.tJ) { $('tJump').removeEventListener('pointerdown', R.tJ); $('tSprint').removeEventListener('pointerdown', R.tS); $('tSprint').removeEventListener('pointerup', R.tS); $('tSprint').removeEventListener('pointercancel', R.tS); $('tPause').removeEventListener('pointerdown', R.tP, true); $('touch').classList.add('hidden'); }
     if (R.ui) R.ui.remove(); closeOvl(); try { CINE._k.restoreHud(R.was); } catch (e) {} try { SFX.stopLoop('drone'); } catch (e) {}
     E.player.vehicle = null; camera.near = (R && R.near0) || 0.1; camera.updateProjectionMatrix();
@@ -442,9 +441,9 @@ const DRONERACE = (() => {
   const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['bizTalk', 'talk', 'bizTalk', 'bizTalk', 'talk', 'bizTalk', 'confTalk', 'talk', 'bizTalk'], T0 = 5.0, CARD = 4.8;
   function plan() { if (R.plan) return R.plan; let t = T0; const ln = TX('story').map((s, i) => { const d = cl(1.8 + [...s].length / (lang === 'zh' ? 7 : 16), 3.6, 9.5), o = {t0:t, t1:t + d, s, who:WHO[i] || 0, shot:SHOT[i] || 'onZ', g:GEST[i] || 'talk'}; t += d; return o; }); return (R.plan = {ln, card:t, end:t + CARD}); }
   function story(dt) {
-    R.T += dt; { const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { if (p.buttons.some((b, i) => b.pressed && !GPS.prev[i])) R.skipReq = true; GPS.prev = p.buttons.map(x => x.pressed); break; } }
-    const PL = plan(); if (R.skipReq && R.it > 0.6) { R.skipReq = false; R.it = R.it < PL.card ? PL.card : PL.end; }
-    const u = (R.it += dt), li = PL.ln.findIndex(o => u >= o.t0 && u < o.t1), L = li >= 0 ? PL.ln[li] : null, shot = u < T0 ? 'air' : L ? L.shot + ':' + li : 'card', el = $('drLine'); $('drSkip').style.display = '';
+    R.T += dt;
+    const PL = plan();
+    const u = (R.it += dt), li = PL.ln.findIndex(o => u >= o.t0 && u < o.t1), L = li >= 0 ? PL.ln[li] : null, shot = u < T0 ? 'air' : L ? L.shot + ':' + li : 'card', el = $('drLine');
     if (!L) el.style.display = 'none'; else { const nm = L.who ? T('china.hero') : TX('owner'), txt = nm + ': ' + L.s, n = Math.min([...txt].length, Math.floor((u - L.t0) * (lang === 'zh' ? 20 : 46)) + [...nm].length + 2); el.style.display = ''; el.textContent = [...txt].slice(0, n).join(''); }
     $('drTitle').style.opacity = u > 0.5 && u < T0 - 0.5 ? 1 : 0; $('drCard').style.opacity = u > PL.card + 0.3 && u < PL.end - 0.4 ? 1 : 0;
     const lp = R.lin.root.position, zp = R.zf.root.position, spk = L ? L.who : -1;
@@ -466,7 +465,7 @@ const DRONERACE = (() => {
     camera.position.copy(camP); camera.lookAt(camL); camera.fov = /^on/.test(kind) ? 40 : 58; camera.updateProjectionMatrix();
     if (u < 1.2) $('drFade').style.opacity = 0;
     entities(dt); R.all.forEach(r => pose(r, dt));
-    if (u >= PL.end) { el.style.display = 'none'; $('drCard').style.opacity = 0; $('drTitle').style.opacity = 0; $('drSkip').style.display = 'none'; R.mode = 'count'; R.ct = 0; chase(0, true); }
+    if (u >= PL.end) { el.style.display = 'none'; $('drCard').style.opacity = 0; $('drTitle').style.opacity = 0; R.mode = 'count'; R.ct = 0; chase(0, true); }
   }
   function update(dt) {
     if (!R) return; if (R.hero) { R.fakeV.vF = R.hero.v; R.fakeV.pos.copy(R.hero.rig.position); E.player.pos.copy(R.hero.rig.position); }
@@ -1835,6 +1834,6 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
       P(w.s, w.lane, 0.04, w.c.root.position); w.c.root.rotation.y = headAt(w.s) + (w.dir > 0 ? 0 : Math.PI); const on = w.c.root.position.distanceTo(cp) < 300; w.c.root.visible = on; if (on && dt > 0) try { animChar(w.c, dt, w.v, 'walk'); } catch (e) {} } }); }
   function buildWorld() { tex(); R.wet = [[C.zr[2][0] - 10, C.zr[2][1] + 30], [C.zr[7][0] - 20, C.FIN + 30]]; factoryHQ(); hutong(); canal(); shed(); stacks(); energy(); viaduct(); streets(); park(); skyline(); cityNet(); linkRoad(); stationOpen(); gates(); techCity(); items(); try { canalWalkers(); } catch (e) { console.error(e); } flushBuildings(); bakeTrees(); }
 
-  return {play, update, _end:end, get active() { return !!R; }, get lastLin() { return lastLin; }, _R:() => R, _C:() => C, P};
+  return {play, update, filmNow, _end:end, get active() { return !!R; }, get lastLin() { return lastLin; }, _R:() => R, _C:() => C, P};
 })();
 window.DRONERACE = DRONERACE;

@@ -106,7 +106,7 @@ body.touch #abil{display:none}
 /* cut-scenes and epilogues share the language */
 #mgUI .gl{border-radius:0!important;background:var(--pan)!important;box-shadow:none!important}#mgUI #mgAct{clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%);padding-right:26px}#mgUI .bar{border-radius:0!important;transform:skewX(-20deg);height:7px!important}#mgUI .bar>i{border-radius:0!important}#mgCard{border-radius:0!important}#mgCard .hd{border-radius:0!important}#mgGo{border-radius:0!important;clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%)}#mgCard .st div{border-radius:0!important}
 #dhUI .bx,#drUI .bx{border-radius:0!important;background:var(--pan)!important}
-#skipCine{border-radius:0!important;background:var(--pan)!important;transform:skewX(-9deg)}
+
 
 /* ------------------------------------------------ small screens */
 @media (max-width:1000px){#counters{width:206px}.tt-main{padding:0 24px}.tt-top{padding:14px 24px 0}#ttRoute{margin:0 20px 10px}.ab span{display:none}.ab{width:50px}}

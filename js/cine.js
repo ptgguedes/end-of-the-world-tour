@@ -1,7 +1,7 @@
 // Cutscene toolkit (no network, no tracking): a TV-news intro for a map and a hero-to-hero scene between maps.
 //  CINE.news(P, onDone)  — the map itself is the "footage": the camera flies over it while a news anchor, in a studio window, reads the context and the missions
 //  CINE.call(i, onDone)  — hero of map i, in the local scenery, talks with the hero of the next map (shown in a video window); subtitles, camera cuts
-// Anything can be skipped (key / click / tap). If something fails the old screens are used instead.
+// Every film can be skipped, except the two of the end of the game, which can only be sped up (js/skip.js). If something fails the old screens are used instead.
 const CINE = (() => {
   const clampc = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = (x) => x * x * (3 - 2 * x);
@@ -44,18 +44,15 @@ const CINE = (() => {
     el.innerHTML = html; el.style.display = ''; return el;
   }
   function unmountUI() { const el = $('cineUI'); if (el) { el.style.display = 'none'; el.innerHTML = ''; } }
-  function skipHint() { return `<div style="position:absolute;right:18px;bottom:16px;padding:7px 20px 7px 16px;background:var(--pan);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);font:600 12.5px Inter,sans-serif">${UI.icon('play')} ${esc(T('ui.skipCine'))}</div>`; }
+  function skipHint() { return ''; }   /* the sign is one for all the films: js/skip.js */
   function end(kind) { E.focusC = null; { const q = $('labels'); if (q) q.style.display = ''; }
     if (!run) return; const r = run; run = null;
-    ['keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, r.skip, true));
     if (studio) { studio.chars.forEach(c => { const k = ALLCHARS.indexOf(c); if (k >= 0) ALLCHARS.splice(k, 1); }); studio = null; }
     if (pip) { pip.chars.forEach(c => { const k = ALLCHARS.indexOf(c); if (k >= 0) ALLCHARS.splice(k, 1); }); pip = null; }
     unmountUI(); r.cleanup && r.cleanup(); r.done && r.done();
   }
   function begin(r) {
     if (run) end(); run = r; r.t = 0; E.state = 'cine'; { const q = $('labels'); if (q) q.style.display = 'none'; }   /* no signs of the map over the film */
-    r.skip = (e) => { if (run === r && r.t > 0.7 && (e.type === 'pointerdown' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ' || e.key === 'e' || e.key === 'E')) { e.stopPropagation && e.stopPropagation(); e.key === 'Escape' && r.skipAll ? r.skipAll() : r.skipTo ? r.skipTo() : end(); } };
-    ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, r.skip, true));
   }
   function camLook(dt, px, py, pz, tx, ty, tz, rate) {   // an indoor map can give camBox {x:[a,b], y:[a,b], z:[a,b]} so the cutscene camera never leaves the room
     const B = E.phase && E.phase.camBox; if (B) { px = clamp(px, B.x[0], B.x[1]); py = clamp(py, B.y[0], B.y[1]); pz = clamp(pz, B.z[0], B.z[1]); }
@@ -200,7 +197,7 @@ const CINE = (() => {
     const showLine = (n) => { const [who, txt, act] = lines[n]; run.swap = /swap/.test(act || ''); { const nm = $('ccWho'), sl = $('ccSlip'); if (nm) nm.textContent = run.swap ? A.name : B.name; if (sl) { const on = /vote/.test(act || ''); sl.style.opacity = on ? 1 : 0; sl.style.transform = on ? 'rotate(4deg)' : 'translateY(-130%) rotate(-9deg)'; if (on) setTimeout(beepVote, 1500); } } if (/ring/.test(act || '')) { sfx(880, 0.14, 'sine', 0.05, 1100); setTimeout(() => sfx(880, 0.14, 'sine', 0.05, 1100), 260); } { const sp = who === 'a' ? hc : hb; if (sp) { sp.sayText = txt; sp.sayDur = durs[n] - 0.45; } }   /* the mouth follows the words */ $('ccName').style.display = ''; $('ccName').textContent = who === 'a' ? A.name : B.name; $('ccLine').style.borderLeftColor = who === 'a' ? '#00a651' : '#1d63c8'; $('ccLine').textContent = ''; sfx(who === 'a' ? 880 : 660, 0.08, 'sine', 0.05); };
     const finish = () => { finished = true; run.swap = false; const nm = $('ccWho'); if (nm) nm.textContent = B.name; const sl = $('ccSlip'); if (sl) sl.style.opacity = 0; const b = $('ccNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } $('ccName').style.display = 'none'; };
     rectW();
-    begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; }, cleanup() { restoreHud(was); cam0.fov = f0; cam0.updateProjectionMatrix(); if (hc) { hc.root.rotation.y = ry0; hc.root.position.copy(base); if (hc.tools && hc.tools.phone) { hc.tools.phone.visible = false; hc.tools.phone.rotation.set(0, 0, 0); hc.tools.phone.position.set(0, 0, 0); } } E.cam.snap = true; },
+    begin({cleanup() { restoreHud(was); cam0.fov = f0; cam0.updateProjectionMatrix(); if (hc) { hc.root.rotation.y = ry0; hc.root.position.copy(base); if (hc.tools && hc.tools.phone) { hc.tools.phone.visible = false; hc.tools.phone.rotation.set(0, 0, 0); hc.tools.phone.position.set(0, 0, 0); } } E.cam.snap = true; },
       done() { onDone && onDone(); },
       update(dt) {
         run.t += dt; updVoters(dt); const ph = hc; if (!ph) return;
@@ -274,12 +271,12 @@ const CINE = (() => {
         const el = $('fnT' + k); if (el) { el.style.left = c.l + 'px'; el.style.top = c.t + 'px'; el.style.width = c.w + 'px'; el.style.height = c.h + 'px'; }
         return {x:c.l, y:H - c.t - c.h, w:c.w, h:c.h}; }); };
     const durs = lines.map(l => 2.6 + l.text.length * 0.055); let k = -1, tt = 0, finished = false, rects = layout(-1, 0);
-    const finish = () => { finished = true; const b = $('fnNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } };
+    const finish = () => { finished = true; const b = $('fnNext'); if (b) { b.style.display = ''; b.onclick = () => end(); } run.over = run.t; };
     const show = (i) => { const L = lines[i], el = $('fnLine'); (L.k >= 0 ? [fin.tiles[L.k]] : fin.tiles).forEach(o => { if (o && o.c) { o.c.sayText = L.text; o.c.sayDur = durs[i] - 0.45; } }); el.style.display = ''; el.textContent = ''; sfx(L.k < 0 ? 990 : 700 + (L.k % 3) * 50, 0.07, 'sine', 0.04); };
-    begin({skipTo() { if (finished) return end(); k = lines.length - 1; tt = 99; show(k); }, cleanup() { restoreHud(was); if (fin) { fin.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); fin = null; } },
+    begin({final:true, cleanup() { restoreHud(was); if (fin) { fin.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); fin = null; } },
       done() { onDone && onDone(); },
       update(dt) {
-        const t = (run.t += dt); if (!fin) return;
+        const t = (run.t += dt); if (!fin) return; if (run.over && t - run.over > 4) return end();   /* the closing broadcast follows by itself */
         const ck = $('fnClock'); if (ck) { const sct = Math.floor(t); ck.textContent = String(Math.floor(sct / 60)).padStart(2, '0') + ':' + String(sct % 60).padStart(2, '0'); }
         if (t > 1.2 && !finished) { tt += dt; if (k < 0 || tt > durs[k]) { if (k + 1 >= lines.length) finish(); else { k++; tt = 0; show(k); } } }
         const L = k >= 0 ? lines[k] : null; if (L && !finished) { const sh = Math.min(L.text.length, Math.floor(tt * 40)), el = $('fnLine'); if (el && el.textContent.length !== sh) el.textContent = (L.k >= 0 ? T(ids[L.k] + '.hero') : T('finale.all')) + ': ' + L.text.slice(0, sh); }
@@ -302,7 +299,7 @@ const CINE = (() => {
   // her or his scenery, doing their thing: Thiago with the flag on Copacabana at night, Iara in the fire-free forest, Jacques on the violin, Valentina
   // juggling a ball, Rachana and Jaspal greeting, Lin Mei with her drone on the Lanyun roof, Léa in the UN hall...) with the anchor in a window; back in
   // the studio: congratulations, a word to whoever is watching (with small things anyone can do), the planet's weather, and the sign-off, when the nine
-  // heroes walk in behind the desk. A ticker of joke headlines runs along the bottom. Any key skips to the next item.
+  // heroes walk in behind the desk. A ticker of joke headlines runs along the bottom. Watched whole; holding a button plays it twice as fast (js/skip.js).
   let wr = null;
   const WRAP_BG = {rio:'rio_night', amazon:'amazon_done', china:'china_lanterns'};
   function wrap(onDone) {
@@ -362,7 +359,7 @@ const CINE = (() => {
     try { M.play('news', 0.55); } catch (e) {}
     const segAt = (t) => { let i = segs.length - 1; while (i > 0 && t < segs[i].t0) i--; return i; };
     const camS = new THREE.Vector3(), lookS = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpL = new THREE.Vector3();
-    begin({skipTo() { const i = segAt(run.t); if (i >= segs.length - 1) return end(); run.t = segs[i + 1].t0; },
+    begin({final:true, step() { const i = segAt(run.t); if (i >= segs.length - 1) return end(); run.t = segs[i + 1].t0; },
       cleanup() { restoreHud(was); if (wr) { wr.segs.forEach(s => s.st && s.st.chars.forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); })); wr = null; } },
       done() { onDone && onDone(); },
       update(dt) {
@@ -417,7 +414,9 @@ const CINE = (() => {
     news, call, finale, wrap, SELFIE, fullscreen: () => !!fin || !!wr || !!(run && run.swap) || !!(window.OPENING && OPENING.active()),
     _k: {begin, end, mountUI, unmountUI, skipHint, hideHud, restoreHud},   // shared with the opening film (js/opening.js)
     active: () => !!run,
-    skip: () => { const r = run; if (r && r.t > 0.7) { r.skipTo ? r.skipTo() : end(); } },   // the gamepad's way in (keys and taps come through r.skip)
+    film: () => run,
+    skip: () => { const r = run; if (r && !r.final) r.skipAll ? r.skipAll() : end(); },   // straight to the end of the film (js/skip.js)
+    step: () => run && run.step && run.step(),   // tests: the next part of the closing broadcast
     update: (dt) => { if (run) run.update(dt); },
     render: () => { if (run && run.render) run.render(); },
     end

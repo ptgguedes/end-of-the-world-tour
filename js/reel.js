@@ -3,7 +3,7 @@
    REEL — short films with dialogue, played inside any map or challenge.
    A film is a list of shots {who, s, c, d, on(), cam(u, t, dt), f, live}: who speaks, the line, the speaking character,
    what happens on the cut, where the lens goes, its angle, and whether World News is on the air.
-   REEL.play(list, opts, done)  — a film of its own (state 'cine'): bars, subtitles, one press moves on by one line
+   REEL.play(list, opts, done)  — a film of its own (state 'cine'): bars, subtitles, skipped whole (js/skip.js)
    REEL.runner(list, opts)      — the same engine driven by someone else's loop (the end of the downhill)
    REEL.crew()                  — the World News reporter with her microphone, the cameraman, their lamp
    REEL.live(on, place, head)   — the channel's graphics over the picture
@@ -25,8 +25,7 @@ const REEL = (() => {
       if (q.s) { if (e) { e.style.display = 'block'; e.firstElementChild.textContent = q.who || ''; e.lastElementChild.textContent = ''; } rad = {s:[...q.s], n:0}; if (q.c) { q.c.sayText = null; E.say(q.c, q.s, Math.max(1.2, q.d - 1.2)); } sfx(q.hi ? 880 : 660, 0.06, 'sine', 0.035); } else { rad = null; if (e) e.style.display = 'none'; }
       if (q.f && Math.abs(camera.fov - q.f) > 0.01) { camera.fov = q.f; camera.updateProjectionMatrix(); } if (q.cam) q.cam(0, 0, 1); if (typeof shadowTick !== 'undefined') shadowTick = 0; };
     R.step = dt => { if (R.over) return false; if (R.i < 0) cut(); else { R.t += dt; if (R.t >= L[R.i].d) cut(); } if (R.over) return false; const q = L[R.i]; if (q.cam) q.cam(cl(R.t / q.d, 0, 1), R.t, dt); if (q.tick) q.tick(dt, R.t); if (rad) { const n = Math.min(rad.s.length, Math.floor(R.t * (lang === 'zh' ? 18 : 46))), e = el(); if (n !== rad.n && e) { rad.n = n; e.lastElementChild.textContent = rad.s.slice(0, n).join(''); } } return true; };
-    R.skip = () => { if (!R.over && R.i >= 0 && R.t > 0.3) { R.t = 1e9; } };
-    R.end = () => { if (!R.over && R.i < L.length - 1) { live(false); R.i = L.length - 1; R.t = 1e9; } };   // straight to the end of the film
+    R.wind = () => SKIP.wind(() => { let g = 0; while (!R.over && g++ < 300) { try { const q = L[R.i]; if (q && q.cam) q.cam(1, q.d, 0.02); cut(); } catch (e) { console.error(e); } } });   // straight to the end of the film: every shot still leaves the world as it should
     return R; }
   // the lettering of hand-made signs arrives after the page: a sign is painted at once and painted again when its letters are here
   let handF = null; const letters = () => handF || (handF = Promise.all([['cBungee', 'bungee'], ['cMarker', 'permanent-marker']].map(([n, f]) => new FontFace(n, 'url(fonts/sign/' + f + '.woff2)').load().then(x => document.fonts.add(x)).catch(() => {}))));
@@ -37,7 +36,7 @@ const REEL = (() => {
     K.mountUI(`<style>#rlU .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.3,.8,.3,1)}</style><div id="rlU" style="position:absolute;inset:0;--rl:${o.ac || '#ffd27a'}"><div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div>${o.title ? `<div id="rlTit" style="position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity .7s"><div style="font:700 clamp(11px,1.5vw,15px) Inter,sans-serif;letter-spacing:.36em;color:var(--rl)">${esc(o.kicker || '')}</div><div style="font:700 clamp(30px,5.6vw,68px)/1.08 Oswald,'Arial Narrow',sans-serif;margin-top:8px;text-shadow:0 6px 28px rgba(0,0,0,.7)">${esc(o.title)}</div></div>` : ''}${LINE}<div id="rlFade" style="position:absolute;inset:0;background:#000;opacity:1;transition:opacity .45s"></div></div>${K.skipHint()}`);
     setTimeout(() => { document.querySelectorAll('#rlU .lb').forEach(e => e.style.height = '8.5vh'); const f = $('rlFade'), t = $('rlTit'); if (f) f.style.opacity = 0; if (t) { t.style.opacity = 1; setTimeout(() => { if ($('rlTit')) $('rlTit').style.opacity = 0; }, 2600); } }, 60);
     let out = 0; if (o.music) try { M.play(o.music, o.vol || 0.6); } catch (e) {}
-    K.begin({skipTo() { F.skip(); }, skipAll:o.esc ? () => F.end() : null, cleanup() { live(false); K.restoreHud(was); if (lab) lab.style.display = ''; camera.fov = f0; camera.updateProjectionMatrix(); E.cam.snap = true; if (o.end) o.end(); }, done() { done && done(); },
+    K.begin({skipAll() { F.wind(); K.end(); }, cleanup() { live(false); K.restoreHud(was); if (lab) lab.style.display = ''; camera.fov = f0; camera.updateProjectionMatrix(); E.cam.snap = true; if (o.end) o.end(); }, done() { done && done(); },
       update(dt) { this.t += dt; if (o.tick) o.tick(dt, this.t, F); if (out > 0) { out += dt; if (out > 0.5) K.end(); return; } if (!F.step(dt)) { out = 0.001; const f = $('rlFade'); if (f) f.style.opacity = 1; } }});
     return F; }
   // ---------------------------------------------------------------- the channel's graphics

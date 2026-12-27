@@ -30,7 +30,7 @@ const MINI = (() => {
       #mgCount{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(80px,15vw,180px);text-shadow:0 8px 34px rgba(0,0,0,.6);opacity:0}
       #mgUI .lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.3,.8,.3,1)}#mgUI.film .lb{height:9vh}#mgUI.film #mgTop,#mgUI.film #mgRight,#mgUI.film #mgMid,#mgUI.film #mgBtns,#mgUI.film #mgPause,#mgUI.film .own{opacity:0!important}#mgUI.mgcd #mgTop,#mgUI.mgcd #mgRight,#mgUI.mgcd #mgMid,#mgUI.mgcd #mgBtns,#mgUI.mgcd .own{opacity:0!important}
       #mgTitle{position:absolute;left:0;right:0;top:24%;text-align:center;opacity:0;transition:opacity .9s}#mgTitle .k{font:700 clamp(11px,1.5vw,15px) Inter;letter-spacing:.36em;color:var(--ac2)}#mgTitle .t{font-size:clamp(34px,6.6vw,80px);line-height:1.05;margin-top:8px;text-shadow:0 6px 28px rgba(0,0,0,.65)}
-      #mgFade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s}#mgSkip{position:absolute;right:18px;bottom:14px;padding:7px 20px 7px 16px;background:var(--pan,rgba(10,14,24,.86));clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);font:600 12.5px Inter,sans-serif;display:none}
+      #mgFade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity .6s}
       #mgCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.97);width:min(92vw,680px);max-height:92vh;overflow:auto;opacity:0;transition:opacity .4s,transform .4s;padding:0 0 18px;pointer-events:none}#mgCard.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
       #mgCard .hd{display:flex;justify-content:space-between;padding:9px 18px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,var(--ac),var(--ac2));font:700 11px Inter;letter-spacing:.18em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
       #mgCard h2{margin:14px 22px 2px;font-size:clamp(24px,4vw,38px);line-height:1.1}#mgCard p{margin:4px 22px 12px;font:500 clamp(13px,1.6vw,16px)/1.45 Inter;color:#dfe6f2}
@@ -52,7 +52,7 @@ const MINI = (() => {
       <div class="lb" style="top:0"></div><div class="lb" style="bottom:0"></div>
       <div id="mgTitle"><div class="k">${esc(TX('kicker'))}</div><div class="t os">${esc(TX('title'))}</div></div>
       <div id="mgLine" class="gl"></div>
-      <div id="mgCard" class="gl"></div><div id="mgFade"></div><div id="mgSkip">${UI.icon('play')} ${esc(T('ui.skipCine'))}</div>`;
+      <div id="mgCard" class="gl"></div><div id="mgFade"></div>`;
     document.body.appendChild(el); S.ui = el; buttons();
     $m('mgPause').addEventListener('pointerdown', e => { e.stopPropagation(); if (S.mode === 'run') pause(); });
   }
@@ -63,11 +63,10 @@ const MINI = (() => {
   // ---------------------------------------------------------------- input
   const KM = {Space:'a', KeyE:'b', ShiftLeft:'b', ShiftRight:'b', KeyQ:'l'};
   const onKey = e => { if (!S || E.state !== 'mini') return; const c = e.code;
-    if (S.mode === 'film' || S.mode === 'after') { if (!e.repeat) S.skipReq = true; e.preventDefault(); e.stopPropagation(); return; }
+    if (S.mode === 'film' || S.mode === 'after') { e.preventDefault(); e.stopPropagation(); return; }
     if (S.mode === 'result') { if (!e.repeat && S.rt0 > 0.5 && (c === 'Enter' || c === 'Space' || c === 'NumpadEnter')) leave2(); e.preventDefault(); e.stopPropagation(); return; }
     if (S.mode === 'card') { if (!e.repeat && (c === 'Enter' || c === 'Space' || c === 'NumpadEnter')) go(); e.preventDefault(); e.stopPropagation(); return; }
     if (S.mode === 'run' || S.mode === 'count') { if (c === 'Escape' || c === 'KeyP' || c === 'Enter' || c === 'NumpadEnter') { if (!S.paused) pause(); e.preventDefault(); e.stopPropagation(); return; } if (!S.paused) { if (KM[c] && !e.repeat) S.tap[KM[c]] = 1; if (c === 'KeyE' && !e.repeat) S.tap.r = 1; if (c === 'Space') e.preventDefault(); } } };
-  const onTap = () => { if (S && (S.mode === 'film' || S.mode === 'after')) S.skipReq = true; };
   const onVis = () => { if (document.hidden && S && S.mode === 'run' && !S.paused) pause(); };
   function input() { const m = readMove(), I = {x:cl(m.ix, -1, 1), y:cl(m.iz, -1, 1), a:!!keys.Space || !!S.touch.a, b:!!(keys.KeyE || keys.ShiftLeft || keys.ShiftRight) || !!S.touch.b, l:!!keys.KeyQ || !!S.touch.l, r:!!keys.KeyE || !!S.touch.r, aP:!!S.tap.a, bP:!!S.tap.b, lP:!!S.tap.l, rP:!!S.tap.r}; S.tap = {};
     const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of pads) if (p && p.connected) { const b = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.4)), pr = i => b(i) && !PV.prev[i];
@@ -82,8 +81,10 @@ const MINI = (() => {
   function clock(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); }
   function tickText(dt) { if (S.msgT > 0) { S.msgT -= dt; if (S.msgT <= 0) $m('mgMsg').style.opacity = 0; } const r = S.rad; if (r) { r.t += dt; const n = Math.min(r.s.length, Math.floor(r.t * (lang === 'zh' ? 18 : 44))); if (n !== r.n) { r.n = n; r.el.textContent = r.s.slice(0, n).join(''); } if (r.t > r.d) { $m('mgLine').style.display = 'none'; S.rad = null; } } }
   // ---------------------------------------------------------------- films: a list of shots {who, s, d, cam(u, t, dt), on(), c: the speaking character}
-  function film(list, mode, then) { { const q = document.getElementById('toast'); if (q) q.classList.remove('show'); } S.mode = mode; S.shots = list.map(o => Object.assign({d:o.s ? Math.max(3.2, [...o.s].length / (lang === 'zh' ? 6.5 : 15.5) + 1.5) : 3}, o)); S.si = -1; S.st = 0; S.then = then; S.skipReq = false; S.ui.classList.add('film'); if (S.acted) S.acted(); S.acted = window.REEL ? REEL.calm([E.player && E.player.c, ...(S.def.cast ? S.def.cast(S) : [])]) : null; if (isTouch) $('touch').style.opacity = 0; $m('mgMsg').style.opacity = 0; S.msgT = 0; $m('mgSkip').style.display = ''; nextShot(); }
-  function nextShot(jump) { S.si++; if (jump && S.shots.some(q => q.sc)) while (S.shots[S.si] && !S.shots[S.si].sc) { const q = S.shots[S.si]; try { if (q.on) q.on(); if (q.cam) q.cam(1, q.d, 0.02); } catch (e) {} S.si++; } S.st = 0; const o = S.shots[S.si];   /* a press moves on by one shot, or by one scene where the film marks its scenes (sc) */ if (!o) { if (S.mode === 'film') S.ui.classList.remove('film'); $m('mgSkip').style.display = 'none'; $m('mgLine').style.display = 'none'; S.rad = null; $m('mgTitle').style.opacity = 0; if (S.acted) { S.acted(); S.acted = null; } const t = S.then; S.then = null; if (t) t(); return; } $m('mgTitle').style.opacity = o.title ? 1 : 0; if (o.on) o.on(); if (o.c && !o.c.movePool && S.acted) { const f0 = S.acted, f1 = REEL.calm([o.c]); S.acted = () => { f1(); f0(); }; } if (o.s) { radio(o.who || '', o.s, o.d); if (o.c) E.say(o.c, o.s, Math.max(1.2, o.d - 1.3)); } else { $m('mgLine').style.display = 'none'; S.rad = null; } if (o.cam) o.cam(0, 0, 1); shadowTick = 0; }   /* a cut: people and trees of the new place are checked at once */
+  function film(list, mode, then) { { const q = document.getElementById('toast'); if (q) q.classList.remove('show'); } S.mode = mode; S.shots = list.map(o => Object.assign({d:o.s ? Math.max(3.2, [...o.s].length / (lang === 'zh' ? 6.5 : 15.5) + 1.5) : 3}, o)); S.si = -1; S.st = 0; S.then = then; S.ui.classList.add('film'); if (S.acted) S.acted(); S.acted = window.REEL ? REEL.calm([E.player && E.player.c, ...(S.def.cast ? S.def.cast(S) : [])]) : null; if (isTouch) $('touch').style.opacity = 0; $m('mgMsg').style.opacity = 0; S.msgT = 0; nextShot(); }
+  // js/skip.js: the film that is on and how to leave it. Every shot still leaves the world as it should, then what follows the film begins
+  const filmNow = () => S && (S.mode === 'film' || S.mode === 'after') && !S.paused ? {key:S.shots, t:S.si > 0 ? 9 : S.st, go() { const L = S.shots, last = () => S && S.shots === L && S.si < L.length; SKIP.wind(() => { while (last()) { const q = L[S.si]; try { if (q.cam) q.cam(1, q.d, 0.02); } catch (e) {} if (S.si >= L.length - 1) break; try { nextShot(); } catch (e) { console.error(e); } } }); if (last()) nextShot(); }} : null;
+  function nextShot() { S.si++; S.st = 0; const o = S.shots[S.si]; if (!o) { if (S.mode === 'film') S.ui.classList.remove('film'); $m('mgLine').style.display = 'none'; S.rad = null; $m('mgTitle').style.opacity = 0; if (S.acted) { S.acted(); S.acted = null; } const t = S.then; S.then = null; if (t) t(); return; } $m('mgTitle').style.opacity = o.title ? 1 : 0; if (o.on) o.on(); if (o.c && !o.c.movePool && S.acted) { const f0 = S.acted, f1 = REEL.calm([o.c]); S.acted = () => { f1(); f0(); }; } if (o.s) { radio(o.who || '', o.s, o.d); if (o.c) E.say(o.c, o.s, Math.max(1.2, o.d - 1.3)); } else { $m('mgLine').style.display = 'none'; S.rad = null; } if (o.cam) o.cam(0, 0, 1); shadowTick = 0; }   /* a cut: people and trees of the new place are checked at once */
   // ---------------------------------------------------------------- rules card, start, win, lose, pause
   function card() { S.mode = 'card'; const c = $m('mgCard'), h = HINT(), K = KEY[h], st = TX('steps'), ic = S.def.stepIcons; if (S.hint !== h) buttons();
     c.innerHTML = `<div class="hd"><span>${esc(TX('kicker'))}</span><span>WORLD NEWS</span></div><h2 class="os">${esc(TX('title'))}</h2><p>${esc(TX('goal'))}</p><div class="st">${st.map((s, i) => `<div><i>${ic[i]}</i>${esc(s)}</div>`).join('')}</div>
@@ -111,19 +112,19 @@ const MINI = (() => {
     const def = defs[id]; if (!def) { done && done(); return; } closeOvl(); try { closeDialog(true); } catch (e) {} $('title').classList.add('hidden'); if (E.player.vehicle) { E.player.vehicle = null; } E.player.anim = null;
     onDone = done; S = {id, def, t:0, T:0, mode:'load', tap:{}, touch:{}, ad:AD[id] || 1, phase:E.phase, fov:camera.fov, near:camera.near}; E.state = 'mini'; S.was = CINE._k.hideHud(); E.prompt.style.display = 'none'; $('labels').style.display = 'none';
     if (isTouch) { const tch = $('touch'); tch.classList.remove('hidden'); S.tHid = [...tch.querySelectorAll('button,[id^=t]')].filter(b => /^t[A-Z]/.test(b.id) && !b.classList.contains('hidden')); S.tHid.forEach(b => b.classList.add('hidden')); }
-    hud(); addEventListener('keydown', onKey, true); canvas.addEventListener('pointerdown', onTap); S.ui.addEventListener('pointerdown', onTap); document.addEventListener('visibilitychange', onVis);
+    hud(); addEventListener('keydown', onKey, true); document.addEventListener('visibilitychange', onVis);
     (E.powers || []).forEach(o => { o.sp.visible = o.ring.visible = false; }); E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; });   // tokens and opponents of the map are out of the picture
     try { def.build(S); } catch (e) { console.error(e); }
     if (window.MPOST) MPOST.reset(); M.play(def.music, 1); const w = () => { if (!S) return; if ((def.ready && !def.ready(S)) && (S.lw = (S.lw || 0) + 1) < 120) { setTimeout(w, 100); return; } film(def.story(S), 'film', card); $m('mgFade').style.opacity = 0; }; setTimeout(w, 350);
   }
-  function end() { if (!S) return; const d = onDone, s = S; onDone = null; removeEventListener('keydown', onKey, true); canvas.removeEventListener('pointerdown', onTap); document.removeEventListener('visibilitychange', onVis); closeOvl();
+  function end() { if (!S) return; const d = onDone, s = S; onDone = null; removeEventListener('keydown', onKey, true); document.removeEventListener('visibilitychange', onVis); closeOvl();
     try { s.def.end && s.def.end(s); } catch (e) { console.error(e); } s.ui.remove(); if (window.MPOST) MPOST.free(); $('labels').style.display = ''; try { CINE._k.restoreHud(s.was); } catch (e) {} if (s.tHid) { s.tHid.forEach(b => b.classList.remove('hidden')); $('touch').classList.add('hidden'); $('touch').style.opacity = ''; }
     camera.fov = s.fov; camera.near = s.near; camera.up.set(0, 1, 0); camera.updateProjectionMatrix(); S = null; if (d) d(s.won); }
   // ---------------------------------------------------------------- one frame
   function update(dt) { if (!S || S.paused) return; S.T += dt; const D = S.def;
     if (S.mode === 'load') return;
     const I = input(); if (S.hint !== HINT() && S.mode !== 'film') buttons(); tickText(dt);
-    if (S.mode === 'film' || S.mode === 'after') { if (I.any) S.skipReq = true; S.st += dt; const o = S.shots[S.si]; if (S.skipReq) { S.skipReq = false; if (S.st > 0.35) { S.st = 1e9; if (S.mode === 'film' && S.shots.length > 1 && S.T > 1) { /* one press moves on by one shot */ } } } if (S.st >= o.d) { nextShot(S.st > 1e8); if (!S || (S.mode !== 'film' && S.mode !== 'after')) return; } const q = S.shots[S.si]; if (q && q.cam) q.cam(cl(S.st / q.d, 0, 1), S.st, dt); D.ambient(S, dt, S.mode); return; }
+    if (S.mode === 'film' || S.mode === 'after') { S.st += dt; const o = S.shots[S.si]; if (S.st >= o.d) { nextShot(); if (!S || (S.mode !== 'film' && S.mode !== 'after')) return; } const q = S.shots[S.si]; if (q && q.cam) q.cam(cl(S.st / q.d, 0, 1), S.st, dt); D.ambient(S, dt, S.mode); return; }
     if (S.mode === 'result') { S.rt0 += dt; if (S.rt0 > 0.5 && I.any && I.a) { leave2(); return; } D.ambient(S, dt, 'after'); return; }
     if (S.mode === 'card') { if (I.aP || (I.any && I.a)) { go(); return; } D.ambient(S, dt, 'card'); return; }
     if (I.pause && (S.mode === 'run' || S.mode === 'count')) { pause(); return; }
@@ -131,7 +132,7 @@ const MINI = (() => {
     if (S.mode === 'run') { S.t += dt; D.run(S, dt, I); return; }
     if (S.mode === 'wait') { S.waitT += dt; D.ambient(S, dt, 'won'); if (S.waitT > (D.winHold || 1.2)) film(D.after(S), 'after', () => { if (D.result) result(D.result(S)); else leave(); }); return; }
     D.ambient(S, dt, S.mode); }
-  const M_ = {defs, OF, start, update, end, pause, get S() { return S; }, get active() { return !!S; }, TX, TC, $m, msg, radio, act, lives, vig, clock, lose, cl, sm, snd:playS,
+  const M_ = {defs, OF, filmNow, start, update, end, pause, get S() { return S; }, get active() { return !!S; }, TX, TC, $m, msg, radio, act, lives, vig, clock, lose, cl, sm, snd:playS,
     win:(hold) => { if (!S || S.mode !== 'run') return; S.won = true; S.mode = 'wait'; S.waitT = 0; vig(0); if (S.def.calm) M.play(S.def.calm, 1); playS('ui_mission_complete', {duck:0.5, must:true}); },
     render:() => !!(S && S.def.render && S.def.render(S)),
     // the test entries of the chapter menu: the map loads, its mission counts as done, the epilogue starts; after the news the game returns to the title screen

@@ -69,7 +69,7 @@ SFX.spatial = (pos, ref = 8, max = 70) => {
 };
 function S(name, o = {}) {
   if (!SFX.init()) return false;
-  if (M.muted || M.fxOn === false) return true;
+  if (M.muted || M.fxOn === false || E.ffwd) return true;
   const arr = SFX.buf[name]; if (!arr) { const m = SFX_META[name]; if (m) SFX.pack(m.p); return false; }
   const ctx = M.ctx, t = ctx.currentTime + (o.delay || 0);
   if (t - (SFX.lastT[name] || -9) < (o.gap ?? 0.06)) return true; // the same sound twice in a few ms: once is enough

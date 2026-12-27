@@ -1101,7 +1101,6 @@ float bl=rV(q*.011+3.)*.6+rV(q*.037)*.4;float sh0=clamp(1.+(k-kx)*(1.1+1.9*bl)+(
     const camSet = (p, a, f) => { const cam = op.cam; cam.position.copy(p); cam.lookAt(a); if (Math.abs(cam.fov - f) > 0.01) { cam.fov = f; cam.updateProjectionMatrix(); } };
     const shake = (t, k) => tmp2.set(Math.sin(t * 1.3) * 0.6 + Math.sin(t * 2.9) * 0.25, Math.sin(t * 1.7 + 1) * 0.5, Math.sin(t * 1.1 + 2) * 0.5).multiplyScalar(k);
     K.begin({
-      skipTo() { K.end(); },
       cleanup() { K.restoreHud(was); try { SFX.ambOverride = null; } catch (e) {} if (op) { [op.A, op.B].forEach(st => st && st.scene && st.scene.traverse(o => { if (o.isMesh && o.geometry && !Object.values(CG).includes(o.geometry)) o.geometry.dispose(); }));
         for (const X of [op.A, op.B]) if (X && X.env) try { X.env.dispose(); } catch (e) {}
         if (op.B && op.B.cube) try { op.B.cube.rt.dispose(); } catch (e) {} if (op.A) Object.values(op.A.chars).concat(Object.values((op.B && op.B.chars) || {})).forEach(c => { const j = ALLCHARS.indexOf(c); if (j >= 0) ALLCHARS.splice(j, 1); }); } op = null; },

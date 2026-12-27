@@ -889,7 +889,7 @@
   P.focus = new THREE.Vector3(-8, 0, 0);
   // ---------- the meeting that leads into the drone race. The square celebrates; across the street Zhao Feng watches from the glass bay of his office in the
   // Lanyun tower, comes down, crosses the square to Lin Mei, introduces himself and invites her to his drone factory, with a dare: a drone race over the city.
-  // Cuts between the square, the tower and the two speakers; subtitles with lip-sync; any key or a tap skips to the fade into the race.
+  // Cuts between the square, the tower and the two speakers; subtitles with lip-sync; skipped like every film (js/skip.js).
   let meet = null;
   const MWHO = [0, 0, 1, 0, 1, 0, 0, 1, 0], MGEST = ['idle', 'bizTalk', 'talk', 'bizTalk', 'talk', 'bizTalk', 'bizTalk', 'talk', 'bizTalk'], TMA = 4.5, TMB = 8.0, TMC = 14.4, TMD = 18.0, TMF = 23.0;
   function meetSetup() {
@@ -914,18 +914,14 @@
     const ui = document.createElement('div'); ui.id = 'cnUI'; ui.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#fff';
     ui.innerHTML = `<div style="position:absolute;left:0;right:0;bottom:7vh;display:flex;flex-direction:column;align-items:center;gap:6px"><div id="cnName" style="background:#1d63c8;padding:3px 12px;font:700 15px Oswald,sans-serif;letter-spacing:.04em;display:none"></div>
       <div id="cnLine" style="background:rgba(6,14,28,.86);max-width:min(84vw,860px);padding:10px 18px;border-radius:8px;font:600 clamp(14px,2vw,20px)/1.42 Inter,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none"></div></div>
-      <div style="position:absolute;right:18px;bottom:16px;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.45);font:600 13px system-ui,sans-serif">⏭ ${esc(T('ui.skipCine'))}</div>
       <div id="cnFade" style="position:absolute;inset:0;background:#fff;opacity:0;transition:opacity 1.2s"></div>`;
     document.body.appendChild(ui);
-    const skip = (e) => { if (!meet || E.state !== 'outro' || E.outroT < 1.2) return; if (e && e.type === 'keydown' && e.repeat) return; meet.skipReq = true; };
-    addEventListener('keydown', skip, true); addEventListener('pointerdown', skip, true);
     let was = null; try { was = CINE._k.hideHud(); } catch (err) {}
-    meet = {office, ZX, door:(P._doors || [])[4], X0, y0, zf, lin, plan, end, ui, skip, was, shot:'', camP:new THREE.Vector3(), camL:new THREE.Vector3(), sayLi:-1, sayEnd:0};
+    meet = {office, ZX, door:(P._doors || [])[4], X0, y0, zf, lin, plan, end, ui, was, shot:'', camP:new THREE.Vector3(), camL:new THREE.Vector3(), sayLi:-1, sayEnd:0};
   }
-  function meetDone() { if (!meet) return; removeEventListener('keydown', meet.skip, true); removeEventListener('pointerdown', meet.skip, true); try { if (meet.was) CINE._k.restoreHud(meet.was); } catch (err) {} meet = null; }
+  function meetDone() { if (!meet) return; try { if (meet.was) CINE._k.restoreHud(meet.was); } catch (err) {} meet = null; }
   function meetUpdate(dt, t) {
     const M = meet, zf = M.zf, lin = M.lin, X0 = M.X0, y0 = M.y0, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-    if (M.skipReq) { M.skipReq = false; if (E.outroT < M.end - 1.4) E.outroT = t = M.end - 1.4; }
     if (t > M.end - 1.35 && !M.faded) { M.faded = true; const f = document.getElementById('cnFade'); if (f) f.style.opacity = 1; S('cine_whoosh'); }
     if (t >= M.end - 0.05) meetDone();
     const li = M.plan.findIndex(o => t >= o.t0 && t < o.t1), L = li >= 0 ? M.plan[li] : null, nmEl = document.getElementById('cnName'), lnEl = document.getElementById('cnLine');
@@ -971,6 +967,7 @@
     for (let i = 0; i < 18; i++) { const o = outfit(pick(['crowd', 'grandpa', 'grandma', 'uni'])); o.skin = pick([0xf0d0b0, 0xe8c4a0]); o.hair = 0x0d0b0a; if (Math.random() < 0.4) o.flag = 'cn'; const c = makeChar(o); c.root.position.set(-8 + rand(-8, 8), 0, rand(-4, 4)); c.root.rotation.y = rand(0, 6); scene.add(c.root); crowd.push({c, flag:!!o.flag}); }
     P.outroDur = 10.5; meet = null; if (window.DRONERACE && !E.drPassed) try { meetSetup(); } catch (err) { console.error(err); meet = null; }
   };
+  P.filmNow = () => ({key:'cnOutro', t:E.outroT, go() { if (meet) { try { meet.office.light(false); } catch (e) {} meet.zf.root.position.set(-5.9, 0, 4.15); meetDone(); } E.outroT = Math.max(E.outroT, P.outroDur); }});   // js/skip.js
   P.outroUpdate = (dt, t) => {
     applyAir(dt);
     if (meet) { meetUpdate(dt, t); if (Math.random() < dt * (t < 21 ? 2 : 0.5)) burst(E.confetti, rand(-20, 4), rand(6, 10), rand(-8, 6), 30, 3, [new THREE.Color(0xde2910), new THREE.Color(0xffde00), new THREE.Color(0x3d8fe0)]); return; }

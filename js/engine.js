@@ -406,7 +406,7 @@ function updPools(dt) { EFX.update(dt); for (const p of E.pools) p.upd(dt); }
 
 // ------------------------------------------------ audio fx
 function sfx(f, d = 0.15, type = 'sine', v = 0.08, f2) {
-  const ctx = M.ctx; if (!ctx || M.muted || !M.fxOn) return;
+  const ctx = M.ctx; if (!ctx || M.muted || !M.fxOn || E.ffwd) return;
   const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, ctx.currentTime + d);
   g.gain.setValueAtTime(v, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d);
@@ -571,8 +571,8 @@ function pollGamepad(dt) {
     if (pr(12) || (gpMove.y > 0.6 && GP.repeat <= 0)) { dlgFocus(-1); GP.repeat = 0.25; }
     if (pr(13) || (gpMove.y < -0.6 && GP.repeat <= 0)) { dlgFocus(1); GP.repeat = 0.25; }
     if (pr(0) || pr(2)) dlgAnswer(dlgFocusIdx); if (pr(1)) closeDialog();
-  } else if ((st === 'cine' || st === 'opening') && !menuButtons().length) {   // cutscenes: any face button, a bumper, Back or Start skips (a second press after the last line continues)
-    if ([0, 1, 2, 3, 4, 5, 8, 9].some(pr)) { if (st === 'cine') { window.CINE && CINE.skip && CINE.skip(); } else if (E._skipCine) E._skipCine({type:'gamepad'}); }
+  } else if (st === 'cine' && !menuButtons().length) {   // films: js/skip.js. Here only the "Continue" button of a call
+    if (pr(0) || pr(9)) { const n = [...document.querySelectorAll('#ccNext,#fnNext')].find(x => x.style.display !== 'none'); if (n) n.click(); }
   } else {
     const list = menuButtons();
     if (list.length) {
