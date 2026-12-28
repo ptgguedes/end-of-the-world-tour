@@ -153,6 +153,9 @@ function lathe(points, color, x, z, sx = 1, sz = 1, y = -1, mat) {
   const m = new THREE.Mesh(g, mat || toon(color, {roughness:0.95})); m.position.set(x, y, z); m.scale.set(sx, 1, sz); scene.add(m); return m;
 }
 // static props: bake a positioned group into instanced batches (one draw call per geometry+material)
+// the view has turned or moved enough for the lists of what is in it to be made again; until then they hold, because they are made with a little room to spare (VIEW_R metres and VIEW_A radians)
+const VIEW_R = 0.8, VIEW_A = 0.05;
+function viewMoved(o, cam) { const p = cam.position, q = cam.quaternion; if (o.q && o.f === cam.fov && o.a === cam.aspect && o.p.distanceToSquared(p) < VIEW_R * VIEW_R * 0.8 && Math.abs(o.q.dot(q)) > Math.cos(VIEW_A * 0.45)) return false; o.p = (o.p || new THREE.Vector3()).copy(p); o.q = (o.q || new THREE.Quaternion()).copy(q); o.f = cam.fov; o.a = cam.aspect; return true; }
 const BAKE = new Map();
 function bake(obj) {
   if (!obj.parent) scene.add(obj); obj.updateMatrixWorld(true);
@@ -442,11 +445,11 @@ function resolve(p, r = 0.4) {
   let hit = false; const py = p.y || 0;
   for (const c of E.colliders) {
     if (c.h !== undefined && py >= c.h - STEP) continue;
-    const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r;
-    if (d < m && d > 0.0001) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; hit = true; }
+    const dx = p.x - c.x, m = c.r + r; if (dx > m || dx < -m) continue; const dz = p.z - c.z, d2 = dx * dx + dz * dz; if (d2 >= m * m) continue; const d = Math.sqrt(d2);
+    if (d > 0.0001) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; hit = true; }
   }
   for (const b of E.boxes) {
-    if (py >= b.h - STEP) continue;
+    if (p.x <= b.x0 - r || p.x >= b.x1 + r || py >= b.h - STEP) continue;
     if (p.x > b.x0 - r && p.x < b.x1 + r && p.z > b.z0 - r && p.z < b.z1 + r) {
       const dl = p.x - (b.x0 - r), dr = (b.x1 + r) - p.x, dd = p.z - (b.z0 - r), du = (b.z1 + r) - p.z;
       const m = Math.min(dl, dr, dd, du);

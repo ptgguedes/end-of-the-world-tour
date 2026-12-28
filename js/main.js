@@ -107,6 +107,7 @@ function startPhase(i) {
   if (PHASES[i] && PHASES[i].id === 'rio' && window.DOWNHILL && !E.quickStart && !E.dhPassed && !PHASES[i]._fromCheckpoint) {   // the Rio prologue: the downhill from the Pão de Açúcar to Copacabana, then the map
     E.dhPassed = true; try { E.run++; closeOvl(); closeDialog(true); DOWNHILL.play(() => startPhase(i)); return; } catch (err) { console.error(err); } }
   E.run++; closeOvl(); closeDialog(true);
+  E.mgPassed = false; if (PHASES[i].id === 'china') E.drPassed = false;   /* every city keeps its own challenge: having played one does not skip the next */
   E.phaseIdx = i; const P = E.phase = PHASES[i]; UI.accent(P.id); SFX.phaseStart(P.id);
   E.bounds = null; E.count = 0; E.hearts = 3; E.lives = E.carryLives || 3; E.timeLeft = E.time0 = Math.round((P.time || 300) * E.cfg().time / 5) * 5; E.ot = false; E.lastScore = null; otBar(false); if (i === 0) SCORE.resetRun(); E.det = 0; E.grace = 2.5; E.hits = 0; E.newsShown = false; E.shot = null; E.megaCD = 0;
   E.cam.base = P.camBase || 6.2; E.cam.dist = E.cam.base; E.cam.pitch = 0.3; E.cam.distMul = 1;
@@ -234,7 +235,7 @@ function showFinal() {
     <div class="ft"><button class="btn alt" id="fMenu">${esc(T('ui.menu'))}</button><button class="btn" id="fAgain">${esc(T('ui.replay'))}</button></div></div>`);
   S('cine_finale_applause', {duck:0.3});
   $('fMenu').onclick = () => location.reload();
-  $('fAgain').onclick = () => startPhase(0);
+  $('fAgain').onclick = () => begin(0);
 }
 E.gameOver = (reason) => {
   if (E.state === 'over') return;

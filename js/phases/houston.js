@@ -24,14 +24,14 @@
 
   // ------------------------------------------------------------------ instanced batches
   // small joinery: dropped beyond this distance, 1 = throws no shadow of its own
-  const FINE = [['case', 95, 1], ['shut', 120, 1], ['leaf', 110, 1], ['dcase', 95, 1], ['gvent', 90, 1], ['dpipe', 80, 1], ['cboard', 90, 1], ['quoin', 90, 1], ['stack', 70, 1], ['whirly', 90], ['dish', 80], ['gdoor', 120, 1], ['plinth', 110, 1], ['ridge', 110, 1], ['hipcap', 90, 1], ['hflag', 110], ['porch', 140], ['arch', 200], ['eaves', 130, 1], ['rake', 130, 1], ['wrake', 120, 1], ['grake', 120, 1], ['pane', 260, 1]];
+  const FINE = [['case', 95, 1], ['shut', 120, 1], ['leaf', 110, 1], ['dcase', 95, 1], ['gvent', 90, 1], ['dpipe', 80, 1], ['cboard', 90, 1], ['quoin', 90, 1], ['stack', 70, 1], ['whirly', 90], ['dish', 80], ['gdoor', 120, 1], ['plinth', 110, 1], ['ridge', 110, 1], ['hipcap', 90, 1], ['hflag', 110], ['porch', 140], ['arch', 200], ['eaves', 130, 1], ['rake', 130, 1], ['wrake', 120, 1], ['grake', 120, 1], ['pane', 260, 1], ['ac', 130, 1], ['bin', 130], ['tramp', 150], ['grill', 110, 1], ['patio', 140, 1], ['bedk', 130, 1]];
   function Inst() {
     const parts = {};
     return {
       add(key, geo, mat, x, y, z, sx, sy, sz, ry = 0, color) { (parts[key] = parts[key] || {geo, mat, items:[]}).items.push([x, y, z, sx, sy, sz, ry, color]); },
       build(cast = true) {
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
-        for (const k in parts) { const p = parts[k]; const tinted = p.items.some(it => it[7] !== undefined); const im = new THREE.InstancedMesh(p.geo, tinted && p.mat.userData.kit ? KIT.tint() : p.mat, p.items.length); im.userData.still = 1;
+        for (const k in parts) { const p = parts[k]; const tinted = p.items.some(it => it[7] !== undefined); const im = new THREE.InstancedMesh(p.geo, tinted && p.mat.userData.kit ? KIT.tint() : p.mat, p.items.length); im.userData.still = 1; im.name = k;
           p.items.forEach((it, i) => { e.set(0, it[6], 0); q.setFromEuler(e); m.compose(v.set(it[0], it[1], it[2]), q, s.set(it[3], it[4], it[5])); im.setMatrixAt(i, m); if (tinted) im.setColorAt(i, it[7] !== undefined ? lin(it[7]) : white); });
           const fd = FINE.find(q => k.startsWith(q[0])); if (fd) im.userData.far = fd[1]; im.frustumCulled = false; im.castShadow = cast && !(fd && fd[2]); im.receiveShadow = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
       }

@@ -451,7 +451,7 @@
       const col = new THREE.Mesh(new THREE.LatheGeometry([[2.4, 0], [2.4, 0.8], [1.9, 1.2], [1.7, 2.2], [1.45, 36], [1.5, 37.4], [2.3, 38.2], [2.5, 39.2], [2.5, 39.8], [0, 39.8]].map(p => new THREE.Vector2(p[0], p[1])), 20), texMat(tex('flute', 64, 64, (g) => { g.fillStyle = '#4c5650'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(i * 8, 0, 3, 64); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(i * 8 + 4, 0, 2, 64); } }), 3, 1, {metalness:0.5, roughness:0.5})); col.position.set(0, 4.4, -104); col.castShadow = true; scene.add(col);
       OBJ.put(MG, OBJ.capital(), 0, 41.0, -104);
       scene.add(MG); MG.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      const st = makeChar({style:'short', top:0, legs:0, hair:0, longSleeve:true}); st.root.traverse(x => { if (x.isMesh) x.material = bz0; }); st.root.scale.setScalar(3.4); st.root.position.set(0, 47, -104); st.root.rotation.y = Math.PI * 0.85; scene.add(st.root); for (let i = 0; i < 20; i++) animChar(st, 0.05, 0, 'statue'); }
+      STILL.put(scene, [{npc:'npc_maestro', pose:'point', x:0, y:47, z:-104, ry:Math.PI * 0.85, s:3.4, mat:bz0}]); }
     {
       { const am = surf('asphalt', 40, 1); am.polygonOffset = true; am.polygonOffsetFactor = -1; am.polygonOffsetUnits = -2; plane(-260, 260, -124, -112, am, 0.0); }
       { const land = (x, z) => (x > 70 && x < 430 && z > -176.6 ? 1 : -1); scene.add(AQUA.open({x0:-1400, x1:1400, z0:-1300, z1:-124, seg:[140, 90], y:SEA, wind:[0.25, 1], L:48, k:[0.05, 0.075, 0.075, 0.05], lift:0.07, scat:0x0f7c96, deep:0x0a4466, bed:0xe2cf9e, abs:[0.6, 0.13, 0.10], slope:0.085, shore:AQUA.shore(land, [-40, -290, 540, -112], 290, 95), caps:0.25, sun:new THREE.Vector3(-60, 70, -90), clouds:0.6, far:1500})); }

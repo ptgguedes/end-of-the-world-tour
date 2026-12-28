@@ -104,11 +104,14 @@ function celInkSkin() { // outline for skinned models: pushed out along the *ski
     _celInkSkin.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);\n#ifdef USE_SKINNING\nmat4 inkSM = bindMatrixInverse * (skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW) * bindMatrix;\nvec3 inkN = normalMatrix * (inkSM * vec4(normal, 0.0)).xyz;\n#else\nvec3 inkN = normalMatrix * normal;\n#endif\nmvPosition.xyz += normalize(inkN) * 0.0012 * clamp(-mvPosition.z, 1.2, 30.0); gl_Position = projectionMatrix * mvPosition;'); }; }
   return _celInkSkin;
 }
-function loadGlb(url, done) { // models ship as base64 inside a .js file (the host serves no .glb), decoded and parsed in memory
-  const go = () => { const b64 = window.GLB_DATA[url], bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); delete window.GLB_DATA[url];
-    new THREE.GLTFLoader().parse(u8.buffer, '', done, e => console.warn('glb', e)); };
-  if (window.GLB_DATA && window.GLB_DATA[url]) return go();
-  const sc = document.createElement('script'); sc.src = url + '.js' + (/hero_jaspal2|npc_chn_(uni|student)_/.test(url) ? '?m=3' : /hero_delhi|enemy_amz_grileiro|npc_(anchor|zhao|maestro|ranger|astronaut)_/.test(url) ? '?m=2' : '');   /* models are kept a week by the browser: one that changed gets a new address */ sc.onload = go; let again = 0; sc.onerror = () => { if (again) { console.warn('model', url); E.modelFail(url); return; } again = 1; setTimeout(() => { const s2 = document.createElement('script'); s2.src = sc.src + (sc.src.includes('?') ? '&' : '?') + 'r=1'; s2.onload = go; s2.onerror = sc.onerror; document.head.appendChild(s2); }, 1500); }; document.head.appendChild(sc);
+function loadGlb(url, done, fail) { // models ship as base64 inside a .js file (the host serves no .glb), decoded and parsed in memory
+  // A phone loses its connection for a moment, or runs short of memory while it unpacks: the model is asked for again, a little later each time, before giving up
+  const v = /hero_jaspal2|npc_chn_(uni|student)_/.test(url) ? '?m=3' : /hero_delhi|enemy_amz_grileiro|npc_(anchor|zhao|maestro|ranger|astronaut)_/.test(url) ? '?m=2' : '';   /* models are kept a week by the browser: one that changed gets a new address */
+  let n = 0; const again = why => { n++; if (n > 5) { console.warn('model', url, why); if (fail) fail(why); return; } setTimeout(ask, [600, 1500, 4000, 8000, 15000][n - 1]); };
+  const go = () => { const b64 = window.GLB_DATA && window.GLB_DATA[url]; if (!b64) return again('empty'); let u8; try { const bin = atob(b64); u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); } catch (e) { delete window.GLB_DATA[url]; return again(e); } delete window.GLB_DATA[url];
+    let ok = false; new THREE.GLTFLoader().parse(u8.buffer, '', g => { if (!ok) { ok = true; done(g); } }, e => { if (!ok) again(e); else console.error('glb', url, e); }); };
+  const ask = () => { if (window.GLB_DATA && window.GLB_DATA[url]) return go(); const sc = document.createElement('script'); sc.src = url + '.js' + v + (n ? (v ? '&' : '?') + 'r=' + n : ''); sc.onload = () => { sc.remove(); go(); }; sc.onerror = () => { sc.remove(); again('network'); }; document.head.appendChild(sc); };
+  ask();
 }
 // accessories (backpack, violin): static textured .glb, parsed once and cloned for each user, toon-shaded like the heroes
 const _acc = {};
@@ -547,20 +550,20 @@ function armWeights(sk) {
 // ------------------------------------------------ nobody is seen before the model is there: a character waiting for its glb is left out of every picture (and of the shadows).
 // E.cut() marks a change of scene: the world stands still under a black curtain until everybody on stage has arrived (or the time is up)
 const PEND = new Map(); E.pend = PEND;
-E.modelFail = url => { for (const [c, p] of PEND) if (p.url === url) PEND.delete(c); };   // a model that cannot be loaded at all: the simple figure is better than nobody
-{ const draw = renderer.render; renderer.render = function (sc, cam) { const film = cam === camera && sc === scene && filming(); if (!PEND.size && !film) return draw.call(renderer, sc, cam); const off = [], hide = r => { if (r.visible) { r.visible = false; off.push(r); } };
-    for (const [c] of PEND) hide(c.root); if (film) for (const c of inTheWay(cam)) hide(c.root); try { draw.call(renderer, sc, cam); } finally { for (const o of off) o.visible = true; } }; }
-// in a film nobody of the crowd stands between the lens and the hero (or whoever speaks), nor right in front of the lens: such a passer-by steps out of the picture for a moment
-const FILM_ST = {cine:1, outro:1, news:1, call:1, final:1, opening:1}, _wayF = new THREE.Vector3(), _wayC = new THREE.Vector3(), _wayD = new THREE.Vector3(); let wayT = -1; const wayL = new Set();
-function filming() { return FILM_ST[E.state] || (E.state === 'mini' && typeof MINI !== 'undefined' && MINI.S && MINI.S.mode !== 'run' && MINI.S.mode !== 'card') || E.filming; }
-function inTheWay(cam) { if (wayT === E.time) return wayL; wayT = E.time; wayL.clear(); if (typeof ALLCHARS === 'undefined') return wayL;
-  const P = cam.position, now = performance.now(), foc = []; cam.getWorldDirection(_wayD); const add = c => { if (!c || !c.root.visible || !c.root.parent || foc.some(f => f.c === c)) return; c.root.getWorldPosition(_wayF); const dx = _wayF.x - P.x, dz = _wayF.z - P.z, d = Math.hypot(dx, dz); if (d < 0.5 || d > 26 || dx * _wayD.x + dz * _wayD.z < 0) return; foc.push({c, x:_wayF.x, y:_wayF.y, z:_wayF.z, d}); };
-  add(E.player && E.player.c); add(E.focusC); for (const c of ALLCHARS) if (c.keepLod && c.sayText) add(c);
-  for (const c of ALLCHARS) { if (!c.root.parent || !c.root.visible || c.keepLod || c.mic || c.sayText || c.staged || foc.some(f => f.c === c)) continue; if (c.wayOff > now) { wayL.add(c); continue; }
-    c.root.getWorldPosition(_wayC); const ex = _wayC.x - P.x, ez = _wayC.z - P.z, ed = Math.hypot(ex, ez); if (ed > 26) continue; let hit = ed < 1.5 && ex * _wayD.x + ez * _wayD.z > -0.3 && Math.abs(P.y - _wayC.y - 1) < 1.6;
-    if (!hit) for (const f of foc) { const fx = (f.x - P.x) / f.d, fz = (f.z - P.z) / f.d, t = ex * fx + ez * fz; if (t < 0.2 || t > f.d - 0.3) continue; const lat = Math.abs(ex * fz - ez * fx); if (lat > 0.62) continue; const k = t / f.d, lo = P.y + (f.y + 0.1 - P.y) * k, hi = P.y + (f.y + 1.75 - P.y) * k; if (_wayC.y + 1.95 > lo && _wayC.y < hi) { hit = true; break; } }
-    if (hit) { c.wayOff = now + 1600; wayL.add(c); } }
-  return wayL; }
+// a model that cannot be had at all: whoever waited for it takes the body of somebody of the same sex who is already here (never the bare figure the poses are computed on); if nobody is, the request starts again later
+E.modelFail = url => { const T = _glbT[url]; if (T) { T.wait = []; if (!T.g) delete _glbT[url]; } const fem = /_f(_\d)?\.glb/.test(url), hero = /hero_|thiago/.test(url), L = Object.values(_glbT).filter(t => t.g && /models\/npc\/npc_/.test(t.url) && /_f(_\d)?\.glb/.test(t.url) === fem);
+  for (const [c, p] of [...PEND]) if (p.url === url) { if (!hero && L.length) attachGlb(c, L[Math.floor(Math.random() * L.length)].url, true); else setTimeout(() => { if (PEND.has(c)) attachGlb(c, url, !hero); }, 20000); } };
+let lensOn = false;
+{ const raw = renderer.render; let deep = 0;   /* the world seen by another lens (the windows of a video call, the mirror of the water): what the main camera left out is there again */
+  const draw = function (sc, cam) { const other = sc === scene && cam !== camera && cam.isPerspectiveCamera; if (other && !deep) { KIT.sift(cam); if (VM.L.length) VM.lodTick(cam); } else if (other) KIT.whole(true); deep++; try { return raw.call(renderer, sc, cam); } finally { deep--; if (other && deep) KIT.whole(false); } };
+  renderer.render = function (sc, cam) { const film = cam.isPerspectiveCamera && (cam === camera || sc !== scene) && sc.isScene && filming(), near = !film && cam === camera && sc === scene && (E.state === 'dialog' || E.state === 'intro' || E.state === 'over' || (E.state === 'play' && E.player && E.player.anim)); const off = [], hide = r => { if (r.visible) { r.visible = false; off.push(r); } };
+    for (const [c] of PEND) hide(c.root); if (sc === scene) for (const c of ALLCHARS) if (!c.glb && c.root.parent) hide(c.root);   /* nobody is ever drawn without a model */
+    if (lensOn && !filming()) { lensOn = false; LENS.reset(); }
+    if (!off.length && !film && !near) return draw.call(renderer, sc, cam); try { if (near) LENS.shoot(sc, cam, hide, () => draw.call(renderer, sc, cam), true); else if (film) { lensOn = true; LENS.shoot(sc, cam, hide, () => draw.call(renderer, sc, cam)); } else draw.call(renderer, sc, cam); } finally { for (const o of off) o.visible = true; } }; }
+// (the camera of the films, and the extras in its way: js/lens.js)
+const FILM_ST = {cine:1, outro:1, news:1, call:1, final:1, opening:1};
+function filming() { return FILM_ST[E.state] || (E.state === 'mini' && typeof MINI !== 'undefined' && MINI.S && MINI.S.mode !== 'run' && MINI.S.mode !== 'card') || ((E.state === 'downhill' || E.state === 'dronerace' || E.state === 'play') && inFilm()); }
+let _ift = -1, _ifv = false; const inFilm = () => { if (_ift !== E.time) { _ift = E.time; try { _ifv = !!(window.SKIP && SKIP.film()); } catch (e) { _ifv = false; } } return _ifv; };
 const onStage = c => { let o = c.root; while (o.parent) o = o.parent; return !!o.isScene; };
 let cutEnd = 0, cutEl = null, cutState = '', cutS = 0;
 E.cut = (ms = 7000) => { cutEnd = performance.now() + ms; };
@@ -615,7 +618,7 @@ const RIGGED = /npc_(anchor|zhao|maestro|ranger|astronaut|chn_uni|chn_student)_|
 function glbTemplate(url, done) {
   const T = _glbT[url] || (_glbT[url] = {g:null, wait:[], mats:null, url}); if (T.g) return done(T);
   T.wait.push(done); if (T.wait.length > 1) return;
-  loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { T.wait = []; return; }
+  loadGlb(url, g => { let sk = null; g.scene.traverse(m => { if (m.isSkinnedMesh) sk = m; }); if (!sk) { E.modelFail(url); return; }
     if (RIGGED.test(url)) sk.geometry.userData.pivotFixed = sk.geometry.userData.armFixed = true;   /* joints placed by hand and shoulders already solved on these bodies */
     if (!RIGGED.test(url)) headRigid(sk, url); if (/enemy_par_blackbloc/.test(url)) blocArms(sk);
     shoulderPivot(sk); if (/hero_delhi/.test(url)) sk.geometry.userData.drape = true; armWeights(sk); hipUnbind(sk); shoulderHelpers(sk); if (!RIGGED.test(url)) try { despike(sk); } catch (e) { console.error('spike', url, e); } if (typeof MOVES !== 'undefined') try { MOVES.addFingers(sk); } catch (e) { console.error('fingers', url, e); }
@@ -623,11 +626,11 @@ function glbTemplate(url, done) {
       if (typeof isTouch !== 'undefined' && isTouch && (E.phase || {}).npcCast && /models\/npc\//.test(url) && !/journalist/.test(url) && !RIGGED.test(url) && map.image && map.image.width > 512) { const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(map.image, 0, 0, 512, 512); if (map.image.close) map.image.close(); map.image = k; map.needsUpdate = true; } }   // a varied cast on a phone: a quarter of the texture memory each
     // the painted texture carries its own shading: one soft band from the light. Contour: a view-angle ink line drawn in the shader (an inverted hull would show through the open sleeves and folds of scanned meshes)
     let lift = false; if (/jaspal/.test(url)) try { lift = deshade(sk, map); } catch (e) { console.error('lift', e); }
-    const ink = sh => { if (lift) LIFT(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
+    const ink = sh => { if (lift) LIFT(sh); LENS.shader(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', 'float inkR = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); gl_FragColor.rgb *= mix(vec3(1.0), ' + (/jaspal/.test(url) ? 'vec3(0.72, 0.62, 0.50)' : 'vec3(0.18)') + ', smoothstep(0.80, 0.93, inkR));\n#include <dithering_fragment>'); };
     T.mats = [1, 0.93, 0.87].map(k => { const m = new THREE.MeshToonMaterial({map, gradientMap:celGrad2(), skinning:true, toneMapped:false}); m.color.setScalar(k); m.onBeforeCompile = ink; if (/jaspal/.test(url)) m.customProgramCacheKey = () => 'inkSoft' + (lift ? 'L' : ''); return m; });   // three shades so a crowd of the same model does not look stamped
     sk.geometry.computeBoundingSphere(); sk.geometry.boundingSphere.radius *= 1.35;   // room for raised arms and strides when the crowd is frustum-culled
     T.ink = ink;   // T.mouth is found the first time someone with this model speaks
-    T.g = g; const w = T.wait; T.wait = []; w.forEach(f => f(T)); });
+    T.g = g; const w = T.wait; T.wait = []; w.forEach(f => { try { f(T); } catch (e) { console.error('model', url, e); } }); }, () => E.modelFail(url));
 }
 // ------------------------------------------------ no two people alike: each member of a varied crowd (P.npcCast) wears the shared model with its own colours.
 // The shader tells skin (warm, medium saturation), hair (dark, on the head, away from the face) and clothes apart in the model's texture: skin takes another complexion,
@@ -641,7 +644,7 @@ function randomVary(o = {}) {
 }
 function varyShader(sh, v, T) {
   const id = String(T.url).split('/').pop().replace('.glb', ''), mo = MOUTH_AT[id], my = mo ? mo[0] : 1.4;
-  Object.assign(sh.uniforms, {vSkin:{value:new THREE.Vector3(...v.skin)}, vHair:{value:new THREE.Vector4(...(v.hair || [1, 1, 1]), v.hair ? 1 : 0)}, vTop:{value:new THREE.Vector4(...(v.top || [1, 1, 1]), v.top ? 1 : 0)}, vLeg:{value:new THREE.Vector3(...v.leg)}, vHue:{value:v.top ? v.hue : 0}, vWhite:{value:v.white ? 1 : 0}, vCast:{value:new THREE.Vector4(...(v.cast || [0, 0, 0]), v.cast ? 1 : 0)}, vY:{value:new THREE.Vector3(my - 0.1, my + 0.115, 0.86)}});
+  Object.assign(sh.uniforms, {vSkin:{value:new THREE.Vector3(...(v.skin || [1, 1, 1]))}, vHair:{value:new THREE.Vector4(...(v.hair || [1, 1, 1]), v.hair ? 1 : 0)}, vTop:{value:new THREE.Vector4(...(v.top || [1, 1, 1]), v.top ? 1 : 0)}, vLeg:{value:new THREE.Vector3(...(v.leg || [1, 1, 1]))}, vHue:{value:v.top ? v.hue : 0}, vWhite:{value:v.white ? 1 : 0}, vCast:{value:new THREE.Vector4(...(v.cast || [0, 0, 0]), v.cast ? 1 : 0)}, vY:{value:new THREE.Vector3(my - 0.1, my + 0.115, 0.86)}});
   sh.vertexShader = 'varying vec3 vVp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vVp = position;');
   sh.fragmentShader = 'varying vec3 vVp; uniform vec3 vSkin; uniform vec4 vHair; uniform vec4 vTop; uniform vec3 vLeg; uniform float vHue; uniform float vWhite; uniform vec4 vCast; uniform vec3 vY;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     if (vUv.x < 3.5) { vec3 q = sqrt(max(diffuseColor.rgb, 0.0)); float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)), st = (mx - mn) / max(mx, 0.01), hu = (q.g - q.b) / max(mx - mn, 0.01), lu = dot(q, vec3(0.3, 0.59, 0.11));
@@ -666,13 +669,15 @@ function adoptProp(c, o, i) { const G = c.glb, hb = G.B['hand_' + (i ? 'p' : 'n'
 const NPC_ALIAS = {owner:'shopkeeper', grandpa:'grandparent', grandma:'grandparent'};
 function npcModelUrl(o) {
   const have = window.NPC_MODELS || {}, P = E.phase || {}, g = o.female ? 'f' : 'm', reg = P.npcRegion, ids = [];
-  if (o.npc === false || o.glb) return null;
+  if (o.glb) return null;
   if (P.npcCast && !o.npc && o.kind) { const id = P.npcCast(o); if (id && have[id]) return 'models/npc/' + id + '.glb'; }   // a map with its own varied casting
   if (!o.npc && o.kind === 'uni' && /^(gva|hou|bcn)$/.test(reg || '') && !(typeof isTouch !== 'undefined' && isTouch) && Math.random() < 0.35) ids.push('npc_chn_uni_' + g);   // exchange students on the campuses of Geneva, Houston and Barcelona
   if (o.npc) ids.push(o.npc + '_' + g, o.npc);
   else if (o.kind) { const k = NPC_ALIAS[o.kind] || o.kind; const gen = !reg || P.npcGeneric !== false; if (reg) ids.push(`npc_${reg}_${k}_${g}`, `npc_${reg}_${k}`); if (gen) ids.push(`npc_${k}_${g}`); if (k !== 'bather') { if (reg) ids.push(`npc_${reg}_crowd_${g}`); if (gen) ids.push(`npc_crowd_${g}`); } }   // own kind first (map, then shared), then the map's crowd, then the shared crowd: a street never mixes the two styles
   for (const id of ids) { const n = have[id]; if (n) return 'models/npc/' + id + (n > 1 ? '_' + (o.variant ? (o.variant - 1) % n + 1 : 1 + (Math.random() * n | 0)) : '') + '.glb'; }   // o.variant picks a given variant (1…n), else one at random   // n > 1: variants id_1 … id_n
-  return null;
+  // a kind this map has no body for (or a list of models that did not arrive): the people of the shared cast
+  if (!npcModelUrl.told) npcModelUrl.told = {}; const kk = (o.npc || o.kind || '?') + '_' + g; if (!npcModelUrl.told[kk]) { npcModelUrl.told[kk] = 1; console.warn('cast', kk); }
+  return 'models/npc/npc_' + ({business:1, student:1, uni:1, worker:1, teacher:1, retiree:1, rocker:1, artist:1, geek:1, lawyer:1, engineer:1, shopkeeper:1, skater:1, cowboy:1}[o.kind] ? o.kind : /grand/.test(o.kind || '') ? 'grandparent' : /worker|ranger|mason/.test(o.npc || '') ? 'worker' : 'crowd') + '_' + g + '.glb';
 }
 function attachGlb(c, url, npc) {
   if (!THREE.GLTFLoader) return;
@@ -681,7 +686,7 @@ function attachGlb(c, url, npc) {
     if (npc && !THREE.SkeletonUtils) return;
     const scn = THREE.SkeletonUtils ? THREE.SkeletonUtils.clone(T.g.scene) : T.g.scene;
     let sk = null; scn.traverse(m => { if (m.isSkinnedMesh) sk = m; }); driveHelpers(sk);
-    sk.material = npc && c.vary ? varyMat(T, c.vary) : T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; c.glbT = T; { const LD = window.LEADS && LEADS[String(T.url).split('/').pop().replace('.glb', '')]; if (LD && !c.movePool) c.movePool = LD; } c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
+    sk.material = npc && c.vary ? varyMat(T, c.vary) : T.mats[npc ? c.tint || 0 : 0]; c.glbSk = sk; sk.who = c; c.glbT = T; { const LD = window.LEADS && LEADS[String(T.url).split('/').pop().replace('.glb', '')]; if (LD && !c.movePool) c.movePool = LD; } c.glbMat = sk.material; sk.castShadow = true; sk.receiveShadow = false; sk.frustumCulled = !!npc;
     const B = {}; sk.skeleton.bones.forEach(b => { B[b.name] = b; }); scn.updateMatrixWorld(true);
     const wp = n => B[n].getWorldPosition(new THREE.Vector3());
     const r0 = (a, b, spread = 0) => { const d = wp(b).sub(wp(a)).normalize(); return new THREE.Quaternion().setFromUnitVectors(d, new THREE.Vector3(Math.sign(d.x) * spread, -1, 0).normalize()); }; // arms rest slightly away from the body
@@ -728,7 +733,7 @@ function attachGlb(c, url, npc) {
     if (npc) {   // a crowd member: the procedural body hides, the props in its hands go to the model's hands; placards and flags on the root stay where they are
       const props = []; c.wrists.forEach((w, i) => w.children.forEach(o => { if (!c.handBase[i].has(o) && !o.userData.merged) props.push([o, i]); }));
       c.body.traverse(m => { if (m.isMesh && !m.userData.instr) m.visible = false; });
-      if (c.opts.paint !== undefined) sk.material = c.glbMat = paintMat(T, c.opts.paint); c.root.add(scn); c.glb = G; c.glbNpc = true; c.glbScene = scn; scn.visible = c.body.visible;
+      if (c.opts.paint !== undefined) sk.material = c.glbMat = paintMat(T, c.opts.paint); c.root.add(scn); c.glb = G; c.glbNpc = true; restOutOfView(c); c.glbScene = scn; scn.visible = c.body.visible;
       /* a laptop, a tablet or books are really held: on the forearm, the hand under them (BAND.boardIK), instead of hanging from the wrist */
       const xs = c.opts.extras || [], carry = xs.includes('laptop') ? (/engineer/.test(c.opts.npc || c.opts.kind || '') ? 'tablet' : 'laptop') : xs.includes('books') ? 'books' : xs.includes('bible') ? 'bible' : null;
       if (carry && typeof BAND !== 'undefined' && BAND.giveCarry && sk.geometry.userData.fingers && sk.geometry.userData.fingers.n && c.opts.paint === undefined) { for (let q = props.length - 1; q >= 0; q--) if (props[q][1] === 0) { props[q][0].visible = false; props.splice(q, 1); } if (!c.board) BAND.giveCarry(c, carry, 0); }
@@ -1282,7 +1287,18 @@ function makeChar(o) {
 
 // ---------- natural animation (targets + smoothing)
 const NOGAIT = new Set(['volley', 'header', 'bike', 'gkGetupBall', 'poke', 'drive', 'ride', 'scooter', 'enter', 'dive', 'jump', 'slide', 'getup', 'gkGetup', 'gkCatch', 'gkSave', 'gkJump', 'gkReady', 'gkHold', 'gkThrow', 'receive', 'kick', 'statue', 'pose']);
+// While a map is being played, people outside the picture and people far away cost less: out of view one frame in eight is worked out (and the bones stay where they are), beyond 45 m one in two, beyond 80 m one in three.
+// The time they skip is given back to them at the next frame they get, so nobody walks slower for it
+const _vF = new THREE.Frustum(), _vM = new THREE.Matrix4(), _vS = new THREE.Sphere(); let _vT = -1;
+function viewRate(c) { if (_vT !== E.time) { _vT = E.time; _vM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _vF.setFromProjectionMatrix(_vM); }
+  const p = c.root.position; if (c.root.parent !== scene) return 1; const d = Math.sqrt((p.x - camera.position.x) ** 2 + (p.z - camera.position.z) ** 2); if (d > 128) return 8; _vS.center.set(p.x, p.y + 1, p.z); _vS.radius = 3.6 + d * 0.28; return _vF.intersectsSphere(_vS) ? d > 80 ? 3 : d > 45 ? 2 : 1 : 8; }
 function animChar(c, dt, speed, mode = 'walk') {
+  if (E.state === 'play' && c.glbNpc && !c.keepLod && dt > 0 && dt < 0.06 && !E.cam.snap && !E.filming) { const n = viewRate(c); c._ad = (c._ad || 0) + dt; c._ak = c._ak === undefined ? Math.random() * 24 | 0 : c._ak + 1; if (n === 8) c._outT = E.time;
+    if (n > 1 && c._ak % n && c._am === mode) { c.spd = speed; return; } dt = c._ad; }
+  c._ad = 0; c._am = mode; animBody(c, dt, speed, mode); }
+const _oUM = THREE.Object3D.prototype.updateMatrixWorld;
+function restOutOfView(c) { c.root.updateMatrixWorld = function (force) { if (c._outT === E.time && E.state === 'play') { if (this.matrixAutoUpdate) this.updateMatrix(); if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); c._late = 1; return; } const f = force || c._late; c._late = 0; _oUM.call(this, f); }; }
+function animBody(c, dt, speed, mode = 'walk') {
   // some phase scripts move a character without telling how fast: measure how far the root really went, so it walks instead of sliding
   const rp = c.root.position;
   if (c.mPrev && dt > 0 && !NOGAIT.has(mode)) { const md = Math.hypot(rp.x - c.mPrev.x, rp.z - c.mPrev.z) / dt; c.mSpd = (c.mSpd || 0) * 0.75 + (md < 12 ? md : 0) * 0.25; if (speed < 0.15 && c.mSpd > 0.45) speed = Math.min(c.mSpd, 6); }

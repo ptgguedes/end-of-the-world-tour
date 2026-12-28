@@ -206,7 +206,7 @@ VM.lodScan = () => { const S = VM.SETS[VM.ctx]; if (!S || typeof scene === 'unde
     for (let i = 0; i < n; i++) { const k = i * 16; H[i] = Math.hypot(mats[k + 4], mats[k + 5], mats[k + 6]); W[i] = Math.max(Math.hypot(mats[k], mats[k + 1], mats[k + 2]), Math.hypot(mats[k + 8], mats[k + 9], mats[k + 10])); }
     const e = {hi, mats, cols, H, W, n, A:VM.get(c)}; if (I) { e.imp = VM.impBatch(I, mats, n); scene.add(e.imp); }
     // copies past the area the sun's shadow map covers go to a twin batch that casts no shadow (they could not cast one into view anyway)
-    for (const [key, geo] of [['mid', VM.lite(e.A, 34)], ['far', e.imp ? null : VM.lite(e.A, 15)]]) { if (!geo) continue; const t = e[key] = new THREE.InstancedMesh(geo, hi.material, n); t.castShadow = false; t.receiveShadow = true; t.frustumCulled = false; t.userData.vmLod = true; t.count = 0; if (cols) t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); scene.add(t); } VM.L.push(e); }
+    for (const [key, geo] of [['mid', VM.lite(e.A, 34)], ['mds', VM.lite(e.A, 34)], ['far', e.imp ? null : VM.lite(e.A, 20)]]) { if (!geo || (key === 'mds' && geo === e.A.geo)) continue; const t = e[key] = new THREE.InstancedMesh(geo, hi.material, n); t.castShadow = key === 'mds';   /* mds: far enough for the lighter twin, near enough to throw a shadow */ t.receiveShadow = true; t.frustumCulled = false; t.userData.vmLod = true; t.count = 0; if (cols) t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); scene.add(t); } VM.L.push(e); }
   if (!scene.userData.vmTick) { scene.userData.vmTick = true; const prev = scene.onBeforeRender;
     scene.onBeforeRender = function (r, s, cam) { prev.apply(this, arguments); if (VM.L.length && typeof camera !== 'undefined' && cam === camera) VM.lodTick(cam); }; }
   VM.lodM = null; };
@@ -219,22 +219,22 @@ VM.lite = (A, cells) => { const k = 'l' + cells; if (A[k]) return A[k]; const g 
   for (let j = 0; j < C.length; j++) { for (let q = 0; q < 3; q++) P[j * 3 + q] /= C[j]; const l = Math.hypot(N[j * 3], N[j * 3 + 1], N[j * 3 + 2]) || 1; N[j * 3] /= l; N[j * 3 + 1] /= l; N[j * 3 + 2] /= l; }
   const m = I.length, P2 = new Float32Array(m * 3), N2 = new Float32Array(m * 3), U2 = new Float32Array(m * 2); for (let i = 0; i < m; i++) { const j = I[i] * 3, t = (i / 3 | 0) * 2; for (let q = 0; q < 3; q++) { P2[i * 3 + q] = P[j + q]; N2[i * 3 + q] = N[j + q]; } U2[i * 2] = T[t]; U2[i * 2 + 1] = T[t + 1]; }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P2, 3)); o.setAttribute('normal', new THREE.BufferAttribute(N2, 3)); o.setAttribute('uv', new THREE.BufferAttribute(U2, 2)); o.computeBoundingSphere(); return A[k] = o; };
-VM.FAR2 = 150;   // metres beyond which the lightest twin takes over
+VM.FAR2 = 105;   // metres beyond which the lightest twin takes over
 VM._fr = new THREE.Frustum(); VM._pm = new THREE.Matrix4(); VM._sp = new THREE.Sphere();
+VM.NEAR = 44;   // … and within which they keep every leaf
 VM.SHADOW = 62;   // metres from the camera within which copies cast shadows (the sun's shadow map spans 84 m around the player)
-VM.lodTick = (cam) => { cam.updateMatrixWorld(); VM._pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-  if (VM.lodM && VM.lodM.equals(VM._pm)) return; VM.lodM = (VM.lodM || new THREE.Matrix4()).copy(VM._pm); VM._fr.setFromProjectionMatrix(VM._pm);
+VM.lodTick = (cam) => { cam.updateMatrixWorld(); if (!viewMoved(VM.lodM || (VM.lodM = {}), cam)) return; VM._pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); VM._fr.setFromProjectionMatrix(VM._pm);
   const p = cam.position, fr = VM._fr, sp = VM._sp, SH = VM.SHADOW;
   const put = (B, CA, cols, mats, k, i, j) => { const A = B.instanceMatrix.array; for (let q = 0; q < 16; q++) A[j * 16 + q] = mats[k + q]; if (CA) { CA[j * 3] = cols[i * 3]; CA[j * 3 + 1] = cols[i * 3 + 1]; CA[j * 3 + 2] = cols[i * 3 + 2]; } };
   const done = (B, a, CA) => { B.count = a; const at = B.instanceMatrix; at.updateRange.offset = 0; at.updateRange.count = Math.max(a, 1) * 16; at.needsUpdate = true;
     if (CA) { const ac = B.instanceColor; ac.updateRange.offset = 0; ac.updateRange.count = Math.max(a, 1) * 3; ac.needsUpdate = true; } };
-  for (const e of VM.L) { const {mats, cols, H, W, n} = e, CH = cols ? e.hi.instanceColor.array : null, CM = cols ? e.mid.instanceColor.array : null, CF = cols && e.far ? e.far.instanceColor.array : null, F2 = VM.FAR2 * VM.FAR2, [ra, rb, rz] = e.imp ? VM.RANGE.imp : VM.RANGE.far; let a = 0, b = 0, c = 0;
+  for (const e of VM.L) { const {mats, cols, H, W, n} = e, CH = cols ? e.hi.instanceColor.array : null, CM = cols ? e.mid.instanceColor.array : null, CF = cols && e.far ? e.far.instanceColor.array : null, CS = cols && e.mds ? e.mds.instanceColor.array : null, F2 = VM.FAR2 * VM.FAR2, [ra, rb, rz] = e.imp ? VM.RANGE.imp : VM.RANGE.far; let a = 0, b = 0, c = 0, s2 = 0;
     for (let i = 0; i < n; i++) { const k = i * 16, h = H[i], x = mats[k + 12], y = mats[k + 13], z = mats[k + 14], dx = x - p.x, dy = y - p.y, dz = z - p.z, d2 = dx * dx + dy * dy + dz * dz, cr = Math.max(h, W[i]) * 0.75;
       const rs = (ra + rb * h) * (1 + rz) + 1; if (d2 > rs * rs) continue;   // past the hand-over band (impostor) or the fade-out
       sp.center.set(x, y + h * 0.5, z);
-      if (d2 < (SH + cr) * (SH + cr)) { sp.radius = cr + h * 1.5; if (fr.intersectsSphere(sp)) put(e.hi, CH, cols, mats, k, i, a++); }   // the crown, and the shadow it may cast into view
-      else { sp.radius = cr; if (fr.intersectsSphere(sp)) { if (e.far && d2 > F2) put(e.far, CF, cols, mats, k, i, c++); else put(e.mid, CM, cols, mats, k, i, b++); } } }
-    done(e.hi, a, CH); done(e.mid, b, CM); if (e.far) done(e.far, c, CF); } };
+      if (d2 < (SH + cr) * (SH + cr)) { sp.radius = cr + h * 1.5 + VIEW_R + Math.sqrt(d2) * VIEW_A; if (fr.intersectsSphere(sp)) { if (e.mds && d2 > (VM.NEAR + cr) * (VM.NEAR + cr)) put(e.mds, CS, cols, mats, k, i, s2++); else put(e.hi, CH, cols, mats, k, i, a++); } }   // the crown, and the shadow it may cast into view
+      else { sp.radius = cr + VIEW_R + Math.sqrt(d2) * VIEW_A; if (fr.intersectsSphere(sp)) { if (e.far && d2 > F2) put(e.far, CF, cols, mats, k, i, c++); else put(e.mid, CM, cols, mats, k, i, b++); } } }
+    done(e.hi, a, CH); if (e.mds) done(e.mds, s2, CS); done(e.mid, b, CM); if (e.far) done(e.far, c, CF); } };
 // every batch of baked props goes through flushBake: the scan follows it
 if (typeof flushBake === 'function') { const FB = flushBake; flushBake = function () { FB.apply(this, arguments); try { VM.lodScan(); } catch (e) { console.warn('veg lod', e); } }; }
 // ---------------------------------------------------------------- which model a VEG call stands for, on the map being built
