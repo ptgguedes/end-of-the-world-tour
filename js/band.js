@@ -47,7 +47,8 @@ const BAND = (() => {
       tube(g, [[0, 0.008, 0.2], [0, 0.012, 0.27], [0, 0.012, 0.36]], 0.006, m.brass);   // bell pipe
       tube(g, [[-0.012, -0.03, 0.175], [-0.02, -0.06, 0.18], [-0.022, -0.075, 0.2], [-0.012, -0.06, 0.226]], 0.004, m.brass);   // third valve slide
       { const bg = new THREE.Group(); bg.position.y = 0.012; g.add(bg); lathe(bg, flare(0.355, 0.15, 0.006, 0.062), m.brassD); add(bg, new THREE.TorusGeometry(0.062, 0.0035, 6, 30), m.brass, 0, 0, 0.509); }   // bell and its rim
-      return {grips:[V(-0.055, -0.005, 0.135), V(0.06, -0.045, 0.19)], fingers:[V(0.7, -0.3, 0.6), V(-0.7, 0.5, 0.3)], poles:[V(-0.9, -0.5, -0.2), V(0.9, -0.6, 0.1)], tilt:-0.08, rest:{y:-0.2, z:0.2, pitch:1.15}};
+      return {h:[[V(-0.006, -0.004, 0.18), V(0.5, 0.35, 0.8), V(0.8, -0.35, -0.3), 0.55], [V(0.004, -0.046, 0.168), V(0.1, 0.55, 0.83), V(-1, 0.05, 0.05), 0.78]], poles:[V(-0.9, -0.6, -0.2), V(0.9, -0.6, 0)], tilt:-0.08,
+        rest:{x:0.03, y:-0.13, z:0.10, z2:V(0.20, -0.93, 0.30), y2:V(0.12, 0.35, 0.93), h:[[V(-0.004, -0.02, 0.135), V(0.62, -0.72, 0.30), V(0.45, -0.05, -0.9), 0.72], [V(0.004, -0.03, 0.215), V(-0.72, -0.62, 0.30), V(-0.45, -0.05, -0.9), 0.74]], poles:[V(-0.85, -0.6, -0.35), V(0.85, -0.6, -0.35)]}};
     },
     trombone(g, P) { const m = mats();
       lathe(g, [[0.004, 0], [0.014, 0.004], [0.011, 0.016], [0.006, 0.036], [0.007, 0.06]], m.silver);
@@ -62,7 +63,8 @@ const BAND = (() => {
       cyl(g, 0.005, 0.12, m.brass, 0.038, -0.06, 0.04, 'x');   // bell brace (the left hand's grip)
       const bell = lathe(g, flare(0.25, 0.27, 0.0075, 0.105), m.brassD); bell.position.set(0.075, -0.12, 0);
       add(g, new THREE.TorusGeometry(0.106, 0.005, 6, 36), m.brass, 0.075, -0.12, 0.522);
-      return {grips:[V(-0.03, -0.09, 0.26), V(0.07, -0.08, 0.0)], fingers:[V(0.4, 0.8, 0.2), V(-0.5, 0.75, 0.3)], poles:[V(-0.9, -0.6, -0.1), V(0.8, -0.7, -0.2)], tilt:-0.05, rest:{y:-0.18, z:0.12, pitch:1.25}, gripSlide:0};
+      return {h:[[V(0, -0.05, 0.3), V(0.35, 0.65, 0.68), V(0.9, -0.2, -0.2), 0.7], [V(0.04, -0.06, 0.045), V(-0.1, 0.7, 0.7), V(-1, 0, 0), 0.75]], poles:[V(-0.9, -0.6, -0.1), V(0.8, -0.7, -0.2)], tilt:-0.05,
+        rest:{x:-0.05, y:-0.03, z:0.10, z2:V(0.10, -0.97, 0.20), y2:V(-0.98, -0.08, 0.10), h:[[V(0, -0.045, 0.3), V(0.70, -0.45, 0.50), V(0.45, 0.05, -0.85), 0.74], [V(0.075, -0.12, 0.17), V(-0.70, -0.50, 0.42), V(-0.45, 0.05, -0.85), 0.74]], poles:[V(-0.85, -0.6, -0.35), V(0.85, -0.6, -0.35)]}};
     },
     tuba(g, P) { const m = mats();   // upright in front of the body, the bell above the left shoulder; mouthpiece at the lips
       lathe(g, [[0.005, 0], [0.019, 0.005], [0.015, 0.022], [0.008, 0.045]], m.silver);
@@ -75,7 +77,9 @@ const BAND = (() => {
       add(g, new THREE.TorusGeometry(0.12, 0.012, 8, 32), m.brass, 0.15, -0.42, 0.16);   // wraps in front
       add(g, new THREE.TorusGeometry(0.085, 0.01, 8, 28), m.brass, 0.15, -0.44, 0.175);
       tube(g, [[0.06, -0.38, 0.09], [0.12, -0.3, 0.14], [0.2, -0.3, 0.13], [0.245, -0.36, 0.1]], 0.014, m.brass);
-      return {grips:[V(-0.06, -0.27, -0.03), V(0.17, -0.5, 0.0)], fingers:[V(0.5, -0.3, 0.8), V(0.4, 0.2, 0.9)], scale:0.85, poles:[V(-0.9, -0.4, -0.2), V(0.9, -0.5, -0.1)], tilt:-0.05, rest:{y:-0.05, z:0.06, pitch:0.1}, big:true};
+      const hv = [V(0.0, -0.285, 0.055), V(0.62, -0.30, 0.72), V(0.1, -0.92, -0.32), 0.42], hb = [V(0.17, -0.80, 0.10), V(-0.62, 0.05, 0.78), V(0.08, 1, 0.02), 0.34];
+      return {h:[hv, hb], scale:0.85, poles:[V(-0.95, -0.4, -0.25), V(0.95, -0.35, -0.3)], tilt:-0.05, strap:[0.03, [[-0.02, -0.40, 0.07], [0.20, -0.45, 0.06]]],
+        rest:{mouth:true, x:0, y:-0.105, z:0.075, z2:V(0, -0.02, 1), y2:V(-0.03, 1, 0.02), h:[hv, hb], poles:[V(-0.95, -0.4, -0.25), V(0.95, -0.35, -0.3)]}};
     },
     sax(g, P) { const m = mats();
       lathe(g, [[0.004, 0], [0.011, 0.01], [0.01, 0.06]], m.ebony);
@@ -85,8 +89,9 @@ const BAND = (() => {
       { const b = add(g, new THREE.TorusGeometry(0.1, 0.04, 12, 22, Math.PI), m.brass, -0.015, -0.597, 0.167); b.rotation.set(0, Math.PI / 2, Math.PI); }   // bow
       { const bg = new THREE.Group(); bg.position.set(-0.015, -0.6, 0.267); bg.quaternion.setFromUnitVectors(V(0, 0, 1), V(0, 0.939, 0.342)); g.add(bg); lathe(bg, flare(0, 0.22, 0.04, 0.08, 7), m.brassD, 24); add(bg, new THREE.TorusGeometry(0.08, 0.005, 6, 30), m.brass, 0, 0, 0.224); }   // bell
       P.keys = []; for (let i = 0; i < 6; i++) { const at = b0.clone().addScaledVector(bd, 0.1 + i * 0.062), r = 0.016 + 0.024 * (0.1 + i * 0.062) / 0.48; const k = add(g, new THREE.CylinderGeometry(0.011, 0.011, 0.006, 12), m.pearl); k.position.copy(at).add(V(0, -bd.z, bd.y).multiplyScalar(-r - 0.003)); aim(k, V(0, -bd.z, bd.y).negate()); P.keys.push(k); }
-      tube(g, [[0, 0.0, 0.0], [0, 0.08, -0.06], [0, 0.18, -0.09]], 0.004, m.strap, 8);
-      return {grips:[V(-0.07, -0.46, 0.05), V(0.06, -0.24, 0.05)], fingers:[V(0.8, -0.2, 0.5), V(-0.8, -0.2, 0.5)], poles:[V(-0.9, -0.5, -0.3), V(0.9, -0.6, -0.2)], tilt:-0.08, rest:{y:-0.04, z:0.05, pitch:0.15}};
+      const hr = [V(-0.03, -0.47, 0.085), V(0.62, -0.16, 0.76), V(0.76, 0, -0.62), 0.52], hl = [V(-0.004, -0.27, 0.105), V(-0.62, -0.10, 0.76), V(-0.76, 0, -0.62), 0.52];
+      return {h:[hr, hl], poles:[V(-0.9, -0.5, -0.35), V(0.9, -0.6, -0.3)], tilt:-0.08, strap:[0.014, [[-0.012, -0.15, 0.105], [0.004, -0.15, 0.105]]],
+        rest:{mouth:true, x:0.015, y:-0.24, z:0.04, z2:V(0.05, -0.05, 1), y2:V(0.10, 1, 0.05), h:[hr, hl], poles:[V(-0.9, -0.5, -0.35), V(0.9, -0.6, -0.3)]}};
     },
     clarinet(g, P) { const m = mats(), d = V(0, -0.74, 0.67).normalize(), at = (k) => d.clone().multiplyScalar(k);
       const L = (pts, mat, seg) => { const o = lathe(g, pts, mat, seg); o.quaternion.setFromUnitVectors(V(0, 0, 1), d); return o; };
@@ -94,44 +99,45 @@ const BAND = (() => {
       L([[0.0125, 0.13], [0.0125, 0.58]], m.ebony, 16); L(flare(0.57, 0.11, 0.0125, 0.042, 7), m.ebony, 22);
       for (const k of [0.072, 0.128, 0.3, 0.33, 0.57, 0.66]) { const r = add(g, new THREE.TorusGeometry(0.0135, 0.0022, 6, 18), m.silver); r.position.copy(at(k)); r.quaternion.setFromUnitVectors(V(0, 0, 1), d); }
       P.keys = []; for (let i = 0; i < 7; i++) { const k = add(g, new THREE.CylinderGeometry(0.004, 0.004, 0.004, 8), m.silver); k.position.copy(at(0.18 + i * 0.055)).add(V(0, 0.0095, 0.0105)); aim(k, V(0, 0.67, 0.74)); P.keys.push(k); }
-      return {grips:[at(0.4).add(V(-0.02, -0.05, -0.035)), at(0.2).add(V(0.02, -0.05, -0.035))], fingers:[V(0.6, 0, 0.8), V(-0.6, 0, 0.8)], poles:[V(-0.9, -0.6, -0.1), V(0.9, -0.6, -0.1)], tilt:0, rest:{y:-0.06, z:0.08, pitch:0.5}};
+      return {h:[[at(0.42), V(0.62, 0.42, 0.66), V(0.74, -0.18, -0.62), 0.5], [at(0.225), V(-0.62, 0.42, 0.66), V(-0.74, -0.18, -0.62), 0.5]], poles:[V(-0.9, -0.6, -0.1), V(0.9, -0.6, -0.1)], tilt:0,
+        rest:{x:0.04, y:-0.03, z:0.10, z2:V(0.04, -0.53, 0.85), y2:V(-0.10, 0.85, 0.53), h:[[at(0.36), V(0.76, -0.50, 0.32), V(0.42, 0, -0.9), 0.78], [at(0.215), V(-0.76, -0.42, 0.32), V(-0.42, 0, -0.9), 0.78]], poles:[V(-0.85, -0.6, -0.35), V(0.85, -0.6, -0.35)]}};
     },
     drum(g, P) { const m = mats();   // marching snare, worn at the hip on a sling
       cyl(g, 0.175, 0.15, m.shellR, 0, 0, 0, 'y', 28); cyl(g, 0.172, 0.004, m.head, 0, 0.078, 0, 'y', 28);
       for (const y of [0.076, -0.076]) add(g, new THREE.TorusGeometry(0.178, 0.009, 6, 32), m.silver, 0, y, 0).rotation.x = Math.PI / 2;
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const l = cyl(g, 0.006, 0.13, m.silver, Math.cos(a) * 0.181, 0, Math.sin(a) * 0.181); }
       add(g, new THREE.CylinderGeometry(0.1765, 0.1765, 0.03, 32, 1, true), m.white, 0, 0.012, 0); add(g, new THREE.CylinderGeometry(0.1768, 0.1768, 0.016, 32, 1, true), m.shellB, 0, -0.016, 0);   // a white and blue band round the red shell
-      tube(g, [[0.15, 0.06, -0.1], [0.12, 0.35, -0.2], [0, 0.55, -0.25], [-0.12, 0.35, -0.2], [-0.15, 0.06, -0.1]], 0.012, m.strap, 24);
       P.sticks = [stick(m, false), stick(m, false)];
-      return {drum:true, at:{y:-0.36, z:0.3}, pitch:-0.22, head:0.08, poles:[V(-0.8, -0.6, -0.4), V(0.8, -0.6, -0.4)]};
+      return {drum:true, at:{y:-0.37, z:0.2}, pitch:0.16, head:0.08, strap:[0.03, [[-0.125, 0.07, -0.125], [0.125, 0.07, -0.125]]], poles:[V(-0.9, -0.55, -0.35), V(0.9, -0.55, -0.35)]};
     },
     bassdrum(g, P) { const m = mats();   // worn upright on the chest, beaten on both heads with felt mallets
       const sh = cyl(g, 0.27, 0.26, m.shellB, 0, 0, 0, 'x', 36);
       for (const x of [-0.131, 0.131]) { cyl(g, 0.262, 0.004, m.head, x, 0, 0, 'x', 36); const h = add(g, new THREE.TorusGeometry(0.272, 0.014, 8, 40), m.shellR, x, 0, 0); h.rotation.y = Math.PI / 2; }
       for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; cyl(g, 0.006, 0.24, m.silver, 0, Math.cos(a) * 0.277, Math.sin(a) * 0.277, 'x'); }
-      tube(g, [[0.1, 0.2, -0.12], [0.1, 0.42, -0.24], [0, 0.5, -0.28], [-0.1, 0.42, -0.24], [-0.1, 0.2, -0.12]], 0.013, m.strap, 24);
       P.sticks = [stick(m, true), stick(m, true)];
-      return {drum:true, bass:true, at:{y:-0.24, z:0.33}, pitch:0, poles:[V(-0.9, -0.4, -0.3), V(0.9, -0.4, -0.3)]};
+      return {drum:true, bass:true, at:{y:-0.25, z:0.25}, pitch:0, strap:[0.036, [[-0.095, 0.245, -0.125], [0.095, 0.245, -0.125]]], poles:[V(-0.95, -0.35, -0.3), V(0.95, -0.35, -0.3)]};
     },
     cymbals(g, P) { const m = mats();
       P.plates = [0, 1].map(() => { const p = new THREE.Group(), d = lathe(p, [[0.0, 0.0], [0.03, 0.004], [0.04, 0.012], [0.06, 0.016], [0.17, 0.03], [0.185, 0.032]], m.bronze, 32); d.rotation.x = 0;
         cyl(p, 0.012, 0.02, m.strap, 0, 0, -0.008, 'z'); add(p, new THREE.TorusGeometry(0.03, 0.007, 6, 14), m.strap, 0, 0, -0.03); return p; });
-      return {cym:true, poles:[V(-0.9, -0.6, -0.3), V(0.9, -0.6, -0.3)]};
+      return {cym:true, poles:[V(-0.9, -0.55, -0.35), V(0.9, -0.55, -0.35)]};
     },
   };
   function stick(m, mallet) { const s = new THREE.Group(); const sh = cyl(s, mallet ? 0.006 : 0.0055, mallet ? 0.36 : 0.4, m.wood, 0, 0, mallet ? 0.18 : 0.2, 'z', 8);
     if (mallet) add(s, new THREE.SphereGeometry(0.038, 14, 10), m.felt, 0, 0, 0.37); else add(s, new THREE.SphereGeometry(0.009, 8, 6), m.wood, 0, 0, 0.4); s.traverse(o => { if (o.isMesh) o.castShadow = true; }); return s; }
 
   // ---------------------------------------------------------------- give / hide the old instrument
+  const off = o => { if (o.parent) o.parent.remove(o); };
   B_.give = (c, type) => {
     if (!BUILD[type] || !c) return false; if (c.band && c.band.type === type) return true;
     if (c.band) B_.take(c);
     const g = new THREE.Group(), P = {}, spec = BUILD[type](g, P); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.instr = 1; } });
-    c.band = {type, g, P, spec, w:0, slide:0, slideT:0}; c.root.add(g); g.visible = false;
+    c.band = {type, g, P, spec, w:0, slide:0, slideT:0, gap:-1}; c.root.add(g); g.visible = false; b_pts(c.band); if (spec.strap) { c.band.strap = ribbon(c, spec.strap[0]); }
+    if (c.board && c.board.kind) { off(c.board.g); c.board = null; }   /* the books or the laptop go into the bag: both hands are for the instrument */
     (P.sticks || []).concat(P.plates || []).forEach(o => { o.visible = false; c.root.add(o); o.traverse(m => { if (m.isMesh) m.userData.instr = 1; }); });
     return true;
   };
-  B_.take = (c) => { const b = c.band; if (!b) return; b.g.removeFromParent(); (b.P.sticks || []).concat(b.P.plates || []).forEach(o => o.removeFromParent()); c.band = null; legacy(c, true); };
+  B_.take = (c) => { const b = c.band; if (!b) return; off(b.g); (b.P.sticks || []).concat(b.P.plates || []).forEach(o => off(o)); if (b.strap) { off(b.strap); b.strap.geometry.dispose(); } c.band = null; legacy(c, true); };
   function legacy(c, show) {   // the simple instrument from makeInstrument (still used before the model arrives)
     if (c.instrG) c.instrG.visible = show;
     const hide = (o) => { if (o.userData.instr) o.visible = show; };
@@ -139,78 +145,96 @@ const BAND = (() => {
     if (c.glb && c.glb.B) ['hand_n', 'hand_p'].forEach(n => { const hb = c.glb.B[n]; if (hb) hb.children.forEach(hide); });
   }
 
+  // points of the instrument that must stay outside the clothes (in its own space)
+  function b_pts(b) { const L = [], v = V(0, 0, 0); b.g.updateMatrixWorld(true); const inv = b.g.matrixWorld.clone().invert(); b.g.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 9)); for (let i = 0; i < a.count; i += st) L.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv).clone()); }); b.pts = L; }
+  // a carrying strap: one ribbon that lies on the shoulders of this body, behind the neck and down both sides of the chest to the two rings of the instrument
+  const RN = 12;   // steps on each side
+  function ribbon(c, w) { const n = RN * 2 + 1, g = new THREE.BufferGeometry(), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); for (let i = 0; i < n - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(ix);
+    const m = new THREE.Mesh(g, M.strapR || (M.strapR = stdMat({color:0x1d2433, roughness:0.8, side:THREE.DoubleSide}))); m.frustumCulled = false; m.castShadow = true; m.visible = false; m.userData.instr = 1; m.w = w; c.root.add(m); return m; }
+  const rP = Array.from({length:RN * 2 + 1}, () => V(0, 0, 0)), rT = V(0, 0, 0), rW = V(0, 0, 0), rNn = V(0, 0, 0), rC = V(0, 0, 0);
+  function drawStrap(c, b, B, s) {
+    const m = b.strap, path = MOVES.strapPath(c, m.w > 0.02 ? 0.082 : 0.062); if (!path) { m.visible = false; return; } m.visible = true; const K = path.length, Bd = MOVES.outline(c), iv = 1 / (c.root.scale.y || 1);
+    for (let sd = 0; sd < 2; sd++) { const sg = sd ? 1 : -1, end = b.spec.strap[1][sd]; rT.set(end[0], end[1], end[2]); b.g.localToWorld(rT); B.chest.worldToLocal(rT).add(Bd.ch);   /* the ring, in the space of the chest at rest */
+      let last = K - 1; while (last > 3 && path[last][1] < rT.y + 0.05) last--;   /* the strap follows the chest down to just above the ring */
+      for (let i = 0; i <= RN; i++) { const u = i / RN, k = u * (last + 1), a = Math.min(last, Math.floor(k)), f = k - a, p = path[a], q = a < last ? path[a + 1] : null, o = rP[RN + sg * i]; const x0 = i ? sg * p[0] : 0;
+        if (q) o.set(sg * (p[0] + (q[0] - p[0]) * f), p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f); else o.set(x0 + (rT.x - x0) * f, p[1] + (rT.y - p[1]) * f, p[2] + (rT.z - p[2]) * f);
+        if (!i) o.x = 0; if (!q && f > 0 && f < 1) { const z = MOVES.frontZ(Bd, o.x, o.y) + 0.006; if (o.z < z) o.z = z; } } }
+    const A = m.geometry.attributes.position, N = m.geometry.attributes.normal; for (let i = 0; i <= RN * 2; i++) { const p = rP[i], a = rP[Math.max(0, i - 1)], q = rP[Math.min(RN * 2, i + 1)]; rC.subVectors(q, a).normalize(); rNn.set(p.x * 0.4, Math.max(0, p.y - Bd.nk.y + 0.1) * 6, p.z - (path[0][2] + 0.02) * 0.5).normalize(); rNn.addScaledVector(rC, -rNn.dot(rC)).normalize(); rW.crossVectors(rC, rNn).multiplyScalar(m.w * 0.5);
+      for (let j = 0; j < 2; j++) { rT.copy(p).addScaledVector(rW, j ? 1 : -1).addScaledVector(rNn, 0.004).sub(Bd.ch); B.chest.localToWorld(rT); c.root.worldToLocal(rT); A.setXYZ(i * 2 + j, rT.x, rT.y, rT.z); } B.chest.getWorldQuaternion(_hq); rT.copy(rNn).applyQuaternion(_hq); c.root.getWorldQuaternion(_hp); rT.applyQuaternion(_hp.invert()); N.setXYZ(i * 2, rT.x, rT.y, rT.z); N.setXYZ(i * 2 + 1, rT.x, rT.y, rT.z); }
+    A.needsUpdate = N.needsUpdate = true;
+  }
   // ---------------------------------------------------------------- per frame, after the body pose (called from syncGlb)
-  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
-  const _f2 = V(0, 0, 0), _o = V(0, 0, 0), _p = V(0, 0, 0), _t = V(0, 0, 0), _a = V(0, 0, 0), _b = V(0, 0, 0), _f = V(0, 0, 0), _u = V(0, 0, 0), _l = V(0, 0, 0), _h = V(0, 0, 0);
+  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
+  const _f2 = V(0, 0, 0), _o = V(0, 0, 0), _p = V(0, 0, 0), _t = V(0, 0, 0), _a = V(0, 0, 0), _b = V(0, 0, 0), _f = V(0, 0, 0), _u = V(0, 0, 0), _l = V(0, 0, 0), _h = V(0, 0, 0), _n = V(0, 0, 0), _g = V(0, 0, 0), _w = V(0, 0, 0), _z = V(0, 0, 0);
+  const _hq = new THREE.Quaternion(), _hp = new THREE.Quaternion();
   const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   function place(obj, c, pos, q) { c.root.getWorldQuaternion(_qr); obj.quaternion.copy(_qr).invert().multiply(q); obj.position.copy(c.root.worldToLocal(_t.copy(pos))); }
+  const W = (x, y, z, out) => out.copy(_l).multiplyScalar(x).addScaledVector(_u, y).addScaledVector(_f, z);   // the player's left, up, forward -> world
+  const Wv = (v, out) => W(v.x, v.y, v.z, out);
+  // a hand closes round the point g (world): fingers along f, palm looking along n. The middle of the palm goes there, the wrist stays behind it
+  function hold(c, G, i, g, f, n, pole, curl, s) { const L = (G.mv && G.mv.hs[i] ? G.mv.hs[i].len : 0.17) * s; f.normalize(); n.addScaledVector(f, -n.dot(f)).normalize(); _w.copy(g).addScaledVector(f, -0.47 * L).addScaledVector(n, -0.026 * s); return MOVES.holdAt(c, i, _w, pole.normalize(), f, n, curl); }
+  // how far forward the instrument must move so that no part of it is inside the clothes (world metres)
+  function clear(c, B, b, pos, q, k, r) { let m = 0; const Bd = MOVES.outline(c); MOVES.gapSet(B); for (const p of b.pts) { _z.copy(p).multiplyScalar(k).applyQuaternion(q).add(pos); const d = MOVES.gapAt(B, Bd, _z, r); if (d > m) m = d; } return m; }
   B_.ik = (c, G, B) => {
-    const b = c.band; if (!b || !B.head || !B.chest) return; const I = _ik; c.root.updateMatrixWorld(true); I.s = B.hips.getWorldScale(I.r).y; const s = I.s;
-    if (!b.shown) { b.shown = true; b.g.visible = !b.spec.drum && !b.spec.cym; legacy(c, false); }
+    const b = c.band; if (!b || !B.head || !B.chest || typeof MOVES === 'undefined') return; const I = _ik; c.root.updateMatrixWorld(true); I.s = B.hips.getWorldScale(I.r).y; const s = I.s, rs = c.root.scale.y || 1;
+    if (!b.shown) { b.shown = true; b.g.visible = !b.spec.cym; legacy(c, false); }
     const dt = Math.min(0.05, c.dt || 0.016), play = c.bandPlay ? 1 : 0; b.w += (play - b.w) * (1 - Math.exp(-dt * 5)); const w = sm(b.w);
     const beat = c.bandBeat !== undefined ? c.bandBeat : c.t * 2.133, sw = Math.sin(beat * Math.PI);   // sway on the beat
     // the body's frame: facing of the chest, levelled (instruments stay upright when the chest breathes or leans a little)
-    B.chest.getWorldQuaternion(_q); _f.set(0, 0, 1).applyQuaternion(_q); _f.y *= 0.3; _f.normalize(); _u.set(0, 1, 0); _l.crossVectors(_u, _f).normalize();   // _l: the player's left
+    B.chest.getWorldQuaternion(_q); _f.set(0, 0, 1).applyQuaternion(_q); _f.y *= 0.3; _f.normalize(); _u.set(0, 1, 0); _l.crossVectors(_u, _f).normalize(); _u.crossVectors(_f, _l).normalize();   // _l: the player's left
     _m.makeBasis(_l, _u, _f); _q.setFromRotationMatrix(_m);
-    const W = (x, y, z, out) => out.copy(_l).multiplyScalar(x).addScaledVector(_u, y).addScaledVector(_f, z);
-    B.head.getWorldPosition(_h); B.chest.getWorldPosition(_a);
-    const sp = b.spec;
-    if (sp.drum || sp.cym) return drums(c, G, B, b, s, w, beat, _q, W);
-    // winds: the mouthpiece at the lips when playing; at rest the instrument comes down in front of the chest
-    const mouth = _o.copy(_h).add(W(0, 0.018 * s, 0.1 * s, _p));
-    const rest = _b.copy(_a).add(W(0, sp.rest.y * s, sp.rest.z * s, _p));
-    const pitchPlay = sp.tilt + (b.type === 'trumpet' ? -0.05 * Math.max(0, Math.sin(beat * Math.PI * 0.5)) : 0) + (b.type === 'sax' || b.type === 'clarinet' ? 0.05 * sw : 0);
-    const pitch = pitchPlay * w + sp.rest.pitch * (1 - w), roll = (b.type === 'sax' ? 0.06 * sw : b.type === 'tuba' ? 0.03 * sw : 0) * w;
-    _q2.copy(_q).multiply(_qr.setFromEuler(_e.set(pitch, (b.type === 'trombone' ? 0.04 : 0), roll, 'YXZ')));
-    const pos = _p.copy(rest).lerp(mouth, w);
-    if (b.type === 'tuba') pos.add(W(0, 0.012 * Math.max(0, Math.cos(beat * Math.PI)) * s, 0, _t));
-    b.g.scale.setScalar(s * (sp.scale || 1)); place(b.g, c, pos, _q2); b.g.updateMatrixWorld(true);
+    B.head.getWorldPosition(_h); B.chest.getWorldPosition(_a); const sp = b.spec, k = s * (sp.scale || 1);
+    if (sp.drum || sp.cym) { drums(c, G, B, b, s, rs, w, beat); if (b.strap) drawStrap(c, b, B, s); return; }
+    // winds: the mouthpiece at the lips when playing; at rest the instrument comes down in front of the body, always outside the clothes
+    if (!b.lip) { const Q = typeof FACES !== 'undefined' && FACES.mouthOf(c); if (Q || (b.lipN = (b.lipN || 0) + 1) > 40) b.lip = Q || [0.03, 0.1]; } const lip = b.lip || [0.03, 0.1], R = sp.rest;
+    const mouth = _o.set(0, lip[0], lip[1] + 0.004); B.head.localToWorld(mouth);
+    const pitchPlay = sp.tilt + (b.type === 'trumpet' ? -0.05 * Math.max(0, Math.sin(beat * Math.PI * 0.5)) : 0) + (b.type === 'sax' || b.type === 'clarinet' ? 0.05 * sw : 0) - (b.lean || 0), roll = b.type === 'sax' ? 0.06 * sw : b.type === 'tuba' ? 0.03 * sw : 0;
+    _q2.copy(_q).multiply(_qr.setFromEuler(_e.set(pitchPlay, b.type === 'trombone' ? 0.04 : 0, roll, 'YXZ')));
+    // at rest: its own axes laid along the body's
+    const br = 0.004 * Math.sin(c.t * 1.7), rest = _b.copy(R.mouth ? mouth : _a).add(W(R.x * s, (R.y + br) * s, R.z * s, _p)); Wv(R.z2, _g).normalize(); Wv(R.y2, _n); _n.addScaledVector(_g, -_n.dot(_g)).normalize(); _w.crossVectors(_n, _g); _m.makeBasis(_w, _n, _g); _q3.setFromRotationMatrix(_m);
+    if (b.gap < 0 || (b.gn = (b.gn || 0) + 1) % 4 === 0) { const g = clear(c, B, b, rest, _q3, k, 0.014 * s); b.gapT = g; if (b.gap < 0) b.gap = g;
+      /* while playing the mouthpiece stays at the lips: a long instrument swings its lower end forward instead */
+      if (w > 0.02 && (b.type === 'tuba' || b.type === 'sax' || b.type === 'clarinet')) { let t = 0; const Bd = MOVES.outline(c); MOVES.gapSet(B); for (const p of b.pts) { if (p.y > -0.12) continue; _z.copy(p).multiplyScalar(k).applyQuaternion(_q2).add(mouth); const d = MOVES.gapAt(B, Bd, _z, 0.012 * s); if (d > 0) t = Math.max(t, d / Math.max(0.12, mouth.y - _z.y)); } b.leanT = Math.min(0.5, (b.lean || 0) + t - (t ? 0 : 0.012)); if (b.leanT < 0) b.leanT = 0; } }
+    b.gap += ((b.gapT || 0) - b.gap) * (1 - Math.exp(-dt * 6)); b.lean = (b.lean || 0) + ((b.leanT || 0) - (b.lean || 0)) * (1 - Math.exp(-dt * 6));
+    rest.addScaledVector(_f, b.gap); const pos = _p.copy(rest).lerp(mouth, w); if (w > 0.01 && w < 0.99) pos.addScaledVector(_f, 0.10 * s * Math.sin(w * Math.PI));   /* up and down in a small arc in front of the chest */
+    _q2.slerp(_q3, 1 - w); if (b.type === 'tuba') pos.addScaledVector(_u, 0.012 * Math.max(0, Math.cos(beat * Math.PI)) * s * w);
+    b.g.scale.setScalar(k / rs); place(b.g, c, pos, _q2); b.g.updateMatrixWorld(true);
     // moving parts
     if (b.P.valves) b.P.valves.forEach((v, i) => { const on = w > 0.5 && ((Math.floor(beat * 2) + i * 3) % 4 === 0 || (Math.floor(beat * 2 + 1.3) * 7 + i) % 5 === 0); v.position.y = (b.type === 'tuba' ? -0.305 : 0.02) - (on ? 0.012 : 0); });
-    if (b.P.slide) { if (beat - b.slideT > 0.5 || beat < b.slideT) { b.slideT = Math.floor(beat * 2) / 2; const k = Math.floor(beat * 2); b.slideGoal = w > 0.5 ? [0.0, 0.1, 0.22, 0.05, 0.3, 0.14, 0.02, 0.18][k % 8] : 0; }
-      b.slide += ((b.slideGoal || 0) - b.slide) * (1 - Math.exp(-dt * 18)); b.P.slide.position.z = b.slide; }
-    if (b.P.keys) b.P.keys.forEach((k, i) => { k.scale.y = w > 0.5 && (Math.floor(beat * 2) + i) % 3 === 0 ? 0.4 : 1; });
-    // hands on the grips
-    for (let i = 0; i < 2; i++) { _t.copy(sp.grips[i]); if (b.type === 'trombone' && i === 0) _t.z += b.slide; b.g.localToWorld(_t); _ikP.copy(sp.poles[i]); W(_ikP.x, _ikP.y, _ikP.z, _ikP).normalize(); armIK(G, B, i, _t, _ikP);
-      if (sp.fingers) aimHand(B, i, _a.copy(sp.fingers[i]).normalize().applyQuaternion(_q2)); }
+    if (b.P.slide) { if (beat - b.slideT > 0.5 || beat < b.slideT) { b.slideT = Math.floor(beat * 2) / 2; const n = Math.floor(beat * 2); b.slideGoal = w > 0.5 ? [0.0, 0.1, 0.22, 0.05, 0.3, 0.14, 0.02, 0.18][n % 8] : 0; }
+      if (w < 0.5) b.slideGoal = 0; b.slide += ((b.slideGoal || 0) - b.slide) * (1 - Math.exp(-dt * 18)); b.P.slide.position.z = b.slide; }
+    if (b.P.keys) b.P.keys.forEach((q, i) => { q.scale.y = w > 0.5 && (Math.floor(beat * 2) + i) % 3 === 0 ? 0.4 : 1; });
+    // hands on the instrument: from the way it is played to the way it is carried
+    for (let i = 0; i < 2; i++) { const A = sp.h[i], Z = R.h[i], own = A === Z; const g = _t.copy(Z[0]).lerp(A[0], w); if (b.type === 'trombone' && i === 0) g.z += b.slide; b.g.localToWorld(g); _g.copy(g);
+      const f = _f2.copy(A[1]).applyQuaternion(_q2), n = _n.copy(A[2]).applyQuaternion(_q2); if (!own) { const e = w; f.multiplyScalar(e).addScaledVector(Wv(Z[1], _z), 1 - e); n.multiplyScalar(e).addScaledVector(Wv(Z[2], _z), 1 - e); }
+      _z.copy(R.poles[i]).lerp(sp.poles[i], w); Wv(_z, _ikP); hold(c, G, i, _g, f, n, _ikP, Z[3] + (A[3] - Z[3]) * w, s); }
+    if (b.strap) drawStrap(c, b, B, s);
   };
-  // the hand turns at the wrist so the fingers point along dir (world): round the valves, across the keys, along a stick
-  const _hq = new THREE.Quaternion(), _hp = new THREE.Quaternion(), _ha = V(0, 0, 0);
-  function aimHand(B, i, dir) { const hd = B['hand_' + (i ? 'p' : 'n')]; if (!hd) return; hd.updateMatrixWorld(true); hd.getWorldQuaternion(_hq);
-    _ha.copy(hd.position).normalize().applyQuaternion(_hq); const d = _hp.setFromUnitVectors(_ha, dir); _hq.premultiply(d); hd.parent.getWorldQuaternion(_hp); hd.quaternion.copy(_hp.invert().multiply(_hq)); hd.updateMatrixWorld(true); }
   // drums and cymbals: carried on the body; the sticks strike in time, the plates crash on the beat
-  function drums(c, G, B, b, s, w, beat, q, W) {
-    const sp = b.spec, P = b.P;
-    if (sp.cym) {   // crash on beats 2 and 4 when playing; held apart, still, when not
-      const ph = (beat % 2) / 2, hit = Math.exp(-ph * 9), open = w > 0.5 ? 0.05 + 0.2 * sm(ph < 0.75 ? ph / 0.75 : 1 - (ph - 0.75) / 0.25) : 0.2;
-      const cx = _b.copy(_a).add(W(0, -0.08 * s, 0.32 * s, _p));
-      for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1, hand = _t.copy(cx).add(W(sg * (open + 0.03) * s, (0.02 * hit * (1 - i * 2)) * s, 0, _p)); _ikP.copy(sp.poles[i]); W(_ikP.x, _ikP.y, _ikP.z, _ikP).normalize(); armIK(G, B, i, hand, _ikP); }
-      for (let i = 0; i < 2; i++) { const t = i ? 'p' : 'n', hd = B['hand_' + t]; const sg = i ? 1 : -1; aimHand(B, i, W(-sg, 0.1, 0.4, _f2).normalize()); hd.updateMatrixWorld(true); hd.getWorldPosition(_o);
-        _o.add(W(-sg * 0.045 * s, -0.02 * s, 0.03 * s, _p)); _q2.copy(q).multiply(_qr.setFromEuler(_e.set(0, -sg * Math.PI / 2, 0, 'YXZ')));
-        const pl = P.plates[i]; pl.visible = true; pl.scale.setScalar(s); place(pl, c, _o, _q2); }
-      if (w > 0.5 && hit > 0.97 && !b.flashT) b.flashT = 1;
+  function drums(c, G, B, b, s, rs, w, beat) {
+    const sp = b.spec, P = b.P, dt = Math.min(0.05, c.dt || 0.016);
+    if (sp.cym) {   // crash on beats 2 and 4 when playing, then the plates open to the audience; at rest they lie against the body, one half over the other, the backs of the hands outside
+      const ph = (beat % 2) / 2, hit = Math.exp(-ph * 9), op = sm(ph < 0.75 ? ph / 0.75 : 1 - (ph - 0.75) / 0.25), open = 0.03 + 0.19 * op, Bd = MOVES.outline(c);
+      if (b.gap < 0 || (b.gn = (b.gn || 0) + 1) % 4 === 0) { let m = 0; MOVES.gapSet(B); for (const [x, y] of [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.15], [0, -0.15], [0.1, -0.12], [-0.1, -0.12], [0.2, 0], [-0.2, 0]]) { _z.copy(_a).add(W(x * s, (-0.30 + y) * s, 0.05 * s, _p)); m = Math.max(m, MOVES.gapAt(B, Bd, _z, 0.012 * s)); } b.gapT = m; if (b.gap < 0) b.gap = m; } b.gap += (b.gapT - b.gap) * (1 - Math.exp(-dt * 6));
+      for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1, pl = P.plates[i];
+        _o.copy(_a).add(W(sg * 0.105 * s, (-0.30 + 0.006 * Math.sin(c.t * 1.7)) * s, 0.05 * s + b.gap + (i ? 0.036 : 0.004) * s, _p)); _b.copy(_a).add(W(sg * open * s, (-0.05 + 0.05 * op + 0.02 * hit * -sg) * s, 0.36 * s, _p)); _o.lerp(_b, w);   /* the middle of the plate */
+        /* the side of the strap looks: forward at rest, outwards in the crash */ const a = sg * (0.24 + (1.45 - 0.75 * op - 0.24) * w); W(Math.sin(a), 0.10 * (1 - w) + 0.12 * op * w, Math.cos(a), _n).normalize(); if (w > 0.3) { W(sg * Math.sin(1.52 + 0.55 * op), 0.10 * op, Math.cos(1.52 + 0.55 * op), _g).normalize(); _n.lerp(_g, sm((w - 0.3) / 0.7)).normalize(); }
+        _q2.setFromUnitVectors(_g.set(0, 0, -1), _n); pl.visible = true; pl.scale.setScalar(s / rs); place(pl, c, _o, _q2);
+        _g.copy(_o).addScaledVector(_n, 0.030 * s); const f = W(-sg * 0.80 * (1 - w), -0.60 * (1 - w) + 0.70 * w, 0.72 * w, _f2), n = _p.copy(_n).negate(); _ikP.copy(sp.poles[i]); Wv(_ikP, _z); _ikP.copy(_z); hold(c, G, i, _g, f, n, _ikP, 0.62, s); }
       return;
     }
-    // the drum hangs from the shoulders, in front of the hips (bass drum: in front of the chest)
-    const pos = _b.copy(_a).add(W(0, sp.at.y * s, sp.at.z * s, _p)); _q2.copy(q).multiply(_qr.setFromEuler(_e.set(sp.pitch, 0, 0, 'YXZ')));
-    b.g.visible = true; b.g.scale.setScalar(s); place(b.g, c, pos, _q2); b.g.updateMatrixWorld(true);
+    // the drum hangs from the shoulders, just in front of this body (bass drum: before the chest)
+    _q2.copy(_q).multiply(_qr.setFromEuler(_e.set(sp.pitch, 0, 0, 'YXZ'))); const pos = _b.copy(_a).add(W(0, sp.at.y * s, sp.at.z * s, _p));
+    if (b.gap < 0 || (b.gn = (b.gn || 0) + 1) % 4 === 0) { b.gapT = clear(c, B, b, pos, _q2, s, 0.012 * s); if (b.gap < 0) b.gap = b.gapT; } b.gap += (b.gapT - b.gap) * (1 - Math.exp(-dt * 6)); pos.addScaledVector(_f, b.gap);
+    b.g.visible = true; b.g.scale.setScalar(s / rs); place(b.g, c, pos, _q2); b.g.updateMatrixWorld(true);
     for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1;
-      // stroke: 16ths alternating on the snare when playing, quarter notes on the bass drum (right) with the left on the off-beat; resting sticks lie over the head
-      const rate = sp.bass ? 1 : 2, off = sp.bass ? (i ? 0.5 : 0) : (i ? 0.5 : 0), ph = ((beat * rate + off) % 1 + 1) % 1;
-      const up = w > 0.5 ? (ph < 0.12 ? 1 - ph / 0.12 : sm((ph - 0.12) / 0.88)) : 0.25, lift = (sp.bass ? 0.16 : 0.13) * up + 0.015;
-      let hand; if (sp.bass) hand = _t.set(sg * (0.4 + lift * 0.8), 0.03 + 0.05 * up, -0.1); else hand = _t.set(sg * 0.15, sp.head + 0.05 + lift, -0.16);
-      b.g.localToWorld(hand);
-      _ikP.copy(sp.poles[i]); W(_ikP.x, _ikP.y, _ikP.z, _ikP).normalize(); armIK(G, B, i, hand, _ikP);
-      // the stick (or mallet) runs from the palm to where it strikes: the snare's head near the middle, the bass drum's side head
-      const t = i ? 'p' : 'n', hd = B['hand_' + t]; hd.updateMatrixWorld(true); hd.getWorldPosition(_o);
-      const tip = sp.bass ? _a.set(sg * (0.145 + 0.1 * up), 0.03 - 0.03 * up, 0.0) : _a.set(sg * 0.03, sp.head + 0.012 + 0.12 * up, 0.08); b.g.localToWorld(tip);
-      const L = (sp.bass ? 0.37 : 0.4) * s, dir = _f2.subVectors(tip, _o), dl = dir.length(); dir.normalize();
-      aimHand(B, i, dir);
-      const from = _p.copy(tip).addScaledVector(dir, -(dl < L - 0.02 * s ? L : dl + 0.02 * s));   // the stick's butt end just behind the hand
-      _m.lookAt(V(0, 0, 0), _t.copy(dir).negate(), _u); _q2.setFromRotationMatrix(_m);
-      const st = P.sticks[i]; st.visible = true; st.scale.setScalar(s); st.scale.z = s * Math.max(1, (dl + 0.02 * s) / L); place(st, c, from, _q2);
-      B.chest.getWorldPosition(_a);   // _a reused above: restore the chest point for the other hand
-    }
+      // stroke: 16ths alternating on the snare when playing, quarter notes on the bass drum (right) with the left on the off-beat; at rest the sticks lie on the head, the mallets on top of the big drum
+      const rate = sp.bass ? 1 : 2, ph = ((beat * rate + (i ? 0.5 : 0)) % 1 + 1) % 1, up = ph < 0.12 ? 1 - ph / 0.12 : sm((ph - 0.12) / 0.88);
+      const hand = _g, tip = _o; if (sp.bass) { hand.set(sg * (0.255 + 0.05 * up), 0.10 + 0.05 * up, -0.17); tip.set(sg * (0.172 + 0.10 * up), 0.01 + 0.03 * up, 0.02); _t.set(sg * 0.085, 0.312, -0.10); _p.set(sg * 0.035, 0.300, 0.13); }
+      else { hand.set(sg * 0.135, sp.head + 0.065 + 0.06 * up, -0.165); tip.set(sg * 0.03, sp.head + 0.012 + 0.12 * up, 0.075); _t.set(sg * 0.118, sp.head + 0.046, -0.175); _p.set(sg * 0.03, sp.head + 0.014, 0.075); }
+      hand.lerpVectors(_t, hand.clone(), w); tip.lerpVectors(_p, tip.clone(), w); b.g.localToWorld(hand); b.g.localToWorld(tip);
+      const dir = _f2.subVectors(tip, hand).normalize(), L = (sp.bass ? 0.37 : 0.4) * s; _z.copy(tip).addScaledVector(dir, -L); _m.lookAt(V(0, 0, 0), _t.copy(dir).negate(), _u); _q3.setFromRotationMatrix(_m); const st = P.sticks[i]; st.visible = true; st.scale.setScalar(s / rs); place(st, c, _z, _q3);
+      Wv(sp.poles[i], _ikP); W(-sg * 0.35, -1, 0, _n); W(-sg * 0.30, 0, 0, _p).add(dir); hold(c, G, i, hand, _p, _n, _ikP, 0.8, s); }
   }
   // ---------------------------------------------------------------- the reporter's microphone: a black interview mic with a steel grille, a satin barrel and the WORLD NEWS cube on its neck.
   // Local axis: +y up through the head of the mic; the origin is the middle of the grille

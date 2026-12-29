@@ -426,7 +426,7 @@
   function protesters() {
     crowd = [];
     BPAIR = []; const order = BANNERS.map((_, i) => i).sort((a, b) => (a < 3 ? -1 : 0) - (b < 3 ? -1 : 0) || Math.random() - 0.5);
-    for (let i = 0; i < 10; i++) { const cx = rand(X0 + 10, X1 - 10), cz = rand(Z0 + 8, Z1 - 8); if (Math.hypot(cx, cz) < 13) continue; const a = makeChar(outfit('crowd')), b = makeChar(outfit('crowd')), Q = clothBanner(a, b, BANNERS[order[BPAIR.length % order.length]], i); Q.place(cx, cz, rand(-0.6, 0.6) + (cz > 0 ? Math.PI : 0)); BPAIR.push(Q); crowd.push({c:a, mode:'idle', pair:Q}, {c:b, mode:'idle', pair:Q}); Q.circ = E.circle(cx, cz, 2); }
+    for (let i = 0; i < 10; i++) { const cx = rand(X0 + 10, X1 - 10), cz = rand(Z0 + 8, Z1 - 8); if (Math.hypot(cx, cz) < 13) continue; const a = makeChar(outfit('crowd')), b = makeChar(outfit('crowd')), Q = clothBanner(a, b, BANNERS[order[BPAIR.length % order.length]], i); a.fixed = b.fixed = 1;   /* the two who carry a banner stay where its poles are */ Q.place(cx, cz, rand(-0.6, 0.6) + (cz > 0 ? Math.PI : 0)); BPAIR.push(Q); crowd.push({c:a, mode:'idle', pair:Q}, {c:b, mode:'idle', pair:Q}); Q.circ = E.circle(cx, cz, 2); }
     for (let i = 0; i < 34; i++) { const x = rand(X0 + 6, X1 - 6), z = rand(Z0 + 6, Z1 - 6); if (Math.hypot(x, z) < 12) continue; const c = makeChar(outfit('crowd')); c.root.position.set(x, 0, z); c.root.rotation.y = rand(0, 6.28); scene.add(c.root); crowd.push({c, mode:Math.random() < 0.3 ? 'talk' : 'idle'}); E.circle(x, z, 0.4); }
   }
   P.build = () => {
