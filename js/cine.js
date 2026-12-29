@@ -30,7 +30,7 @@ const CINE = (() => {
     c.detail && c.detail.forEach(m => m.visible = true); c.mid && c.mid.forEach(m => m.visible = true); c.lodNear = true; c.lodMid = true; return c;
   }
   function frameRect() { // the studio window, in CSS pixels from the bottom-left corner of the canvas
-    const w = window.innerWidth, h = window.innerHeight, ww = clampc(w * 0.34, 200, 480), hh = ww * 9 / 16, x = w - ww - 18, y = h * 0.2;
+    const w = window.innerWidth, h = window.innerHeight, ww = clampc(w * 0.34, 200, 480), hh = ww * 9 / 16, x = w - ww - 18, y = Math.max(h * 0.2, Math.min(138, h * 0.29));   /* clear of three lines of subtitles */
     return {x, y, w:ww, h:hh, top:h - y - hh};
   }
 
@@ -90,7 +90,7 @@ const CINE = (() => {
          {p:[[26, 2.6, 12], [26, 2.9, -4]], a:[[0, 1.4, -2], [0, 1.4, -4]], f:[50, 46], w:1},                      // the rows of delegates
          {p:[[0, 3.2, 6], [0, 3.0, -8]], a:[[0, 3, -26], [0, 3.2, -26]], f:[46, 40], w:0.9}],                      // up the carpet to the podium
   };
-  const HERO_AT = {delhi:[-1.1, 142]};   // where the hero waits during the intro when her start point is taken (Delhi: beside the bus door, not inside the bus)
+  const HERO_AT = {delhi:[-1.1, 142], houston:[-72.0, -3.4]}, HERO_ANG = {houston:[0.06, 0.2, 0.32]};   /* Houston: beside her electric car, which stands in the picture */   // where the hero waits during the intro when her start point is taken (Delhi: beside the bus door, not inside the bus)
   const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
   function blockedAt(p, soft) {   // would a lens at p sit inside something?
     const m = soft ? 0.05 : 0.4;
@@ -101,9 +101,9 @@ const CINE = (() => {
   }
   function clearPath(a, b) { const d = a.distanceTo(b), n = Math.max(4, Math.ceil(d / 0.4)); for (let k = 0; k <= n - 2; k++) if (blockedAt(tmpA.lerpVectors(a, b, k / n), true)) return false; return true; }
   const tmpA = new THREE.Vector3(), vbox = new THREE.Box3(); let skipG = null;
-  function heroShot(base, h) {   // the reveal: from a wide three-quarter angle down to a medium shot of her face; tries both sides and several angles
+  function heroShot(base, h, ang) {   // the reveal: from a wide three-quarter angle down to a medium shot of her face; tries both sides and several angles
     const head = base.clone().add(new THREE.Vector3(0, 1.5, 0)), dir = (a, r, y) => new THREE.Vector3(base.x + Math.sin(a) * r, base.y + y, base.z + Math.cos(a) * r);
-    for (const R of [1, 0.78, 0.6]) for (const a of [0.55, 0.32, 0.8, 1.05]) for (const side of [1, -1]) {
+    for (const R of [1, 0.78, 0.6]) for (const a of ang || [0.55, 0.32, 0.8, 1.05]) for (const side of [1, -1]) {
       const S = dir(h + side * (a + 0.75), 9 * R, 3.4), F = dir(h + side * a, 3.7 * R, 1.72), M = dir(h + side * (a + 0.38), 6.3 * R, 2.5);
       if ([S, M, F].some(q => blockedAt(q)) || !clearPath(F, head) || !clearPath(S, head) || !clearPath(M, head)) continue;
       return {p:[S, F], m:M, a:[base.clone().add(new THREE.Vector3(0, 1.15, 0)), head], f:[50, 38], hero:true}; }
@@ -114,16 +114,17 @@ const CINE = (() => {
     if (typeof lead === 'string' && lead && lead !== P.id + '.cineLead') lines.push(fmt(lead, {hero:heroName}));
     (T(P.id + '.intro') || []).forEach(s => lines.push(s));
     if (!lines.length) { onDone && onDone(); return; }
+    const nA = lines.length; { const me = T('roots.me.' + P.id); if (Array.isArray(me)) lines.push(...me); }   /* the studio reads the first nA lines; then the hero answers from the street: who she is, and why she is here (js/lang/roots.js) */
     const was = hideHud(), pl = E.player, base0 = pl.pos.clone(), base = pl.pos.clone(), ry = pl.h !== undefined ? pl.h : (pl.c ? pl.c.root.rotation.y : 0), fov0 = camera.fov;
     if (HERO_AT[P.id]) { base.x = HERO_AT[P.id][0]; base.z = HERO_AT[P.id][1]; base.y = P.groundAt ? P.groundAt(base.x, base.z) : base.y; }
     if (pl.c) { pl.c.root.position.copy(base); pl.c.root.rotation.y = ry; pl.c.root.visible = true; }   // she stands where the map starts, facing the way she will go
     studio = buildNewsStudio(T(P.id + '.city'));
     const anchor = addActor(studio, Object.assign(outfit('business', true), {extras:[], style:'bob', npc:'npc_anchor'}), -0.5, 0.05, 0, 1); anchor.root.position.y = studio.stand;
-    const dur = lines.map(s => 2.6 + s.length * 0.055); const total = dur.reduce((a, b) => a + b, 0) + 1.2;
+    const dur = lines.map((s, i) => i < nA ? 2.6 + s.length * 0.055 : REEL.durOf(s) + 0.5), said = dur.slice(0, nA).reduce((a, b) => a + b, 0), own = nA < lines.length; const total = dur.reduce((a, b) => a + b, 0) + 1.2;
     // the shot list: authored b-roll, then the hero; durations share the running time
-    const shots = (SHOTS[P.id] || []).map(o => ({p:o.p.map(V3), a:o.a.map(V3), f:o.f, w:o.w, air:o.air})); const hs = heroShot(base, ry); hs.w = 1.15; shots.push(hs);
+    const shots = (SHOTS[P.id] || []).map(o => ({p:o.p.map(V3), a:o.a.map(V3), f:o.f, w:o.w, air:o.air})); const hs = heroShot(base, ry, HERO_ANG[P.id]); hs.w = 1.15; shots.push(hs);
     const OPEN = Math.min(3.6, total * 0.3), SHR = 0.95;   /* the bulletin opens on the whole newsroom; then the picture draws back into its window and the city appears */
-    { const W = shots.reduce((a, o) => a + o.w, 0); let t0 = OPEN; shots.forEach(o => { o.t0 = t0; o.d = (total - OPEN) * o.w / W; t0 += o.d; }); }
+    { const H0 = own ? said - 3.4 : total, L = own ? shots.slice(0, -1) : shots, W = L.reduce((a, o) => a + o.w, 0); let t0 = OPEN; L.forEach(o => { o.t0 = t0; o.d = (H0 - OPEN) * o.w / W; t0 += o.d; }); if (own) { hs.t0 = H0; hs.d = total - H0; hs.in = 5.2; } }   /* with words of her own, the lens reaches her as the studio hands over, and stays */
     const city = esc(T(P.id + '.city'));   // the maps carry no date
     const ui = mountUI(`<div id="cnLbT" style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div><div id="cnLbB" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .9s cubic-bezier(.2,.7,.2,1)"></div>
       <div id="cnFade" style="position:absolute;inset:0;background:#000;opacity:1"></div>
@@ -134,39 +135,40 @@ const CINE = (() => {
         <div style="display:inline-block;background:var(--ac);color:var(--aci);padding:4px 30px 6px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);text-transform:uppercase;font:700 clamp(17px,2.4vw,26px) Oswald,sans-serif;letter-spacing:.06em;box-shadow:0 4px 16px rgba(0,0,0,.35)">${esc(heroName)}</div></div>
       <div id="cnTop" style="position:absolute;left:18px;top:16px;display:flex;gap:10px;align-items:center"><b style="background:linear-gradient(180deg,#f01f38,#c40a20);padding:4px 14px;transform:skewX(-9deg);font:800 14px Oswald,sans-serif;letter-spacing:.06em">● ${esc(T('ui.live'))}</b><b style="font:700 18px Oswald,sans-serif;text-shadow:0 1px 4px #000">WORLD NEWS</b></div>
       <div id="cnWin" style="position:absolute;border:2px solid rgba(255,255,255,.92);border-right:4px solid var(--ac);box-shadow:0 10px 34px rgba(0,0,0,.55)"></div>
-      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div style="display:inline-block;background:var(--ac);color:var(--aci);padding:4px 26px 4px 15px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);text-transform:uppercase;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${city}</div>
+      <div style="position:absolute;left:0;right:0;bottom:0;padding:0 0 26px 18px"><div id="cnTag" style="display:inline-block;background:var(--ac);color:var(--aci);padding:4px 26px 4px 15px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);text-transform:uppercase;font:700 15px Oswald,sans-serif;letter-spacing:.05em">${city}</div>
       <div id="cnLine" style="background:var(--pan);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);max-width:min(66vw,760px);padding:13px 34px 13px 18px;font:600 clamp(14px,2.1vw,20px)/1.35 Inter,sans-serif;min-height:2.7em;border-left:4px solid var(--ac)"></div></div>${skipHint()}`);
     const shrink = () => { const k = run && run.cnews ? clampc((run.t - OPEN) / SHR, 0, 1) : 0; return k * k * (3 - 2 * k); };
     const rect = () => { const q = frameRect(), k = shrink(), W = window.innerWidth, H = window.innerHeight, m = (a, b) => a + (b - a) * k, r = {x:m(0, q.x), y:m(0, q.y), w:m(W, q.w), h:m(H, q.h)}; r.top = H - r.y - r.h; const w = $('cnWin'); if (w) { w.style.opacity = k > 0.02 ? 1 : 0; w.style.left = r.x + 'px'; w.style.top = r.top + 'px'; w.style.width = r.w + 'px'; w.style.height = r.h + 'px'; } return r; };
     rect(); setTimeout(() => { ['cnLbT', 'cnLbB'].forEach(id => { const e = $(id); if (e) e.style.height = '7vh'; }); }, 40);
     let idx = -1, tt = 0, shotIdx = -1; const look = new THREE.Vector3(), hand = new THREE.Vector3(), hidden = [];
-    begin({cnews:true, cleanup() { hidden.forEach(g => g.visible = true); restoreHud(was); camera.fov = fov0; camera.updateProjectionMatrix(); if (pl.c) { pl.c.root.position.set(base0.x, base0.y, base0.z); pl.c.root.rotation.y = ry; pl.c.root.visible = !pl.vehicle; } E.cam.snap = true; }, done() { onDone && onDone(); },
+    begin({cnews:true, cleanup() { hidden.forEach(g => g.visible = true); if (pl.c) { pl.c.re = null; pl.c.talkT = 0; } restoreHud(was); camera.fov = fov0; camera.updateProjectionMatrix(); if (pl.c) { pl.c.root.position.set(base0.x, base0.y, base0.z); pl.c.root.rotation.y = ry; pl.c.root.visible = !pl.vehicle; } E.cam.snap = true; }, done() { onDone && onDone(); },
       update(dt) {
         const t = (run.t += dt); run.swap = t < OPEN; updVoters(dt); if (studio && studio.tick) studio.tick(dt);
         // line being read
         let acc = 0, k = 0; for (; k < dur.length; k++) { if (t < acc + dur[k]) break; acc += dur[k]; }
         if (k >= dur.length) { if (t > total) return end(); k = dur.length - 1; }
-        if (k !== idx) { idx = k; tt = 0; $('cnLine') && ($('cnLine').textContent = ''); sfx(660, 0.07, 'sine', 0.04); anchor.sayText = lines[idx]; anchor.sayDur = dur[idx] - 0.5; }
+        if (k !== idx) { idx = k; tt = 0; $('cnLine') && ($('cnLine').textContent = ''); if (idx < nA) { sfx(660, 0.07, 'sine', 0.04); anchor.sayText = lines[idx]; anchor.sayDur = dur[idx] - 0.5; }
+          else { sfx(880, 0.07, 'sine', 0.04); anchor.sayText = null; const tg = $('cnTag'); if (tg) tg.textContent = heroName; if (pl.c) { E.say(pl.c, lines[idx], dur[idx] - 1.0); E.react(pl.c, idx === nA ? 'greet' : 'talk', idx === nA ? 2.4 : dur[idx] - 1.4); if (idx === nA) E.later(() => { if (run && run.cnews && idx === nA) E.react(pl.c, 'talk', Math.max(1, dur[nA] - 3.6)); }, 2500); } } }
         tt += dt; const ln = lines[idx], shown = Math.min(ln.length, Math.floor(tt * 42)); const el = $('cnLine'); if (el && el.textContent.length !== shown) el.textContent = ln.slice(0, shown);
-        animChar(anchor, dt, 0, tt < dur[idx] - 0.5 ? 'anchorTalk' : 'anchor');   // she reads the whole line, not only while it types anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
+        animChar(anchor, dt, 0, idx < nA && tt < dur[idx] - 0.5 ? 'anchorTalk' : 'anchor');   // she reads the whole line, not only while it types anchor.root.rotation.y = Math.sin(t * 0.6) * 0.06;
         // b-roll: the current shot, a slow eased glide with a touch of hand-held drift
-        let si = shots.length - 1; while (si > 0 && t < shots[si].t0) si--; const S = shots[si], u = clampc((t - S.t0) / S.d, 0, 1), e = u * u * (3 - 2 * u) * 0.7 + u * 0.3;
+        let si = shots.length - 1; while (si > 0 && t < shots[si].t0) si--; const S = shots[si], u = clampc((t - S.t0) / S.d, 0, 1), ug = S.in ? clampc((t - S.t0) / S.in, 0, 1) : u, e = ug * ug * (3 - 2 * ug) * 0.7 + ug * 0.3;
         if (si !== shotIdx) { shotIdx = si; if (si > 0) sfx(220, 0.05, 'sine', 0.02); }
         if (S.m) { const q = 1 - e; camera.position.set(0, 0, 0).addScaledVector(S.p[0], q * q).addScaledVector(S.m, 2 * q * e).addScaledVector(S.p[1], e * e); }   // the hero reveal curves round her
         else camera.position.lerpVectors(S.p[0], S.p[1], e);
-        look.lerpVectors(S.a[0], S.a[1], e); const hh = S.air ? 0.35 : S.hero ? 0.05 : 0.08;
+        look.lerpVectors(S.a[0], S.a[1], e); if (S.in) look.y -= 0.33 * e;   /* room for the words under her face */ const hh = S.air ? 0.35 : S.hero ? 0.05 : 0.08;
         hand.set(Math.sin(t * 1.3) * 0.6 + Math.sin(t * 2.9) * 0.25, Math.sin(t * 1.7 + 1) * 0.5 + Math.sin(t * 3.7) * 0.15, Math.sin(t * 1.1 + 2) * 0.5).multiplyScalar(hh);
         camera.position.add(hand); look.addScaledVector(hand, 0.6);
         const B = E.phase && E.phase.camBox; if (B) { camera.position.x = clamp(camera.position.x, B.x[0], B.x[1]); camera.position.y = clamp(camera.position.y, B.y[0], B.y[1]); camera.position.z = clamp(camera.position.z, B.z[0], B.z[1]); }
         for (const v of ((window.VX && VX.live) || []).concat(E.vehicles || [])) { const g = v.g; if (g && g.parent && g.visible && Math.hypot(g.position.x - base.x, g.position.z - base.z) > 9 && Math.hypot(camera.position.x - g.position.x, camera.position.z - g.position.z) < 4 && camera.position.y < 5) { g.visible = false; hidden.push(g); } }   // clean plate: a vehicle about to brush the lens leaves the shot
-        camera.lookAt(look); const fv = S.f[0] + (S.f[1] - S.f[0]) * e; if (Math.abs(camera.fov - fv) > 0.01) { camera.fov = fv; camera.updateProjectionMatrix(); }
+        camera.lookAt(look); const fv = S.f[0] + (S.f[1] - S.f[0]) * e - (S.in ? 7 * ease(clampc((t - S.t0 - S.in) / Math.max(1, S.d - S.in), 0, 1)) : 0); if (Math.abs(camera.fov - fv) > 0.01) { camera.fov = fv; camera.updateProjectionMatrix(); }
         // the hero: idle, then a wave to the camera once the lens settles on her
-        if (pl.c && !pl.vehicle) { const greet = S.hero && u > 0.45 && u < 0.9; animChar(pl.c, dt, 0, greet ? 'greet' : 'idle'); pl.c.root.position.copy(base); if (S.hero) pl.c.root.rotation.y = lerpAngleC(pl.c.root.rotation.y, Math.atan2(camera.position.x - base.x, camera.position.z - base.z), 1 - Math.exp(-dt * (u > 0.3 ? 2.2 : 0))); }
+        if (pl.c && (!pl.vehicle || HERO_AT[P.id])) { const greet = S.hero && !S.in && u > 0.45 && u < 0.9; animChar(pl.c, dt, 0, greet ? 'greet' : 'idle'); pl.c.root.position.copy(base); if (S.hero) pl.c.root.rotation.y = lerpAngleC(pl.c.root.rotation.y, Math.atan2(camera.position.x - base.x, camera.position.z - base.z), 1 - Math.exp(-dt * (S.in || u > 0.3 ? 2.2 : 0))); }
         // titles and transitions: fade in from black, a dip to black at each cut, the place name over the first shot, her name over the last
         const toCut = S.t0 + S.d - t, fromCut = t - S.t0; let fade = 0; if (t < 1.0) fade = 1 - t / 1.0; else if (si < shots.length - 1 && toCut < 0.3) fade = 1 - toCut / 0.3; else if (si > 0 && fromCut < 0.35) fade = 1 - fromCut / 0.35; if (total - t < 0.5) fade = Math.max(fade, 1 - (total - t) / 0.5);
         const fd = $('cnFade'); if (fd) fd.style.opacity = fade.toFixed(3);
         const tl = $('cnTitle'); if (tl) { const on = t > OPEN + SHR * 0.7 && t < OPEN + Math.min(6.5, shots[0].d - 0.6); if (tl.dataset.on !== String(on)) { tl.dataset.on = String(on); tl.style.opacity = on ? 1 : 0; tl.style.transform = on ? 'scale(1)' : 'scale(1.04)'; } }
-        const hn = $('cnHero'); if (hn) { const on = S.hero && u > 0.35 && total - t > 0.8; if (hn.dataset.on !== String(on)) { hn.dataset.on = String(on); hn.style.opacity = on ? 1 : 0; hn.style.transform = on ? 'none' : 'translateX(-24px)'; } }
+        const hn = $('cnHero'); if (hn) { const on = S.hero && (S.in ? t > S.t0 + 1.2 && t < said + 0.4 : u > 0.35) && total - t > 0.8; if (hn.dataset.on !== String(on)) { hn.dataset.on = String(on); hn.style.opacity = on ? 1 : 0; hn.style.transform = on ? 'none' : 'translateX(-24px)'; } }
         rect();
       },
       render() { if (!studio) return; const r = rect(); const pz = 1.42 - Math.min(1, run.t / 16) * 0.15, k = shrink(), u = clampc(run.t / OPEN, 0, 1), e = u * u * (3 - 2 * u), mx = (a, b) => a + (b - a) * k;   /* the crane shot over the set, then a medium close-up of the anchor beside the title on the LED wall, slowly closing in: her lips are readable */

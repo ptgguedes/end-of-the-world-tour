@@ -136,7 +136,7 @@ const BRAND = (() => {
     const cityL = CITY_L[o.city] || ['classic'], both = C.L.filter(l => cityL.includes(l)), layout = o.layout || (o.city === 'ba' ? 'fileteado' : pickR(R, both.length && R() < 0.75 ? both : R() < 0.5 ? C.L : cityL));
     const pal = pickR(R, C.P), P = {bg:o.bg && R() < 0.5 ? o.bg : pal[0], fg:pal[1], acc:pal[2], paper:'#fff8ea'}; if (o.bg && P.bg === o.bg) P.fg = o.fg || (S.shade ? (new THREE.Color(o.bg).getHSL({}).l > 0.6 ? '#1a1a1a' : '#ffffff') : '#fff');
     const zh = lang === 'zh', pool = POOL[lang], useX = C.x && (lang === 'en' || lang === 'sea' || R() < 0.55), brand = zh ? pickR(R, pool) + kind : useX ? pickR(R, C.x) : pickR(R, pool);
-    const year = 1912 + Math.floor(R() * 100), t = TAG[lang]; return {R, key, C, lang, layout, P, f:pickR(R, C.f), brand, type:zh ? '' : kind, sub:o.sub, est:t[0] + ' ' + year, motto:t[1], zh, seal:pickR(R, ['medallion', 'shield', 'burst', 'tile', 'bare'])}; }
+    const year = 1912 + Math.floor(R() * 100), t = TAG[lang]; return {R, key, C, lang, layout, P, f:pickR(R, C.f), brand:o.brand || brand, type:zh ? '' : kind, sub:o.sub, est:t[0] + ' ' + year, motto:t[1], zh, seal:pickR(R, ['medallion', 'shield', 'burst', 'tile', 'bare'])}; }
   // ---------------------------------------------------------------- boards (each one paints a whole sign: board, logo, name, kind, tagline)
   const zhFont = (px) => `900 ${px}px "Noto Serif SC", "Songti SC", "SimSun", "Noto Sans SC", serif`;
   function nameAndType(g, s, x0, x1, yc, h, fx, o = {}) { const mw = x1 - x0, cx = (x0 + x1) / 2, typeLine = [s.type, s.sub].filter(Boolean).join('  ·  ');

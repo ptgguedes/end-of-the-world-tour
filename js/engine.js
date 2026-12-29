@@ -1091,7 +1091,7 @@ E.disStep = (e, dt) => { // dissuaded: walks away for ~3 s, stays out of action 
 E.disUpdate = (dt) => { for (const e of E.enemies) if (e.dis && !e.converted) E.disStep(e, dt); };
 function updMegaFx(dt) {
   if (E.megaCD > 0) E.megaCD -= dt;
-  UI.tick();
+  UI.tick(); if (window.ROOTS) ROOTS.tick(dt);
   if (E.waveT < 0.8) { E.waveT += dt; const k = E.waveT / 0.8; E.wave.scale.setScalar(0.5 + k * (MEGA_R - 0.5)); E.wave.material.opacity = 0.7 * (1 - k); } else E.wave.material.opacity = 0;
   if (E.coneT < 0.9) { E.coneT += dt; const k = E.coneT / 0.9; E.cone.scale.setScalar(0.6 + k * (PHONE_R - 0.6)); E.cone.material.opacity = 0.75 * (1 - k); } else E.cone.material.opacity = 0;
   if (E.pBubbleT > 0) { E.pBubbleT -= dt; if (E.pBubbleT > 0.7 && E.player.c) bubTalk(E.player.c, E.pBubble, E.pBubbleT); const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, (p.pos.y || 0) + (v && !v.rider ? 3.2 : 2.3), p.pos.z); } else E.pBubble.style.display = 'none';

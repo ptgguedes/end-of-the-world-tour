@@ -364,12 +364,12 @@
     shutter.position.set(0, 1.5, 0.08); g.add(shutter);
     const box = mesh(CG.box, toon(0x5a5a5a, {metalness:0.5}), g, 0, 3.1, 0.2); box.scale.set(4.5, 0.35, 0.4);
     const aw = mesh(CG.box, stdMat({map:btex('awning' + idx % 4, 64, 16, (gg) => { for (let x = 0; x < 64; x += 8) { gg.fillStyle = (x / 8) % 2 ? '#f4f0e6' : ['#1d7a4a', '#c8203a', '#1d5fb0', '#e8a000'][idx % 4]; gg.fillRect(x, 0, 8, 16); } }), roughness:0.8}), g, 0, 2.95, 0.75); aw.scale.set(4.5, 0.05, 1.2); aw.rotation.x = 0.28;
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:BRAND.tex(name, {city:'ba', seed:idx, w:640, h:102, closed:true, sub:SIGNART.SUB[name] || ''}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.7), stdMat({map:BRAND.tex(name, {city:'ba', seed:idx, w:640, h:102, closed:true, brand:OWN[name], sub:OWN[name] ? 'DE ABUELO A NIETA' : SIGNART.SUB[name] || ''}), roughness:0.7})); sign.position.set(0, 3.7, 0.12); g.add(sign);
     return {g, inside, shutter, sign, name, open:0, opening:false, x:cx, z:cz, nx:hs.nx, nz:hs.nz, idx};
   }
   function openShop(s) {
     if (s.opening) return; s.opening = true;
-    s.sign.material.map = BRAND.tex(s.name, {city:'ba', seed:s.idx, w:640, h:102, sub:SIGNART.SUB[s.name] || '¡ABIERTO!'}); s.sign.material.needsUpdate = true;
+    s.sign.material.map = BRAND.tex(s.name, {city:'ba', seed:s.idx, w:640, h:102, brand:OWN[s.name], sub:OWN[s.name] ? 'DE ABUELO A NIETA' : SIGNART.SUB[s.name] || '¡ABIERTO!'}); s.sign.material.needsUpdate = true;
     burst(E.confetti, s.x + s.nx * 1.5, 3, s.z + s.nz * 1.5, 50, 4, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]);
   }
   function Inst() { // instanced batches for the far city
@@ -388,6 +388,7 @@
     scoreC.t.needsUpdate = true;
   }
   // ------------------------------------------------------------------ the world
+  const OWN = {'PIZZERÍA':'Don Valentino'};   /* the family pizzeria: opened by Valentina's grandfather, kept by her father Enzo (js/lang/roots.js) */
   const SHOPS = ['ALMACÉN', 'PANADERÍA', 'FERRETERÍA', 'KIOSCO', 'CARNICERÍA', 'LIBRERÍA', 'VERDULERÍA', 'PIZZERÍA', 'FARMACIA', 'BAR NOTABLE', 'TALLER', 'MERCERÍA'];
   const CARC = [0x8a1c1c, 0xdddddd, 0x2b4a8a, 0x6a6a6a, 0x2a6a4a, 0xc8b8a0, 0x1a1a1a, 0x7ab0d8];
   function world() {
@@ -657,6 +658,7 @@
       const s = shops[i % shops.length], keeper2 = i < shops.length, t = keeper2 ? 'shopkeeper' : types[i % types.length];
       const sp = SPOTS[(i - shops.length + SPOTS.length * 4) % SPOTS.length], x = keeper2 ? s.x + s.nx * 1.9 + s.nz * rand(-1, 1) : sp[0] + rand(-1.5, 1.5), z = keeper2 ? s.z + s.nz * 1.9 + s.nx * rand(-1, 1) : sp[1] + rand(-1.5, 1.5);
       const o = outfit(t); const v = E.addVoter(makeChar(o), x, z, {type:t, shop:keeper2 ? s : null});
+      if (keeper2 && s.name === 'PIZZERÍA') { v.data.dad = 1; v.data.name = 'roots.dad.name'; }
       v.wander = !keeper2; v.home = new THREE.Vector3(v.pos.x, 0, v.pos.z);
     }
     // agents of the investment fund (want to buy the club and the shops)
@@ -693,8 +695,10 @@
     E.setHero(P.hero, 0, 49.5, Math.PI);
   };
   P.qKey = 'ba.q';
-  P.question = (v) => { const q = T('ba.q')[v.data.qi]; return {who:typeName(v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
-  P.onConvert = (v) => { if (v.data.shop) openShop(v.data.shop); else { const s = shops.find(s => !s.opening); if (s) openShop(s); } if (E.count === P.need) E.later(() => toast(street() ? T('ba.toClub') : P.goal(), 3.5), 1200); };
+  P.question = (v) => { if (v.data.dad) { const d = T('roots.dad'); return {who:d.name, say:d.say, options:[d.o1, d.o2, d.o3], correct:0, noBalance:1, speaker:v.c}; }
+    const q = T('ba.q')[v.data.qi]; return {who:typeName(v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
+  P.onConvert = (v) => { if (v.data.dad) { const h = T('roots.th.ba'), d = T('roots.dad.name'); ROOTS.say([[d, h.p1, v.c], [T('ba.hero'), h.p2, E.player.c]], 2.2); }
+    if (v.data.shop) openShop(v.data.shop); else { const s = shops.find(s => !s.opening); if (s) openShop(s); } if (E.count === P.need) E.later(() => toast(street() ? T('ba.toClub') : P.goal(), 3.5), 1200); };
   // the fund's agents: filmed with the phone, on the record, they give up the hard sell. Six of the ten, each counted once
   P.onMegaphone = (kind) => { if (kind !== 'phone' || match) return; const was = street(), n = E.disHit(18); if (!n) return; filmed += n; E.timeLeft += 6 * n; toast('📱 ' + fmt(T('ui.disOk'), {d:Math.min(filmed, NF), nd:NF}) + ' · +' + 6 * n + ' s', 2.4); jingle(); updHUD(); if (!was && street()) E.later(() => toast(T('ba.toClub'), 3.5), 1500); };
   // ---------------- the match: five-a-side, broadcast side camera, controls in the style of the classic football sims
