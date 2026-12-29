@@ -5418,8 +5418,8 @@ I18N.en.concert = {"tutSkip": "Skip tutorial", "tut1t": "Two colours, two player
  "crowd": "People in the square",
  "live": "LIVE",
  "place": "PLACE DE LA RÉPUBLIQUE · PARIS",
- "reporter": "Camille Aubert",
- "reporterRole": "Reporter · Paris",
+ "reporter": "Sara Costa",
+ "reporterRole": "World News · Paris",
  "headline": "Brass band turns the demonstration into a party at République",
  "report": [
   "We're live from Place de la République, where a street violinist and a brass band have turned the demonstration into a huge celebration.",

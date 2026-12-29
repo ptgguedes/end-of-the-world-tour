@@ -5418,8 +5418,8 @@ I18N.es.concert = {"tutSkip": "Saltar tutorial", "tut1t": "Dos colores, dos mús
  "crowd": "Personas en la plaza",
  "live": "EN DIRECTO",
  "place": "PLACE DE LA RÉPUBLIQUE · PARÍS",
- "reporter": "Camille Aubert",
- "reporterRole": "Reportera · París",
+ "reporter": "Sara Costa",
+ "reporterRole": "World News · París",
  "headline": "Una charanga convierte la manifestación en una fiesta en République",
  "report": [
   "Estamos en directo desde la Place de la République, donde un violinista callejero y una charanga han convertido la manifestación en una gran fiesta.",

@@ -15,7 +15,7 @@
     npcRegion:'chn', npcGeneric:false, // NPC models: this map's own cast first (npc_chn_<kind>_<f|m>), then the shared cast
     id:'china', cine:true, flag:'cn', music:'guzheng', callMode:'chat', need:8, time:480, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'drone'}, touchLabels:{fire:'drone'},
     sky:{top:0x8a94a0, bot:0xd8d0c0, fog:0xc0b8aa, sunPos:[-300, 220, -900], clouds:2, hemi:0.55, sunColor:0xffe8c8},
-    hero:{glb:'models/hero_china.glb', female:true, face:'ea', bangs:true, skin:0xf2d4b6, eye:0x2a1608, hair:0x0a0808, style:'bob', top:0x2a5a8a, jacket:0x3a3a42, sleeve:0x3a3a42, longSleeve:true, legs:0x1a1a22, shoes:0xf2f2f2, extras:['megaphone', 'glasses']},
+    hero:{glb:'models/hero_china.glb', trousers:true, female:true, face:'ea', bangs:true, skin:0xf2d4b6, eye:0x2a1608, hair:0x0a0808, style:'bob', top:0x2a5a8a, jacket:0x3a3a42, sleeve:0x3a3a42, longSleeve:true, legs:0x1a1a22, shoes:0xf2f2f2, extras:['megaphone', 'glasses']},
   };
   const SCAN = 3;   // seconds the drone stays over a factory, once every square has been seen
   let stoves, fixed, aqi, smokeTex, aqiEl, crowd, holdT, lanterns, gates, GATE = null;

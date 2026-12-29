@@ -5418,8 +5418,8 @@ I18N.it.concert = {"tutSkip": "Salta il tutorial", "tut1t": "Due colori, due mus
  "crowd": "Persone in piazza",
  "live": "IN DIRETTA",
  "place": "PLACE DE LA RÉPUBLIQUE · PARIGI",
- "reporter": "Camille Aubert",
- "reporterRole": "Inviata · Parigi",
+ "reporter": "Sara Costa",
+ "reporterRole": "World News · Parigi",
  "headline": "Una fanfara trasforma la manifestazione in festa a République",
  "report": [
   "Siamo in diretta da Place de la République, dove un violinista di strada e una fanfara hanno trasformato la manifestazione in una grande festa.",

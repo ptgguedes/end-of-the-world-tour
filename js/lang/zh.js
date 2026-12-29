@@ -5418,8 +5418,8 @@ I18N.zh.concert = {"tutSkip": "跳过教程", "tut1t": "两种颜色，两位乐
  "crowd": "广场人数",
  "live": "直播",
  "place": "共和国广场 · 巴黎",
- "reporter": "卡米耶·奥贝尔",
- "reporterRole": "记者 · 巴黎",
+ "reporter": "萨拉·科斯塔",
+ "reporterRole": "World News · 巴黎",
  "headline": "铜管乐队让共和国广场的游行变成了狂欢",
  "report": [
   "我们正在共和国广场进行直播。一位街头小提琴手和一支铜管乐队把这场游行变成了盛大的庆典。",

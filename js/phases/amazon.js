@@ -13,7 +13,7 @@
     npcRegion:'amz', // NPC models: this map's own cast first (npc_amz_<kind>_<f|m>), then the shared cast
     id:'amazon', cine:true, npcGround:true, flag:'br', music:'boi', callMode:'video', need:10, touch:['talk', 'fire', 'sprint', 'use', 'mega'], touchIcons:{fire:'extinguish'}, touchLabels:{fire:'extinguish'},
     sky:{top:0x9a8a78, bot:0xe8b878, fog:0xc8a078, sunPos:[-300, 200, -900], clouds:3, hemi:0.5, sunColor:0xffc890},
-    hero:{glb:'models/hero_amazon.glb', loose:1, female:true, skin:0x9a6a44, eye:0x1a1008, hair:0x0d0a08, style:'long', top:0xe86a10, longSleeve:true, legs:0x3a4a2a, shoes:'boots', bootColor:0x2a2a2a, hat:'helmet', hatColor:0xe8e8e0, extras:['backpack', 'megaphone'], packColor:0xc8a020},
+    hero:{glb:'models/hero_amazon.glb', loose:0.6, female:true, skin:0x9a6a44, eye:0x1a1008, hair:0x0d0a08, style:'long', top:0xe86a10, longSleeve:true, legs:0x3a4a2a, shoes:'boots', bootColor:0x2a2a2a, hat:'helmet', hatColor:0xe8e8e0, extras:['backpack', 'megaphone'], packColor:0xc8a020},
   };
   let dis, done, aldeiaEl, natives, glowMat, emberMat;
   const allDone = () => E.count >= P.need && put >= NEED2 && dis >= NEED3;
@@ -115,7 +115,11 @@
   const fringeM = () => mm('fringe', () => stdMat({map:BAPORT.tx(BAPORT.cv(256, 64, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 520; i++) { const x = Math.random() * w, l = R(26, 62); g.strokeStyle = `hsl(${R(32, 44)},${R(30, 48)}%,${R(28, 58)}%)`; g.lineWidth = R(1, 2.4); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + R(-4, 4), l); g.stroke(); } })), transparent:true, alphaTest:0.35, side:THREE.DoubleSide, roughness:1}));
   const l2w = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
   // open areas where the forest does not grow (and where fires do not start)
-  const openGround = (x, z) => Math.abs(z) < 9 || (x > 24 && z > -40 && z < 49) || (x > -86 && x < -26 && z > 14 && z < 76) || (Math.abs(x + 17) < 5 && z < 0) || (x > 6 && x < 27 && z > 5 && z < 32) || Math.abs(z + 52) < 4.5 || Math.hypot(x - AX, z - AZ) < 17;
+  // the footpath of the village: out between the two eastern huts, through the forest, down to the sandy beach where the brigade's helicopter can land. Nothing grows on it, no branch hangs into it
+  const BEACH = {x:56.6, z:56, r:13.5}, TRAIL = [[-6.4, 67.8], [-1.5, 66.8], [3.5, 65.2], [9, 63.6], [17, 61.2], [26, 59.2], [35, 58.4], [44, 57.6], [51, 57.4]];
+  const trailD = (x, z) => { let b = 1e9; for (let i = 1; i < TRAIL.length; i++) { const [ax, az] = TRAIL[i - 1], [cx, cz] = TRAIL[i], dx = cx - ax, dz = cz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
+  const keepClear = (x, z, m = 4.6) => trailD(x, z) < m || Math.hypot(x - BEACH.x, z - BEACH.z) < BEACH.r + (m - 4.6) || Math.hypot(x - 43, z - 62.5) < 6.5 + (m - 4.6) * 0.5;   /* (and a glade beside the path, from where the film watches it land) */
+  const openGround = (x, z) => keepClear(x, z) || Math.abs(z) < 9 || (x > 24 && z > -40 && z < 49) || (x > -86 && x < -26 && z > 14 && z < 76) || (Math.abs(x + 17) < 5 && z < 0) || (x > 6 && x < 27 && z > 5 && z < 32) || Math.abs(z + 52) < 4.5 || Math.hypot(x - AX, z - AZ) < 17;
   // stringers under both ends of a flight of 4 treads (rise 0.356) and a handrail on each side: newel posts top and bottom, a middle post, sloped top rail and mid rail.
   // frame: origin (px, pz) turned by ry; the flight runs down along +z from the deck edge zt, first tread at z0, tread run 'run', deck top Ht, rails at cx ± half
   function stairDress(px, pz, ry, cx, zt, z0, run, Ht, half, woodM) {
@@ -192,6 +196,12 @@
     { const g = new THREE.PlaneGeometry(11, 2800, 22, 1400); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 1, z = p.getZ(i), q = Math.max(0, x + 5 - SHX(z) * Math.min(1, Math.max(0, x + 4.6) / 2.5)), y = x < -4.4 ? 0 : -0.0762 * q; p.setY(i, y); const wet = Math.max(0, Math.min(1, (-0.10 - y + 0.025 * Math.sin(z * 0.9) * Math.sin(z * 0.37)) / 0.09)); col.push(1 - wet * 0.5, 1 - wet * 0.54, 1 - wet * 0.58); }
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const sm = xmat(sand2(), 3, 700, {roughness:0.85, vertexColors:true}); const m = new THREE.Mesh(g, sm); m.position.set(RX + 1, 0.012, 0); m.receiveShadow = true; scene.add(m); }
     E.box(RX + 2, 900, -1500, 1.8, 99); E.box(RX + 2, 900, 6.2, 1500, 99); E.box(77, 900, 1.8, 6.2, 99);
+    // the trail and the clearing: beaten sand with a ragged edge that thins out into the leaves
+    { const P = [], C = [], U = [], I = [], add = (x, z, al, y) => { P.push(x, y, z); const k = 0.93 + 0.07 * Math.sin(x * 1.7 + z * 2.3); C.push(k, k * 0.97, k * 0.92, al); U.push(x / 3.67, -z / 4); return P.length / 3 - 1; }, wob = (a, k) => 1 + 0.16 * Math.sin(a * 3 + k) + 0.1 * Math.sin(a * 7 + k * 2);
+      const cv = new THREE.CatmullRomCurve3(TRAIL.map(q => new THREE.Vector3(q[0], 0, q[1]))), N = 90, W = [-1, -0.55, 0, 0.55, 1], AL = [0, 0.8, 0.92, 0.8, 0]; let pr = null; for (let i = 0; i <= N; i++) { const p = cv.getPointAt(i / N), t = cv.getTangentAt(i / N), e = Math.min(1, i / 6), h = 1.25 + 0.3 * Math.sin(i * 0.9) + 0.22 * Math.sin(i * 2.3), row = W.map((w, j) => { const d = w * h * (1 + 0.25 * Math.sin(i * 1.7 + j * 9)); return add(p.x - t.z * d, p.z + t.x * d, AL[j] * e, 0.0085); }); if (pr) for (let j = 0; j < 4; j++) I.push(pr[j], pr[j + 1], row[j], pr[j + 1], row[j + 1], row[j]); pr = row; }
+      const cx = BEACH.x - 0.4, cz = BEACH.z, c0 = add(cx, cz, 1, 0.0105); let rg = null; const R = [4, 7, 9.4, 11.6], RA = [1, 0.97, 0.7, 0]; for (let k = 0; k < 4; k++) { const ring = []; for (let i = 0; i <= 56; i++) { const a = i / 56 * 6.2832, d = R[k] * (k ? wob(a, k) : 1); ring.push(add(Math.min(RX - 3.6, cx + Math.cos(a) * d), cz + Math.sin(a) * d, RA[k], 0.0105)); } for (let i = 0; i < 56; i++) if (!rg) I.push(c0, ring[i + 1], ring[i]); else I.push(rg[i], rg[i + 1], ring[i], rg[i + 1], ring[i + 1], ring[i]); rg = ring; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+      const m = new THREE.Mesh(g, xmat(sand2(), 1, 1, {roughness:0.88, vertexColors:true, transparent:true, depthWrite:false, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1})); m.receiveShadow = true; m.renderOrder = -1; m.userData.keep = 1; scene.add(m); }
     { const I = InstBatch(), padM = toon(0x4f8a3a, {roughness:0.7}), rimM = toon(0x3a6a2a, {roughness:0.8}), flM = toon(0xf6e8f0, {roughness:0.6});
       for (let i = 0; i < 70; i++) { const x = RX + rand(5, 22), z = rand(-90, 90); if (z > -2 && z < 10) continue; const r = rand(0.5, 1.1); OBJ.put(PGA, OBJ.lily(0, i % 5 === 0 ? 1 : 0), x, -0.225, z, rand(0, 6), r); }
       I.build(false); }
@@ -225,10 +235,10 @@
     const sign = (x, z, lines, bg, ry = 0) => { PB(wood, x, 1.2, z, 0.12, 2.4, 0.12); const sg = new THREE.Group(), f = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), stdMat({map:textTex(lines, {w:256, h:108, bg, color:'#fff', size:30})})), bk = mesh(CG.box, stdMat({color:0x8b9094, roughness:0.55, metalness:0.5}), sg, 0, 0, 0.074); bk.scale.set(2.6, 1.1, 0.02); f.position.z = 0.086; sg.add(f); for (const y of [-0.3, 0.3]) mesh(CG.box, bk.material, sg, 0, y, 0.052).scale.set(2.3, 0.07, 0.03); sg.position.set(x, 2.3, z); sg.rotation.y = ry; scene.add(sg); E.circle(x, z, 0.15); };
     sign(-60, 6.6, ['BR-319', 'KM 248'], '#1d6a3a'); sign(8, -6.6, ['RESERVA', 'EXTRATIVISTA'], '#7a4a1a'); sign(-26, 12, ['PROIBIDO', 'DESMATAR'], '#b81e1e', 0.5);
     // forest: emergent trees, understory trees, palms (açaí), fallen logs and boulders to climb, heliconias
-    for (let i = 0; i < 230; i++) { const x = rand(X0 + 2, RX - 6), z = rand(Z0 + 2, Z1 - 2); if (openGround(x, z)) continue; tree(x, z, Math.random() < 0.2); }
-    for (let i = 0; i < 60; i++) { const x = rand(X0 + 2, RX - 6), z = rand(Z0 + 2, Z1 - 2); if (openGround(x, z) && !(x > 26 && Math.random() < 0.25 && Math.abs(z) > 9 && (x < 30 || x > 56))) continue;
+    for (let i = 0; i < 230; i++) { const x = rand(X0 + 2, RX - 6), z = rand(Z0 + 2, Z1 - 2); const big = Math.random() < 0.2; if (openGround(x, z) || (big && keepClear(x, z, 10))) continue; tree(x, z, big); }
+    for (let i = 0; i < 60; i++) { const x = rand(X0 + 2, RX - 6), z = rand(Z0 + 2, Z1 - 2); if (keepClear(x, z) || openGround(x, z) && !(x > 26 && Math.random() < 0.25 && Math.abs(z) > 9 && (x < 30 || x > 56))) continue;
       const g = VEG.palm({kind:Math.random() < 0.6 ? 'acai' : 'coco', h:rand(6, 9.5), nuts:0, len:2.7}); g.rotation.y = Math.random() * 6; g.position.set(x, 0, z); bake(g); E.circle(x, z, 0.2); }
-    for (let i = 0; i < 16; i++) { const x = rand(X0 + 6, RX - 12), z = rand(Z0 + 6, Z1 - 6); if (openGround(x, z)) continue; const a = rand(0, 3.1), len = rand(5, 9), r = rand(0.38, 0.55), lg = OBJ.put(PGA, OBJ.mossy(OBJ.log(i % 4, 6, 0.45), 0.8), x, -0.06, z, a, [r / 0.45, r / 0.45, len / 6]);
+    for (let i = 0; i < 16; i++) { const x = rand(X0 + 6, RX - 12), z = rand(Z0 + 6, Z1 - 6); if (openGround(x, z) || keepClear(x, z, 7.5)) continue; const a = rand(0, 3.1), len = rand(5, 9), r = rand(0.38, 0.55), lg = OBJ.put(PGA, OBJ.mossy(OBJ.log(i % 4, 6, 0.45), 0.8), x, -0.06, z, a, [r / 0.45, r / 0.45, len / 6]);
       for (let k = 0; k < 5; k++) { const t = rand(-0.45, 0.45) * len, sd = pick([-1, 1]) * (r + 0.15); OBJ.put(PGA, OBJ.cover(k % 4), x + Math.sin(a) * t + Math.cos(a) * sd, 0, z + Math.cos(a) * t - Math.sin(a) * sd, rand(0, 6), rand(1.3, 2)); } for (let k = -1; k <= 1; k++) E.circle(x + Math.sin(a) * k * len * 0.33, z + Math.cos(a) * k * len * 0.33, Math.max(r, len * 0.17), r * 1.8); }
     for (let i = 0; i < 14; i++) { const x = rand(X0 + 6, RX - 12), z = rand(Z0 + 6, Z1 - 6); if (openGround(x, z)) continue; const r = rand(1.0, 2.2), st = OBJ.put(PGA, OBJ.mossy(OBJ.rock(i % 5), 1), x, r * 0.3, z, rand(0, 6), [r, r * 0.72, r * rand(0.85, 1.15)]); E.circle(x, z, r * 0.82, r * 0.95); for (let k = 0; k < 4; k++) { const a = rand(0, 6.28), d = r * rand(1.0, 1.35), q = r * rand(0.12, 0.26); OBJ.put(PGA, OBJ.mossy(OBJ.rock((i + k) % 5), 0.8), x + Math.cos(a) * d, q * 0.3, z + Math.sin(a) * d, a, q); OBJ.put(PGA, OBJ.cover(k), x + Math.cos(a + 1) * d * 0.95, 0, z + Math.sin(a + 1) * d * 0.95, a, 1.6); } }
     // understory: shrubs, ferns, heliconias (baked into a few instanced batches)
@@ -459,10 +469,10 @@
       for (const [dx, dz, sc] of [[-0.5, 0.2, 0.9], [0.5, -0.3, 0.7], [0.1, 0.7, 0.55]]) OBJ.put(G, OBJ.clayPot(sc * 10 | 0), AX + dx, 0.04, AZ + dz, dx, sc);
       for (const [dx, dz] of [[-0.9, -0.8], [1.0, 0.6]]) { OBJ.put(G, OBJ.basket(dx > 0 ? 1 : 0), AX + dx, 0.04, AZ + dz); } }
     for (const [dx, dz] of [[-3.5, 2], [3, -3.5]]) OBJ.put(G, OBJ.log(2, 2.4, 0.23), AX + dx, 0, AZ + dz, Math.atan2(dx, dz) + Math.PI / 2);
-    { const c = mesh(CG.sph, wood, G, AX + 6, 0.3, AZ - 2); c.scale.set(0.45, 0.28, 2.6); c.rotation.y = 0.7; }
+    { const c = mesh(CG.sph, wood, G, AX + 5.7, 0.3, AZ - 2.7); c.scale.set(0.45, 0.28, 2.6); c.rotation.y = 0.7; }
     for (const [dx, dz] of [[-5.5, -3], [5, 4.5]]) OBJ.put(G, OBJ.matRack(), AX + dx, 0, AZ + dz); // drying racks with woven mats
     bake(G); E.circle(AX, AZ, 1.2, 0.5);
-    for (let i = 0; i < 12; i++) { const a = rand(0, 6.28), r = rand(15.5, 18.5); acai(AX + Math.cos(a) * r, AZ + Math.sin(a) * r); }
+    for (let i = 0; i < 12; i++) { const a = rand(0, 6.28), r = rand(15.5, 18.5), x = AX + Math.cos(a) * r, z = AZ + Math.sin(a) * r; if (!keepClear(x, z, 2.8)) acai(x, z); }
     for (let i = 0; i < 10; i++) acai(pick([rand(27, 34), rand(52, 57)]), rand(-36, 44));
     // people of the aldeia: some are voters you can talk to, the others take part in the celebration
     const native = (i) => { const f = i % 2 === 0, o = {npc:'npc_amz_indigenous', female:f, skin:pick([0xa86a42, 0xb47a50, 0x9a5e3a]), hair:0x0c0a09, style:f ? 'long' : 'short', top:f ? pick([0xc8501e, 0xd8a020, 0x1d7a5a]) : pick([0xc8a060, 0x8a3a1e]), bottom:f ? 'dress' : undefined, legs:0x6a4a2a, shoes:0x8a6a4a};
@@ -638,7 +648,7 @@
   };
   P.focus = new THREE.Vector3(AX, 0, AZ);
   // what the epilogue (js/mini_fire.js) needs from this map
-  P._kit = {wave() {}, water:() => waterM, trees:() => P._trees || [], AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); if (FLM) { FLM.flush(0); SMK.clear(); } trucks.forEach(t => t.v.g.visible = false); }};
+  P._kit = {trail:TRAIL, beach:BEACH, clear2:keepClear, wave() {}, water:() => waterM, trees:() => P._trees || [], AX, AZ, RX, haze:applySky, people:() => crowd, natives:() => natives, far, tex:() => { textures(); return {fireTex, smokeTex}; }, clear() { fires.forEach(f => { f.g.visible = false; }); if (FLM) { FLM.flush(0); SMK.clear(); } trucks.forEach(t => t.v.g.visible = false); }};
   P.outroDur = 9;
   P.outroStart = () => {
     if (FLM) { FLM.flush(0); SMK.clear(); }

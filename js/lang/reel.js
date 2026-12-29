@@ -28,7 +28,7 @@
     reel:{
       par_k:["PARIS · PLACE DE LA RÉPUBLIQUE", "PARIS · PLACE DE LA RÉPUBLIQUE", "PARIS · PLACE DE LA RÉPUBLIQUE", "PARIS · PLACE DE LA RÉPUBLIQUE", "PARIS · PLACE DE LA RÉPUBLIQUE", "巴黎 · 共和国广场"],
       par_t:["Mais uma música", "One more song", "Una canción más", "Encore un morceau", "Ancora un brano", "再来一曲"],
-      par_mae:["Maestro", "Conductor", "Director", "Chef d’orchestre", "Direttore", "指挥"],
+      par_mae:["Maestro Antoine", "Maestro Antoine", "Maestro Antoine", "Maestro Antoine", "Maestro Antoine", "安托万大师"],
       par_band:["Fanfarra", "The band", "La charanga", "La fanfare", "La fanfara", "乐队"],
       par_head:["Uma última música na République", "One last song at République", "Una última canción en République", "Un dernier morceau à République", "Un ultimo brano a République", "共和国广场的最后一曲"],
       par1:["Bravo, Jacques. Eu vim agradecer.", "Bravo, Jacques. I came to thank you.", "Bravo, Jacques. Vine a darte las gracias.", "Bravo, Jacques. Je suis venu te remercier.", "Bravo, Jacques. Sono venuto a ringraziarti.", "太棒了，雅克。我是来感谢你的。"],
@@ -61,7 +61,7 @@
       mk3:['Máscara, descansa aí na mochila. Tomara que eu nunca mais precise de você!', 'Rest in the backpack, dear mask. I hope I never need you again!', 'Mascarilla, descansa en la mochila. ¡Ojalá no te necesite nunca más!', 'Repose-toi dans le sac, cher masque. J’espère ne plus jamais avoir besoin de toi !', 'Riposa nello zaino, cara mascherina. Spero di non aver mai più bisogno di te!', '口罩啊，在背包里好好休息吧。但愿再也用不着你！'],
       slip1:['Eu votei!', 'I voted!', '¡Yo voté!', 'J’ai voté !', 'Ho votato!', '我投票了！'],
       slip2:['Fiz a minha parte', 'I did my part', 'Hice mi parte', 'J’ai fait ma part', 'Ho fatto la mia parte', '我尽了一份力'],
-      rep:['World News', 'World News', 'World News', 'World News', 'World News', 'World News'],
+      rep:['Sara Costa · World News', 'Sara Costa · World News', 'Sara Costa · World News', 'Sara Costa · World News', 'Sara Costa · World News', '萨拉·科斯塔 · World News'],
       // ---- Rio: Thiago reaches the rally after the downhill
       rio_n1:['Dandara, do trio', 'Dandara, sound truck', 'Dandara, del camión', 'Dandara, du char', 'Dandara, dal camion', '丹达拉，音响车'],
       rio_n2:['Caio, checagem', 'Caio, fact-checking', 'Caio, verificación', 'Caio, vérification', 'Caio, verifica', '卡约，事实核查'],
