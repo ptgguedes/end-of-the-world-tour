@@ -1464,7 +1464,7 @@ E.quiz = (q) => {
   { let spk = q.speaker || null, bd = 7; if (!spk) for (const o of E.voters.concat(E.enemies)) { if (!o.c || !o.pos) continue; const dd = o.pos.distanceTo(E.player.pos); if (dd < bd) { bd = dd; spk = o.c; } }   // who asks: given, or the nearest character
     dlg.spk = spk; if (spk) E.say(spk, q.say || 2); }
   $('dlgWho').textContent = q.who || '';
-  $('dlgSay').textContent = q.say ? '“' + q.say + '”' : '';
+  $('dlgSay').textContent = q.say ? (lang === 'fr' ? '«\u00a0' + q.say + '\u00a0»' : '“' + q.say + '”') : '';
   $('dlgAsk').textContent = q.ask || T('ui.dlgTitle');
   const tr = $('dlgTrust');
   if (q.trust !== undefined) { tr.classList.remove('hidden'); $('dlgTrustL').textContent = T('geneva.trust'); $('dlgTrustB').style.width = clamp(q.trust, 0, 100) + '%'; } else tr.classList.add('hidden');

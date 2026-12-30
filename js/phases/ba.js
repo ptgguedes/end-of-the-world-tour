@@ -383,7 +383,7 @@
   function updScore() { // the scoreboard over the pitch
     if (!scoreC) return; const g = scoreC.g, w = 512, h = 128;
     g.fillStyle = '#0c0f12'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f2c400'; g.lineWidth = 4; g.strokeRect(3, 3, w - 6, h - 6);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 22px Oswald, Impact, sans-serif'; g.fillStyle = '#4ad07a'; g.fillText('LA ESPERANZA', 124, 34); g.fillStyle = '#ff5a5a'; g.fillText('MOTOSSERRA FC', 388, 34);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 22px Oswald, Impact, sans-serif'; g.fillStyle = '#4ad07a'; g.fillText(T('ba.clubUs').toUpperCase(), 124, 34, 226); g.fillStyle = '#ff5a5a'; g.fillText(T('ba.clubThem').toUpperCase(), 388, 34, 226);
     g.font = 'bold 62px Oswald, Impact, sans-serif'; g.fillStyle = '#ffd84a'; g.fillText(String(goals || 0), 124, 86); g.fillText(String(them || 0), 388, 86); g.fillStyle = '#fff'; g.fillText(':', 256, 80);
     scoreC.t.needsUpdate = true;
   }
@@ -716,7 +716,7 @@
   P._bigCall = bigCall; P._bt = {goalIn:us => goalIn(us), set:(a, b) => { goals = a; them = b; updScore(); }, over:() => match && match.over, start:() => startMatch(), get:() => [goals, them, !!match, match && match.pause]};
   // full time: the referee ends it, the ribbon says who won, the players show it, and only then the map goes on
   function fullTime() { if (!match || match.over) return; const won = goals > them, tl = E.timeLeft; match.over = 1; match.pause = true; match.goal = null; owner = null; charge = null; if (fx) fx.reset(); E.prompt.style.display = 'none'; whistle('end');
-    const sub = goals === them ? fmt(REEL.T('ba_draw'), {a:goals, b:them}) : fmt(REEL.T('ba_won'), {t:won ? 'La Esperanza' : 'Motosserra FC', a:Math.max(goals, them), b:Math.min(goals, them)});
+    const sub = goals === them ? fmt(REEL.T('ba_draw'), {a:goals, b:them}) : fmt(REEL.T('ba_won'), {t:T(won ? 'ba.clubUs' : 'ba.clubThem'), a:Math.max(goals, them), b:Math.min(goals, them)});
     bigCall(won ? 'end' : 'lost', sub, 3.3); const anim = (c, k) => { if (c) E.react(c, k, 4.2, Math.random() * 0.35); }; anim(E.player.c, won ? 'victory' : 'defeat'); mates.forEach(m => anim(m.c, won ? 'cheer' : 'sad')); if (ourGK) anim(ourGK.c, won ? 'cheer' : 'sad'); rivals.concat([keeper]).forEach(q => anim(q.c, won ? 'sad' : 'cheer'));
     if (won) { S('stadium_goal', {duck:0.45, delay:0.5}) || crowdSound('goal'); crowd.forEach(p => { p.hop = 4; }); fireworks(); jingle(); }
     E.timeLeft = 0; E.later(() => { if (E.state !== 'play') return; E.timeLeft = Math.max(0.01, tl); if (won) E.complete(true); else E.gameOver('time'); }, 3900); }
@@ -756,7 +756,7 @@
   let fx = null;
   const makeFx = () => { if (fx) fx.reset(); fx = BAPOWER.make({FC, FW, FD, GH, ball, squad, keeper, ctl:() => ctl, setCtl:e => { ctl = e; }, owner:() => owner, setOwner:e => { owner = e; }, outOf, stick, ev, post, roar, goalIn, gkGain, clearCharge:() => { charge = null; }}); E.auraAt = () => match && ctl ? ctl.pos : null; };
   function startMatch() {
-    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('tangoCancha', 0.8);   /* the city's own tango, at half its volume, under the match */ updHUD(); bigCall('ko', 'LA ESPERANZA × MOTOSSERRA FC'); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
+    match = {t:0, hint:9}; them = 0; updScore(); E.timeLeft = Math.max(E.timeLeft, 180); M.play('tangoCancha', 0.8);   /* the city's own tango, at half its volume, under the match */ updHUD(); bigCall('ko', (T('ba.clubUs') + ' × ' + T('ba.clubThem')).toUpperCase()); S('ref_whistle') || sfx(2900, 0.5, 'sine', 0.06);
     E.player.crouch = false; ctl = H; cursor.visible = true; camX = FC.x; makeFx(); resetBall();
     E.enemies.forEach(e => { e.c.root.visible = false; e.holder.visible = false; e.converted = true; e.el.style.display = 'none'; });
   }
@@ -781,7 +781,7 @@
     const q = T('ba.q')[E.drawT('ba.q')];
     E.quiz({who:T('ba.standWho'), say:q[0], ask:T('ba.standAsk'), options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
       match.pause = false;
-      if (ok) { goals++; updScore(); jingle(); crowd.forEach(p => p.hop = 1.5); burst(E.confetti, FC.x + FW, 3, FC.z, 120, 7, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]); updHUD(); if (goals >= NEED2) { fullTime(); return; } bigCall('ok', 'LA ESPERANZA  ' + goals + ' × ' + them + '  MOTOSSERRA FC', 1.7); }
+      if (ok) { goals++; updScore(); jingle(); crowd.forEach(p => p.hop = 1.5); burst(E.confetti, FC.x + FW, 3, FC.z, 120, 7, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]); updHUD(); if (goals >= NEED2) { fullTime(); return; } bigCall('ok', (T('ba.clubUs') + '  ' + goals + ' × ' + them + '  ' + T('ba.clubThem')).toUpperCase(), 1.7); }
       else toast('📺 ' + T('ba.var'), 2.5);
       resetBall(ok ? 1 : 0);
     }});
@@ -789,7 +789,7 @@
   function goalIn(us) { // the ball has crossed the line: it carries on into the net, the stand reacts
     match.goal = {us, t:0, gx:us ? FC.x + FW : FC.x - FW, s:us ? 1 : -1}; owner = null; charge = null;
     S('ball_net', {pos:ball.pos, ref:16});
-    bigCall(us ? 'goal' : 'goalT', us ? 'LA ESPERANZA' : 'MOTOSSERRA FC  ·  ' + goals + ' × ' + (them + 1), 1.75);
+    bigCall(us ? 'goal' : 'goalT', us ? T('ba.clubUs').toUpperCase() : T('ba.clubThem').toUpperCase() + '  ·  ' + goals + ' × ' + (them + 1), 1.75);
     if (us) { if (!S('stadium_goal', {duck:0.45, delay:0.1})) crowdSound('goal'); crowd.forEach(p => p.hop = 3); burst(E.confetti, FC.x + FW, 3, FC.z, 140, 7, [new THREE.Color(0x74acdf), new THREE.Color(0xffffff), new THREE.Color(0xf6b40e)]); fireworks(); fireworks(); }
     else { roar(1.6, 0.45); sfx(180, 0.6, 'sawtooth', 0.03, 90); }
   }
@@ -1141,7 +1141,7 @@
     if (!hudEl) { hudEl = document.createElement('div'); hudEl.id = 'pes'; hudEl.innerHTML = '<div id="pesBar"></div><div id="pesPow"><i></i></div><canvas id="pesRadar" width="200" height="124"></canvas><div id="pesHint"></div>'; document.body.appendChild(hudEl);
       const st = document.createElement('style'); st.textContent = '#pes{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:Oswald,Arial,sans-serif;color:#fff}#pesBar{position:absolute;left:12px;top:92px;background:rgba(10,14,20,.78);border-left:4px solid #4ad07a;padding:5px 12px;font-weight:700;font-size:15px;letter-spacing:.5px}#pesBar b{color:#ffd84a;font-size:19px;margin:0 6px}#pesRadar{position:absolute;left:50%;bottom:calc(34px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:200px;height:124px;opacity:.9}#pesPow{position:absolute;left:50%;bottom:calc(166px + env(safe-area-inset-bottom,0px));width:150px;height:9px;margin-left:-75px;background:rgba(10,14,20,.7);border:1px solid rgba(255,255,255,.6);border-radius:5px;display:none}#pesPow i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#3ad1ff,#ffd400 62%,#ff4030)}@media(max-height:480px){#pesBar{top:106px;font-size:12px;padding:3px 10px}#pesBar b{font-size:15px;margin:0 4px}#pesRadar{width:150px;height:93px}#pesPow{bottom:calc(134px + env(safe-area-inset-bottom,0px))}}#pesHint{position:absolute;left:50%;top:112px;transform:translateX(-50%);background:rgba(10,14,20,.72);padding:6px 12px;border-radius:6px;font-size:13px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}@media(max-width:700px){#pesRadar{width:140px;height:87px;left:12px;transform:none;bottom:auto;top:112px}#pesHint{top:auto;bottom:8px;font-size:11px}}'; document.head.appendChild(st); }
     hudEl.style.display = match && E.state === 'play' ? '' : 'none'; if (!match) return;
-    const mm2 = Math.floor(Math.max(0, E.timeLeft) / 60), ss = String(Math.floor(Math.max(0, E.timeLeft) % 60)).padStart(2, '0'), bar = 'LA ESPERANZA <b>' + (goals || 0) + ' – ' + (them || 0) + '</b> MOTOSSERRA FC · ' + mm2 + ':' + ss; const be = hudEl.firstChild; if (be._t !== bar) { be._t = bar; be.innerHTML = bar; }
+    const mm2 = Math.floor(Math.max(0, E.timeLeft) / 60), ss = String(Math.floor(Math.max(0, E.timeLeft) % 60)).padStart(2, '0'), bar = T('ba.clubUs').toUpperCase() + ' <b>' + (goals || 0) + ' – ' + (them || 0) + '</b> ' + T('ba.clubThem').toUpperCase() + ' · ' + mm2 + ':' + ss; const be = hudEl.firstChild; if (be._t !== bar) { be._t = bar; be.innerHTML = bar; }
     const pw = hudEl.children[1]; pw.style.display = charge ? 'block' : 'none'; if (charge) pw.firstChild.style.width = Math.round(clamp(charge.t / 0.85, 0, 1) * 100) + '%';
     const hint = hudEl.children[3]; if (match.hint > 0) { const g0 = owner === ourGK, t = T(GP.connected ? (g0 ? 'ba.gkPad' : 'ba.ctlPad') : isTouch ? (g0 ? 'ba.gkTouch' : 'ba.ctlTouch') : (g0 ? 'ba.gkKb' : 'ba.ctlKb')); if (hint._t !== t) { hint._t = t; hint.textContent = t; } hint.style.display = ''; } else hint.style.display = 'none';
     const g = hudEl.children[2].getContext('2d'), W = 200, Hh = 124, mx = x => 8 + (x - (FC.x - FW)) / (FW * 2) * (W - 16), mz = z => 8 + (z - (FC.z - FD)) / (FD * 2) * (Hh - 16);

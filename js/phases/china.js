@@ -764,7 +764,7 @@
     const tx = canvasTex(128, 64, (g) => { const gr = g.createRadialGradient(64, 32, 4, 64, 32, 62); gr.addColorStop(0, 'rgba(170,150,115,.9)'); gr.addColorStop(0.6, 'rgba(160,140,110,.45)'); gr.addColorStop(1, 'rgba(150,130,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 64); });
     haze = []; for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tx, transparent:true, depthWrite:false, opacity:0.5})); const w = rand(40, 90); s.scale.set(w, w * rand(0.25, 0.4), 1); s.position.set(rand(-150, 150), rand(6, 26), rand(-150, 150)); scene.add(s); haze.push({s, o:rand(0.25, 0.5), v:rand(0.4, 1.2)}); }
   }
-  const aqiTxt = () => { const a = Math.round(aqi), c = a > 300 ? '#7e0023' : a > 200 ? '#8f3f97' : a > 150 ? '#d6001c' : a > 100 ? '#ff7e00' : a > 50 ? '#e0c000' : '#00a651'; return `<span style="background:${c};color:#fff;padding:2px 8px;border-radius:4px;font-weight:800">IQA ${a}</span>`; };
+  const aqiTxt = () => { const a = Math.round(aqi), c = a > 300 ? '#7e0023' : a > 200 ? '#8f3f97' : a > 150 ? '#d6001c' : a > 100 ? '#ff7e00' : a > 50 ? '#e0c000' : '#00a651'; return `<span style="background:${c};color:#fff;padding:2px 8px;border-radius:4px;font-weight:800">${T("drone.aqi")} ${a}</span>`; };
   function lowerAqi(n) { aqi = Math.max(55, aqi - n); updHUD(); }
   P.qKey = 'china.q';
   P.question = (v) => { const q = T('china.q')[v.data.qi]; return {who:typeName(v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };

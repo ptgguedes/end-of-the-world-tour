@@ -1475,7 +1475,7 @@
   const twoWheels = (w) => w && (w.kind === 'scooter' || w.mode === 'ride' || w.mode === 'scooter');
   P.customConvert = (v) => { if (!v.data.tech) return false;   // a technician agrees to help: no vote counted, he comes along
     v.converted = true; v.noTalk = true; v.state = 'follow'; techLabel(v); const who = T('houston.types.' + v.data.type);
-    toast('🔧 ' + who + ': “' + pick(T('houston.techCheer')) + '”', 4.6); jingle(); updHUD(); E.later(() => toast('🔧 ' + fmt(T('houston.techJoin'), {who}), 4), 4700); return true; };
+    toast('🔧 ' + who + (lang === 'fr' ? '\u00a0: ' : ': ') + pick(T('houston.techCheer')), 4.6); jingle(); updHUD(); E.later(() => toast('🔧 ' + fmt(T('houston.techJoin'), {who}), 4), 4700); return true; };
   function updTechs(dt) {
     const pl = E.player, veh = pl.vehicle, H0 = (x, z) => 0;
     for (const v of techs) {

@@ -7,10 +7,10 @@
 const SKIP = (() => {
   const TX = {
     pad:   ['Pular', 'Skip', 'Saltar', 'Passer', 'Salta', '跳过'],
-    touch: ['Toque duas vezes para pular', 'Double tap to skip', 'Toca dos veces para saltar', 'Touchez deux fois pour passer', 'Tocca due volte per saltare', '双击屏幕跳过'],
-    again: ['Toque mais uma vez', 'Tap once more', 'Toca una vez más', 'Touchez encore une fois', 'Tocca ancora una volta', '再点一下'],
-    fastP: ['Segure para acelerar', 'Hold to speed up', 'Mantén pulsado para acelerar', 'Maintenir pour accélérer', 'Tieni premuto per accelerare', '按住加速'],
-    fastT: ['Segure o dedo na tela para acelerar', 'Press and hold to speed up', 'Mantén el dedo en la pantalla para acelerar', 'Gardez le doigt sur l’écran pour accélérer', 'Tieni il dito sullo schermo per accelerare', '长按屏幕加速'],
+    touch: ['Toque duas vezes para pular', 'Double tap to skip', 'Toca dos veces para saltar', 'Touche deux fois pour passer', 'Tocca due volte per saltare', '双击屏幕跳过'],
+    again: ['Toque mais uma vez', 'Tap once more', 'Toca una vez más', 'Touche encore une fois', 'Tocca ancora una volta', '再点一下'],
+    fastP: ['Segure para acelerar', 'Hold to speed up', 'Mantén pulsado para acelerar', 'Maintiens pour accélérer', 'Tieni premuto per accelerare', '按住加速'],
+    fastT: ['Segure o dedo na tela para acelerar', 'Press and hold to speed up', 'Mantén el dedo en la pantalla para acelerar', 'Garde le doigt sur l’écran pour accélérer', 'Tieni il dito sullo schermo per accelerare', '长按屏幕加速'],
     space: ['Espaço', 'Space', 'Espacio', 'Espace', 'Spazio', '空格']};
   const L = ['pt', 'en', 'es', 'fr', 'it', 'zh'], tx = k => TX[k][Math.max(0, L.indexOf(lang))];
   const PAD_SKIP = 1, PAD_FAST = 0, GUARD = 0.5, FADE = 0.2;
