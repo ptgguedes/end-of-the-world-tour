@@ -995,9 +995,9 @@
           const q = T('delhi.q')[E.drawT('delhi.q')];
           E.later(() => { if (E.state !== 'play') { quizT = 3; return; }
             const fc = document.getElementById('fact'); if (fc) fc.classList.remove('show'); msgT = Math.max(msgT, 1.5); // the passengers' message card waits until the question is answered
-            E.quiz({who:'🎒 ' + T('delhi.quizWho'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-              if (ok && aboard.length < (stage === 2 ? TCAP : CAP)) { aboard.push({ti:p.ti, bonus:true}); toast(T('delhi.quizOk'), 2.2); jingle(); updHUD(); }
-              else if (!ok) toast(T('ui.bad'), 1.8); } }); }, 500); }
+            E.quiz({who:'🎒 ' + T('delhi.quizWho'), say:VOICE.open(q[0]), options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
+              if (ok && aboard.length < (stage === 2 ? TCAP : CAP)) { aboard.push({ti:p.ti, bonus:true}); toast('💬 “' + VOICE.pick('y') + '” ' + T('delhi.quizOk'), 3.8); jingle(); updHUD(); }
+              else if (!ok) toast('💬 “' + VOICE.pick('n') + '”', 3); } }); }, 500); }
         sfx(880, 0.06, 'square', 0.04); updHUD();
       }
     });

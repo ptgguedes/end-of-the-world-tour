@@ -132,3 +132,5 @@ body:has(#dialog:not(.hidden)) #abil,body:has(#dialog:not(.hidden)) .goal,body:h
 #dhUI .rh svg,#drUI .rh svg{width:18px;height:18px}
 
 body.baPwOn #tMega{box-shadow:0 0 0 3px #ffd23a,0 0 18px rgba(255,210,58,.6)}
+
+.intro li kbd,.intro li .kt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 6px;margin:0 1px;border-radius:5px;background:var(--ac,#ffd23a);color:#10131c;font:800 12px/1 inherit;font-family:inherit;vertical-align:middle;position:relative;top:-2px;transform:none;box-shadow:0 2px 0 rgba(0,0,0,.35)}.intro li .kt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.intro li .kt .emo{font-size:14px;line-height:1}

@@ -130,7 +130,7 @@ const SVG = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'
 const EMO = (e) => '<span class="emo" aria-hidden="true">' + e + '</span>';
 const TICON = {}; for (const k of ['talk', 'crouch', 'car', 'bike', 'violin', 'drone', 'mega', 'phone', 'jump', 'pause', 'cam']) TICON[k] = UI.icon(k); Object.assign(TICON, {sprint:UI.icon('run'), extinguish:UI.icon('ext'), squirt:UI.icon('drop'), kick:UI.icon('ball'), stove:UI.icon('pan')});
 const KEYS = {talk:'E', crouch:'C', sprint:'Shift', use:'F', fire:'R', mega:'Q', jump:'␣', phone:'T'};
-const PAD = {talk:'Ⓧ', crouch:'Ⓑ', sprint:'RB', use:'Ⓨ', fire:'RT', mega:'LB', jump:'Ⓐ', phone:'—'};
+const PAD = {talk:'Ⓧ', crouch:'Ⓑ', sprint:'RB', use:'Ⓨ', fire:'RT', mega:'LB', jump:'Ⓐ', phone:'LT'};
 function controlsOf(P) { // the actions this map uses, each with the icon and label for what it does here
   const list = (P.touch || ['talk', 'crouch', 'sprint', 'mega']).slice(), ic = P.touchIcons || {}, lab = P.touchLabels || {};
   if (P.touchJump !== false && !list.includes('jump') && !['delhi', 'geneva', 'ba'].includes(P.id)) list.push('jump');
@@ -158,7 +158,7 @@ function showIntroCard(P) {
     <div class="bd"><div class="intro"><img src="${img}" alt=""><div>
       <h2>${esc(T(P.id + '.city'))}</h2>
       <div class="hn">${esc(T('ui.hero'))}: <b>${esc(T(P.id + '.hero'))}</b> — ${esc(T(P.id + '.heroDesc'))}</div>
-      <ul>${T(P.id + '.intro').map(s => '<li>' + esc(s) + '</li>').join('')}</ul>
+      <ul>${T(P.id + '.intro').map(s => '<li>' + KEYT(esc(s), true) + '</li>').join('')}</ul>
       <div class="ctl">⏱ ${(t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'))(Math.round((P.time || 300) * E.cfg().time / 5) * 5)} · ❤️❤️❤️ · ${esc(T('ui.lives'))} ×${E.lives}${isTouch ? '' : ' · ⏸ Enter / Start'}</div><div class="ctl">🏆 ${esc(T('ui.score.hint'))}${SCORE.best(P.id) ? ' · ' + esc(T('ui.score.best')) + ': <b>' + SCORE.num(SCORE.best(P.id)) + '</b>' : ''}</div><div class="ctls">${controlsLine(P)}</div>
     </div></div></div>
     <div class="ft"><button class="btn" id="goBtn">${esc(T('ui.play'))}</button></div></div>`);

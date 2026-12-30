@@ -354,8 +354,8 @@
     if (boss) { toast('🔒 ' + T('china.blocked'), 2.6); boss.bubbleShow = 2.2; boss.el.innerHTML = '<div class="bubble">💼 ' + esc(pick(T('china.fake'))) + '</div>'; return; }
     const qi = E.drawT('china.qf'), q = T('china.qf')[qi]; if (f.photo) E.fx.check = 1;
     E.quiz({who:'🏭 ' + T('china.fnames')[f.i] + ' · ' + T('china.director'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-      if (ok) { f.up = 0; toast('🔧 ' + T('china.upgrading'), 2.2); S('tool_solar_install', {pos:{x:f.x, z:f.z}, ref:14, delay:0.5}) || sfx(660, 0.2, 'triangle', 0.05); }
-      else { f.cool = 6; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.2); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); }
+      if (ok) { VOICE.say(f.dir, 'd'); f.up = 0; toast('🔧 ' + T('china.upgrading'), 2.2); S('tool_solar_install', {pos:{x:f.x, z:f.z}, ref:14, delay:0.5}) || sfx(660, 0.2, 'triangle', 0.05); }
+      else { VOICE.say(f.dir, 'f'); f.cool = 6; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.2); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); }
     }});
   }
   function takePhoto(pl) {
@@ -390,8 +390,8 @@
     if (h.cool > 0) { toast(T('china.homeWait'), 1.6); return; }
     const qi = E.drawT('china.qs'), q = T('china.qs')[qi];
     E.quiz({who:'🏠 ' + T('china.homeowner'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-      if (ok) { h.up = 0; toast('🔧 ' + T('china.installing'), 2.2); S('tool_solar_install', {pos:{x:h.cx, z:h.cz}, ref:14, delay:0.5}) || sfx(660, 0.2, 'triangle', 0.05); }
-      else { h.cool = 5; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.12); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); }
+      if (ok) { VOICE.say(h, 'h'); h.up = 0; toast('🔧 ' + T('china.installing'), 2.2); S('tool_solar_install', {pos:{x:h.cx, z:h.cz}, ref:14, delay:0.5}) || sfx(660, 0.2, 'triangle', 0.05); }
+      else { VOICE.say(h, 'g'); h.cool = 5; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.12); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); }
     }});
   }
   function homeDone(h) { h.done = true; h.up = -1; solar++; h.g.visible = true; toast('☀️ ' + T('china.installed') + ' (' + solar + '/' + NEED4 + ')', 2.6); jingle(); lowerAqi(5); burst(E.confetti, h.cx, 5, h.cz, 50, 5, [new THREE.Color(0xffd040), new THREE.Color(0x3d8fe0), new THREE.Color(0xffffff)]); updHUD(); check(); }
@@ -781,10 +781,10 @@
   P.prompt = () => {
     if (drone && drone.state !== 'off') return null; const v = E.player.vehicle;
     const k = (t, g, kb) => (GP.connected ? g + ' ' : isTouch ? t + ' ' : '[' + kb + '] ');
-    if (v) { if (v.kind !== 'bike') return null; const pl = nearPile(6); return pl ? {text:k('📱', 'LB', 'T') + T('china.photo'), x:pl.x, y:2.0, z:pl.z} : null; }
+    if (v) { if (v.kind !== 'bike') return null; const pl = nearPile(6); return pl ? {text:k('📱', 'LT', 'T') + T('china.photo'), x:pl.x, y:2.0, z:pl.z} : null; }
     const f = nearDir(3.2); if (f) return {text:(f.detected ? k('💬', 'Ⓧ', 'E') + T('china.talkDir') : '🛸 ' + T('china.needDrone')) + (f.cool > 0 ? ' ⏳' : ''), x:f.dir.x, y:2.6, z:f.dir.z};
     const hm = nearHome(3.0); if (hm) return {text:k('💬', 'Ⓧ', 'E') + T('china.talkHome') + (hm.cool > 0 ? ' ⏳' : ''), x:hm.x, y:2.4, z:hm.z};
-    const pl = nearPile(4.5); if (pl) return {text:k('📱', 'LB', 'T') + T('china.photo'), x:pl.x, y:2.0, z:pl.z};
+    const pl = nearPile(4.5); if (pl) return {text:k('📱', 'LT', 'T') + T('china.photo'), x:pl.x, y:2.0, z:pl.z};
     return null;
   };
   P.update = (dt) => {

@@ -11,7 +11,7 @@ try { const s = localStorage.getItem('eowt_lang'); if (LANGS.includes(s)) lang =
 function T(path) {
   const get = l => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), I18N[l]);
   let v = get(lang); if (v === undefined) v = get('en'); if (v === undefined) v = get('pt');
-  return v === undefined ? path : v;
+  return v === undefined ? path : typeof v === 'string' && v.includes('[[') && typeof KEYT === 'function' ? KEYT(v) : v;
 }
 function typeName(t) { const P = E && E.phase; const k = P ? P.id + '.types.' + t : ''; const v = P ? T(k) : k; return v !== k ? v : T('ui.types.' + t); }
 const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] !== undefined ? o[k] : m));
@@ -1075,13 +1075,13 @@ E.megaphone = (kind = 'mega') => {
     e.stun = phone ? 2.8 : 3.4; e.state = 'patrol'; e.lostT = 0;
     e.push = new THREE.Vector2(dx / l, dz / l); e.pushT = phone ? 2.6 : 0.42;
     e.phoneStun = phone; if (phone) { e.phoneHits = (e.phoneHits || 0) + 1; e.calmT = 5 * Math.min(3, e.phoneHits) * E.cfg().calm; e.stun = e.calmT; e.pushT = 1.6; } // filmed: steps back, then stays out of action for 5 s, then 10 s, then 15 s
-    e.bubbleShow = 1.8; e.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + (phone ? ' · ' + e.calmT + 's' : '') + '</div>';
+    e.bubbleShow = 1.8; e.el.innerHTML = '<div class="bubble">😣 ' + esc(VOICE.pick('r')) + (phone ? ' · ' + e.calmT + 's' : '') + '</div>';
   }
   E.det = Math.max(0, E.det - (phone ? 0.3 : 0.6));
   E.phase.onMegaphone && E.phase.onMegaphone(kind);
 };
 // dissuasion: an enemy that was just pushed back by the megaphone / the phone beam (and is still within range) can be talked out of it: it gives up, walks away and disappears. max = how many more the mission still needs
-E.disHit = (R = 18, max = 99) => { let n = 0; for (const e of E.enemies) { if (n >= max) break; if (!e.dis && !e.disDone && !e.converted && !e.noStun && e.stun > 2.7 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < R) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ ' + esc(T('ui.disBubble')) + '</div>'; n++; } } return n; };
+E.disHit = (R = 18, max = 99) => { let n = 0; for (const e of E.enemies) { if (n >= max) break; if (!e.dis && !e.disDone && !e.converted && !e.noStun && e.stun > 2.7 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < R) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; e.bubbleShow = 2; e.el.innerHTML = VOICE.html('x', '🏳️'); n++; } } return n; };
 E.disStep = (e, dt) => { // dissuaded: walks away for ~3 s, stays out of action (5 s megaphone; 5/10/15 s phone), then goes back to patrol / attack. It only counts once for the mission (disDone)
   const pp = E.player.pos; e.leaveT += dt; e.stun = 99; e.noDetect = true;
   if (e.leaveT < 3.2) { const dx = e.pos.x - pp.x, dz = e.pos.z - pp.z, l = Math.hypot(dx, dz) || 1; e.pos.x += dx / l * 2.6 * dt; e.pos.z += dz / l * 2.6 * dt; e.c.root.position.copy(e.pos); e.c.root.rotation.y = Math.atan2(dx, dz); animChar(e.c, dt, 2.6, 'walk'); }
@@ -1091,7 +1091,7 @@ E.disStep = (e, dt) => { // dissuaded: walks away for ~3 s, stays out of action 
 E.disUpdate = (dt) => { for (const e of E.enemies) if (e.dis && !e.converted) E.disStep(e, dt); };
 function updMegaFx(dt) {
   if (E.megaCD > 0) E.megaCD -= dt;
-  UI.tick(); if (window.ROOTS) ROOTS.tick(dt);
+  UI.tick(); if (window.ROOTS) ROOTS.tick(dt); VOICE.tick(dt);
   if (E.waveT < 0.8) { E.waveT += dt; const k = E.waveT / 0.8; E.wave.scale.setScalar(0.5 + k * (MEGA_R - 0.5)); E.wave.material.opacity = 0.7 * (1 - k); } else E.wave.material.opacity = 0;
   if (E.coneT < 0.9) { E.coneT += dt; const k = E.coneT / 0.9; E.cone.scale.setScalar(0.6 + k * (PHONE_R - 0.6)); E.cone.material.opacity = 0.75 * (1 - k); } else E.cone.material.opacity = 0;
   if (E.pBubbleT > 0) { E.pBubbleT -= dt; if (E.pBubbleT > 0.7 && E.player.c) bubTalk(E.player.c, E.pBubble, E.pBubbleT); const p = E.player, v = p.vehicle; E.place(E.pBubble, p.pos.x, (p.pos.y || 0) + (v && !v.rider ? 3.2 : 2.3), p.pos.z); } else E.pBubble.style.display = 'none';
@@ -1147,10 +1147,10 @@ E.tryTalk = () => {
   const v = E.nearestVoter(pv ? pv.radius + 3.4 : 2.9); if (!v || v.cool > 0) return;
   if (pv) { pv.vel.set(0, 0, 0); pv.vF = 0; } // you can talk from the saddle or through the car window
   if (E.phase.qKey && v.data.qi == null) v.data.qi = E.drawT(E.phase.qKey);
-  const q = E.phase.question(v); if (!q) return;
+  const q = E.phase.question(v); if (!q) return; if (E.phase.qKey && !v.data.name && !v.data.tech) q.say = VOICE.open(q.say);
   E.quiz(Object.assign(q, {onResult:ok => {
     if (ok) { if (!(E.phase.customConvert && E.phase.customConvert(v))) E.convert(v); }
-    else { v.cool = 6; E.react(v.c, 'reject', 3.6); E.react(E.player.c, 'sad', 2.6, 0.9); if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); E.det = Math.min(0.95, E.det + 0.25); S('npc_no', {pos:v.pos, delay:0.25}); S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140); }
+    else { v.cool = 6; E.react(v.c, 'reject', 3.6); E.react(E.player.c, 'sad', 2.6, 0.9); if (E.phase.qKey) v.data.qi = null; toast(T('ui.bad')); if (!v.data.tech) VOICE.say(v, 'n'); E.det = Math.min(0.95, E.det + 0.25); S('npc_no', {pos:v.pos, delay:0.25}); S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140); }
   }}));
 };
 E.convert = (v) => {
@@ -1160,7 +1160,7 @@ E.convert = (v) => {
   burst(E.confetti, v.pos.x, 2.1, v.pos.z, 90, 5, CC.slice(0, 3));
   E.checkpoint.copy(E.player.pos);
   v.el.style.display = 'none';
-  toast(T('ui.ok'), 1.8); S('npc_yes', {pos:v.pos, delay:0.3}); S('ui_quiz_right') || jingle();
+  toast(T('ui.ok'), 1.8); if (!v.data.name && !v.data.tech) VOICE.say(v, v.viaViolin ? 'b' : 'y'); S('npc_yes', {pos:v.pos, delay:0.3}); S('ui_quiz_right') || jingle();
   if (E.phase.onConvert) E.phase.onConvert(v);
   updHUD();
 };
@@ -1261,7 +1261,7 @@ function updEnemies(dt) {
         if (!there) { spd = 2.5; e.pos.x += vx / vl * spd * dt; e.pos.z += vz / vl * spd * dt; e.h = turnTo(e.h, Math.atan2(vx, vz), dt * 6); } else e.h = turnTo(e.h, Math.atan2(-e.pos.x, -e.pos.z), dt * 3);
         resolve(e.pos, 0.35);
         if (!e.holding) for (const o of E.enemies) if (!o.converted && o.kind === e.protectFrom && o.pos.distanceTo(e.pos) < (there ? 7 : 4.5)) {
-          e.holding = o; o.heldBy = e; o.converted = true; o.state = 'patrol'; o.cone.visible = false; o.bubbleShow = 2; o.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>'; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble mega">🛡️ ' + esc(T('ui.protect')) + '</div>'; S('enemy_retreat', {pos:o.pos}) || sfx(520, 0.12, 'triangle', 0.04); break; }
+          e.holding = o; o.heldBy = e; o.converted = true; o.state = 'patrol'; o.cone.visible = false; o.bubbleShow = 2; o.el.innerHTML = VOICE.html('r', '😣'); e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble mega">🛡️ ' + esc(T('ui.protect')) + '</div>'; S('enemy_retreat', {pos:o.pos}) || sfx(520, 0.12, 'triangle', 0.04); break; }
         if (e.holding) { const o = e.holding, sx = e.pos.x + Math.cos(e.h) * 0.95, sz = e.pos.z - Math.sin(e.h) * 0.95, ox = sx - o.pos.x, oz = sz - o.pos.z, ol = Math.hypot(ox, oz), ms = Math.min(4.2, ol * 3);
           if (ol > 0.05) { o.pos.x += ox / ol * ms * dt; o.pos.z += oz / ol * ms * dt; } o.moveSpd = ol > 0.3 ? ms : spd; o.h = turnTo(o.h, ol > 1 ? Math.atan2(ox, oz) : e.h, dt * 6);
           if (there && ol < 0.5) { o.moveSpd = 0; e.holding = null; } } // delivered: the troublemaker stays at the edge
@@ -1274,7 +1274,7 @@ function updEnemies(dt) {
         resolve(e.pos, 0.35);
         for (const o of E.enemies) if (!o.converted && o.kind === e.protectFrom && o.stun <= 0 && o.pos.distanceTo(e.pos) < 5.5 && o.pos.distanceTo(pp) < 7) {
           o.stun = 3.5; o.state = 'patrol'; const dx2 = o.pos.x - e.pos.x, dz2 = o.pos.z - e.pos.z, l2 = Math.hypot(dx2, dz2) || 1; o.push = new THREE.Vector2(dx2 / l2, dz2 / l2); o.pushT = 1.2;
-          o.bubbleShow = 1.6; o.el.innerHTML = '<div class="bubble">😣 ' + esc(T('ui.repelled')) + '</div>';
+          o.bubbleShow = 1.6; o.el.innerHTML = VOICE.html('r', '😣');
           e.bubbleShow = 1.6; e.el.innerHTML = '<div class="bubble mega">🛡️ ' + esc(T('ui.protect')) + '</div>';
         }
       } else e.h = turnTo(e.h, Math.atan2(pp.x - e.pos.x, pp.z - e.pos.z), dt * 2);
@@ -1309,7 +1309,7 @@ function updEnemies(dt) {
     if (cf.react && e.state !== 'chase') { if (sees) { const t0 = e.doubt || 0; e.doubt = t0 + dt; if (!t0) { e.bubbleShow = 0.9; e.el.innerHTML = '<div class="bubble"><b>?</b></div>'; } if (e.doubt < cf.react && d > 2) { sees = false; e.h = turnTo(e.h, Math.atan2(dx, dz), dt * 3); } } else e.doubt = Math.max(0, (e.doubt || 0) - dt * 0.7); }
     if (sees) {
       seeing++; closest = Math.min(closest, d / range); e.last.copy(pp); e.lostT = 0;
-      if (e.state !== 'chase') { e.state = 'chase'; e.bubbleShow = 1.6; e.el.innerHTML = '<div class="bubble bad"><b>!</b> ' + esc(T('ui.spotted')) + '</div>'; S(e.kind === 'police' ? 'enemy_police_whistle' : 'enemy_alert', {pos:e.pos, ref:14, max:90}) || sfx(880, 0.12, 'square', 0.05); }
+      if (e.state !== 'chase') { e.state = 'chase'; e.bubbleShow = 1.6; e.el.innerHTML = '<div class="bubble bad"><b>!</b> ' + esc(VOICE.pick('e') || T('ui.spotted')) + '</div>'; S(e.kind === 'police' ? 'enemy_police_whistle' : 'enemy_alert', {pos:e.pos, ref:14, max:90}) || sfx(880, 0.12, 'square', 0.05); }
     }
     if (e.state === 'chase') {
       if (sees && cf.team && (e.callT = (e.callT || 0) - dt) <= 0) { e.callT = 2.2; for (const o of E.enemies) if (o !== e && !o.converted && o.kind === e.kind && o.state === 'patrol' && !(o.stun > 0) && !(o.calmT > 0) && o.pos.distanceTo(e.pos) < cf.team) { o.state = 'chase'; o.last.copy(pp); o.lostT = 0; o.bubbleShow = 1.2; o.el.innerHTML = '<div class="bubble bad"><b>!</b></div>'; } }   /* HARD: the others of his group come running */
@@ -1429,25 +1429,26 @@ let dlg = null, dlgFocusIdx = 0;
 function quizBalance(q) {
   if (q.correct !== 0 || q.options.length !== 3 || q.noBalance) return q;
   const o = q.options.slice(), wr = [o[1], o[2]], mx = Math.max(o[1].length, o[2].length), avg = (o[1].length + o[2].length) / 2;
-  let full = null;
+  // a comma is only a place to stop when a new thought follows it ("…, and", "…, but", "…, because"): never inside a list or before a verb still to come
+  const JOIN = /^\s*(?:e|mas|porque|pois|para|então|embora|enquanto|o que|mesmo|sem|inclusive|sobretudo|principalmente|y|pero|para que|entonces|aunque|mientras|lo que|incluso|sin|sobre todo|and|but|because|so|to|although|while|even|without|especially|mainly|et|mais|car|pour|donc|bien que|tandis que|ce qui|même|sans|surtout|ed|ma|perché|per|quindi|anche se|mentre|il che|anche|senza|soprattutto)\s|^(?:并|但|而|因为|所以|以便|不过|同时|也|尤其|从而|还)/i;
+  const FRONT = /^\s*(?:em|no|na|nos|nas|ao|à|aos|desde|quando|se|depois|antes|com|sem|para|por|pela|pelo|segundo|durante|entre|como|até|além|apesar|en|al|cuando|si|después|con|sin|según|tras|hasta|además|in|on|at|since|when|if|after|before|with|without|for|by|under|during|between|as|until|besides|despite|from|à|au|aux|dans|depuis|quand|lorsque|après|avant|avec|sans|pour|par|selon|pendant|entre|jusqu|malgré|dès|nel|nella|nei|da|dal|dalla|dopo|prima|per|secondo|durante|tra|fino|oltre|nonostante)\s|^(?:在|从|自|当|如果|除了|根据|由于|虽然|为了|对|经过)/i;
+  let full = null; const hang = (s, i) => { if (/\d/.test(s[i + 1] || '') && /\d/.test(s[i - 1] || '')) return true; const rest = s.slice(i + 1), last = s.slice(0, i).split(/[.;:!?。；：！？]\s*/).pop(); if (/[,，]/.test(s[i]) && !JOIN.test(rest) && (/[,，]/.test(rest) || /[,，]/.test(last) || FRONT.test(last))) return true; if (!/[a-zà-ÿ]/i.test(s)) return false; const p = s.slice(0, i), c = p.slice(Math.max(p.lastIndexOf(','), p.lastIndexOf(':'), p.lastIndexOf(';')) + 1).trim(); return c.length < p.length - 2 && c.split(/\s+/).length < 3; };   /* never cut after a clause of one or two words */
   if (o[0].length > mx) { const re = /([.;:—。；：！？!?,，])\s*/g; let m;
-    while ((m = re.exec(o[0]))) { const cut = m.index + (/[.。！？!?]/.test(m[1]) ? 1 : 0); let head = o[0].slice(0, cut).replace(/[;:—；：,，]\s*$/, '').trim();
+    while ((m = re.exec(o[0]))) { if (hang(o[0], m.index)) continue; const cut = m.index + (/[.。！？!?]/.test(m[1]) ? 1 : 0); let head = o[0].slice(0, cut).replace(/[;:—；：,，]\s*$/, '').trim();
       if (head.length > mx * 1.05) break; if (head.length >= avg * 0.7) { if (!/[.。!?！？]$/.test(head)) head += /[\u4e00-\u9fff]/.test(head) ? '。' : '.'; full = o[0]; o[0] = head; break; } } }
-  const tails = T('ui.tails'); if (!Array.isArray(tails)) return Object.assign({}, q, {options:o, full});
+  const tails = q.tails || T('ui.tails'); if (!Array.isArray(tails)) return Object.assign({}, q, {options:o, full});
   let h = 0; for (const ch of q.say || o[1]) h = (h * 31 + ch.charCodeAt(0)) | 0; h = Math.abs(h);
-  const target = h % 3, base = o[target].replace(/[.。!！]\s*$/, ''), others = Math.max(...o.filter((_, i) => i !== target).map(x => x.length));
-  if (o[target].length <= others) { // pick a tail (rotating start) long enough to make the target option the longest
-    const ts = tails.map((_, k) => tails[(k + (h >> 3)) % tails.length]); let t = ts.find(x => base.length + x.length > others);
-    if (!t) t = ts.reduce((a, b) => (b.length > a.length ? b : a)); o[target] = base + t;
-  }
+  // the right answer may be a little longer than the others, never by much; the tail goes on a wrong one when that is needed, and as often on the right one, so it gives nothing away
+  const target = h % 3, wt = target || 1 + (h >> 5) % 2, plain = x => /[.。]\s*$/.test(x), wmax = () => Math.max(o[1].length, o[2].length), addTail = (i, min, max) => { if (!plain(o[i])) return false; const base = o[i].replace(/[.。]\s*$/, ''), pool = q.tails || max === Infinity || /\d/.test(base) ? tails : tails.slice(0, 3), ts = pool.map((_, k) => pool[(k + (h >> 3)) % pool.length]), t = ts.find(x => base.length + x.length >= min && base.length + x.length <= max) || (max === Infinity ? (ts.find(x => tails.indexOf(x) > 2) || ts[0]) : null); if (t) o[i] = base + t; return !!t; };
+  if (o[0].length > wmax() * (target ? 1.08 : 1.22) && o[0].length > wmax() + 5) addTail(wt, o[0].length * (target ? 1.01 : 0.8), Infinity); else if ((h >> 7) % 5 < 2) addTail(0, 0, wmax() * 1.3);
   const mxw = Math.max(o[1].length, o[2].length);
   if (target === 0 && !full && o[0].length > mxw * 1.3) { // longest by design here, but not by a mile
     const re = /([.;:—。；：！？!?,，])\s*/g; let m;
-    while ((m = re.exec(o[0]))) { const cut = m.index + (/[.。！？!?]/.test(m[1]) ? 1 : 0); const head = o[0].slice(0, cut).replace(/[;:—；：,，]\s*$/, '').trim(); if (head.length > mxw * 1.25) break; if (head.length >= mxw * 0.85) { full = o[0]; o[0] = /[.。!?！？]$/.test(head) ? head : head + (/[\u4e00-\u9fff]/.test(head) ? '。' : '.'); break; } }
+    while ((m = re.exec(o[0]))) { if (hang(o[0], m.index)) continue; const cut = m.index + (/[.。！？!?]/.test(m[1]) ? 1 : 0); const head = o[0].slice(0, cut).replace(/[;:—；：,，]\s*$/, '').trim(); if (head.length > mxw * 1.25) break; if (head.length >= mxw * 0.85) { full = o[0]; o[0] = /[.。!?！？]$/.test(head) ? head : head + (/[\u4e00-\u9fff]/.test(head) ? '。' : '.'); break; } }
   }
-  if (target !== 0 && o[0].length >= o[target].length && !full) { // still the longest: shorten the right answer at a clause, keep the full text as the explanation
+  if (target !== 0 && o[0].length > o[target].length * 1.12 && !full) { // still the longest: shorten the right answer at a clause, keep the full text as the explanation
     const re = /([.;:—。；：！？!?,，])\s*/g; let m, best = null;
-    while ((m = re.exec(o[0]))) { const cut = m.index + (/[.。！？!?]/.test(m[1]) ? 1 : 0); const head = o[0].slice(0, cut).replace(/[;:—；：,，]\s*$/, '').trim(); if (head.length >= o[target].length) break; if (head.length >= avg * 0.5) best = head; }
+    while ((m = re.exec(o[0]))) { if (hang(o[0], m.index)) continue; const cut = m.index + (/[.。！？!?]/.test(m[1]) ? 1 : 0); const head = o[0].slice(0, cut).replace(/[;:—；：,，]\s*$/, '').trim(); if (head.length >= o[target].length) break; if (head.length >= avg * 0.5) best = head; }
     if (best) { full = o[0]; o[0] = /[.。!?！？]$/.test(best) ? best : best + (/[\u4e00-\u9fff]/.test(best) ? '。' : '.'); }
   }
   return Object.assign({}, q, {options:o, full});

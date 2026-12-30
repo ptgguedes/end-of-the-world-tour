@@ -112,7 +112,7 @@ const CINE = (() => {
   function news(P, onDone) {
     const heroName = T(P.id + '.hero'), lead = T(P.id + '.cineLead'), lines = [];
     if (typeof lead === 'string' && lead && lead !== P.id + '.cineLead') lines.push(fmt(lead, {hero:heroName}));
-    (T(P.id + '.intro') || []).forEach(s => lines.push(s));
+    { const N = T(P.id + '.lead'); if (Array.isArray(N)) { lines.length = 0; N.forEach(s => lines.push(fmt(s, {hero:heroName}))); } else (T(P.id + '.intro') || []).forEach(s => lines.push(s)); }   /* the bulletin tells the story (js/lang/script1.js); the keys are on the briefing card */
     if (!lines.length) { onDone && onDone(); return; }
     const nA = lines.length; { const me = T('roots.me.' + P.id); if (Array.isArray(me)) lines.push(...me); }   /* the studio reads the first nA lines; then the hero answers from the street: who she is, and why she is here (js/lang/roots.js) */
     const was = hideHud(), pl = E.player, base0 = pl.pos.clone(), base = pl.pos.clone(), ry = pl.h !== undefined ? pl.h : (pl.c ? pl.c.root.rotation.y : 0), fov0 = camera.fov;

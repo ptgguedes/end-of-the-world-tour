@@ -453,7 +453,7 @@
   P.question = (v) => { const q = T('amazon.q')[v.data.qi]; return {who:T('amazon.types.' + v.data.type), say:q[0], options:[q[1], q[2], q[3]], correct:0}; };
   P.onConvert = () => finish();
   P.action = (a) => a === 'fire';
-  P.onMegaphone = () => { for (const e of E.enemies) if (!e.dis && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; dis++; } updHUD(); finish(); trucks.forEach(t => { if (Math.abs(t.v.g.position.x - E.player.pos.x) < 16 && Math.abs(E.player.pos.z) < 14) { t.stop = 6; toast(T('amazon.truckStop'), 2); } }); };
+  P.onMegaphone = () => { for (const e of E.enemies) if (!e.dis && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; dis++; e.bubbleShow = 3; e.el.innerHTML = VOICE.html('x', '🏳️'); } updHUD(); finish(); trucks.forEach(t => { if (Math.abs(t.v.g.position.x - E.player.pos.x) < 16 && Math.abs(E.player.pos.z) < 14) { t.stop = 6; toast(T('amazon.truckStop'), 2); } }); };
   function nearestFire(r) { let best = null, bd = r; for (const f of fires) { if (!f.alive) continue; const d = Math.hypot(f.x - E.player.pos.x, f.z - E.player.pos.z); if (d < bd) { bd = d; best = f; } } return best; }
   P.prompt = () => { if (E.player.vehicle) return null; const f = nearestFire(6); if (!f) return null; return {text:(GP.connected ? 'RT ' : isTouch ? '💧 ' : '[R] ') + T('amazon.spray'), x:f.x, y:3.2, z:f.z}; };
   // ---- the aldeia: ocas (round thatched houses) around a swept yard, a fire pit, canoe, açaí palms; indigenous families live here

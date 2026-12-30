@@ -565,12 +565,12 @@
     burst(E.confetti, t.pos.x, t.pos.y, t.pos.z, 40, 4, [new THREE.Color(0x6ac8ff), new THREE.Color(0xffffff), new THREE.Color(0x9ae0ff)]); S('tool_water_hit', {pos:t.pos, dur:1.6}) || sfx(900, 0.12, 'sine', 0.05, 300);
     if (t.kind === 'sign') { t.alive = false; t.fall = 0; t.vy = 0; t.landed = false; if (t.g.parent !== scene) { t.home = t.g.parent; t.p0 = t.g.position.clone(); t.q0 = t.g.quaternion.clone(); scene.attach(t.g); } o.c.signArm = false; hits++; toast('💦 ' + fmt(T('barcelona.signDown'), {n:Math.min(hits, NEED), need:NEED}), 1.4); jingle();
       { const HF = T('barcelona.housing'); if (Array.isArray(HF) && HF.length) factCard(null, '', HF[(hits - 1) % HF.length], '🏠 ' + T('barcelona.housingTag'), 7); }   // every placard knocked down: a fact about access to housing in Spain and Europe
-      if (!o.balcony) { o.stun = 7; o.state = 'patrol'; o.bubbleShow = 2.4; o.el.innerHTML = '<div class="bubble">😟 ' + esc(T('barcelona.soaked')) + '</div>'; o.reT = 26; } else o.hideT = 1.2;
+      if (!o.balcony) { o.stun = 7; o.state = 'patrol'; o.bubbleShow = 2.4; o.el.innerHTML = VOICE.html('w', '😟'); o.reT = 26; } else o.hideT = 1.2;
       crowd.forEach(c => { if (!c.foe && c.c.root.position.distanceTo(t.pos) < 16) c.hop = 1.4; }); }
     updHUD(); finish();
   }
   P.onConvert = (v) => { // the tourist is convinced: takes a placard and joins the march
-    v.joined = true; joined++; signOn(v.c, pick(['TOURISTS ♥ NEIGHBOURS', 'HOMES, NOT HOTELS', 'VIVIENDA SÍ']), false); v.mode = 'idle'; toast('💡 ' + pick(T('barcelona.tourist')), 2.6);
+    v.joined = true; joined++; signOn(v.c, pick(['TOURISTS ♥ NEIGHBOURS', 'HOMES, NOT HOTELS', 'VIVIENDA SÍ']), false); v.mode = 'idle';
     burst(E.confetti, v.pos.x, 1.6 + Hgt(v.pos.z), v.pos.z, 30, 3, [new THREE.Color(0xf2b632), new THREE.Color(0xffffff), new THREE.Color(0xe0453a)]);
     for (const e of E.enemies) if (!e.converted && e.pos.distanceTo(v.pos) < 9) { e.stun = Math.max(e.stun || 0, 4); e.state = 'patrol'; } // the new ally stands up to the infiltrators nearby
     updHUD(); finish();
@@ -636,7 +636,7 @@
   P.onPower = (k) => { if (k !== 'agua') return; ammo = Math.min(TANK + 5, ammo + 5); tankPulse = 0.5; tankDraw(true); };
   P.wantPowers = [['agua', -13, 27], ['agua', 12, -20], ['agua', -5, -74]];   // between the fountains, never beside one
   function refill(dt) { const p = E.player.pos; if (lowT > 0) lowT -= dt; if (tankPulse > 0) tankPulse -= dt; let on = null; for (const f of FOUNTS) if (Math.hypot(p.x - f[0], p.z - f[1]) < f[2] + 2.4) on = f;
-    if (on && ammo < TANK) { const n0 = Math.floor(ammo); ammo = Math.min(TANK, ammo + dt * 11); const n = Math.floor(ammo); if (n !== n0) { sfx(520 + n * 62, 0.07, 'sine', 0.045, 700 + n * 62); tankPulse = 0.16; } if (!fillT) S('tool_water_hit', {vol:0.5}); fillT = 0.5; if (ammo >= TANK) { toast('💧 ' + T('barcelona.full'), 1.8); jingle(); }
+    if (on && ammo < TANK) { const n0 = Math.floor(ammo); ammo = Math.min(TANK, ammo + dt * 11); const n = Math.floor(ammo); if (n !== n0) { sfx(520 + n * 62, 0.07, 'sine', 0.045, 700 + n * 62); tankPulse = 0.16; } if (!fillT) S('tool_water_hit', {vol:0.5}); fillT = 0.5; if (ammo >= TANK) { toast('💧 ' + fmt(T('barcelona.full'), {n:TANK}), 1.8); jingle(); }
       const J = WJ || (WJ = makeJet()), gy = Hgt(on[1]), tx = p.x, ty = p.y + 1.15, tz = p.z, a0 = Math.atan2(tx - on[0], tz - on[1]); for (let i = 0; i < 4; i++) { const a = a0 + rand(-0.35, 0.35), r = on[2] * 0.42, x = on[0] + Math.sin(a) * r, y = gy + 1.5, z = on[1] + Math.cos(a) * r, t = 0.5; jetP(J, x, y, z, (tx - x) / t, (ty - y) / t + 0.5 * 9 * t, (tz - z) / t, t * 1.15, rand(0.05, 0.1), rand(0.1, 0.18), 0.85, 1, 0); } }
     else if (fillT > 0) fillT = Math.max(0, fillT - dt);
     FOUNTS.forEach((f, i) => { const l = fLab[i]; if (!l) return; if (ammo < 4 && E.state === 'play') { E.place(l, f[0], Hgt(f[1]) + 3.7 + Math.sin(E.time * 4) * 0.12, f[1]); l.style.opacity = Math.hypot(p.x - f[0], p.z - f[1]) > 70 ? 0.55 : 1; } else l.style.display = 'none'; });

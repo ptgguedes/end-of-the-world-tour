@@ -474,18 +474,18 @@
         if (best.data.vqi == null) best.data.vqi = E.drawT('paris.qv'); const qv = T('paris.qv')[best.data.vqi], q = {who:T('paris.types.' + best.data.type), say:qv[0], options:[qv[1], qv[2], qv[3]], correct:0};   // with the violin, the talk is about French music, art and museums
         E.quiz(Object.assign(q, {who:'🎻 ' + q.who, onResult:ok => {
           if (ok) { best.viaViolin = true; E.convert(best); toast(T('paris.violinJoin'), 2.2); }
-          else { best.cool = 6; best.data.vqi = null; toast(T('ui.bad')); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); } }})); }, 1300);
+          else { best.cool = 6; best.data.vqi = null; toast(T('ui.bad')); VOICE.say(best, 'n'); (S('ui_quiz_wrong') || sfx(220, 0.25, 'sawtooth', 0.05, 140)); } }})); }, 1300);
       return; }
     // the megaphone (not the violin) talks black blocs out of it: the ones it just pushed back give up and leave the square
-    for (const e of E.enemies) if (e.kind === 'blackbloc' && !e.dis && !e.disDone && !e.converted && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; blocs++; e.bubbleShow = 2; e.el.innerHTML = '<div class="bubble">🏳️ …</div>'; toast(T('paris.blocOut') + ' ' + blocs + '/' + NEED_BLOC, 1.8); updHUD(); checkDone(); }
+    for (const e of E.enemies) if (e.kind === 'blackbloc' && !e.dis && !e.disDone && !e.converted && e.stun > 2.9 && e.pushT > 0.3 && e.pos.distanceTo(E.player.pos) < 18) { e.dis = true; e.leaveT = 0; e.disDur = e.phoneStun ? e.calmT : 5; blocs++; e.bubbleShow = 3; e.el.innerHTML = VOICE.html('x', '🏳️'); toast(T('paris.blocOut') + ' ' + blocs + '/' + NEED_BLOC, 1.8); updHUD(); checkDone(); }
   };
   function calmPolice(e) {   // the violin, played next to an officer, opens the conversation (the officer's question)
     if (e.qi == null) e.qi = E.drawT('paris.eq'); const q = T('paris.eq')[e.qi];
     E.later(() => {
       if (E.state !== 'play') return;
-      E.quiz({who:T('paris.etypes.police'), say:q[0], options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
-        if (ok) { e.converted = true; e.protectFrom = 'blackbloc'; { const a = (calmed * 0.618 + 0.07) * Math.PI * 2, q = {x:clamp(Math.cos(a) * 120, X0 + 6, X1 - 6), y:0, z:clamp(Math.sin(a) * 70, Z0 + 6, Z1 - 6)}; for (let k = 0; k < 4; k++) if (!resolve(q, 0.6)) break; e.post = [q.x, q.z]; } calmed++; E.later(checkDone, 400); e.calmMode = 'cheer'; e.heart = makeHeart(0x1d4f9f, 0xffffff); burst(E.confetti, e.pos.x, 2.1, e.pos.z, 60, 5, [new THREE.Color(0xffffff), new THREE.Color(0x3aa0ff), new THREE.Color(0xef4135)]); toast(T('paris.calm'), 1.8); jingle(); updHUD(); E.later(() => e.calmMode = 'idle', 1500); if (E.count >= P.need && calmed >= NEED2) toast(T('paris.goalDone'), 3.5); }
-        else { e.qi = null; toast(T('paris.policeNo'), 2); e.state = 'chase'; e.last.copy(E.player.pos); }
+      E.quiz({who:T('paris.etypes.police'), say:q[0], tails:T('voice.tails.police'), options:[q[1], q[2], q[3]], correct:0, onResult:ok => {
+        if (ok) { e.converted = true; e.protectFrom = 'blackbloc'; { const a = (calmed * 0.618 + 0.07) * Math.PI * 2, q = {x:clamp(Math.cos(a) * 120, X0 + 6, X1 - 6), y:0, z:clamp(Math.sin(a) * 70, Z0 + 6, Z1 - 6)}; for (let k = 0; k < 4; k++) if (!resolve(q, 0.6)) break; e.post = [q.x, q.z]; } calmed++; E.later(checkDone, 400); e.calmMode = 'cheer'; e.heart = makeHeart(0x1d4f9f, 0xffffff); burst(E.confetti, e.pos.x, 2.1, e.pos.z, 60, 5, [new THREE.Color(0xffffff), new THREE.Color(0x3aa0ff), new THREE.Color(0xef4135)]); toast(T('paris.calm'), 1.8); VOICE.say(e, 'p'); jingle(); updHUD(); E.later(() => e.calmMode = 'idle', 1500); if (E.count >= P.need && calmed >= NEED2) toast(T('paris.goalDone'), 3.5); }
+        else { e.qi = null; toast(T('paris.policeNo'), 2); VOICE.say(e, 'r'); e.state = 'chase'; e.last.copy(E.player.pos); }
       }});
     }, 650);
   }

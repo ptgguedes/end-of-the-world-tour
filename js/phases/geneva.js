@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   FASE 6 — GENEBRA · Salão da ONU · Novembro 2027
+   FASE 6 — GENEBRA · Salão da ONU · Novembro 2028
    RPG de negociação: escute cada delegação e proponha uma solução em que
    todos ganham. 15 das 26 delegações a favor aprovam a resolução de paz.
    ===================================================================== */
@@ -47,7 +47,7 @@
     const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.4), new THREE.MeshBasicMaterial({map:textTex('🚪 EXIT · SORTIE', {w:320, h:92, bg:'#1d8a3a', color:'#fff', size:34})})); ex.position.set(0, H + 1.25, Z - 0.37); ex.rotation.y = Math.PI; g.add(ex);
     E.boxes.push({x0:-W / 2 - 0.5, x1:W / 2 + 0.5, z0:Z - 0.6, z1:Z + 1, h:5});
   }
-  const screenTex = (lines, o) => ASM.tex(lines, Object.assign({kick:T('geneva.city').toUpperCase() + ' · 2027', codes:CODES}, o));
+  const screenTex = (lines, o) => ASM.tex(lines, Object.assign({kick:T('geneva.city').toUpperCase() + ' · 2028', codes:CODES}, o));
   function world() {
     E.sky.sky.visible = false; E.sky.sunSprite.visible = false; E.sky.moon.visible = false;
     scene.background = new THREE.Color(0x1a2233);
@@ -215,23 +215,23 @@
   // what a delegation brings today: the subjects of our time (AI, Big Tech, crypto-assets, the cost of living, trade, blocs: js/lang/story4.js, geneva3.js) about every other visit, two in three for the four big ones; the rest of the time the war and its consequences
   function topic(i) { const te = (window.GVA_TECH || {})[i], two = i < T('geneva.dels2').length, old = () => ({set:two && E.draw('geneva.v' + i, 2) ? 'dels2' : 'dels'}); if (!te) return old(); const n = TECH4[i] ? 3 : 2; return E.draw('geneva.w' + i, n) > 0 ? {set:'tech', ti:te[E.draw('geneva.t' + i, te.length)]} : old(); }
   function nearestDel() { let best = null, bd = 3.4; for (const d of dels) { if (d.ok) continue; const dd = d.front.distanceTo(E.player.pos); if (dd < bd) { bd = dd; best = d; } } return best; }
-  P.prompt = () => { const d = nearestDel(); if (!d) return null; return {text:(isTouch ? '🤝 ' : '[E] ') + T('geneva.negotiate') + ' · ' + DL(d)[0] + (d.cool > 0 ? ' …' : ''), x:d.v.pos.x, y:3.1, z:d.v.pos.z}; };
+  P.prompt = () => { const d = nearestDel(); if (!d) return null; return {text:(GP.connected ? 'Ⓧ ' : isTouch ? '🤝 ' : '[E] ') + T('geneva.negotiate') + ' · ' + DL(d)[0] + (d.cool > 0 ? ' …' : ''), x:d.v.pos.x, y:3.1, z:d.v.pos.z}; };
   P.action = (a) => {
-    if (a === 'mega') return false;
+    if (a === 'mega' || a === 'phone') return false;   /* filming a lobbyist works here too */
     if (a !== 'talk') return true;
     const d = nearestDel(); if (!d) return true;
     if (d.cool > 0) { toast(T('geneva.wait'), 1.4); return true; }
     const D = DL(d); let trust = d.pressured ? 25 : 40;
-    E.quiz({who:D[0], say:D[1], ask:T('geneva.step1'), trust, noBalance:D.even, options:[D[2], D[3], D[4]], correct:0, onResult:(ok) => {
+    E.quiz({who:D[0], say:D[1], ask:T('geneva.step1'), trust, noBalance:D.even, tails:T('voice.tails.geneva1'), options:[D[2], D[3], D[4]], correct:0, onResult:(ok) => {
       trust += ok ? 30 : -15; S(ok ? 'npc_yes' : 'npc_no', {pos:d.v.pos, delay:0.25}) || sfx(ok ? 700 : 220, 0.12, 'triangle', 0.05);
-      E.quiz({who:D[0], say:T('geneva.ask'), ask:T('geneva.step2'), trust, noBalance:D.even, options:[D[5], D[6], D[7]], correct:0, onResult:(ok2) => {
+      E.quiz({who:D[0], say:T('geneva.ask'), ask:T('geneva.step2'), trust, noBalance:D.even, tails:T('voice.tails.geneva2'), options:[D[5], D[6], D[7]], correct:0, onResult:(ok2) => {
         trust += ok2 ? 40 : -20;
         if (trust >= 90) {
           d.ok = true; E.count++; d.v.heart = {m:makeHeart(0xffffff, 0x4b9fe1), t:0}; d.v.hop = 1.5;
           burst(E.confetti, d.v.pos.x, 2.5, d.v.pos.z, 80, 5, [new THREE.Color(0xffffff), new THREE.Color(0x4b9fe1)]);
-          toast(D[0] + ': ' + T('geneva.success'), 2.6); S('npc_yes', {pos:d.v.pos, delay:0.25}); jingle(); updHUD();
+          toast(D[0] + ': ' + VOICE.pick('y'), 3.4); S('npc_yes', {pos:d.v.pos, delay:0.25}); jingle(); updHUD();
           if (E.count >= P.need) E.later(() => E.complete(), 1500);
-        } else { d.cool = 6; toast(D[0] + ': ' + T('geneva.fail'), 2.4); S('npc_no', {pos:d.v.pos, delay:0.25}) || sfx(200, 0.3, 'sawtooth', 0.05, 120); }
+        } else { d.cool = 6; toast(D[0] + ': ' + VOICE.pick('n'), 3); S('npc_no', {pos:d.v.pos, delay:0.25}) || sfx(200, 0.3, 'sawtooth', 0.05, 120); }
       }});
     }});
     return true;
