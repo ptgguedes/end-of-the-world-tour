@@ -1,11 +1,11 @@
 'use strict';
 /* =====================================================================
-   EPÍLOGO DE TANGSHAN — Corrida de drones sobre a cidade
-   After Lin Mei completes the Tangshan missions, Zhao Feng, owner of the Lanyun drone factory, challenges her to a
+   EPÍLOGO DE XIAMEN — Corrida de drones sobre a cidade
+   After Lin Mei completes the Xiamen missions, Zhao Feng, owner of the Lanyun drone factory, challenges her to a
    race: from the factory roof, low over the hutong roofs and lantern strings, along the canal under the stone
    bridges, through the modernised steel shed (cranes, laser scanners), between the filtered chimneys and the
    cooling-tower updrafts, over the solar fields (they recharge the battery) and through the turning wind turbines,
-   under the high-speed-rail viaduct as the train passes, to the finish gate over the lake of Nanhu Park.
+   under the high-speed-rail viaduct as the train passes, to the finish gate over the Yundang Lake.
    Flight is in course coordinates: s (metres along the line), x (metres to the right of it) and the altitude.
    ===================================================================== */
 const DRONERACE = (() => {
@@ -435,7 +435,7 @@ const DRONERACE = (() => {
       if (th >= 0) { th += dt; const g = dur5 - 0.35, a = _v; P(S0 - 0.35, 0.1, ry + 1.2, a); const over = a.clone().add(V(0, 0.55, 0)); if (th < g) { const k = e(th / (g * 0.94)); P(S0 + 3.5 - 3.5 * k, 3.6 * (1 - k), ry + 4.6, q0); dr.position.lerpVectors(q0, hv.clone().add(V(0, 0.34, 0)), k * k); } else { if (!grabbed) { grabbed = true; sfx(1200, 0.08, 'sine', 0.05, 1800); } const k = (th - g) / 2.6; dr.position.addScaledVector(V(Math.sin(hd) * -0.25, 0.9 + k * 0.9, Math.cos(hd) * -0.25).add(V(Math.cos(hd) * 0.8, 0, -Math.sin(hd) * 0.8)), dt * (0.5 + k * 1.5)); } dr.rotation.set(Math.sin(T1 * 2.2) * 0.05, hd + Math.sin(T1 * 0.8) * 0.3, Math.sin(T1 * 1.7) * 0.06); (dr.userData.rot || []).forEach((p, i) => p.rotation.y += dt * 60 * (i % 2 ? 1 : -1)); }
       if (card.visible) { if (grabbed) { card.position.copy(dr.position).add(V(0, -0.24, 0)); card.rotation.set(Math.sin(T1 * 7) * 0.35, hd, 0); } else if (W.rep.board && W.rep.board.g.visible) { const b = W.rep.board.g; b.updateWorldMatrix(true, false); card.position.set(0.004, -0.012, 0.009).applyMatrix4(b.matrixWorld); b.getWorldQuaternion(card.quaternion); hv.copy(card.position); } else { card.position.copy(hv).add(V(0, 0.1, 0)); card.rotation.set(-0.35, hd + Math.PI + 0.25, 0, 'YXZ'); } }   /* the loose page lies on her clipboard until the drone takes it */ },
       end() { W.remove(); scene.remove(dr, card); zf.root.visible = false; P(S0, -1.75, ry, lin.root.position); lin.root.rotation.set(0, hd, 0); lin.root.visible = true; E.player.pos.copy(lin.root.position); }}, done); }
-  // ---------------- the meeting on the Lanyun roof: Tangshan from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
+  // ---------------- the meeting on the Lanyun roof: Xiamen from the air, then Zhao Feng and Lin Mei talk (what she did for the air, the climate and the
   // district; a job offer; the friendly dare; her stake, the reforestation of the sands to the north), the drones on their pads, the rules card.
   // Each line holds long enough to read it; the camera cuts between the speakers, the drones and the city; Space / a click skips to the card.
   const WHO = [0, 1, 0, 0, 1, 0, 1, 1, 0], SHOT = ['onZ', 'onH', 'onZ', 'onZ2', 'onH', 'pads', 'city', 'onH2', 'onZ2'], GEST = ['bizTalk', 'talk', 'bizTalk', 'bizTalk', 'talk', 'bizTalk', 'confTalk', 'talk', 'bizTalk'], T0 = 5.0, CARD = 4.8;
@@ -1225,7 +1225,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
   }
   function pylonLat(h) { const g = new THREE.Group(), m = toon(0x8a9096, {metalness:0.5}); for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const l = mesh(CG.box, m, g, x * 1.2, h / 2, z * 1.2); l.scale.set(0.18, h, 0.18); l.rotation.set(-z * 0.04, 0, x * 0.04); } for (let i = 1; i < 8; i++) { const b = mesh(CG.box, m, g, 0, i * h / 8, 0); b.scale.set(2.6 - i * 0.15, 0.12, 0.12); } const arm = mesh(CG.box, m, g, 0, h - 1, 0); arm.scale.set(8, 0.3, 0.4); return g; }
   // ---------------- 6 · the high-speed line: a double-track box-girder viaduct that comes in from the west across the city on oval piers, crosses the corridor
-  // and ends in Tangshan's elevated station (a glass concourse on the ground, a vaulted train hall above); one train arrives, another departs, and each
+  // and ends in Xiamen's elevated station (a glass concourse on the ground, a vaulted train hall above); one train arrives, another departs, and each
   // sweeps across the corridor; underneath is safe, if you mind the piers
   const RAIL = {x0:-1150, st0:100, st1:300, deck:12, trk:2.3, enc:180};   // ... and enc, the length of the noise enclosure at the west end   // along the line (local x, metres): west end, the station hall's two ends; deck height; track offset
   function railFrame() { const s = C.ps[29] + 25, o = P(s, 0, 0, V()); return {s, ox:o.x, oz:o.z, h:headAt(s)}; }   // its own vector: the shared scratch _v holds the caller's position
@@ -1275,7 +1275,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
       if (Math.abs(r.s - (s - RAIL.trk)) < 1.8 + pad0 + p) { const w = xW(tt); if (lx > w - 20 && lx < w + LEN + 8) return true; } return false; }});
     ring(s, 0, 5.5, true);
   }
-  // Tangshan station, at the end of the viaduct: a glass concourse from the ground to the tracks, a vaulted train hall clad in ribbed steel with a clerestory
+  // Xiamen station, at the end of the viaduct: a glass concourse from the ground to the tracks, a vaulted train hall clad in ribbed steel with a clerestory
   // of glass and a light line under its eaves, the name on its flank; the trains run into the dark of the hall
   function station(g, deck, con, steelR) {
     const x0 = RAIL.st0, x1 = RAIL.st1, L = x1 - x0, xm = (x0 + x1) / 2, W = 26;
@@ -1291,7 +1291,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
     for (const [x, full] of [[x0 - 1.08, false], [x1 + 1.08, true]]) { const gb = new THREE.Mesh(new THREE.CircleGeometry(W / 2 + 0.6, 40, 0, Math.PI), wallM); gb.rotation.y = Math.PI / 2; gb.scale.set(1, 0.42, 1); gb.position.set(x, deck + 7.6, 0); g.add(gb);
       if (full) { const ew = mesh(CG.box, wallM, g, x, deck + 3.6, 0); ew.scale.set(0.6, 8.0, W + 1.2); const eg = mesh(CG.box, stdMat({color:0xbfe2f2, emissive:0x6a8a9a, emissiveIntensity:0.35, roughness:0.08, metalness:0.5}), g, x + 0.42, deck + 3.4, 0); eg.scale.set(0.05, 3.6, W - 6); } }
     const led = new THREE.MeshBasicMaterial({color:0x40d8ff, toneMapped:false}); for (const zz of [-W / 2 - 0.25, W / 2 + 0.25]) { const l = mesh(CG.box, led, g, xm, deck + 7.62, zz); l.scale.set(L, 0.14, 0.08); l.castShadow = false; const l2 = mesh(CG.box, led, g, xm, 4.5, zz * 1.0 + Math.sign(zz) * 0.05); l2.scale.set(L, 0.1, 0.08); l2.castShadow = false; R._stB.l2.push(l2); }
-    const sgT = canvasTex(1024, 160, (q, w, h) => { q.fillStyle = '#0a1420'; q.fillRect(0, 0, w, h); q.fillStyle = '#ffffff'; q.font = 'bold 92px "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('唐山站', w * 0.32, h / 2 + 4); q.fillStyle = '#7fe8ff'; q.font = 'bold 80px Oswald, sans-serif'; q.fillText('TANGSHAN', w * 0.72, h / 2 + 4); });
+    const sgT = canvasTex(1024, 160, (q, w, h) => { q.fillStyle = '#0a1420'; q.fillRect(0, 0, w, h); q.fillStyle = '#ffffff'; q.font = 'bold 92px "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('厦门站', w * 0.32, h / 2 + 4); q.fillStyle = '#7fe8ff'; q.font = 'bold 80px Oswald, sans-serif'; q.fillText('XIAMEN', w * 0.72, h / 2 + 4); });
     for (const sd of [-1, 1]) { const sg = new THREE.Mesh(new THREE.PlaneGeometry(36, 5.6), new THREE.MeshBasicMaterial({map:sgT, toneMapped:false})); sg.position.set(xm, deck - 2.6, sd * (W / 2 + 0.16)); sg.rotation.y = sd > 0 ? 0 : Math.PI; g.add(sg); R._stB.signs.push(sg); }
     const cn = mesh(CG.box, stdMat({color:0xeef0f2, metalness:0.5, roughness:0.3}), g, xm, 5.0, W / 2 + 3); cn.scale.set(40, 0.4, 6); R._stB.cn = cn;   // the entrance canopy over the forecourt
   }
@@ -1408,10 +1408,10 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
     { const im = inst(CG.box, stdMat({roughness:0.7}), awn.map(a => a.slice(0, 9)), true); awn.forEach((a, i) => im.setColorAt(i, new THREE.Color(a[9]))); im.instanceColor.needsUpdate = true; }
     { const lm = new THREE.MeshBasicMaterial({toneMapped:false}), im = inst(CG.box, lm, sigL.map(a => a.slice(0, 6))); const phase = sigL.map((a, i) => Math.floor(i / 3)), col = new THREE.Color();
       R.anim.push((dt, t) => { sigL.forEach((a, i) => { const cyc = (t / 7 + phase[i] * 0.5) % 1, on = i % 3 === 0 ? cyc < 0.45 : i % 3 === 1 ? cyc >= 0.45 && cyc < 0.55 : cyc >= 0.55; im.setColorAt(i, col.setHex(on ? a[6] : 0x1a1a1a)); }); im.instanceColor.needsUpdate = true; }); }
-    // the traffic: the game's own cars, SUVs, pickups and blue city buses (as on the Tangshan streets), each lane at its own pace, looping along the boulevard;
+    // the traffic: the game's own cars, SUVs, pickups and blue city buses (as on the Xiamen streets), each lane at its own pace, looping along the boulevard;
     // the models load first if the race was opened straight from the menu
     const COLS = [0xf2f2f2, 0xf2f2f2, 0x1a1a1a, 0x9a9a9a, 0xc8203a, 0x1d3f7a, 0xe8b020, 0x2a6a4a], len = d1 - d0, cars = [], RR = R;
-    const fill = () => { if (R !== RR) return; for (const [x, dir, sp] of [[2.5, 1, rand(12, 13.5)], [5.2, 1, 9.5], [-2.5, -1, rand(12, 13.5)], [-5.2, -1, 9.5]]) for (let i = 0; i < 7; i++) { const bus = Math.abs(x) > 4 && i === 3, veh = makeVehicle(bus ? 'bus' : pick(['sedan', 'suv', 'sedan', 'suv', 'pickup']), bus ? 0x2a7ad0 : pick(COLS), bus ? {lod:1, sign:'NANHU PARK'} : {lod:1}); scene.add(veh.g); cars.push({veh, x, dir, v:sp, o:(i / 7) * len + rand(0, 6)}); } };
+    const fill = () => { if (R !== RR) return; for (const [x, dir, sp] of [[2.5, 1, rand(12, 13.5)], [5.2, 1, 9.5], [-2.5, -1, rand(12, 13.5)], [-5.2, -1, 9.5]]) for (let i = 0; i < 7; i++) { const bus = Math.abs(x) > 4 && i === 3, veh = makeVehicle(bus ? 'bus' : pick(['sedan', 'suv', 'sedan', 'suv', 'pickup']), bus ? 0x2a7ad0 : pick(COLS), bus ? {lod:1, sign:'YUNDANG LAKE'} : {lod:1}); scene.add(veh.g); cars.push({veh, x, dir, v:sp, o:(i / 7) * len + rand(0, 6)}); } };
     if (typeof VXG !== 'undefined' && !VXG.ready) VXG.load(fill); else fill();
     // each lane's cars come off one avenue, turn right into the boulevard, run its length and turn right onto the other avenue, out of sight far along it
     const AXW = 260, AX = (e, si) => (R.axe && R.axe[e][si]) || 106, sA = d0 - 5.4, sB = d1 + 5.4, legs = x => x > 0 ? [[sA, AX(0, 1), sA, x], [sA, x, sB, x], [sB, x, sB, AX(1, 1)]] : [[sB, -AX(1, 0), sB, x], [sB, x, sA, x], [sA, x, sA, -AX(0, 0)]];   /* each avenue end: as far as that side's streets reach */
@@ -1428,7 +1428,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
         c.veh.g.visible = r.loop || (u > 3 && u < r.tot - 3);
         try { vxRoll(c.veh, c.v * dt, dt, 0); } catch (e) {} } });
   }
-  // ---------------- 7 · Nanhu Park: a lake on old mining land with granite edges, a lakeside path, willows, lotus beds, island pavilions, boats, a lit finish gate over the water
+  // ---------------- 7 · Yundang Lake: the restored lagoon with granite edges, a lakeside path, willows, lotus beds, island pavilions, boats, a lit finish gate over the water
   const PWL = -0.6;
   function park() {
     const [a, b] = C.zr[7], p0 = a - 20, p1 = C.FIN + 30, wM = waterMat(0x356a72), stone = stoneMat(1, 0xe4e0d8);
@@ -1571,7 +1571,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
     const nodes = [...node.values()].filter(n => n.nb.length), cars = [];
     for (let c = 0; c < Math.min(240, Math.round(edges * 0.45)); c++) { const a = pick(nodes), b = pick(a.nb), outer = Math.random() < 0.4; cars.push({a, b, p:rand(0, GS), off:outer ? 5.25 : 1.75, v:outer ? rand(8, 10) : rand(10.5, 13.5), bus:outer && Math.random() < 0.15, yaw:null}); }
     const parked = (R.cityParked || []).slice(0, 320);
-    // light cars: a body with its roof (painted, one colour per car), a glasshouse that narrows to the roof, four wheels; a city bus in the blue Tangshan livery
+    // light cars: a body with its roof (painted, one colour per car), a glasshouse that narrows to the roof, four wheels; a city bus in the blue Xiamen livery
     const geoOf = (parts) => { const P3 = [], N3 = []; for (const [g, m] of parts) { const q = g.toNonIndexed(); q.applyMatrix4(m); q.computeVertexNormals(); P3.push(...q.attributes.position.array); N3.push(...q.attributes.normal.array); } const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); return out; };
     const Mt = (x, y, z, rz = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, rz)), V(1, 1, 1));
     const cabin = new THREE.BoxGeometry(1.62, 0.56, 2.3); { const pa = cabin.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0) { pa.setX(i, pa.getX(i) * 0.86); pa.setZ(i, pa.getZ(i) * 0.74); } }
@@ -1727,7 +1727,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
     for (const p of parked) all.push({type:pick(TY), col:Math.random() < 0.06 ? 0x2fb84a : pick(COLS), fixed:p});
     for (const c of cars) all.push({type:c.bus ? 'bus' : pick(TY), col:c.bus ? 0x2a7ad0 : Math.random() < 0.06 ? 0x2fb84a : pick(COLS), c});
     const kinds = {}; for (const a of all) { const K = kinds[a.type] || (kinds[a.type] = {list:[]}); a.idx = K.list.length; K.list.push(a); }
-    for (const t in kinds) { const K = kinds[t], v = makeVehicle(t, 0xffffff, t === 'bus' ? {lod:1, proc:true, sign:'NANHU PARK'} : {lod:1, proc:true}); v.g.updateMatrixWorld(true); K.parts = [];
+    for (const t in kinds) { const K = kinds[t], v = makeVehicle(t, 0xffffff, t === 'bus' ? {lod:1, proc:true, sign:'YUNDANG LAKE'} : {lod:1, proc:true}); v.g.updateMatrixWorld(true); K.parts = [];
       v.g.traverse(o => { if (!o.isMesh || !o.visible) return; const im = new THREE.InstancedMesh(o.geometry, o.material, K.list.length); im.frustumCulled = false; im.receiveShadow = true; im.castShadow = false; im.renderOrder = o.renderOrder; scene.add(im);
         const tint = o.userData.tint !== undefined; if (tint) { const col = new THREE.Color(); K.list.forEach((a, i) => im.setColorAt(i, col.copy(lin(a.col)))); im.instanceColor.needsUpdate = true; } K.parts.push({im, local:o.matrixWorld.clone()}); }); }
     const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pv = V(), sc = V(1, 1, 1);
@@ -1736,7 +1736,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
     const live = all.filter(a => a.c), parts = Object.values(kinds).flatMap(K => K.parts.map(p => p.im));
     const step = dt => { for (const a of live) { const [x, z, yaw] = move(a.c, dt); put(a, x, z, yaw); } for (const im of parts) im.instanceMatrix.needsUpdate = true; };
     step(0); for (const im of parts) im.instanceMatrix.needsUpdate = true; R.anim.push(dt => step(Math.min(dt, 0.1))); }
-  // ---------------- the city around: towers of the new Tangshan (glass towers, residential slabs with balconies, offices with ribbon windows, brick mid-rises),
+  // ---------------- the city around: towers of the new Xiamen (glass towers, residential slabs with balconies, offices with ribbon windows, brick mid-rises),
   // plant rooms on their roofs, podiums under some of them, all on a city floor of streets, courtyards and car parks
   function skyline() { const TINT = {glass:[0xffffff, 0xd8ecf0, 0xe0f0e4, 0xd4dcf0], round:[0xffffff, 0xd8ecf0, 0xe4eef8], tech:[0xffffff, 0xdcecf0], res:[0xffffff, 0xf4e8d8, 0xf2dcd6, 0xe4e8ec, 0xece4f0], office:[0xffffff, 0xf0e8dc, 0xe0e4e8], brick:[0xffffff, 0xe8d8d0, 0xd8d0c8]}, put = [];
     // the towers stand in the blocks of the street grid (64 m, streets on every multiple of 64 m: 44 m of land between the pavements), square to the streets;
@@ -1787,7 +1787,7 @@ return (DX[key] = AQUA.still({only:1, flow:[0.12, 0.08], L:11, k:[0.022, 0.03, 0
     for (const [k, f] of T) { let s = C.FIN * f, x = (Math.random() < 0.5 ? -1 : 1) * wAt(s) * rand(0.25, 0.55), y = cl(yAt(s) + rand(-2, 3), floorAt(s) + 2, ceilAt(s) - 2);
       for (let tries = 0; tries < 6 && R.obst.some(o => s > o.s0 - 2 && s < o.s1 + 2 && o.test({s, x, y}, 0, 1.5)); tries++) { s += 7; y = cl(yAt(s), floorAt(s) + 2, ceilAt(s) - 2); x *= 0.5; } token(k, s, x, y); }
   }
-  // ---------------- the tech of the new Tangshan: holographic air-quality boards, delivery drones crossing the corridor (hard), a maglev of light
+  // ---------------- the tech of the new Xiamen: holographic air-quality boards, delivery drones crossing the corridor (hard), a maglev of light
   function techCity() {
     const holo = (s, x, y, w, h, title, sub, col) => { const t = canvasTex(512, 256, (q, W2, H2) => { q.clearRect(0, 0, W2, H2); q.strokeStyle = col; q.lineWidth = 6; q.strokeRect(6, 6, W2 - 12, H2 - 12); q.fillStyle = col.replace(')', ',.14)').replace('rgb', 'rgba'); q.fillRect(6, 6, W2 - 12, H2 - 12);
         q.fillStyle = '#ffffff'; q.font = 'bold 64px Oswald, "Noto Sans SC", sans-serif'; q.textAlign = 'center'; q.fillText(title, W2 / 2, 110); q.fillStyle = col; q.font = 'bold 40px Inter, "Noto Sans SC", sans-serif'; q.fillText(sub, W2 / 2, 180); for (let y = 0; y < H2; y += 4) { q.fillStyle = 'rgba(255,255,255,.05)'; q.fillRect(0, y, W2, 1); } });

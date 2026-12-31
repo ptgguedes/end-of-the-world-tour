@@ -187,7 +187,7 @@ const CINE = (() => {
     const raw = T('calls.' + P.id), lines = Array.isArray(raw) ? raw.filter(l => l[0].length < 2 || l[0][1] === (E.drWon ? 'W' : 'L')).map(l => [l[0][0], l[1], l[2]]) : raw; if (!lines || !lines.length) { onDone && onDone(); return; } if (!lines.some(l => l[2])) { let n = 0; lines.forEach(l => { if (l[0] === 'b' && n++ % 2 === 0) l[2] = 'swap'; }); }   /* every other answer fills the screen: the one who talks is the one we see */   // a line marked 'aW' / 'bL' is said only after a won / lost challenge
     const A = { name:T(P.id + '.hero') }, B = { name:T(N.id + '.hero') }, was = hideHud(), pl = E.player, own = P.callChar && P.callChar(), hc = own || pl.c, base = own ? own.root.position.clone() : pl.pos.clone(), ry0 = hc ? (own && P.callRy != null ? P.callRy : hc.root.rotation.y) : 0;   // the map's hero makes the call (a phase can name another character than the one being played)
     pip = buildBackdropScene(N.id); E.focusC = hc;
-    const hb = addActor(pip, N.hero, 0, 0.15, 0, 1); if (N.id === 'china' && window.MASK) MASK.on(hb);   /* the air of Tangshan is still bad: she answers with her respirator on */
+    const hb = addActor(pip, N.hero, 0, 0.15, 0, 1); if (N.id === 'china' && window.MASK) MASK.on(hb);   /* the air of Xiamen is still bad: she answers with her respirator on */
     pl.vehicle = null; if (hc) { hc.root.visible = true; try { const T2 = giveTools(hc); Object.keys(T2).forEach(n => T2[n].visible = false); if (T2.phone) { T2.phone.visible = true; T2.phone.rotation.set(SELFIE.phone[0], SELFIE.phone[1], SELFIE.phone[2]); T2.phone.position.set(SELFIE.phone[3], SELFIE.phone[4], SELFIE.phone[5]); } } catch (err) {} }
     const ui = mountUI(`<div id="ccWin" style="position:absolute;border:3px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.55);border-radius:10px;overflow:hidden"><span style="position:absolute;left:8px;top:6px;background:#d6001c;font:800 12px Oswald,sans-serif;padding:2px 7px;border-radius:3px">● ${esc(T('ui.video'))}</span><span id="ccWho" style="position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.6);font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:3px">${esc(B.name)}</span></div>
       <div style="position:absolute;left:0;right:0;bottom:0;padding:0 18px 24px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><div id="ccName" style="background:#1d63c8;padding:4px 12px;font:700 15px Oswald,sans-serif;letter-spacing:.04em"></div>
@@ -226,7 +226,7 @@ const CINE = (() => {
   }
   // ---------------- 3) the finale: a video conference (gallery view) — every hero on a laptop / phone camera, in the scenery of his/her own map
   let fin = null;
-  const FIN_BG = {amazon:'amazon_done', china:'china_done'};   // by the finale the fires are out and Tangshan's sky is clean
+  const FIN_BG = {amazon:'amazon_done', china:'china_done'};   // by the finale the fires are out and Xiamen's sky is clean
   const DEVICE = {rio:'phone', amazon:'phone', houston:'laptop', barcelona:'laptop', paris:'phone', ba:'phone', delhi:'laptop', china:'laptop', geneva:'laptop'};
   function finale(onDone) {
     const ids = PHASES.map(P => P.id), n = ids.length, host = n - 1, was = hideHud(), photo = (() => { const v = window.OPENING && OPENING.photo(); return typeof v === 'string' && v.startsWith('data:image/') ? v : null; })();   // the group selfie from the Cape Town opening, if it was taken

@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   FASE 8 — TANGSHAN · cidade velha e distrito industrial · Outubro 2028
+   FASE 8 — XIAMEN · cidade velha e distrito industrial · Outubro 2028
    "Fábricas limpas, céu azul": seis fábricas ainda poluem o ar, o canal e
    o solo. Lin Mei, engenheira ambiental, pilota um drone com sensor de
    partículas (R / RT / 🛸) para achar a fumaça, o cano e o lixo escondidos,
@@ -127,7 +127,7 @@
   // ------------------------------------------------------------------ factories: six works in the old town, each with one problem the drone must find (smoke from a chimney, a pipe into the water, waste hidden in the back yard) and a director to convince
   const FT = [ // slot, kind of problem, sign, smoke colour / stain colour
     {cx:-50, cz:-50, kind:'pipe', sign:'合信化工', stain:0x9aa83a},
-    {cx:6, cz:-50, kind:'smoke', sign:'金龙钢铁', smoke:0x3a322c},
+    {cx:6, cz:-50, kind:'smoke', sign:'金帆钢铁', smoke:0x3a322c},
     {cx:-22, cz:-18, kind:'smoke', sign:'石林水泥', smoke:0x8a8070},
     {cx:-22, cz:18, kind:'waste', sign:'白云纸业'},
     {cx:-50, cz:50, kind:'waste', sign:'星河电子'},
@@ -590,7 +590,7 @@
       { const P3 = hill.geometry.attributes.position; for (let i = 0; i < P3.count; i++) { const px = P3.getX(i), py = P3.getY(i), pz = P3.getZ(i), n = Math.sin(px * 9 + pz * 5) * 0.05 + Math.sin(px * 17 - pz * 13) * 0.03; P3.setXYZ(i, px * (1 + n), py * (1 + n * 1.5), pz * (1 + n)); } hill.geometry.computeVertexNormals(); }
       hill.scale.set(70, 42, 45); hill.position.set(-10, -2, 262); scene.add(hill);
       for (let i = 0; i < 70; i++) { const a = rand(0, 6.283), r = Math.sqrt(rand(0.05, 0.92)), hx = Math.cos(a) * r * 70, hz = Math.sin(a) * r * 45, hy = 42 * Math.sqrt(Math.max(0, 1 - r * r)) - 2.5; if (r < 0.25) continue; const t = VEG.tree({h:rand(6, 9), r:rand(2.6, 3.4), tr:0.3, mat:VEG.bloom(pick([0x4e7a32, 0x5e8a3c, 0x3e6a2a])), mat2:VEG.bloom(0x6a9446), sprigs:0, limbs:0, lobes:4}); t.position.set(-10 + hx, hy, 262 + hz); bake(t); } hall(-10, 262, 12, 12, 40, white, tileY, 3); for (const e of [-1, 1]) hall(-10 + e * 34, 262, 7, 7, 22, white, tileGn, 2); }
-    // ---------- Nanhu (South Lake): the park the city made of an old coal-mining area — a wide lake, an island with a pagoda, willows on the shore
+    // ---------- Yundang Lake: the lagoon the city cleaned from 1988 on — a wide lake, an island with a pagoda, willows on the shore
     { const lw = waterMat({lake:1, body:0x1c4a4a, silt:0x2f5a4c}); lw.userData.clean = true; gr(-110, 90, 320, 480, lw, 0.03); gr(-40, 20, 380, 420, M(T(64, 64, (g) => { g.fillStyle = '#5a7a3a'; g.fillRect(0, 0, 64, 64); noiseOverlay(g, 64, 64, 0.15, 2); }), {roughness:1}), 0.05); hall(-10, 400, 10, 10, 3, white, tileGn, 3); for (let i = 0; i < 3; i++) { const b = boat(i % 2); boats.push({b, a:i * 2.1, cx:-10, cz:400, rx:rand(62, 80), rz:rand(48, 60), sp:rand(0.02, 0.03), y:0.08}); }
       for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, x = -10 + Math.cos(a) * 106, z = 400 + Math.sin(a) * 86; const t = VEG.tree({h:rand(6, 7.5), r:rand(2.4, 2.9), kind:'wide', tr:0.3, color:0x9cc070, sprigs:10}); t.position.set(x, 0, z); bake(t); } }
     // ---------- the 2nd Ring Road: an elevated expressway on columns all round, lamp posts, green signs, traffic both ways
@@ -603,7 +603,7 @@
       lane.rotation.x = -Math.PI / 2; lane.position.set((x0 + x1) / 2, RY + 0.56, (z0 + z1) / 2); scene.add(lane); };
     deck(R.x0, R.x1, R.z1 - 11, R.z1 + 11); deck(R.x0, R.x1, R.z0 - 11, R.z0 + 11); deck(R.x0 - 11, R.x0 + 11, R.z0 + 11, R.z1 - 11); deck(R.x1 - 11, R.x1 + 11, R.z0 + 11, R.z1 - 11);
     const sign = (x, z, ry, lines) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.6), stdMat({map:textTex(lines, {w:400, h:104, bg:'#0f6a3a', color:'#fff', size:30}), side:THREE.DoubleSide})); s.position.set(x, RY + 7, z); s.rotation.y = ry; scene.add(s); add('sp', toon(0x8a8e94, {metalness:0.5}), BX, x, RY + 3.5, z, 0, 0.3, 7, 0.3); };
-    sign(-60, R.z1 - 8, 0, ['唐山 · 新华道', '南湖 Nanhu →']); sign(120, R.z0 + 8, Math.PI, ['唐山 · 建设路', '钢铁园区 Steel Park →']); sign(R.x0 + 8, 60, Math.PI / 2, ['唐山 · 卫国路', '凤凰山 Fenghuang Shan →']); sign(R.x1 - 8, -80, -Math.PI / 2, ['唐山 · 北新道', '港口 Port →']);
+    sign(-60, R.z1 - 8, 0, ['厦门 · 湖滨南路', '筼筜湖 Yundang Hu →']); sign(120, R.z0 + 8, Math.PI, ['厦门 · 厦禾路', '工业园区 Industrial Park →']); sign(R.x0 + 8, 60, Math.PI / 2, ['厦门 · 中山路', '万石山 Wanshi Shan →']); sign(R.x1 - 8, -80, -Math.PI / 2, ['厦门 · 环岛路', '港口 Port →']);
     ring2 = []; const per = [R.x1 - R.x0, R.z1 - R.z0]; for (let i = 0; i < 44; i++) { const v = makeVehicle(pick(['sedan', 'suv', 'sedan', 'pickup', 'sedan']), pick([0xf2f2f2, 0x1a1a1a, 0x9a9a9a, 0xc8203a, 0x1d3f7a, 0xe8b020, 0x2a6a4a]), {lod:1}); scene.add(v.g); ring2.push({v, side:i % 4, dir:i % 2 ? 1 : -1, t:Math.random(), sp:rand(14, 22) / per[i % 2], lane:(Math.random() < 0.5 ? 2.2 : 6.2)}); }
     ring2.R = R; ring2.RY = RY;
     // ---------- railway viaduct with a bullet train beyond the east side of the ring

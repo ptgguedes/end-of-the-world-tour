@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   TRAINS — the rolling stock that crosses the game's horizons, modelled car by car: a bullet train with its long nose (Tangshan, Beijing), a
+   TRAINS — the rolling stock that crosses the game's horizons, modelled car by car: a bullet train with its long nose (Xiamen, Beijing), a
    stainless-steel metro (Delhi), long-distance coaches behind an electric locomotive (Delhi) and a goods train (Beijing).
    Own designs, no real operator. Axes: +x forward, y = 0 the top of the rail. Every car is one KIT mesh; cars of a kind share their geometry.
    TRAINS.bullet(n) · metro(n) · express(n, scheme) · goods(n) → Group; the leading car's centre stands at x = 0, the others follow to −x
